@@ -2,6 +2,7 @@ package com.kelimekarti.app
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.appcompat.app.AppCompatDelegate
 
 object Prefs {
     private const val PREF_NAME = "kelimekarti_prefs"
@@ -14,9 +15,21 @@ object Prefs {
     private const val KEY_SORT = "sort_mode"
     private const val KEY_FLASH_REVERSE = "flash_reverse"
     private const val KEY_SPEECH_RATE = "speech_rate"
+    private const val KEY_THEME_MODE = "theme_mode"
+    private const val KEY_FREE_BANNER_DISMISSED = "free_banner_dismissed"
 
-    const val DEFAULT_MODEL = "gemini-2.5-flash"
-    val SUGGESTED_MODELS = listOf("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro")
+    const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
+    val SUGGESTED_MODELS = listOf("gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-31b-it")
+    val FALLBACK_MODELS = listOf("gemini-3.5-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash")
+
+    private val DEPRECATED_MODELS = setOf(
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite",
+        "gemini-3.5-flash"
+    )
 
     private fun sp(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -27,8 +40,15 @@ object Prefs {
     fun setApiKey(context: Context, apiKey: String) =
         sp(context).edit().putString(KEY_API_KEY, apiKey.trim()).apply()
 
-    fun getModel(context: Context): String =
-        sp(context).getString(KEY_MODEL, DEFAULT_MODEL)?.trim().orEmpty().ifEmpty { DEFAULT_MODEL }
+    fun getModel(context: Context): String {
+        val prefs = sp(context)
+        val saved = prefs.getString(KEY_MODEL, DEFAULT_MODEL)?.trim().orEmpty()
+        if (saved.isEmpty() || saved in DEPRECATED_MODELS) {
+            prefs.edit().putString(KEY_MODEL, DEFAULT_MODEL).apply()
+            return DEFAULT_MODEL
+        }
+        return saved
+    }
 
     fun setModel(context: Context, model: String) =
         sp(context).edit().putString(KEY_MODEL, model.trim().ifEmpty { DEFAULT_MODEL }).apply()
@@ -64,4 +84,14 @@ object Prefs {
     fun getSpeechRate(context: Context) = sp(context).getFloat(KEY_SPEECH_RATE, 0.9f)
     fun setSpeechRate(context: Context, rate: Float) =
         sp(context).edit().putFloat(KEY_SPEECH_RATE, rate.coerceIn(0.5f, 1.5f)).apply()
+
+    fun getThemeMode(context: Context): Int =
+        sp(context).getInt(KEY_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+
+    fun setThemeMode(context: Context, mode: Int) =
+        sp(context).edit().putInt(KEY_THEME_MODE, mode).apply()
+
+    fun isFreeBannerDismissed(context: Context) = sp(context).getBoolean(KEY_FREE_BANNER_DISMISSED, false)
+    fun setFreeBannerDismissed(context: Context, v: Boolean) =
+        sp(context).edit().putBoolean(KEY_FREE_BANNER_DISMISSED, v).apply()
 }

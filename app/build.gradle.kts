@@ -13,8 +13,8 @@ android {
         applicationId = "com.kelimekarti.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2 + runNumber
-        versionName = if (runNumber > 0) "2.0.$runNumber" else "2.0"
+        versionCode = 10 + runNumber
+        versionName = if (runNumber > 0) "3.0.$runNumber" else "3.0"
     }
 
     signingConfigs {

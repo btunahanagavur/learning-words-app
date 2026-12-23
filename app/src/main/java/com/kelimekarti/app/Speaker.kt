@@ -15,7 +15,6 @@ class Speaker(context: Context) {
     private var ready = false
     private var unavailable = false
     private var pending: String? = null
-
     private lateinit var tts: TextToSpeech
 
     init {
@@ -56,10 +55,21 @@ class Speaker(context: Context) {
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kk-${text.hashCode()}")
     }
 
+    fun stop() {
+        if (::tts.isInitialized) {
+            runCatching { tts.stop() }
+        }
+    }
+
+    fun isSpeaking(): Boolean =
+        ready && ::tts.isInitialized && runCatching { tts.isSpeaking }.getOrDefault(false)
+
     fun shutdown() {
-        runCatching {
-            tts.stop()
-            tts.shutdown()
+        if (::tts.isInitialized) {
+            runCatching {
+                tts.stop()
+                tts.shutdown()
+            }
         }
     }
 }

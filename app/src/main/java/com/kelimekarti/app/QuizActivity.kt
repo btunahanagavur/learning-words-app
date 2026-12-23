@@ -52,7 +52,12 @@ class QuizActivity : AppCompatActivity() {
     private var correctCount = 0
     private var wrongCount = 0
     private var answered = false
+    private var selectedChoiceIndex = -1
+    private var lastTypedText = ""
+    private var lastCorrect = false
+    private var activeTag = ""
     private var mode = QuizMode.EN_TR
+    private var suppressModeChange = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +65,8 @@ class QuizActivity : AppCompatActivity() {
 
         db = VocabDbHelper.getInstance(this)
         speaker = Speaker(this)
+        activeTag = savedInstanceState?.getString(STATE_TAG)
+            ?: intent.getStringExtra(EXTRA_TAG).orEmpty()
         bindViews()
 
         if (savedInstanceState != null) {
@@ -70,7 +77,12 @@ class QuizActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
-        findViewById<MaterialToolbar>(R.id.toolbarQuiz).setNavigationOnClickListener { finish() }
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbarQuiz)
+        if (activeTag.isNotBlank()) {
+            toolbar.title = "${getString(R.string.quiz_title)} • $activeTag"
+        }
+        toolbar.setNavigationOnClickListener { finish() }
+
         chipGroupMode = findViewById(R.id.chipGroupQuizMode)
         tvProgress = findViewById(R.id.tvQuizProgress)
         tvScore = findViewById(R.id.tvQuizScore)
@@ -95,6 +107,7 @@ class QuizActivity : AppCompatActivity() {
         btnNext = findViewById(R.id.btnNextQuestion)
 
         chipGroupMode.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (suppressModeChange) return@setOnCheckedStateChangeListener
             val newMode = when (checkedIds.firstOrNull()) {
                 R.id.chipModeTrEn -> QuizMode.TR_EN
                 R.id.chipModeTyping -> QuizMode.TYPING
@@ -132,31 +145,60 @@ class QuizActivity : AppCompatActivity() {
         }
     }
 
+    private fun checkModeChip(targetMode: QuizMode) {
+        val chipId = when (targetMode) {
+            QuizMode.TR_EN -> R.id.chipModeTrEn
+            QuizMode.TYPING -> R.id.chipModeTyping
+            QuizMode.EN_TR -> R.id.chipModeEnTr
+        }
+        suppressModeChange = true
+        chipGroupMode.check(chipId)
+        suppressModeChange = false
+    }
+
     private fun startQuiz() {
         lifecycleScope.launch {
-            val loaded = withContext(Dispatchers.IO) { db.getAllWords() }
+            val (loaded, tagged) = withContext(Dispatchers.IO) {
+                val all = db.getAllWords()
+                val byTag = if (activeTag.isNotBlank()) {
+                    all.filter { e -> e.tagList().any { it.equals(activeTag, ignoreCase = true) } }
+                } else all
+                all to byTag
+            }
             if (loaded.isEmpty()) {
                 Toast.makeText(this@QuizActivity, "Quiz için önce kelime eklemelisin.", Toast.LENGTH_SHORT).show()
                 finish()
                 return@launch
             }
-            if (mode != QuizMode.TYPING && loaded.size < 2) {
+
+            var source = tagged
+            if (activeTag.isNotBlank() && mode != QuizMode.TYPING && tagged.size < 2) {
+                Toast.makeText(
+                    this@QuizActivity,
+                    "\"$activeTag\" etiketinde yeterli kelime yok, tüm kelimelerden soruluyor.",
+                    Toast.LENGTH_LONG
+                ).show()
+                source = loaded
+            } else if (source.isEmpty()) {
+                source = loaded
+            }
+
+            if (mode != QuizMode.TYPING && source.size < 2) {
                 Toast.makeText(
                     this@QuizActivity,
                     "Çoktan seçmeli quiz için en az 2 kelime gerekli. Yazarak moduna geçildi.",
                     Toast.LENGTH_LONG
                 ).show()
                 mode = QuizMode.TYPING
-                chipGroupMode.check(R.id.chipModeTyping)
+                checkModeChip(mode)
             }
 
             allWords = loaded
             val now = System.currentTimeMillis()
-            val prioritized = loaded.sortedWith(
+            val prioritized = source.sortedWith(
                 compareBy<WordEntry> { it.learned }
                     .thenBy { if (!it.learned && it.dueAt <= now) 0 else 1 }
             )
-            // İlk gruptan karıştırarak 10 kelime seç
             val pool = prioritized.take(20).shuffled()
             questions.clear()
             questions.addAll((pool + prioritized.drop(20).shuffled()).take(MAX_QUESTIONS))
@@ -176,10 +218,15 @@ class QuizActivity : AppCompatActivity() {
         }
         mode = runCatching { QuizMode.valueOf(state.getString(STATE_MODE, QuizMode.EN_TR.name)) }
             .getOrDefault(QuizMode.EN_TR)
+        checkModeChip(mode)
+
         currentIndex = state.getInt(STATE_INDEX, 0)
         correctCount = state.getInt(STATE_CORRECT, 0)
         wrongCount = state.getInt(STATE_WRONG, 0)
-        answered = state.getBoolean(STATE_ANSWERED, false)
+        val wasAnswered = state.getBoolean(STATE_ANSWERED, false)
+        val savedSelectedIdx = state.getInt(STATE_SELECTED_CHOICE, -1)
+        val savedTyped = state.getString(STATE_TYPED_TEXT, "")
+        val savedLastCorrect = state.getBoolean(STATE_LAST_CORRECT, false)
         val savedChoices = state.getLongArray(STATE_CHOICES)?.toList().orEmpty()
 
         lifecycleScope.launch {
@@ -196,12 +243,23 @@ class QuizActivity : AppCompatActivity() {
             if (currentIndex >= questions.size) currentIndex = questions.lastIndex
             currentChoices = savedChoices
             showQuestion(generateChoices = savedChoices.isEmpty())
+
+            if (wasAnswered) {
+                answered = true
+                selectedChoiceIndex = savedSelectedIdx
+                lastTypedText = savedTyped
+                lastCorrect = savedLastCorrect
+                renderRestoredAnswer()
+            }
         }
     }
 
     private fun showQuestion(generateChoices: Boolean) {
         val target = questions.getOrNull(currentIndex) ?: return
         answered = false
+        selectedChoiceIndex = -1
+        lastTypedText = ""
+        lastCorrect = false
 
         tvProgress.text = "Soru ${currentIndex + 1} / ${questions.size}"
         tvScore.text = "Doğru: $correctCount  •  Yanlış: $wrongCount"
@@ -282,14 +340,8 @@ class QuizActivity : AppCompatActivity() {
         }
     }
 
-    private fun onChoiceSelected(index: Int) {
-        if (answered) return
-        val target = questions.getOrNull(currentIndex) ?: return
-        val selectedId = currentChoices.getOrNull(index) ?: return
-        answered = true
-        val isCorrect = selectedId == target.id
-
-        val correctIdx = currentChoices.indexOf(target.id)
+    private fun applyChoiceFeedbackColors(targetId: Long, chosenIdx: Int, isCorrect: Boolean) {
+        val correctIdx = currentChoices.indexOf(targetId)
         choiceButtons.forEachIndexed { idx, btn ->
             btn.isEnabled = false
             when {
@@ -298,14 +350,38 @@ class QuizActivity : AppCompatActivity() {
                     btn.setTextColor(getColor(R.color.success_text))
                     btn.strokeColor = ColorStateList.valueOf(getColor(R.color.success_text))
                 }
-                idx == index && !isCorrect -> {
+                idx == chosenIdx && !isCorrect -> {
                     btn.backgroundTintList = ColorStateList.valueOf(getColor(R.color.danger_bg))
                     btn.setTextColor(getColor(R.color.danger_text))
                     btn.strokeColor = ColorStateList.valueOf(getColor(R.color.danger_text))
                 }
             }
         }
+    }
 
+    private fun renderRestoredAnswer() {
+        val target = questions.getOrNull(currentIndex) ?: return
+        if (mode == QuizMode.TYPING) {
+            etTypingAnswer.setText(lastTypedText)
+            etTypingAnswer.isEnabled = false
+            btnCheckTyping.isEnabled = false
+            showFeedbackUi(target, lastCorrect, "Doğru cevap: ${target.word}")
+        } else {
+            applyChoiceFeedbackColors(target.id, selectedChoiceIndex, lastCorrect)
+            showFeedbackUi(target, lastCorrect, "${target.word} = ${target.turkish}")
+        }
+    }
+
+    private fun onChoiceSelected(index: Int) {
+        if (answered) return
+        val target = questions.getOrNull(currentIndex) ?: return
+        val selectedId = currentChoices.getOrNull(index) ?: return
+        answered = true
+        selectedChoiceIndex = index
+        val isCorrect = selectedId == target.id
+        lastCorrect = isCorrect
+
+        applyChoiceFeedbackColors(target.id, index, isCorrect)
         recordAnswer(target, isCorrect, "${target.word} = ${target.turkish}")
     }
 
@@ -318,15 +394,25 @@ class QuizActivity : AppCompatActivity() {
             return
         }
         answered = true
+        lastTypedText = input
         etTypingAnswer.isEnabled = false
         btnCheckTyping.isEnabled = false
         val expected = target.word.trim().replace(Regex("\\s+"), " ")
         val isCorrect = input.equals(expected, ignoreCase = true)
+        lastCorrect = isCorrect
         recordAnswer(target, isCorrect, "Doğru cevap: ${target.word}")
     }
 
     private fun recordAnswer(target: WordEntry, isCorrect: Boolean, revealText: String) {
         if (isCorrect) correctCount++ else wrongCount++
+        showFeedbackUi(target, isCorrect, revealText)
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            db.logQuizAnswer(target.id, isCorrect)
+        }
+    }
+
+    private fun showFeedbackUi(target: WordEntry, isCorrect: Boolean, revealText: String) {
         tvScore.text = "Doğru: $correctCount  •  Yanlış: $wrongCount"
         progressBar.progress = currentIndex + 1
 
@@ -347,10 +433,6 @@ class QuizActivity : AppCompatActivity() {
         btnNext.visibility = View.VISIBLE
         btnNext.isEnabled = true
         btnNext.text = if (currentIndex == questions.lastIndex) "Sonucu Gör" else "Sonraki →"
-
-        lifecycleScope.launch(Dispatchers.IO) {
-            db.logQuizAnswer(target.id, isCorrect)
-        }
     }
 
     private fun buildTypingHint(word: String): String {
@@ -391,10 +473,14 @@ class QuizActivity : AppCompatActivity() {
         outState.putLongArray(STATE_QUESTION_IDS, questions.map { it.id }.toLongArray())
         outState.putLongArray(STATE_CHOICES, currentChoices.toLongArray())
         outState.putString(STATE_MODE, mode.name)
+        outState.putString(STATE_TAG, activeTag)
         outState.putInt(STATE_INDEX, currentIndex)
         outState.putInt(STATE_CORRECT, correctCount)
         outState.putInt(STATE_WRONG, wrongCount)
         outState.putBoolean(STATE_ANSWERED, answered)
+        outState.putInt(STATE_SELECTED_CHOICE, selectedChoiceIndex)
+        outState.putString(STATE_TYPED_TEXT, if (answered) lastTypedText else etTypingAnswer.text.toString())
+        outState.putBoolean(STATE_LAST_CORRECT, lastCorrect)
     }
 
     override fun onDestroy() {
@@ -403,13 +489,18 @@ class QuizActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_TAG = "extra_tag"
         private const val MAX_QUESTIONS = 10
         private const val STATE_QUESTION_IDS = "quiz_q_ids"
         private const val STATE_CHOICES = "quiz_choices"
         private const val STATE_MODE = "quiz_mode"
+        private const val STATE_TAG = "quiz_tag"
         private const val STATE_INDEX = "quiz_index"
         private const val STATE_CORRECT = "quiz_correct"
         private const val STATE_WRONG = "quiz_wrong"
         private const val STATE_ANSWERED = "quiz_answered"
+        private const val STATE_SELECTED_CHOICE = "quiz_selected_choice"
+        private const val STATE_TYPED_TEXT = "quiz_typed_text"
+        private const val STATE_LAST_CORRECT = "quiz_last_correct"
     }
 }

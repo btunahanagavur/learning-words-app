@@ -13,48 +13,59 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.core.content.ContextCompat
+import java.util.concurrent.Executors
 
 class ReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
         if (!Prefs.isReminderEnabled(context)) return
 
-        // Yarınki hatırlatmayı hemen yeniden planla
-        ReminderScheduler.sync(context)
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        val executor = Executors.newSingleThreadExecutor()
+        executor.execute {
+            try {
+                // Yarınki hatırlatmayı hemen yeniden planla
+                ReminderScheduler.sync(appContext)
 
-        val stats = VocabDbHelper.getInstance(context).getStats()
-        if (stats.due <= 0) return
+                val stats = VocabDbHelper.getInstance(appContext).getStats()
+                if (stats.due <= 0) return@execute
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
-                context, Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-            if (!granted) return
-        }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val granted = ContextCompat.checkSelfPermission(
+                        appContext, Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (!granted) return@execute
+                }
 
-        createChannel(context)
+                createChannel(appContext)
 
-        val mainIntent = Intent(context, MainActivity::class.java)
-        val flashIntent = Intent(context, FlashcardActivity::class.java)
-        val pendingIntent: PendingIntent = TaskStackBuilder.create(context)
-            .addNextIntent(mainIntent)
-            .addNextIntent(flashIntent)
-            .getPendingIntent(
-                NOTIF_ID,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )!!
+                val mainIntent = Intent(appContext, MainActivity::class.java)
+                val flashIntent = Intent(appContext, FlashcardActivity::class.java)
+                val pendingIntent: PendingIntent = TaskStackBuilder.create(appContext)
+                    .addNextIntent(mainIntent)
+                    .addNextIntent(flashIntent)
+                    .getPendingIntent(
+                        NOTIF_ID,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )!!
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Tekrar zamanı!")
-            .setContentText("Bugün ${stats.due} kelimen tekrar bekliyor. 2 dakika ayırıp çalışmaya ne dersin?")
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
-            .setContentIntent(pendingIntent)
-            .build()
+                val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setContentTitle("Tekrar zamanı!")
+                    .setContentText("Bugün ${stats.due} kelimen tekrar bekliyor. 2 dakika ayırıp çalışmaya ne dersin?")
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setAutoCancel(true)
+                    .setContentIntent(pendingIntent)
+                    .build()
 
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIF_ID, notification)
+                runCatching {
+                    NotificationManagerCompat.from(appContext).notify(NOTIF_ID, notification)
+                }
+            } finally {
+                pendingResult.finish()
+                executor.shutdown()
+            }
         }
     }
 

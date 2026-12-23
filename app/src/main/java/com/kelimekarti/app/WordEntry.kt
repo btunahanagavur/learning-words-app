@@ -12,6 +12,7 @@ data class WordEntry(
     val antonyms: String = "",
     val level: String = "",
     val note: String = "",
+    val tags: String = "",
     val learned: Boolean = false,
     val lookupCount: Int = 1,
     val createdAt: Long = System.currentTimeMillis(),
@@ -26,4 +27,10 @@ data class WordEntry(
     val wrongCount: Int = 0
 ) {
     val isDue: Boolean get() = !learned && dueAt <= System.currentTimeMillis()
+
+    fun tagList(): List<String> =
+        tags.split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase() }
 }

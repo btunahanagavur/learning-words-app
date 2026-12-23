@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -40,6 +41,8 @@ class ProcessTextActivity : AppCompatActivity() {
     private var currentWord: String = ""
     /** Ekranda gösterilen sonuç */
     private var shownEntry: WordEntry? = null
+    /** Sonucun kaynağı ("Gemini AI", "Ücretsiz Sözlük" vb.) */
+    private var sourceLabel: String = ""
     /** Bu popup oturumunda yapılan kayıt (Geri Al için). null = henüz kaydedilmedi. */
     private var saveResult: UpsertResult? = null
     private var job: Job? = null
@@ -61,21 +64,41 @@ class ProcessTextActivity : AppCompatActivity() {
         tvPopupWord.text = currentWord
 
         // Ekran döndürme vb. sonrası yeniden çeviri yapma / sayacı tekrar artırma
+        val restoredSource = savedInstanceState?.getString(STATE_SOURCE_LABEL, "").orEmpty()
         val restoredId = savedInstanceState?.getLong(STATE_SAVED_ID, -1L) ?: -1L
         if (restoredId > 0) {
             val entry = db.getById(restoredId)
             if (entry != null) {
                 val wasExisting = savedInstanceState?.getBoolean(STATE_WAS_EXISTING, true) ?: true
                 saveResult = UpsertResult(restoredId, entry.lookupCount, wasExisting, null)
-                showResult(entry, fromLocal = false)
+                sourceLabel = restoredSource
+                showResult(entry, fromLocal = false, customHint = restoredSource.takeIf { it.isNotBlank() && it != "Gemini AI" })
                 return
             }
         }
         val restoredUnsaved = savedInstanceState?.let { restoreUnsavedEntry(it) }
         if (restoredUnsaved != null) {
-            showResult(restoredUnsaved, fromLocal = false)
+            sourceLabel = restoredSource
+            showResult(restoredUnsaved, fromLocal = false, customHint = restoredSource.takeIf { it.isNotBlank() && it != "Gemini AI" })
             return
         }
+        startLookup(forceRemote = false)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val newWord = GeminiTranslator.sanitizeInput(extractSelectedText(intent))
+        if (newWord.isEmpty()) {
+            Toast.makeText(this, "Seçili metin bulunamadı", Toast.LENGTH_SHORT).show()
+            return
+        }
+        job?.cancel()
+        currentWord = newWord
+        shownEntry = null
+        saveResult = null
+        sourceLabel = ""
+        tvPopupWord.text = currentWord
         startLookup(forceRemote = false)
     }
 
@@ -130,11 +153,12 @@ class ProcessTextActivity : AppCompatActivity() {
 
     /**
      * 1) Kelime defterde varsa anında yerelden göster (internet/kota gerekmez).
-     * 2) Yoksa ya da "Yenile" dendiyse Gemini'ye sor.
+     * 2) Yoksa ya da "Yenile" dendiyse TranslationEngine (Gemini AI veya Ücretsiz Sözlük) çağır.
      */
     private fun startLookup(forceRemote: Boolean) {
         job?.cancel()
-        showLoading()
+        val hadShownEntry = shownEntry != null
+        showLoading(keepPrevious = forceRemote && hadShownEntry)
         val autoSave = Prefs.isAutoSave(this)
         val apiKey = Prefs.getApiKey(this)
         val model = Prefs.getModel(this)
@@ -149,31 +173,40 @@ class ProcessTextActivity : AppCompatActivity() {
                         } else saveResult
                         saveResult = result ?: saveResult
                         val fresh = withContext(Dispatchers.IO) { db.getById(local.id) } ?: local
+                        sourceLabel = ""
                         showResult(fresh, fromLocal = true)
                         return@launch
                     }
                 }
 
-                val translated = runInterruptible(Dispatchers.IO) {
-                    GeminiTranslator.translate(currentWord, apiKey, model)
+                val output = runInterruptible(Dispatchers.IO) {
+                    TranslationEngine.translate(currentWord, apiKey, model)
                 }
+                val translated = output.entry
+                sourceLabel = output.sourceLabel
+                val sourceHint = if (output.usedFreeMode) {
+                    "Kaynak: ${output.sourceLabel}"
+                } else null
 
                 val previousResult = saveResult
                 if (forceRemote && previousResult != null) {
-                    // Yenile: içerik güncellenir, sayaç ikinci kez artırılmaz, Geri Al ilk hâle döner
                     val existing = withContext(Dispatchers.IO) {
                         db.findByWord(translated.word) ?: db.getById(previousResult.id)
                     }
                     if (existing != null) {
                         val updated = existing.copy(
-                            phonetic = translated.phonetic, partOfSpeech = translated.partOfSpeech,
-                            turkish = translated.turkish, exampleEn = translated.exampleEn,
-                            exampleTr = translated.exampleTr, synonyms = translated.synonyms,
-                            antonyms = translated.antonyms, level = translated.level
+                            phonetic = translated.phonetic.ifBlank { existing.phonetic },
+                            partOfSpeech = translated.partOfSpeech.ifBlank { existing.partOfSpeech },
+                            turkish = translated.turkish,
+                            exampleEn = translated.exampleEn.ifBlank { existing.exampleEn },
+                            exampleTr = translated.exampleTr.ifBlank { existing.exampleTr },
+                            synonyms = translated.synonyms.ifBlank { existing.synonyms },
+                            antonyms = translated.antonyms.ifBlank { existing.antonyms },
+                            level = translated.level.ifBlank { existing.level }
                         )
                         withContext(Dispatchers.IO) { db.updateWordContent(updated) }
                         WordWidgetProvider.requestUpdate(this@ProcessTextActivity)
-                        showResult(updated, fromLocal = false)
+                        showResult(updated, fromLocal = false, customHint = sourceHint)
                         return@launch
                     }
                 }
@@ -183,31 +216,42 @@ class ProcessTextActivity : AppCompatActivity() {
                     if (saveResult == null) saveResult = saved
                     val fresh = withContext(Dispatchers.IO) { db.getById(saved.id) } ?: translated
                     WordWidgetProvider.requestUpdate(this@ProcessTextActivity)
-                    showResult(fresh, fromLocal = false)
+                    showResult(fresh, fromLocal = false, customHint = sourceHint)
                 } else {
-                    showResult(translated, fromLocal = false)
+                    showResult(translated, fromLocal = false, customHint = sourceHint)
                 }
-            } catch (e: GeminiTranslator.TranslationException) {
-                showError(e.message ?: "Bir hata oluştu.", e.isConfigError)
-            } catch (e: kotlinx.coroutines.CancellationException) {
+            } catch (e: CancellationException) {
                 throw e
+            } catch (e: GeminiTranslator.TranslationException) {
+                handleError(e.message ?: "Bir hata oluştu.", e.isConfigError, keepExisting = forceRemote && hadShownEntry)
             } catch (e: Exception) {
-                showError(e.localizedMessage ?: "Bir hata oluştu.", false)
+                handleError(e.localizedMessage ?: "Bir hata oluştu.", false, keepExisting = forceRemote && hadShownEntry)
             }
         }
+    }
+
+    private fun handleError(message: String, isConfigError: Boolean, keepExisting: Boolean) {
+        if (keepExisting && shownEntry != null) {
+            layoutLoading.visibility = View.GONE
+            layoutError.visibility = View.GONE
+            layoutResult.visibility = View.VISIBLE
+            btnRefresh.isEnabled = true
+            Toast.makeText(this, "Yenilenemedi: $message", Toast.LENGTH_LONG).show()
+            return
+        }
+        showError(message, isConfigError)
     }
 
     private fun onUndoOrSave() {
         val result = saveResult
         val entry = shownEntry ?: return
         if (result == null) {
-            // Otomatik kayıt kapalı → elle kaydet
             lifecycleScope.launch {
                 val saved = withContext(Dispatchers.IO) { db.upsertWord(entry) }
                 saveResult = saved
                 val fresh = withContext(Dispatchers.IO) { db.getById(saved.id) } ?: entry
                 WordWidgetProvider.requestUpdate(this@ProcessTextActivity)
-                showResult(fresh, fromLocal = false)
+                showResult(fresh, fromLocal = false, customHint = sourceLabel.takeIf { it.isNotBlank() && it != "Gemini AI" }?.let { "Kaynak: $it" })
                 Toast.makeText(this@ProcessTextActivity, "Kaydedildi", Toast.LENGTH_SHORT).show()
             }
             return
@@ -218,7 +262,6 @@ class ProcessTextActivity : AppCompatActivity() {
                 if (!result.wasExisting) {
                     db.deleteWord(result.id)
                 } else if (prev != null) {
-                    // Mevcut kelime eski hâline (sayaç, öğrenildi durumu, anlam) döner; silinmez
                     db.restore(prev)
                 }
             }
@@ -232,18 +275,23 @@ class ProcessTextActivity : AppCompatActivity() {
         }
     }
 
-    private fun showLoading() {
+    private fun showLoading(keepPrevious: Boolean) {
         layoutLoading.visibility = View.VISIBLE
-        layoutResult.visibility = View.GONE
         layoutError.visibility = View.GONE
-        tvSavedBadge.visibility = View.GONE
-        tvPopupMeta.visibility = View.GONE
+        if (keepPrevious) {
+            btnRefresh.isEnabled = false
+        } else {
+            layoutResult.visibility = View.GONE
+            tvSavedBadge.visibility = View.GONE
+            tvPopupMeta.visibility = View.GONE
+        }
     }
 
-    private fun showResult(entry: WordEntry, fromLocal: Boolean) {
+    private fun showResult(entry: WordEntry, fromLocal: Boolean, customHint: String? = null) {
         if (isFinishing || isDestroyed) return
         val firstShow = shownEntry == null
         shownEntry = entry
+        btnRefresh.isEnabled = true
         layoutLoading.visibility = View.GONE
         layoutError.visibility = View.GONE
         layoutResult.visibility = View.VISIBLE
@@ -265,7 +313,17 @@ class ProcessTextActivity : AppCompatActivity() {
         tvPopupExampleEn.visibility = if (hasExample) View.VISIBLE else View.GONE
         tvPopupExampleTr.visibility = if (entry.exampleTr.isNotBlank()) View.VISIBLE else View.GONE
 
-        tvLocalHint.visibility = if (fromLocal) View.VISIBLE else View.GONE
+        when {
+            fromLocal -> {
+                tvLocalHint.text = "Defterindeki kayıt gösteriliyor (internetsiz). Güncel çeviri için Yenile'ye dokun."
+                tvLocalHint.visibility = View.VISIBLE
+            }
+            !customHint.isNullOrBlank() -> {
+                tvLocalHint.text = customHint
+                tvLocalHint.visibility = View.VISIBLE
+            }
+            else -> tvLocalHint.visibility = View.GONE
+        }
         btnRefresh.visibility = View.VISIBLE
 
         val result = saveResult
@@ -289,6 +347,7 @@ class ProcessTextActivity : AppCompatActivity() {
 
     private fun showError(message: String, isConfigError: Boolean) {
         if (isFinishing || isDestroyed) return
+        btnRefresh.isEnabled = true
         layoutLoading.visibility = View.GONE
         layoutResult.visibility = View.GONE
         layoutError.visibility = View.VISIBLE
@@ -309,12 +368,14 @@ class ProcessTextActivity : AppCompatActivity() {
             exampleTr = state.getString(STATE_UNSAVED_EX_TR, ""),
             synonyms = state.getString(STATE_UNSAVED_SYN, ""),
             antonyms = state.getString(STATE_UNSAVED_ANT, ""),
-            level = state.getString(STATE_UNSAVED_LEVEL, "")
+            level = state.getString(STATE_UNSAVED_LEVEL, ""),
+            tags = state.getString(STATE_UNSAVED_TAGS, "")
         )
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putString(STATE_SOURCE_LABEL, sourceLabel)
         val saved = saveResult
         if (saved != null) {
             outState.putLong(STATE_SAVED_ID, saved.id)
@@ -331,6 +392,7 @@ class ProcessTextActivity : AppCompatActivity() {
                 outState.putString(STATE_UNSAVED_SYN, e.synonyms)
                 outState.putString(STATE_UNSAVED_ANT, e.antonyms)
                 outState.putString(STATE_UNSAVED_LEVEL, e.level)
+                outState.putString(STATE_UNSAVED_TAGS, e.tags)
             }
         }
     }
@@ -344,6 +406,7 @@ class ProcessTextActivity : AppCompatActivity() {
         const val EXTRA_WORD = "extra_word"
         private const val STATE_SAVED_ID = "state_saved_id"
         private const val STATE_WAS_EXISTING = "state_was_existing"
+        private const val STATE_SOURCE_LABEL = "state_source_label"
         private const val STATE_UNSAVED_ID = "state_unsaved_id"
         private const val STATE_UNSAVED_WORD = "state_unsaved_word"
         private const val STATE_UNSAVED_PHONETIC = "state_unsaved_phonetic"
@@ -354,5 +417,6 @@ class ProcessTextActivity : AppCompatActivity() {
         private const val STATE_UNSAVED_SYN = "state_unsaved_syn"
         private const val STATE_UNSAVED_ANT = "state_unsaved_ant"
         private const val STATE_UNSAVED_LEVEL = "state_unsaved_level"
+        private const val STATE_UNSAVED_TAGS = "state_unsaved_tags"
     }
 }

@@ -7,11 +7,17 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
+import android.text.InputType
 import android.text.TextWatcher
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
@@ -20,7 +26,9 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -53,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvDueTitle: TextView
     private lateinit var tvStats: TextView
     private lateinit var etSearch: EditText
+    private lateinit var btnTagFilter: MaterialButton
     private lateinit var btnSort: MaterialButton
     private lateinit var chipGroupFilter: ChipGroup
     private lateinit var rvWords: RecyclerView
@@ -62,8 +71,40 @@ class MainActivity : AppCompatActivity() {
     private var currentFilter = FilterMode.ALL
     private var currentQuery = ""
     private var currentSort = SortMode.RECENT
+    private var currentTag = ""
     private var searchJob: Job? = null
     private var pendingReminderSwitch: MaterialSwitch? = null
+
+    private var activeEditDialog: AlertDialog? = null
+    private var activeEditExistingId: Long = -1L
+    private var activeEditViews: EditDialogViews? = null
+    private var activeSettingsDialog: AlertDialog? = null
+    private var activeSettingsViews: SettingsDialogViews? = null
+
+    private data class EditDialogViews(
+        val etWord: EditText,
+        val etTurkish: EditText,
+        val etPhonetic: EditText,
+        val etPos: EditText,
+        val etLevel: EditText,
+        val etExampleEn: EditText,
+        val etExampleTr: EditText,
+        val etSynonyms: EditText,
+        val etAntonyms: EditText,
+        val etNote: EditText,
+        val etTags: EditText
+    )
+
+    private data class SettingsDialogViews(
+        val etApiKey: EditText,
+        val etModel: EditText,
+        val swAutoSave: MaterialSwitch,
+        val swAutoSpeak: MaterialSwitch,
+        val swReminder: MaterialSwitch,
+        val chipGroupRate: ChipGroup,
+        val chipGroupTheme: ChipGroup,
+        var selectedHour: Int
+    )
 
     private val createJsonBackup = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -100,11 +141,14 @@ class MainActivity : AppCompatActivity() {
         db = VocabDbHelper.getInstance(this)
         speaker = Speaker(this)
         currentSort = Prefs.getSortMode(this)
+        currentTag = savedInstanceState?.getString(STATE_CURRENT_TAG).orEmpty()
 
         bindViews()
+        updateTagButton()
         setupList()
         setupListeners()
         handleOpenSettingsIntent(intent)
+        restoreOpenDialogs(savedInstanceState)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -126,6 +170,7 @@ class MainActivity : AppCompatActivity() {
         tvDueTitle = findViewById(R.id.tvDueTitle)
         tvStats = findViewById(R.id.tvStats)
         etSearch = findViewById(R.id.etSearch)
+        btnTagFilter = findViewById(R.id.btnTagFilter)
         btnSort = findViewById(R.id.btnSort)
         chipGroupFilter = findViewById(R.id.chipGroupFilter)
         rvWords = findViewById(R.id.rvWords)
@@ -150,6 +195,18 @@ class MainActivity : AppCompatActivity() {
         rvWords.layoutManager = LinearLayoutManager(this)
         rvWords.adapter = adapter
 
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = getColor(R.color.danger_text)
+        }
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }
+        val cornerPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, resources.displayMetrics)
+        val marginBottomPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10f, resources.displayMetrics)
+        val textPadPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 22f, resources.displayMetrics)
+
         val swipeCallback = object : ItemTouchHelper.SimpleCallback(
             0,
             ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
@@ -164,6 +221,41 @@ class MainActivity : AppCompatActivity() {
                 val pos = vh.bindingAdapterPosition
                 val entry = adapter.itemAt(pos) ?: return
                 deleteWithUndo(entry)
+            }
+
+            override fun onChildDraw(
+                c: Canvas,
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                dX: Float,
+                dY: Float,
+                actionState: Int,
+                isCurrentlyActive: Boolean
+            ) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX != 0f) {
+                    val itemView = viewHolder.itemView
+                    val top = itemView.top.toFloat()
+                    val bottom = itemView.bottom.toFloat() - marginBottomPx
+                    val rect = if (dX > 0) {
+                        RectF(itemView.left.toFloat(), top, itemView.left + dX, bottom)
+                    } else {
+                        RectF(itemView.right + dX, top, itemView.right.toFloat(), bottom)
+                    }
+                    c.drawRoundRect(rect, cornerPx, cornerPx, bgPaint)
+
+                    val label = "Sil"
+                    val textWidth = textPaint.measureText(label)
+                    val baseline = (top + bottom) / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
+                    val textX = if (dX > 0) {
+                        itemView.left + textPadPx
+                    } else {
+                        itemView.right - textPadPx - textWidth
+                    }
+                    if (kotlin.math.abs(dX) > textWidth + textPadPx * 1.5f) {
+                        c.drawText(label, textX, baseline, textPaint)
+                    }
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
             }
         }
         ItemTouchHelper(swipeCallback).attachToRecyclerView(rvWords)
@@ -180,6 +272,12 @@ class MainActivity : AppCompatActivity() {
                     startActivity(Intent(this, StatsActivity::class.java))
                     true
                 }
+                R.id.action_story -> {
+                    startActivity(Intent(this, StoryActivity::class.java).apply {
+                        if (currentTag.isNotBlank()) putExtra(StoryActivity.EXTRA_TAG, currentTag)
+                    })
+                    true
+                }
                 R.id.action_backup -> {
                     showBackupDialog()
                     true
@@ -193,6 +291,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         bannerApiKey.setOnClickListener { showSettingsDialog() }
+        findViewById<View>(R.id.btnDismissBanner).setOnClickListener {
+            Prefs.setFreeBannerDismissed(this, true)
+            bannerApiKey.visibility = View.GONE
+        }
 
         findViewById<MaterialButton>(R.id.btnFlashcards).setOnClickListener {
             lifecycleScope.launch {
@@ -200,11 +302,14 @@ class MainActivity : AppCompatActivity() {
                 if (stats.total == 0) {
                     Toast.makeText(this@MainActivity, "Önce birkaç kelime eklemelisin.", Toast.LENGTH_SHORT).show()
                 } else {
-                    startActivity(Intent(this@MainActivity, FlashcardActivity::class.java))
+                    startActivity(Intent(this@MainActivity, FlashcardActivity::class.java).apply {
+                        if (currentTag.isNotBlank()) putExtra(FlashcardActivity.EXTRA_TAG, currentTag)
+                    })
                 }
             }
         }
 
+        btnTagFilter.setOnClickListener { showTagFilterDialog() }
         btnSort.setOnClickListener { showSortDialog() }
         fabAdd.setOnClickListener { showAddWordDialog() }
 
@@ -239,16 +344,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateApiBanner() {
-        bannerApiKey.visibility = if (Prefs.getApiKey(this).isNotBlank()) View.GONE else View.VISIBLE
+        val showBanner = Prefs.getApiKey(this).isBlank() && !Prefs.isFreeBannerDismissed(this)
+        bannerApiKey.visibility = if (showBanner) View.VISIBLE else View.GONE
+    }
+
+    private fun updateTagButton() {
+        btnTagFilter.text = if (currentTag.isBlank()) "🏷️ Etiket" else "🏷️ $currentTag"
     }
 
     private fun refreshList() {
         val filter = currentFilter
         val query = currentQuery
         val sort = currentSort
+        val tag = currentTag
         lifecycleScope.launch {
             val (words, stats, streak) = withContext(Dispatchers.IO) {
-                Triple(db.getWords(filter, query, sort), db.getStats(), db.currentStreak())
+                Triple(db.getWords(filter, query, sort, tag), db.getStats(), db.currentStreak())
             }
             adapter.submitList(words)
             tvDueTitle.text = when {
@@ -267,8 +378,39 @@ class MainActivity : AppCompatActivity() {
             if (stats.total == 0) {
                 Toast.makeText(this@MainActivity, "Quiz için önce kelime eklemelisin.", Toast.LENGTH_SHORT).show()
             } else {
-                startActivity(Intent(this@MainActivity, QuizActivity::class.java))
+                startActivity(Intent(this@MainActivity, QuizActivity::class.java).apply {
+                    if (currentTag.isNotBlank()) putExtra(QuizActivity.EXTRA_TAG, currentTag)
+                })
             }
+        }
+    }
+
+    private fun showTagFilterDialog() {
+        lifecycleScope.launch {
+            val tags = withContext(Dispatchers.IO) { db.getAllTags() }
+            if (tags.isEmpty()) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Henüz etiket yok. Bir kelimeye dokunup düzenleyerek etiket ekleyebilirsin.",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@launch
+            }
+            val options = arrayOf("Tüm Etiketler") + tags.toTypedArray()
+            val checked = if (currentTag.isBlank()) 0 else {
+                val idx = tags.indexOfFirst { it.equals(currentTag, ignoreCase = true) }
+                if (idx >= 0) idx + 1 else 0
+            }
+            MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle("Etikete Göre Filtrele")
+                .setSingleChoiceItems(options, checked) { dialog, which ->
+                    currentTag = if (which == 0) "" else tags[which - 1]
+                    updateTagButton()
+                    refreshList()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("Kapat", null)
+                .show()
         }
     }
 
@@ -359,32 +501,64 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showEditWordDialog(existing: WordEntry?, prefillWord: String = "") {
+    private fun showEditWordDialog(
+        existing: WordEntry?,
+        prefillWord: String = "",
+        restoredDraft: WordEntry? = null
+    ) {
+        activeEditDialog?.dismiss()
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_edit_word, null)
-        val etWord = view.findViewById<EditText>(R.id.etEditWord)
-        val etTurkish = view.findViewById<EditText>(R.id.etEditTurkish)
-        val etPhonetic = view.findViewById<EditText>(R.id.etEditPhonetic)
-        val etPos = view.findViewById<EditText>(R.id.etEditPos)
-        val etLevel = view.findViewById<EditText>(R.id.etEditLevel)
-        val etExampleEn = view.findViewById<EditText>(R.id.etEditExampleEn)
-        val etExampleTr = view.findViewById<EditText>(R.id.etEditExampleTr)
-        val etSynonyms = view.findViewById<EditText>(R.id.etEditSynonyms)
-        val etAntonyms = view.findViewById<EditText>(R.id.etEditAntonyms)
-        val etNote = view.findViewById<EditText>(R.id.etEditNote)
+        val views = EditDialogViews(
+            etWord = view.findViewById(R.id.etEditWord),
+            etTurkish = view.findViewById(R.id.etEditTurkish),
+            etPhonetic = view.findViewById(R.id.etEditPhonetic),
+            etPos = view.findViewById(R.id.etEditPos),
+            etLevel = view.findViewById(R.id.etEditLevel),
+            etExampleEn = view.findViewById(R.id.etEditExampleEn),
+            etExampleTr = view.findViewById(R.id.etEditExampleTr),
+            etSynonyms = view.findViewById(R.id.etEditSynonyms),
+            etAntonyms = view.findViewById(R.id.etEditAntonyms),
+            etNote = view.findViewById(R.id.etEditNote),
+            etTags = view.findViewById(R.id.etEditTags)
+        )
+        val chipGroupTags = view.findViewById<ChipGroup>(R.id.chipGroupTagSuggestions)
 
-        if (existing != null) {
-            etWord.setText(existing.word)
-            etTurkish.setText(existing.turkish)
-            etPhonetic.setText(existing.phonetic)
-            etPos.setText(existing.partOfSpeech)
-            etLevel.setText(existing.level)
-            etExampleEn.setText(existing.exampleEn)
-            etExampleTr.setText(existing.exampleTr)
-            etSynonyms.setText(existing.synonyms)
-            etAntonyms.setText(existing.antonyms)
-            etNote.setText(existing.note)
+        val seed = restoredDraft ?: existing
+        if (seed != null) {
+            views.etWord.setText(seed.word)
+            views.etTurkish.setText(seed.turkish)
+            views.etPhonetic.setText(seed.phonetic)
+            views.etPos.setText(seed.partOfSpeech)
+            views.etLevel.setText(seed.level)
+            views.etExampleEn.setText(seed.exampleEn)
+            views.etExampleTr.setText(seed.exampleTr)
+            views.etSynonyms.setText(seed.synonyms)
+            views.etAntonyms.setText(seed.antonyms)
+            views.etNote.setText(seed.note)
+            views.etTags.setText(seed.tags)
         } else if (prefillWord.isNotEmpty()) {
-            etWord.setText(prefillWord)
+            views.etWord.setText(prefillWord)
+        }
+
+        val quickTags = listOf("Genel", "İş", "Dizi/Film", "YDS/IELTS", "Yazılım", "Günlük")
+        for (tag in quickTags) {
+            val chip = Chip(this).apply {
+                text = tag
+                isCheckable = false
+                setOnClickListener {
+                    val current = views.etTags.text.toString()
+                        .split(',')
+                        .map { it.trim() }
+                        .filter { it.isNotEmpty() }
+                        .toMutableList()
+                    val existingIdx = current.indexOfFirst { it.equals(tag, ignoreCase = true) }
+                    if (existingIdx >= 0) current.removeAt(existingIdx) else current.add(tag)
+                    val joined = current.joinToString(", ")
+                    views.etTags.setText(joined)
+                    views.etTags.setSelection(joined.length)
+                }
+            }
+            chipGroupTags.addView(chip)
         }
 
         val dialog = MaterialAlertDialogBuilder(this)
@@ -394,28 +568,47 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("Kaydet", null)
             .create()
 
+        activeEditDialog = dialog
+        activeEditExistingId = existing?.id ?: -1L
+        activeEditViews = views
+
+        dialog.setOnDismissListener {
+            if (activeEditDialog === dialog) {
+                activeEditDialog = null
+                activeEditViews = null
+                activeEditExistingId = -1L
+            }
+        }
+
         dialog.setOnShowListener {
-            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val word = etWord.text.toString().trim()
-                val turkish = etTurkish.text.toString().trim()
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val word = views.etWord.text.toString().trim()
+                val turkish = views.etTurkish.text.toString().trim()
                 if (word.isEmpty() || turkish.isEmpty()) {
                     Toast.makeText(this, "Kelime ve Türkçe anlam zorunludur.", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
-                val levelRaw = etLevel.text.toString().trim().uppercase(Locale.ROOT)
+                val levelRaw = views.etLevel.text.toString().trim().uppercase(Locale.ROOT)
                 val level = levelRaw.takeIf { it.matches(Regex("[ABC][12]")) }.orEmpty()
+                val tagsClean = views.etTags.text.toString()
+                    .split(',')
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinctBy { it.lowercase(Locale("tr", "TR")) }
+                    .joinToString(", ")
 
                 val target = (existing ?: WordEntry(word = word, turkish = turkish, exampleEn = "", exampleTr = "")).copy(
                     word = word,
                     turkish = turkish,
-                    phonetic = etPhonetic.text.toString().trim(),
-                    partOfSpeech = etPos.text.toString().trim(),
+                    phonetic = views.etPhonetic.text.toString().trim(),
+                    partOfSpeech = views.etPos.text.toString().trim(),
                     level = level,
-                    exampleEn = etExampleEn.text.toString().trim(),
-                    exampleTr = etExampleTr.text.toString().trim(),
-                    synonyms = etSynonyms.text.toString().trim(),
-                    antonyms = etAntonyms.text.toString().trim(),
-                    note = etNote.text.toString().trim()
+                    exampleEn = views.etExampleEn.text.toString().trim(),
+                    exampleTr = views.etExampleTr.text.toString().trim(),
+                    synonyms = views.etSynonyms.text.toString().trim(),
+                    antonyms = views.etAntonyms.text.toString().trim(),
+                    note = views.etNote.text.toString().trim(),
+                    tags = tagsClean
                 )
 
                 lifecycleScope.launch {
@@ -447,6 +640,7 @@ class MainActivity : AppCompatActivity() {
         val options = arrayOf(
             "JSON Yedekle (Tam Yedek)",
             "JSON Geri Yükle",
+            "Metin / Panodan İçe Aktar",
             "Anki Dışa Aktar (.txt)",
             "CSV Dışa Aktar (.csv)",
             "Panoya Metin Olarak Kopyala"
@@ -458,9 +652,10 @@ class MainActivity : AppCompatActivity() {
                 when (which) {
                     0 -> createJsonBackup.launch("kelimekarti-yedek-$date.json")
                     1 -> openJsonBackup.launch(arrayOf("application/json", "text/*", "*/*"))
-                    2 -> createAnkiBackup.launch("kelimekarti-anki-$date.txt")
-                    3 -> createCsvBackup.launch("kelimekarti-$date.csv")
-                    4 -> lifecycleScope.launch {
+                    2 -> showPlainTextImportDialog()
+                    3 -> createAnkiBackup.launch("kelimekarti-anki-$date.txt")
+                    4 -> createCsvBackup.launch("kelimekarti-$date.csv")
+                    5 -> lifecycleScope.launch {
                         val text = withContext(Dispatchers.IO) {
                             BackupManager.exportPlainText(db.getAllWords())
                         }
@@ -474,6 +669,71 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .setNegativeButton("Kapat", null)
+            .show()
+    }
+
+    private fun showPlainTextImportDialog() {
+        val pad = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 18f, resources.displayMetrics).toInt()
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+        val info = TextView(this).apply {
+            text = "Eski v1 pano yedeğini veya \"kelime = anlam\" biçimindeki satırları yapıştır:"
+            setTextColor(getColor(R.color.text_secondary))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        }
+        val etInput = EditText(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 180f, resources.displayMetrics).toInt()
+            ).apply { topMargin = pad / 2 }
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_input)
+            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+            hint = "1. ubiquitous (sıfat) = her yerde bulunan\n   EN: ...\n   TR: ..."
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            setPadding(pad / 2, pad / 2, pad / 2, pad / 2)
+            setTextColor(getColor(R.color.text_primary))
+            setHintTextColor(getColor(R.color.text_secondary))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        }
+        val btnPaste = MaterialButton(
+            this,
+            null,
+            com.google.android.material.R.attr.materialButtonOutlinedStyle
+        ).apply {
+            text = "Panodan Yapıştır"
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = pad / 2 }
+            setOnClickListener {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = cm.primaryClip?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString().orEmpty()
+                if (clip.isBlank()) {
+                    Toast.makeText(this@MainActivity, "Pano boş.", Toast.LENGTH_SHORT).show()
+                } else {
+                    etInput.setText(clip)
+                }
+            }
+        }
+        container.addView(info)
+        container.addView(etInput)
+        container.addView(btnPaste)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Metin / Panodan İçe Aktar")
+            .setView(container)
+            .setNegativeButton("İptal", null)
+            .setPositiveButton("Devam") { _, _ ->
+                val raw = etInput.text.toString()
+                val entries = BackupManager.parsePlainText(raw)
+                if (entries.isEmpty()) {
+                    Toast.makeText(this, "Geçerli kelime satırı bulunamadı.", Toast.LENGTH_LONG).show()
+                } else {
+                    askImportOverwrite(entries)
+                }
+            }
             .show()
     }
 
@@ -517,15 +777,18 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this@MainActivity, "Yedek dosyasında kelime bulunamadı.", Toast.LENGTH_SHORT).show()
                 return@launch
             }
-
-            MaterialAlertDialogBuilder(this@MainActivity)
-                .setTitle("Yedeği Geri Yükle")
-                .setMessage("Dosyada ${entries.size} kelime bulundu. Zaten kayıtlı olan kelimelerle ne yapılsın?")
-                .setNegativeButton("İptal", null)
-                .setNeutralButton("Sadece yenileri ekle") { _, _ -> runImport(entries, overwrite = false) }
-                .setPositiveButton("Mevcutları da güncelle") { _, _ -> runImport(entries, overwrite = true) }
-                .show()
+            askImportOverwrite(entries)
         }
+    }
+
+    private fun askImportOverwrite(entries: List<WordEntry>) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Yedeği Geri Yükle")
+            .setMessage("${entries.size} kelime bulundu. Zaten kayıtlı olan kelimelerle ne yapılsın?")
+            .setNegativeButton("İptal", null)
+            .setNeutralButton("Sadece yenileri ekle") { _, _ -> runImport(entries, overwrite = false) }
+            .setPositiveButton("Mevcutları da güncelle") { _, _ -> runImport(entries, overwrite = true) }
+            .show()
     }
 
     private fun runImport(entries: List<WordEntry>, overwrite: Boolean) {
@@ -546,38 +809,84 @@ class MainActivity : AppCompatActivity() {
         clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
     }
 
-    private fun showSettingsDialog() {
+    private fun showSettingsDialog(restored: Bundle? = null) {
+        activeSettingsDialog?.dismiss()
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
         val tvLink = view.findViewById<TextView>(R.id.tvGetApiKeyLink)
         val etApiKey = view.findViewById<EditText>(R.id.etApiKey)
+        val btnToggleKey = view.findViewById<MaterialButton>(R.id.btnToggleKeyVisibility)
         val etModel = view.findViewById<EditText>(R.id.etModel)
         val chipModelFlash = view.findViewById<Chip>(R.id.chipModelFlash)
         val chipModelLite = view.findViewById<Chip>(R.id.chipModelLite)
         val chipModelPro = view.findViewById<Chip>(R.id.chipModelPro)
         val btnTest = view.findViewById<MaterialButton>(R.id.btnTestConnection)
         val tvTestStatus = view.findViewById<TextView>(R.id.tvTestStatus)
+        val chipGroupTheme = view.findViewById<ChipGroup>(R.id.chipGroupTheme)
         val swAutoSave = view.findViewById<MaterialSwitch>(R.id.swAutoSave)
         val swAutoSpeak = view.findViewById<MaterialSwitch>(R.id.swAutoSpeak)
         val chipGroupRate = view.findViewById<ChipGroup>(R.id.chipGroupSpeechRate)
         val swReminder = view.findViewById<MaterialSwitch>(R.id.swReminder)
         val btnReminderTime = view.findViewById<MaterialButton>(R.id.btnReminderTime)
 
-        etApiKey.setText(Prefs.getApiKey(this))
-        etModel.setText(Prefs.getModel(this))
-        swAutoSave.isChecked = Prefs.isAutoSave(this)
-        swAutoSpeak.isChecked = Prefs.isAutoSpeak(this)
-        swReminder.isChecked = Prefs.isReminderEnabled(this)
-
-        val currentRate = Prefs.getSpeechRate(this)
-        when {
-            currentRate <= 0.78f -> chipGroupRate.check(R.id.chipRateSlow)
-            currentRate >= 1.02f -> chipGroupRate.check(R.id.chipRateFast)
-            else -> chipGroupRate.check(R.id.chipRateNormal)
+        var keyVisible = false
+        btnToggleKey.setOnClickListener {
+            val selStart = etApiKey.selectionStart
+            val selEnd = etApiKey.selectionEnd
+            keyVisible = !keyVisible
+            etApiKey.inputType = if (keyVisible) {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            } else {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            btnToggleKey.text = if (keyVisible) "Gizle" else "Göster"
+            if (selStart >= 0 && selEnd >= 0) {
+                etApiKey.setSelection(selStart.coerceAtMost(etApiKey.text.length), selEnd.coerceAtMost(etApiKey.text.length))
+            }
         }
 
-        var selectedHour = Prefs.getReminderHour(this)
+        if (restored != null) {
+            etApiKey.setText(restored.getString(STATE_SET_KEY, ""))
+            etModel.setText(restored.getString(STATE_SET_MODEL, Prefs.DEFAULT_MODEL))
+            swAutoSave.isChecked = restored.getBoolean(STATE_SET_AUTO_SAVE, true)
+            swAutoSpeak.isChecked = restored.getBoolean(STATE_SET_AUTO_SPEAK, false)
+            swReminder.isChecked = restored.getBoolean(STATE_SET_REMINDER, false)
+            chipGroupRate.check(restored.getInt(STATE_SET_RATE_CHIP, R.id.chipRateNormal))
+            chipGroupTheme.check(restored.getInt(STATE_SET_THEME_CHIP, R.id.chipThemeSystem))
+        } else {
+            etApiKey.setText(Prefs.getApiKey(this))
+            etModel.setText(Prefs.getModel(this))
+            swAutoSave.isChecked = Prefs.isAutoSave(this)
+            swAutoSpeak.isChecked = Prefs.isAutoSpeak(this)
+            swReminder.isChecked = Prefs.isReminderEnabled(this)
+
+            val currentRate = Prefs.getSpeechRate(this)
+            when {
+                currentRate <= 0.78f -> chipGroupRate.check(R.id.chipRateSlow)
+                currentRate >= 1.02f -> chipGroupRate.check(R.id.chipRateFast)
+                else -> chipGroupRate.check(R.id.chipRateNormal)
+            }
+
+            when (Prefs.getThemeMode(this)) {
+                AppCompatDelegate.MODE_NIGHT_NO -> chipGroupTheme.check(R.id.chipThemeLight)
+                AppCompatDelegate.MODE_NIGHT_YES -> chipGroupTheme.check(R.id.chipThemeDark)
+                else -> chipGroupTheme.check(R.id.chipThemeSystem)
+            }
+        }
+
+        val stateHolder = SettingsDialogViews(
+            etApiKey = etApiKey,
+            etModel = etModel,
+            swAutoSave = swAutoSave,
+            swAutoSpeak = swAutoSpeak,
+            swReminder = swReminder,
+            chipGroupRate = chipGroupRate,
+            chipGroupTheme = chipGroupTheme,
+            selectedHour = restored?.getInt(STATE_SET_HOUR, Prefs.getReminderHour(this))
+                ?: Prefs.getReminderHour(this)
+        )
+
         fun updateTimeBtn() {
-            btnReminderTime.text = String.format(Locale.US, "Hatırlatma saati: %02d:00", selectedHour)
+            btnReminderTime.text = String.format(Locale.US, "Hatırlatma saati: %02d:00", stateHolder.selectedHour)
             btnReminderTime.isEnabled = swReminder.isChecked
         }
         updateTimeBtn()
@@ -607,9 +916,9 @@ class MainActivity : AppCompatActivity() {
 
         btnReminderTime.setOnClickListener {
             TimePickerDialog(this, { _, hourOfDay, _ ->
-                selectedHour = hourOfDay
+                stateHolder.selectedHour = hourOfDay
                 updateTimeBtn()
-            }, selectedHour, 0, true).show()
+            }, stateHolder.selectedHour, 0, true).show()
         }
 
         btnTest.setOnClickListener {
@@ -636,12 +945,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("Ayarlar")
             .setView(view)
             .setNegativeButton("İptal", null)
             .setPositiveButton("Kaydet") { _, _ ->
-                Prefs.setApiKey(this, etApiKey.text.toString())
+                val newKey = etApiKey.text.toString()
+                Prefs.setApiKey(this, newKey)
+                if (newKey.isBlank()) Prefs.setFreeBannerDismissed(this, false)
                 Prefs.setModel(this, etModel.text.toString())
                 Prefs.setAutoSave(this, swAutoSave.isChecked)
                 Prefs.setAutoSpeak(this, swAutoSpeak.isChecked)
@@ -652,20 +963,128 @@ class MainActivity : AppCompatActivity() {
                 }
                 Prefs.setSpeechRate(this, rate)
                 Prefs.setReminderEnabled(this, swReminder.isChecked)
-                Prefs.setReminderHour(this, selectedHour)
+                Prefs.setReminderHour(this, stateHolder.selectedHour)
                 ReminderScheduler.sync(this)
+
+                val newTheme = when (chipGroupTheme.checkedChipId) {
+                    R.id.chipThemeLight -> AppCompatDelegate.MODE_NIGHT_NO
+                    R.id.chipThemeDark -> AppCompatDelegate.MODE_NIGHT_YES
+                    else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                }
+                val oldTheme = Prefs.getThemeMode(this)
+                Prefs.setThemeMode(this, newTheme)
                 updateApiBanner()
                 Toast.makeText(this, "Ayarlar kaydedildi", Toast.LENGTH_SHORT).show()
+                if (newTheme != oldTheme) {
+                    AppCompatDelegate.setDefaultNightMode(newTheme)
+                }
             }
-            .show()
+            .create()
+
+        activeSettingsDialog = dialog
+        activeSettingsViews = stateHolder
+        dialog.setOnDismissListener {
+            if (activeSettingsDialog === dialog) {
+                activeSettingsDialog = null
+                activeSettingsViews = null
+            }
+        }
+        dialog.show()
+    }
+
+    private fun restoreOpenDialogs(state: Bundle?) {
+        if (state == null) return
+        if (state.getBoolean(STATE_EDIT_OPEN, false)) {
+            val existingId = state.getLong(STATE_EDIT_EXISTING_ID, -1L)
+            val draft = WordEntry(
+                id = existingId.coerceAtLeast(0L),
+                word = state.getString(STATE_EDIT_WORD, ""),
+                turkish = state.getString(STATE_EDIT_TURKISH, ""),
+                phonetic = state.getString(STATE_EDIT_PHONETIC, ""),
+                partOfSpeech = state.getString(STATE_EDIT_POS, ""),
+                level = state.getString(STATE_EDIT_LEVEL, ""),
+                exampleEn = state.getString(STATE_EDIT_EX_EN, ""),
+                exampleTr = state.getString(STATE_EDIT_EX_TR, ""),
+                synonyms = state.getString(STATE_EDIT_SYN, ""),
+                antonyms = state.getString(STATE_EDIT_ANT, ""),
+                note = state.getString(STATE_EDIT_NOTE, ""),
+                tags = state.getString(STATE_EDIT_TAGS, "")
+            )
+            lifecycleScope.launch {
+                val existing = if (existingId > 0) {
+                    withContext(Dispatchers.IO) { db.getById(existingId) }
+                } else null
+                showEditWordDialog(existing, restoredDraft = draft)
+            }
+        } else if (state.getBoolean(STATE_SET_OPEN, false)) {
+            showSettingsDialog(restored = state)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_CURRENT_TAG, currentTag)
+        val editV = activeEditViews
+        if (activeEditDialog?.isShowing == true && editV != null) {
+            outState.putBoolean(STATE_EDIT_OPEN, true)
+            outState.putLong(STATE_EDIT_EXISTING_ID, activeEditExistingId)
+            outState.putString(STATE_EDIT_WORD, editV.etWord.text.toString())
+            outState.putString(STATE_EDIT_TURKISH, editV.etTurkish.text.toString())
+            outState.putString(STATE_EDIT_PHONETIC, editV.etPhonetic.text.toString())
+            outState.putString(STATE_EDIT_POS, editV.etPos.text.toString())
+            outState.putString(STATE_EDIT_LEVEL, editV.etLevel.text.toString())
+            outState.putString(STATE_EDIT_EX_EN, editV.etExampleEn.text.toString())
+            outState.putString(STATE_EDIT_EX_TR, editV.etExampleTr.text.toString())
+            outState.putString(STATE_EDIT_SYN, editV.etSynonyms.text.toString())
+            outState.putString(STATE_EDIT_ANT, editV.etAntonyms.text.toString())
+            outState.putString(STATE_EDIT_NOTE, editV.etNote.text.toString())
+            outState.putString(STATE_EDIT_TAGS, editV.etTags.text.toString())
+        }
+        val setV = activeSettingsViews
+        if (activeSettingsDialog?.isShowing == true && setV != null) {
+            outState.putBoolean(STATE_SET_OPEN, true)
+            outState.putString(STATE_SET_KEY, setV.etApiKey.text.toString())
+            outState.putString(STATE_SET_MODEL, setV.etModel.text.toString())
+            outState.putBoolean(STATE_SET_AUTO_SAVE, setV.swAutoSave.isChecked)
+            outState.putBoolean(STATE_SET_AUTO_SPEAK, setV.swAutoSpeak.isChecked)
+            outState.putBoolean(STATE_SET_REMINDER, setV.swReminder.isChecked)
+            outState.putInt(STATE_SET_RATE_CHIP, setV.chipGroupRate.checkedChipId)
+            outState.putInt(STATE_SET_THEME_CHIP, setV.chipGroupTheme.checkedChipId)
+            outState.putInt(STATE_SET_HOUR, setV.selectedHour)
+        }
     }
 
     override fun onDestroy() {
+        activeEditDialog?.dismiss()
+        activeSettingsDialog?.dismiss()
         speaker.shutdown()
         super.onDestroy()
     }
 
     companion object {
         const val EXTRA_OPEN_SETTINGS = "extra_open_settings"
+        private const val STATE_CURRENT_TAG = "state_current_tag"
+        private const val STATE_EDIT_OPEN = "state_edit_open"
+        private const val STATE_EDIT_EXISTING_ID = "state_edit_existing_id"
+        private const val STATE_EDIT_WORD = "state_edit_word"
+        private const val STATE_EDIT_TURKISH = "state_edit_turkish"
+        private const val STATE_EDIT_PHONETIC = "state_edit_phonetic"
+        private const val STATE_EDIT_POS = "state_edit_pos"
+        private const val STATE_EDIT_LEVEL = "state_edit_level"
+        private const val STATE_EDIT_EX_EN = "state_edit_ex_en"
+        private const val STATE_EDIT_EX_TR = "state_edit_ex_tr"
+        private const val STATE_EDIT_SYN = "state_edit_syn"
+        private const val STATE_EDIT_ANT = "state_edit_ant"
+        private const val STATE_EDIT_NOTE = "state_edit_note"
+        private const val STATE_EDIT_TAGS = "state_edit_tags"
+        private const val STATE_SET_OPEN = "state_set_open"
+        private const val STATE_SET_KEY = "state_set_key"
+        private const val STATE_SET_MODEL = "state_set_model"
+        private const val STATE_SET_AUTO_SAVE = "state_set_auto_save"
+        private const val STATE_SET_AUTO_SPEAK = "state_set_auto_speak"
+        private const val STATE_SET_REMINDER = "state_set_reminder"
+        private const val STATE_SET_RATE_CHIP = "state_set_rate_chip"
+        private const val STATE_SET_THEME_CHIP = "state_set_theme_chip"
+        private const val STATE_SET_HOUR = "state_set_hour"
     }
 }

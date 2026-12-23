@@ -12,7 +12,18 @@ import java.net.UnknownHostException
 
 object GeminiTranslator {
 
-    class TranslationException(message: String, val isConfigError: Boolean = false) : Exception(message)
+    class TranslationException(
+        message: String,
+        val isConfigError: Boolean = false,
+        val isNetworkOffline: Boolean = false
+    ) : Exception(message)
+
+    data class StoryResult(
+        val title: String,
+        val storyEn: String,
+        val storyTr: String,
+        val usedModel: String
+    )
 
     private const val MAX_INPUT_LENGTH = 120
 
@@ -28,6 +39,18 @@ object GeminiTranslator {
         return (if (lastSpace > 40) cut.substring(0, lastSpace) else cut).trim()
     }
 
+    fun sanitizeModel(model: String): String =
+        model.trim()
+            .removePrefix("models/")
+            .replace(Regex("[^a-zA-Z0-9._-]"), "")
+            .ifEmpty { Prefs.DEFAULT_MODEL }
+
+    /** Gemma / düşünen modellerin metin içine sızdırabileceği `<thought>...</thought>` bloklarını temizler. */
+    internal fun stripThoughtTags(raw: String): String = raw
+        .replace(Regex("<thought>.*?</thought>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)), "")
+        .replace(Regex("<\\|thought\\|>.*?<\\|/thought\\|>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)), "")
+        .trim()
+
     fun translate(word: String, apiKey: String, model: String): WordEntry {
         if (apiKey.isBlank()) {
             throw TranslationException(
@@ -41,48 +64,53 @@ object GeminiTranslator {
             throw TranslationException("Geçerli bir kelime seçilmedi.")
         }
 
-        val cleanModel = sanitizeModel(model)
-
-        // Önce hızlı mod (thinking kapalı) ile dene; model desteklemiyorsa sade istekle tekrar dene.
-        val useThinkingOff = cleanModel.contains("flash")
-        var attempt = 0
-        var disableThinkingConfig = !useThinkingOff
-        while (true) {
-            attempt++
-            try {
-                val text = callApi(cleanWord, apiKey.trim(), cleanModel, includeThinkingConfig = !disableThinkingConfig)
-                return parseResult(text, cleanWord)
-            } catch (e: HttpError) {
-                when {
-                    e.code == 400 && !disableThinkingConfig -> {
-                        disableThinkingConfig = true // thinkingConfig desteklenmiyor olabilir
-                    }
-                    (e.code == 429 || e.code == 500 || e.code == 503) && attempt < 3 -> {
-                        Thread.sleep(1200L * attempt)
-                    }
-                    else -> throw TranslationException(friendlyHttpMessage(e.code, cleanModel, e.body), e.code in listOf(400, 401, 403, 404))
-                }
-            } catch (e: TranslationException) {
-                throw e
-            } catch (e: UnknownHostException) {
-                throw TranslationException("İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.")
-            } catch (e: SocketTimeoutException) {
-                if (attempt < 2) continue
-                throw TranslationException("Sunucu zamanında yanıt vermedi. Tekrar dene.")
-            } catch (e: InterruptedException) {
-                throw TranslationException("İşlem iptal edildi.")
-            } catch (e: Exception) {
-                val detail = e.localizedMessage ?: "Bilinmeyen hata"
-                throw TranslationException("Bağlantı veya ayrıştırma hatası: $detail")
-            }
-        }
+        val (text, _) = callWithFallback(
+            prompt = buildPrompt(cleanWord),
+            apiKey = apiKey.trim(),
+            preferredModel = sanitizeModel(model),
+            initialThinkingLevel = "MINIMAL"
+        )
+        return parseResult(text, cleanWord)
     }
 
-    fun sanitizeModel(model: String): String =
-        model.trim()
-            .removePrefix("models/")
-            .replace(Regex("[^a-zA-Z0-9._-]"), "")
-            .ifEmpty { Prefs.DEFAULT_MODEL }
+    fun generateStory(
+        words: List<WordEntry>,
+        level: String,
+        apiKey: String,
+        model: String
+    ): StoryResult {
+        if (apiKey.isBlank()) {
+            throw TranslationException(
+                "Hikâye üretmek için Ayarlar'dan ücretsiz Gemini API anahtarını gir.",
+                isConfigError = true
+            )
+        }
+        val cleanWords = words.map { it.word.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (cleanWords.size < 2) {
+            throw TranslationException("Hikâye üretmek için en az 2 kelime gerekli.")
+        }
+        val safeLevel = level.uppercase().takeIf { it.matches(Regex("[ABC][12]")) } ?: "B1"
+
+        val (text, usedModel) = callWithFallback(
+            prompt = buildStoryPrompt(cleanWords, safeLevel),
+            apiKey = apiKey.trim(),
+            preferredModel = sanitizeModel(model),
+            initialThinkingLevel = "LOW"
+        )
+
+        val parsed = try {
+            JSONObject(extractJsonObject(stripThoughtTags(text)))
+        } catch (_: Exception) {
+            throw TranslationException("Hikâye yanıtı anlaşılamadı, tekrar dene.")
+        }
+        val storyEn = parsed.optString("storyEn", "").trim()
+        val storyTr = parsed.optString("storyTr", "").trim()
+        val title = parsed.optString("title", "Mini Hikâye").trim().ifEmpty { "Mini Hikâye" }
+        if (storyEn.isEmpty()) {
+            throw TranslationException("Hikâye boş döndü, tekrar dene.")
+        }
+        return StoryResult(title = title, storyEn = storyEn, storyTr = storyTr, usedModel = usedModel)
+    }
 
     /** API anahtarı ve model adını hafif bir GET isteğiyle doğrular; model görünen adını döner. */
     fun testConnection(apiKey: String, model: String): String {
@@ -111,9 +139,9 @@ object GeminiTranslator {
             return json.optString("displayName").ifBlank { cleanModel }
         } catch (e: TranslationException) {
             throw e
-        } catch (e: UnknownHostException) {
-            throw TranslationException("İnternet bağlantısı yok.")
-        } catch (e: SocketTimeoutException) {
+        } catch (_: UnknownHostException) {
+            throw TranslationException("İnternet bağlantısı yok.", isNetworkOffline = true)
+        } catch (_: SocketTimeoutException) {
             throw TranslationException("Sunucu zamanında yanıt vermedi.")
         } catch (e: Exception) {
             throw TranslationException("Bağlantı hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
@@ -122,10 +150,99 @@ object GeminiTranslator {
         }
     }
 
+    private fun callWithFallback(
+        prompt: String,
+        apiKey: String,
+        preferredModel: String,
+        initialThinkingLevel: String
+    ): Pair<String, String> {
+        val modelsToTry = (listOf(preferredModel) + Prefs.FALLBACK_MODELS).distinct()
+        var lastError: TranslationException? = null
+
+        for (candidateModel in modelsToTry) {
+            var thinkingLevel: String? = initialThinkingLevel
+            var includeJsonMime = true
+            var attempt = 0
+
+            modelLoop@ while (true) {
+                attempt++
+                try {
+                    val text = callApi(
+                        prompt = prompt,
+                        apiKey = apiKey,
+                        model = candidateModel,
+                        thinkingLevel = thinkingLevel,
+                        includeJsonMime = includeJsonMime
+                    )
+                    return text to candidateModel
+                } catch (e: HttpError) {
+                    val bodyLower = e.body.lowercase()
+                    when {
+                        e.code == 401 || e.code == 403 -> {
+                            throw TranslationException(
+                                friendlyHttpMessage(e.code, candidateModel, e.body),
+                                isConfigError = true
+                            )
+                        }
+                        e.code == 400 && bodyLower.contains("api key") -> {
+                            throw TranslationException(
+                                friendlyHttpMessage(e.code, candidateModel, e.body),
+                                isConfigError = true
+                            )
+                        }
+                        e.code == 400 && thinkingLevel != null -> {
+                            thinkingLevel = if (thinkingLevel == "MINIMAL") "LOW" else null
+                            continue@modelLoop
+                        }
+                        e.code == 400 && includeJsonMime -> {
+                            includeJsonMime = false
+                            continue@modelLoop
+                        }
+                        (e.code == 500 || e.code == 503) && attempt < 2 -> {
+                            Thread.sleep(900L * attempt)
+                            continue@modelLoop
+                        }
+                        e.code == 429 || e.code == 404 || e.code == 500 || e.code == 503 -> {
+                            // Kota doldu / model kullanılamıyor → sıradaki ücretsiz modele otomatik geç
+                            lastError = TranslationException(
+                                friendlyHttpMessage(e.code, candidateModel, e.body),
+                                isConfigError = false
+                            )
+                            break@modelLoop
+                        }
+                        else -> {
+                            throw TranslationException(
+                                friendlyHttpMessage(e.code, candidateModel, e.body),
+                                isConfigError = e.code == 400
+                            )
+                        }
+                    }
+                } catch (e: TranslationException) {
+                    throw e
+                } catch (_: UnknownHostException) {
+                    throw TranslationException(
+                        "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
+                        isNetworkOffline = true
+                    )
+                } catch (_: SocketTimeoutException) {
+                    if (attempt < 2) continue@modelLoop
+                    lastError = TranslationException("Sunucu zamanında yanıt vermedi. Tekrar dene.")
+                    break@modelLoop
+                } catch (_: InterruptedException) {
+                    throw TranslationException("İşlem iptal edildi.")
+                } catch (e: Exception) {
+                    val detail = e.localizedMessage ?: "Bilinmeyen hata"
+                    throw TranslationException("Bağlantı veya ayrıştırma hatası: $detail")
+                }
+            }
+        }
+
+        throw lastError ?: TranslationException("Ücretsiz Gemini modellerine şu an ulaşılamıyor.")
+    }
+
     private class HttpError(val code: Int, val body: String) : Exception("HTTP $code")
 
     private fun buildPrompt(cleanWord: String): String {
-        // Kullanıcı metni JSON olarak kaçışlanır; prompt enjeksiyonu ve tırnak bozulması önlenir.
         val quoted = JSONObject.quote(cleanWord)
         return """
             You are a concise English-to-Turkish vocabulary tutor.
@@ -153,24 +270,46 @@ object GeminiTranslator {
         """.trimIndent()
     }
 
-    private fun callApi(cleanWord: String, apiKey: String, model: String, includeThinkingConfig: Boolean): String {
+    private fun buildStoryPrompt(words: List<String>, level: String): String {
+        val quotedList = words.joinToString(", ") { JSONObject.quote(it) }
+        return """
+            You are an engaging English tutor for Turkish learners.
+            Write a cohesive, memorable short story (110 to 160 words) at CEFR level $level.
+            You MUST naturally include ALL of these target English words/phrases in the story: $quotedList.
+
+            Return ONLY a valid JSON object (no markdown, no explanation) with these exact keys:
+            {
+              "title": "short catchy English title",
+              "storyEn": "the English short story using all target words naturally",
+              "storyTr": "natural Turkish translation of the entire story"
+            }
+        """.trimIndent()
+    }
+
+    private fun callApi(
+        prompt: String,
+        apiKey: String,
+        model: String,
+        thinkingLevel: String?,
+        includeJsonMime: Boolean
+    ): String {
         val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
 
         val requestBody = JSONObject().apply {
             put(
                 "contents",
                 JSONArray().put(
-                    JSONObject().put("parts", JSONArray().put(JSONObject().put("text", buildPrompt(cleanWord))))
+                    JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt)))
                 )
             )
             put(
                 "generationConfig",
                 JSONObject().apply {
-                    put("temperature", 0.3)
-                    put("responseMimeType", "application/json")
-                    if (includeThinkingConfig) {
-                        // Düşünme modunu kapatmak yanıtı ~10 kat hızlandırır
-                        put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
+                    if (includeJsonMime) {
+                        put("responseMimeType", "application/json")
+                    }
+                    if (thinkingLevel != null) {
+                        put("thinkingConfig", JSONObject().put("thinkingLevel", thinkingLevel))
                     }
                 }
             )
@@ -182,7 +321,6 @@ object GeminiTranslator {
             readTimeout = 30_000
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-            // Anahtar URL yerine header'da: loglara/proxy'lere sızmaz
             setRequestProperty("x-goog-api-key", apiKey)
         }
 
@@ -207,7 +345,6 @@ object GeminiTranslator {
             }
             val parts = candidates.getJSONObject(0).optJSONObject("content")?.optJSONArray("parts")
                 ?: throw TranslationException("Model boş yanıt döndü, tekrar dene.")
-            // Bazı modellerde ilk part "thought" olabilir; metin içeren son part'ı al
             var text = ""
             for (i in 0 until parts.length()) {
                 val p = parts.getJSONObject(i)
@@ -222,8 +359,8 @@ object GeminiTranslator {
 
     private fun parseResult(rawText: String, cleanWord: String): WordEntry {
         val parsed = try {
-            JSONObject(extractJsonObject(rawText))
-        } catch (e: Exception) {
+            JSONObject(extractJsonObject(stripThoughtTags(rawText)))
+        } catch (_: Exception) {
             throw TranslationException("Yanıt anlaşılamadı, tekrar dene.")
         }
 
