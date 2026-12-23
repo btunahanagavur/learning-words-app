@@ -8,7 +8,7 @@ import org.json.JSONObject
  */
 object BackupManager {
 
-    private const val BACKUP_VERSION = 2
+    private const val BACKUP_VERSION = 3
 
     fun exportJson(words: List<WordEntry>, now: Long = System.currentTimeMillis()): String {
         val arr = JSONArray()
@@ -24,6 +24,7 @@ object BackupManager {
                 put("antonyms", w.antonyms)
                 put("level", w.level)
                 put("note", w.note)
+                put("tags", w.tags)
                 put("learned", w.learned)
                 put("lookupCount", w.lookupCount)
                 put("createdAt", w.createdAt)
@@ -44,7 +45,7 @@ object BackupManager {
         }.toString(2)
     }
 
-    /** v2 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
+    /** v1/v2/v3 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
     fun parseJson(json: String, now: Long = System.currentTimeMillis()): List<WordEntry> {
         val trimmed = json.trim().removePrefix("\uFEFF")
         val arr = when {
@@ -71,6 +72,7 @@ object BackupManager {
                     antonyms = obj.optString("antonyms", ""),
                     level = obj.optString("level", ""),
                     note = obj.optString("note", ""),
+                    tags = obj.optString("tags", ""),
                     learned = obj.optBoolean("learned", false),
                     lookupCount = obj.optInt("lookupCount", 1).coerceAtLeast(1),
                     createdAt = obj.optLong("createdAt", now),
@@ -89,10 +91,59 @@ object BackupManager {
         return result
     }
 
+    /**
+     * Düz metin / eski v1 pano yedeğini ayrıştırır. Desteklenen biçimler:
+     * 1) `1. ubiquitous (sıfat) = her yerde bulunan` + sonraki `EN:` / `TR:` satırları
+     * 2) `ubiquitous = her yerde bulunan`, `ubiquitous - her yerde bulunan`, `ubiquitous: her yerde bulunan`
+     */
+    fun parsePlainText(raw: String, now: Long = System.currentTimeMillis()): List<WordEntry> {
+        val result = mutableListOf<WordEntry>()
+        val headerRegex = Regex("^\\s*(?:\\d+[.)]\\s*)?(.+?)\\s*(?:\\(([^)]+)\\))?\\s*(?:=|\\s-\\s|\\s–\\s|:)\\s*(.+?)\\s*$")
+
+        for (rawLine in raw.lines()) {
+            val line = rawLine.trim()
+            if (line.isEmpty()) continue
+
+            if (line.startsWith("EN:", ignoreCase = true)) {
+                if (result.isNotEmpty()) {
+                    val last = result.removeAt(result.lastIndex)
+                    result.add(last.copy(exampleEn = line.substring(3).trim()))
+                }
+                continue
+            }
+            if (line.startsWith("TR:", ignoreCase = true)) {
+                if (result.isNotEmpty()) {
+                    val last = result.removeAt(result.lastIndex)
+                    result.add(last.copy(exampleTr = line.substring(3).trim()))
+                }
+                continue
+            }
+
+            val m = headerRegex.matchEntire(line) ?: continue
+            val word = m.groupValues[1].trim()
+            val pos = m.groupValues[2].trim()
+            val turkish = m.groupValues[3].trim()
+            if (word.isEmpty() || turkish.isEmpty()) continue
+            result.add(
+                WordEntry(
+                    word = word,
+                    partOfSpeech = pos,
+                    turkish = turkish,
+                    exampleEn = "",
+                    exampleTr = "",
+                    createdAt = now,
+                    updatedAt = now,
+                    dueAt = now
+                )
+            )
+        }
+        return result
+    }
+
     /** Excel ve Google Sheets uyumlu UTF-8 BOM'lu RFC-4180 CSV. */
     fun exportCsv(words: List<WordEntry>): String = buildString {
         append("\uFEFF")
-        append("Word,Turkish,Phonetic,PartOfSpeech,Level,ExampleEN,ExampleTR,Synonyms,Antonyms,Note,Learned,LookupCount\r\n")
+        append("Word,Turkish,Phonetic,PartOfSpeech,Level,ExampleEN,ExampleTR,Synonyms,Antonyms,Note,Tags,Learned,LookupCount\r\n")
         for (w in words) {
             val cols = listOf(
                 w.word,
@@ -105,6 +156,7 @@ object BackupManager {
                 w.synonyms,
                 w.antonyms,
                 w.note,
+                w.tags,
                 if (w.learned) "1" else "0",
                 w.lookupCount.toString()
             )
@@ -125,6 +177,7 @@ object BackupManager {
             if (w.note.isNotBlank()) backParts.add("Not: ${w.note}")
             val tags = buildList {
                 if (w.level.isNotBlank()) add(w.level)
+                w.tagList().forEach { add(it.replace(' ', '_')) }
                 add(if (w.learned) "learned" else "learning")
             }.joinToString(" ")
             append(tsvEscape(front))

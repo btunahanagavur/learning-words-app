@@ -62,6 +62,7 @@ class VocabDbHelper private constructor(context: Context) :
             """.trimIndent()
         )
         addV2Columns(db)
+        addV3Columns(db)
         createReviewTable(db)
     }
 
@@ -77,6 +78,9 @@ class VocabDbHelper private constructor(context: Context) :
                     "$COL_SRS_REPS = 3, $COL_DUE_AT = ${now + Srs.LEARNED_THRESHOLD_DAYS * DAY_MS} " +
                     "WHERE $COL_LEARNED = 1"
             )
+        }
+        if (oldVersion < 3) {
+            addV3Columns(db)
         }
     }
 
@@ -96,6 +100,10 @@ class VocabDbHelper private constructor(context: Context) :
             "$COL_WRONG INTEGER NOT NULL DEFAULT 0"
         )
         columns.forEach { db.execSQL("ALTER TABLE $TABLE_WORDS ADD COLUMN $it") }
+    }
+
+    private fun addV3Columns(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE $TABLE_WORDS ADD COLUMN $COL_TAGS TEXT NOT NULL DEFAULT ''")
     }
 
     private fun createReviewTable(db: SQLiteDatabase) {
@@ -136,14 +144,16 @@ class VocabDbHelper private constructor(context: Context) :
         return result
     }
 
-    /** Türkçe karakterleri de doğru eşleştiren (İ/ı/Ş...) bellek içi filtreleme + sıralama. */
+    /** Türkçe karakterleri de doğru eşleştiren (İ/ı/Ş...) bellek içi filtreleme + etiket + sıralama. */
     fun getWords(
         filter: FilterMode = FilterMode.ALL,
         query: String = "",
-        sort: SortMode = SortMode.RECENT
+        sort: SortMode = SortMode.RECENT,
+        tag: String = ""
     ): List<WordEntry> {
         val now = System.currentTimeMillis()
         val q = foldForSearch(query.trim())
+        val tagFilter = tag.trim()
         val filtered = getAllWords().filter { e ->
             val passFilter = when (filter) {
                 FilterMode.ALL -> true
@@ -151,8 +161,9 @@ class VocabDbHelper private constructor(context: Context) :
                 FilterMode.LEARNED -> e.learned
                 FilterMode.DUE -> !e.learned && e.dueAt <= now
             }
-            passFilter && (q.isEmpty() || listOf(
-                e.word, e.turkish, e.exampleEn, e.exampleTr, e.synonyms, e.note
+            val passTag = tagFilter.isEmpty() || e.tagList().any { it.equals(tagFilter, ignoreCase = true) }
+            passFilter && passTag && (q.isEmpty() || listOf(
+                e.word, e.turkish, e.exampleEn, e.exampleTr, e.synonyms, e.note, e.tags
             ).any { foldForSearch(it).contains(q) })
         }
         val trCollator = java.text.Collator.getInstance(Locale("tr", "TR"))
@@ -172,14 +183,24 @@ class VocabDbHelper private constructor(context: Context) :
         }
     }
 
-    fun getDueWords(now: Long = System.currentTimeMillis()): List<WordEntry> {
+    fun getDueWords(now: Long = System.currentTimeMillis(), tag: String = ""): List<WordEntry> {
         val result = mutableListOf<WordEntry>()
         readableDatabase.query(
             TABLE_WORDS, null,
             "$COL_LEARNED = 0 AND $COL_DUE_AT <= ?", arrayOf(now.toString()),
             null, null, "$COL_DUE_AT ASC"
         ).use { c -> while (c.moveToNext()) result.add(c.toEntry()) }
-        return result
+        val tagFilter = tag.trim()
+        return if (tagFilter.isEmpty()) result
+        else result.filter { e -> e.tagList().any { it.equals(tagFilter, ignoreCase = true) } }
+    }
+
+    fun getAllTags(): List<String> {
+        val trCollator = java.text.Collator.getInstance(Locale("tr", "TR"))
+        return getAllWords()
+            .flatMap { it.tagList() }
+            .distinctBy { it.lowercase(Locale("tr", "TR")) }
+            .sortedWith { a, b -> trCollator.compare(a, b) }
     }
 
     fun getStats(): Stats {
@@ -255,12 +276,16 @@ class VocabDbHelper private constructor(context: Context) :
         try {
             val existing = findByWord(entry.word)
             val result = if (existing != null) {
+                val mergedTags = (existing.tagList() + entry.tagList())
+                    .distinctBy { it.lowercase(Locale("tr", "TR")) }
+                    .joinToString(", ")
                 val merged = if (overwriteContent) {
                     existing.copy(
                         word = entry.word.trim(),
                         phonetic = entry.phonetic, partOfSpeech = entry.partOfSpeech,
                         turkish = entry.turkish, exampleEn = entry.exampleEn, exampleTr = entry.exampleTr,
-                        synonyms = entry.synonyms, antonyms = entry.antonyms, level = entry.level
+                        synonyms = entry.synonyms, antonyms = entry.antonyms, level = entry.level,
+                        tags = mergedTags
                     )
                 } else {
                     existing.copy(
@@ -271,7 +296,8 @@ class VocabDbHelper private constructor(context: Context) :
                         exampleTr = existing.exampleTr.ifBlank { entry.exampleTr },
                         synonyms = existing.synonyms.ifBlank { entry.synonyms },
                         antonyms = existing.antonyms.ifBlank { entry.antonyms },
-                        level = existing.level.ifBlank { entry.level }
+                        level = existing.level.ifBlank { entry.level },
+                        tags = mergedTags
                     )
                 }
                 val updated = registerLookupOn(merged)
@@ -361,6 +387,23 @@ class VocabDbHelper private constructor(context: Context) :
         writeFull(db, updated)
         logActivity(db, entry.id, correct, "review", now)
         return updated
+    }
+
+    /** Pratik modu: SRS aralığını veya öğrenildi durumunu değiştirmez, sadece istatistik/seri kaydeder. */
+    fun logPracticeReview(wordId: Long, correct: Boolean) {
+        val db = writableDatabase
+        val col = if (correct) COL_CORRECT else COL_WRONG
+        db.execSQL("UPDATE $TABLE_WORDS SET $col = $col + 1 WHERE $COL_ID = ?", arrayOf(wordId))
+        logActivity(db, wordId, correct, "practice", System.currentTimeMillis())
+    }
+
+    fun deleteLatestReview(wordId: Long) {
+        writableDatabase.execSQL(
+            "DELETE FROM $TABLE_REVIEWS WHERE $COL_ID = (" +
+                "SELECT $COL_ID FROM $TABLE_REVIEWS WHERE $COL_R_WORD_ID = ? ORDER BY $COL_R_AT DESC, $COL_ID DESC LIMIT 1" +
+                ")",
+            arrayOf(wordId)
+        )
     }
 
     fun logQuizAnswer(wordId: Long, correct: Boolean) {
@@ -468,6 +511,7 @@ class VocabDbHelper private constructor(context: Context) :
         antonyms = str(COL_ANTONYMS),
         level = str(COL_LEVEL),
         note = str(COL_NOTE),
+        tags = str(COL_TAGS),
         learned = int(COL_LEARNED) == 1,
         lookupCount = int(COL_LOOKUP_COUNT),
         createdAt = long(COL_CREATED_AT),
@@ -494,6 +538,7 @@ class VocabDbHelper private constructor(context: Context) :
         put(COL_ANTONYMS, antonyms)
         put(COL_LEVEL, level)
         put(COL_NOTE, note)
+        put(COL_TAGS, tags)
         put(COL_LEARNED, if (learned) 1 else 0)
         put(COL_LOOKUP_COUNT, lookupCount)
         put(COL_CREATED_AT, createdAt)
@@ -509,7 +554,7 @@ class VocabDbHelper private constructor(context: Context) :
 
     companion object {
         private const val DB_NAME = "kelimekarti.db"
-        private const val DB_VERSION = 2
+        private const val DB_VERSION = 3
         private const val DAY_MS = 24L * 60 * 60 * 1000
 
         private const val TABLE_WORDS = "words"
@@ -531,6 +576,7 @@ class VocabDbHelper private constructor(context: Context) :
         private const val COL_ANTONYMS = "antonyms"
         private const val COL_LEVEL = "level"
         private const val COL_NOTE = "note"
+        private const val COL_TAGS = "tags"
         private const val COL_SRS_INTERVAL = "srs_interval"
         private const val COL_SRS_EASE = "srs_ease"
         private const val COL_SRS_REPS = "srs_reps"

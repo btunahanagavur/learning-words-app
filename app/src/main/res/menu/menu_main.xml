@@ -10,6 +10,10 @@
         android:title="İstatistik"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_story"
+        android:title="@string/action_story"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_backup"
         android:title="Yedekle / Geri Yükle"
         app:showAsAction="never" />

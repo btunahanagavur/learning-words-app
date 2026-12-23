@@ -38,6 +38,7 @@ class WordAdapter(
         private val tvExampleEn: TextView = itemView.findViewById(R.id.tvExampleEn)
         private val tvExampleTr: TextView = itemView.findViewById(R.id.tvExampleTr)
         private val tvNote: TextView = itemView.findViewById(R.id.tvNote)
+        private val tvTags: TextView = itemView.findViewById(R.id.tvTags)
         private val cbLearned: CheckBox = itemView.findViewById(R.id.cbLearned)
         private val tvDue: TextView = itemView.findViewById(R.id.tvDue)
 
@@ -67,6 +68,14 @@ class WordAdapter(
             if (entry.note.isNotBlank()) noteParts.add("📝 ${entry.note}")
             tvNote.text = noteParts.joinToString("\n")
             tvNote.visibility = if (noteParts.isNotEmpty()) View.VISIBLE else View.GONE
+
+            val tagList = entry.tagList()
+            if (tagList.isNotEmpty()) {
+                tvTags.text = "🏷️ ${tagList.joinToString(", ")}"
+                tvTags.visibility = View.VISIBLE
+            } else {
+                tvTags.visibility = View.GONE
+            }
 
             tvDue.text = Srs.dueLabel(entry)
             tvDue.setTextColor(

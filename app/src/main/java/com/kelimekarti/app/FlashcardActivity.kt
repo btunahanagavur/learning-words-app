@@ -18,11 +18,18 @@ import kotlin.math.roundToInt
 
 class FlashcardActivity : AppCompatActivity() {
 
+    private data class UndoRecord(
+        val previous: WordEntry,
+        val wasAgain: Boolean,
+        val wasPractice: Boolean
+    )
+
     private lateinit var db: VocabDbHelper
     private lateinit var speaker: Speaker
 
     private lateinit var tvProgress: TextView
     private lateinit var tvMode: TextView
+    private lateinit var btnUndoCard: MaterialButton
     private lateinit var btnDirection: MaterialButton
     private lateinit var progressBar: LinearProgressIndicator
     private lateinit var tvPrompt: TextView
@@ -44,12 +51,15 @@ class FlashcardActivity : AppCompatActivity() {
     private lateinit var btnGradeEasy: MaterialButton
 
     private val deck = mutableListOf<WordEntry>()
+    private val undoStack = ArrayDeque<UndoRecord>()
     private var initialTotal = 0
     private var completedCount = 0
     private var sessionCorrect = 0
     private var sessionWrong = 0
     private var isRevealed = false
     private var isReverse = false
+    private var isPracticeMode = false
+    private var activeTag = ""
     private var deckModeLabel = ""
     private var reviewedAny = false
 
@@ -60,6 +70,8 @@ class FlashcardActivity : AppCompatActivity() {
         db = VocabDbHelper.getInstance(this)
         speaker = Speaker(this)
         isReverse = Prefs.isFlashReverse(this)
+        activeTag = savedInstanceState?.getString(STATE_TAG)
+            ?: intent.getStringExtra(EXTRA_TAG).orEmpty()
         bindViews()
 
         if (savedInstanceState != null) {
@@ -72,6 +84,7 @@ class FlashcardActivity : AppCompatActivity() {
     private fun bindViews() {
         tvProgress = findViewById(R.id.tvFlashProgress)
         tvMode = findViewById(R.id.tvFlashMode)
+        btnUndoCard = findViewById(R.id.btnUndoCard)
         btnDirection = findViewById(R.id.btnDirection)
         progressBar = findViewById(R.id.progressFlash)
         tvPrompt = findViewById(R.id.tvFlashPrompt)
@@ -93,8 +106,10 @@ class FlashcardActivity : AppCompatActivity() {
         btnGradeEasy = findViewById(R.id.btnGradeEasy)
 
         updateDirectionButton()
+        updateUndoButton()
 
         findViewById<MaterialButton>(R.id.btnBackFlashcard).setOnClickListener { finish() }
+        btnUndoCard.setOnClickListener { undoLastGrade() }
 
         btnDirection.setOnClickListener {
             isReverse = !isReverse
@@ -136,23 +151,35 @@ class FlashcardActivity : AppCompatActivity() {
         btnDirection.text = if (isReverse) "TR→EN" else "EN→TR"
     }
 
+    private fun updateUndoButton() {
+        btnUndoCard.visibility = if (undoStack.isNotEmpty()) View.VISIBLE else View.GONE
+        btnUndoCard.isEnabled = undoStack.isNotEmpty()
+    }
+
     private fun loadDeck() {
         lifecycleScope.launch {
-            val (loaded, label) = withContext(Dispatchers.IO) {
-                val due = db.getDueWords()
+            val tagPrefix = if (activeTag.isNotBlank()) "[$activeTag] " else ""
+            val triple = withContext(Dispatchers.IO) {
+                val due = db.getDueWords(tag = activeTag)
                 when {
-                    due.isNotEmpty() -> due.shuffled() to "Tekrar zamanı"
+                    due.isNotEmpty() -> Triple(due.shuffled(), "${tagPrefix}Tekrar zamanı", false)
                     else -> {
-                        val learning = db.getWords(FilterMode.LEARNING)
+                        val learning = db.getWords(FilterMode.LEARNING, tag = activeTag)
                         if (learning.isNotEmpty()) {
-                            learning.shuffled() to "Öğrenilecekler"
+                            Triple(learning.shuffled(), "${tagPrefix}Pratik modu (SRS değişmez)", true)
                         } else {
-                            db.getAllWords().shuffled() to "Tüm kelimeler"
+                            val taggedAll = db.getWords(FilterMode.ALL, tag = activeTag)
+                            if (taggedAll.isNotEmpty()) {
+                                Triple(taggedAll.shuffled(), "${tagPrefix}Pratik modu (SRS değişmez)", true)
+                            } else {
+                                Triple(db.getAllWords().shuffled(), "Pratik modu (SRS değişmez)", true)
+                            }
                         }
                     }
                 }
             }
 
+            val loaded = triple.first
             if (loaded.isEmpty()) {
                 Toast.makeText(this@FlashcardActivity, "Çalışılacak kelime bulunamadı.", Toast.LENGTH_SHORT).show()
                 finish()
@@ -160,12 +187,15 @@ class FlashcardActivity : AppCompatActivity() {
             }
 
             deck.clear()
+            undoStack.clear()
             deck.addAll(loaded)
-            deckModeLabel = label
+            deckModeLabel = triple.second
+            isPracticeMode = triple.third
             initialTotal = deck.size
             completedCount = 0
             sessionCorrect = 0
             sessionWrong = 0
+            updateUndoButton()
             showCurrentCard(keepRevealed = false, autoSpeak = true)
         }
     }
@@ -181,6 +211,7 @@ class FlashcardActivity : AppCompatActivity() {
         sessionCorrect = state.getInt(STATE_CORRECT, 0)
         sessionWrong = state.getInt(STATE_WRONG, 0)
         isRevealed = state.getBoolean(STATE_REVEALED, false)
+        isPracticeMode = state.getBoolean(STATE_PRACTICE, false)
         deckModeLabel = state.getString(STATE_MODE_LABEL, "Tekrar zamanı")
         reviewedAny = state.getBoolean(STATE_REVIEWED_ANY, false)
 
@@ -194,6 +225,7 @@ class FlashcardActivity : AppCompatActivity() {
             }
             deck.clear()
             deck.addAll(restored)
+            updateUndoButton()
             showCurrentCard(keepRevealed = isRevealed, autoSpeak = false)
         }
     }
@@ -240,10 +272,17 @@ class FlashcardActivity : AppCompatActivity() {
         tvNote.text = if (item.note.isNotBlank()) "Not: ${item.note}" else ""
         tvNote.visibility = if (item.note.isNotBlank()) View.VISIBLE else View.GONE
 
-        btnGradeAgain.text = "${Srs.Grade.AGAIN.label}\n${Srs.preview(item, Srs.Grade.AGAIN)}"
-        btnGradeHard.text = "${Srs.Grade.HARD.label}\n${Srs.preview(item, Srs.Grade.HARD)}"
-        btnGradeGood.text = "${Srs.Grade.GOOD.label}\n${Srs.preview(item, Srs.Grade.GOOD)}"
-        btnGradeEasy.text = "${Srs.Grade.EASY.label}\n${Srs.preview(item, Srs.Grade.EASY)}"
+        if (isPracticeMode) {
+            btnGradeAgain.text = "${Srs.Grade.AGAIN.label}\nTekrar"
+            btnGradeHard.text = "${Srs.Grade.HARD.label}\nPratik"
+            btnGradeGood.text = "${Srs.Grade.GOOD.label}\nPratik"
+            btnGradeEasy.text = "${Srs.Grade.EASY.label}\nPratik"
+        } else {
+            btnGradeAgain.text = "${Srs.Grade.AGAIN.label}\n${Srs.preview(item, Srs.Grade.AGAIN)}"
+            btnGradeHard.text = "${Srs.Grade.HARD.label}\n${Srs.preview(item, Srs.Grade.HARD)}"
+            btnGradeGood.text = "${Srs.Grade.GOOD.label}\n${Srs.preview(item, Srs.Grade.GOOD)}"
+            btnGradeEasy.text = "${Srs.Grade.EASY.label}\n${Srs.preview(item, Srs.Grade.EASY)}"
+        }
 
         if (keepRevealed) {
             tvTapHint.visibility = View.GONE
@@ -278,22 +317,32 @@ class FlashcardActivity : AppCompatActivity() {
         if (deck.isEmpty()) return
         val current = deck.removeAt(0)
         reviewedAny = true
+        val wasAgain = grade == Srs.Grade.AGAIN
+        undoStack.addLast(UndoRecord(previous = current, wasAgain = wasAgain, wasPractice = isPracticeMode))
 
-        if (grade == Srs.Grade.AGAIN) {
+        if (wasAgain) {
             sessionWrong++
         } else {
             sessionCorrect++
             completedCount++
         }
+        updateUndoButton()
 
         setGradeButtonsEnabled(false)
         lifecycleScope.launch {
-            val updated = withContext(Dispatchers.IO) { db.applyReview(current, grade) }
+            val nextEntry = withContext(Dispatchers.IO) {
+                if (isPracticeMode) {
+                    db.logPracticeReview(current.id, !wasAgain)
+                    current
+                } else {
+                    db.applyReview(current, grade)
+                }
+            }
             setGradeButtonsEnabled(true)
 
-            if (grade == Srs.Grade.AGAIN) {
+            if (wasAgain) {
                 val insertAt = minOf(3, deck.size)
-                deck.add(insertAt, updated)
+                deck.add(insertAt, nextEntry)
             }
 
             if (deck.isEmpty()) {
@@ -307,22 +356,51 @@ class FlashcardActivity : AppCompatActivity() {
         }
     }
 
+    private fun undoLastGrade() {
+        val record = undoStack.removeLastOrNull() ?: return
+        updateUndoButton()
+
+        if (record.wasAgain) {
+            sessionWrong = (sessionWrong - 1).coerceAtLeast(0)
+            val requeuedIdx = deck.indexOfFirst { it.id == record.previous.id }
+            if (requeuedIdx >= 0) deck.removeAt(requeuedIdx)
+        } else {
+            sessionCorrect = (sessionCorrect - 1).coerceAtLeast(0)
+            completedCount = (completedCount - 1).coerceAtLeast(0)
+        }
+
+        deck.add(0, record.previous)
+        setGradeButtonsEnabled(false)
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                db.restore(record.previous)
+                db.deleteLatestReview(record.previous.id)
+            }
+            setGradeButtonsEnabled(true)
+            WordWidgetProvider.requestUpdate(this@FlashcardActivity)
+            showCurrentCard(keepRevealed = true, autoSpeak = false)
+            Toast.makeText(this@FlashcardActivity, "Son kart geri alındı", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun setGradeButtonsEnabled(enabled: Boolean) {
         btnGradeAgain.isEnabled = enabled
         btnGradeHard.isEnabled = enabled
         btnGradeGood.isEnabled = enabled
         btnGradeEasy.isEnabled = enabled
+        btnUndoCard.isEnabled = enabled && undoStack.isNotEmpty()
     }
 
     private fun showFinishedDialog() {
         val totalAnswers = sessionCorrect + sessionWrong
         val accuracy = if (totalAnswers > 0) ((sessionCorrect * 100.0) / totalAnswers).roundToInt() else 0
+        val modeNote = if (isPracticeMode) "\n(Pratik modu: SRS aralıkları değişmedi)" else ""
         MaterialAlertDialogBuilder(this)
             .setTitle("Harika!")
             .setMessage(
                 "Bu turdaki $initialTotal kelimeyi tamamladın.\n\n" +
                     "Toplam cevap: $totalAnswers\n" +
-                    "Başarı oranı: %$accuracy"
+                    "Başarı oranı: %$accuracy$modeNote"
             )
             .setCancelable(false)
             .setNegativeButton("Ana Sayfa") { _, _ -> finish() }
@@ -338,6 +416,8 @@ class FlashcardActivity : AppCompatActivity() {
         outState.putInt(STATE_CORRECT, sessionCorrect)
         outState.putInt(STATE_WRONG, sessionWrong)
         outState.putBoolean(STATE_REVEALED, isRevealed)
+        outState.putBoolean(STATE_PRACTICE, isPracticeMode)
+        outState.putString(STATE_TAG, activeTag)
         outState.putString(STATE_MODE_LABEL, deckModeLabel)
         outState.putBoolean(STATE_REVIEWED_ANY, reviewedAny)
     }
@@ -355,12 +435,15 @@ class FlashcardActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_TAG = "extra_tag"
         private const val STATE_DECK_IDS = "deck_ids"
         private const val STATE_TOTAL = "total"
         private const val STATE_COMPLETED = "completed"
         private const val STATE_CORRECT = "correct"
         private const val STATE_WRONG = "wrong"
         private const val STATE_REVEALED = "revealed"
+        private const val STATE_PRACTICE = "practice"
+        private const val STATE_TAG = "tag"
         private const val STATE_MODE_LABEL = "mode_label"
         private const val STATE_REVIEWED_ANY = "reviewed_any"
     }

@@ -12,7 +12,10 @@
     </queries>
 
     <application
+        android:name=".KelimeKartiApp"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -47,9 +50,15 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".StoryActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".ProcessTextActivity"
             android:exported="true"
             android:label="@string/process_text_label"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.KelimeKarti.Popup"
             android:taskAffinity=""
             android:excludeFromRecents="true">

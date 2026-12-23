@@ -1,6 +1,7 @@
 package com.kelimekarti.app
 
 import android.app.PendingIntent
+import android.app.TaskStackBuilder
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -64,6 +65,13 @@ class WordWidgetProvider : AppWidgetProvider() {
                 Intent(context, MainActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            val openFlashcardsIntent = TaskStackBuilder.create(context)
+                .addNextIntent(Intent(context, MainActivity::class.java))
+                .addNextIntent(Intent(context, FlashcardActivity::class.java))
+                .getPendingIntent(
+                    2,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
             val nextIntent = PendingIntent.getBroadcast(
                 context,
                 1,
@@ -75,6 +83,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                 val views = RemoteViews(context.packageName, R.layout.widget_word)
                 views.setOnClickPendingIntent(R.id.widgetRoot, openAppIntent)
                 views.setOnClickPendingIntent(R.id.btnWidgetNext, nextIntent)
+                views.setOnClickPendingIntent(R.id.tvWidgetDue, openFlashcardsIntent ?: openAppIntent)
 
                 if (entry == null) {
                     views.setTextViewText(R.id.tvWidgetWord, "KelimeKartı")
@@ -82,7 +91,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.tvWidgetTurkish, "Henüz kelime yok")
                     views.setTextViewText(R.id.tvWidgetExample, "Uygulamayı açıp ilk kelimeni ekle.")
                     views.setViewVisibility(R.id.tvWidgetExample, View.VISIBLE)
-                    views.setTextViewText(R.id.tvWidgetDue, "")
+                    views.setViewVisibility(R.id.tvWidgetDue, View.GONE)
                 } else {
                     views.setTextViewText(R.id.tvWidgetWord, entry.word)
                     val meta = WordFormat.meta(entry)
@@ -100,10 +109,11 @@ class WordWidgetProvider : AppWidgetProvider() {
                         views.setViewVisibility(R.id.tvWidgetExample, View.GONE)
                     }
                     val dueText = when {
-                        stats.due > 0 -> "${stats.due} kelime tekrar bekliyor"
+                        stats.due > 0 -> "${stats.due} kelime tekrar bekliyor →"
                         else -> "Bugünkü tekrarlar tamam ✓"
                     }
                     views.setTextViewText(R.id.tvWidgetDue, dueText)
+                    views.setViewVisibility(R.id.tvWidgetDue, View.VISIBLE)
                 }
 
                 manager.updateAppWidget(widgetId, views)

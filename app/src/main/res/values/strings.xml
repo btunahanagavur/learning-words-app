@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">KelimeKartı</string>
     <string name="process_text_label">Çevir &amp; Kaydet</string>
-    <string name="search_hint">Kelime veya anlam ara...</string>
+    <string name="search_hint">Kelime, anlam veya etiket ara...</string>
     <string name="filter_all">Tümü</string>
     <string name="filter_due">Tekrar Zamanı</string>
     <string name="filter_learning">Öğrenilecek</string>
@@ -13,6 +13,9 @@
     <string name="empty_list_message">Henüz kaydedilmiş kelime yok.\n\nHerhangi bir uygulamada İngilizce bir kelime seçip \"Çevir &amp; Kaydet\"e dokun veya sağ alttaki + butonundan ekle.</string>
     <string name="quiz_title">Quiz</string>
     <string name="stats_title">İstatistikler</string>
+    <string name="story_title">Hikâye Pratiği</string>
+    <string name="action_story">Hikâye Pratiği</string>
+    <string name="free_mode_banner">Ücretsiz sözlük modu açık (API anahtarı gerekmez). Yapay zekâ çeviri ve hikâye modu için dokun.</string>
     <string name="widget_description">Günün kelimesi ve tekrar bekleyen kelime sayısı</string>
     <string name="channel_reminder_name">Günlük Tekrar Hatırlatması</string>
     <string name="channel_reminder_desc">Tekrar zamanı gelen kelimeler için günlük bildirimler</string>
