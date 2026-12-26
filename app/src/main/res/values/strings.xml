@@ -1,19 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">KelimeKartı</string>
-    <string name="process_text_label">Çevir &amp; Kaydet</string>
-    <string name="search_hint">Kelime veya anlam ara...</string>
-    <string name="filter_all">Tümü</string>
-    <string name="filter_due">Tekrar Zamanı</string>
-    <string name="filter_learning">Öğrenilecek</string>
-    <string name="filter_learned">Öğrenildi</string>
-    <string name="btn_flashcards">Tekrar Et</string>
-    <string name="btn_settings">Ayarlar</string>
-    <string name="cd_speak">Sesli telaffuz et</string>
-    <string name="empty_list_message">Henüz kaydedilmiş kelime yok.\n\nHerhangi bir uygulamada İngilizce bir kelime seçip \"Çevir &amp; Kaydet\"e dokun veya sağ alttaki + butonundan ekle.</string>
-    <string name="quiz_title">Quiz</string>
-    <string name="stats_title">İstatistikler</string>
-    <string name="widget_description">Günün kelimesi ve tekrar bekleyen kelime sayısı</string>
-    <string name="channel_reminder_name">Günlük Tekrar Hatırlatması</string>
-    <string name="channel_reminder_desc">Tekrar zamanı gelen kelimeler için günlük bildirimler</string>
+    <string name="app_name">SnapWord</string>
+    <string name="process_text_label">SnapWord\'de Çevir</string>
+    <string name="widget_description">Günün kelimesi ve tekrar sayısını ana ekranda gösterir.</string>
 </resources>

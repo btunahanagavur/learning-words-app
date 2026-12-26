@@ -7,9 +7,15 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -24,7 +30,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.8'
 
       - name: Accept Android SDK Licenses
         run: |
@@ -32,12 +38,37 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           fi
 
-      - name: Run Unit Tests and Build Debug APK
-        run: gradle testDebugUnitTest assembleDebug --stacktrace
+      - name: Run Unit Tests, Lint, and Build Debug APK
+        run: gradle testDebugUnitTest lintDebug assembleDebug --stacktrace
+
+      - name: Verify APK Signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee /tmp/cert.txt
+          grep -q "CN=SnapWord Debug" /tmp/cert.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KelimeKarti-APK
+          name: SnapWord-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release (Direct APK)
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v4.0.${{ github.run_number }}"
+          APK_NAME="SnapWord-${TAG}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_NAME" --clobber
+          else
+            gh release create "$TAG" "$APK_NAME" \
+              --target "${{ github.sha }}" \
+              --title "SnapWord ${TAG}" \
+              --notes "SnapWord ${TAG} — Doğrudan kurulum için aşağıdaki \`.apk\` dosyasına dokun (GitHub Android uygulamasından tek tıkla iner, zip açmaya gerek yok)." \
+              --latest
+          fi
