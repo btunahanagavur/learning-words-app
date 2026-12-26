@@ -1,0 +1,310 @@
+package com.snapword.app.ui.popup
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.TextTokenizer
+import com.snapword.app.domain.UpsertResult
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class LookupUiState(
+    val rawInput: String = "",
+    val pickableWords: List<String> = emptyList(),
+    val activeQuery: String = "",
+    val sentenceMode: Boolean = false,
+    val waitingForClipboard: Boolean = false,
+    val event: LookupEvent? = null,
+    val sentenceEvent: SentenceLookupEvent? = null,
+    val lastUpsert: UpsertResult? = null,
+    val savedManually: Boolean = false,
+    val undone: Boolean = false,
+    val requestSeq: Int = 0
+)
+
+class LookupViewModel(
+    private val repository: WordRepository,
+    private val pipeline: TranslationPipeline,
+    private val autoSaveProvider: () -> Boolean,
+    private val onScheduleDeferredEnrich: (Long) -> Unit = {}
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(LookupUiState())
+    val state: StateFlow<LookupUiState> = _state.asStateFlow()
+
+    var hasRequest: Boolean = false
+        private set
+
+    private var lookupJob: Job? = null
+    private var sentenceJob: Job? = null
+    private var manualSavedMeta: Triple<Long, Long, Boolean>? = null // (id, updatedAt, wasNew)
+
+    fun startWithText(rawText: String) {
+        hasRequest = true
+        val trimmed = rawText.trim()
+        val pickable = if (TextTokenizer.shouldOfferWordPicker(trimmed)) {
+            TextTokenizer.extractPickableWords(trimmed)
+        } else {
+            emptyList()
+        }
+        cancelJobs()
+        manualSavedMeta = null
+        _state.update {
+            LookupUiState(
+                rawInput = trimmed,
+                pickableWords = pickable,
+                activeQuery = if (pickable.isEmpty()) trimmed else "",
+                waitingForClipboard = false,
+                requestSeq = it.requestSeq + 1
+            )
+        }
+        if (pickable.isEmpty() && trimmed.isNotEmpty()) {
+            launchLookup(
+                query = trimmed,
+                contextSentence = "",
+                forceRefresh = false,
+                refreshWordId = null
+            )
+        }
+    }
+
+    fun startWaitingForClipboard() {
+        hasRequest = true
+        cancelJobs()
+        manualSavedMeta = null
+        _state.update {
+            LookupUiState(
+                waitingForClipboard = true,
+                requestSeq = it.requestSeq + 1
+            )
+        }
+    }
+
+    fun onClipboardResolved(text: String) {
+        if (text.isNotBlank()) {
+            startWithText(text)
+        } else {
+            _state.update { it.copy(waitingForClipboard = false) }
+        }
+    }
+
+    fun selectWordFromMessage(token: String) {
+        val raw = _state.value.rawInput
+        val ctx = if (raw.length in 1..280 && !raw.equals(token, ignoreCase = true)) raw else ""
+        sentenceJob?.cancel()
+        _state.update {
+            it.copy(
+                activeQuery = token,
+                sentenceMode = false,
+                sentenceEvent = null
+            )
+        }
+        launchLookup(
+            query = token,
+            contextSentence = ctx,
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
+    fun submitManualQuery(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        startWithText(clean)
+    }
+
+    fun translateWholeMessage() {
+        val raw = _state.value.rawInput.trim()
+        if (raw.isEmpty()) return
+        lookupJob?.cancel()
+        sentenceJob?.cancel()
+        manualSavedMeta = null
+        _state.update {
+            it.copy(
+                activeQuery = raw,
+                sentenceMode = true,
+                event = null,
+                lastUpsert = null,
+                savedManually = false,
+                undone = false,
+                sentenceEvent = SentenceLookupEvent.Loading(raw)
+            )
+        }
+        sentenceJob = viewModelScope.launch {
+            pipeline.translateSentence(raw).collect { ev ->
+                _state.update { it.copy(sentenceEvent = ev) }
+            }
+        }
+    }
+
+    fun refreshCurrent() {
+        val s = _state.value
+        if (s.sentenceMode) {
+            translateWholeMessage()
+            return
+        }
+        val ready = s.event as? LookupEvent.Ready
+        val targetWord = ready?.entry?.word?.takeIf { it.isNotBlank() } ?: s.activeQuery
+        val targetId = ready?.entry?.id?.takeIf { it > 0L }
+        if (targetWord.isBlank()) return
+        launchLookup(
+            query = targetWord,
+            contextSentence = ready?.entry?.contextSentence.orEmpty(),
+            forceRefresh = true,
+            refreshWordId = targetId
+        )
+    }
+
+    fun retryCurrent() {
+        val s = _state.value
+        if (s.sentenceMode) {
+            translateWholeMessage()
+            return
+        }
+        val q = s.activeQuery.trim()
+        if (q.isEmpty()) return
+        val ctx = if (s.pickableWords.isNotEmpty() && s.rawInput.length <= 280) s.rawInput else ""
+        launchLookup(
+            query = q,
+            contextSentence = ctx,
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
+    fun saveManual() {
+        val ready = _state.value.event as? LookupEvent.Ready ?: return
+        val entry = ready.entry
+        viewModelScope.launch {
+            val res = repository.upsertWord(
+                entry = entry,
+                overwriteContent = false,
+                incrementLookup = true
+            )
+            val savedRow = repository.getById(res.id)
+            if (savedRow != null) {
+                manualSavedMeta = Triple(savedRow.id, savedRow.updatedAt, !res.wasExisting)
+            }
+            _state.update {
+                it.copy(
+                    lastUpsert = res,
+                    savedManually = true,
+                    undone = false
+                )
+            }
+        }
+    }
+
+    fun undo() {
+        val upsert = _state.value.lastUpsert ?: return
+        // P0-1: Cancel active lookup job BEFORE deleting/restoring so in-flight AI never resurrects it.
+        lookupJob?.cancel()
+        lookupJob = null
+        manualSavedMeta = null
+        _state.update {
+            it.copy(
+                undone = true,
+                savedManually = false,
+                event = (it.event as? LookupEvent.Ready)?.copy(isEnriching = false) ?: it.event
+            )
+        }
+        viewModelScope.launch {
+            if (upsert.previous != null) {
+                repository.restoreWord(upsert.previous)
+            } else {
+                repository.deleteWord(upsert.id)
+            }
+        }
+    }
+
+    private fun launchLookup(
+        query: String,
+        contextSentence: String,
+        forceRefresh: Boolean,
+        refreshWordId: Long?
+    ) {
+        lookupJob?.cancel()
+        manualSavedMeta = null
+        val autoSave = autoSaveProvider()
+        _state.update {
+            it.copy(
+                savedManually = false,
+                undone = false,
+                lastUpsert = if (forceRefresh) it.lastUpsert else null,
+                event = LookupEvent.Loading(query)
+            )
+        }
+        lookupJob = viewModelScope.launch {
+            pipeline.lookupAndEnrich(
+                rawText = query,
+                forceRefresh = forceRefresh,
+                autoSave = autoSave,
+                contextSentence = contextSentence,
+                refreshWordId = refreshWordId
+            ).collect { incoming ->
+                if (_state.value.undone && incoming is LookupEvent.Ready) return@collect
+                if (incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
+                    val savedMeta = manualSavedMeta
+                    if (savedMeta != null && !_state.value.undone) {
+                        val (rowId, expectedUpdatedAt, wasNew) = savedMeta
+                        repository.applyEnrichment(
+                            baseId = rowId,
+                            expectedUpdatedAt = expectedUpdatedAt,
+                            ai = incoming.entry,
+                            isNewRow = wasNew,
+                            preferEnrichment = incoming.source == com.snapword.app.data.repository.LookupSource.AI
+                        )
+                    }
+                }
+                _state.update { curr ->
+                    val nextUpsert = when {
+                        forceRefresh -> curr.lastUpsert
+                        incoming is LookupEvent.Ready && incoming.upsertResult != null -> incoming.upsertResult
+                        else -> curr.lastUpsert
+                    }
+                    curr.copy(event = incoming, lastUpsert = nextUpsert)
+                }
+            }
+        }
+    }
+
+    private fun cancelJobs() {
+        lookupJob?.cancel()
+        lookupJob = null
+        sentenceJob?.cancel()
+        sentenceJob = null
+    }
+
+    override fun onCleared() {
+        val s = _state.value
+        val ready = s.event as? LookupEvent.Ready
+        val upsert = s.lastUpsert
+        if (ready != null && ready.isEnriching && upsert != null && !s.undone) {
+            onScheduleDeferredEnrich(upsert.id)
+        }
+        cancelJobs()
+        super.onCleared()
+    }
+
+    companion object {
+        fun factory(
+            repository: WordRepository,
+            pipeline: TranslationPipeline,
+            autoSaveProvider: () -> Boolean,
+            onScheduleDeferredEnrich: (Long) -> Unit
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                LookupViewModel(repository, pipeline, autoSaveProvider, onScheduleDeferredEnrich) as T
+        }
+    }
+}

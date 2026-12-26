@@ -97,7 +97,7 @@ class StoryViewModel(
             val chosen = when (_state.value.source) {
                 StorySource.DUE -> {
                     val now = System.currentTimeMillis()
-                    all.filter { !it.learned && it.dueAt <= now }.take(6).ifEmpty { all.take(6) }
+                    all.filter { !it.suspended && it.dueAt <= now }.take(6).ifEmpty { all.take(6) }
                 }
                 StorySource.RECENT -> all.sortedByDescending { it.createdAt }.take(6)
                 StorySource.HARDEST -> all.filter { it.wrongCount > 0 }.sortedByDescending { it.wrongCount }.take(6)

@@ -42,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.local.AppSettings
 import com.snapword.app.domain.DashboardStats
-import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.ui.components.DailyGoalRing
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
@@ -54,8 +53,8 @@ import com.snapword.app.ui.theme.Violet500
 fun StudyHomeScreen(
     stats: DashboardStats,
     settings: AppSettings,
-    clipboardSuggestion: String? = null,
-    onUseClipboard: (String) -> Unit = {},
+    hasClipboardReady: Boolean = false,
+    onUseClipboard: () -> Unit = {},
     onDismissClipboard: () -> Unit = {},
     onOpenFlashcards: () -> Unit,
     onOpenQuiz: () -> Unit,
@@ -146,12 +145,12 @@ fun StudyHomeScreen(
             }
         }
 
-        // Smart in-app clipboard banner (zero intrusive background notifications)
-        if (!clipboardSuggestion.isNullOrBlank()) {
+        // Privacy-safe in-app clipboard button (reads clipboard ONLY on user tap)
+        if (hasClipboardReady) {
             SnapCard(
                 containerColor = colors.softAccentBg.copy(alpha = 0.8f),
                 borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                onClick = { onUseClipboard(clipboardSuggestion) },
+                onClick = onUseClipboard,
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -164,16 +163,12 @@ fun StudyHomeScreen(
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Panoda: \"${TextTokenizer.preview(clipboardSuggestion)}\"",
+                            text = "Panodaki metni çevir",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = if (TextTokenizer.shouldOfferWordPicker(clipboardSuggestion)) {
-                                "Mesajdan kelime seçmek için dokun"
-                            } else {
-                                "Anında çevirmek için dokun"
-                            },
+                            text = "Gizliliğin için içerik yalnızca dokununca okunur",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

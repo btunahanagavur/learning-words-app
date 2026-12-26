@@ -1,6 +1,6 @@
 package com.snapword.app.data.repository
 
-import android.content.Context
+import com.snapword.app.data.local.DailyReviewStatRow
 import com.snapword.app.data.local.ReviewLogEntity
 import com.snapword.app.data.local.WordDao
 import com.snapword.app.data.local.toEntity
@@ -14,25 +14,54 @@ import com.snapword.app.domain.Srs
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
-import com.snapword.app.widget.WordWidgetProvider
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-class WordRepository(
-    context: Context,
-    private val dao: WordDao
-) {
-    private val appContext = context.applicationContext
+interface TransactionRunner {
+    suspend fun <T> run(block: suspend () -> T): T
+}
 
+object DirectTransactionRunner : TransactionRunner {
+    override suspend fun <T> run(block: suspend () -> T): T = block()
+}
+
+private data class StatsCounts(
+    val total: Int,
+    val learned: Int,
+    val due: Int
+)
+
+private data class StatsLists(
+    val mostLooked: List<WordEntry>,
+    val hardest: List<WordEntry>,
+    val allTags: List<String>
+)
+
+private data class StatsReviews(
+    val daily: List<DailyReviewStatRow>,
+    val creationDays: List<String>
+)
+
+class WordRepository(
+    private val dao: WordDao,
+    private val txRunner: TransactionRunner = DirectTransactionRunner,
+    private val onWidgetRefresh: () -> Unit = {}
+) {
     fun observeAllWords(): Flow<List<WordEntry>> =
         dao.observeAllWords().map { list -> list.map { it.toDomain() } }
+
+    fun observeById(id: Long): Flow<WordEntry?> =
+        dao.observeById(id).map { it?.toDomain() }
 
     fun observeWords(
         query: String,
@@ -42,24 +71,25 @@ class WordRepository(
     ): Flow<List<WordEntry>> {
         val trimmed = query.trim()
         val ftsQuery = if (trimmed.isNotEmpty()) SearchFold.toFtsQuery(trimmed) else ""
-        val sourceFlow = if (ftsQuery.isNotEmpty()) {
+        val useFts = ftsQuery.isNotEmpty()
+        val sourceFlow = if (useFts) {
             dao.observeFtsSearch(ftsQuery).map { it.map { e -> e.toDomain() } }
         } else {
             dao.observeAllWords().map { it.map { e -> e.toDomain() } }
         }
 
-        val foldQuery = SearchFold.fold(trimmed)
+        val foldQuery = if (!useFts) SearchFold.fold(trimmed) else ""
         val foldTag = tag?.takeIf { it.isNotBlank() }?.let { SearchFold.fold(it) }
 
         return sourceFlow.map { list ->
             val now = System.currentTimeMillis()
             val filtered = list.filter { w ->
-                val matchesQuery = trimmed.isEmpty() || ftsQuery.isNotEmpty() ||
+                val matchesQuery = useFts || trimmed.isEmpty() ||
                     SearchFold.buildSearchNorm(w.word, w.turkish, w.note, w.tags, w.synonyms)
                         .contains(foldQuery)
                 val matchesFilter = when (filter) {
                     FilterMode.ALL -> true
-                    FilterMode.DUE -> !w.learned && w.dueAt <= now
+                    FilterMode.DUE -> !w.suspended && w.dueAt <= now
                     FilterMode.LEARNING -> !w.learned
                     FilterMode.LEARNED -> w.learned
                 }
@@ -75,7 +105,7 @@ class WordRepository(
                     compareByDescending<WordEntry> { it.lookupCount }.thenByDescending { it.updatedAt }
                 )
                 SortMode.DUE_SOON -> filtered.sortedWith(
-                    compareBy<WordEntry> { it.learned }.thenBy { it.dueAt }
+                    compareBy<WordEntry> { it.suspended }.thenBy { it.dueAt }
                 )
                 SortMode.HARDEST -> filtered.sortedWith(
                     compareByDescending<WordEntry> { it.wrongCount }.thenByDescending { it.lookupCount }
@@ -84,24 +114,60 @@ class WordRepository(
         }.flowOn(Dispatchers.Default)
     }
 
-    fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> =
-        combine(dao.observeAllWords(), dao.observeAllReviews()) { wordEntities, reviews ->
-            val words = wordEntities.map { it.toDomain() }
-            val now = System.currentTimeMillis()
-            val zone = ZoneId.systemDefault()
-            val today = LocalDate.now(zone)
-
-            val countsByDay = mutableMapOf<LocalDate, Int>()
-            val activeDays = HashSet<LocalDate>()
-            var correctReviews = 0
-            for (r in reviews) {
-                val day = Instant.ofEpochMilli(r.reviewedAt).atZone(zone).toLocalDate()
-                countsByDay[day] = (countsByDay[day] ?: 0) + 1
-                activeDays.add(day)
-                if (r.correct) correctReviews++
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> {
+        val minuteTicker = flow {
+            while (true) {
+                emit(System.currentTimeMillis())
+                delay(60_000L)
             }
-            for (w in words) {
-                activeDays.add(Instant.ofEpochMilli(w.createdAt).atZone(zone).toLocalDate())
+        }
+        val countsFlow = combine(
+            dao.observeTotalCount(),
+            dao.observeLearnedCount(),
+            minuteTicker.flatMapLatest { now -> dao.observeDueCount(now) }
+        ) { total, learned, due ->
+            StatsCounts(total = total, learned = learned, due = due)
+        }
+
+        val listsFlow = combine(
+            dao.observeMostLooked(),
+            dao.observeHardest(),
+            dao.observeNonEmptyTags()
+        ) { mostLooked, hardest, rawTags ->
+            val tags = rawTags.flatMap { WordFormat.tagList(it) }
+                .distinctBy { SearchFold.fold(it) }
+                .sortedBy { SearchFold.fold(it) }
+            StatsLists(
+                mostLooked = mostLooked.map { it.toDomain() },
+                hardest = hardest.map { it.toDomain() },
+                allTags = tags
+            )
+        }
+
+        val reviewsFlow = combine(
+            dao.observeDailyReviewStats(),
+            dao.observeWordCreationDays()
+        ) { daily, creationDays ->
+            StatsReviews(daily = daily, creationDays = creationDays)
+        }
+
+        return combine(countsFlow, listsFlow, reviewsFlow) { counts, lists, reviews ->
+            val today = LocalDate.now(ZoneId.systemDefault())
+            val countsByDay = HashMap<LocalDate, Int>(reviews.daily.size)
+            val activeDays = HashSet<LocalDate>()
+            var totalReviews = 0
+            var correctReviews = 0
+
+            for (row in reviews.daily) {
+                totalReviews += row.total
+                correctReviews += row.correct
+                val day = runCatching { LocalDate.parse(row.day) }.getOrNull() ?: continue
+                countsByDay[day] = row.total
+                activeDays.add(day)
+            }
+            for (dayStr in reviews.creationDays) {
+                runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
             }
 
             var streakDay = today
@@ -118,29 +184,22 @@ class WordRepository(
                 DayActivity(d, countsByDay[d] ?: 0)
             }
 
-            val allTags = words.flatMap { it.tagList() }
-                .distinctBy { SearchFold.fold(it) }
-                .sortedBy { SearchFold.fold(it) }
-
             DashboardStats(
-                total = words.size,
-                learned = words.count { it.learned },
-                due = words.count { !it.learned && it.dueAt <= now },
+                total = counts.total,
+                learned = counts.learned,
+                due = counts.due,
                 streak = streak,
                 todayCount = countsByDay[today] ?: 0,
                 dailyGoal = dailyGoal,
-                totalReviews = reviews.size,
+                totalReviews = totalReviews,
                 correctReviews = correctReviews,
                 last7Days = last7,
-                mostLooked = words.sortedWith(
-                    compareByDescending<WordEntry> { it.lookupCount }.thenByDescending { it.updatedAt }
-                ).take(5),
-                hardest = words.filter { it.wrongCount > 0 }
-                    .sortedWith(compareByDescending<WordEntry> { it.wrongCount }.thenBy { it.correctCount })
-                    .take(5),
-                allTags = allTags
+                mostLooked = lists.mostLooked,
+                hardest = lists.hardest,
+                allTags = lists.allTags
             )
         }.flowOn(Dispatchers.Default)
+    }
 
     suspend fun findByWord(word: String): WordEntry? =
         dao.findByWordLower(SearchFold.normalizeKey(word))?.toDomain()
@@ -162,73 +221,164 @@ class WordRepository(
         overwriteContent: Boolean = false,
         incrementLookup: Boolean = true
     ): UpsertResult = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val existing = dao.findByWordLower(SearchFold.normalizeKey(entry.word))?.toDomain()
-        val result = if (existing != null) {
-            val merged = if (overwriteContent) {
-                existing.copy(
-                    word = entry.word.trim(),
-                    phonetic = entry.phonetic.trim(),
-                    partOfSpeech = entry.partOfSpeech.trim(),
-                    turkish = entry.turkish.trim(),
-                    exampleEn = entry.exampleEn.trim(),
-                    exampleTr = entry.exampleTr.trim(),
-                    synonyms = entry.synonyms.trim(),
-                    antonyms = entry.antonyms.trim(),
-                    level = entry.level.trim(),
-                    note = entry.note.ifBlank { existing.note },
-                    tags = WordFormat.mergeTags(existing.tags, entry.tags),
-                    updatedAt = now
+        val result = txRunner.run {
+            val now = System.currentTimeMillis()
+            val existing = dao.findByWordLower(SearchFold.normalizeKey(entry.word))?.toDomain()
+            if (existing != null) {
+                val merged = if (overwriteContent) {
+                    WordFormat.mergeWordFields(existing, entry, preferEnrichment = true).copy(
+                        word = entry.word.trim().ifEmpty { existing.word },
+                        note = entry.note.ifBlank { existing.note },
+                        contextSentence = entry.contextSentence.ifBlank { existing.contextSentence },
+                        enrichState = entry.enrichState,
+                        updatedAt = now
+                    )
+                } else {
+                    WordFormat.mergeWordFields(existing, entry, preferEnrichment = false).copy(
+                        note = existing.note.ifBlank { entry.note },
+                        contextSentence = existing.contextSentence.ifBlank { entry.contextSentence },
+                        enrichState = if (existing.enrichState == WordEntry.ENRICH_DONE) existing.enrichState else entry.enrichState,
+                        updatedAt = now
+                    )
+                }
+                val finalEntry = if (incrementLookup) registerLookupOn(merged, now) else merged
+                dao.updateWord(finalEntry.toEntity())
+                UpsertResult(
+                    id = existing.id,
+                    lookupCount = finalEntry.lookupCount,
+                    wasExisting = true,
+                    previous = existing
                 )
             } else {
-                WordFormat.mergeWordFields(existing, entry, preferEnrichment = false).copy(updatedAt = now)
+                val fresh = entry.copy(
+                    id = 0L,
+                    word = entry.word.trim(),
+                    learned = false,
+                    suspended = false,
+                    lookupCount = 1,
+                    createdAt = now,
+                    updatedAt = now,
+                    dueAt = now,
+                    srsInterval = 0,
+                    srsEase = Srs.DEFAULT_EASE,
+                    srsReps = 0
+                )
+                val id = dao.insertWord(fresh.toEntity())
+                UpsertResult(id = id, lookupCount = 1, wasExisting = false, previous = null)
             }
-            val finalEntry = if (incrementLookup) registerLookupOn(merged, now) else merged
-            dao.updateWord(finalEntry.toEntity())
-            UpsertResult(
-                id = existing.id,
-                lookupCount = finalEntry.lookupCount,
-                wasExisting = true,
-                previous = existing
-            )
-        } else {
-            val fresh = entry.copy(
-                id = 0L,
-                word = entry.word.trim(),
-                learned = false,
-                lookupCount = 1,
-                createdAt = now,
-                updatedAt = now,
-                dueAt = now,
-                srsInterval = 0,
-                srsEase = Srs.DEFAULT_EASE,
-                srsReps = 0
-            )
-            val id = dao.insertWord(fresh.toEntity())
-            UpsertResult(id = id, lookupCount = 1, wasExisting = false, previous = null)
         }
         requestWidgetRefresh()
         result
     }
 
-    suspend fun registerLookup(id: Long): UpsertResult? = withContext(Dispatchers.IO) {
-        val existing = dao.getById(id)?.toDomain() ?: return@withContext null
-        val updated = registerLookupOn(existing, System.currentTimeMillis())
-        dao.updateWord(updated.toEntity())
-        requestWidgetRefresh()
-        UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
+    /**
+     * ID-based enrichment write (P0-1):
+     * - Returns null if the row was deleted/undone while enrichment was in-flight (never resurrects).
+     * - Refuses to write if AI returned a different word than the row's word (never overwrites/deletes another entry).
+     * - Only prefers AI enrichment if the row is brand-new and untouched since baseline save.
+     */
+    suspend fun applyEnrichment(
+        baseId: Long,
+        expectedUpdatedAt: Long,
+        ai: WordEntry,
+        isNewRow: Boolean,
+        preferEnrichment: Boolean = true
+    ): WordEntry? = withContext(Dispatchers.IO) {
+        val updated = txRunner.run {
+            val row = dao.getById(baseId)?.toDomain() ?: return@run null
+            if (SearchFold.normalizeKey(ai.word) != SearchFold.normalizeKey(row.word)) {
+                if (row.enrichState != WordEntry.ENRICH_DONE) {
+                    dao.updateWord(row.copy(enrichState = WordEntry.ENRICH_DONE).toEntity())
+                }
+                return@run row.copy(enrichState = WordEntry.ENRICH_DONE)
+            }
+            val untouched = isNewRow && row.updatedAt == expectedUpdatedAt
+            val merged = WordFormat.mergeWordFields(
+                base = row,
+                enrichment = ai,
+                preferEnrichment = preferEnrichment && untouched
+            ).copy(
+                id = row.id,
+                word = row.word,
+                note = row.note,
+                contextSentence = row.contextSentence.ifBlank { ai.contextSentence },
+                updatedAt = row.updatedAt,
+                enrichState = WordEntry.ENRICH_DONE
+            )
+            dao.updateWord(merged.toEntity())
+            merged
+        }
+        if (updated != null) requestWidgetRefresh()
+        updated
     }
 
-    private fun registerLookupOn(e: WordEntry, now: Long): WordEntry =
-        if (e.learned) {
+    /**
+     * Explicit user refresh on a specific row ID (P0-2):
+     * Merges non-blank fields without wiping CEFR/IPA/examples, incrementing lookupCount, or resetting SRS/learned.
+     */
+    suspend fun applyRefresh(
+        wordId: Long,
+        fresh: WordEntry,
+        preferEnrichment: Boolean
+    ): WordEntry? = withContext(Dispatchers.IO) {
+        val updated = txRunner.run {
+            val row = dao.getById(wordId)?.toDomain() ?: return@run null
+            val merged = WordFormat.mergeWordFields(row, fresh, preferEnrichment = preferEnrichment).copy(
+                id = row.id,
+                word = row.word,
+                note = row.note,
+                contextSentence = row.contextSentence.ifBlank { fresh.contextSentence },
+                learned = row.learned,
+                suspended = row.suspended,
+                lookupCount = row.lookupCount,
+                srsInterval = row.srsInterval,
+                srsEase = row.srsEase,
+                srsReps = row.srsReps,
+                dueAt = row.dueAt,
+                lastReviewedAt = row.lastReviewedAt,
+                correctCount = row.correctCount,
+                wrongCount = row.wrongCount,
+                enrichState = WordEntry.ENRICH_DONE,
+                updatedAt = System.currentTimeMillis()
+            )
+            dao.updateWord(merged.toEntity())
+            merged
+        }
+        if (updated != null) requestWidgetRefresh()
+        updated
+    }
+
+    suspend fun markEnrichState(id: Long, state: String) = withContext(Dispatchers.IO) {
+        txRunner.run {
+            val row = dao.getById(id)?.toDomain() ?: return@run
+            if (row.enrichState != state) {
+                dao.updateWord(row.copy(enrichState = state).toEntity())
+            }
+        }
+    }
+
+    suspend fun registerLookup(id: Long): UpsertResult? = withContext(Dispatchers.IO) {
+        val result = txRunner.run {
+            val existing = dao.getById(id)?.toDomain() ?: return@run null
+            val updated = registerLookupOn(existing, System.currentTimeMillis())
+            dao.updateWord(updated.toEntity())
+            UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
+        }
+        if (result != null) requestWidgetRefresh()
+        result
+    }
+
+    private fun registerLookupOn(e: WordEntry, now: Long): WordEntry {
+        val softened = if (e.srsInterval > 0) maxOf(1, e.srsInterval / 2) else 0
+        return if (e.srsInterval > 0) {
             e.copy(
                 lookupCount = e.lookupCount + 1,
                 updatedAt = now,
-                learned = false,
-                srsInterval = 0,
-                srsReps = 0,
-                dueAt = now,
-                srsEase = (e.srsEase - 0.2).coerceAtLeast(1.3)
+                srsInterval = softened,
+                srsReps = maxOf(1, e.srsReps - 1),
+                learned = softened >= Srs.LEARNED_THRESHOLD_DAYS,
+                dueAt = minOf(e.dueAt, now),
+                srsEase = (e.srsEase - 0.1).coerceAtLeast(1.3)
             )
         } else {
             e.copy(
@@ -237,86 +387,127 @@ class WordRepository(
                 dueAt = minOf(e.dueAt, now)
             )
         }
+    }
 
     suspend fun updateWordContent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
-        val other = dao.findByWordLower(SearchFold.normalizeKey(entry.word))
-        if (other != null && other.id != entry.id) return@withContext false
-        dao.updateWord(entry.copy(updatedAt = System.currentTimeMillis()).toEntity())
-        requestWidgetRefresh()
-        true
+        val ok = txRunner.run {
+            val other = dao.findByWordLower(SearchFold.normalizeKey(entry.word))
+            if (other != null && other.id != entry.id) return@run false
+            val current = dao.getById(entry.id)?.toDomain() ?: return@run false
+            val merged = current.copy(
+                word = entry.word.trim(),
+                phonetic = entry.phonetic.trim(),
+                partOfSpeech = entry.partOfSpeech.trim(),
+                turkish = entry.turkish.trim(),
+                exampleEn = entry.exampleEn.trim(),
+                exampleTr = entry.exampleTr.trim(),
+                synonyms = entry.synonyms.trim(),
+                antonyms = entry.antonyms.trim(),
+                level = entry.level.trim(),
+                note = entry.note.trim(),
+                tags = entry.tags.trim(),
+                contextSentence = entry.contextSentence.trim(),
+                updatedAt = System.currentTimeMillis()
+            )
+            dao.updateWord(merged.toEntity())
+            true
+        }
+        if (ok) requestWidgetRefresh()
+        ok
     }
 
     suspend fun setLearned(id: Long, learned: Boolean) = withContext(Dispatchers.IO) {
-        val e = dao.getById(id)?.toDomain() ?: return@withContext
-        val now = System.currentTimeMillis()
-        val updated = if (learned) {
-            val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
-            e.copy(learned = true, srsInterval = interval, dueAt = now + interval * Srs.DAY_MS, updatedAt = now)
-        } else {
-            e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
+        val changed = txRunner.run {
+            val e = dao.getById(id)?.toDomain() ?: return@run false
+            val now = System.currentTimeMillis()
+            val updated = if (learned) {
+                val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
+                e.copy(learned = true, srsInterval = interval, dueAt = now + interval * Srs.DAY_MS, updatedAt = now)
+            } else {
+                e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
+            }
+            dao.updateWord(updated.toEntity())
+            true
         }
-        dao.updateWord(updated.toEntity())
-        requestWidgetRefresh()
+        if (changed) requestWidgetRefresh()
+    }
+
+    suspend fun setSuspended(id: Long, suspended: Boolean) = withContext(Dispatchers.IO) {
+        val changed = txRunner.run {
+            val e = dao.getById(id)?.toDomain() ?: return@run false
+            dao.updateWord(e.copy(suspended = suspended, updatedAt = System.currentTimeMillis()).toEntity())
+            true
+        }
+        if (changed) requestWidgetRefresh()
     }
 
     suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val current = dao.getById(entry.id)?.toDomain() ?: entry
-        val r = Srs.schedule(current, grade, now)
-        val correct = grade != Srs.Grade.AGAIN
-        val updated = current.copy(
-            srsInterval = r.interval,
-            srsEase = r.ease,
-            srsReps = r.reps,
-            dueAt = r.dueAt,
-            learned = r.learned,
-            lastReviewedAt = now,
-            correctCount = current.correctCount + if (correct) 1 else 0,
-            wrongCount = current.wrongCount + if (correct) 0 else 1
-        )
-        dao.updateWord(updated.toEntity())
-        dao.insertReview(ReviewLogEntity(wordId = entry.id, reviewedAt = now, correct = correct, kind = "review"))
+        val updated = txRunner.run {
+            val now = System.currentTimeMillis()
+            val current = dao.getById(entry.id)?.toDomain() ?: entry
+            val r = Srs.schedule(current, grade, now)
+            val correct = grade != Srs.Grade.AGAIN
+            val next = current.copy(
+                srsInterval = r.interval,
+                srsEase = r.ease,
+                srsReps = r.reps,
+                dueAt = r.dueAt,
+                learned = r.learned,
+                lastReviewedAt = now,
+                correctCount = current.correctCount + if (correct) 1 else 0,
+                wrongCount = current.wrongCount + if (correct) 0 else 1
+            )
+            dao.updateWord(next.toEntity())
+            dao.insertReview(
+                ReviewLogEntity(
+                    wordId = entry.id,
+                    reviewedAt = now,
+                    correct = correct,
+                    kind = "review",
+                    grade = grade.name,
+                    prevInterval = current.srsInterval,
+                    ease = current.srsEase
+                )
+            )
+            next
+        }
         requestWidgetRefresh()
         updated
     }
 
     suspend fun undoReview(previous: WordEntry) = withContext(Dispatchers.IO) {
-        dao.upsertRestore(previous.toEntity())
-        dao.deleteLatestReviewForWord(previous.id)
+        txRunner.run {
+            dao.upsertRestore(previous.toEntity())
+            dao.deleteLatestReviewForWord(previous.id)
+        }
         requestWidgetRefresh()
     }
 
-    suspend fun logPracticeReview(wordId: Long, correct: Boolean) = withContext(Dispatchers.IO) {
-        if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
-        dao.insertReview(
-            ReviewLogEntity(
-                wordId = wordId,
-                reviewedAt = System.currentTimeMillis(),
-                correct = correct,
-                kind = "practice"
+    suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(Dispatchers.IO) {
+        txRunner.run {
+            if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
+            dao.insertReview(
+                ReviewLogEntity(
+                    wordId = wordId,
+                    reviewedAt = System.currentTimeMillis(),
+                    correct = correct,
+                    kind = kind
+                )
             )
-        )
-    }
-
-    suspend fun logQuizAnswer(wordId: Long, correct: Boolean) = withContext(Dispatchers.IO) {
-        if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
-        dao.insertReview(
-            ReviewLogEntity(
-                wordId = wordId,
-                reviewedAt = System.currentTimeMillis(),
-                correct = correct,
-                kind = "quiz"
-            )
-        )
+        }
     }
 
     suspend fun deleteWord(id: Long) = withContext(Dispatchers.IO) {
-        dao.deleteWordById(id)
+        txRunner.run {
+            dao.deleteWordById(id)
+        }
         requestWidgetRefresh()
     }
 
     suspend fun restoreWord(entry: WordEntry) = withContext(Dispatchers.IO) {
-        dao.upsertRestore(entry.toEntity())
+        txRunner.run {
+            dao.upsertRestore(entry.toEntity())
+        }
         requestWidgetRefresh()
     }
 
@@ -325,33 +516,45 @@ class WordRepository(
         var updated = 0
         var skipped = 0
         val now = System.currentTimeMillis()
-        for (incoming in entries) {
-            val cleanWord = incoming.word.trim()
-            val cleanTr = incoming.turkish.trim()
-            if (cleanWord.isEmpty() || cleanTr.isEmpty()) {
-                skipped++
-                continue
-            }
-            val existing = dao.findByWordLower(SearchFold.normalizeKey(cleanWord))?.toDomain()
-            if (existing == null) {
-                dao.insertWord(
-                    incoming.copy(
-                        id = 0L,
-                        word = cleanWord,
-                        turkish = cleanTr,
-                        createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
-                        updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
-                        dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
-                    ).toEntity()
-                )
-                added++
-            } else {
-                val merged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
-                    note = existing.note.ifBlank { incoming.note },
-                    updatedAt = maxOf(existing.updatedAt, incoming.updatedAt)
-                )
-                dao.updateWord(merged.toEntity())
-                updated++
+        val existingByKey = dao.getAllWordsOnce()
+            .associateByTo(HashMap()) { it.wordLower }
+
+        for (chunk in entries.chunked(200)) {
+            txRunner.run {
+                for (incoming in chunk) {
+                    val cleanWord = incoming.word.trim()
+                    val cleanTr = incoming.turkish.trim()
+                    if (cleanWord.isEmpty() || cleanTr.isEmpty()) {
+                        skipped++
+                        continue
+                    }
+                    val key = SearchFold.normalizeKey(cleanWord)
+                    val existingEntity = existingByKey[key]
+                    if (existingEntity == null) {
+                        val freshEntity = incoming.copy(
+                            id = 0L,
+                            word = cleanWord,
+                            turkish = cleanTr,
+                            createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
+                            updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
+                            dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
+                        ).toEntity()
+                        val id = dao.insertWord(freshEntity)
+                        existingByKey[key] = freshEntity.copy(id = id)
+                        added++
+                    } else {
+                        val existing = existingEntity.toDomain()
+                        val merged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
+                            note = existing.note.ifBlank { incoming.note },
+                            contextSentence = existing.contextSentence.ifBlank { incoming.contextSentence },
+                            updatedAt = maxOf(existing.updatedAt, incoming.updatedAt)
+                        )
+                        val mergedEntity = merged.toEntity()
+                        dao.updateWord(mergedEntity)
+                        existingByKey[key] = mergedEntity
+                        updated++
+                    }
+                }
             }
         }
         requestWidgetRefresh()
@@ -359,6 +562,6 @@ class WordRepository(
     }
 
     private fun requestWidgetRefresh() {
-        runCatching { WordWidgetProvider.requestUpdate(appContext) }
+        runCatching { onWidgetRefresh() }
     }
 }

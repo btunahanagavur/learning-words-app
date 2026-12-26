@@ -7,11 +7,16 @@ package com.snapword.app.domain
 object TextTokenizer {
     private val URL_REGEX = Regex("(https?://|www\\.)\\S+", RegexOption.IGNORE_CASE)
     private val EMAIL_REGEX = Regex("^[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}$", RegexOption.IGNORE_CASE)
+    private val INLINE_EMAIL_REGEX = Regex("[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}", RegexOption.IGNORE_CASE)
     private val MANY_DIGITS_REGEX = Regex("\\d{5,}")
     private val WORD_TOKEN_REGEX = Regex("[A-Za-zçğıöşüÇĞİÖŞÜ]+(?:'[A-Za-z]+)?")
 
     fun normalize(raw: String): String =
-        raw.replace(Regex("\\s+"), " ").trim()
+        raw.replace('’', '\'')
+            .replace('‘', '\'')
+            .replace('ʼ', '\'')
+            .replace(Regex("\\s+"), " ")
+            .trim()
 
     fun shouldOfferWordPicker(raw: String): Boolean {
         val tokens = extractPickableWords(raw)
@@ -19,8 +24,9 @@ object TextTokenizer {
     }
 
     fun extractPickableWords(raw: String, maxCount: Int = 28): List<String> {
-        val clean = normalize(raw)
-        if (clean.isEmpty()) return emptyList()
+        val normalized = normalize(raw)
+        if (normalized.isEmpty()) return emptyList()
+        val clean = INLINE_EMAIL_REGEX.replace(URL_REGEX.replace(normalized, " "), " ")
         val seen = LinkedHashSet<String>()
         val result = mutableListOf<String>()
         for (match in WORD_TOKEN_REGEX.findAll(clean)) {

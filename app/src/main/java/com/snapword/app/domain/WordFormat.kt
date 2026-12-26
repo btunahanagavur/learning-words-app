@@ -38,34 +38,39 @@ object WordFormat {
             .distinctBy { SearchFold.fold(it) }
             .joinToString(", ")
 
+    /**
+     * Picks exampleEn and exampleTr atomically as a pair so a new English example
+     * with a missing Turkish translation is never paired with an unrelated old Turkish line.
+     */
+    private fun pickExamples(p: WordEntry, s: WordEntry): Pair<String, String> {
+        val pEn = p.exampleEn.trim()
+        val pTr = p.exampleTr.trim()
+        val sEn = s.exampleEn.trim()
+        val sTr = s.exampleTr.trim()
+        return when {
+            pEn.isEmpty() -> sEn to sTr
+            pTr.isEmpty() && pEn == sEn -> pEn to sTr
+            else -> pEn to pTr
+        }
+    }
+
     fun mergeWordFields(base: WordEntry, enrichment: WordEntry, preferEnrichment: Boolean = true): WordEntry {
         fun pick(primary: String, secondary: String) = primary.trim().ifEmpty { secondary.trim() }
-        return if (preferEnrichment) {
-            base.copy(
-                word = pick(enrichment.word, base.word),
-                phonetic = pick(enrichment.phonetic, base.phonetic),
-                partOfSpeech = pick(enrichment.partOfSpeech, base.partOfSpeech),
-                turkish = pick(enrichment.turkish, base.turkish),
-                exampleEn = pick(enrichment.exampleEn, base.exampleEn),
-                exampleTr = pick(enrichment.exampleTr, base.exampleTr),
-                synonyms = pick(enrichment.synonyms, base.synonyms),
-                antonyms = pick(enrichment.antonyms, base.antonyms),
-                level = pick(enrichment.level, base.level),
-                tags = mergeTags(base.tags, enrichment.tags)
-            )
-        } else {
-            base.copy(
-                word = pick(base.word, enrichment.word),
-                phonetic = pick(base.phonetic, enrichment.phonetic),
-                partOfSpeech = pick(base.partOfSpeech, enrichment.partOfSpeech),
-                turkish = pick(base.turkish, enrichment.turkish),
-                exampleEn = pick(base.exampleEn, enrichment.exampleEn),
-                exampleTr = pick(base.exampleTr, enrichment.exampleTr),
-                synonyms = pick(base.synonyms, enrichment.synonyms),
-                antonyms = pick(base.antonyms, enrichment.antonyms),
-                level = pick(base.level, enrichment.level),
-                tags = mergeTags(base.tags, enrichment.tags)
-            )
-        }
+        val primary = if (preferEnrichment) enrichment else base
+        val secondary = if (preferEnrichment) base else enrichment
+        val (exEn, exTr) = pickExamples(primary, secondary)
+        return base.copy(
+            word = pick(primary.word, secondary.word),
+            phonetic = pick(primary.phonetic, secondary.phonetic),
+            partOfSpeech = pick(primary.partOfSpeech, secondary.partOfSpeech),
+            turkish = pick(primary.turkish, secondary.turkish),
+            exampleEn = exEn,
+            exampleTr = exTr,
+            synonyms = pick(primary.synonyms, secondary.synonyms),
+            antonyms = pick(primary.antonyms, secondary.antonyms),
+            level = pick(primary.level, secondary.level),
+            contextSentence = pick(primary.contextSentence, secondary.contextSentence),
+            tags = mergeTags(base.tags, enrichment.tags)
+        )
     }
 }

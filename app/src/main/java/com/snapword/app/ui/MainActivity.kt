@@ -1,7 +1,5 @@
 package com.snapword.app.ui
 
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -26,6 +24,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,19 +41,20 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.snapword.app.SnapWordApp
-import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.Speaker
-import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.AddEditWordSheet
+import com.snapword.app.ui.popup.ClipboardReader
 import com.snapword.app.ui.popup.ProcessTextActivity
 import com.snapword.app.ui.screens.FlashcardScreen
 import com.snapword.app.ui.screens.FlashcardViewModel
 import com.snapword.app.ui.screens.LibraryScreen
+import com.snapword.app.ui.screens.LibraryViewModel
 import com.snapword.app.ui.screens.QuizScreen
 import com.snapword.app.ui.screens.QuizViewModel
 import com.snapword.app.ui.screens.SettingsScreen
 import com.snapword.app.ui.screens.StatsScreen
+import com.snapword.app.ui.screens.StatsViewModel
 import com.snapword.app.ui.screens.StoryScreen
 import com.snapword.app.ui.screens.StoryViewModel
 import com.snapword.app.ui.screens.StudyHomeScreen
@@ -74,8 +74,9 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
     private var pendingStartRoute by mutableStateOf<String?>(null)
-    private var clipboardSuggestion by mutableStateOf<String?>(null)
-    private var lastDismissedClip by mutableStateOf("")
+    private var clipboardReady by mutableStateOf(false)
+    private var lastClipTimestamp by mutableStateOf(0L)
+    private var dismissedClipTimestamp by mutableStateOf(-1L)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -83,7 +84,10 @@ class MainActivity : ComponentActivity() {
 
         val container = (application as SnapWordApp).container
         speaker = Speaker(this) { container.prefs.settings.value.speechRate }
-        pendingStartRoute = intent?.getStringExtra(EXTRA_START_ROUTE)
+        // P0-4 & P0-5: Only honor start_route on fresh launch and whitelist allowed routes
+        if (savedInstanceState == null) {
+            pendingStartRoute = sanitizeStartRoute(intent?.getStringExtra(EXTRA_START_ROUTE))
+        }
 
         setContent {
             val settings by container.prefs.settings.collectAsStateWithLifecycle()
@@ -91,19 +95,25 @@ class MainActivity : ComponentActivity() {
                 SnapWordRoot(
                     app = application as SnapWordApp,
                     speaker = speaker,
-                    clipboardSuggestion = clipboardSuggestion,
-                    onUseClipboard = { text ->
-                        lastDismissedClip = text
-                        clipboardSuggestion = null
+                    hasClipboardReady = clipboardReady,
+                    onUseClipboard = {
+                        // P1-9: Read actual clipboard text ONLY on explicit user tap
+                        dismissedClipTimestamp = lastClipTimestamp
+                        clipboardReady = false
+                        val text = ClipboardReader.readText(this)
                         startActivity(
                             Intent(this, ProcessTextActivity::class.java).apply {
-                                putExtra(ProcessTextActivity.EXTRA_INITIAL_TEXT, text)
+                                if (text.isNotBlank()) {
+                                    putExtra(ProcessTextActivity.EXTRA_INITIAL_TEXT, text)
+                                } else {
+                                    action = ProcessTextActivity.ACTION_CLIPBOARD_POPUP
+                                }
                             }
                         )
                     },
                     onDismissClipboard = {
-                        lastDismissedClip = clipboardSuggestion.orEmpty()
-                        clipboardSuggestion = null
+                        dismissedClipTimestamp = lastClipTimestamp
+                        clipboardReady = false
                     },
                     startRouteExtra = pendingStartRoute,
                     onConsumeStartRoute = { pendingStartRoute = null }
@@ -115,24 +125,20 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus) return
-        val text = runCatching {
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return@runCatching ""
-            val clip = cm.primaryClip ?: return@runCatching ""
-            if (clip.itemCount <= 0) return@runCatching ""
-            clip.getItemAt(0).coerceToText(this)?.toString().orEmpty()
-        }.getOrDefault("")
-        val normalized = TextTokenizer.normalize(text)
-        clipboardSuggestion = if (TextTokenizer.isUsefulClipboardText(normalized) && normalized != lastDismissedClip) {
-            normalized
-        } else {
-            null
+        // P1-9: Inspect metadata ONLY — never read clipboard contents unprompted
+        val meta = ClipboardReader.peekMeta(this)
+        if (meta.hasSafeText && meta.timestamp != dismissedClipTimestamp) {
+            lastClipTimestamp = meta.timestamp
+            clipboardReady = true
+        } else if (!meta.hasSafeText) {
+            clipboardReady = false
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.getStringExtra(EXTRA_START_ROUTE)?.let { pendingStartRoute = it }
+        sanitizeStartRoute(intent.getStringExtra(EXTRA_START_ROUTE))?.let { pendingStartRoute = it }
     }
 
     override fun onDestroy() {
@@ -149,6 +155,19 @@ class MainActivity : ComponentActivity() {
         const val ROUTE_FLASHCARDS = "flashcards"
         const val ROUTE_QUIZ = "quiz"
         const val ROUTE_STORY = "story"
+
+        private val VALID_START_ROUTES = setOf(
+            ROUTE_STUDY,
+            ROUTE_LIBRARY,
+            ROUTE_STATS,
+            ROUTE_SETTINGS,
+            ROUTE_FLASHCARDS,
+            ROUTE_QUIZ,
+            ROUTE_STORY
+        )
+
+        private fun sanitizeStartRoute(raw: String?): String? =
+            raw?.takeIf { it in VALID_START_ROUTES }
     }
 }
 
@@ -156,8 +175,8 @@ class MainActivity : ComponentActivity() {
 private fun SnapWordRoot(
     app: SnapWordApp,
     speaker: Speaker,
-    clipboardSuggestion: String?,
-    onUseClipboard: (String) -> Unit,
+    hasClipboardReady: Boolean,
+    onUseClipboard: () -> Unit,
     onDismissClipboard: () -> Unit,
     startRouteExtra: String?,
     onConsumeStartRoute: () -> Unit
@@ -166,9 +185,14 @@ private fun SnapWordRoot(
     val prefs = container.prefs
     val repo = container.repository
     val settings by prefs.settings.collectAsStateWithLifecycle()
-    val stats by remember(settings.dailyGoal) {
-        repo.observeDashboardStats(settings.dailyGoal)
-    }.collectAsStateWithLifecycle(initialValue = com.snapword.app.domain.DashboardStats(dailyGoal = settings.dailyGoal))
+
+    val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
+    val libraryVm: LibraryViewModel = viewModel(factory = LibraryViewModel.factory(repo, prefs))
+    val stats by statsVm.stats.collectAsStateWithLifecycle()
+    val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
+    val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
+    val filterMode by libraryVm.filter.collectAsStateWithLifecycle()
+    val selectedTag by libraryVm.selectedTag.collectAsStateWithLifecycle()
     val isSpeaking by speaker.isSpeaking.collectAsStateWithLifecycle()
 
     val navController = rememberNavController()
@@ -179,23 +203,9 @@ private fun SnapWordRoot(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    var searchQuery by remember { mutableStateOf("") }
-    var filterMode by remember { mutableStateOf(FilterMode.ALL) }
-    var selectedTag by remember { mutableStateOf<String?>(null) }
-    val libraryWords by remember(searchQuery, filterMode, selectedTag, settings.sortMode) {
-        repo.observeWords(searchQuery, filterMode, selectedTag, settings.sortMode)
-    }.collectAsStateWithLifecycle(initialValue = emptyList())
-
     var showAddSheet by remember { mutableStateOf(false) }
     var addInitialTab by remember { mutableIntStateOf(0) }
     var editingWord by remember { mutableStateOf<WordEntry?>(null) }
-
-    androidx.compose.runtime.LaunchedEffect(startRouteExtra) {
-        if (!startRouteExtra.isNullOrBlank()) {
-            navController.navigate(startRouteExtra) { launchSingleTop = true }
-            onConsumeStartRoute()
-        }
-    }
 
     fun showToastMessage(msg: String) {
         scope.launch {
@@ -238,7 +248,7 @@ private fun SnapWordRoot(
                     StudyHomeScreen(
                         stats = stats,
                         settings = settings,
-                        clipboardSuggestion = clipboardSuggestion,
+                        hasClipboardReady = hasClipboardReady,
                         onUseClipboard = onUseClipboard,
                         onDismissClipboard = onDismissClipboard,
                         onOpenFlashcards = { navController.navigate(MainActivity.ROUTE_FLASHCARDS) },
@@ -263,9 +273,9 @@ private fun SnapWordRoot(
                         filter = filterMode,
                         selectedTag = selectedTag,
                         sortMode = settings.sortMode,
-                        onQueryChange = { searchQuery = it },
-                        onFilterChange = { filterMode = it },
-                        onTagChange = { selectedTag = it },
+                        onQueryChange = libraryVm::setQuery,
+                        onFilterChange = libraryVm::setFilter,
+                        onTagChange = libraryVm::setSelectedTag,
                         onSortChange = { prefs.setSortMode(it) },
                         onSpeak = { speaker.speak(it) },
                         onToggleLearned = { item ->
@@ -344,6 +354,18 @@ private fun SnapWordRoot(
                     )
                 }
             }
+        }
+    }
+
+    // P0-5: Run AFTER NavHost is composed so navigation graph is guaranteed ready
+    LaunchedEffect(startRouteExtra) {
+        if (!startRouteExtra.isNullOrBlank()) {
+            if (startRouteExtra in BOTTOM_TABS.map { it.route }) {
+                navigateTab(startRouteExtra)
+            } else {
+                navController.navigate(startRouteExtra) { launchSingleTop = true }
+            }
+            onConsumeStartRoute()
         }
     }
 

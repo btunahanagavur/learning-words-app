@@ -2,12 +2,14 @@ package com.snapword.app.data.remote
 
 import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.optString
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
@@ -21,15 +23,11 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.SocketTimeoutException
-import java.net.UnknownHostException
+import java.util.concurrent.ConcurrentHashMap
+
+typealias TranslationException = LookupException
 
 object GeminiTranslator {
-
-    class TranslationException(
-        message: String,
-        val isConfigError: Boolean = false,
-        val isNetworkOffline: Boolean = false
-    ) : Exception(message)
 
     data class StoryResult(
         val title: String,
@@ -38,22 +36,36 @@ object GeminiTranslator {
         val usedModel: String
     )
 
+    private data class ModelCaps(
+        val thinkingLevel: String?,
+        val includeJsonMime: Boolean
+    )
+
     private const val MAX_INPUT_LENGTH = 120
+    private const val MAX_SENTENCE_LENGTH = 500
+    private const val MAX_CONTEXT_LENGTH = 260
+    private const val RATE_LIMIT_COOLDOWN_MS = 60_000L
+
     private val jsonMediaType = "application/json; charset=UTF-8".toMediaType()
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun sanitizeInput(raw: String): String {
+    private val modelCapsCache = ConcurrentHashMap<String, ModelCaps>()
+    private val rateLimitedUntil = ConcurrentHashMap<String, Long>()
+
+    fun sanitizeInput(raw: String, maxLength: Int = MAX_INPUT_LENGTH): String {
         val cleaned = raw
+            .replace('’', '\'')
+            .replace('‘', '\'')
             .replace(Regex("\\s+"), " ")
             .trim()
             .trim(
                 '.', ',', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}',
                 '“', '”', '‘', '’', '«', '»', '-', '–', '—', '*', '…'
             )
-        if (cleaned.length <= MAX_INPUT_LENGTH) return cleaned
-        val cut = cleaned.substring(0, MAX_INPUT_LENGTH)
+        if (cleaned.length <= maxLength) return cleaned
+        val cut = cleaned.substring(0, maxLength)
         val lastSpace = cut.lastIndexOf(' ')
-        return (if (lastSpace > 40) cut.substring(0, lastSpace) else cut).trim()
+        return (if (lastSpace > maxLength / 3) cut.substring(0, lastSpace) else cut).trim()
     }
 
     fun sanitizeModel(model: String): String =
@@ -72,26 +84,56 @@ object GeminiTranslator {
         word: String,
         apiKey: String,
         model: String,
+        contextSentence: String = "",
         client: OkHttpClient = HttpClientFactory.client
     ): WordEntry = withContext(Dispatchers.IO) {
         if (apiKey.isBlank()) {
-            throw TranslationException(
+            throw LookupException(
                 "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.",
                 isConfigError = true
             )
         }
         val cleanWord = sanitizeInput(word)
         if (cleanWord.isEmpty()) {
-            throw TranslationException("Geçerli bir kelime seçilmedi.")
+            throw LookupException("Geçerli bir kelime seçilmedi.")
         }
-        val (text, _) = callWithFallback(
-            prompt = buildPrompt(cleanWord),
+        val cleanContext = sanitizeInput(contextSentence, maxLength = MAX_CONTEXT_LENGTH)
+        val (entry, _) = callWithFallback(
+            prompt = buildPrompt(cleanWord, cleanContext),
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "MINIMAL",
-            client = client
+            client = client,
+            parse = { text -> parseResult(text, cleanWord) }
         )
-        parseResult(text, cleanWord)
+        entry
+    }
+
+    suspend fun translateSentence(
+        sentence: String,
+        apiKey: String,
+        model: String,
+        client: OkHttpClient = HttpClientFactory.client
+    ): SentenceTranslation = withContext(Dispatchers.IO) {
+        if (apiKey.isBlank()) {
+            throw LookupException(
+                "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.",
+                isConfigError = true
+            )
+        }
+        val cleanSentence = sentence.replace(Regex("\\s+"), " ").trim().take(MAX_SENTENCE_LENGTH)
+        if (cleanSentence.isEmpty()) {
+            throw LookupException("Çevrilecek geçerli bir metin bulunamadı.")
+        }
+        val (result, _) = callWithFallback(
+            prompt = buildSentencePrompt(cleanSentence),
+            apiKey = apiKey.trim(),
+            preferredModel = sanitizeModel(model),
+            initialThinkingLevel = "MINIMAL",
+            client = client,
+            parse = { text -> parseSentenceResult(text, cleanSentence) }
+        )
+        result
     }
 
     suspend fun enrichWord(
@@ -101,19 +143,8 @@ object GeminiTranslator {
         client: OkHttpClient = HttpClientFactory.client
     ): WordEntry = withContext(Dispatchers.IO) {
         val target = partial.word.ifBlank { partial.turkish }
-        val fresh = translate(target, apiKey, model, client)
-        fun pick(existing: String, ai: String) = existing.trim().ifEmpty { ai.trim() }
-        partial.copy(
-            word = pick(partial.word, fresh.word),
-            phonetic = pick(partial.phonetic, fresh.phonetic),
-            partOfSpeech = pick(partial.partOfSpeech, fresh.partOfSpeech),
-            turkish = pick(partial.turkish, fresh.turkish),
-            exampleEn = pick(partial.exampleEn, fresh.exampleEn),
-            exampleTr = pick(partial.exampleTr, fresh.exampleTr),
-            synonyms = pick(partial.synonyms, fresh.synonyms),
-            antonyms = pick(partial.antonyms, fresh.antonyms),
-            level = pick(partial.level, fresh.level)
-        )
+        val fresh = translate(target, apiKey, model, contextSentence = partial.contextSentence, client = client)
+        WordFormat.mergeWordFields(partial, fresh, preferEnrichment = false)
     }
 
     suspend fun generateStory(
@@ -124,37 +155,26 @@ object GeminiTranslator {
         client: OkHttpClient = HttpClientFactory.client
     ): StoryResult = withContext(Dispatchers.IO) {
         if (apiKey.isBlank()) {
-            throw TranslationException(
+            throw LookupException(
                 "Hikâye üretmek için Ayarlar'dan ücretsiz Gemini API anahtarını gir.",
                 isConfigError = true
             )
         }
         val cleanWords = words.map { it.word.trim() }.filter { it.isNotEmpty() }.distinct()
         if (cleanWords.size < 2) {
-            throw TranslationException("Hikâye üretmek için en az 2 kelime gerekli.")
+            throw LookupException("Hikâye üretmek için en az 2 kelime gerekli.")
         }
         val safeLevel = level.uppercase().takeIf { it.matches(Regex("[ABC][12]")) } ?: "B1"
 
-        val (text, usedModel) = callWithFallback(
+        val (story, usedModel) = callWithFallback(
             prompt = buildStoryPrompt(cleanWords, safeLevel),
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "LOW",
-            client = client
+            client = client,
+            parse = { text -> parseStoryResult(text) }
         )
-
-        val parsed = try {
-            json.parseToJsonElement(extractJsonObject(stripThoughtTags(text))).jsonObject
-        } catch (_: Exception) {
-            throw TranslationException("Hikâye yanıtı anlaşılamadı, tekrar dene.")
-        }
-        val storyEn = parsed.optString("storyEn")
-        val storyTr = parsed.optString("storyTr")
-        val title = parsed.optString("title").ifEmpty { "Mini Hikâye" }
-        if (storyEn.isEmpty()) {
-            throw TranslationException("Hikâye boş döndü, tekrar dene.")
-        }
-        StoryResult(title = title, storyEn = storyEn, storyTr = storyTr, usedModel = usedModel)
+        story.copy(usedModel = usedModel)
     }
 
     suspend fun testConnection(
@@ -164,7 +184,7 @@ object GeminiTranslator {
     ): String = withContext(Dispatchers.IO) {
         val cleanKey = apiKey.trim()
         if (cleanKey.isEmpty()) {
-            throw TranslationException("Önce API anahtarını gir.", isConfigError = true)
+            throw LookupException("Önce API anahtarını gir.", isConfigError = true)
         }
         val cleanModel = sanitizeModel(model)
         val req = Request.Builder()
@@ -174,10 +194,10 @@ object GeminiTranslator {
             .build()
 
         try {
-            client.newCall(req).execute().use { resp ->
+            client.await(req) { resp ->
                 val body = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
-                    throw TranslationException(
+                    throw LookupException(
                         friendlyHttpMessage(resp.code, cleanModel, body),
                         isConfigError = resp.code in listOf(400, 401, 403, 404)
                     )
@@ -185,30 +205,42 @@ object GeminiTranslator {
                 val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
                 root?.optString("displayName")?.ifBlank { cleanModel } ?: cleanModel
             }
-        } catch (e: TranslationException) {
+        } catch (e: CancellationException) {
             throw e
-        } catch (_: UnknownHostException) {
-            throw TranslationException("İnternet bağlantısı yok.", isNetworkOffline = true)
+        } catch (e: LookupException) {
+            throw e
         } catch (_: SocketTimeoutException) {
-            throw TranslationException("Sunucu zamanında yanıt vermedi.")
+            throw LookupException("Sunucu zamanında yanıt vermedi.")
         } catch (e: Exception) {
-            throw TranslationException("Bağlantı hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+            if (e.isNetworkOfflineError()) {
+                throw LookupException("İnternet bağlantısı yok.", isNetworkOffline = true)
+            }
+            throw LookupException("Bağlantı hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
         }
     }
 
-    private suspend fun callWithFallback(
+    private suspend fun <T> callWithFallback(
         prompt: String,
         apiKey: String,
         preferredModel: String,
         initialThinkingLevel: String,
-        client: OkHttpClient
-    ): Pair<String, String> {
-        val modelsToTry = (listOf(preferredModel) + PrefsStore.FALLBACK_MODELS).distinct()
-        var lastError: TranslationException? = null
+        client: OkHttpClient,
+        parse: (String) -> T
+    ): Pair<T, String> {
+        val allModels = (listOf(preferredModel) + PrefsStore.FALLBACK_MODELS).distinct()
+        val now = System.currentTimeMillis()
+        val activeModels = allModels.filter { (rateLimitedUntil[it] ?: 0L) <= now }
+        val modelsToTry = activeModels.ifEmpty { allModels }
+        var lastError: LookupException? = null
 
         for (candidateModel in modelsToTry) {
-            var thinkingLevel: String? = initialThinkingLevel
-            var includeJsonMime = true
+            val cached = modelCapsCache[candidateModel]
+            var thinkingLevel: String? = if (cached != null) {
+                if (cached.thinkingLevel == null) null else initialThinkingLevel
+            } else {
+                initialThinkingLevel
+            }
+            var includeJsonMime = cached?.includeJsonMime ?: true
             var attempt = 0
 
             modelLoop@ while (true) {
@@ -222,18 +254,22 @@ object GeminiTranslator {
                         includeJsonMime = includeJsonMime,
                         client = client
                     )
-                    return text to candidateModel
+                    val parsed = parse(text)
+                    modelCapsCache[candidateModel] = ModelCaps(thinkingLevel, includeJsonMime)
+                    return parsed to candidateModel
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: HttpError) {
                     val bodyLower = e.body.lowercase()
                     when {
                         e.code == 401 || e.code == 403 -> {
-                            throw TranslationException(
+                            throw LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isConfigError = true
                             )
                         }
                         e.code == 400 && bodyLower.contains("api key") -> {
-                            throw TranslationException(
+                            throw LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isConfigError = true
                             )
@@ -246,43 +282,52 @@ object GeminiTranslator {
                             includeJsonMime = false
                             continue@modelLoop
                         }
+                        e.code == 429 -> {
+                            rateLimitedUntil[candidateModel] = System.currentTimeMillis() + RATE_LIMIT_COOLDOWN_MS
+                            lastError = LookupException(friendlyHttpMessage(e.code, candidateModel, e.body))
+                            break@modelLoop
+                        }
                         (e.code == 500 || e.code == 503) && attempt < 2 -> {
                             delay(800L * attempt)
                             continue@modelLoop
                         }
-                        e.code == 429 || e.code == 404 || e.code == 500 || e.code == 503 -> {
-                            lastError = TranslationException(friendlyHttpMessage(e.code, candidateModel, e.body))
+                        e.code == 404 || e.code == 500 || e.code == 503 -> {
+                            lastError = LookupException(friendlyHttpMessage(e.code, candidateModel, e.body))
                             break@modelLoop
                         }
                         else -> {
-                            throw TranslationException(
+                            throw LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isConfigError = e.code == 400
                             )
                         }
                     }
-                } catch (e: TranslationException) {
-                    throw e
-                } catch (_: UnknownHostException) {
-                    throw TranslationException(
-                        "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
-                        isNetworkOffline = true
-                    )
+                } catch (e: LookupException) {
+                    if (e.isConfigError || e.isNetworkOffline) throw e
+                    lastError = e
+                    break@modelLoop
                 } catch (_: SocketTimeoutException) {
                     if (attempt < 2) continue@modelLoop
-                    lastError = TranslationException("Sunucu zamanında yanıt vermedi. Tekrar dene.")
+                    lastError = LookupException("Sunucu zamanında yanıt vermedi. Tekrar dene.")
                     break@modelLoop
                 } catch (e: Exception) {
-                    throw TranslationException("Bağlantı veya ayrıştırma hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+                    if (e.isNetworkOfflineError()) {
+                        throw LookupException(
+                            "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
+                            isNetworkOffline = true
+                        )
+                    }
+                    lastError = LookupException("Bağlantı veya ayrıştırma hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+                    break@modelLoop
                 }
             }
         }
-        throw lastError ?: TranslationException("Ücretsiz Gemini modellerine şu an ulaşılamıyor.")
+        throw lastError ?: LookupException("Ücretsiz Gemini modellerine şu an ulaşılamıyor.")
     }
 
     private class HttpError(val code: Int, val body: String) : Exception("HTTP $code")
 
-    private fun callApi(
+    private suspend fun callApi(
         prompt: String,
         apiKey: String,
         model: String,
@@ -327,7 +372,7 @@ object GeminiTranslator {
             .addHeader("x-goog-api-key", apiKey)
             .build()
 
-        client.newCall(req).execute().use { resp ->
+        return client.await(req) { resp ->
             val body = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) throw HttpError(resp.code, body)
 
@@ -335,23 +380,29 @@ object GeminiTranslator {
             val candidates = root["candidates"]?.jsonArray
             if (candidates.isNullOrEmpty()) {
                 val blockReason = root["promptFeedback"]?.jsonObject?.optString("blockReason").orEmpty()
-                throw TranslationException(
+                throw LookupException(
                     if (blockReason.isNotEmpty()) "İçerik filtrelendi ($blockReason)."
                     else "Model boş yanıt döndü, tekrar dene."
                 )
             }
-            val parts = candidates[0].jsonObject["content"]?.jsonObject?.get("parts")?.jsonArray
-                ?: throw TranslationException("Model boş yanıt döndü, tekrar dene.")
-            var text = ""
-            for (partEl in parts) {
-                val p = partEl.jsonObject
-                val isThought = (p["thought"] as? JsonPrimitive)?.booleanOrNull == true
-                if (!isThought && p.containsKey("text")) {
-                    text = p["text"]?.jsonPrimitive?.content.orEmpty()
-                }
+            val candidate0 = candidates[0].jsonObject
+            val finishReason = candidate0.optString("finishReason").uppercase()
+            if (finishReason in BLOCKED_FINISH_REASONS) {
+                throw LookupException("İçerik filtrelendi ($finishReason).")
             }
-            if (text.isBlank()) throw TranslationException("Model boş yanıt döndü, tekrar dene.")
-            return text
+            val parts = candidate0["content"]?.jsonObject?.get("parts")?.jsonArray
+                ?: throw LookupException("Model boş yanıt döndü, tekrar dene.")
+            val text = buildString {
+                for (partEl in parts) {
+                    val p = partEl.jsonObject
+                    val isThought = (p["thought"] as? JsonPrimitive)?.booleanOrNull == true
+                    if (!isThought && p.containsKey("text")) {
+                        append(p["text"]?.jsonPrimitive?.content.orEmpty())
+                    }
+                }
+            }.trim()
+            if (text.isBlank()) throw LookupException("Model boş yanıt döndü, tekrar dene.")
+            text
         }
     }
 
@@ -359,11 +410,11 @@ object GeminiTranslator {
         val parsed = try {
             json.parseToJsonElement(extractJsonObject(stripThoughtTags(rawText))).jsonObject
         } catch (_: Exception) {
-            throw TranslationException("Yanıt anlaşılamadı, tekrar dene.")
+            throw LookupException("Yanıt anlaşılamadı, tekrar dene.")
         }
 
         val turkish = parsed.optString("turkish")
-        if (turkish.isEmpty()) throw TranslationException("Çeviri yanıtı boş döndü, tekrar dene.")
+        if (turkish.isEmpty()) throw LookupException("Çeviri yanıtı boş döndü, tekrar dene.")
 
         val level = parsed.optString("level").uppercase().take(2)
             .takeIf { it.matches(Regex("[ABC][12]")) }.orEmpty()
@@ -404,6 +455,47 @@ object GeminiTranslator {
         )
     }
 
+    internal fun parseSentenceResult(rawText: String, original: String): SentenceTranslation {
+        val parsed = try {
+            json.parseToJsonElement(extractJsonObject(stripThoughtTags(rawText))).jsonObject
+        } catch (_: Exception) {
+            throw LookupException("Cümle çevirisi anlaşılamadı, tekrar dene.")
+        }
+        val translation = parsed.optString("translation")
+        if (translation.isEmpty()) {
+            throw LookupException("Cümle çevirisi boş döndü, tekrar dene.")
+        }
+        val keyWords = mutableListOf<KeyWordHint>()
+        val arr = parsed["keyWords"]?.let { runCatching { it.jsonArray }.getOrNull() }
+        if (arr != null) {
+            for (el in arr) {
+                val obj = runCatching { el.jsonObject }.getOrNull() ?: continue
+                val w = obj.optString("word")
+                val tr = obj.optString("turkish")
+                if (w.isNotEmpty()) {
+                    keyWords.add(KeyWordHint(word = w, turkish = tr))
+                }
+                if (keyWords.size >= 3) break
+            }
+        }
+        return SentenceTranslation(original = original, translation = translation, keyWords = keyWords)
+    }
+
+    private fun parseStoryResult(rawText: String): StoryResult {
+        val parsed = try {
+            json.parseToJsonElement(extractJsonObject(stripThoughtTags(rawText))).jsonObject
+        } catch (_: Exception) {
+            throw LookupException("Hikâye yanıtı anlaşılamadı, tekrar dene.")
+        }
+        val storyEn = parsed.optString("storyEn")
+        val storyTr = parsed.optString("storyTr")
+        val title = parsed.optString("title").ifEmpty { "Mini Hikâye" }
+        if (storyEn.isEmpty()) {
+            throw LookupException("Hikâye boş döndü, tekrar dene.")
+        }
+        return StoryResult(title = title, storyEn = storyEn, storyTr = storyTr, usedModel = "")
+    }
+
     internal fun extractJsonObject(raw: String): String {
         val trimmed = raw.trim()
             .removePrefix("```json")
@@ -415,11 +507,14 @@ object GeminiTranslator {
         return if (start >= 0 && end > start) trimmed.substring(start, end + 1) else trimmed
     }
 
-    private fun buildPrompt(cleanWord: String): String {
+    private fun buildPrompt(cleanWord: String, contextSentence: String): String {
         val quoted = Json.encodeToString(cleanWord)
+        val contextLine = if (contextSentence.isNotBlank() && !contextSentence.equals(cleanWord, ignoreCase = true)) {
+            "\n            Original sentence where the user saw this word: ${Json.encodeToString(contextSentence)}\n            Choose the meaning that fits this sentence context."
+        } else ""
         return """
             You are a concise English-to-Turkish vocabulary tutor.
-            The user selected this text: $quoted
+            The user selected this text: $quoted$contextLine
 
             Rules:
             - If the text is English, analyze it as an English word or short expression.
@@ -441,6 +536,24 @@ object GeminiTranslator {
               "synonyms": "up to 3 common English synonyms separated by commas (empty if none)",
               "antonyms": "up to 2 common English antonyms separated by commas (empty if none)",
               "level": "CEFR level estimate: A1, A2, B1, B2, C1 or C2"
+            }
+        """.trimIndent()
+    }
+
+    private fun buildSentencePrompt(cleanSentence: String): String {
+        val quoted = Json.encodeToString(cleanSentence)
+        return """
+            You are a concise English-Turkish translator for Turkish vocabulary learners.
+            Translate this text naturally: $quoted
+            - If the text is mostly English, translate it into natural Turkish and pick up to 3 useful English words or idioms worth learning (with short Turkish meanings).
+            - If the text is mostly Turkish, translate it into natural English and pick up to 3 useful English words from your translation (with short Turkish meanings).
+
+            Return ONLY a valid JSON object (no markdown, no explanation):
+            {
+              "translation": "natural full translation",
+              "keyWords": [
+                { "word": "English word or phrase", "turkish": "short Turkish meaning" }
+              ]
             }
         """.trimIndent()
     }
@@ -477,9 +590,5 @@ object GeminiTranslator {
         }
     }
 
-    private fun JsonObject.optString(key: String): String =
-        (this[key] as? JsonPrimitive)?.takeIf { it !is kotlinx.serialization.json.JsonNull }?.content
-            ?.trim()
-            ?.let { if (it == "null") "" else it }
-            .orEmpty()
+    private val BLOCKED_FINISH_REASONS = setOf("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT")
 }

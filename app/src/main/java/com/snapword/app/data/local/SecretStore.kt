@@ -12,49 +12,101 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Gemini API anahtarını Android Keystore AES-256-GCM ile şifreleyerek saklar.
- * Deprecate edilmiş alpha security-crypto kütüphanesine ihtiyaç duymaz.
+ * - Düz metin yedeği tutmaz; Keystore arızasında anahtarı yalnızca bellekte tutar ve kullanıcıyı uyarır.
+ * - decrypt() asla yeni anahtar üretmez.
+ * - hasStoredKey() Keystore IPC yapmadan anında yanıt verir.
  */
 class SecretStore(context: Context) {
 
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    @Volatile
+    private var cachedKey: String? = null
+
+    @Volatile
+    private var decryptError: Boolean = false
+
+    @Volatile
+    private var memoryOnly: Boolean = false
+
+    fun hasStoredKey(): Boolean =
+        !cachedKey.isNullOrBlank() ||
+            !prefs.getString(KEY_API_ENCRYPTED, null).isNullOrBlank() ||
+            !prefs.getString(KEY_API_LEGACY_FALLBACK, null).isNullOrBlank()
+
+    fun hasDecryptError(): Boolean = decryptError
+
+    fun isMemoryOnly(): Boolean = memoryOnly
+
     fun getApiKey(): String {
-        val raw = prefs.getString(KEY_API_ENCRYPTED, null)
-        if (!raw.isNullOrBlank()) {
-            val decrypted = runCatching { decrypt(raw) }.getOrNull()
-            if (decrypted != null) return decrypted.trim()
+        cachedKey?.let { return it }
+
+        // Eski sürümlerden kalan düz metin anahtarı varsa şifreleyip hemen sil
+        val legacy = prefs.getString(KEY_API_LEGACY_FALLBACK, null)?.trim().orEmpty()
+        if (legacy.isNotEmpty()) {
+            setApiKey(legacy)
+            return legacy
         }
-        return prefs.getString(KEY_API_FALLBACK, "")?.trim().orEmpty()
+
+        val raw = prefs.getString(KEY_API_ENCRYPTED, null)
+        if (raw.isNullOrBlank()) {
+            decryptError = false
+            return ""
+        }
+        return runCatching { decrypt(raw).trim() }
+            .onSuccess { decrypted ->
+                cachedKey = decrypted
+                decryptError = false
+            }
+            .getOrElse {
+                decryptError = true
+                ""
+            }
     }
 
-    fun setApiKey(apiKey: String) {
+    /**
+     * @return true if encrypted and persisted (or cleared); false if Keystore failed and key is kept memory-only.
+     */
+    fun setApiKey(apiKey: String): Boolean {
         val clean = apiKey.trim()
         if (clean.isEmpty()) {
+            cachedKey = ""
+            decryptError = false
+            memoryOnly = false
             prefs.edit()
                 .remove(KEY_API_ENCRYPTED)
-                .remove(KEY_API_FALLBACK)
+                .remove(KEY_API_LEGACY_FALLBACK)
                 .apply()
-            return
+            return true
         }
+        cachedKey = clean
+        decryptError = false
         val encrypted = runCatching { encrypt(clean) }.getOrNull()
-        if (encrypted != null) {
+        return if (encrypted != null) {
+            memoryOnly = false
             prefs.edit()
                 .putString(KEY_API_ENCRYPTED, encrypted)
-                .remove(KEY_API_FALLBACK)
+                .remove(KEY_API_LEGACY_FALLBACK)
                 .apply()
+            true
         } else {
-            // Keystore bozuk olan çok nadir cihazlarda çökme yerine private prefs'e yaz
+            // Düz metin olarak diske ASLA yazma: yalnızca bellekte tut ve UI'da uyar
+            memoryOnly = true
             prefs.edit()
-                .putString(KEY_API_FALLBACK, clean)
+                .remove(KEY_API_LEGACY_FALLBACK)
                 .remove(KEY_API_ENCRYPTED)
                 .apply()
+            false
         }
+    }
+
+    private fun getExistingKey(): SecretKey? {
+        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+        return ks.getKey(KEY_ALIAS, null) as? SecretKey
     }
 
     private fun getOrCreateKey(): SecretKey {
-        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        val existing = ks.getKey(KEY_ALIAS, null) as? SecretKey
-        if (existing != null) return existing
+        getExistingKey()?.let { return it }
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         val spec = KeyGenParameterSpec.Builder(
             KEY_ALIAS,
@@ -81,12 +133,15 @@ class SecretStore(context: Context) {
     }
 
     private fun decrypt(encoded: String): String {
+        val key = getExistingKey() ?: error("Keystore key missing")
         val packed = Base64.decode(encoded, Base64.NO_WRAP)
+        require(packed.size > 2) { "Encrypted payload too short" }
         val ivLen = packed[0].toInt() and 0xFF
+        require(1 + ivLen < packed.size) { "Invalid IV length" }
         val iv = packed.copyOfRange(1, 1 + ivLen)
         val ciphertext = packed.copyOfRange(1 + ivLen, packed.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
         return String(cipher.doFinal(ciphertext), Charsets.UTF_8)
     }
 
@@ -96,6 +151,6 @@ class SecretStore(context: Context) {
         private const val KEY_ALIAS = "snapword_gemini_key_v1"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val KEY_API_ENCRYPTED = "gemini_api_key_enc"
-        private const val KEY_API_FALLBACK = "gemini_api_key_fb"
+        private const val KEY_API_LEGACY_FALLBACK = "gemini_api_key_fb"
     }
 }

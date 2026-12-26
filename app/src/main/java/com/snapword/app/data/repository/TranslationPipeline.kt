@@ -1,14 +1,23 @@
 package com.snapword.app.data.repository
 
+import com.snapword.app.data.local.DictHit
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.LookupException
+import com.snapword.app.data.remote.SentenceTranslation
+import com.snapword.app.data.remote.suspendRunCatching
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withTimeoutOrNull
 
 enum class LookupSource(val badge: String) {
     SAVED("Defterinde kayıtlı"),
@@ -24,7 +33,9 @@ sealed interface LookupEvent {
         val source: LookupSource,
         val isEnriching: Boolean,
         val upsertResult: UpsertResult? = null,
-        val enrichmentNote: String? = null
+        val enrichmentNote: String? = null,
+        val isConfigWarning: Boolean = false,
+        val enrichingWithAi: Boolean = false
     ) : LookupEvent
 
     data class Error(
@@ -34,22 +45,72 @@ sealed interface LookupEvent {
     ) : LookupEvent
 }
 
+sealed interface SentenceLookupEvent {
+    data class Loading(val sentence: String) : SentenceLookupEvent
+    data class Ready(
+        val result: SentenceTranslation,
+        val source: LookupSource
+    ) : SentenceLookupEvent
+    data class Error(
+        val message: String,
+        val isConfigError: Boolean = false,
+        val isNetworkOffline: Boolean = false
+    ) : SentenceLookupEvent
+}
+
+private data class OnlineOutcome(
+    val entry: WordEntry? = null,
+    val usedAi: Boolean = false,
+    val error: Throwable? = null,
+    val timedOut: Boolean = false
+)
+
 /**
- * Hibrit çeviri hattı:
- * 1) Defterimde zaten varsa <10 ms'de göster
- * 2) Ekim 2026 Wiktionary çevrimdışı sözlüğünde varsa <30 ms'de anında göster
- * 3) Çevrimiçi olarak Gemini AI (veya API anahtarsız FreeTranslator) ile sessizce zenginleştir
+ * Hibrit çeviri hattı (v4.2):
+ * 1) Defterimde zaten varsa <10 ms'de göster (enrichState == PENDING ise zenginleştirmeye devam et)
+ * 2) Çevrimdışı Wiktionary+Tatoeba sözlüğünde varsa <30 ms'de anında göster
+ * 3) Çevrimiçi olarak Gemini AI -> FreeTranslator sırasıyla ID tabanlı güvenle zenginleştir
  */
 class TranslationPipeline(
     private val repository: WordRepository,
-    private val offlineDictionary: OfflineDictionary,
-    private val prefs: PrefsStore
+    private val offlineLookup: suspend (String) -> DictHit?,
+    private val apiKeyProvider: () -> String,
+    private val modelProvider: () -> String,
+    private val onlineEnrichmentEnabled: () -> Boolean = { true },
+    private val aiTranslate: suspend (word: String, context: String, apiKey: String, model: String) -> WordEntry =
+        { w, ctx, key, model -> GeminiTranslator.translate(w, key, model, contextSentence = ctx) },
+    private val freeTranslate: suspend (word: String) -> WordEntry =
+        { w -> FreeTranslator.translate(w) },
+    private val aiEnrich: suspend (partial: WordEntry, apiKey: String, model: String) -> WordEntry =
+        { p, key, model -> GeminiTranslator.enrichWord(p, key, model) },
+    private val aiTranslateSentence: suspend (sentence: String, apiKey: String, model: String) -> SentenceTranslation =
+        { s, key, model -> GeminiTranslator.translateSentence(s, key, model) },
+    private val freeTranslateSentence: suspend (sentence: String) -> SentenceTranslation =
+        { s -> FreeTranslator.translateSentence(s) },
+    private val onScheduleDeferredEnrich: (Long) -> Unit = {},
+    private val popupTimeoutMs: Long = 12_000L
 ) {
+    constructor(
+        repository: WordRepository,
+        offlineDictionary: OfflineDictionary,
+        prefs: PrefsStore,
+        onScheduleDeferredEnrich: (Long) -> Unit = {}
+    ) : this(
+        repository = repository,
+        offlineLookup = { offlineDictionary.lookup(it) },
+        apiKeyProvider = { prefs.getApiKey() },
+        modelProvider = { prefs.getModel() },
+        onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+        onScheduleDeferredEnrich = onScheduleDeferredEnrich
+    )
+
     fun lookupAndEnrich(
         rawText: String,
         forceRefresh: Boolean = false,
         autoSave: Boolean = true,
-        initialTags: String = ""
+        initialTags: String = "",
+        contextSentence: String = "",
+        refreshWordId: Long? = null
     ): Flow<LookupEvent> = flow {
         val clean = GeminiTranslator.sanitizeInput(rawText)
         if (clean.isEmpty()) {
@@ -57,158 +118,315 @@ class TranslationPipeline(
             return@flow
         }
 
+        val cleanContext = contextSentence.trim().take(260)
+        val onlineAllowed = onlineEnrichmentEnabled()
+        val apiKey = if (onlineAllowed) apiKeyProvider() else ""
+        val useAi = onlineAllowed && apiKey.isNotBlank()
+
         // 1. Saved DB hit
+        var baselineEntry: WordEntry? = null
+        var initialUpsert: UpsertResult? = null
+        var baselineSource: LookupSource = LookupSource.OFFLINE_DICT
+
         if (!forceRefresh) {
             val saved = repository.findByWord(clean)
             if (saved != null) {
-                val withTags = if (initialTags.isNotBlank()) {
-                    saved.copy(tags = WordFormat.mergeTags(saved.tags, initialTags))
-                } else saved
+                val withContext = saved.copy(
+                    tags = if (initialTags.isNotBlank()) WordFormat.mergeTags(saved.tags, initialTags) else saved.tags,
+                    contextSentence = saved.contextSentence.ifBlank { cleanContext }
+                )
                 val upsert = if (autoSave) {
-                    if (initialTags.isNotBlank()) {
-                        repository.upsertWord(withTags, overwriteContent = false, incrementLookup = true)
+                    if (initialTags.isNotBlank() || (saved.contextSentence.isBlank() && cleanContext.isNotBlank())) {
+                        repository.upsertWord(withContext, overwriteContent = false, incrementLookup = true)
                     } else {
                         repository.registerLookup(saved.id)
                     }
                 } else null
-                val shown = if (upsert != null) repository.getById(upsert.id) ?: withTags else withTags
+                val shown = if (upsert != null) repository.getById(upsert.id) ?: withContext else withContext
+                val shouldResumeEnrich = onlineAllowed && shown.enrichState == WordEntry.ENRICH_PENDING
                 emit(
                     LookupEvent.Ready(
                         entry = shown,
                         source = LookupSource.SAVED,
-                        isEnriching = false,
-                        upsertResult = upsert
+                        isEnriching = shouldResumeEnrich,
+                        upsertResult = upsert,
+                        enrichingWithAi = useAi
                     )
                 )
-                return@flow
+                if (!shouldResumeEnrich) return@flow
+                baselineEntry = shown
+                initialUpsert = upsert
+                baselineSource = LookupSource.SAVED
             }
         }
 
         // 2. Instant offline dictionary hit (<30 ms)
-        val offlineHit = if (!forceRefresh) offlineDictionary.lookup(clean) else null
-        var baselineEntry: WordEntry? = null
-        var initialUpsert: UpsertResult? = null
-
-        if (offlineHit != null) {
-            val base = offlineHit.toWordEntry().copy(tags = initialTags.trim())
-            if (autoSave) {
-                initialUpsert = repository.upsertWord(base, overwriteContent = false, incrementLookup = true)
-                baselineEntry = repository.getById(initialUpsert.id) ?: base.copy(id = initialUpsert.id)
-            } else {
-                baselineEntry = base
-            }
-            emit(
-                LookupEvent.Ready(
-                    entry = baselineEntry,
-                    source = LookupSource.OFFLINE_DICT,
-                    isEnriching = true,
-                    upsertResult = initialUpsert
+        if (baselineEntry == null) {
+            val offlineHit = if (!forceRefresh) offlineLookup(clean) else null
+            if (offlineHit != null) {
+                val hitEntry = offlineHit.toWordEntry().copy(
+                    tags = initialTags.trim(),
+                    contextSentence = cleanContext
                 )
-            )
-        } else {
-            emit(LookupEvent.Loading(clean))
-        }
-
-        // 3. Background online enrichment (Gemini AI or zero-key FreeTranslator)
-        val apiKey = prefs.getApiKey()
-        val useAi = apiKey.isNotBlank()
-        val onlineResult = runCatching {
-            if (useAi) {
-                GeminiTranslator.translate(clean, apiKey, prefs.getModel())
-            } else {
-                FreeTranslator.translate(clean)
-            }
-        }
-
-        val enriched = onlineResult.getOrNull()
-        if (enriched != null) {
-            val tagged = enriched.copy(tags = initialTags.trim())
-            val merged = if (baselineEntry != null) {
-                WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = true)
-            } else {
-                tagged
-            }
-
-            val finalUpsert: UpsertResult? = if (autoSave) {
-                if (initialUpsert != null) {
-                    // Do NOT double-increment lookupCount; preserve original `previous` for safe Undo!
-                    val updatedRow = repository.upsertWord(
-                        entry = merged,
-                        overwriteContent = true,
-                        incrementLookup = false
-                    )
-                    initialUpsert.copy(
-                        id = updatedRow.id,
-                        lookupCount = updatedRow.lookupCount
-                    )
-                } else {
-                    repository.upsertWord(
-                        entry = merged,
-                        overwriteContent = forceRefresh,
-                        incrementLookup = true
-                    )
-                }
-            } else {
-                null
-            }
-
-            val shown = if (finalUpsert != null) {
-                repository.getById(finalUpsert.id) ?: merged.copy(id = finalUpsert.id)
-            } else {
-                merged
-            }
-
-            emit(
-                LookupEvent.Ready(
-                    entry = shown,
-                    source = if (useAi) LookupSource.AI else LookupSource.FREE_ONLINE,
-                    isEnriching = false,
-                    upsertResult = finalUpsert
+                val needsOnline = onlineAllowed && (useAi || hitNeedsFreeEnrichment(hitEntry))
+                val toSave = hitEntry.copy(
+                    enrichState = if (needsOnline) WordEntry.ENRICH_PENDING else WordEntry.ENRICH_DONE
                 )
-            )
-        } else {
-            val err = onlineResult.exceptionOrNull()
-            if (baselineEntry != null) {
-                // Keep offline dictionary hit seamlessly — no jarring error screen!
-                val note = if ((err as? GeminiTranslator.TranslationException)?.isNetworkOffline == true) {
-                    "Çevrimdışı mod — Wiktionary"
+                if (autoSave) {
+                    initialUpsert = repository.upsertWord(toSave, overwriteContent = false, incrementLookup = true)
+                    baselineEntry = repository.getById(initialUpsert.id) ?: toSave.copy(id = initialUpsert.id)
                 } else {
-                    "Çevrimdışı sözlük gösteriliyor"
+                    baselineEntry = toSave
                 }
                 emit(
                     LookupEvent.Ready(
                         entry = baselineEntry,
                         source = LookupSource.OFFLINE_DICT,
-                        isEnriching = false,
+                        isEnriching = needsOnline,
                         upsertResult = initialUpsert,
-                        enrichmentNote = note
+                        enrichingWithAi = useAi
                     )
                 )
-            } else {
-                val tx = err as? GeminiTranslator.TranslationException
+                if (!needsOnline) return@flow
+            } else if (!onlineAllowed) {
                 emit(
                     LookupEvent.Error(
-                        message = tx?.message ?: "Çeviri alınamadı. İnternet bağlantını kontrol et.",
+                        message = "Çevrimdışı sözlükte bulunamadı. Ayarlar'dan çevrimiçi zenginleştirmeyi açabilirsin.",
+                        isNetworkOffline = true
+                    )
+                )
+                return@flow
+            } else {
+                emit(LookupEvent.Loading(clean))
+            }
+        }
+
+        // 3. Background online enrichment with timeout & Gemini -> FreeTranslator fallback
+        val target = baselineEntry?.word ?: clean
+        val effectiveContext = baselineEntry?.contextSentence?.ifBlank { cleanContext } ?: cleanContext
+        val outcome = fetchOnline(
+            target = target,
+            context = effectiveContext,
+            apiKey = apiKey,
+            model = modelProvider(),
+            useAi = useAi
+        )
+
+        val enriched = outcome.entry
+        if (enriched != null) {
+            val tagged = enriched.copy(
+                tags = initialTags.trim(),
+                contextSentence = effectiveContext,
+                enrichState = WordEntry.ENRICH_DONE
+            )
+            val prefer = outcome.usedAi
+
+            val shown: WordEntry = when {
+                autoSave && initialUpsert != null && baselineEntry != null -> {
+                    // P0-1: Always update by ID, never re-lookup by AI-returned word.
+                    // Never resurrect if user already undid the row.
+                    val updated = repository.applyEnrichment(
+                        baseId = baselineEntry.id,
+                        expectedUpdatedAt = baselineEntry.updatedAt,
+                        ai = tagged,
+                        isNewRow = !initialUpsert.wasExisting,
+                        preferEnrichment = prefer
+                    ) ?: return@flow
+                    updated
+                }
+                autoSave && refreshWordId != null -> {
+                    repository.applyRefresh(
+                        wordId = refreshWordId,
+                        fresh = tagged,
+                        preferEnrichment = prefer
+                    ) ?: tagged
+                }
+                autoSave -> {
+                    val merged = if (baselineEntry != null) {
+                        WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = prefer)
+                    } else tagged
+                    val saved = repository.upsertWord(
+                        entry = merged,
+                        overwriteContent = forceRefresh,
+                        incrementLookup = !forceRefresh
+                    )
+                    initialUpsert = saved
+                    repository.getById(saved.id) ?: merged.copy(id = saved.id)
+                }
+                else -> {
+                    if (baselineEntry != null) {
+                        WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = prefer)
+                    } else tagged
+                }
+            }
+
+            emit(
+                LookupEvent.Ready(
+                    entry = shown,
+                    source = if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
+                    isEnriching = false,
+                    upsertResult = initialUpsert
+                )
+            )
+        } else {
+            val tx = outcome.error as? LookupException
+            if (baselineEntry != null) {
+                if (tx?.isConfigError == true) {
+                    if (autoSave && initialUpsert != null) {
+                        repository.markEnrichState(initialUpsert.id, WordEntry.ENRICH_FAILED)
+                    }
+                    emit(
+                        LookupEvent.Ready(
+                            entry = baselineEntry,
+                            source = baselineSource,
+                            isEnriching = false,
+                            upsertResult = initialUpsert,
+                            enrichmentNote = "API anahtarı geçersiz — Ayarlar'dan düzelt",
+                            isConfigWarning = true
+                        )
+                    )
+                } else {
+                    if (autoSave && initialUpsert != null) {
+                        onScheduleDeferredEnrich(initialUpsert.id)
+                    }
+                    val note = when {
+                        outcome.timedOut -> "Bağlantı yavaş — çevrimdışı sözlük gösteriliyor"
+                        tx?.isNetworkOffline == true -> "Çevrimdışı mod — Wiktionary"
+                        else -> "Çevrimdışı sözlük gösteriliyor"
+                    }
+                    emit(
+                        LookupEvent.Ready(
+                            entry = baselineEntry,
+                            source = baselineSource,
+                            isEnriching = false,
+                            upsertResult = initialUpsert,
+                            enrichmentNote = note
+                        )
+                    )
+                }
+            } else {
+                emit(
+                    LookupEvent.Error(
+                        message = when {
+                            outcome.timedOut -> "İstek zaman aşımına uğradı. Tekrar dene."
+                            else -> tx?.message ?: "Çeviri alınamadı. İnternet bağlantını kontrol et."
+                        },
                         isConfigError = tx?.isConfigError == true,
                         isNetworkOffline = tx?.isNetworkOffline == true
                     )
                 )
             }
         }
+    }.catch { e ->
+        if (e is CancellationException) throw e
+        emit(LookupEvent.Error("Kayıt sırasında hata oluştu."))
+    }.flowOn(Dispatchers.IO)
+
+    fun translateSentence(rawText: String): Flow<SentenceLookupEvent> = flow {
+        val clean = rawText.replace(Regex("\\s+"), " ").trim()
+        if (clean.isEmpty()) {
+            emit(SentenceLookupEvent.Error("Çevrilecek bir mesaj bulunamadı."))
+            return@flow
+        }
+        if (!onlineEnrichmentEnabled()) {
+            emit(
+                SentenceLookupEvent.Error(
+                    message = "Tam cümle çevirisi için Ayarlar'dan çevrimiçi zenginleştirmeyi aç.",
+                    isNetworkOffline = true
+                )
+            )
+            return@flow
+        }
+        emit(SentenceLookupEvent.Loading(clean))
+
+        val apiKey = apiKeyProvider()
+        val useAi = apiKey.isNotBlank()
+        val outcome = withTimeoutOrNull(popupTimeoutMs) {
+            if (useAi) {
+                val aiRes = suspendRunCatching { aiTranslateSentence(clean, apiKey, modelProvider()) }
+                if (aiRes.isSuccess) return@withTimeoutOrNull aiRes.getOrThrow() to LookupSource.AI
+                val err = aiRes.exceptionOrNull() as? LookupException
+                if (err?.isConfigError == true || err?.isNetworkOffline == true) {
+                    throw err
+                }
+            }
+            freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
+        }
+
+        if (outcome == null) {
+            emit(SentenceLookupEvent.Error("Cümle çevirisi zaman aşımına uğradı. Tekrar dene."))
+        } else {
+            emit(SentenceLookupEvent.Ready(outcome.first, outcome.second))
+        }
+    }.catch { e ->
+        if (e is CancellationException) throw e
+        val tx = e as? LookupException
+        emit(
+            SentenceLookupEvent.Error(
+                message = tx?.message ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
+                isConfigError = tx?.isConfigError == true,
+                isNetworkOffline = tx?.isNetworkOffline == true
+            )
+        )
+    }.flowOn(Dispatchers.IO)
+
+    private suspend fun fetchOnline(
+        target: String,
+        context: String,
+        apiKey: String,
+        model: String,
+        useAi: Boolean
+    ): OnlineOutcome {
+        val timed = withTimeoutOrNull(popupTimeoutMs) {
+            if (useAi) {
+                val aiRes = suspendRunCatching { aiTranslate(target, context, apiKey, model) }
+                if (aiRes.isSuccess) {
+                    return@withTimeoutOrNull OnlineOutcome(entry = aiRes.getOrThrow(), usedAi = true)
+                }
+                val err = aiRes.exceptionOrNull()
+                val tx = err as? LookupException
+                if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+                    return@withTimeoutOrNull OnlineOutcome(error = err)
+                }
+                // Non-config Gemini error (e.g. 429/503/parse): fall back to FreeTranslator
+                val freeRes = suspendRunCatching { freeTranslate(target) }
+                return@withTimeoutOrNull if (freeRes.isSuccess) {
+                    OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
+                } else {
+                    OnlineOutcome(error = err ?: freeRes.exceptionOrNull())
+                }
+            } else {
+                val freeRes = suspendRunCatching { freeTranslate(target) }
+                return@withTimeoutOrNull if (freeRes.isSuccess) {
+                    OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
+                } else {
+                    OnlineOutcome(error = freeRes.exceptionOrNull())
+                }
+            }
+        }
+        return timed ?: OnlineOutcome(timedOut = true)
     }
 
-    /** Manuel Ekle için "✨ Boş alanları doldur": kullanıcının yazdığı alanları ASLA ezmez. */
+    private fun hitNeedsFreeEnrichment(hit: WordEntry): Boolean =
+        hit.turkish.isBlank() ||
+            hit.exampleEn.isBlank() ||
+            hit.exampleTr.isBlank() ||
+            hit.phonetic.isBlank()
+
+    /** Manuel Ekle için "Boş alanları doldur": kullanıcının yazdığı alanları ASLA ezmez. */
     suspend fun fillMissingFields(partial: WordEntry): WordEntry {
         val target = partial.word.trim().ifEmpty { partial.turkish.trim() }
         if (target.isEmpty()) {
-            throw GeminiTranslator.TranslationException("Önce İngilizce kelime veya Türkçe anlam yaz.")
+            throw LookupException("Önce İngilizce kelime veya Türkçe anlam yaz.")
         }
 
         var working = partial
         // 1. Offline dictionary fills empty fields instantly
-        offlineDictionary.lookup(target)?.let { hit ->
+        offlineLookup(target)?.let { hit ->
             working = WordFormat.mergeWordFields(working, hit.toWordEntry(), preferEnrichment = false)
         }
+
+        if (!onlineEnrichmentEnabled()) return working
 
         // 2. If key fields are still blank, enrich online without overwriting user text
         val needsOnline = working.turkish.isBlank() ||
@@ -219,15 +437,26 @@ class TranslationPipeline(
             working.level.isBlank()
 
         if (needsOnline) {
-            val apiKey = prefs.getApiKey()
-            val online = runCatching {
-                if (apiKey.isNotBlank()) {
-                    GeminiTranslator.enrichWord(working, apiKey, prefs.getModel())
+            val apiKey = apiKeyProvider()
+            val online = if (apiKey.isNotBlank()) {
+                val aiRes = suspendRunCatching { aiEnrich(working, apiKey, modelProvider()) }
+                if (aiRes.isSuccess) {
+                    aiRes.getOrThrow()
                 } else {
-                    val free = FreeTranslator.translate(target)
-                    WordFormat.mergeWordFields(working, free, preferEnrichment = false)
+                    val tx = aiRes.exceptionOrNull() as? LookupException
+                    if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+                        null
+                    } else {
+                        suspendRunCatching {
+                            WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
+                        }.getOrNull()
+                    }
                 }
-            }.getOrNull()
+            } else {
+                suspendRunCatching {
+                    WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
+                }.getOrNull()
+            }
             if (online != null) working = online
         }
 

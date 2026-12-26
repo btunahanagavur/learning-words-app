@@ -13,7 +13,8 @@ import com.snapword.app.domain.WordEntry
     indices = [
         Index(value = ["word_lower"], unique = true),
         Index(value = ["due_at"]),
-        Index(value = ["search_norm"])
+        Index(value = ["search_norm"]),
+        Index(value = ["suspended", "due_at"])
     ]
 )
 data class WordEntity(
@@ -42,7 +43,10 @@ data class WordEntity(
     @ColumnInfo(name = "due_at") val dueAt: Long = System.currentTimeMillis(),
     @ColumnInfo(name = "last_reviewed_at") val lastReviewedAt: Long = 0L,
     @ColumnInfo(name = "correct_count") val correctCount: Int = 0,
-    @ColumnInfo(name = "wrong_count") val wrongCount: Int = 0
+    @ColumnInfo(name = "wrong_count") val wrongCount: Int = 0,
+    @ColumnInfo(name = "enrich_state", defaultValue = "'DONE'") val enrichState: String = WordEntry.ENRICH_DONE,
+    @ColumnInfo(name = "suspended", defaultValue = "0") val suspended: Boolean = false,
+    @ColumnInfo(name = "context_sentence", defaultValue = "''") val contextSentence: String = ""
 ) {
     fun toDomain(): WordEntry = WordEntry(
         id = id,
@@ -67,7 +71,10 @@ data class WordEntity(
         dueAt = dueAt,
         lastReviewedAt = lastReviewedAt,
         correctCount = correctCount,
-        wrongCount = wrongCount
+        wrongCount = wrongCount,
+        contextSentence = contextSentence,
+        suspended = suspended,
+        enrichState = enrichState
     )
 }
 
@@ -96,5 +103,8 @@ fun WordEntry.toEntity(): WordEntity = WordEntity(
     dueAt = dueAt,
     lastReviewedAt = lastReviewedAt,
     correctCount = correctCount,
-    wrongCount = wrongCount
+    wrongCount = wrongCount,
+    enrichState = enrichState,
+    suspended = suspended,
+    contextSentence = contextSentence.trim()
 )

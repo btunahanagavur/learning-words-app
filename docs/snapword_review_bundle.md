@@ -1,25 +1,32 @@
-# SnapWord v4.1 — Architecture & Core Source Bundle
+# SnapWord v4.2 — Architecture & Core Source Bundle
 
 > Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.
 > `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.
 
 ## Stack Summary
-- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35)
+- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release)
 - **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes)
-- **Persistence:** Room + FTS4 (`words`, `words_fts`, `reviews`) + Read-only offline SQLite dictionary (`Wiktionary CC-BY-SA 4.0` + `Tatoeba CC-BY 2.0`)
-- **Network:** OkHttp + Kotlinx Serialization (`GeminiTranslator` 2026 free-tier models with fallback + parallel `FreeTranslator`)
-- **Security:** Android Keystore AES-256-GCM (`SecretStore`) + backup exclusion rules
-- **Background:** WorkManager (`DailyReminderWorker`), Quick Settings Tile (`SnapWordTileService`), Home Widget (`WordWidgetProvider`)
+- **Persistence:** Room v2 with exported schema + `MIGRATION_1_2` + FTS4 (`words`, `words_fts`, `reviews`) + Read-only offline SQLite dictionary (`Wiktionary CC-BY-SA 4.0` + `Tatoeba CC-BY 2.0`)
+- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` 2026 free-tier models with `ModelCaps` cache, 429 cooldown, fallback + parallel `FreeTranslator`)
+- **Security:** Android Keystore AES-256-GCM (`SecretStore`, no plaintext fallback) + privacy-safe `ClipboardReader` + backup exclusion rules
+- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`), Quick Settings Tile (`SnapWordTileService`), Home Widget (`WordWidgetProvider`, debounced + 8s bounded)
 
 ## Included Files
 - `app/build.gradle.kts`
 - `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/xml/backup_rules.xml`
+- `app/src/main/res/xml/data_extraction_rules.xml`
 - `app/src/main/java/com/snapword/app/SnapWordApp.kt`
 - `app/src/main/java/com/snapword/app/di/AppContainer.kt`
+- `app/src/main/java/com/snapword/app/domain/WordEntry.kt`
 - `app/src/main/java/com/snapword/app/domain/Srs.kt`
 - `app/src/main/java/com/snapword/app/domain/SearchFold.kt`
 - `app/src/main/java/com/snapword/app/domain/WordFormat.kt`
+- `app/src/main/java/com/snapword/app/domain/JsonExt.kt`
 - `app/src/main/java/com/snapword/app/domain/TextTokenizer.kt`
+- `app/src/main/java/com/snapword/app/data/local/WordEntity.kt`
+- `app/src/main/java/com/snapword/app/data/local/WordFtsEntity.kt`
+- `app/src/main/java/com/snapword/app/data/local/ReviewLogEntity.kt`
 - `app/src/main/java/com/snapword/app/data/local/SnapWordDatabase.kt`
 - `app/src/main/java/com/snapword/app/data/local/WordDao.kt`
 - `app/src/main/java/com/snapword/app/data/local/OfflineDictionary.kt`
@@ -27,10 +34,16 @@
 - `app/src/main/java/com/snapword/app/data/local/PrefsStore.kt`
 - `app/src/main/java/com/snapword/app/data/repository/WordRepository.kt`
 - `app/src/main/java/com/snapword/app/data/repository/TranslationPipeline.kt`
+- `app/src/main/java/com/snapword/app/data/remote/HttpClientFactory.kt`
+- `app/src/main/java/com/snapword/app/data/remote/OkHttpExt.kt`
 - `app/src/main/java/com/snapword/app/data/remote/GeminiTranslator.kt`
 - `app/src/main/java/com/snapword/app/data/remote/FreeTranslator.kt`
+- `app/src/main/java/com/snapword/app/worker/EnrichWordWorker.kt`
+- `app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt`
 - `app/src/main/java/com/snapword/app/ui/theme/Theme.kt`
 - `app/src/main/java/com/snapword/app/ui/MainActivity.kt`
+- `app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt`
+- `app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/SnapWordTileService.kt`
 
@@ -54,8 +67,8 @@ android {
         applicationId = "com.snapword.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 100 + runNumber
-        versionName = if (runNumber > 0) "4.1.$runNumber" else "4.1"
+        versionCode = 200 + runNumber
+        versionName = if (runNumber > 0) "4.2.$runNumber" else "4.2"
     }
 
     androidResources {
@@ -86,7 +99,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -114,6 +128,10 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -210,7 +228,6 @@ dependencies {
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.snapword.app.ACTION_WIDGET_NEXT" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -231,6 +248,30 @@ dependencies {
     </application>
 
 </manifest>
+```
+
+## `app/src/main/res/xml/backup_rules.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="snapword_prefs.xml" />
+    <exclude domain="sharedpref" path="snapword_secrets.xml" />
+</full-backup-content>
+```
+
+## `app/src/main/res/xml/data_extraction_rules.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="snapword_prefs.xml" />
+        <exclude domain="sharedpref" path="snapword_secrets.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="snapword_prefs.xml" />
+        <exclude domain="sharedpref" path="snapword_secrets.xml" />
+    </device-transfer>
+</data-extraction-rules>
 ```
 
 ## `app/src/main/java/com/snapword/app/SnapWordApp.kt`
@@ -270,12 +311,16 @@ class SnapWordApp : Application() {
 package com.snapword.app.di
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.local.SecretStore
 import com.snapword.app.data.local.SnapWordDatabase
+import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.widget.WordWidgetProvider
+import com.snapword.app.worker.EnrichWordWorker
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -284,10 +329,128 @@ class AppContainer(context: Context) {
     val prefs: PrefsStore by lazy { PrefsStore(appContext, secretStore) }
     val database: SnapWordDatabase by lazy { SnapWordDatabase.getInstance(appContext) }
     val offlineDictionary: OfflineDictionary by lazy { OfflineDictionary(appContext) }
-    val repository: WordRepository by lazy { WordRepository(appContext, database.wordDao()) }
-    val translationPipeline: TranslationPipeline by lazy {
-        TranslationPipeline(repository, offlineDictionary, prefs)
+    val repository: WordRepository by lazy {
+        WordRepository(
+            dao = database.wordDao(),
+            txRunner = object : TransactionRunner {
+                override suspend fun <T> run(block: suspend () -> T): T =
+                    database.withTransaction { block() }
+            },
+            onWidgetRefresh = { WordWidgetProvider.requestUpdate(appContext) }
+        )
     }
+    val translationPipeline: TranslationPipeline by lazy {
+        TranslationPipeline(
+            repository = repository,
+            offlineDictionary = offlineDictionary,
+            prefs = prefs,
+            onScheduleDeferredEnrich = { wordId -> EnrichWordWorker.enqueue(appContext, wordId) }
+        )
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/domain/WordEntry.kt`
+```kotlin
+package com.snapword.app.domain
+
+import java.time.LocalDate
+
+enum class FilterMode(val label: String) {
+    ALL("Tümü"),
+    DUE("Tekrar"),
+    LEARNING("Öğreniliyor"),
+    LEARNED("Öğrenildi")
+}
+
+enum class SortMode(val label: String) {
+    RECENT("En yeni"),
+    ALPHABETIC("Alfabetik (A-Z)"),
+    MOST_LOOKED("En çok bakılan"),
+    DUE_SOON("Tekrar zamanı yakın"),
+    HARDEST("En çok zorlanılan")
+}
+
+enum class ThemeMode(val label: String) {
+    SYSTEM("Sistem"),
+    LIGHT("Açık"),
+    DARK("Koyu"),
+    AMOLED("AMOLED")
+}
+
+data class WordEntry(
+    val id: Long = 0L,
+    val word: String,
+    val phonetic: String = "",
+    val partOfSpeech: String = "",
+    val turkish: String,
+    val exampleEn: String = "",
+    val exampleTr: String = "",
+    val synonyms: String = "",
+    val antonyms: String = "",
+    val level: String = "",
+    val note: String = "",
+    val tags: String = "",
+    val learned: Boolean = false,
+    val lookupCount: Int = 1,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis(),
+    val srsInterval: Int = 0,
+    val srsEase: Double = Srs.DEFAULT_EASE,
+    val srsReps: Int = 0,
+    val dueAt: Long = System.currentTimeMillis(),
+    val lastReviewedAt: Long = 0L,
+    val correctCount: Int = 0,
+    val wrongCount: Int = 0,
+    val contextSentence: String = "",
+    val suspended: Boolean = false,
+    val enrichState: String = ENRICH_DONE
+) {
+    val isDue: Boolean get() = !suspended && dueAt <= System.currentTimeMillis()
+
+    fun tagList(): List<String> = WordFormat.tagList(tags)
+
+    companion object {
+        const val ENRICH_PENDING = "PENDING"
+        const val ENRICH_DONE = "DONE"
+        const val ENRICH_FAILED = "FAILED"
+    }
+}
+
+data class UpsertResult(
+    val id: Long,
+    val lookupCount: Int,
+    val wasExisting: Boolean,
+    val previous: WordEntry? = null
+)
+
+data class ImportStats(
+    val added: Int,
+    val updated: Int,
+    val skipped: Int
+)
+
+data class DayActivity(
+    val date: LocalDate,
+    val count: Int
+)
+
+data class DashboardStats(
+    val total: Int = 0,
+    val learned: Int = 0,
+    val due: Int = 0,
+    val streak: Int = 0,
+    val todayCount: Int = 0,
+    val dailyGoal: Int = 10,
+    val totalReviews: Int = 0,
+    val correctReviews: Int = 0,
+    val last7Days: List<DayActivity> = emptyList(),
+    val mostLooked: List<WordEntry> = emptyList(),
+    val hardest: List<WordEntry> = emptyList(),
+    val allTags: List<String> = emptyList()
+) {
+    val accuracyPct: Int
+        get() = if (totalReviews <= 0) 0 else ((correctReviews * 100.0) / totalReviews).toInt().coerceIn(0, 100)
 }
 ```
 
@@ -344,7 +507,7 @@ object Srs {
             Grade.GOOD -> {
                 interval = when (reps) {
                     0 -> 1
-                    1 -> 3
+                    1 -> max(3, entry.srsInterval + 1)
                     else -> max(entry.srsInterval + 1, (entry.srsInterval * ease).roundToInt())
                 }
                 reps += 1
@@ -382,9 +545,10 @@ object Srs {
     }
 
     fun dueLabel(entry: WordEntry, now: Long = System.currentTimeMillis()): String {
-        if (entry.learned) return "Öğrenildi"
+        if (entry.suspended) return "Askıda"
         val diff = entry.dueAt - now
         if (diff <= 0) return "Tekrar zamanı"
+        if (entry.learned) return "Öğrenildi"
         val days = (diff / DAY_MS).toInt()
         return when {
             days == 0 -> "Bugün tekrar"
@@ -477,37 +641,75 @@ object WordFormat {
             .distinctBy { SearchFold.fold(it) }
             .joinToString(", ")
 
-    fun mergeWordFields(base: WordEntry, enrichment: WordEntry, preferEnrichment: Boolean = true): WordEntry {
-        fun pick(primary: String, secondary: String) = primary.trim().ifEmpty { secondary.trim() }
-        return if (preferEnrichment) {
-            base.copy(
-                word = pick(enrichment.word, base.word),
-                phonetic = pick(enrichment.phonetic, base.phonetic),
-                partOfSpeech = pick(enrichment.partOfSpeech, base.partOfSpeech),
-                turkish = pick(enrichment.turkish, base.turkish),
-                exampleEn = pick(enrichment.exampleEn, base.exampleEn),
-                exampleTr = pick(enrichment.exampleTr, base.exampleTr),
-                synonyms = pick(enrichment.synonyms, base.synonyms),
-                antonyms = pick(enrichment.antonyms, base.antonyms),
-                level = pick(enrichment.level, base.level),
-                tags = mergeTags(base.tags, enrichment.tags)
-            )
-        } else {
-            base.copy(
-                word = pick(base.word, enrichment.word),
-                phonetic = pick(base.phonetic, enrichment.phonetic),
-                partOfSpeech = pick(base.partOfSpeech, enrichment.partOfSpeech),
-                turkish = pick(base.turkish, enrichment.turkish),
-                exampleEn = pick(base.exampleEn, enrichment.exampleEn),
-                exampleTr = pick(base.exampleTr, enrichment.exampleTr),
-                synonyms = pick(base.synonyms, enrichment.synonyms),
-                antonyms = pick(base.antonyms, enrichment.antonyms),
-                level = pick(base.level, enrichment.level),
-                tags = mergeTags(base.tags, enrichment.tags)
-            )
+    /**
+     * Picks exampleEn and exampleTr atomically as a pair so a new English example
+     * with a missing Turkish translation is never paired with an unrelated old Turkish line.
+     */
+    private fun pickExamples(p: WordEntry, s: WordEntry): Pair<String, String> {
+        val pEn = p.exampleEn.trim()
+        val pTr = p.exampleTr.trim()
+        val sEn = s.exampleEn.trim()
+        val sTr = s.exampleTr.trim()
+        return when {
+            pEn.isEmpty() -> sEn to sTr
+            pTr.isEmpty() && pEn == sEn -> pEn to sTr
+            else -> pEn to pTr
         }
     }
+
+    fun mergeWordFields(base: WordEntry, enrichment: WordEntry, preferEnrichment: Boolean = true): WordEntry {
+        fun pick(primary: String, secondary: String) = primary.trim().ifEmpty { secondary.trim() }
+        val primary = if (preferEnrichment) enrichment else base
+        val secondary = if (preferEnrichment) base else enrichment
+        val (exEn, exTr) = pickExamples(primary, secondary)
+        return base.copy(
+            word = pick(primary.word, secondary.word),
+            phonetic = pick(primary.phonetic, secondary.phonetic),
+            partOfSpeech = pick(primary.partOfSpeech, secondary.partOfSpeech),
+            turkish = pick(primary.turkish, secondary.turkish),
+            exampleEn = exEn,
+            exampleTr = exTr,
+            synonyms = pick(primary.synonyms, secondary.synonyms),
+            antonyms = pick(primary.antonyms, secondary.antonyms),
+            level = pick(primary.level, secondary.level),
+            contextSentence = pick(primary.contextSentence, secondary.contextSentence),
+            tags = mergeTags(base.tags, enrichment.tags)
+        )
+    }
 }
+```
+
+## `app/src/main/java/com/snapword/app/domain/JsonExt.kt`
+```kotlin
+package com.snapword.app.domain
+
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
+
+fun JsonObject.optString(key: String): String =
+    (this[key] as? JsonPrimitive)
+        ?.takeIf { it !is JsonNull }
+        ?.content
+        ?.trim()
+        ?.takeIf { it != "null" }
+        .orEmpty()
+
+fun JsonObject.optBoolean(key: String, default: Boolean): Boolean =
+    (this[key] as? JsonPrimitive)?.booleanOrNull ?: default
+
+fun JsonObject.optInt(key: String, default: Int): Int =
+    (this[key] as? JsonPrimitive)?.intOrNull ?: default
+
+fun JsonObject.optLong(key: String, default: Long): Long =
+    (this[key] as? JsonPrimitive)?.longOrNull ?: default
+
+fun JsonObject.optDouble(key: String, default: Double): Double =
+    (this[key] as? JsonPrimitive)?.doubleOrNull ?: default
 ```
 
 ## `app/src/main/java/com/snapword/app/domain/TextTokenizer.kt`
@@ -521,11 +723,16 @@ package com.snapword.app.domain
 object TextTokenizer {
     private val URL_REGEX = Regex("(https?://|www\\.)\\S+", RegexOption.IGNORE_CASE)
     private val EMAIL_REGEX = Regex("^[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}$", RegexOption.IGNORE_CASE)
+    private val INLINE_EMAIL_REGEX = Regex("[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}", RegexOption.IGNORE_CASE)
     private val MANY_DIGITS_REGEX = Regex("\\d{5,}")
     private val WORD_TOKEN_REGEX = Regex("[A-Za-zçğıöşüÇĞİÖŞÜ]+(?:'[A-Za-z]+)?")
 
     fun normalize(raw: String): String =
-        raw.replace(Regex("\\s+"), " ").trim()
+        raw.replace('’', '\'')
+            .replace('‘', '\'')
+            .replace('ʼ', '\'')
+            .replace(Regex("\\s+"), " ")
+            .trim()
 
     fun shouldOfferWordPicker(raw: String): Boolean {
         val tokens = extractPickableWords(raw)
@@ -533,8 +740,9 @@ object TextTokenizer {
     }
 
     fun extractPickableWords(raw: String, maxCount: Int = 28): List<String> {
-        val clean = normalize(raw)
-        if (clean.isEmpty()) return emptyList()
+        val normalized = normalize(raw)
+        if (normalized.isEmpty()) return emptyList()
+        val clean = INLINE_EMAIL_REGEX.replace(URL_REGEX.replace(normalized, " "), " ")
         val seen = LinkedHashSet<String>()
         val result = mutableListOf<String>()
         for (match in WORD_TOKEN_REGEX.findAll(clean)) {
@@ -565,6 +773,166 @@ object TextTokenizer {
 }
 ```
 
+## `app/src/main/java/com/snapword/app/data/local/WordEntity.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+
+@Entity(
+    tableName = "words",
+    indices = [
+        Index(value = ["word_lower"], unique = true),
+        Index(value = ["due_at"]),
+        Index(value = ["search_norm"]),
+        Index(value = ["suspended", "due_at"])
+    ]
+)
+data class WordEntity(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "id") val id: Long = 0L,
+    @ColumnInfo(name = "word") val word: String,
+    @ColumnInfo(name = "word_lower") val wordLower: String,
+    @ColumnInfo(name = "phonetic") val phonetic: String = "",
+    @ColumnInfo(name = "part_of_speech") val partOfSpeech: String = "",
+    @ColumnInfo(name = "turkish") val turkish: String,
+    @ColumnInfo(name = "example_en") val exampleEn: String = "",
+    @ColumnInfo(name = "example_tr") val exampleTr: String = "",
+    @ColumnInfo(name = "synonyms") val synonyms: String = "",
+    @ColumnInfo(name = "antonyms") val antonyms: String = "",
+    @ColumnInfo(name = "level") val level: String = "",
+    @ColumnInfo(name = "note") val note: String = "",
+    @ColumnInfo(name = "tags") val tags: String = "",
+    @ColumnInfo(name = "search_norm") val searchNorm: String = "",
+    @ColumnInfo(name = "learned") val learned: Boolean = false,
+    @ColumnInfo(name = "lookup_count") val lookupCount: Int = 1,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "srs_interval") val srsInterval: Int = 0,
+    @ColumnInfo(name = "srs_ease") val srsEase: Double = Srs.DEFAULT_EASE,
+    @ColumnInfo(name = "srs_reps") val srsReps: Int = 0,
+    @ColumnInfo(name = "due_at") val dueAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "last_reviewed_at") val lastReviewedAt: Long = 0L,
+    @ColumnInfo(name = "correct_count") val correctCount: Int = 0,
+    @ColumnInfo(name = "wrong_count") val wrongCount: Int = 0,
+    @ColumnInfo(name = "enrich_state", defaultValue = "'DONE'") val enrichState: String = WordEntry.ENRICH_DONE,
+    @ColumnInfo(name = "suspended", defaultValue = "0") val suspended: Boolean = false,
+    @ColumnInfo(name = "context_sentence", defaultValue = "''") val contextSentence: String = ""
+) {
+    fun toDomain(): WordEntry = WordEntry(
+        id = id,
+        word = word,
+        phonetic = phonetic,
+        partOfSpeech = partOfSpeech,
+        turkish = turkish,
+        exampleEn = exampleEn,
+        exampleTr = exampleTr,
+        synonyms = synonyms,
+        antonyms = antonyms,
+        level = level,
+        note = note,
+        tags = tags,
+        learned = learned,
+        lookupCount = lookupCount,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        srsInterval = srsInterval,
+        srsEase = srsEase,
+        srsReps = srsReps,
+        dueAt = dueAt,
+        lastReviewedAt = lastReviewedAt,
+        correctCount = correctCount,
+        wrongCount = wrongCount,
+        contextSentence = contextSentence,
+        suspended = suspended,
+        enrichState = enrichState
+    )
+}
+
+fun WordEntry.toEntity(): WordEntity = WordEntity(
+    id = id,
+    word = word.trim(),
+    wordLower = SearchFold.normalizeKey(word),
+    phonetic = phonetic.trim(),
+    partOfSpeech = partOfSpeech.trim(),
+    turkish = turkish.trim(),
+    exampleEn = exampleEn.trim(),
+    exampleTr = exampleTr.trim(),
+    synonyms = synonyms.trim(),
+    antonyms = antonyms.trim(),
+    level = level.trim(),
+    note = note.trim(),
+    tags = tags.trim(),
+    searchNorm = SearchFold.buildSearchNorm(word, turkish, note, tags, synonyms),
+    learned = learned,
+    lookupCount = lookupCount,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    srsInterval = srsInterval,
+    srsEase = srsEase,
+    srsReps = srsReps,
+    dueAt = dueAt,
+    lastReviewedAt = lastReviewedAt,
+    correctCount = correctCount,
+    wrongCount = wrongCount,
+    enrichState = enrichState,
+    suspended = suspended,
+    contextSentence = contextSentence.trim()
+)
+```
+
+## `app/src/main/java/com/snapword/app/data/local/WordFtsEntity.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Fts4
+
+@Fts4(contentEntity = WordEntity::class)
+@Entity(tableName = "words_fts")
+data class WordFtsEntity(
+    @ColumnInfo(name = "search_norm") val searchNorm: String
+)
+```
+
+## `app/src/main/java/com/snapword/app/data/local/ReviewLogEntity.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.snapword.app.domain.Srs
+
+@Entity(
+    tableName = "reviews",
+    indices = [
+        Index(value = ["word_id"]),
+        Index(value = ["reviewed_at"]),
+        Index(value = ["word_id", "reviewed_at"])
+    ]
+)
+data class ReviewLogEntity(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "id") val id: Long = 0L,
+    @ColumnInfo(name = "word_id") val wordId: Long,
+    @ColumnInfo(name = "reviewed_at") val reviewedAt: Long,
+    @ColumnInfo(name = "correct") val correct: Boolean,
+    @ColumnInfo(name = "kind") val kind: String = "review",
+    @ColumnInfo(name = "grade", defaultValue = "''") val grade: String = "",
+    @ColumnInfo(name = "prev_interval", defaultValue = "0") val prevInterval: Int = 0,
+    @ColumnInfo(name = "ease", defaultValue = "2.5") val ease: Double = Srs.DEFAULT_EASE
+)
+```
+
 ## `app/src/main/java/com/snapword/app/data/local/SnapWordDatabase.kt`
 ```kotlin
 package com.snapword.app.data.local
@@ -573,17 +941,32 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [WordEntity::class, WordFtsEntity::class, ReviewLogEntity::class],
-    version = 1,
-    exportSchema = false
+    version = 2,
+    exportSchema = true
 )
 abstract class SnapWordDatabase : RoomDatabase() {
     abstract fun wordDao(): WordDao
 
     companion object {
         private const val DB_NAME = "snapword.db"
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE words ADD COLUMN enrich_state TEXT NOT NULL DEFAULT 'DONE'")
+                db.execSQL("ALTER TABLE words ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE words ADD COLUMN context_sentence TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_words_suspended_due_at ON words(suspended, due_at)")
+                db.execSQL("ALTER TABLE reviews ADD COLUMN grade TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE reviews ADD COLUMN prev_interval INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE reviews ADD COLUMN ease REAL NOT NULL DEFAULT 2.5")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_reviews_word_id_reviewed_at ON reviews(word_id, reviewed_at)")
+            }
+        }
 
         @Volatile
         private var instance: SnapWordDatabase? = null
@@ -594,7 +977,10 @@ abstract class SnapWordDatabase : RoomDatabase() {
                     context.applicationContext,
                     SnapWordDatabase::class.java,
                     DB_NAME
-                ).build().also { instance = it }
+                )
+                    .addMigrations(MIGRATION_1_2)
+                    .build()
+                    .also { instance = it }
             }
     }
 }
@@ -609,12 +995,22 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+
+data class DailyReviewStatRow(
+    val day: String,
+    val total: Int,
+    val correct: Int
+)
 
 @Dao
 interface WordDao {
     @Query("SELECT * FROM words ORDER BY updated_at DESC")
     fun observeAllWords(): Flow<List<WordEntity>>
+
+    @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
+    fun observeById(id: Long): Flow<WordEntity?>
 
     @Query(
         """
@@ -629,6 +1025,39 @@ interface WordDao {
     @Query("SELECT * FROM reviews ORDER BY reviewed_at DESC")
     fun observeAllReviews(): Flow<List<ReviewLogEntity>>
 
+    @Query("SELECT COUNT(*) FROM words")
+    fun observeTotalCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM words WHERE learned = 1")
+    fun observeLearnedCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
+    fun observeDueCount(now: Long): Flow<Int>
+
+    @Query("SELECT * FROM words ORDER BY lookup_count DESC, updated_at DESC LIMIT 5")
+    fun observeMostLooked(): Flow<List<WordEntity>>
+
+    @Query("SELECT * FROM words WHERE wrong_count > 0 ORDER BY wrong_count DESC, correct_count ASC LIMIT 5")
+    fun observeHardest(): Flow<List<WordEntity>>
+
+    @Query("SELECT tags FROM words WHERE tags != ''")
+    fun observeNonEmptyTags(): Flow<List<String>>
+
+    @Query(
+        """
+        SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS day,
+               COUNT(*) AS total,
+               SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
+        FROM reviews
+        GROUP BY day
+        ORDER BY day DESC
+        """
+    )
+    fun observeDailyReviewStats(): Flow<List<DailyReviewStatRow>>
+
+    @Query("SELECT DISTINCT date(created_at / 1000, 'unixepoch', 'localtime') FROM words ORDER BY 1 DESC")
+    fun observeWordCreationDays(): Flow<List<String>>
+
     @Query("SELECT * FROM words WHERE word_lower = :wordLower LIMIT 1")
     suspend fun findByWordLower(wordLower: String): WordEntity?
 
@@ -638,10 +1067,10 @@ interface WordDao {
     @Query("SELECT * FROM words ORDER BY updated_at DESC")
     suspend fun getAllWordsOnce(): List<WordEntity>
 
-    @Query("SELECT * FROM words WHERE learned = 0 AND due_at <= :now ORDER BY due_at ASC")
+    @Query("SELECT * FROM words WHERE suspended = 0 AND due_at <= :now ORDER BY due_at ASC")
     suspend fun getDueWordsOnce(now: Long): List<WordEntity>
 
-    @Query("SELECT COUNT(*) FROM words WHERE learned = 0 AND due_at <= :now")
+    @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
     suspend fun getDueCountOnce(now: Long): Int
 
     @Query("SELECT * FROM words WHERE id != :excludeId ORDER BY RANDOM() LIMIT 1")
@@ -653,7 +1082,7 @@ interface WordDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertWord(entity: WordEntity): Long
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertRestore(entity: WordEntity): Long
 
     @Update
@@ -995,49 +1424,101 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Gemini API anahtarını Android Keystore AES-256-GCM ile şifreleyerek saklar.
- * Deprecate edilmiş alpha security-crypto kütüphanesine ihtiyaç duymaz.
+ * - Düz metin yedeği tutmaz; Keystore arızasında anahtarı yalnızca bellekte tutar ve kullanıcıyı uyarır.
+ * - decrypt() asla yeni anahtar üretmez.
+ * - hasStoredKey() Keystore IPC yapmadan anında yanıt verir.
  */
 class SecretStore(context: Context) {
 
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    @Volatile
+    private var cachedKey: String? = null
+
+    @Volatile
+    private var decryptError: Boolean = false
+
+    @Volatile
+    private var memoryOnly: Boolean = false
+
+    fun hasStoredKey(): Boolean =
+        !cachedKey.isNullOrBlank() ||
+            !prefs.getString(KEY_API_ENCRYPTED, null).isNullOrBlank() ||
+            !prefs.getString(KEY_API_LEGACY_FALLBACK, null).isNullOrBlank()
+
+    fun hasDecryptError(): Boolean = decryptError
+
+    fun isMemoryOnly(): Boolean = memoryOnly
+
     fun getApiKey(): String {
-        val raw = prefs.getString(KEY_API_ENCRYPTED, null)
-        if (!raw.isNullOrBlank()) {
-            val decrypted = runCatching { decrypt(raw) }.getOrNull()
-            if (decrypted != null) return decrypted.trim()
+        cachedKey?.let { return it }
+
+        // Eski sürümlerden kalan düz metin anahtarı varsa şifreleyip hemen sil
+        val legacy = prefs.getString(KEY_API_LEGACY_FALLBACK, null)?.trim().orEmpty()
+        if (legacy.isNotEmpty()) {
+            setApiKey(legacy)
+            return legacy
         }
-        return prefs.getString(KEY_API_FALLBACK, "")?.trim().orEmpty()
+
+        val raw = prefs.getString(KEY_API_ENCRYPTED, null)
+        if (raw.isNullOrBlank()) {
+            decryptError = false
+            return ""
+        }
+        return runCatching { decrypt(raw).trim() }
+            .onSuccess { decrypted ->
+                cachedKey = decrypted
+                decryptError = false
+            }
+            .getOrElse {
+                decryptError = true
+                ""
+            }
     }
 
-    fun setApiKey(apiKey: String) {
+    /**
+     * @return true if encrypted and persisted (or cleared); false if Keystore failed and key is kept memory-only.
+     */
+    fun setApiKey(apiKey: String): Boolean {
         val clean = apiKey.trim()
         if (clean.isEmpty()) {
+            cachedKey = ""
+            decryptError = false
+            memoryOnly = false
             prefs.edit()
                 .remove(KEY_API_ENCRYPTED)
-                .remove(KEY_API_FALLBACK)
+                .remove(KEY_API_LEGACY_FALLBACK)
                 .apply()
-            return
+            return true
         }
+        cachedKey = clean
+        decryptError = false
         val encrypted = runCatching { encrypt(clean) }.getOrNull()
-        if (encrypted != null) {
+        return if (encrypted != null) {
+            memoryOnly = false
             prefs.edit()
                 .putString(KEY_API_ENCRYPTED, encrypted)
-                .remove(KEY_API_FALLBACK)
+                .remove(KEY_API_LEGACY_FALLBACK)
                 .apply()
+            true
         } else {
-            // Keystore bozuk olan çok nadir cihazlarda çökme yerine private prefs'e yaz
+            // Düz metin olarak diske ASLA yazma: yalnızca bellekte tut ve UI'da uyar
+            memoryOnly = true
             prefs.edit()
-                .putString(KEY_API_FALLBACK, clean)
+                .remove(KEY_API_LEGACY_FALLBACK)
                 .remove(KEY_API_ENCRYPTED)
                 .apply()
+            false
         }
+    }
+
+    private fun getExistingKey(): SecretKey? {
+        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+        return ks.getKey(KEY_ALIAS, null) as? SecretKey
     }
 
     private fun getOrCreateKey(): SecretKey {
-        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        val existing = ks.getKey(KEY_ALIAS, null) as? SecretKey
-        if (existing != null) return existing
+        getExistingKey()?.let { return it }
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         val spec = KeyGenParameterSpec.Builder(
             KEY_ALIAS,
@@ -1064,12 +1545,15 @@ class SecretStore(context: Context) {
     }
 
     private fun decrypt(encoded: String): String {
+        val key = getExistingKey() ?: error("Keystore key missing")
         val packed = Base64.decode(encoded, Base64.NO_WRAP)
+        require(packed.size > 2) { "Encrypted payload too short" }
         val ivLen = packed[0].toInt() and 0xFF
+        require(1 + ivLen < packed.size) { "Invalid IV length" }
         val iv = packed.copyOfRange(1, 1 + ivLen)
         val ciphertext = packed.copyOfRange(1 + ivLen, packed.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
         return String(cipher.doFinal(ciphertext), Charsets.UTF_8)
     }
 
@@ -1079,7 +1563,7 @@ class SecretStore(context: Context) {
         private const val KEY_ALIAS = "snapword_gemini_key_v1"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val KEY_API_ENCRYPTED = "gemini_api_key_enc"
-        private const val KEY_API_FALLBACK = "gemini_api_key_fb"
+        private const val KEY_API_LEGACY_FALLBACK = "gemini_api_key_fb"
     }
 }
 ```
@@ -1094,10 +1578,14 @@ import com.snapword.app.domain.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 data class AppSettings(
     val hasApiKey: Boolean = false,
+    val apiKeyError: Boolean = false,
+    val apiKeyMemoryOnly: Boolean = false,
     val model: String = PrefsStore.DEFAULT_MODEL,
+    val onlineEnrichment: Boolean = true,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val reminderEnabled: Boolean = false,
@@ -1135,8 +1623,11 @@ class PrefsStore(
         }.getOrDefault(ThemeMode.SYSTEM)
 
         return AppSettings(
-            hasApiKey = secretStore.getApiKey().isNotBlank(),
+            hasApiKey = secretStore.hasStoredKey(),
+            apiKeyError = secretStore.hasDecryptError(),
+            apiKeyMemoryOnly = secretStore.isMemoryOnly(),
             model = model,
+            onlineEnrichment = sp.getBoolean(KEY_ONLINE_ENRICHMENT, true),
             autoSave = sp.getBoolean(KEY_AUTO_SAVE, true),
             autoSpeak = sp.getBoolean(KEY_AUTO_SPEAK, false),
             reminderEnabled = sp.getBoolean(KEY_REMINDER_ENABLED, false),
@@ -1150,76 +1641,95 @@ class PrefsStore(
         )
     }
 
-    private fun refresh() {
-        _settings.value = loadSettings()
+    fun getApiKey(): String {
+        val key = secretStore.getApiKey()
+        if (secretStore.hasDecryptError()) {
+            _settings.update { it.copy(apiKeyError = true) }
+        }
+        return key
     }
 
-    fun getApiKey(): String = secretStore.getApiKey()
-
-    fun setApiKey(key: String) {
-        secretStore.setApiKey(key)
-        refresh()
+    fun setApiKey(key: String): Boolean {
+        val persisted = secretStore.setApiKey(key)
+        _settings.update {
+            it.copy(
+                hasApiKey = key.isNotBlank(),
+                apiKeyError = false,
+                apiKeyMemoryOnly = secretStore.isMemoryOnly()
+            )
+        }
+        return persisted
     }
 
     fun getModel(): String = _settings.value.model
     fun setModel(model: String) {
-        sp.edit().putString(KEY_MODEL, model.trim().ifEmpty { DEFAULT_MODEL }).apply()
-        refresh()
+        val clean = model.trim().ifEmpty { DEFAULT_MODEL }
+        sp.edit().putString(KEY_MODEL, clean).apply()
+        _settings.update { it.copy(model = clean) }
+    }
+
+    fun setOnlineEnrichment(v: Boolean) {
+        sp.edit().putBoolean(KEY_ONLINE_ENRICHMENT, v).apply()
+        _settings.update { it.copy(onlineEnrichment = v) }
     }
 
     fun setAutoSave(v: Boolean) {
         sp.edit().putBoolean(KEY_AUTO_SAVE, v).apply()
-        refresh()
+        _settings.update { it.copy(autoSave = v) }
     }
 
     fun setAutoSpeak(v: Boolean) {
         sp.edit().putBoolean(KEY_AUTO_SPEAK, v).apply()
-        refresh()
+        _settings.update { it.copy(autoSpeak = v) }
     }
 
     fun setReminderEnabled(v: Boolean) {
         sp.edit().putBoolean(KEY_REMINDER_ENABLED, v).apply()
-        refresh()
+        _settings.update { it.copy(reminderEnabled = v) }
     }
 
     fun setReminderHour(hour: Int) {
-        sp.edit().putInt(KEY_REMINDER_HOUR, hour.coerceIn(0, 23)).apply()
-        refresh()
+        val clamped = hour.coerceIn(0, 23)
+        sp.edit().putInt(KEY_REMINDER_HOUR, clamped).apply()
+        _settings.update { it.copy(reminderHour = clamped) }
     }
 
     fun setSortMode(mode: SortMode) {
         sp.edit().putString(KEY_SORT, mode.name).apply()
-        refresh()
+        _settings.update { it.copy(sortMode = mode) }
     }
 
     fun setFlashReverse(v: Boolean) {
         sp.edit().putBoolean(KEY_FLASH_REVERSE, v).apply()
-        refresh()
+        _settings.update { it.copy(flashReverse = v) }
     }
 
     fun setSpeechRate(rate: Float) {
-        sp.edit().putFloat(KEY_SPEECH_RATE, rate.coerceIn(0.6f, 1.4f)).apply()
-        refresh()
+        val clamped = rate.coerceIn(0.6f, 1.4f)
+        sp.edit().putFloat(KEY_SPEECH_RATE, clamped).apply()
+        _settings.update { it.copy(speechRate = clamped) }
     }
 
     fun setThemeMode(mode: ThemeMode) {
         sp.edit().putString(KEY_THEME_MODE, mode.name).apply()
-        refresh()
+        _settings.update { it.copy(themeMode = mode) }
     }
 
     fun setDailyGoal(goal: Int) {
-        sp.edit().putInt(KEY_DAILY_GOAL, goal.coerceIn(5, 50)).apply()
-        refresh()
+        val clamped = goal.coerceIn(5, 50)
+        sp.edit().putInt(KEY_DAILY_GOAL, clamped).apply()
+        _settings.update { it.copy(dailyGoal = clamped) }
     }
 
     fun setFreeBannerDismissed(v: Boolean) {
         sp.edit().putBoolean(KEY_FREE_BANNER_DISMISSED, v).apply()
-        refresh()
+        _settings.update { it.copy(freeBannerDismissed = v) }
     }
 
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
+        private const val KEY_ONLINE_ENRICHMENT = "online_enrichment"
         private const val KEY_AUTO_SAVE = "auto_save"
         private const val KEY_AUTO_SPEAK = "auto_speak"
         private const val KEY_REMINDER_ENABLED = "reminder_enabled"
@@ -1251,7 +1761,7 @@ class PrefsStore(
 ```kotlin
 package com.snapword.app.data.repository
 
-import android.content.Context
+import com.snapword.app.data.local.DailyReviewStatRow
 import com.snapword.app.data.local.ReviewLogEntity
 import com.snapword.app.data.local.WordDao
 import com.snapword.app.data.local.toEntity
@@ -1265,25 +1775,54 @@ import com.snapword.app.domain.Srs
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
-import com.snapword.app.widget.WordWidgetProvider
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-class WordRepository(
-    context: Context,
-    private val dao: WordDao
-) {
-    private val appContext = context.applicationContext
+interface TransactionRunner {
+    suspend fun <T> run(block: suspend () -> T): T
+}
 
+object DirectTransactionRunner : TransactionRunner {
+    override suspend fun <T> run(block: suspend () -> T): T = block()
+}
+
+private data class StatsCounts(
+    val total: Int,
+    val learned: Int,
+    val due: Int
+)
+
+private data class StatsLists(
+    val mostLooked: List<WordEntry>,
+    val hardest: List<WordEntry>,
+    val allTags: List<String>
+)
+
+private data class StatsReviews(
+    val daily: List<DailyReviewStatRow>,
+    val creationDays: List<String>
+)
+
+class WordRepository(
+    private val dao: WordDao,
+    private val txRunner: TransactionRunner = DirectTransactionRunner,
+    private val onWidgetRefresh: () -> Unit = {}
+) {
     fun observeAllWords(): Flow<List<WordEntry>> =
         dao.observeAllWords().map { list -> list.map { it.toDomain() } }
+
+    fun observeById(id: Long): Flow<WordEntry?> =
+        dao.observeById(id).map { it?.toDomain() }
 
     fun observeWords(
         query: String,
@@ -1293,24 +1832,25 @@ class WordRepository(
     ): Flow<List<WordEntry>> {
         val trimmed = query.trim()
         val ftsQuery = if (trimmed.isNotEmpty()) SearchFold.toFtsQuery(trimmed) else ""
-        val sourceFlow = if (ftsQuery.isNotEmpty()) {
+        val useFts = ftsQuery.isNotEmpty()
+        val sourceFlow = if (useFts) {
             dao.observeFtsSearch(ftsQuery).map { it.map { e -> e.toDomain() } }
         } else {
             dao.observeAllWords().map { it.map { e -> e.toDomain() } }
         }
 
-        val foldQuery = SearchFold.fold(trimmed)
+        val foldQuery = if (!useFts) SearchFold.fold(trimmed) else ""
         val foldTag = tag?.takeIf { it.isNotBlank() }?.let { SearchFold.fold(it) }
 
         return sourceFlow.map { list ->
             val now = System.currentTimeMillis()
             val filtered = list.filter { w ->
-                val matchesQuery = trimmed.isEmpty() || ftsQuery.isNotEmpty() ||
+                val matchesQuery = useFts || trimmed.isEmpty() ||
                     SearchFold.buildSearchNorm(w.word, w.turkish, w.note, w.tags, w.synonyms)
                         .contains(foldQuery)
                 val matchesFilter = when (filter) {
                     FilterMode.ALL -> true
-                    FilterMode.DUE -> !w.learned && w.dueAt <= now
+                    FilterMode.DUE -> !w.suspended && w.dueAt <= now
                     FilterMode.LEARNING -> !w.learned
                     FilterMode.LEARNED -> w.learned
                 }
@@ -1326,7 +1866,7 @@ class WordRepository(
                     compareByDescending<WordEntry> { it.lookupCount }.thenByDescending { it.updatedAt }
                 )
                 SortMode.DUE_SOON -> filtered.sortedWith(
-                    compareBy<WordEntry> { it.learned }.thenBy { it.dueAt }
+                    compareBy<WordEntry> { it.suspended }.thenBy { it.dueAt }
                 )
                 SortMode.HARDEST -> filtered.sortedWith(
                     compareByDescending<WordEntry> { it.wrongCount }.thenByDescending { it.lookupCount }
@@ -1335,24 +1875,60 @@ class WordRepository(
         }.flowOn(Dispatchers.Default)
     }
 
-    fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> =
-        combine(dao.observeAllWords(), dao.observeAllReviews()) { wordEntities, reviews ->
-            val words = wordEntities.map { it.toDomain() }
-            val now = System.currentTimeMillis()
-            val zone = ZoneId.systemDefault()
-            val today = LocalDate.now(zone)
-
-            val countsByDay = mutableMapOf<LocalDate, Int>()
-            val activeDays = HashSet<LocalDate>()
-            var correctReviews = 0
-            for (r in reviews) {
-                val day = Instant.ofEpochMilli(r.reviewedAt).atZone(zone).toLocalDate()
-                countsByDay[day] = (countsByDay[day] ?: 0) + 1
-                activeDays.add(day)
-                if (r.correct) correctReviews++
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> {
+        val minuteTicker = flow {
+            while (true) {
+                emit(System.currentTimeMillis())
+                delay(60_000L)
             }
-            for (w in words) {
-                activeDays.add(Instant.ofEpochMilli(w.createdAt).atZone(zone).toLocalDate())
+        }
+        val countsFlow = combine(
+            dao.observeTotalCount(),
+            dao.observeLearnedCount(),
+            minuteTicker.flatMapLatest { now -> dao.observeDueCount(now) }
+        ) { total, learned, due ->
+            StatsCounts(total = total, learned = learned, due = due)
+        }
+
+        val listsFlow = combine(
+            dao.observeMostLooked(),
+            dao.observeHardest(),
+            dao.observeNonEmptyTags()
+        ) { mostLooked, hardest, rawTags ->
+            val tags = rawTags.flatMap { WordFormat.tagList(it) }
+                .distinctBy { SearchFold.fold(it) }
+                .sortedBy { SearchFold.fold(it) }
+            StatsLists(
+                mostLooked = mostLooked.map { it.toDomain() },
+                hardest = hardest.map { it.toDomain() },
+                allTags = tags
+            )
+        }
+
+        val reviewsFlow = combine(
+            dao.observeDailyReviewStats(),
+            dao.observeWordCreationDays()
+        ) { daily, creationDays ->
+            StatsReviews(daily = daily, creationDays = creationDays)
+        }
+
+        return combine(countsFlow, listsFlow, reviewsFlow) { counts, lists, reviews ->
+            val today = LocalDate.now(ZoneId.systemDefault())
+            val countsByDay = HashMap<LocalDate, Int>(reviews.daily.size)
+            val activeDays = HashSet<LocalDate>()
+            var totalReviews = 0
+            var correctReviews = 0
+
+            for (row in reviews.daily) {
+                totalReviews += row.total
+                correctReviews += row.correct
+                val day = runCatching { LocalDate.parse(row.day) }.getOrNull() ?: continue
+                countsByDay[day] = row.total
+                activeDays.add(day)
+            }
+            for (dayStr in reviews.creationDays) {
+                runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
             }
 
             var streakDay = today
@@ -1369,29 +1945,22 @@ class WordRepository(
                 DayActivity(d, countsByDay[d] ?: 0)
             }
 
-            val allTags = words.flatMap { it.tagList() }
-                .distinctBy { SearchFold.fold(it) }
-                .sortedBy { SearchFold.fold(it) }
-
             DashboardStats(
-                total = words.size,
-                learned = words.count { it.learned },
-                due = words.count { !it.learned && it.dueAt <= now },
+                total = counts.total,
+                learned = counts.learned,
+                due = counts.due,
                 streak = streak,
                 todayCount = countsByDay[today] ?: 0,
                 dailyGoal = dailyGoal,
-                totalReviews = reviews.size,
+                totalReviews = totalReviews,
                 correctReviews = correctReviews,
                 last7Days = last7,
-                mostLooked = words.sortedWith(
-                    compareByDescending<WordEntry> { it.lookupCount }.thenByDescending { it.updatedAt }
-                ).take(5),
-                hardest = words.filter { it.wrongCount > 0 }
-                    .sortedWith(compareByDescending<WordEntry> { it.wrongCount }.thenBy { it.correctCount })
-                    .take(5),
-                allTags = allTags
+                mostLooked = lists.mostLooked,
+                hardest = lists.hardest,
+                allTags = lists.allTags
             )
         }.flowOn(Dispatchers.Default)
+    }
 
     suspend fun findByWord(word: String): WordEntry? =
         dao.findByWordLower(SearchFold.normalizeKey(word))?.toDomain()
@@ -1413,73 +1982,164 @@ class WordRepository(
         overwriteContent: Boolean = false,
         incrementLookup: Boolean = true
     ): UpsertResult = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val existing = dao.findByWordLower(SearchFold.normalizeKey(entry.word))?.toDomain()
-        val result = if (existing != null) {
-            val merged = if (overwriteContent) {
-                existing.copy(
-                    word = entry.word.trim(),
-                    phonetic = entry.phonetic.trim(),
-                    partOfSpeech = entry.partOfSpeech.trim(),
-                    turkish = entry.turkish.trim(),
-                    exampleEn = entry.exampleEn.trim(),
-                    exampleTr = entry.exampleTr.trim(),
-                    synonyms = entry.synonyms.trim(),
-                    antonyms = entry.antonyms.trim(),
-                    level = entry.level.trim(),
-                    note = entry.note.ifBlank { existing.note },
-                    tags = WordFormat.mergeTags(existing.tags, entry.tags),
-                    updatedAt = now
+        val result = txRunner.run {
+            val now = System.currentTimeMillis()
+            val existing = dao.findByWordLower(SearchFold.normalizeKey(entry.word))?.toDomain()
+            if (existing != null) {
+                val merged = if (overwriteContent) {
+                    WordFormat.mergeWordFields(existing, entry, preferEnrichment = true).copy(
+                        word = entry.word.trim().ifEmpty { existing.word },
+                        note = entry.note.ifBlank { existing.note },
+                        contextSentence = entry.contextSentence.ifBlank { existing.contextSentence },
+                        enrichState = entry.enrichState,
+                        updatedAt = now
+                    )
+                } else {
+                    WordFormat.mergeWordFields(existing, entry, preferEnrichment = false).copy(
+                        note = existing.note.ifBlank { entry.note },
+                        contextSentence = existing.contextSentence.ifBlank { entry.contextSentence },
+                        enrichState = if (existing.enrichState == WordEntry.ENRICH_DONE) existing.enrichState else entry.enrichState,
+                        updatedAt = now
+                    )
+                }
+                val finalEntry = if (incrementLookup) registerLookupOn(merged, now) else merged
+                dao.updateWord(finalEntry.toEntity())
+                UpsertResult(
+                    id = existing.id,
+                    lookupCount = finalEntry.lookupCount,
+                    wasExisting = true,
+                    previous = existing
                 )
             } else {
-                WordFormat.mergeWordFields(existing, entry, preferEnrichment = false).copy(updatedAt = now)
+                val fresh = entry.copy(
+                    id = 0L,
+                    word = entry.word.trim(),
+                    learned = false,
+                    suspended = false,
+                    lookupCount = 1,
+                    createdAt = now,
+                    updatedAt = now,
+                    dueAt = now,
+                    srsInterval = 0,
+                    srsEase = Srs.DEFAULT_EASE,
+                    srsReps = 0
+                )
+                val id = dao.insertWord(fresh.toEntity())
+                UpsertResult(id = id, lookupCount = 1, wasExisting = false, previous = null)
             }
-            val finalEntry = if (incrementLookup) registerLookupOn(merged, now) else merged
-            dao.updateWord(finalEntry.toEntity())
-            UpsertResult(
-                id = existing.id,
-                lookupCount = finalEntry.lookupCount,
-                wasExisting = true,
-                previous = existing
-            )
-        } else {
-            val fresh = entry.copy(
-                id = 0L,
-                word = entry.word.trim(),
-                learned = false,
-                lookupCount = 1,
-                createdAt = now,
-                updatedAt = now,
-                dueAt = now,
-                srsInterval = 0,
-                srsEase = Srs.DEFAULT_EASE,
-                srsReps = 0
-            )
-            val id = dao.insertWord(fresh.toEntity())
-            UpsertResult(id = id, lookupCount = 1, wasExisting = false, previous = null)
         }
         requestWidgetRefresh()
         result
     }
 
-    suspend fun registerLookup(id: Long): UpsertResult? = withContext(Dispatchers.IO) {
-        val existing = dao.getById(id)?.toDomain() ?: return@withContext null
-        val updated = registerLookupOn(existing, System.currentTimeMillis())
-        dao.updateWord(updated.toEntity())
-        requestWidgetRefresh()
-        UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
+    /**
+     * ID-based enrichment write (P0-1):
+     * - Returns null if the row was deleted/undone while enrichment was in-flight (never resurrects).
+     * - Refuses to write if AI returned a different word than the row's word (never overwrites/deletes another entry).
+     * - Only prefers AI enrichment if the row is brand-new and untouched since baseline save.
+     */
+    suspend fun applyEnrichment(
+        baseId: Long,
+        expectedUpdatedAt: Long,
+        ai: WordEntry,
+        isNewRow: Boolean,
+        preferEnrichment: Boolean = true
+    ): WordEntry? = withContext(Dispatchers.IO) {
+        val updated = txRunner.run {
+            val row = dao.getById(baseId)?.toDomain() ?: return@run null
+            if (SearchFold.normalizeKey(ai.word) != SearchFold.normalizeKey(row.word)) {
+                if (row.enrichState != WordEntry.ENRICH_DONE) {
+                    dao.updateWord(row.copy(enrichState = WordEntry.ENRICH_DONE).toEntity())
+                }
+                return@run row.copy(enrichState = WordEntry.ENRICH_DONE)
+            }
+            val untouched = isNewRow && row.updatedAt == expectedUpdatedAt
+            val merged = WordFormat.mergeWordFields(
+                base = row,
+                enrichment = ai,
+                preferEnrichment = preferEnrichment && untouched
+            ).copy(
+                id = row.id,
+                word = row.word,
+                note = row.note,
+                contextSentence = row.contextSentence.ifBlank { ai.contextSentence },
+                updatedAt = row.updatedAt,
+                enrichState = WordEntry.ENRICH_DONE
+            )
+            dao.updateWord(merged.toEntity())
+            merged
+        }
+        if (updated != null) requestWidgetRefresh()
+        updated
     }
 
-    private fun registerLookupOn(e: WordEntry, now: Long): WordEntry =
-        if (e.learned) {
+    /**
+     * Explicit user refresh on a specific row ID (P0-2):
+     * Merges non-blank fields without wiping CEFR/IPA/examples, incrementing lookupCount, or resetting SRS/learned.
+     */
+    suspend fun applyRefresh(
+        wordId: Long,
+        fresh: WordEntry,
+        preferEnrichment: Boolean
+    ): WordEntry? = withContext(Dispatchers.IO) {
+        val updated = txRunner.run {
+            val row = dao.getById(wordId)?.toDomain() ?: return@run null
+            val merged = WordFormat.mergeWordFields(row, fresh, preferEnrichment = preferEnrichment).copy(
+                id = row.id,
+                word = row.word,
+                note = row.note,
+                contextSentence = row.contextSentence.ifBlank { fresh.contextSentence },
+                learned = row.learned,
+                suspended = row.suspended,
+                lookupCount = row.lookupCount,
+                srsInterval = row.srsInterval,
+                srsEase = row.srsEase,
+                srsReps = row.srsReps,
+                dueAt = row.dueAt,
+                lastReviewedAt = row.lastReviewedAt,
+                correctCount = row.correctCount,
+                wrongCount = row.wrongCount,
+                enrichState = WordEntry.ENRICH_DONE,
+                updatedAt = System.currentTimeMillis()
+            )
+            dao.updateWord(merged.toEntity())
+            merged
+        }
+        if (updated != null) requestWidgetRefresh()
+        updated
+    }
+
+    suspend fun markEnrichState(id: Long, state: String) = withContext(Dispatchers.IO) {
+        txRunner.run {
+            val row = dao.getById(id)?.toDomain() ?: return@run
+            if (row.enrichState != state) {
+                dao.updateWord(row.copy(enrichState = state).toEntity())
+            }
+        }
+    }
+
+    suspend fun registerLookup(id: Long): UpsertResult? = withContext(Dispatchers.IO) {
+        val result = txRunner.run {
+            val existing = dao.getById(id)?.toDomain() ?: return@run null
+            val updated = registerLookupOn(existing, System.currentTimeMillis())
+            dao.updateWord(updated.toEntity())
+            UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
+        }
+        if (result != null) requestWidgetRefresh()
+        result
+    }
+
+    private fun registerLookupOn(e: WordEntry, now: Long): WordEntry {
+        val softened = if (e.srsInterval > 0) maxOf(1, e.srsInterval / 2) else 0
+        return if (e.srsInterval > 0) {
             e.copy(
                 lookupCount = e.lookupCount + 1,
                 updatedAt = now,
-                learned = false,
-                srsInterval = 0,
-                srsReps = 0,
-                dueAt = now,
-                srsEase = (e.srsEase - 0.2).coerceAtLeast(1.3)
+                srsInterval = softened,
+                srsReps = maxOf(1, e.srsReps - 1),
+                learned = softened >= Srs.LEARNED_THRESHOLD_DAYS,
+                dueAt = minOf(e.dueAt, now),
+                srsEase = (e.srsEase - 0.1).coerceAtLeast(1.3)
             )
         } else {
             e.copy(
@@ -1488,86 +2148,127 @@ class WordRepository(
                 dueAt = minOf(e.dueAt, now)
             )
         }
+    }
 
     suspend fun updateWordContent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
-        val other = dao.findByWordLower(SearchFold.normalizeKey(entry.word))
-        if (other != null && other.id != entry.id) return@withContext false
-        dao.updateWord(entry.copy(updatedAt = System.currentTimeMillis()).toEntity())
-        requestWidgetRefresh()
-        true
+        val ok = txRunner.run {
+            val other = dao.findByWordLower(SearchFold.normalizeKey(entry.word))
+            if (other != null && other.id != entry.id) return@run false
+            val current = dao.getById(entry.id)?.toDomain() ?: return@run false
+            val merged = current.copy(
+                word = entry.word.trim(),
+                phonetic = entry.phonetic.trim(),
+                partOfSpeech = entry.partOfSpeech.trim(),
+                turkish = entry.turkish.trim(),
+                exampleEn = entry.exampleEn.trim(),
+                exampleTr = entry.exampleTr.trim(),
+                synonyms = entry.synonyms.trim(),
+                antonyms = entry.antonyms.trim(),
+                level = entry.level.trim(),
+                note = entry.note.trim(),
+                tags = entry.tags.trim(),
+                contextSentence = entry.contextSentence.trim(),
+                updatedAt = System.currentTimeMillis()
+            )
+            dao.updateWord(merged.toEntity())
+            true
+        }
+        if (ok) requestWidgetRefresh()
+        ok
     }
 
     suspend fun setLearned(id: Long, learned: Boolean) = withContext(Dispatchers.IO) {
-        val e = dao.getById(id)?.toDomain() ?: return@withContext
-        val now = System.currentTimeMillis()
-        val updated = if (learned) {
-            val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
-            e.copy(learned = true, srsInterval = interval, dueAt = now + interval * Srs.DAY_MS, updatedAt = now)
-        } else {
-            e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
+        val changed = txRunner.run {
+            val e = dao.getById(id)?.toDomain() ?: return@run false
+            val now = System.currentTimeMillis()
+            val updated = if (learned) {
+                val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
+                e.copy(learned = true, srsInterval = interval, dueAt = now + interval * Srs.DAY_MS, updatedAt = now)
+            } else {
+                e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
+            }
+            dao.updateWord(updated.toEntity())
+            true
         }
-        dao.updateWord(updated.toEntity())
-        requestWidgetRefresh()
+        if (changed) requestWidgetRefresh()
+    }
+
+    suspend fun setSuspended(id: Long, suspended: Boolean) = withContext(Dispatchers.IO) {
+        val changed = txRunner.run {
+            val e = dao.getById(id)?.toDomain() ?: return@run false
+            dao.updateWord(e.copy(suspended = suspended, updatedAt = System.currentTimeMillis()).toEntity())
+            true
+        }
+        if (changed) requestWidgetRefresh()
     }
 
     suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val current = dao.getById(entry.id)?.toDomain() ?: entry
-        val r = Srs.schedule(current, grade, now)
-        val correct = grade != Srs.Grade.AGAIN
-        val updated = current.copy(
-            srsInterval = r.interval,
-            srsEase = r.ease,
-            srsReps = r.reps,
-            dueAt = r.dueAt,
-            learned = r.learned,
-            lastReviewedAt = now,
-            correctCount = current.correctCount + if (correct) 1 else 0,
-            wrongCount = current.wrongCount + if (correct) 0 else 1
-        )
-        dao.updateWord(updated.toEntity())
-        dao.insertReview(ReviewLogEntity(wordId = entry.id, reviewedAt = now, correct = correct, kind = "review"))
+        val updated = txRunner.run {
+            val now = System.currentTimeMillis()
+            val current = dao.getById(entry.id)?.toDomain() ?: entry
+            val r = Srs.schedule(current, grade, now)
+            val correct = grade != Srs.Grade.AGAIN
+            val next = current.copy(
+                srsInterval = r.interval,
+                srsEase = r.ease,
+                srsReps = r.reps,
+                dueAt = r.dueAt,
+                learned = r.learned,
+                lastReviewedAt = now,
+                correctCount = current.correctCount + if (correct) 1 else 0,
+                wrongCount = current.wrongCount + if (correct) 0 else 1
+            )
+            dao.updateWord(next.toEntity())
+            dao.insertReview(
+                ReviewLogEntity(
+                    wordId = entry.id,
+                    reviewedAt = now,
+                    correct = correct,
+                    kind = "review",
+                    grade = grade.name,
+                    prevInterval = current.srsInterval,
+                    ease = current.srsEase
+                )
+            )
+            next
+        }
         requestWidgetRefresh()
         updated
     }
 
     suspend fun undoReview(previous: WordEntry) = withContext(Dispatchers.IO) {
-        dao.upsertRestore(previous.toEntity())
-        dao.deleteLatestReviewForWord(previous.id)
+        txRunner.run {
+            dao.upsertRestore(previous.toEntity())
+            dao.deleteLatestReviewForWord(previous.id)
+        }
         requestWidgetRefresh()
     }
 
-    suspend fun logPracticeReview(wordId: Long, correct: Boolean) = withContext(Dispatchers.IO) {
-        if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
-        dao.insertReview(
-            ReviewLogEntity(
-                wordId = wordId,
-                reviewedAt = System.currentTimeMillis(),
-                correct = correct,
-                kind = "practice"
+    suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(Dispatchers.IO) {
+        txRunner.run {
+            if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
+            dao.insertReview(
+                ReviewLogEntity(
+                    wordId = wordId,
+                    reviewedAt = System.currentTimeMillis(),
+                    correct = correct,
+                    kind = kind
+                )
             )
-        )
-    }
-
-    suspend fun logQuizAnswer(wordId: Long, correct: Boolean) = withContext(Dispatchers.IO) {
-        if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
-        dao.insertReview(
-            ReviewLogEntity(
-                wordId = wordId,
-                reviewedAt = System.currentTimeMillis(),
-                correct = correct,
-                kind = "quiz"
-            )
-        )
+        }
     }
 
     suspend fun deleteWord(id: Long) = withContext(Dispatchers.IO) {
-        dao.deleteWordById(id)
+        txRunner.run {
+            dao.deleteWordById(id)
+        }
         requestWidgetRefresh()
     }
 
     suspend fun restoreWord(entry: WordEntry) = withContext(Dispatchers.IO) {
-        dao.upsertRestore(entry.toEntity())
+        txRunner.run {
+            dao.upsertRestore(entry.toEntity())
+        }
         requestWidgetRefresh()
     }
 
@@ -1576,33 +2277,45 @@ class WordRepository(
         var updated = 0
         var skipped = 0
         val now = System.currentTimeMillis()
-        for (incoming in entries) {
-            val cleanWord = incoming.word.trim()
-            val cleanTr = incoming.turkish.trim()
-            if (cleanWord.isEmpty() || cleanTr.isEmpty()) {
-                skipped++
-                continue
-            }
-            val existing = dao.findByWordLower(SearchFold.normalizeKey(cleanWord))?.toDomain()
-            if (existing == null) {
-                dao.insertWord(
-                    incoming.copy(
-                        id = 0L,
-                        word = cleanWord,
-                        turkish = cleanTr,
-                        createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
-                        updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
-                        dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
-                    ).toEntity()
-                )
-                added++
-            } else {
-                val merged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
-                    note = existing.note.ifBlank { incoming.note },
-                    updatedAt = maxOf(existing.updatedAt, incoming.updatedAt)
-                )
-                dao.updateWord(merged.toEntity())
-                updated++
+        val existingByKey = dao.getAllWordsOnce()
+            .associateByTo(HashMap()) { it.wordLower }
+
+        for (chunk in entries.chunked(200)) {
+            txRunner.run {
+                for (incoming in chunk) {
+                    val cleanWord = incoming.word.trim()
+                    val cleanTr = incoming.turkish.trim()
+                    if (cleanWord.isEmpty() || cleanTr.isEmpty()) {
+                        skipped++
+                        continue
+                    }
+                    val key = SearchFold.normalizeKey(cleanWord)
+                    val existingEntity = existingByKey[key]
+                    if (existingEntity == null) {
+                        val freshEntity = incoming.copy(
+                            id = 0L,
+                            word = cleanWord,
+                            turkish = cleanTr,
+                            createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
+                            updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
+                            dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
+                        ).toEntity()
+                        val id = dao.insertWord(freshEntity)
+                        existingByKey[key] = freshEntity.copy(id = id)
+                        added++
+                    } else {
+                        val existing = existingEntity.toDomain()
+                        val merged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
+                            note = existing.note.ifBlank { incoming.note },
+                            contextSentence = existing.contextSentence.ifBlank { incoming.contextSentence },
+                            updatedAt = maxOf(existing.updatedAt, incoming.updatedAt)
+                        )
+                        val mergedEntity = merged.toEntity()
+                        dao.updateWord(mergedEntity)
+                        existingByKey[key] = mergedEntity
+                        updated++
+                    }
+                }
             }
         }
         requestWidgetRefresh()
@@ -1610,7 +2323,7 @@ class WordRepository(
     }
 
     private fun requestWidgetRefresh() {
-        runCatching { WordWidgetProvider.requestUpdate(appContext) }
+        runCatching { onWidgetRefresh() }
     }
 }
 ```
@@ -1619,15 +2332,24 @@ class WordRepository(
 ```kotlin
 package com.snapword.app.data.repository
 
+import com.snapword.app.data.local.DictHit
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.LookupException
+import com.snapword.app.data.remote.SentenceTranslation
+import com.snapword.app.data.remote.suspendRunCatching
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withTimeoutOrNull
 
 enum class LookupSource(val badge: String) {
     SAVED("Defterinde kayıtlı"),
@@ -1643,7 +2365,9 @@ sealed interface LookupEvent {
         val source: LookupSource,
         val isEnriching: Boolean,
         val upsertResult: UpsertResult? = null,
-        val enrichmentNote: String? = null
+        val enrichmentNote: String? = null,
+        val isConfigWarning: Boolean = false,
+        val enrichingWithAi: Boolean = false
     ) : LookupEvent
 
     data class Error(
@@ -1653,22 +2377,72 @@ sealed interface LookupEvent {
     ) : LookupEvent
 }
 
+sealed interface SentenceLookupEvent {
+    data class Loading(val sentence: String) : SentenceLookupEvent
+    data class Ready(
+        val result: SentenceTranslation,
+        val source: LookupSource
+    ) : SentenceLookupEvent
+    data class Error(
+        val message: String,
+        val isConfigError: Boolean = false,
+        val isNetworkOffline: Boolean = false
+    ) : SentenceLookupEvent
+}
+
+private data class OnlineOutcome(
+    val entry: WordEntry? = null,
+    val usedAi: Boolean = false,
+    val error: Throwable? = null,
+    val timedOut: Boolean = false
+)
+
 /**
- * Hibrit çeviri hattı:
- * 1) Defterimde zaten varsa <10 ms'de göster
- * 2) Ekim 2026 Wiktionary çevrimdışı sözlüğünde varsa <30 ms'de anında göster
- * 3) Çevrimiçi olarak Gemini AI (veya API anahtarsız FreeTranslator) ile sessizce zenginleştir
+ * Hibrit çeviri hattı (v4.2):
+ * 1) Defterimde zaten varsa <10 ms'de göster (enrichState == PENDING ise zenginleştirmeye devam et)
+ * 2) Çevrimdışı Wiktionary+Tatoeba sözlüğünde varsa <30 ms'de anında göster
+ * 3) Çevrimiçi olarak Gemini AI -> FreeTranslator sırasıyla ID tabanlı güvenle zenginleştir
  */
 class TranslationPipeline(
     private val repository: WordRepository,
-    private val offlineDictionary: OfflineDictionary,
-    private val prefs: PrefsStore
+    private val offlineLookup: suspend (String) -> DictHit?,
+    private val apiKeyProvider: () -> String,
+    private val modelProvider: () -> String,
+    private val onlineEnrichmentEnabled: () -> Boolean = { true },
+    private val aiTranslate: suspend (word: String, context: String, apiKey: String, model: String) -> WordEntry =
+        { w, ctx, key, model -> GeminiTranslator.translate(w, key, model, contextSentence = ctx) },
+    private val freeTranslate: suspend (word: String) -> WordEntry =
+        { w -> FreeTranslator.translate(w) },
+    private val aiEnrich: suspend (partial: WordEntry, apiKey: String, model: String) -> WordEntry =
+        { p, key, model -> GeminiTranslator.enrichWord(p, key, model) },
+    private val aiTranslateSentence: suspend (sentence: String, apiKey: String, model: String) -> SentenceTranslation =
+        { s, key, model -> GeminiTranslator.translateSentence(s, key, model) },
+    private val freeTranslateSentence: suspend (sentence: String) -> SentenceTranslation =
+        { s -> FreeTranslator.translateSentence(s) },
+    private val onScheduleDeferredEnrich: (Long) -> Unit = {},
+    private val popupTimeoutMs: Long = 12_000L
 ) {
+    constructor(
+        repository: WordRepository,
+        offlineDictionary: OfflineDictionary,
+        prefs: PrefsStore,
+        onScheduleDeferredEnrich: (Long) -> Unit = {}
+    ) : this(
+        repository = repository,
+        offlineLookup = { offlineDictionary.lookup(it) },
+        apiKeyProvider = { prefs.getApiKey() },
+        modelProvider = { prefs.getModel() },
+        onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+        onScheduleDeferredEnrich = onScheduleDeferredEnrich
+    )
+
     fun lookupAndEnrich(
         rawText: String,
         forceRefresh: Boolean = false,
         autoSave: Boolean = true,
-        initialTags: String = ""
+        initialTags: String = "",
+        contextSentence: String = "",
+        refreshWordId: Long? = null
     ): Flow<LookupEvent> = flow {
         val clean = GeminiTranslator.sanitizeInput(rawText)
         if (clean.isEmpty()) {
@@ -1676,158 +2450,315 @@ class TranslationPipeline(
             return@flow
         }
 
+        val cleanContext = contextSentence.trim().take(260)
+        val onlineAllowed = onlineEnrichmentEnabled()
+        val apiKey = if (onlineAllowed) apiKeyProvider() else ""
+        val useAi = onlineAllowed && apiKey.isNotBlank()
+
         // 1. Saved DB hit
+        var baselineEntry: WordEntry? = null
+        var initialUpsert: UpsertResult? = null
+        var baselineSource: LookupSource = LookupSource.OFFLINE_DICT
+
         if (!forceRefresh) {
             val saved = repository.findByWord(clean)
             if (saved != null) {
-                val withTags = if (initialTags.isNotBlank()) {
-                    saved.copy(tags = WordFormat.mergeTags(saved.tags, initialTags))
-                } else saved
+                val withContext = saved.copy(
+                    tags = if (initialTags.isNotBlank()) WordFormat.mergeTags(saved.tags, initialTags) else saved.tags,
+                    contextSentence = saved.contextSentence.ifBlank { cleanContext }
+                )
                 val upsert = if (autoSave) {
-                    if (initialTags.isNotBlank()) {
-                        repository.upsertWord(withTags, overwriteContent = false, incrementLookup = true)
+                    if (initialTags.isNotBlank() || (saved.contextSentence.isBlank() && cleanContext.isNotBlank())) {
+                        repository.upsertWord(withContext, overwriteContent = false, incrementLookup = true)
                     } else {
                         repository.registerLookup(saved.id)
                     }
                 } else null
-                val shown = if (upsert != null) repository.getById(upsert.id) ?: withTags else withTags
+                val shown = if (upsert != null) repository.getById(upsert.id) ?: withContext else withContext
+                val shouldResumeEnrich = onlineAllowed && shown.enrichState == WordEntry.ENRICH_PENDING
                 emit(
                     LookupEvent.Ready(
                         entry = shown,
                         source = LookupSource.SAVED,
-                        isEnriching = false,
-                        upsertResult = upsert
+                        isEnriching = shouldResumeEnrich,
+                        upsertResult = upsert,
+                        enrichingWithAi = useAi
                     )
                 )
-                return@flow
+                if (!shouldResumeEnrich) return@flow
+                baselineEntry = shown
+                initialUpsert = upsert
+                baselineSource = LookupSource.SAVED
             }
         }
 
         // 2. Instant offline dictionary hit (<30 ms)
-        val offlineHit = if (!forceRefresh) offlineDictionary.lookup(clean) else null
-        var baselineEntry: WordEntry? = null
-        var initialUpsert: UpsertResult? = null
-
-        if (offlineHit != null) {
-            val base = offlineHit.toWordEntry().copy(tags = initialTags.trim())
-            if (autoSave) {
-                initialUpsert = repository.upsertWord(base, overwriteContent = false, incrementLookup = true)
-                baselineEntry = repository.getById(initialUpsert.id) ?: base.copy(id = initialUpsert.id)
-            } else {
-                baselineEntry = base
-            }
-            emit(
-                LookupEvent.Ready(
-                    entry = baselineEntry,
-                    source = LookupSource.OFFLINE_DICT,
-                    isEnriching = true,
-                    upsertResult = initialUpsert
+        if (baselineEntry == null) {
+            val offlineHit = if (!forceRefresh) offlineLookup(clean) else null
+            if (offlineHit != null) {
+                val hitEntry = offlineHit.toWordEntry().copy(
+                    tags = initialTags.trim(),
+                    contextSentence = cleanContext
                 )
-            )
-        } else {
-            emit(LookupEvent.Loading(clean))
-        }
-
-        // 3. Background online enrichment (Gemini AI or zero-key FreeTranslator)
-        val apiKey = prefs.getApiKey()
-        val useAi = apiKey.isNotBlank()
-        val onlineResult = runCatching {
-            if (useAi) {
-                GeminiTranslator.translate(clean, apiKey, prefs.getModel())
-            } else {
-                FreeTranslator.translate(clean)
-            }
-        }
-
-        val enriched = onlineResult.getOrNull()
-        if (enriched != null) {
-            val tagged = enriched.copy(tags = initialTags.trim())
-            val merged = if (baselineEntry != null) {
-                WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = true)
-            } else {
-                tagged
-            }
-
-            val finalUpsert: UpsertResult? = if (autoSave) {
-                if (initialUpsert != null) {
-                    // Do NOT double-increment lookupCount; preserve original `previous` for safe Undo!
-                    val updatedRow = repository.upsertWord(
-                        entry = merged,
-                        overwriteContent = true,
-                        incrementLookup = false
-                    )
-                    initialUpsert.copy(
-                        id = updatedRow.id,
-                        lookupCount = updatedRow.lookupCount
-                    )
-                } else {
-                    repository.upsertWord(
-                        entry = merged,
-                        overwriteContent = forceRefresh,
-                        incrementLookup = true
-                    )
-                }
-            } else {
-                null
-            }
-
-            val shown = if (finalUpsert != null) {
-                repository.getById(finalUpsert.id) ?: merged.copy(id = finalUpsert.id)
-            } else {
-                merged
-            }
-
-            emit(
-                LookupEvent.Ready(
-                    entry = shown,
-                    source = if (useAi) LookupSource.AI else LookupSource.FREE_ONLINE,
-                    isEnriching = false,
-                    upsertResult = finalUpsert
+                val needsOnline = onlineAllowed && (useAi || hitNeedsFreeEnrichment(hitEntry))
+                val toSave = hitEntry.copy(
+                    enrichState = if (needsOnline) WordEntry.ENRICH_PENDING else WordEntry.ENRICH_DONE
                 )
-            )
-        } else {
-            val err = onlineResult.exceptionOrNull()
-            if (baselineEntry != null) {
-                // Keep offline dictionary hit seamlessly — no jarring error screen!
-                val note = if ((err as? GeminiTranslator.TranslationException)?.isNetworkOffline == true) {
-                    "Çevrimdışı mod — Wiktionary"
+                if (autoSave) {
+                    initialUpsert = repository.upsertWord(toSave, overwriteContent = false, incrementLookup = true)
+                    baselineEntry = repository.getById(initialUpsert.id) ?: toSave.copy(id = initialUpsert.id)
                 } else {
-                    "Çevrimdışı sözlük gösteriliyor"
+                    baselineEntry = toSave
                 }
                 emit(
                     LookupEvent.Ready(
                         entry = baselineEntry,
                         source = LookupSource.OFFLINE_DICT,
-                        isEnriching = false,
+                        isEnriching = needsOnline,
                         upsertResult = initialUpsert,
-                        enrichmentNote = note
+                        enrichingWithAi = useAi
                     )
                 )
-            } else {
-                val tx = err as? GeminiTranslator.TranslationException
+                if (!needsOnline) return@flow
+            } else if (!onlineAllowed) {
                 emit(
                     LookupEvent.Error(
-                        message = tx?.message ?: "Çeviri alınamadı. İnternet bağlantını kontrol et.",
+                        message = "Çevrimdışı sözlükte bulunamadı. Ayarlar'dan çevrimiçi zenginleştirmeyi açabilirsin.",
+                        isNetworkOffline = true
+                    )
+                )
+                return@flow
+            } else {
+                emit(LookupEvent.Loading(clean))
+            }
+        }
+
+        // 3. Background online enrichment with timeout & Gemini -> FreeTranslator fallback
+        val target = baselineEntry?.word ?: clean
+        val effectiveContext = baselineEntry?.contextSentence?.ifBlank { cleanContext } ?: cleanContext
+        val outcome = fetchOnline(
+            target = target,
+            context = effectiveContext,
+            apiKey = apiKey,
+            model = modelProvider(),
+            useAi = useAi
+        )
+
+        val enriched = outcome.entry
+        if (enriched != null) {
+            val tagged = enriched.copy(
+                tags = initialTags.trim(),
+                contextSentence = effectiveContext,
+                enrichState = WordEntry.ENRICH_DONE
+            )
+            val prefer = outcome.usedAi
+
+            val shown: WordEntry = when {
+                autoSave && initialUpsert != null && baselineEntry != null -> {
+                    // P0-1: Always update by ID, never re-lookup by AI-returned word.
+                    // Never resurrect if user already undid the row.
+                    val updated = repository.applyEnrichment(
+                        baseId = baselineEntry.id,
+                        expectedUpdatedAt = baselineEntry.updatedAt,
+                        ai = tagged,
+                        isNewRow = !initialUpsert.wasExisting,
+                        preferEnrichment = prefer
+                    ) ?: return@flow
+                    updated
+                }
+                autoSave && refreshWordId != null -> {
+                    repository.applyRefresh(
+                        wordId = refreshWordId,
+                        fresh = tagged,
+                        preferEnrichment = prefer
+                    ) ?: tagged
+                }
+                autoSave -> {
+                    val merged = if (baselineEntry != null) {
+                        WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = prefer)
+                    } else tagged
+                    val saved = repository.upsertWord(
+                        entry = merged,
+                        overwriteContent = forceRefresh,
+                        incrementLookup = !forceRefresh
+                    )
+                    initialUpsert = saved
+                    repository.getById(saved.id) ?: merged.copy(id = saved.id)
+                }
+                else -> {
+                    if (baselineEntry != null) {
+                        WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = prefer)
+                    } else tagged
+                }
+            }
+
+            emit(
+                LookupEvent.Ready(
+                    entry = shown,
+                    source = if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
+                    isEnriching = false,
+                    upsertResult = initialUpsert
+                )
+            )
+        } else {
+            val tx = outcome.error as? LookupException
+            if (baselineEntry != null) {
+                if (tx?.isConfigError == true) {
+                    if (autoSave && initialUpsert != null) {
+                        repository.markEnrichState(initialUpsert.id, WordEntry.ENRICH_FAILED)
+                    }
+                    emit(
+                        LookupEvent.Ready(
+                            entry = baselineEntry,
+                            source = baselineSource,
+                            isEnriching = false,
+                            upsertResult = initialUpsert,
+                            enrichmentNote = "API anahtarı geçersiz — Ayarlar'dan düzelt",
+                            isConfigWarning = true
+                        )
+                    )
+                } else {
+                    if (autoSave && initialUpsert != null) {
+                        onScheduleDeferredEnrich(initialUpsert.id)
+                    }
+                    val note = when {
+                        outcome.timedOut -> "Bağlantı yavaş — çevrimdışı sözlük gösteriliyor"
+                        tx?.isNetworkOffline == true -> "Çevrimdışı mod — Wiktionary"
+                        else -> "Çevrimdışı sözlük gösteriliyor"
+                    }
+                    emit(
+                        LookupEvent.Ready(
+                            entry = baselineEntry,
+                            source = baselineSource,
+                            isEnriching = false,
+                            upsertResult = initialUpsert,
+                            enrichmentNote = note
+                        )
+                    )
+                }
+            } else {
+                emit(
+                    LookupEvent.Error(
+                        message = when {
+                            outcome.timedOut -> "İstek zaman aşımına uğradı. Tekrar dene."
+                            else -> tx?.message ?: "Çeviri alınamadı. İnternet bağlantını kontrol et."
+                        },
                         isConfigError = tx?.isConfigError == true,
                         isNetworkOffline = tx?.isNetworkOffline == true
                     )
                 )
             }
         }
+    }.catch { e ->
+        if (e is CancellationException) throw e
+        emit(LookupEvent.Error("Kayıt sırasında hata oluştu."))
+    }.flowOn(Dispatchers.IO)
+
+    fun translateSentence(rawText: String): Flow<SentenceLookupEvent> = flow {
+        val clean = rawText.replace(Regex("\\s+"), " ").trim()
+        if (clean.isEmpty()) {
+            emit(SentenceLookupEvent.Error("Çevrilecek bir mesaj bulunamadı."))
+            return@flow
+        }
+        if (!onlineEnrichmentEnabled()) {
+            emit(
+                SentenceLookupEvent.Error(
+                    message = "Tam cümle çevirisi için Ayarlar'dan çevrimiçi zenginleştirmeyi aç.",
+                    isNetworkOffline = true
+                )
+            )
+            return@flow
+        }
+        emit(SentenceLookupEvent.Loading(clean))
+
+        val apiKey = apiKeyProvider()
+        val useAi = apiKey.isNotBlank()
+        val outcome = withTimeoutOrNull(popupTimeoutMs) {
+            if (useAi) {
+                val aiRes = suspendRunCatching { aiTranslateSentence(clean, apiKey, modelProvider()) }
+                if (aiRes.isSuccess) return@withTimeoutOrNull aiRes.getOrThrow() to LookupSource.AI
+                val err = aiRes.exceptionOrNull() as? LookupException
+                if (err?.isConfigError == true || err?.isNetworkOffline == true) {
+                    throw err
+                }
+            }
+            freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
+        }
+
+        if (outcome == null) {
+            emit(SentenceLookupEvent.Error("Cümle çevirisi zaman aşımına uğradı. Tekrar dene."))
+        } else {
+            emit(SentenceLookupEvent.Ready(outcome.first, outcome.second))
+        }
+    }.catch { e ->
+        if (e is CancellationException) throw e
+        val tx = e as? LookupException
+        emit(
+            SentenceLookupEvent.Error(
+                message = tx?.message ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
+                isConfigError = tx?.isConfigError == true,
+                isNetworkOffline = tx?.isNetworkOffline == true
+            )
+        )
+    }.flowOn(Dispatchers.IO)
+
+    private suspend fun fetchOnline(
+        target: String,
+        context: String,
+        apiKey: String,
+        model: String,
+        useAi: Boolean
+    ): OnlineOutcome {
+        val timed = withTimeoutOrNull(popupTimeoutMs) {
+            if (useAi) {
+                val aiRes = suspendRunCatching { aiTranslate(target, context, apiKey, model) }
+                if (aiRes.isSuccess) {
+                    return@withTimeoutOrNull OnlineOutcome(entry = aiRes.getOrThrow(), usedAi = true)
+                }
+                val err = aiRes.exceptionOrNull()
+                val tx = err as? LookupException
+                if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+                    return@withTimeoutOrNull OnlineOutcome(error = err)
+                }
+                // Non-config Gemini error (e.g. 429/503/parse): fall back to FreeTranslator
+                val freeRes = suspendRunCatching { freeTranslate(target) }
+                return@withTimeoutOrNull if (freeRes.isSuccess) {
+                    OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
+                } else {
+                    OnlineOutcome(error = err ?: freeRes.exceptionOrNull())
+                }
+            } else {
+                val freeRes = suspendRunCatching { freeTranslate(target) }
+                return@withTimeoutOrNull if (freeRes.isSuccess) {
+                    OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
+                } else {
+                    OnlineOutcome(error = freeRes.exceptionOrNull())
+                }
+            }
+        }
+        return timed ?: OnlineOutcome(timedOut = true)
     }
 
-    /** Manuel Ekle için "✨ Boş alanları doldur": kullanıcının yazdığı alanları ASLA ezmez. */
+    private fun hitNeedsFreeEnrichment(hit: WordEntry): Boolean =
+        hit.turkish.isBlank() ||
+            hit.exampleEn.isBlank() ||
+            hit.exampleTr.isBlank() ||
+            hit.phonetic.isBlank()
+
+    /** Manuel Ekle için "Boş alanları doldur": kullanıcının yazdığı alanları ASLA ezmez. */
     suspend fun fillMissingFields(partial: WordEntry): WordEntry {
         val target = partial.word.trim().ifEmpty { partial.turkish.trim() }
         if (target.isEmpty()) {
-            throw GeminiTranslator.TranslationException("Önce İngilizce kelime veya Türkçe anlam yaz.")
+            throw LookupException("Önce İngilizce kelime veya Türkçe anlam yaz.")
         }
 
         var working = partial
         // 1. Offline dictionary fills empty fields instantly
-        offlineDictionary.lookup(target)?.let { hit ->
+        offlineLookup(target)?.let { hit ->
             working = WordFormat.mergeWordFields(working, hit.toWordEntry(), preferEnrichment = false)
         }
+
+        if (!onlineEnrichmentEnabled()) return working
 
         // 2. If key fields are still blank, enrich online without overwriting user text
         val needsOnline = working.turkish.isBlank() ||
@@ -1838,20 +2769,127 @@ class TranslationPipeline(
             working.level.isBlank()
 
         if (needsOnline) {
-            val apiKey = prefs.getApiKey()
-            val online = runCatching {
-                if (apiKey.isNotBlank()) {
-                    GeminiTranslator.enrichWord(working, apiKey, prefs.getModel())
+            val apiKey = apiKeyProvider()
+            val online = if (apiKey.isNotBlank()) {
+                val aiRes = suspendRunCatching { aiEnrich(working, apiKey, modelProvider()) }
+                if (aiRes.isSuccess) {
+                    aiRes.getOrThrow()
                 } else {
-                    val free = FreeTranslator.translate(target)
-                    WordFormat.mergeWordFields(working, free, preferEnrichment = false)
+                    val tx = aiRes.exceptionOrNull() as? LookupException
+                    if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+                        null
+                    } else {
+                        suspendRunCatching {
+                            WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
+                        }.getOrNull()
+                    }
                 }
-            }.getOrNull()
+            } else {
+                suspendRunCatching {
+                    WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
+                }.getOrNull()
+            }
             if (online != null) working = online
         }
 
         return working
     }
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/remote/HttpClientFactory.kt`
+```kotlin
+package com.snapword.app.data.remote
+
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
+
+object HttpClientFactory {
+    val client: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(25, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .build()
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/remote/OkHttpExt.kt`
+```kotlin
+package com.snapword.app.data.remote
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import java.io.IOException
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import kotlin.coroutines.resumeWithException
+
+class LookupException(
+    message: String,
+    val isConfigError: Boolean = false,
+    val isNetworkOffline: Boolean = false
+) : Exception(message)
+
+data class KeyWordHint(
+    val word: String,
+    val turkish: String
+)
+
+data class SentenceTranslation(
+    val original: String,
+    val translation: String,
+    val keyWords: List<KeyWordHint> = emptyList()
+)
+
+suspend fun <T> OkHttpClient.await(request: Request, read: (Response) -> T): T =
+    suspendCancellableCoroutine { cont ->
+        val call = newCall(request)
+        cont.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (cont.isCancelled) return
+                cont.resumeWithException(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                if (cont.isCancelled) {
+                    response.close()
+                    return
+                }
+                val result = runCatching { response.use(read) }
+                cont.resumeWith(result)
+            }
+        })
+    }
+
+inline fun <T> suspendRunCatching(block: () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        Result.failure(e)
+    }
+
+fun Throwable.isNetworkOfflineError(): Boolean = when (this) {
+    is UnknownHostException,
+    is ConnectException,
+    is NoRouteToHostException,
+    is SocketException -> true
+    is SocketTimeoutException -> false
+    is IOException -> true
+    else -> false
 }
 ```
 
@@ -1861,12 +2899,14 @@ package com.snapword.app.data.remote
 
 import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.optString
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
@@ -1880,15 +2920,11 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.SocketTimeoutException
-import java.net.UnknownHostException
+import java.util.concurrent.ConcurrentHashMap
+
+typealias TranslationException = LookupException
 
 object GeminiTranslator {
-
-    class TranslationException(
-        message: String,
-        val isConfigError: Boolean = false,
-        val isNetworkOffline: Boolean = false
-    ) : Exception(message)
 
     data class StoryResult(
         val title: String,
@@ -1897,22 +2933,36 @@ object GeminiTranslator {
         val usedModel: String
     )
 
+    private data class ModelCaps(
+        val thinkingLevel: String?,
+        val includeJsonMime: Boolean
+    )
+
     private const val MAX_INPUT_LENGTH = 120
+    private const val MAX_SENTENCE_LENGTH = 500
+    private const val MAX_CONTEXT_LENGTH = 260
+    private const val RATE_LIMIT_COOLDOWN_MS = 60_000L
+
     private val jsonMediaType = "application/json; charset=UTF-8".toMediaType()
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun sanitizeInput(raw: String): String {
+    private val modelCapsCache = ConcurrentHashMap<String, ModelCaps>()
+    private val rateLimitedUntil = ConcurrentHashMap<String, Long>()
+
+    fun sanitizeInput(raw: String, maxLength: Int = MAX_INPUT_LENGTH): String {
         val cleaned = raw
+            .replace('’', '\'')
+            .replace('‘', '\'')
             .replace(Regex("\\s+"), " ")
             .trim()
             .trim(
                 '.', ',', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}',
                 '“', '”', '‘', '’', '«', '»', '-', '–', '—', '*', '…'
             )
-        if (cleaned.length <= MAX_INPUT_LENGTH) return cleaned
-        val cut = cleaned.substring(0, MAX_INPUT_LENGTH)
+        if (cleaned.length <= maxLength) return cleaned
+        val cut = cleaned.substring(0, maxLength)
         val lastSpace = cut.lastIndexOf(' ')
-        return (if (lastSpace > 40) cut.substring(0, lastSpace) else cut).trim()
+        return (if (lastSpace > maxLength / 3) cut.substring(0, lastSpace) else cut).trim()
     }
 
     fun sanitizeModel(model: String): String =
@@ -1931,26 +2981,56 @@ object GeminiTranslator {
         word: String,
         apiKey: String,
         model: String,
+        contextSentence: String = "",
         client: OkHttpClient = HttpClientFactory.client
     ): WordEntry = withContext(Dispatchers.IO) {
         if (apiKey.isBlank()) {
-            throw TranslationException(
+            throw LookupException(
                 "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.",
                 isConfigError = true
             )
         }
         val cleanWord = sanitizeInput(word)
         if (cleanWord.isEmpty()) {
-            throw TranslationException("Geçerli bir kelime seçilmedi.")
+            throw LookupException("Geçerli bir kelime seçilmedi.")
         }
-        val (text, _) = callWithFallback(
-            prompt = buildPrompt(cleanWord),
+        val cleanContext = sanitizeInput(contextSentence, maxLength = MAX_CONTEXT_LENGTH)
+        val (entry, _) = callWithFallback(
+            prompt = buildPrompt(cleanWord, cleanContext),
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "MINIMAL",
-            client = client
+            client = client,
+            parse = { text -> parseResult(text, cleanWord) }
         )
-        parseResult(text, cleanWord)
+        entry
+    }
+
+    suspend fun translateSentence(
+        sentence: String,
+        apiKey: String,
+        model: String,
+        client: OkHttpClient = HttpClientFactory.client
+    ): SentenceTranslation = withContext(Dispatchers.IO) {
+        if (apiKey.isBlank()) {
+            throw LookupException(
+                "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.",
+                isConfigError = true
+            )
+        }
+        val cleanSentence = sentence.replace(Regex("\\s+"), " ").trim().take(MAX_SENTENCE_LENGTH)
+        if (cleanSentence.isEmpty()) {
+            throw LookupException("Çevrilecek geçerli bir metin bulunamadı.")
+        }
+        val (result, _) = callWithFallback(
+            prompt = buildSentencePrompt(cleanSentence),
+            apiKey = apiKey.trim(),
+            preferredModel = sanitizeModel(model),
+            initialThinkingLevel = "MINIMAL",
+            client = client,
+            parse = { text -> parseSentenceResult(text, cleanSentence) }
+        )
+        result
     }
 
     suspend fun enrichWord(
@@ -1960,19 +3040,8 @@ object GeminiTranslator {
         client: OkHttpClient = HttpClientFactory.client
     ): WordEntry = withContext(Dispatchers.IO) {
         val target = partial.word.ifBlank { partial.turkish }
-        val fresh = translate(target, apiKey, model, client)
-        fun pick(existing: String, ai: String) = existing.trim().ifEmpty { ai.trim() }
-        partial.copy(
-            word = pick(partial.word, fresh.word),
-            phonetic = pick(partial.phonetic, fresh.phonetic),
-            partOfSpeech = pick(partial.partOfSpeech, fresh.partOfSpeech),
-            turkish = pick(partial.turkish, fresh.turkish),
-            exampleEn = pick(partial.exampleEn, fresh.exampleEn),
-            exampleTr = pick(partial.exampleTr, fresh.exampleTr),
-            synonyms = pick(partial.synonyms, fresh.synonyms),
-            antonyms = pick(partial.antonyms, fresh.antonyms),
-            level = pick(partial.level, fresh.level)
-        )
+        val fresh = translate(target, apiKey, model, contextSentence = partial.contextSentence, client = client)
+        WordFormat.mergeWordFields(partial, fresh, preferEnrichment = false)
     }
 
     suspend fun generateStory(
@@ -1983,37 +3052,26 @@ object GeminiTranslator {
         client: OkHttpClient = HttpClientFactory.client
     ): StoryResult = withContext(Dispatchers.IO) {
         if (apiKey.isBlank()) {
-            throw TranslationException(
+            throw LookupException(
                 "Hikâye üretmek için Ayarlar'dan ücretsiz Gemini API anahtarını gir.",
                 isConfigError = true
             )
         }
         val cleanWords = words.map { it.word.trim() }.filter { it.isNotEmpty() }.distinct()
         if (cleanWords.size < 2) {
-            throw TranslationException("Hikâye üretmek için en az 2 kelime gerekli.")
+            throw LookupException("Hikâye üretmek için en az 2 kelime gerekli.")
         }
         val safeLevel = level.uppercase().takeIf { it.matches(Regex("[ABC][12]")) } ?: "B1"
 
-        val (text, usedModel) = callWithFallback(
+        val (story, usedModel) = callWithFallback(
             prompt = buildStoryPrompt(cleanWords, safeLevel),
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "LOW",
-            client = client
+            client = client,
+            parse = { text -> parseStoryResult(text) }
         )
-
-        val parsed = try {
-            json.parseToJsonElement(extractJsonObject(stripThoughtTags(text))).jsonObject
-        } catch (_: Exception) {
-            throw TranslationException("Hikâye yanıtı anlaşılamadı, tekrar dene.")
-        }
-        val storyEn = parsed.optString("storyEn")
-        val storyTr = parsed.optString("storyTr")
-        val title = parsed.optString("title").ifEmpty { "Mini Hikâye" }
-        if (storyEn.isEmpty()) {
-            throw TranslationException("Hikâye boş döndü, tekrar dene.")
-        }
-        StoryResult(title = title, storyEn = storyEn, storyTr = storyTr, usedModel = usedModel)
+        story.copy(usedModel = usedModel)
     }
 
     suspend fun testConnection(
@@ -2023,7 +3081,7 @@ object GeminiTranslator {
     ): String = withContext(Dispatchers.IO) {
         val cleanKey = apiKey.trim()
         if (cleanKey.isEmpty()) {
-            throw TranslationException("Önce API anahtarını gir.", isConfigError = true)
+            throw LookupException("Önce API anahtarını gir.", isConfigError = true)
         }
         val cleanModel = sanitizeModel(model)
         val req = Request.Builder()
@@ -2033,10 +3091,10 @@ object GeminiTranslator {
             .build()
 
         try {
-            client.newCall(req).execute().use { resp ->
+            client.await(req) { resp ->
                 val body = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
-                    throw TranslationException(
+                    throw LookupException(
                         friendlyHttpMessage(resp.code, cleanModel, body),
                         isConfigError = resp.code in listOf(400, 401, 403, 404)
                     )
@@ -2044,30 +3102,42 @@ object GeminiTranslator {
                 val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
                 root?.optString("displayName")?.ifBlank { cleanModel } ?: cleanModel
             }
-        } catch (e: TranslationException) {
+        } catch (e: CancellationException) {
             throw e
-        } catch (_: UnknownHostException) {
-            throw TranslationException("İnternet bağlantısı yok.", isNetworkOffline = true)
+        } catch (e: LookupException) {
+            throw e
         } catch (_: SocketTimeoutException) {
-            throw TranslationException("Sunucu zamanında yanıt vermedi.")
+            throw LookupException("Sunucu zamanında yanıt vermedi.")
         } catch (e: Exception) {
-            throw TranslationException("Bağlantı hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+            if (e.isNetworkOfflineError()) {
+                throw LookupException("İnternet bağlantısı yok.", isNetworkOffline = true)
+            }
+            throw LookupException("Bağlantı hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
         }
     }
 
-    private suspend fun callWithFallback(
+    private suspend fun <T> callWithFallback(
         prompt: String,
         apiKey: String,
         preferredModel: String,
         initialThinkingLevel: String,
-        client: OkHttpClient
-    ): Pair<String, String> {
-        val modelsToTry = (listOf(preferredModel) + PrefsStore.FALLBACK_MODELS).distinct()
-        var lastError: TranslationException? = null
+        client: OkHttpClient,
+        parse: (String) -> T
+    ): Pair<T, String> {
+        val allModels = (listOf(preferredModel) + PrefsStore.FALLBACK_MODELS).distinct()
+        val now = System.currentTimeMillis()
+        val activeModels = allModels.filter { (rateLimitedUntil[it] ?: 0L) <= now }
+        val modelsToTry = activeModels.ifEmpty { allModels }
+        var lastError: LookupException? = null
 
         for (candidateModel in modelsToTry) {
-            var thinkingLevel: String? = initialThinkingLevel
-            var includeJsonMime = true
+            val cached = modelCapsCache[candidateModel]
+            var thinkingLevel: String? = if (cached != null) {
+                if (cached.thinkingLevel == null) null else initialThinkingLevel
+            } else {
+                initialThinkingLevel
+            }
+            var includeJsonMime = cached?.includeJsonMime ?: true
             var attempt = 0
 
             modelLoop@ while (true) {
@@ -2081,18 +3151,22 @@ object GeminiTranslator {
                         includeJsonMime = includeJsonMime,
                         client = client
                     )
-                    return text to candidateModel
+                    val parsed = parse(text)
+                    modelCapsCache[candidateModel] = ModelCaps(thinkingLevel, includeJsonMime)
+                    return parsed to candidateModel
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: HttpError) {
                     val bodyLower = e.body.lowercase()
                     when {
                         e.code == 401 || e.code == 403 -> {
-                            throw TranslationException(
+                            throw LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isConfigError = true
                             )
                         }
                         e.code == 400 && bodyLower.contains("api key") -> {
-                            throw TranslationException(
+                            throw LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isConfigError = true
                             )
@@ -2105,43 +3179,52 @@ object GeminiTranslator {
                             includeJsonMime = false
                             continue@modelLoop
                         }
+                        e.code == 429 -> {
+                            rateLimitedUntil[candidateModel] = System.currentTimeMillis() + RATE_LIMIT_COOLDOWN_MS
+                            lastError = LookupException(friendlyHttpMessage(e.code, candidateModel, e.body))
+                            break@modelLoop
+                        }
                         (e.code == 500 || e.code == 503) && attempt < 2 -> {
                             delay(800L * attempt)
                             continue@modelLoop
                         }
-                        e.code == 429 || e.code == 404 || e.code == 500 || e.code == 503 -> {
-                            lastError = TranslationException(friendlyHttpMessage(e.code, candidateModel, e.body))
+                        e.code == 404 || e.code == 500 || e.code == 503 -> {
+                            lastError = LookupException(friendlyHttpMessage(e.code, candidateModel, e.body))
                             break@modelLoop
                         }
                         else -> {
-                            throw TranslationException(
+                            throw LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isConfigError = e.code == 400
                             )
                         }
                     }
-                } catch (e: TranslationException) {
-                    throw e
-                } catch (_: UnknownHostException) {
-                    throw TranslationException(
-                        "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
-                        isNetworkOffline = true
-                    )
+                } catch (e: LookupException) {
+                    if (e.isConfigError || e.isNetworkOffline) throw e
+                    lastError = e
+                    break@modelLoop
                 } catch (_: SocketTimeoutException) {
                     if (attempt < 2) continue@modelLoop
-                    lastError = TranslationException("Sunucu zamanında yanıt vermedi. Tekrar dene.")
+                    lastError = LookupException("Sunucu zamanında yanıt vermedi. Tekrar dene.")
                     break@modelLoop
                 } catch (e: Exception) {
-                    throw TranslationException("Bağlantı veya ayrıştırma hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+                    if (e.isNetworkOfflineError()) {
+                        throw LookupException(
+                            "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
+                            isNetworkOffline = true
+                        )
+                    }
+                    lastError = LookupException("Bağlantı veya ayrıştırma hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+                    break@modelLoop
                 }
             }
         }
-        throw lastError ?: TranslationException("Ücretsiz Gemini modellerine şu an ulaşılamıyor.")
+        throw lastError ?: LookupException("Ücretsiz Gemini modellerine şu an ulaşılamıyor.")
     }
 
     private class HttpError(val code: Int, val body: String) : Exception("HTTP $code")
 
-    private fun callApi(
+    private suspend fun callApi(
         prompt: String,
         apiKey: String,
         model: String,
@@ -2186,7 +3269,7 @@ object GeminiTranslator {
             .addHeader("x-goog-api-key", apiKey)
             .build()
 
-        client.newCall(req).execute().use { resp ->
+        return client.await(req) { resp ->
             val body = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) throw HttpError(resp.code, body)
 
@@ -2194,23 +3277,29 @@ object GeminiTranslator {
             val candidates = root["candidates"]?.jsonArray
             if (candidates.isNullOrEmpty()) {
                 val blockReason = root["promptFeedback"]?.jsonObject?.optString("blockReason").orEmpty()
-                throw TranslationException(
+                throw LookupException(
                     if (blockReason.isNotEmpty()) "İçerik filtrelendi ($blockReason)."
                     else "Model boş yanıt döndü, tekrar dene."
                 )
             }
-            val parts = candidates[0].jsonObject["content"]?.jsonObject?.get("parts")?.jsonArray
-                ?: throw TranslationException("Model boş yanıt döndü, tekrar dene.")
-            var text = ""
-            for (partEl in parts) {
-                val p = partEl.jsonObject
-                val isThought = (p["thought"] as? JsonPrimitive)?.booleanOrNull == true
-                if (!isThought && p.containsKey("text")) {
-                    text = p["text"]?.jsonPrimitive?.content.orEmpty()
-                }
+            val candidate0 = candidates[0].jsonObject
+            val finishReason = candidate0.optString("finishReason").uppercase()
+            if (finishReason in BLOCKED_FINISH_REASONS) {
+                throw LookupException("İçerik filtrelendi ($finishReason).")
             }
-            if (text.isBlank()) throw TranslationException("Model boş yanıt döndü, tekrar dene.")
-            return text
+            val parts = candidate0["content"]?.jsonObject?.get("parts")?.jsonArray
+                ?: throw LookupException("Model boş yanıt döndü, tekrar dene.")
+            val text = buildString {
+                for (partEl in parts) {
+                    val p = partEl.jsonObject
+                    val isThought = (p["thought"] as? JsonPrimitive)?.booleanOrNull == true
+                    if (!isThought && p.containsKey("text")) {
+                        append(p["text"]?.jsonPrimitive?.content.orEmpty())
+                    }
+                }
+            }.trim()
+            if (text.isBlank()) throw LookupException("Model boş yanıt döndü, tekrar dene.")
+            text
         }
     }
 
@@ -2218,11 +3307,11 @@ object GeminiTranslator {
         val parsed = try {
             json.parseToJsonElement(extractJsonObject(stripThoughtTags(rawText))).jsonObject
         } catch (_: Exception) {
-            throw TranslationException("Yanıt anlaşılamadı, tekrar dene.")
+            throw LookupException("Yanıt anlaşılamadı, tekrar dene.")
         }
 
         val turkish = parsed.optString("turkish")
-        if (turkish.isEmpty()) throw TranslationException("Çeviri yanıtı boş döndü, tekrar dene.")
+        if (turkish.isEmpty()) throw LookupException("Çeviri yanıtı boş döndü, tekrar dene.")
 
         val level = parsed.optString("level").uppercase().take(2)
             .takeIf { it.matches(Regex("[ABC][12]")) }.orEmpty()
@@ -2263,6 +3352,47 @@ object GeminiTranslator {
         )
     }
 
+    internal fun parseSentenceResult(rawText: String, original: String): SentenceTranslation {
+        val parsed = try {
+            json.parseToJsonElement(extractJsonObject(stripThoughtTags(rawText))).jsonObject
+        } catch (_: Exception) {
+            throw LookupException("Cümle çevirisi anlaşılamadı, tekrar dene.")
+        }
+        val translation = parsed.optString("translation")
+        if (translation.isEmpty()) {
+            throw LookupException("Cümle çevirisi boş döndü, tekrar dene.")
+        }
+        val keyWords = mutableListOf<KeyWordHint>()
+        val arr = parsed["keyWords"]?.let { runCatching { it.jsonArray }.getOrNull() }
+        if (arr != null) {
+            for (el in arr) {
+                val obj = runCatching { el.jsonObject }.getOrNull() ?: continue
+                val w = obj.optString("word")
+                val tr = obj.optString("turkish")
+                if (w.isNotEmpty()) {
+                    keyWords.add(KeyWordHint(word = w, turkish = tr))
+                }
+                if (keyWords.size >= 3) break
+            }
+        }
+        return SentenceTranslation(original = original, translation = translation, keyWords = keyWords)
+    }
+
+    private fun parseStoryResult(rawText: String): StoryResult {
+        val parsed = try {
+            json.parseToJsonElement(extractJsonObject(stripThoughtTags(rawText))).jsonObject
+        } catch (_: Exception) {
+            throw LookupException("Hikâye yanıtı anlaşılamadı, tekrar dene.")
+        }
+        val storyEn = parsed.optString("storyEn")
+        val storyTr = parsed.optString("storyTr")
+        val title = parsed.optString("title").ifEmpty { "Mini Hikâye" }
+        if (storyEn.isEmpty()) {
+            throw LookupException("Hikâye boş döndü, tekrar dene.")
+        }
+        return StoryResult(title = title, storyEn = storyEn, storyTr = storyTr, usedModel = "")
+    }
+
     internal fun extractJsonObject(raw: String): String {
         val trimmed = raw.trim()
             .removePrefix("```json")
@@ -2274,11 +3404,14 @@ object GeminiTranslator {
         return if (start >= 0 && end > start) trimmed.substring(start, end + 1) else trimmed
     }
 
-    private fun buildPrompt(cleanWord: String): String {
+    private fun buildPrompt(cleanWord: String, contextSentence: String): String {
         val quoted = Json.encodeToString(cleanWord)
+        val contextLine = if (contextSentence.isNotBlank() && !contextSentence.equals(cleanWord, ignoreCase = true)) {
+            "\n            Original sentence where the user saw this word: ${Json.encodeToString(contextSentence)}\n            Choose the meaning that fits this sentence context."
+        } else ""
         return """
             You are a concise English-to-Turkish vocabulary tutor.
-            The user selected this text: $quoted
+            The user selected this text: $quoted$contextLine
 
             Rules:
             - If the text is English, analyze it as an English word or short expression.
@@ -2300,6 +3433,24 @@ object GeminiTranslator {
               "synonyms": "up to 3 common English synonyms separated by commas (empty if none)",
               "antonyms": "up to 2 common English antonyms separated by commas (empty if none)",
               "level": "CEFR level estimate: A1, A2, B1, B2, C1 or C2"
+            }
+        """.trimIndent()
+    }
+
+    private fun buildSentencePrompt(cleanSentence: String): String {
+        val quoted = Json.encodeToString(cleanSentence)
+        return """
+            You are a concise English-Turkish translator for Turkish vocabulary learners.
+            Translate this text naturally: $quoted
+            - If the text is mostly English, translate it into natural Turkish and pick up to 3 useful English words or idioms worth learning (with short Turkish meanings).
+            - If the text is mostly Turkish, translate it into natural English and pick up to 3 useful English words from your translation (with short Turkish meanings).
+
+            Return ONLY a valid JSON object (no markdown, no explanation):
+            {
+              "translation": "natural full translation",
+              "keyWords": [
+                { "word": "English word or phrase", "turkish": "short Turkish meaning" }
+              ]
             }
         """.trimIndent()
     }
@@ -2336,11 +3487,7 @@ object GeminiTranslator {
         }
     }
 
-    private fun JsonObject.optString(key: String): String =
-        (this[key] as? JsonPrimitive)?.takeIf { it !is kotlinx.serialization.json.JsonNull }?.content
-            ?.trim()
-            ?.let { if (it == "null") "" else it }
-            .orEmpty()
+    private val BLOCKED_FINISH_REASONS = setOf("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT")
 }
 ```
 
@@ -2348,7 +3495,10 @@ object GeminiTranslator {
 ```kotlin
 package com.snapword.app.data.remote
 
+import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.optString
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -2365,7 +3515,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.SocketTimeoutException
 import java.net.URLEncoder
-import java.net.UnknownHostException
 import java.util.Locale
 
 /**
@@ -2393,7 +3542,7 @@ object FreeTranslator {
     ): WordEntry = withContext(Dispatchers.IO) {
         val cleanWord = GeminiTranslator.sanitizeInput(rawWord)
         if (cleanWord.isEmpty()) {
-            throw GeminiTranslator.TranslationException("Geçerli bir kelime seçilmedi.")
+            throw LookupException("Geçerli bir kelime seçilmedi.")
         }
 
         try {
@@ -2402,7 +3551,7 @@ object FreeTranslator {
             }
 
             val (dict, trMeaning) = coroutineScope {
-                val dictDeferred = async { runCatching { fetchDictionary(cleanWord, client) }.getOrNull() }
+                val dictDeferred = async { suspendRunCatching { fetchDictionary(cleanWord, client) }.getOrNull() }
                 val trDeferred = async { fetchMyMemory(cleanWord, "en|tr", client) }
                 dictDeferred.await() to trDeferred.await()
             }
@@ -2414,9 +3563,9 @@ object FreeTranslator {
                 val reverseEn = fetchMyMemory(cleanWord, "tr|en", client)
                 if (reverseEn.isNotBlank() && !reverseEn.equals(cleanWord, ignoreCase = true)) {
                     val primaryEn = reverseEn.substringBefore(',').trim()
-                    val reverseDict = runCatching { fetchDictionary(primaryEn, client) }.getOrNull()
+                    val reverseDict = suspendRunCatching { fetchDictionary(primaryEn, client) }.getOrNull()
                     val exampleTr = reverseDict?.exampleEn?.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { fetchMyMemory(it, "en|tr", client) }.getOrDefault("") }
+                        ?.let { suspendRunCatching { fetchMyMemory(it, "en|tr", client) }.getOrDefault("") }
                         .orEmpty()
                     return@withContext WordEntry(
                         word = reverseDict?.word?.ifBlank { primaryEn } ?: primaryEn,
@@ -2432,12 +3581,12 @@ object FreeTranslator {
             }
 
             if (trMeaning.isBlank()) {
-                throw GeminiTranslator.TranslationException("Ücretsiz sözlükten çeviri alınamadı, tekrar dene.")
+                throw LookupException("Ücretsiz sözlükten çeviri alınamadı, tekrar dene.")
             }
 
             val exampleEn = dict?.exampleEn.orEmpty()
             val exampleTr = if (exampleEn.isNotBlank()) {
-                runCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
+                suspendRunCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
             } else ""
 
             WordEntry(
@@ -2450,30 +3599,72 @@ object FreeTranslator {
                 synonyms = dict?.synonyms.orEmpty(),
                 antonyms = dict?.antonyms.orEmpty()
             )
-        } catch (e: GeminiTranslator.TranslationException) {
+        } catch (e: CancellationException) {
             throw e
-        } catch (_: UnknownHostException) {
-            throw GeminiTranslator.TranslationException(
-                "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
-                isNetworkOffline = true
-            )
+        } catch (e: LookupException) {
+            throw e
         } catch (_: SocketTimeoutException) {
-            throw GeminiTranslator.TranslationException("Sözlük sunucusu zamanında yanıt vermedi. Tekrar dene.")
+            throw LookupException("Sözlük sunucusu zamanında yanıt vermedi. Tekrar dene.")
         } catch (e: Exception) {
-            throw GeminiTranslator.TranslationException("Ücretsiz çeviri hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+            if (e.isNetworkOfflineError()) {
+                throw LookupException(
+                    "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
+                    isNetworkOffline = true
+                )
+            }
+            throw LookupException("Ücretsiz çeviri hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+        }
+    }
+
+    suspend fun translateSentence(
+        rawSentence: String,
+        client: OkHttpClient = HttpClientFactory.client
+    ): SentenceTranslation = withContext(Dispatchers.IO) {
+        val clean = rawSentence.replace(Regex("\\s+"), " ").trim().take(450)
+        if (clean.isEmpty()) {
+            throw LookupException("Çevrilecek geçerli bir metin bulunamadı.")
+        }
+        try {
+            val isTurkish = looksTurkish(clean)
+            val pair = if (isTurkish) "tr|en" else "en|tr"
+            val translated = fetchMyMemory(clean, pair, client)
+            if (translated.isBlank()) {
+                throw LookupException("Ücretsiz çeviri alınamadı, tekrar dene.")
+            }
+            val englishSource = if (isTurkish) translated else clean
+            val keywords = TextTokenizer.extractPickableWords(englishSource, maxCount = 12)
+                .filter { it.length >= 4 }
+                .distinctBy { it.lowercase(Locale.ROOT) }
+                .take(3)
+                .map { KeyWordHint(word = it, turkish = "") }
+            SentenceTranslation(original = clean, translation = translated, keyWords = keywords)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: LookupException) {
+            throw e
+        } catch (_: SocketTimeoutException) {
+            throw LookupException("Çeviri sunucusu zamanında yanıt vermedi. Tekrar dene.")
+        } catch (e: Exception) {
+            if (e.isNetworkOfflineError()) {
+                throw LookupException(
+                    "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
+                    isNetworkOffline = true
+                )
+            }
+            throw LookupException("Ücretsiz çeviri hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
         }
     }
 
     private suspend fun translateFromTurkish(cleanTr: String, client: OkHttpClient): WordEntry {
         val enCandidate = fetchMyMemory(cleanTr, "tr|en", client).substringBefore(',').trim()
         if (enCandidate.isEmpty()) {
-            throw GeminiTranslator.TranslationException("Türkçe kelimenin İngilizce karşılığı bulunamadı.")
+            throw LookupException("Türkçe kelimenin İngilizce karşılığı bulunamadı.")
         }
-        val dict = runCatching { fetchDictionary(enCandidate, client) }.getOrNull()
+        val dict = suspendRunCatching { fetchDictionary(enCandidate, client) }.getOrNull()
         val finalEn = dict?.word?.ifBlank { enCandidate } ?: enCandidate
         val exampleEn = dict?.exampleEn.orEmpty()
         val exampleTr = if (exampleEn.isNotBlank()) {
-            runCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
+            suspendRunCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
         } else ""
         return WordEntry(
             word = finalEn,
@@ -2487,7 +3678,7 @@ object FreeTranslator {
         )
     }
 
-    private fun fetchMyMemory(text: String, langPair: String, client: OkHttpClient): String {
+    private suspend fun fetchMyMemory(text: String, langPair: String, client: OkHttpClient): String {
         val encoded = URLEncoder.encode(text, "UTF-8")
         val encodedPair = URLEncoder.encode(langPair, "UTF-8")
         val url = "https://api.mymemory.translated.net/get?q=$encoded&langpair=$encodedPair"
@@ -2495,7 +3686,7 @@ object FreeTranslator {
         return parseMyMemoryJson(body, text)
     }
 
-    private fun fetchDictionary(word: String, client: OkHttpClient): DictInfo? {
+    private suspend fun fetchDictionary(word: String, client: OkHttpClient): DictInfo? {
         val trimmed = word.trim()
         if (trimmed.isEmpty() || trimmed.split(' ').size > 2) return null
         val encoded = URLEncoder.encode(trimmed.lowercase(Locale.ROOT), "UTF-8").replace("+", "%20")
@@ -2504,19 +3695,19 @@ object FreeTranslator {
         return runCatching { parseDictionaryJson(body, trimmed) }.getOrNull()
     }
 
-    private fun httpGet(url: String, client: OkHttpClient, ignore404: Boolean = false): String? {
+    private suspend fun httpGet(url: String, client: OkHttpClient, ignore404: Boolean = false): String? {
         val req = Request.Builder()
             .url(url)
             .get()
             .addHeader("Accept", "application/json")
             .build()
-        client.newCall(req).execute().use { resp ->
-            if (resp.code == 404 && ignore404) return null
+        return client.await(req) { resp ->
+            if (resp.code == 404 && ignore404) return@await null
             if (!resp.isSuccessful) {
-                if (ignore404) return null
-                throw GeminiTranslator.TranslationException("Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code}).")
+                if (ignore404) return@await null
+                throw LookupException("Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code}).")
             }
-            return resp.body?.string()
+            resp.body?.string()
         }
     }
 
@@ -2541,14 +3732,17 @@ object FreeTranslator {
 
         val trLocale = Locale.forLanguageTag("tr-TR")
         val sourceTrimmed = source.trim()
+        val isShortPhrase = sourceTrimmed.split(' ').size <= 3
         val sourceIsSingleLower = !sourceTrimmed.contains(' ') && sourceTrimmed.firstOrNull()?.isLowerCase() == true
+        val maxCandidateLen = if (isShortPhrase) 140 else 600
 
         fun addCandidate(raw: String) {
-            var clean = raw.trim().trim('.', '"', '\'')
+            var clean = raw.trim().trim('"', '\'')
+            if (isShortPhrase) clean = clean.trimEnd('.')
             if (clean.isEmpty()) return
             if (clean.contains("MYMEMORY WARNING", ignoreCase = true)) return
-            if (sourceTrimmed.split(' ').size <= 3 && clean.equals(sourceTrimmed, ignoreCase = true)) return
-            if (clean.length > 140) return
+            if (isShortPhrase && clean.equals(sourceTrimmed, ignoreCase = true)) return
+            if (clean.length > maxCandidateLen) return
             if (sourceIsSingleLower && clean.split(' ').size <= 2 && clean.firstOrNull()?.isUpperCase() == true) {
                 clean = clean.replaceFirstChar { it.lowercase(trLocale) }
             }
@@ -2561,20 +3755,20 @@ object FreeTranslator {
         addCandidate(primary)
 
         val matches = root["matches"] as? JsonArray
-        if (matches != null && source.split(' ').size <= 3) {
+        if (matches != null && isShortPhrase) {
             for (el in matches) {
                 val m = el as? JsonObject ?: continue
                 val seg = m.optString("segment")
                 val trans = m.optString("translation")
                 val quality = (m["quality"] as? JsonPrimitive)?.doubleOrNull ?: 0.0
-                if (seg.equals(source.trim(), ignoreCase = true) && quality >= 50.0 && !trans.equals(source.trim(), ignoreCase = true)) {
+                if (seg.equals(sourceTrimmed, ignoreCase = true) && quality >= 50.0 && !trans.equals(sourceTrimmed, ignoreCase = true)) {
                     addCandidate(trans)
                 }
                 if (candidates.size >= 3) break
             }
         }
 
-        return candidates.take(3).joinToString(", ")
+        return if (isShortPhrase) candidates.take(3).joinToString(", ") else candidates.firstOrNull().orEmpty()
     }
 
     fun parseDictionaryJson(rawJson: String, fallbackWord: String): DictInfo {
@@ -2638,9 +3832,283 @@ object FreeTranslator {
             if (s.isNotEmpty() && target.size < limit) target.add(s)
         }
     }
+}
+```
 
-    private fun JsonObject.optString(key: String): String =
-        (this[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content?.trim().orEmpty()
+## `app/src/main/java/com/snapword/app/worker/EnrichWordWorker.kt`
+```kotlin
+package com.snapword.app.worker
+
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.snapword.app.SnapWordApp
+import com.snapword.app.data.remote.FreeTranslator
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.LookupException
+import com.snapword.app.data.remote.suspendRunCatching
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * Popup kapandığında veya ağ hatasında yarım kalan zenginleştirmeyi internet gelince tamamlar.
+ */
+class EnrichWordWorker(
+    appContext: Context,
+    params: WorkerParameters
+) : CoroutineWorker(appContext, params) {
+
+    override suspend fun doWork(): Result {
+        val wordId = inputData.getLong(KEY_WORD_ID, -1L)
+        if (wordId <= 0L) return Result.success()
+
+        val container = (applicationContext as SnapWordApp).container
+        val prefs = container.prefs
+        val repo = container.repository
+        if (!prefs.settings.value.onlineEnrichment) return Result.success()
+
+        val row = repo.getById(wordId) ?: return Result.success()
+        if (row.enrichState == WordEntry.ENRICH_DONE) return Result.success()
+
+        val apiKey = prefs.getApiKey()
+        val useAi = apiKey.isNotBlank()
+
+        val result = withTimeoutOrNull(15_000L) {
+            if (useAi) {
+                val aiRes = suspendRunCatching {
+                    GeminiTranslator.translate(
+                        word = row.word,
+                        apiKey = apiKey,
+                        model = prefs.getModel(),
+                        contextSentence = row.contextSentence
+                    )
+                }
+                if (aiRes.isSuccess) return@withTimeoutOrNull aiRes.getOrThrow() to true
+                val tx = aiRes.exceptionOrNull() as? LookupException
+                if (tx?.isConfigError == true) {
+                    repo.markEnrichState(wordId, WordEntry.ENRICH_FAILED)
+                    return@withTimeoutOrNull null
+                }
+            }
+            val freeRes = suspendRunCatching { FreeTranslator.translate(row.word) }
+            if (freeRes.isSuccess) freeRes.getOrThrow() to false else null
+        }
+
+        if (result == null) {
+            val freshRow = repo.getById(wordId) ?: return Result.success()
+            if (freshRow.enrichState == WordEntry.ENRICH_FAILED) return Result.success()
+            return if (runAttemptCount < 2) {
+                Result.retry()
+            } else {
+                repo.markEnrichState(wordId, WordEntry.ENRICH_FAILED)
+                Result.failure()
+            }
+        }
+
+        val (enriched, usedAi) = result
+        repo.applyEnrichment(
+            baseId = row.id,
+            expectedUpdatedAt = row.updatedAt,
+            ai = enriched.copy(enrichState = WordEntry.ENRICH_DONE),
+            isNewRow = false,
+            preferEnrichment = usedAi
+        )
+        return Result.success()
+    }
+
+    companion object {
+        private const val KEY_WORD_ID = "word_id"
+
+        fun enqueue(context: Context, wordId: Long) {
+            if (wordId <= 0L) return
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val req = OneTimeWorkRequestBuilder<EnrichWordWorker>()
+                .setConstraints(constraints)
+                .setInputData(workDataOf(KEY_WORD_ID to wordId))
+                .build()
+            runCatching {
+                WorkManager.getInstance(context.applicationContext)
+                    .enqueueUniqueWork("enrich-$wordId", ExistingWorkPolicy.KEEP, req)
+            }
+        }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt`
+```kotlin
+package com.snapword.app.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.view.View
+import android.widget.RemoteViews
+import com.snapword.app.R
+import com.snapword.app.data.local.SnapWordDatabase
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.ui.MainActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+class WordWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
+        val pending = goAsync()
+        scope.launch {
+            try {
+                withTimeoutOrNull(WIDGET_TIMEOUT_MS) {
+                    updateWidgets(context.applicationContext, manager, appWidgetIds, pickNew = false)
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_WIDGET_NEXT) {
+            val pending = goAsync()
+            val appCtx = context.applicationContext
+            scope.launch {
+                try {
+                    withTimeoutOrNull(WIDGET_TIMEOUT_MS) {
+                        val manager = AppWidgetManager.getInstance(appCtx)
+                        val ids = manager.getAppWidgetIds(ComponentName(appCtx, WordWidgetProvider::class.java))
+                        if (ids.isNotEmpty()) updateWidgets(appCtx, manager, ids, pickNew = true)
+                    }
+                } finally {
+                    pending.finish()
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val ACTION_WIDGET_NEXT = "com.snapword.app.ACTION_WIDGET_NEXT"
+        private const val WIDGET_PREFS = "snapword_widget"
+        private const val KEY_LAST_WORD_ID = "last_word_id"
+        private const val WIDGET_TIMEOUT_MS = 8_000L
+        private const val DEBOUNCE_MS = 500L
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        @Volatile
+        private var debounceJob: Job? = null
+
+        fun requestUpdate(context: Context) {
+            val appCtx = context.applicationContext
+            debounceJob?.cancel()
+            debounceJob = scope.launch {
+                delay(DEBOUNCE_MS)
+                withTimeoutOrNull(WIDGET_TIMEOUT_MS) {
+                    val manager = AppWidgetManager.getInstance(appCtx)
+                    val ids = manager.getAppWidgetIds(ComponentName(appCtx, WordWidgetProvider::class.java))
+                    if (ids.isNotEmpty()) {
+                        updateWidgets(appCtx, manager, ids, pickNew = false)
+                    }
+                }
+            }
+        }
+
+        private suspend fun updateWidgets(
+            context: Context,
+            manager: AppWidgetManager,
+            appWidgetIds: IntArray,
+            pickNew: Boolean
+        ) {
+            val dao = SnapWordDatabase.getInstance(context).wordDao()
+            val prefs = context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE)
+            val lastId = prefs.getLong(KEY_LAST_WORD_ID, -1L)
+
+            val entry = (if (!pickNew && lastId > 0L) dao.getById(lastId) else null)
+                ?: (if (lastId > 0L) dao.getRandomWordExcluding(lastId) else null)
+                ?: dao.getAnyRandomWord()
+
+            val domain = entry?.toDomain()
+            if (domain != null) {
+                prefs.edit().putLong(KEY_LAST_WORD_ID, domain.id).apply()
+            }
+
+            val dueCount = dao.getDueCountOnce(System.currentTimeMillis())
+
+            val openAppIntent = PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val openFlashcardsIntent = PendingIntent.getActivity(
+                context,
+                2,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_FLASHCARDS)
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val nextIntent = PendingIntent.getBroadcast(
+                context,
+                1,
+                Intent(context, WordWidgetProvider::class.java).apply { action = ACTION_WIDGET_NEXT },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            for (widgetId in appWidgetIds) {
+                val views = RemoteViews(context.packageName, R.layout.widget_word)
+                views.setOnClickPendingIntent(R.id.widgetRoot, openAppIntent)
+                views.setOnClickPendingIntent(R.id.btnWidgetNext, nextIntent)
+                views.setOnClickPendingIntent(R.id.tvWidgetDue, openFlashcardsIntent)
+
+                if (domain == null) {
+                    views.setTextViewText(R.id.tvWidgetWord, "SnapWord")
+                    views.setViewVisibility(R.id.tvWidgetMeta, View.GONE)
+                    views.setTextViewText(R.id.tvWidgetTurkish, "Henüz kelime yok")
+                    views.setTextViewText(R.id.tvWidgetExample, "Uygulamayı açıp ilk kelimeni ekle.")
+                    views.setViewVisibility(R.id.tvWidgetExample, View.VISIBLE)
+                    views.setViewVisibility(R.id.tvWidgetDue, View.GONE)
+                } else {
+                    views.setTextViewText(R.id.tvWidgetWord, domain.word)
+                    val meta = WordFormat.meta(domain)
+                    if (meta.isNotEmpty()) {
+                        views.setTextViewText(R.id.tvWidgetMeta, meta)
+                        views.setViewVisibility(R.id.tvWidgetMeta, View.VISIBLE)
+                    } else {
+                        views.setViewVisibility(R.id.tvWidgetMeta, View.GONE)
+                    }
+                    views.setTextViewText(R.id.tvWidgetTurkish, domain.turkish)
+                    if (domain.exampleEn.isNotBlank()) {
+                        views.setTextViewText(R.id.tvWidgetExample, domain.exampleEn)
+                        views.setViewVisibility(R.id.tvWidgetExample, View.VISIBLE)
+                    } else {
+                        views.setViewVisibility(R.id.tvWidgetExample, View.GONE)
+                    }
+                    val dueText = if (dueCount > 0) "$dueCount kelime tekrar bekliyor →" else "Bugünkü tekrarlar tamam ✓"
+                    views.setTextViewText(R.id.tvWidgetDue, dueText)
+                    views.setViewVisibility(R.id.tvWidgetDue, View.VISIBLE)
+                }
+                manager.updateAppWidget(widgetId, views)
+            }
+        }
+    }
 }
 ```
 
@@ -2836,8 +4304,6 @@ fun SnapWordTheme(
 ```kotlin
 package com.snapword.app.ui
 
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -2862,6 +4328,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -2878,19 +4345,20 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.snapword.app.SnapWordApp
-import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.Speaker
-import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.AddEditWordSheet
+import com.snapword.app.ui.popup.ClipboardReader
 import com.snapword.app.ui.popup.ProcessTextActivity
 import com.snapword.app.ui.screens.FlashcardScreen
 import com.snapword.app.ui.screens.FlashcardViewModel
 import com.snapword.app.ui.screens.LibraryScreen
+import com.snapword.app.ui.screens.LibraryViewModel
 import com.snapword.app.ui.screens.QuizScreen
 import com.snapword.app.ui.screens.QuizViewModel
 import com.snapword.app.ui.screens.SettingsScreen
 import com.snapword.app.ui.screens.StatsScreen
+import com.snapword.app.ui.screens.StatsViewModel
 import com.snapword.app.ui.screens.StoryScreen
 import com.snapword.app.ui.screens.StoryViewModel
 import com.snapword.app.ui.screens.StudyHomeScreen
@@ -2910,8 +4378,9 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
     private var pendingStartRoute by mutableStateOf<String?>(null)
-    private var clipboardSuggestion by mutableStateOf<String?>(null)
-    private var lastDismissedClip by mutableStateOf("")
+    private var clipboardReady by mutableStateOf(false)
+    private var lastClipTimestamp by mutableStateOf(0L)
+    private var dismissedClipTimestamp by mutableStateOf(-1L)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -2919,7 +4388,10 @@ class MainActivity : ComponentActivity() {
 
         val container = (application as SnapWordApp).container
         speaker = Speaker(this) { container.prefs.settings.value.speechRate }
-        pendingStartRoute = intent?.getStringExtra(EXTRA_START_ROUTE)
+        // P0-4 & P0-5: Only honor start_route on fresh launch and whitelist allowed routes
+        if (savedInstanceState == null) {
+            pendingStartRoute = sanitizeStartRoute(intent?.getStringExtra(EXTRA_START_ROUTE))
+        }
 
         setContent {
             val settings by container.prefs.settings.collectAsStateWithLifecycle()
@@ -2927,19 +4399,25 @@ class MainActivity : ComponentActivity() {
                 SnapWordRoot(
                     app = application as SnapWordApp,
                     speaker = speaker,
-                    clipboardSuggestion = clipboardSuggestion,
-                    onUseClipboard = { text ->
-                        lastDismissedClip = text
-                        clipboardSuggestion = null
+                    hasClipboardReady = clipboardReady,
+                    onUseClipboard = {
+                        // P1-9: Read actual clipboard text ONLY on explicit user tap
+                        dismissedClipTimestamp = lastClipTimestamp
+                        clipboardReady = false
+                        val text = ClipboardReader.readText(this)
                         startActivity(
                             Intent(this, ProcessTextActivity::class.java).apply {
-                                putExtra(ProcessTextActivity.EXTRA_INITIAL_TEXT, text)
+                                if (text.isNotBlank()) {
+                                    putExtra(ProcessTextActivity.EXTRA_INITIAL_TEXT, text)
+                                } else {
+                                    action = ProcessTextActivity.ACTION_CLIPBOARD_POPUP
+                                }
                             }
                         )
                     },
                     onDismissClipboard = {
-                        lastDismissedClip = clipboardSuggestion.orEmpty()
-                        clipboardSuggestion = null
+                        dismissedClipTimestamp = lastClipTimestamp
+                        clipboardReady = false
                     },
                     startRouteExtra = pendingStartRoute,
                     onConsumeStartRoute = { pendingStartRoute = null }
@@ -2951,24 +4429,20 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus) return
-        val text = runCatching {
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return@runCatching ""
-            val clip = cm.primaryClip ?: return@runCatching ""
-            if (clip.itemCount <= 0) return@runCatching ""
-            clip.getItemAt(0).coerceToText(this)?.toString().orEmpty()
-        }.getOrDefault("")
-        val normalized = TextTokenizer.normalize(text)
-        clipboardSuggestion = if (TextTokenizer.isUsefulClipboardText(normalized) && normalized != lastDismissedClip) {
-            normalized
-        } else {
-            null
+        // P1-9: Inspect metadata ONLY — never read clipboard contents unprompted
+        val meta = ClipboardReader.peekMeta(this)
+        if (meta.hasSafeText && meta.timestamp != dismissedClipTimestamp) {
+            lastClipTimestamp = meta.timestamp
+            clipboardReady = true
+        } else if (!meta.hasSafeText) {
+            clipboardReady = false
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.getStringExtra(EXTRA_START_ROUTE)?.let { pendingStartRoute = it }
+        sanitizeStartRoute(intent.getStringExtra(EXTRA_START_ROUTE))?.let { pendingStartRoute = it }
     }
 
     override fun onDestroy() {
@@ -2985,6 +4459,19 @@ class MainActivity : ComponentActivity() {
         const val ROUTE_FLASHCARDS = "flashcards"
         const val ROUTE_QUIZ = "quiz"
         const val ROUTE_STORY = "story"
+
+        private val VALID_START_ROUTES = setOf(
+            ROUTE_STUDY,
+            ROUTE_LIBRARY,
+            ROUTE_STATS,
+            ROUTE_SETTINGS,
+            ROUTE_FLASHCARDS,
+            ROUTE_QUIZ,
+            ROUTE_STORY
+        )
+
+        private fun sanitizeStartRoute(raw: String?): String? =
+            raw?.takeIf { it in VALID_START_ROUTES }
     }
 }
 
@@ -2992,8 +4479,8 @@ class MainActivity : ComponentActivity() {
 private fun SnapWordRoot(
     app: SnapWordApp,
     speaker: Speaker,
-    clipboardSuggestion: String?,
-    onUseClipboard: (String) -> Unit,
+    hasClipboardReady: Boolean,
+    onUseClipboard: () -> Unit,
     onDismissClipboard: () -> Unit,
     startRouteExtra: String?,
     onConsumeStartRoute: () -> Unit
@@ -3002,9 +4489,14 @@ private fun SnapWordRoot(
     val prefs = container.prefs
     val repo = container.repository
     val settings by prefs.settings.collectAsStateWithLifecycle()
-    val stats by remember(settings.dailyGoal) {
-        repo.observeDashboardStats(settings.dailyGoal)
-    }.collectAsStateWithLifecycle(initialValue = com.snapword.app.domain.DashboardStats(dailyGoal = settings.dailyGoal))
+
+    val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
+    val libraryVm: LibraryViewModel = viewModel(factory = LibraryViewModel.factory(repo, prefs))
+    val stats by statsVm.stats.collectAsStateWithLifecycle()
+    val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
+    val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
+    val filterMode by libraryVm.filter.collectAsStateWithLifecycle()
+    val selectedTag by libraryVm.selectedTag.collectAsStateWithLifecycle()
     val isSpeaking by speaker.isSpeaking.collectAsStateWithLifecycle()
 
     val navController = rememberNavController()
@@ -3015,23 +4507,9 @@ private fun SnapWordRoot(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    var searchQuery by remember { mutableStateOf("") }
-    var filterMode by remember { mutableStateOf(FilterMode.ALL) }
-    var selectedTag by remember { mutableStateOf<String?>(null) }
-    val libraryWords by remember(searchQuery, filterMode, selectedTag, settings.sortMode) {
-        repo.observeWords(searchQuery, filterMode, selectedTag, settings.sortMode)
-    }.collectAsStateWithLifecycle(initialValue = emptyList())
-
     var showAddSheet by remember { mutableStateOf(false) }
     var addInitialTab by remember { mutableIntStateOf(0) }
     var editingWord by remember { mutableStateOf<WordEntry?>(null) }
-
-    androidx.compose.runtime.LaunchedEffect(startRouteExtra) {
-        if (!startRouteExtra.isNullOrBlank()) {
-            navController.navigate(startRouteExtra) { launchSingleTop = true }
-            onConsumeStartRoute()
-        }
-    }
 
     fun showToastMessage(msg: String) {
         scope.launch {
@@ -3074,7 +4552,7 @@ private fun SnapWordRoot(
                     StudyHomeScreen(
                         stats = stats,
                         settings = settings,
-                        clipboardSuggestion = clipboardSuggestion,
+                        hasClipboardReady = hasClipboardReady,
                         onUseClipboard = onUseClipboard,
                         onDismissClipboard = onDismissClipboard,
                         onOpenFlashcards = { navController.navigate(MainActivity.ROUTE_FLASHCARDS) },
@@ -3099,9 +4577,9 @@ private fun SnapWordRoot(
                         filter = filterMode,
                         selectedTag = selectedTag,
                         sortMode = settings.sortMode,
-                        onQueryChange = { searchQuery = it },
-                        onFilterChange = { filterMode = it },
-                        onTagChange = { selectedTag = it },
+                        onQueryChange = libraryVm::setQuery,
+                        onFilterChange = libraryVm::setFilter,
+                        onTagChange = libraryVm::setSelectedTag,
                         onSortChange = { prefs.setSortMode(it) },
                         onSpeak = { speaker.speak(it) },
                         onToggleLearned = { item ->
@@ -3183,6 +4661,18 @@ private fun SnapWordRoot(
         }
     }
 
+    // P0-5: Run AFTER NavHost is composed so navigation graph is guaranteed ready
+    LaunchedEffect(startRouteExtra) {
+        if (!startRouteExtra.isNullOrBlank()) {
+            if (startRouteExtra in BOTTOM_TABS.map { it.route }) {
+                navigateTab(startRouteExtra)
+            } else {
+                navController.navigate(startRouteExtra) { launchSingleTop = true }
+            }
+            onConsumeStartRoute()
+        }
+    }
+
     if (showAddSheet) {
         AddEditWordSheet(
             editingWord = editingWord,
@@ -3225,17 +4715,381 @@ private fun SnapWordRoot(
 }
 ```
 
+## `app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt`
+```kotlin
+package com.snapword.app.ui.popup
+
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
+
+data class ClipboardMeta(
+    val hasSafeText: Boolean,
+    val timestamp: Long = 0L
+)
+
+/**
+ * Gizlilik dostu pano okuyucu (P1-9, P1-12):
+ * - peekMeta() yalnızca primaryClipDescription inceler; Android 12+ panodan yapıştırma uyarısını tetiklemez.
+ * - readText() yalnızca kullanıcı dokunduğunda veya Quick Settings Tile açıldığında çalışır.
+ */
+object ClipboardReader {
+    fun peekMeta(context: Context): ClipboardMeta = runCatching {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            ?: return@runCatching ClipboardMeta(false)
+        val desc = cm.primaryClipDescription ?: return@runCatching ClipboardMeta(false)
+        val hasTextMime = desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) ||
+            desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)
+        if (!hasTextMime) return@runCatching ClipboardMeta(false)
+        val isSensitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            desc.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE, false) == true
+        } else {
+            false
+        }
+        val ts = desc.timestamp
+        ClipboardMeta(hasSafeText = !isSensitive, timestamp = ts)
+    }.getOrDefault(ClipboardMeta(false))
+
+    fun readText(context: Context): String = runCatching {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            ?: return@runCatching ""
+        val clip = cm.primaryClip ?: return@runCatching ""
+        if (clip.itemCount <= 0) return@runCatching ""
+        val item = clip.getItemAt(0)
+        // Avoid blocking main thread on remote content:// URIs
+        val direct = item.text?.toString()?.trim()
+        if (!direct.isNullOrEmpty()) return@runCatching direct
+        if (item.uri != null) return@runCatching ""
+        item.coerceToText(context)?.toString()?.trim().orEmpty()
+    }.getOrDefault("")
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt`
+```kotlin
+package com.snapword.app.ui.popup
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.TextTokenizer
+import com.snapword.app.domain.UpsertResult
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class LookupUiState(
+    val rawInput: String = "",
+    val pickableWords: List<String> = emptyList(),
+    val activeQuery: String = "",
+    val sentenceMode: Boolean = false,
+    val waitingForClipboard: Boolean = false,
+    val event: LookupEvent? = null,
+    val sentenceEvent: SentenceLookupEvent? = null,
+    val lastUpsert: UpsertResult? = null,
+    val savedManually: Boolean = false,
+    val undone: Boolean = false,
+    val requestSeq: Int = 0
+)
+
+class LookupViewModel(
+    private val repository: WordRepository,
+    private val pipeline: TranslationPipeline,
+    private val autoSaveProvider: () -> Boolean,
+    private val onScheduleDeferredEnrich: (Long) -> Unit = {}
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(LookupUiState())
+    val state: StateFlow<LookupUiState> = _state.asStateFlow()
+
+    var hasRequest: Boolean = false
+        private set
+
+    private var lookupJob: Job? = null
+    private var sentenceJob: Job? = null
+    private var manualSavedMeta: Triple<Long, Long, Boolean>? = null // (id, updatedAt, wasNew)
+
+    fun startWithText(rawText: String) {
+        hasRequest = true
+        val trimmed = rawText.trim()
+        val pickable = if (TextTokenizer.shouldOfferWordPicker(trimmed)) {
+            TextTokenizer.extractPickableWords(trimmed)
+        } else {
+            emptyList()
+        }
+        cancelJobs()
+        manualSavedMeta = null
+        _state.update {
+            LookupUiState(
+                rawInput = trimmed,
+                pickableWords = pickable,
+                activeQuery = if (pickable.isEmpty()) trimmed else "",
+                waitingForClipboard = false,
+                requestSeq = it.requestSeq + 1
+            )
+        }
+        if (pickable.isEmpty() && trimmed.isNotEmpty()) {
+            launchLookup(
+                query = trimmed,
+                contextSentence = "",
+                forceRefresh = false,
+                refreshWordId = null
+            )
+        }
+    }
+
+    fun startWaitingForClipboard() {
+        hasRequest = true
+        cancelJobs()
+        manualSavedMeta = null
+        _state.update {
+            LookupUiState(
+                waitingForClipboard = true,
+                requestSeq = it.requestSeq + 1
+            )
+        }
+    }
+
+    fun onClipboardResolved(text: String) {
+        if (text.isNotBlank()) {
+            startWithText(text)
+        } else {
+            _state.update { it.copy(waitingForClipboard = false) }
+        }
+    }
+
+    fun selectWordFromMessage(token: String) {
+        val raw = _state.value.rawInput
+        val ctx = if (raw.length in 1..280 && !raw.equals(token, ignoreCase = true)) raw else ""
+        sentenceJob?.cancel()
+        _state.update {
+            it.copy(
+                activeQuery = token,
+                sentenceMode = false,
+                sentenceEvent = null
+            )
+        }
+        launchLookup(
+            query = token,
+            contextSentence = ctx,
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
+    fun submitManualQuery(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        startWithText(clean)
+    }
+
+    fun translateWholeMessage() {
+        val raw = _state.value.rawInput.trim()
+        if (raw.isEmpty()) return
+        lookupJob?.cancel()
+        sentenceJob?.cancel()
+        manualSavedMeta = null
+        _state.update {
+            it.copy(
+                activeQuery = raw,
+                sentenceMode = true,
+                event = null,
+                lastUpsert = null,
+                savedManually = false,
+                undone = false,
+                sentenceEvent = SentenceLookupEvent.Loading(raw)
+            )
+        }
+        sentenceJob = viewModelScope.launch {
+            pipeline.translateSentence(raw).collect { ev ->
+                _state.update { it.copy(sentenceEvent = ev) }
+            }
+        }
+    }
+
+    fun refreshCurrent() {
+        val s = _state.value
+        if (s.sentenceMode) {
+            translateWholeMessage()
+            return
+        }
+        val ready = s.event as? LookupEvent.Ready
+        val targetWord = ready?.entry?.word?.takeIf { it.isNotBlank() } ?: s.activeQuery
+        val targetId = ready?.entry?.id?.takeIf { it > 0L }
+        if (targetWord.isBlank()) return
+        launchLookup(
+            query = targetWord,
+            contextSentence = ready?.entry?.contextSentence.orEmpty(),
+            forceRefresh = true,
+            refreshWordId = targetId
+        )
+    }
+
+    fun retryCurrent() {
+        val s = _state.value
+        if (s.sentenceMode) {
+            translateWholeMessage()
+            return
+        }
+        val q = s.activeQuery.trim()
+        if (q.isEmpty()) return
+        val ctx = if (s.pickableWords.isNotEmpty() && s.rawInput.length <= 280) s.rawInput else ""
+        launchLookup(
+            query = q,
+            contextSentence = ctx,
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
+    fun saveManual() {
+        val ready = _state.value.event as? LookupEvent.Ready ?: return
+        val entry = ready.entry
+        viewModelScope.launch {
+            val res = repository.upsertWord(
+                entry = entry,
+                overwriteContent = false,
+                incrementLookup = true
+            )
+            val savedRow = repository.getById(res.id)
+            if (savedRow != null) {
+                manualSavedMeta = Triple(savedRow.id, savedRow.updatedAt, !res.wasExisting)
+            }
+            _state.update {
+                it.copy(
+                    lastUpsert = res,
+                    savedManually = true,
+                    undone = false
+                )
+            }
+        }
+    }
+
+    fun undo() {
+        val upsert = _state.value.lastUpsert ?: return
+        // P0-1: Cancel active lookup job BEFORE deleting/restoring so in-flight AI never resurrects it.
+        lookupJob?.cancel()
+        lookupJob = null
+        manualSavedMeta = null
+        _state.update {
+            it.copy(
+                undone = true,
+                savedManually = false,
+                event = (it.event as? LookupEvent.Ready)?.copy(isEnriching = false) ?: it.event
+            )
+        }
+        viewModelScope.launch {
+            if (upsert.previous != null) {
+                repository.restoreWord(upsert.previous)
+            } else {
+                repository.deleteWord(upsert.id)
+            }
+        }
+    }
+
+    private fun launchLookup(
+        query: String,
+        contextSentence: String,
+        forceRefresh: Boolean,
+        refreshWordId: Long?
+    ) {
+        lookupJob?.cancel()
+        manualSavedMeta = null
+        val autoSave = autoSaveProvider()
+        _state.update {
+            it.copy(
+                savedManually = false,
+                undone = false,
+                lastUpsert = if (forceRefresh) it.lastUpsert else null,
+                event = LookupEvent.Loading(query)
+            )
+        }
+        lookupJob = viewModelScope.launch {
+            pipeline.lookupAndEnrich(
+                rawText = query,
+                forceRefresh = forceRefresh,
+                autoSave = autoSave,
+                contextSentence = contextSentence,
+                refreshWordId = refreshWordId
+            ).collect { incoming ->
+                if (_state.value.undone && incoming is LookupEvent.Ready) return@collect
+                if (incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
+                    val savedMeta = manualSavedMeta
+                    if (savedMeta != null && !_state.value.undone) {
+                        val (rowId, expectedUpdatedAt, wasNew) = savedMeta
+                        repository.applyEnrichment(
+                            baseId = rowId,
+                            expectedUpdatedAt = expectedUpdatedAt,
+                            ai = incoming.entry,
+                            isNewRow = wasNew,
+                            preferEnrichment = incoming.source == com.snapword.app.data.repository.LookupSource.AI
+                        )
+                    }
+                }
+                _state.update { curr ->
+                    val nextUpsert = when {
+                        forceRefresh -> curr.lastUpsert
+                        incoming is LookupEvent.Ready && incoming.upsertResult != null -> incoming.upsertResult
+                        else -> curr.lastUpsert
+                    }
+                    curr.copy(event = incoming, lastUpsert = nextUpsert)
+                }
+            }
+        }
+    }
+
+    private fun cancelJobs() {
+        lookupJob?.cancel()
+        lookupJob = null
+        sentenceJob?.cancel()
+        sentenceJob = null
+    }
+
+    override fun onCleared() {
+        val s = _state.value
+        val ready = s.event as? LookupEvent.Ready
+        val upsert = s.lastUpsert
+        if (ready != null && ready.isEnriching && upsert != null && !s.undone) {
+            onScheduleDeferredEnrich(upsert.id)
+        }
+        cancelJobs()
+        super.onCleared()
+    }
+
+    companion object {
+        fun factory(
+            repository: WordRepository,
+            pipeline: TranslationPipeline,
+            autoSaveProvider: () -> Boolean,
+            onScheduleDeferredEnrich: (Long) -> Unit
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                LookupViewModel(repository, pipeline, autoSaveProvider, onScheduleDeferredEnrich) as T
+        }
+    }
+}
+```
+
 ## `app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt`
 ```kotlin
 package com.snapword.app.ui.popup
 
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -3266,24 +5120,28 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -3295,32 +5153,42 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapword.app.SnapWordApp
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.data.repository.SentenceLookupEvent
 import com.snapword.app.domain.Speaker
-import com.snapword.app.domain.TextTokenizer
-import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import com.snapword.app.ui.MainActivity
 import com.snapword.app.ui.components.CefrBadge
 import com.snapword.app.ui.components.PillBadge
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
 import com.snapword.app.ui.theme.SnapTheme
 import com.snapword.app.ui.theme.SnapWordTheme
-import kotlinx.coroutines.launch
+import com.snapword.app.worker.EnrichWordWorker
 
 /**
  * Herhangi bir uygulamada kelime seçilince, paylaşıldığında veya Quick Settings Tile'a dokunulduğunda
- * açılan transparan Compose Bottom Sheet popup.
- * - Uzun WhatsApp/Instagram mesajlarını tıklanabilir kelime chip'lerine böler.
- * - Android 10+ pano okuma kuralına uyarak pencere odağı kazanınca panoyu okur.
+ * açılan transparan Compose Bottom Sheet popup (v4.2).
+ * - LookupViewModel ile ekran döndürme/tema değişiminde state korunur.
+ * - Pano odak kontrolü onNewIntent dahil her durumda takılmadan çalışır.
+ * - Uzun mesajlarda "Tümünü çevir" gerçek cümle çevirisi + öğrenmeye değer 3 kelime üretir.
+ * - Alt eylem çubuğu sabit (sticky) durur; "Geri Al" asla ekran dışına kaymaz.
  */
 class ProcessTextActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
-    private var incomingText by mutableStateOf("")
-    private var pendingClipboardRead by mutableStateOf(false)
-    private var clipboardChecked by mutableStateOf(false)
-    private var triggerCounter by mutableIntStateOf(0)
+    private var pendingClipboardRead = false
+
+    private val vm: LookupViewModel by viewModels {
+        val app = application as SnapWordApp
+        val c = app.container
+        LookupViewModel.factory(
+            repository = c.repository,
+            pipeline = c.translationPipeline,
+            autoSaveProvider = { c.prefs.settings.value.autoSave },
+            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) }
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -3328,19 +5196,45 @@ class ProcessTextActivity : ComponentActivity() {
 
         val container = (application as SnapWordApp).container
         speaker = Speaker(this) { container.prefs.settings.value.speechRate }
-        handleIncomingIntent(intent)
+        if (savedInstanceState == null || !vm.hasRequest) {
+            handleIncomingIntent(intent)
+        }
 
         setContent {
             val settings by container.prefs.settings.collectAsStateWithLifecycle()
+            val uiState by vm.state.collectAsStateWithLifecycle()
+            var spokenKey by remember { mutableStateOf("") }
+
+            LaunchedEffect(uiState.event, settings.autoSpeak, uiState.requestSeq) {
+                val ready = uiState.event as? LookupEvent.Ready ?: return@LaunchedEffect
+                val key = "${uiState.requestSeq}:${uiState.activeQuery}"
+                if (settings.autoSpeak && spokenKey != key) {
+                    spokenKey = key
+                    speaker.speak(ready.entry.word)
+                }
+            }
+
             SnapWordTheme(themeMode = settings.themeMode, updateSystemBars = false) {
                 PopupSheetContent(
-                    rawInput = incomingText,
-                    triggerKey = triggerCounter,
-                    waitingForClipboard = pendingClipboardRead && !clipboardChecked,
+                    uiState = uiState,
                     autoSave = settings.autoSave,
-                    autoSpeak = settings.autoSpeak,
-                    app = application as SnapWordApp,
                     onSpeak = { speaker.speak(it) },
+                    onSelectWord = vm::selectWordFromMessage,
+                    onTranslateSentence = vm::translateWholeMessage,
+                    onSubmitManual = vm::submitManualQuery,
+                    onRefresh = vm::refreshCurrent,
+                    onRetry = vm::retryCurrent,
+                    onSaveManual = vm::saveManual,
+                    onUndo = vm::undo,
+                    onOpenSettings = {
+                        startActivity(
+                            Intent(this, MainActivity::class.java).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_SETTINGS)
+                            }
+                        )
+                        finish()
+                    },
                     onDismiss = { finish() }
                 )
             }
@@ -3355,15 +5249,7 @@ class ProcessTextActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && pendingClipboardRead) {
-            pendingClipboardRead = false
-            val clipText = readClipboardText()
-            if (clipText.isNotBlank()) {
-                incomingText = clipText
-                triggerCounter++
-            }
-            clipboardChecked = true
-        }
+        if (hasFocus) consumeClipboard()
     }
 
     override fun onDestroy() {
@@ -3374,10 +5260,10 @@ class ProcessTextActivity : ComponentActivity() {
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         if (intent.action == ACTION_CLIPBOARD_POPUP) {
-            incomingText = ""
             pendingClipboardRead = true
-            clipboardChecked = false
-            triggerCounter++
+            vm.startWaitingForClipboard()
+            // P0-7: Popup already focused onNewIntent won't emit onWindowFocusChanged again
+            if (hasWindowFocus()) consumeClipboard()
             return
         }
         val text = when (intent.action) {
@@ -3387,17 +5273,14 @@ class ProcessTextActivity : ComponentActivity() {
                 ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         }.trim()
         pendingClipboardRead = false
-        clipboardChecked = true
-        incomingText = text
-        triggerCounter++
+        vm.startWithText(text)
     }
 
-    private fun readClipboardText(): String = runCatching {
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return@runCatching ""
-        val clip = cm.primaryClip ?: return@runCatching ""
-        if (clip.itemCount <= 0) return@runCatching ""
-        clip.getItemAt(0).coerceToText(this)?.toString()?.trim().orEmpty()
-    }.getOrDefault("")
+    private fun consumeClipboard() {
+        if (!pendingClipboardRead) return
+        pendingClipboardRead = false
+        vm.onClipboardResolved(ClipboardReader.readText(this))
+    }
 
     companion object {
         const val ACTION_CLIPBOARD_POPUP = "com.snapword.app.ACTION_CLIPBOARD_POPUP"
@@ -3408,63 +5291,27 @@ class ProcessTextActivity : ComponentActivity() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PopupSheetContent(
-    rawInput: String,
-    triggerKey: Int,
-    waitingForClipboard: Boolean,
+    uiState: LookupUiState,
     autoSave: Boolean,
-    autoSpeak: Boolean,
-    app: SnapWordApp,
     onSpeak: (String) -> Unit,
+    onSelectWord: (String) -> Unit,
+    onTranslateSentence: () -> Unit,
+    onSubmitManual: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    onSaveManual: () -> Unit,
+    onUndo: () -> Unit,
+    onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val container = app.container
-    val scope = rememberCoroutineScope()
     val colors = SnapTheme.colors
-
-    val pickableWords = remember(rawInput) {
-        if (TextTokenizer.shouldOfferWordPicker(rawInput)) TextTokenizer.extractPickableWords(rawInput)
-        else emptyList()
-    }
-    var activeQuery by remember(rawInput, triggerKey) {
-        mutableStateOf(if (pickableWords.isEmpty()) rawInput.trim() else "")
-    }
-    var manualBoxText by remember(triggerKey) { mutableStateOf("") }
-    var event by remember { mutableStateOf<LookupEvent?>(null) }
-    var refreshKey by remember { mutableIntStateOf(0) }
-    var savedManually by remember { mutableStateOf(false) }
-    var undone by remember { mutableStateOf(false) }
-    var lastUpsert by remember { mutableStateOf<UpsertResult?>(null) }
-    var spokenKey by remember { mutableStateOf("") }
+    var manualBoxText by remember(uiState.requestSeq) { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { visible = true }
 
-    LaunchedEffect(activeQuery, triggerKey, refreshKey) {
-        val q = activeQuery.trim()
-        if (q.isEmpty()) {
-            event = null
-            return@LaunchedEffect
-        }
-        savedManually = false
-        undone = false
-        lastUpsert = null
-        event = LookupEvent.Loading(q)
-        container.translationPipeline.lookupAndEnrich(
-            rawText = q,
-            forceRefresh = refreshKey > 0,
-            autoSave = autoSave
-        ).collect { incoming ->
-            event = incoming
-            if (incoming is LookupEvent.Ready) {
-                incoming.upsertResult?.let { lastUpsert = it }
-                val currentSpeakKey = "$triggerKey:$q"
-                if (autoSpeak && spokenKey != currentSpeakKey) {
-                    spokenKey = currentSpeakKey
-                    onSpeak(incoming.entry.word)
-                }
-            }
-        }
-    }
+    val readyEvent = uiState.event as? LookupEvent.Ready
+    val showStickyWordFooter = readyEvent != null
 
     Box(
         modifier = Modifier
@@ -3484,7 +5331,7 @@ private fun PopupSheetContent(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 620.dp)
+                    .heightIn(max = 640.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -3499,185 +5346,289 @@ private fun PopupSheetContent(
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .imePadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Drag handle
-                    Box(
+                    // Scrollable main content
+                    Column(
                         modifier = Modifier
-                            .width(42.dp)
-                            .height(4.dp)
-                            .background(colors.cardBorder, RoundedCornerShape(999.dp))
-                            .align(Alignment.CenterHorizontally)
-                    )
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Drag handle indicator
+                        Box(
+                            modifier = Modifier
+                                .width(42.dp)
+                                .height(4.dp)
+                                .background(colors.cardBorder, RoundedCornerShape(999.dp))
+                                .align(Alignment.CenterHorizontally)
+                        )
 
-                    // Multi-word picker strip for copied WhatsApp / Instagram messages
-                    if (pickableWords.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Mesajdan kelime seç",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                modifier = Modifier.weight(1f)
-                            )
-                            IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                        // Multi-word picker strip for copied WhatsApp / Instagram messages
+                        if (uiState.pickableWords.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Mesajdan kelime seç",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                                }
                             }
-                        }
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            pickableWords.forEach { token ->
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                uiState.pickableWords.forEach { token ->
+                                    FilterChip(
+                                        selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
+                                        onClick = { onSelectWord(token) },
+                                        label = { Text(token) }
+                                    )
+                                }
                                 FilterChip(
-                                    selected = activeQuery.equals(token, ignoreCase = true),
-                                    onClick = {
-                                        refreshKey = 0
-                                        activeQuery = token
+                                    selected = uiState.sentenceMode,
+                                    onClick = onTranslateSentence,
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Rounded.Translate,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
                                     },
-                                    label = { Text(token) }
+                                    label = { Text("Tümünü çevir") }
                                 )
                             }
-                            FilterChip(
-                                selected = activeQuery == rawInput.trim(),
-                                onClick = {
-                                    refreshKey = 0
-                                    activeQuery = rawInput.trim()
-                                },
-                                label = { Text("Tümünü çevir") }
-                            )
                         }
-                    }
 
-                    // Empty clipboard / inline manual quick input
-                    if (waitingForClipboard) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                            Text("Pano kontrol ediliyor...", style = MaterialTheme.typography.bodyMedium)
-                        }
-                    } else if (pickableWords.isEmpty() && activeQuery.isBlank()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        // Empty clipboard / inline manual quick input
+                        if (uiState.waitingForClipboard) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 18.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                                Text("Pano kontrol ediliyor...", style = MaterialTheme.typography.bodyMedium)
+                            }
+                        } else if (uiState.pickableWords.isEmpty() && uiState.activeQuery.isBlank() && !uiState.sentenceMode) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "SnapWord Hızlı Çeviri",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(onClick = onDismiss) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                                }
+                            }
                             Text(
-                                text = "SnapWord Hızlı Çeviri",
-                                style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.weight(1f)
+                                text = "Panoda uygun metin bulunamadı. Çevirmek istediğin kelimeyi veya mesajı yaz:",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            IconButton(onClick = onDismiss) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                            OutlinedTextField(
+                                value = manualBoxText,
+                                onValueChange = { manualBoxText = it },
+                                placeholder = { Text("Örn: resilient, give up...") },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            TactileButton(
+                                onClick = { onSubmitManual(manualBoxText) },
+                                enabled = manualBoxText.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text("Çevir & Kaydet")
                             }
                         }
-                        Text(
-                            text = "Panoda uygun metin bulunamadı. Çevirmek istediğin kelimeyi veya mesajı yaz:",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        OutlinedTextField(
-                            value = manualBoxText,
-                            onValueChange = { manualBoxText = it },
-                            placeholder = { Text("Örn: resilient, give up...") },
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        TactileButton(
-                            onClick = {
-                                if (manualBoxText.isNotBlank()) {
-                                    refreshKey = 0
-                                    activeQuery = manualBoxText.trim()
-                                }
-                            },
-                            enabled = manualBoxText.isNotBlank(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("Çevir & Kaydet")
-                        }
-                    }
 
-                    // Active lookup state
-                    when (val state = event) {
-                        null -> Unit
-                        is LookupEvent.Loading -> {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp)
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 3.dp)
-                                Column {
-                                    Text(text = state.query, style = MaterialTheme.typography.titleLarge)
+                        // Sentence translation mode (P2-2)
+                        if (uiState.sentenceMode) {
+                            when (val sev = uiState.sentenceEvent) {
+                                null, is SentenceLookupEvent.Loading -> {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+                                        Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                }
+                                is SentenceLookupEvent.Error -> {
                                     Text(
-                                        text = "Çevriliyor...",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = sev.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.dangerRed
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (sev.isConfigError) {
+                                            TactileSecondaryButton(
+                                                onClick = onOpenSettings,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Ayarlar")
+                                            }
+                                        }
+                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
+                                is SentenceLookupEvent.Ready -> {
+                                    val res = sev.result
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        PillBadge(
+                                            text = sev.source.badge,
+                                            backgroundColor = if (sev.source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
+                                            contentColor = if (sev.source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = "Deftere otomatik kaydedilmez",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = res.translation,
+                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                            Text(
+                                                text = res.original,
+                                                style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    if (res.keyWords.isNotEmpty()) {
+                                        Text(
+                                            text = "Öğrenmeye değer kelimeler (kaydetmek için dokun)",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            res.keyWords.forEach { kw ->
+                                                AssistChip(
+                                                    onClick = { onSelectWord(kw.word) },
+                                                    label = {
+                                                        Text(
+                                                            if (kw.turkish.isNotBlank()) "${kw.word} · ${kw.turkish}" else kw.word
+                                                        )
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            // Single-word lookup state
+                            when (val state = uiState.event) {
+                                null -> Unit
+                                is LookupEvent.Loading -> {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 3.dp)
+                                        Column {
+                                            Text(text = state.query, style = MaterialTheme.typography.titleLarge)
+                                            Text(
+                                                text = "Çevriliyor...",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+
+                                is LookupEvent.Error -> {
+                                    Text(
+                                        text = state.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.dangerRed
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (state.isConfigError) {
+                                            TactileSecondaryButton(
+                                                onClick = onOpenSettings,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Ayarlar")
+                                            }
+                                        }
+                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
+
+                                is LookupEvent.Ready -> {
+                                    PopupWordDetails(
+                                        entry = state.entry,
+                                        source = state.source,
+                                        isEnriching = state.isEnriching,
+                                        enrichingWithAi = state.enrichingWithAi,
+                                        enrichmentNote = state.enrichmentNote,
+                                        isConfigWarning = state.isConfigWarning,
+                                        showCloseIcon = uiState.pickableWords.isEmpty(),
+                                        onSpeak = onSpeak,
+                                        onRefresh = onRefresh,
+                                        onOpenSettings = onOpenSettings,
+                                        onDismiss = onDismiss
                                     )
                                 }
                             }
                         }
+                    }
 
-                        is LookupEvent.Error -> {
-                            Text(
-                                text = state.message,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.dangerRed
-                            )
-                            TactileButton(onClick = { refreshKey++ }, modifier = Modifier.fillMaxWidth()) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Text("Tekrar Dene")
-                            }
-                        }
-
-                        is LookupEvent.Ready -> {
-                            val entry = state.entry
-                            PopupWordBody(
-                                entry = entry,
-                                source = state.source,
-                                isEnriching = state.isEnriching,
-                                enrichmentNote = state.enrichmentNote,
-                                autoSave = autoSave,
-                                savedManually = savedManually,
-                                undone = undone,
-                                showCloseIcon = pickableWords.isEmpty(),
-                                onSpeak = onSpeak,
-                                onRefresh = { refreshKey++ },
-                                onSaveManual = {
-                                    scope.launch {
-                                        val res = container.repository.upsertWord(
-                                            entry = entry,
-                                            overwriteContent = false,
-                                            incrementLookup = true
-                                        )
-                                        lastUpsert = res
-                                        savedManually = true
-                                        undone = false
-                                    }
-                                },
-                                onUndo = {
-                                    val u = lastUpsert ?: return@PopupWordBody
-                                    scope.launch {
-                                        if (u.previous != null) {
-                                            container.repository.restoreWord(u.previous)
-                                        } else {
-                                            container.repository.deleteWord(u.id)
-                                        }
-                                        undone = true
-                                        savedManually = false
-                                    }
-                                },
-                                onDismiss = onDismiss
-                            )
-                        }
+                    // Sticky bottom action bar (P2-4)
+                    if (showStickyWordFooter) {
+                        HorizontalDivider(color = colors.cardBorder.copy(alpha = 0.7f))
+                        PopupStickyFooter(
+                            autoSave = autoSave,
+                            savedManually = uiState.savedManually,
+                            undone = uiState.undone,
+                            onSaveManual = onSaveManual,
+                            onUndo = onUndo,
+                            onDismiss = onDismiss
+                        )
                     }
                 }
             }
@@ -3686,19 +5637,17 @@ private fun PopupSheetContent(
 }
 
 @Composable
-private fun PopupWordBody(
+private fun PopupWordDetails(
     entry: WordEntry,
     source: LookupSource,
     isEnriching: Boolean,
+    enrichingWithAi: Boolean,
     enrichmentNote: String?,
-    autoSave: Boolean,
-    savedManually: Boolean,
-    undone: Boolean,
+    isConfigWarning: Boolean,
     showCloseIcon: Boolean,
     onSpeak: (String) -> Unit,
     onRefresh: () -> Unit,
-    onSaveManual: () -> Unit,
-    onUndo: () -> Unit,
+    onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = SnapTheme.colors
@@ -3754,7 +5703,7 @@ private fun PopupWordBody(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
                 Text(
-                    text = "AI ile zenginleştiriliyor...",
+                    text = if (enrichingWithAi) "AI ile zenginleştiriliyor..." else "Örnekler zenginleştiriliyor...",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -3763,8 +5712,13 @@ private fun PopupWordBody(
             Text(
                 text = enrichmentNote,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isConfigWarning) colors.dangerRed else MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (isConfigWarning) {
+                TextButton(onClick = onOpenSettings) {
+                    Text("Ayarlar", style = MaterialTheme.typography.labelSmall)
+                }
+            }
         }
     }
 
@@ -3773,6 +5727,21 @@ private fun PopupWordBody(
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.primary
     )
+
+    if (entry.contextSentence.isNotBlank()) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = colors.softAccentBg.copy(alpha = 0.45f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Bağlam: \"${entry.contextSentence}\"",
+                style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+            )
+        }
+    }
 
     if (examples.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -3822,34 +5791,75 @@ private fun PopupWordBody(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
 
-    Spacer(Modifier.height(2.dp))
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+@Composable
+private fun PopupStickyFooter(
+    autoSave: Boolean,
+    savedManually: Boolean,
+    undone: Boolean,
+    onSaveManual: () -> Unit,
+    onUndo: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = SnapTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (autoSave || savedManually) {
             if (!undone) {
-                TactileSecondaryButton(onClick = onUndo, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Geri Al")
-                }
-            } else {
-                TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Tekrar Kaydet")
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = colors.successGreen,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Defterine kaydedildi",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.successGreen
+                    )
                 }
             }
-            TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                Text(if (undone) "Kapat" else "Kaydedildi ✓")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (!undone) {
+                    TactileSecondaryButton(onClick = onUndo, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Geri Al")
+                    }
+                } else {
+                    TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Tekrar Kaydet")
+                    }
+                }
+                TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text(if (undone) "Kapat" else "Tamam")
+                }
             }
         } else {
-            TactileSecondaryButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                Text("Kapat")
-            }
-            TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Defterime Kaydet")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                TactileSecondaryButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text("Kapat")
+                }
+                TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Defterime Kaydet")
+                }
             }
         }
     }

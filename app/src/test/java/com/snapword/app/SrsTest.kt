@@ -57,9 +57,24 @@ class SrsTest {
     }
 
     @Test
+    fun easyThenGoodNeverShrinksInterval() {
+        val first = Srs.schedule(baseWord(), Srs.Grade.EASY, now)
+        assertEquals(4, first.interval)
+        val afterEasy = baseWord().copy(srsInterval = first.interval, srsReps = first.reps, srsEase = first.ease)
+        val second = Srs.schedule(afterEasy, Srs.Grade.GOOD, now)
+        assertTrue("GOOD after EASY (4d) must be >= 5d, got ${second.interval}", second.interval >= 5)
+    }
+
+    @Test
     fun dueLabelAndPreviewFormatCorrectly() {
-        val learned = baseWord().copy(learned = true)
-        assertEquals("Öğrenildi", Srs.dueLabel(learned, now))
+        val learnedFuture = baseWord().copy(learned = true, dueAt = now + 10 * dayMs)
+        assertEquals("Öğrenildi", Srs.dueLabel(learnedFuture, now))
+
+        val learnedDue = baseWord().copy(learned = true, dueAt = now - 1000L)
+        assertEquals("Tekrar zamanı", Srs.dueLabel(learnedDue, now))
+
+        val suspended = baseWord().copy(suspended = true, dueAt = now - 1000L)
+        assertEquals("Askıda", Srs.dueLabel(suspended, now))
 
         val due = baseWord().copy(dueAt = now - 1000L)
         assertEquals("Tekrar zamanı", Srs.dueLabel(due, now))

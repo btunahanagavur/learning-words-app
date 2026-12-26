@@ -1,0 +1,453 @@
+package com.snapword.app
+
+import com.snapword.app.data.local.DailyReviewStatRow
+import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.local.ReviewLogEntity
+import com.snapword.app.data.local.WordDao
+import com.snapword.app.data.local.WordEntity
+import com.snapword.app.data.local.toEntity
+import com.snapword.app.data.remote.KeyWordHint
+import com.snapword.app.data.remote.LookupException
+import com.snapword.app.data.remote.SentenceTranslation
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.concurrent.atomic.AtomicLong
+
+private class FakeWordDao(
+    private val throwOnFind: Boolean = false
+) : WordDao {
+    private val seq = AtomicLong(1L)
+    private val words = linkedMapOf<Long, WordEntity>()
+    private val reviews = mutableListOf<ReviewLogEntity>()
+    private val wordsFlow = MutableStateFlow<List<WordEntity>>(emptyList())
+
+    private fun publish() {
+        wordsFlow.value = words.values.sortedByDescending { it.updatedAt }
+    }
+
+    override fun observeAllWords(): Flow<List<WordEntity>> = wordsFlow
+
+    override fun observeById(id: Long): Flow<WordEntity?> =
+        wordsFlow.map { list -> list.firstOrNull { it.id == id } }
+
+    override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntity>> =
+        wordsFlow.map { list ->
+            val needle = ftsQuery.replace("*", "").trim().lowercase()
+            list.filter { it.searchNorm.contains(needle) }
+        }
+
+    override fun observeAllReviews(): Flow<List<ReviewLogEntity>> =
+        MutableStateFlow(reviews.toList())
+
+    override fun observeTotalCount(): Flow<Int> = wordsFlow.map { it.size }
+
+    override fun observeLearnedCount(): Flow<Int> = wordsFlow.map { l -> l.count { it.learned } }
+
+    override fun observeDueCount(now: Long): Flow<Int> =
+        wordsFlow.map { l -> l.count { !it.suspended && it.dueAt <= now } }
+
+    override fun observeMostLooked(): Flow<List<WordEntity>> =
+        wordsFlow.map { l -> l.sortedByDescending { it.lookupCount }.take(5) }
+
+    override fun observeHardest(): Flow<List<WordEntity>> =
+        wordsFlow.map { l -> l.filter { it.wrongCount > 0 }.sortedByDescending { it.wrongCount }.take(5) }
+
+    override fun observeNonEmptyTags(): Flow<List<String>> =
+        wordsFlow.map { l -> l.map { it.tags }.filter { it.isNotBlank() } }
+
+    override fun observeDailyReviewStats(): Flow<List<DailyReviewStatRow>> =
+        MutableStateFlow(emptyList())
+
+    override fun observeWordCreationDays(): Flow<List<String>> =
+        MutableStateFlow(emptyList())
+
+    override suspend fun findByWordLower(wordLower: String): WordEntity? {
+        if (throwOnFind) throw IllegalStateException("Simulated DB failure")
+        return words.values.firstOrNull { it.wordLower == wordLower }
+    }
+
+    override suspend fun getById(id: Long): WordEntity? = words[id]
+
+    override suspend fun getAllWordsOnce(): List<WordEntity> =
+        words.values.sortedByDescending { it.updatedAt }
+
+    override suspend fun getDueWordsOnce(now: Long): List<WordEntity> =
+        words.values.filter { !it.suspended && it.dueAt <= now }.sortedBy { it.dueAt }
+
+    override suspend fun getDueCountOnce(now: Long): Int =
+        words.values.count { !it.suspended && it.dueAt <= now }
+
+    override suspend fun getRandomWordExcluding(excludeId: Long): WordEntity? =
+        words.values.firstOrNull { it.id != excludeId }
+
+    override suspend fun getAnyRandomWord(): WordEntity? = words.values.firstOrNull()
+
+    override suspend fun insertWord(entity: WordEntity): Long {
+        val dup = words.values.firstOrNull { it.wordLower == entity.wordLower }
+        if (dup != null) throw IllegalStateException("UNIQUE constraint failed: ${entity.wordLower}")
+        val id = if (entity.id > 0L) entity.id else seq.getAndIncrement()
+        val stored = entity.copy(id = id)
+        words[id] = stored
+        publish()
+        return id
+    }
+
+    override suspend fun upsertRestore(entity: WordEntity): Long {
+        val id = if (entity.id > 0L) entity.id else seq.getAndIncrement()
+        words[id] = entity.copy(id = id)
+        publish()
+        return id
+    }
+
+    override suspend fun updateWord(entity: WordEntity) {
+        words[entity.id] = entity
+        publish()
+    }
+
+    override suspend fun deleteWordById(id: Long) {
+        words.remove(id)
+        publish()
+    }
+
+    override suspend fun insertReview(review: ReviewLogEntity): Long {
+        val id = reviews.size + 1L
+        reviews.add(review.copy(id = id))
+        return id
+    }
+
+    override suspend fun deleteLatestReviewForWord(wordId: Long) {
+        val idx = reviews.indexOfLast { it.wordId == wordId }
+        if (idx >= 0) reviews.removeAt(idx)
+    }
+
+    override suspend fun incrementCorrect(wordId: Long) {
+        words[wordId]?.let { words[wordId] = it.copy(correctCount = it.correctCount + 1) }
+        publish()
+    }
+
+    override suspend fun incrementWrong(wordId: Long) {
+        words[wordId]?.let { words[wordId] = it.copy(wrongCount = it.wrongCount + 1) }
+        publish()
+    }
+}
+
+class TranslationPipelineTest {
+
+    /**
+     * Mandatory Regression Test #1 (P0-1):
+     * Undo while AI enrichment is in-flight must NOT resurrect the deleted word.
+     */
+    @Test
+    fun undoDuringInFlightEnrichmentDoesNotResurrectWord() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val baselineShown = CompletableDeferred<Long>()
+        val releaseAi = CompletableDeferred<Unit>()
+
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { DictHit(word = "resilient", turkish = "dayanıklı") },
+            apiKeyProvider = { "fake-key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ ->
+                releaseAi.await()
+                WordEntry(
+                    word = "resilient",
+                    turkish = "dirençli, esnek",
+                    exampleEn = "Children are resilient.",
+                    exampleTr = "Çocuklar dirençlidir.",
+                    level = "B2"
+                )
+            }
+        )
+
+        val events = mutableListOf<LookupEvent>()
+        val job = launch {
+            pipeline.lookupAndEnrich("resilient", autoSave = true).collect { ev ->
+                events.add(ev)
+                if (ev is LookupEvent.Ready && ev.isEnriching && ev.upsertResult != null) {
+                    baselineShown.complete(ev.upsertResult!!.id)
+                }
+            }
+        }
+
+        val savedId = baselineShown.await()
+        // Simulate user pressing Undo BEFORE AI completes
+        repo.deleteWord(savedId)
+        assertNull(repo.getById(savedId))
+
+        // Now AI finishes and returns enrichment for "resilient"
+        releaseAi.complete(Unit)
+        job.join()
+
+        assertNull("Word must NOT be resurrected after Undo!", repo.getById(savedId))
+        assertTrue(repo.getAllWordsOnce().isEmpty())
+    }
+
+    /**
+     * Mandatory Regression Test #2 (P0-1):
+     * Existing "pen" (with SRS interval 14) must remain completely untouched when
+     * searching "kalem" (offline hits "pencil", AI returns "pen") and pressing Undo.
+     */
+    @Test
+    fun existingPenSurvivesWhenKalemMapsToPencilOfflineAndPenInAi() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val originalPenId = dao.insertWord(
+            WordEntry(
+                word = "pen",
+                turkish = "tükenmez kalem (benim notum)",
+                note = "Kişisel not",
+                srsInterval = 14,
+                srsReps = 4,
+                srsEase = 2.6,
+                learned = false
+            ).toEntity()
+        )
+
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q ->
+                if (q == "kalem") DictHit(word = "pencil", turkish = "kurşun kalem") else null
+            },
+            apiKeyProvider = { "fake-key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ ->
+                // AI returns different word ("pen") than offline baseline ("pencil")
+                WordEntry(
+                    word = "pen",
+                    turkish = "dolma kalem",
+                    exampleEn = "Sign with a pen.",
+                    exampleTr = "Kalemle imzala."
+                )
+            }
+        )
+
+        val events = pipeline.lookupAndEnrich("kalem", autoSave = true).toList()
+        val lastReady = events.filterIsInstance<LookupEvent.Ready>().last()
+        val upsert = lastReady.upsertResult
+        assertNotNull(upsert)
+        assertEquals("pencil", lastReady.entry.word)
+        assertFalse("Undo upsert must point to newly created pencil, not existing pen", upsert!!.wasExisting)
+        assertNull(upsert.previous)
+
+        // User presses Undo on the lookup result
+        repo.deleteWord(upsert.id)
+
+        // "pencil" is gone; original "pen" is untouched with all SRS and user fields intact
+        assertNull(repo.findByWord("pencil"))
+        val pen = repo.findByWord("pen")
+        assertNotNull(pen)
+        assertEquals(originalPenId, pen!!.id)
+        assertEquals("tükenmez kalem (benim notum)", pen.turkish)
+        assertEquals("Kişisel not", pen.note)
+        assertEquals(14, pen.srsInterval)
+        assertEquals(4, pen.srsReps)
+    }
+
+    /**
+     * Mandatory Regression Test #3 (P0-1):
+     * Manually edited existing "run" must NOT be overwritten when looking up "running".
+     */
+    @Test
+    fun manuallyEditedRunPreservedWhenLookingUpRunning() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        dao.insertWord(
+            WordEntry(
+                word = "run",
+                turkish = "işletmek (elle düzenlendi)",
+                exampleEn = "She runs a small bakery.",
+                exampleTr = "Küçük bir fırın işletiyor.",
+                note = "Özel anlam",
+                enrichState = WordEntry.ENRICH_PENDING
+            ).toEntity()
+        )
+
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q ->
+                if (q == "running") DictHit(word = "run", turkish = "koşmak", matchedFromLemma = "running")
+                else null
+            },
+            apiKeyProvider = { "fake-key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ ->
+                WordEntry(
+                    word = "run",
+                    turkish = "koşmak, akmak",
+                    exampleEn = "I run every morning.",
+                    exampleTr = "Her sabah koşarım.",
+                    level = "A1",
+                    phonetic = "/rʌn/"
+                )
+            }
+        )
+
+        pipeline.lookupAndEnrich("running", autoSave = true).toList()
+
+        val run = repo.findByWord("run")
+        assertNotNull(run)
+        // User's edited Turkish meaning and example MUST stay intact; only blank fields get filled
+        assertEquals("işletmek (elle düzenlendi)", run!!.turkish)
+        assertEquals("She runs a small bakery.", run.exampleEn)
+        assertEquals("Küçük bir fırın işletiyor.", run.exampleTr)
+        assertEquals("Özel anlam", run.note)
+        assertEquals("A1", run.level)
+        assertEquals("/rʌn/", run.phonetic)
+    }
+
+    @Test
+    fun forceRefreshDoesNotWipeCefrOrResetLearnedOrIncrementLookup() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val id = dao.insertWord(
+            WordEntry(
+                word = "ephemeral",
+                turkish = "geçici",
+                level = "C1",
+                phonetic = "/ɪˈfɛm.ər.əl/",
+                learned = true,
+                lookupCount = 3,
+                srsInterval = 30,
+                srsReps = 5
+            ).toEntity()
+        )
+
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "" }, // free mode returns empty level & phonetic
+            modelProvider = { "gemini-3.5-flash-lite" },
+            freeTranslate = {
+                WordEntry(word = "ephemeral", turkish = "kısa ömürlü", level = "", phonetic = "")
+            }
+        )
+
+        pipeline.lookupAndEnrich("ephemeral", forceRefresh = true, autoSave = true, refreshWordId = id).toList()
+
+        val updated = repo.getById(id)!!
+        assertEquals("C1", updated.level)
+        assertEquals("/ɪˈfɛm.ər.əl/", updated.phonetic)
+        assertTrue(updated.learned)
+        assertEquals(3, updated.lookupCount)
+        assertEquals(30, updated.srsInterval)
+    }
+
+    @Test
+    fun freeTranslatorDoesNotOverwriteOfflineWiktionaryMeaning() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = {
+                DictHit(word = "book", turkish = "kitap, rezervasyon yapmak", ipa = "/bʊk/", pos = "isim")
+            },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            freeTranslate = {
+                WordEntry(
+                    word = "book",
+                    turkish = "rezerve",
+                    exampleEn = "Read this book.",
+                    exampleTr = "Bu kitabı oku."
+                )
+            }
+        )
+
+        val events = pipeline.lookupAndEnrich("book", autoSave = true).toList()
+        val finalReady = events.filterIsInstance<LookupEvent.Ready>().last()
+        assertEquals(LookupSource.FREE_ONLINE, finalReady.source)
+        assertEquals("kitap, rezervasyon yapmak", finalReady.entry.turkish)
+        assertEquals("Read this book.", finalReady.entry.exampleEn)
+    }
+
+    @Test
+    fun geminiRateLimitFallsBackToFreeTranslatorAndConfigErrorShowsWarning() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val fallbackPipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ -> throw LookupException("HTTP 429") },
+            freeTranslate = { WordEntry(word = "vivid", turkish = "canlı") }
+        )
+
+        val fallbackEvents = fallbackPipeline.lookupAndEnrich("vivid", autoSave = true).toList()
+        val ready = fallbackEvents.filterIsInstance<LookupEvent.Ready>().last()
+        assertEquals(LookupSource.FREE_ONLINE, ready.source)
+        assertEquals("canlı", ready.entry.turkish)
+
+        val badKeyPipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { DictHit(word = "calm", turkish = "sakin", ipa = "/kɑːm/") },
+            apiKeyProvider = { "bad-key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ -> throw LookupException("Invalid API key", isConfigError = true) }
+        )
+        val badKeyEvents = badKeyPipeline.lookupAndEnrich("calm", autoSave = true).toList()
+        val warning = badKeyEvents.filterIsInstance<LookupEvent.Ready>().last()
+        assertTrue(warning.isConfigWarning)
+        assertTrue(warning.enrichmentNote.orEmpty().contains("API anahtarı"))
+    }
+
+    @Test
+    fun translateSentenceDoesNotInsertIntoDatabase() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslateSentence = { s, _, _ ->
+                SentenceTranslation(
+                    original = s,
+                    translation = "Bu ekip baskı altında oldukça dayanıklı.",
+                    keyWords = listOf(KeyWordHint("resilient", "dayanıklı"))
+                )
+            }
+        )
+
+        val events = pipeline.translateSentence("This team is quite resilient under pressure.").toList()
+        val ready = events.filterIsInstance<SentenceLookupEvent.Ready>().single()
+        assertEquals(LookupSource.AI, ready.source)
+        assertEquals("Bu ekip baskı altında oldukça dayanıklı.", ready.result.translation)
+        assertEquals("resilient", ready.result.keyWords.first().word)
+        assertTrue("Sentence translation must never auto-save", repo.getAllWordsOnce().isEmpty())
+    }
+
+    @Test
+    fun dbExceptionEmitsErrorInsteadOfCrashing() = runTest {
+        val repo = WordRepository(FakeWordDao(throwOnFind = true))
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" }
+        )
+        val events = pipeline.lookupAndEnrich("hello", autoSave = true).toList()
+        assertTrue(events.last() is LookupEvent.Error)
+    }
+}

@@ -145,7 +145,7 @@ class QuizViewModel(
         if (s.answered) return
         val q = s.current ?: return
         val correct = option.id == q.target.id
-        viewModelScope.launch { repository.logQuizAnswer(q.target.id, correct) }
+        viewModelScope.launch { repository.logAnswer(q.target.id, correct, "quiz") }
         _state.update {
             it.copy(
                 selectedOptionId = option.id,
@@ -175,7 +175,7 @@ class QuizViewModel(
         val expected = q.target.word.trim().lowercase().replace(Regex("\\s+"), " ")
         val given = s.typingInput.trim().lowercase().replace(Regex("\\s+"), " ")
         val correct = given == expected
-        viewModelScope.launch { repository.logQuizAnswer(q.target.id, correct) }
+        viewModelScope.launch { repository.logAnswer(q.target.id, correct, "quiz") }
         _state.update {
             it.copy(
                 answered = true,

@@ -100,7 +100,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val colors = SnapTheme.colors
 
-    var apiKeyText by remember { mutableStateOf(prefs.getApiKey()) }
+    var apiKeyText by remember { mutableStateOf("") }
     var showKey by remember { mutableStateOf(false) }
     var modelText by remember { mutableStateOf(settings.model) }
     var testing by remember { mutableStateOf(false) }
@@ -111,6 +111,10 @@ fun SettingsScreen(
 
     LaunchedEffect(Unit) {
         dictMeta = offlineDictionary.getMeta()
+        val storedKey = withContext(Dispatchers.IO) { prefs.getApiKey() }
+        if (apiKeyText.isEmpty() && storedKey.isNotEmpty()) {
+            apiKeyText = storedKey
+        }
     }
 
     // Android 13+ notification permission launcher
@@ -239,6 +243,21 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (settings.apiKeyError) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Kayıtlı API anahtarı okunamadı. Güvenlik için anahtarını yeniden girip kaydet.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.dangerRed
+                )
+            } else if (settings.apiKeyMemoryOnly) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Bu cihazda Keystore kullanılamadı; anahtar yalnızca uygulama açıkken bellekte tutuluyor.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.streakOrange
+                )
+            }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = apiKeyText,
@@ -294,9 +313,15 @@ fun SettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileButton(
                     onClick = {
-                        prefs.setApiKey(apiKeyText)
+                        val persisted = prefs.setApiKey(apiKeyText)
                         prefs.setModel(modelText)
-                        onShowMessage(if (apiKeyText.isBlank()) "API anahtarı temizlendi." else "API ayarları şifrelenerek kaydedildi.")
+                        onShowMessage(
+                            when {
+                                apiKeyText.isBlank() -> "API anahtarı temizlendi."
+                                persisted -> "API ayarları şifrelenerek kaydedildi."
+                                else -> "Keystore hatası: anahtar yalnızca bellekte tutuldu."
+                            }
+                        )
                     },
                     modifier = Modifier.weight(1f)
                 ) {
@@ -439,6 +464,12 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(8.dp))
+            SwitchRow(
+                title = "Çevrimiçi zenginleştirme",
+                subtitle = "Açıkken kelimeler Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir; kapalıyken sadece çevrimdışı sözlük çalışır",
+                checked = settings.onlineEnrichment,
+                onCheckedChange = { prefs.setOnlineEnrichment(it) }
+            )
             SwitchRow(
                 title = "Popup'ta otomatik kaydet",
                 subtitle = "Kapalıysa çeviri sonrası Kaydet butonuna basarsın",

@@ -1,6 +1,9 @@
 package com.snapword.app.data.remote
 
+import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.optString
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -17,7 +20,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.SocketTimeoutException
 import java.net.URLEncoder
-import java.net.UnknownHostException
 import java.util.Locale
 
 /**
@@ -45,7 +47,7 @@ object FreeTranslator {
     ): WordEntry = withContext(Dispatchers.IO) {
         val cleanWord = GeminiTranslator.sanitizeInput(rawWord)
         if (cleanWord.isEmpty()) {
-            throw GeminiTranslator.TranslationException("Geçerli bir kelime seçilmedi.")
+            throw LookupException("Geçerli bir kelime seçilmedi.")
         }
 
         try {
@@ -54,7 +56,7 @@ object FreeTranslator {
             }
 
             val (dict, trMeaning) = coroutineScope {
-                val dictDeferred = async { runCatching { fetchDictionary(cleanWord, client) }.getOrNull() }
+                val dictDeferred = async { suspendRunCatching { fetchDictionary(cleanWord, client) }.getOrNull() }
                 val trDeferred = async { fetchMyMemory(cleanWord, "en|tr", client) }
                 dictDeferred.await() to trDeferred.await()
             }
@@ -66,9 +68,9 @@ object FreeTranslator {
                 val reverseEn = fetchMyMemory(cleanWord, "tr|en", client)
                 if (reverseEn.isNotBlank() && !reverseEn.equals(cleanWord, ignoreCase = true)) {
                     val primaryEn = reverseEn.substringBefore(',').trim()
-                    val reverseDict = runCatching { fetchDictionary(primaryEn, client) }.getOrNull()
+                    val reverseDict = suspendRunCatching { fetchDictionary(primaryEn, client) }.getOrNull()
                     val exampleTr = reverseDict?.exampleEn?.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { fetchMyMemory(it, "en|tr", client) }.getOrDefault("") }
+                        ?.let { suspendRunCatching { fetchMyMemory(it, "en|tr", client) }.getOrDefault("") }
                         .orEmpty()
                     return@withContext WordEntry(
                         word = reverseDict?.word?.ifBlank { primaryEn } ?: primaryEn,
@@ -84,12 +86,12 @@ object FreeTranslator {
             }
 
             if (trMeaning.isBlank()) {
-                throw GeminiTranslator.TranslationException("Ücretsiz sözlükten çeviri alınamadı, tekrar dene.")
+                throw LookupException("Ücretsiz sözlükten çeviri alınamadı, tekrar dene.")
             }
 
             val exampleEn = dict?.exampleEn.orEmpty()
             val exampleTr = if (exampleEn.isNotBlank()) {
-                runCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
+                suspendRunCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
             } else ""
 
             WordEntry(
@@ -102,30 +104,72 @@ object FreeTranslator {
                 synonyms = dict?.synonyms.orEmpty(),
                 antonyms = dict?.antonyms.orEmpty()
             )
-        } catch (e: GeminiTranslator.TranslationException) {
+        } catch (e: CancellationException) {
             throw e
-        } catch (_: UnknownHostException) {
-            throw GeminiTranslator.TranslationException(
-                "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
-                isNetworkOffline = true
-            )
+        } catch (e: LookupException) {
+            throw e
         } catch (_: SocketTimeoutException) {
-            throw GeminiTranslator.TranslationException("Sözlük sunucusu zamanında yanıt vermedi. Tekrar dene.")
+            throw LookupException("Sözlük sunucusu zamanında yanıt vermedi. Tekrar dene.")
         } catch (e: Exception) {
-            throw GeminiTranslator.TranslationException("Ücretsiz çeviri hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+            if (e.isNetworkOfflineError()) {
+                throw LookupException(
+                    "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
+                    isNetworkOffline = true
+                )
+            }
+            throw LookupException("Ücretsiz çeviri hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+        }
+    }
+
+    suspend fun translateSentence(
+        rawSentence: String,
+        client: OkHttpClient = HttpClientFactory.client
+    ): SentenceTranslation = withContext(Dispatchers.IO) {
+        val clean = rawSentence.replace(Regex("\\s+"), " ").trim().take(450)
+        if (clean.isEmpty()) {
+            throw LookupException("Çevrilecek geçerli bir metin bulunamadı.")
+        }
+        try {
+            val isTurkish = looksTurkish(clean)
+            val pair = if (isTurkish) "tr|en" else "en|tr"
+            val translated = fetchMyMemory(clean, pair, client)
+            if (translated.isBlank()) {
+                throw LookupException("Ücretsiz çeviri alınamadı, tekrar dene.")
+            }
+            val englishSource = if (isTurkish) translated else clean
+            val keywords = TextTokenizer.extractPickableWords(englishSource, maxCount = 12)
+                .filter { it.length >= 4 }
+                .distinctBy { it.lowercase(Locale.ROOT) }
+                .take(3)
+                .map { KeyWordHint(word = it, turkish = "") }
+            SentenceTranslation(original = clean, translation = translated, keyWords = keywords)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: LookupException) {
+            throw e
+        } catch (_: SocketTimeoutException) {
+            throw LookupException("Çeviri sunucusu zamanında yanıt vermedi. Tekrar dene.")
+        } catch (e: Exception) {
+            if (e.isNetworkOfflineError()) {
+                throw LookupException(
+                    "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
+                    isNetworkOffline = true
+                )
+            }
+            throw LookupException("Ücretsiz çeviri hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
         }
     }
 
     private suspend fun translateFromTurkish(cleanTr: String, client: OkHttpClient): WordEntry {
         val enCandidate = fetchMyMemory(cleanTr, "tr|en", client).substringBefore(',').trim()
         if (enCandidate.isEmpty()) {
-            throw GeminiTranslator.TranslationException("Türkçe kelimenin İngilizce karşılığı bulunamadı.")
+            throw LookupException("Türkçe kelimenin İngilizce karşılığı bulunamadı.")
         }
-        val dict = runCatching { fetchDictionary(enCandidate, client) }.getOrNull()
+        val dict = suspendRunCatching { fetchDictionary(enCandidate, client) }.getOrNull()
         val finalEn = dict?.word?.ifBlank { enCandidate } ?: enCandidate
         val exampleEn = dict?.exampleEn.orEmpty()
         val exampleTr = if (exampleEn.isNotBlank()) {
-            runCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
+            suspendRunCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
         } else ""
         return WordEntry(
             word = finalEn,
@@ -139,7 +183,7 @@ object FreeTranslator {
         )
     }
 
-    private fun fetchMyMemory(text: String, langPair: String, client: OkHttpClient): String {
+    private suspend fun fetchMyMemory(text: String, langPair: String, client: OkHttpClient): String {
         val encoded = URLEncoder.encode(text, "UTF-8")
         val encodedPair = URLEncoder.encode(langPair, "UTF-8")
         val url = "https://api.mymemory.translated.net/get?q=$encoded&langpair=$encodedPair"
@@ -147,7 +191,7 @@ object FreeTranslator {
         return parseMyMemoryJson(body, text)
     }
 
-    private fun fetchDictionary(word: String, client: OkHttpClient): DictInfo? {
+    private suspend fun fetchDictionary(word: String, client: OkHttpClient): DictInfo? {
         val trimmed = word.trim()
         if (trimmed.isEmpty() || trimmed.split(' ').size > 2) return null
         val encoded = URLEncoder.encode(trimmed.lowercase(Locale.ROOT), "UTF-8").replace("+", "%20")
@@ -156,19 +200,19 @@ object FreeTranslator {
         return runCatching { parseDictionaryJson(body, trimmed) }.getOrNull()
     }
 
-    private fun httpGet(url: String, client: OkHttpClient, ignore404: Boolean = false): String? {
+    private suspend fun httpGet(url: String, client: OkHttpClient, ignore404: Boolean = false): String? {
         val req = Request.Builder()
             .url(url)
             .get()
             .addHeader("Accept", "application/json")
             .build()
-        client.newCall(req).execute().use { resp ->
-            if (resp.code == 404 && ignore404) return null
+        return client.await(req) { resp ->
+            if (resp.code == 404 && ignore404) return@await null
             if (!resp.isSuccessful) {
-                if (ignore404) return null
-                throw GeminiTranslator.TranslationException("Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code}).")
+                if (ignore404) return@await null
+                throw LookupException("Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code}).")
             }
-            return resp.body?.string()
+            resp.body?.string()
         }
     }
 
@@ -193,14 +237,17 @@ object FreeTranslator {
 
         val trLocale = Locale.forLanguageTag("tr-TR")
         val sourceTrimmed = source.trim()
+        val isShortPhrase = sourceTrimmed.split(' ').size <= 3
         val sourceIsSingleLower = !sourceTrimmed.contains(' ') && sourceTrimmed.firstOrNull()?.isLowerCase() == true
+        val maxCandidateLen = if (isShortPhrase) 140 else 600
 
         fun addCandidate(raw: String) {
-            var clean = raw.trim().trim('.', '"', '\'')
+            var clean = raw.trim().trim('"', '\'')
+            if (isShortPhrase) clean = clean.trimEnd('.')
             if (clean.isEmpty()) return
             if (clean.contains("MYMEMORY WARNING", ignoreCase = true)) return
-            if (sourceTrimmed.split(' ').size <= 3 && clean.equals(sourceTrimmed, ignoreCase = true)) return
-            if (clean.length > 140) return
+            if (isShortPhrase && clean.equals(sourceTrimmed, ignoreCase = true)) return
+            if (clean.length > maxCandidateLen) return
             if (sourceIsSingleLower && clean.split(' ').size <= 2 && clean.firstOrNull()?.isUpperCase() == true) {
                 clean = clean.replaceFirstChar { it.lowercase(trLocale) }
             }
@@ -213,20 +260,20 @@ object FreeTranslator {
         addCandidate(primary)
 
         val matches = root["matches"] as? JsonArray
-        if (matches != null && source.split(' ').size <= 3) {
+        if (matches != null && isShortPhrase) {
             for (el in matches) {
                 val m = el as? JsonObject ?: continue
                 val seg = m.optString("segment")
                 val trans = m.optString("translation")
                 val quality = (m["quality"] as? JsonPrimitive)?.doubleOrNull ?: 0.0
-                if (seg.equals(source.trim(), ignoreCase = true) && quality >= 50.0 && !trans.equals(source.trim(), ignoreCase = true)) {
+                if (seg.equals(sourceTrimmed, ignoreCase = true) && quality >= 50.0 && !trans.equals(sourceTrimmed, ignoreCase = true)) {
                     addCandidate(trans)
                 }
                 if (candidates.size >= 3) break
             }
         }
 
-        return candidates.take(3).joinToString(", ")
+        return if (isShortPhrase) candidates.take(3).joinToString(", ") else candidates.firstOrNull().orEmpty()
     }
 
     fun parseDictionaryJson(rawJson: String, fallbackWord: String): DictInfo {
@@ -290,7 +337,4 @@ object FreeTranslator {
             if (s.isNotEmpty() && target.size < limit) target.add(s)
         }
     }
-
-    private fun JsonObject.optString(key: String): String =
-        (this[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content?.trim().orEmpty()
 }

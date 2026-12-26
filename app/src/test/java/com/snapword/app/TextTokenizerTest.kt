@@ -35,4 +35,16 @@ class TextTokenizerTest {
         assertFalse(TextTokenizer.isUsefulClipboardText("a"))
         assertFalse(TextTokenizer.isUsefulClipboardText("   "))
     }
+
+    @Test
+    fun stripsUrlsAndNormalizesCurlyApostrophes() {
+        val msg = "I don’t think https://example.com/path?a=1 is right, check www.test.org or hi@test.com"
+        val tokens = TextTokenizer.extractPickableWords(msg)
+        assertTrue(tokens.contains("don't"))
+        assertFalse(tokens.any { it.equals("https", ignoreCase = true) })
+        assertFalse(tokens.any { it.equals("www", ignoreCase = true) })
+        assertFalse(tokens.any { it.equals("com", ignoreCase = true) })
+        assertFalse(tokens.any { it.equals("org", ignoreCase = true) })
+        assertFalse(tokens.any { it.equals("hi", ignoreCase = true) })
+    }
 }

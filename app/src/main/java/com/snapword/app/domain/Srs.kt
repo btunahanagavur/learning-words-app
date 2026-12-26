@@ -49,7 +49,7 @@ object Srs {
             Grade.GOOD -> {
                 interval = when (reps) {
                     0 -> 1
-                    1 -> 3
+                    1 -> max(3, entry.srsInterval + 1)
                     else -> max(entry.srsInterval + 1, (entry.srsInterval * ease).roundToInt())
                 }
                 reps += 1
@@ -87,9 +87,10 @@ object Srs {
     }
 
     fun dueLabel(entry: WordEntry, now: Long = System.currentTimeMillis()): String {
-        if (entry.learned) return "Öğrenildi"
+        if (entry.suspended) return "Askıda"
         val diff = entry.dueAt - now
         if (diff <= 0) return "Tekrar zamanı"
+        if (entry.learned) return "Öğrenildi"
         val days = (diff / DAY_MS).toInt()
         return when {
             days == 0 -> "Bugün tekrar"

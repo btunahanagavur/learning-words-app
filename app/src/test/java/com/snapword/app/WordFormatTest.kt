@@ -35,4 +35,29 @@ class WordFormatTest {
         assertEquals("Read a book.", pairs[0].en)
         assertEquals("", pairs[0].tr)
     }
+
+    @Test
+    fun mergeWordFieldsNeverMismatchesExamplePairs() {
+        val base = WordEntry(
+            word = "run",
+            turkish = "koşmak",
+            exampleEn = "I run every morning.",
+            exampleTr = "Her sabah koşarım."
+        )
+        val incomingNewEnWithoutTr = WordEntry(
+            word = "run",
+            turkish = "koşmak",
+            exampleEn = "She runs a big company.",
+            exampleTr = ""
+        )
+        val merged = WordFormat.mergeWordFields(base, incomingNewEnWithoutTr, preferEnrichment = true)
+        assertEquals("She runs a big company.", merged.exampleEn)
+        // Must NOT inherit unrelated old Turkish translation!
+        assertEquals("", merged.exampleTr)
+
+        val sameEnWithMissingTr = incomingNewEnWithoutTr.copy(exampleEn = "I run every morning.")
+        val mergedSame = WordFormat.mergeWordFields(base, sameEnWithMissingTr, preferEnrichment = true)
+        assertEquals("I run every morning.", mergedSame.exampleEn)
+        assertEquals("Her sabah koşarım.", mergedSame.exampleTr)
+    }
 }

@@ -1,12 +1,11 @@
 package com.snapword.app.ui.popup
 
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -37,24 +36,28 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,32 +69,42 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapword.app.SnapWordApp
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.data.repository.SentenceLookupEvent
 import com.snapword.app.domain.Speaker
-import com.snapword.app.domain.TextTokenizer
-import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import com.snapword.app.ui.MainActivity
 import com.snapword.app.ui.components.CefrBadge
 import com.snapword.app.ui.components.PillBadge
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
 import com.snapword.app.ui.theme.SnapTheme
 import com.snapword.app.ui.theme.SnapWordTheme
-import kotlinx.coroutines.launch
+import com.snapword.app.worker.EnrichWordWorker
 
 /**
  * Herhangi bir uygulamada kelime seçilince, paylaşıldığında veya Quick Settings Tile'a dokunulduğunda
- * açılan transparan Compose Bottom Sheet popup.
- * - Uzun WhatsApp/Instagram mesajlarını tıklanabilir kelime chip'lerine böler.
- * - Android 10+ pano okuma kuralına uyarak pencere odağı kazanınca panoyu okur.
+ * açılan transparan Compose Bottom Sheet popup (v4.2).
+ * - LookupViewModel ile ekran döndürme/tema değişiminde state korunur.
+ * - Pano odak kontrolü onNewIntent dahil her durumda takılmadan çalışır.
+ * - Uzun mesajlarda "Tümünü çevir" gerçek cümle çevirisi + öğrenmeye değer 3 kelime üretir.
+ * - Alt eylem çubuğu sabit (sticky) durur; "Geri Al" asla ekran dışına kaymaz.
  */
 class ProcessTextActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
-    private var incomingText by mutableStateOf("")
-    private var pendingClipboardRead by mutableStateOf(false)
-    private var clipboardChecked by mutableStateOf(false)
-    private var triggerCounter by mutableIntStateOf(0)
+    private var pendingClipboardRead = false
+
+    private val vm: LookupViewModel by viewModels {
+        val app = application as SnapWordApp
+        val c = app.container
+        LookupViewModel.factory(
+            repository = c.repository,
+            pipeline = c.translationPipeline,
+            autoSaveProvider = { c.prefs.settings.value.autoSave },
+            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) }
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -99,19 +112,45 @@ class ProcessTextActivity : ComponentActivity() {
 
         val container = (application as SnapWordApp).container
         speaker = Speaker(this) { container.prefs.settings.value.speechRate }
-        handleIncomingIntent(intent)
+        if (savedInstanceState == null || !vm.hasRequest) {
+            handleIncomingIntent(intent)
+        }
 
         setContent {
             val settings by container.prefs.settings.collectAsStateWithLifecycle()
+            val uiState by vm.state.collectAsStateWithLifecycle()
+            var spokenKey by remember { mutableStateOf("") }
+
+            LaunchedEffect(uiState.event, settings.autoSpeak, uiState.requestSeq) {
+                val ready = uiState.event as? LookupEvent.Ready ?: return@LaunchedEffect
+                val key = "${uiState.requestSeq}:${uiState.activeQuery}"
+                if (settings.autoSpeak && spokenKey != key) {
+                    spokenKey = key
+                    speaker.speak(ready.entry.word)
+                }
+            }
+
             SnapWordTheme(themeMode = settings.themeMode, updateSystemBars = false) {
                 PopupSheetContent(
-                    rawInput = incomingText,
-                    triggerKey = triggerCounter,
-                    waitingForClipboard = pendingClipboardRead && !clipboardChecked,
+                    uiState = uiState,
                     autoSave = settings.autoSave,
-                    autoSpeak = settings.autoSpeak,
-                    app = application as SnapWordApp,
                     onSpeak = { speaker.speak(it) },
+                    onSelectWord = vm::selectWordFromMessage,
+                    onTranslateSentence = vm::translateWholeMessage,
+                    onSubmitManual = vm::submitManualQuery,
+                    onRefresh = vm::refreshCurrent,
+                    onRetry = vm::retryCurrent,
+                    onSaveManual = vm::saveManual,
+                    onUndo = vm::undo,
+                    onOpenSettings = {
+                        startActivity(
+                            Intent(this, MainActivity::class.java).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_SETTINGS)
+                            }
+                        )
+                        finish()
+                    },
                     onDismiss = { finish() }
                 )
             }
@@ -126,15 +165,7 @@ class ProcessTextActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && pendingClipboardRead) {
-            pendingClipboardRead = false
-            val clipText = readClipboardText()
-            if (clipText.isNotBlank()) {
-                incomingText = clipText
-                triggerCounter++
-            }
-            clipboardChecked = true
-        }
+        if (hasFocus) consumeClipboard()
     }
 
     override fun onDestroy() {
@@ -145,10 +176,10 @@ class ProcessTextActivity : ComponentActivity() {
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         if (intent.action == ACTION_CLIPBOARD_POPUP) {
-            incomingText = ""
             pendingClipboardRead = true
-            clipboardChecked = false
-            triggerCounter++
+            vm.startWaitingForClipboard()
+            // P0-7: Popup already focused onNewIntent won't emit onWindowFocusChanged again
+            if (hasWindowFocus()) consumeClipboard()
             return
         }
         val text = when (intent.action) {
@@ -158,17 +189,14 @@ class ProcessTextActivity : ComponentActivity() {
                 ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         }.trim()
         pendingClipboardRead = false
-        clipboardChecked = true
-        incomingText = text
-        triggerCounter++
+        vm.startWithText(text)
     }
 
-    private fun readClipboardText(): String = runCatching {
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return@runCatching ""
-        val clip = cm.primaryClip ?: return@runCatching ""
-        if (clip.itemCount <= 0) return@runCatching ""
-        clip.getItemAt(0).coerceToText(this)?.toString()?.trim().orEmpty()
-    }.getOrDefault("")
+    private fun consumeClipboard() {
+        if (!pendingClipboardRead) return
+        pendingClipboardRead = false
+        vm.onClipboardResolved(ClipboardReader.readText(this))
+    }
 
     companion object {
         const val ACTION_CLIPBOARD_POPUP = "com.snapword.app.ACTION_CLIPBOARD_POPUP"
@@ -179,63 +207,27 @@ class ProcessTextActivity : ComponentActivity() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PopupSheetContent(
-    rawInput: String,
-    triggerKey: Int,
-    waitingForClipboard: Boolean,
+    uiState: LookupUiState,
     autoSave: Boolean,
-    autoSpeak: Boolean,
-    app: SnapWordApp,
     onSpeak: (String) -> Unit,
+    onSelectWord: (String) -> Unit,
+    onTranslateSentence: () -> Unit,
+    onSubmitManual: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    onSaveManual: () -> Unit,
+    onUndo: () -> Unit,
+    onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val container = app.container
-    val scope = rememberCoroutineScope()
     val colors = SnapTheme.colors
-
-    val pickableWords = remember(rawInput) {
-        if (TextTokenizer.shouldOfferWordPicker(rawInput)) TextTokenizer.extractPickableWords(rawInput)
-        else emptyList()
-    }
-    var activeQuery by remember(rawInput, triggerKey) {
-        mutableStateOf(if (pickableWords.isEmpty()) rawInput.trim() else "")
-    }
-    var manualBoxText by remember(triggerKey) { mutableStateOf("") }
-    var event by remember { mutableStateOf<LookupEvent?>(null) }
-    var refreshKey by remember { mutableIntStateOf(0) }
-    var savedManually by remember { mutableStateOf(false) }
-    var undone by remember { mutableStateOf(false) }
-    var lastUpsert by remember { mutableStateOf<UpsertResult?>(null) }
-    var spokenKey by remember { mutableStateOf("") }
+    var manualBoxText by remember(uiState.requestSeq) { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { visible = true }
 
-    LaunchedEffect(activeQuery, triggerKey, refreshKey) {
-        val q = activeQuery.trim()
-        if (q.isEmpty()) {
-            event = null
-            return@LaunchedEffect
-        }
-        savedManually = false
-        undone = false
-        lastUpsert = null
-        event = LookupEvent.Loading(q)
-        container.translationPipeline.lookupAndEnrich(
-            rawText = q,
-            forceRefresh = refreshKey > 0,
-            autoSave = autoSave
-        ).collect { incoming ->
-            event = incoming
-            if (incoming is LookupEvent.Ready) {
-                incoming.upsertResult?.let { lastUpsert = it }
-                val currentSpeakKey = "$triggerKey:$q"
-                if (autoSpeak && spokenKey != currentSpeakKey) {
-                    spokenKey = currentSpeakKey
-                    onSpeak(incoming.entry.word)
-                }
-            }
-        }
-    }
+    val readyEvent = uiState.event as? LookupEvent.Ready
+    val showStickyWordFooter = readyEvent != null
 
     Box(
         modifier = Modifier
@@ -255,7 +247,7 @@ private fun PopupSheetContent(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 620.dp)
+                    .heightIn(max = 640.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -270,185 +262,289 @@ private fun PopupSheetContent(
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .imePadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Drag handle
-                    Box(
+                    // Scrollable main content
+                    Column(
                         modifier = Modifier
-                            .width(42.dp)
-                            .height(4.dp)
-                            .background(colors.cardBorder, RoundedCornerShape(999.dp))
-                            .align(Alignment.CenterHorizontally)
-                    )
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Drag handle indicator
+                        Box(
+                            modifier = Modifier
+                                .width(42.dp)
+                                .height(4.dp)
+                                .background(colors.cardBorder, RoundedCornerShape(999.dp))
+                                .align(Alignment.CenterHorizontally)
+                        )
 
-                    // Multi-word picker strip for copied WhatsApp / Instagram messages
-                    if (pickableWords.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Mesajdan kelime seç",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                modifier = Modifier.weight(1f)
-                            )
-                            IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                        // Multi-word picker strip for copied WhatsApp / Instagram messages
+                        if (uiState.pickableWords.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Mesajdan kelime seç",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                                }
                             }
-                        }
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            pickableWords.forEach { token ->
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                uiState.pickableWords.forEach { token ->
+                                    FilterChip(
+                                        selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
+                                        onClick = { onSelectWord(token) },
+                                        label = { Text(token) }
+                                    )
+                                }
                                 FilterChip(
-                                    selected = activeQuery.equals(token, ignoreCase = true),
-                                    onClick = {
-                                        refreshKey = 0
-                                        activeQuery = token
+                                    selected = uiState.sentenceMode,
+                                    onClick = onTranslateSentence,
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Rounded.Translate,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
                                     },
-                                    label = { Text(token) }
+                                    label = { Text("Tümünü çevir") }
                                 )
                             }
-                            FilterChip(
-                                selected = activeQuery == rawInput.trim(),
-                                onClick = {
-                                    refreshKey = 0
-                                    activeQuery = rawInput.trim()
-                                },
-                                label = { Text("Tümünü çevir") }
-                            )
                         }
-                    }
 
-                    // Empty clipboard / inline manual quick input
-                    if (waitingForClipboard) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                            Text("Pano kontrol ediliyor...", style = MaterialTheme.typography.bodyMedium)
-                        }
-                    } else if (pickableWords.isEmpty() && activeQuery.isBlank()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        // Empty clipboard / inline manual quick input
+                        if (uiState.waitingForClipboard) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 18.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                                Text("Pano kontrol ediliyor...", style = MaterialTheme.typography.bodyMedium)
+                            }
+                        } else if (uiState.pickableWords.isEmpty() && uiState.activeQuery.isBlank() && !uiState.sentenceMode) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "SnapWord Hızlı Çeviri",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(onClick = onDismiss) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                                }
+                            }
                             Text(
-                                text = "SnapWord Hızlı Çeviri",
-                                style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.weight(1f)
+                                text = "Panoda uygun metin bulunamadı. Çevirmek istediğin kelimeyi veya mesajı yaz:",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            IconButton(onClick = onDismiss) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                            OutlinedTextField(
+                                value = manualBoxText,
+                                onValueChange = { manualBoxText = it },
+                                placeholder = { Text("Örn: resilient, give up...") },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            TactileButton(
+                                onClick = { onSubmitManual(manualBoxText) },
+                                enabled = manualBoxText.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text("Çevir & Kaydet")
                             }
                         }
-                        Text(
-                            text = "Panoda uygun metin bulunamadı. Çevirmek istediğin kelimeyi veya mesajı yaz:",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        OutlinedTextField(
-                            value = manualBoxText,
-                            onValueChange = { manualBoxText = it },
-                            placeholder = { Text("Örn: resilient, give up...") },
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        TactileButton(
-                            onClick = {
-                                if (manualBoxText.isNotBlank()) {
-                                    refreshKey = 0
-                                    activeQuery = manualBoxText.trim()
-                                }
-                            },
-                            enabled = manualBoxText.isNotBlank(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("Çevir & Kaydet")
-                        }
-                    }
 
-                    // Active lookup state
-                    when (val state = event) {
-                        null -> Unit
-                        is LookupEvent.Loading -> {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp)
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 3.dp)
-                                Column {
-                                    Text(text = state.query, style = MaterialTheme.typography.titleLarge)
+                        // Sentence translation mode (P2-2)
+                        if (uiState.sentenceMode) {
+                            when (val sev = uiState.sentenceEvent) {
+                                null, is SentenceLookupEvent.Loading -> {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+                                        Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                }
+                                is SentenceLookupEvent.Error -> {
                                     Text(
-                                        text = "Çevriliyor...",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = sev.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.dangerRed
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (sev.isConfigError) {
+                                            TactileSecondaryButton(
+                                                onClick = onOpenSettings,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Ayarlar")
+                                            }
+                                        }
+                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
+                                is SentenceLookupEvent.Ready -> {
+                                    val res = sev.result
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        PillBadge(
+                                            text = sev.source.badge,
+                                            backgroundColor = if (sev.source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
+                                            contentColor = if (sev.source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = "Deftere otomatik kaydedilmez",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = res.translation,
+                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                            Text(
+                                                text = res.original,
+                                                style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    if (res.keyWords.isNotEmpty()) {
+                                        Text(
+                                            text = "Öğrenmeye değer kelimeler (kaydetmek için dokun)",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            res.keyWords.forEach { kw ->
+                                                AssistChip(
+                                                    onClick = { onSelectWord(kw.word) },
+                                                    label = {
+                                                        Text(
+                                                            if (kw.turkish.isNotBlank()) "${kw.word} · ${kw.turkish}" else kw.word
+                                                        )
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            // Single-word lookup state
+                            when (val state = uiState.event) {
+                                null -> Unit
+                                is LookupEvent.Loading -> {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 3.dp)
+                                        Column {
+                                            Text(text = state.query, style = MaterialTheme.typography.titleLarge)
+                                            Text(
+                                                text = "Çevriliyor...",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+
+                                is LookupEvent.Error -> {
+                                    Text(
+                                        text = state.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.dangerRed
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (state.isConfigError) {
+                                            TactileSecondaryButton(
+                                                onClick = onOpenSettings,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Ayarlar")
+                                            }
+                                        }
+                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
+
+                                is LookupEvent.Ready -> {
+                                    PopupWordDetails(
+                                        entry = state.entry,
+                                        source = state.source,
+                                        isEnriching = state.isEnriching,
+                                        enrichingWithAi = state.enrichingWithAi,
+                                        enrichmentNote = state.enrichmentNote,
+                                        isConfigWarning = state.isConfigWarning,
+                                        showCloseIcon = uiState.pickableWords.isEmpty(),
+                                        onSpeak = onSpeak,
+                                        onRefresh = onRefresh,
+                                        onOpenSettings = onOpenSettings,
+                                        onDismiss = onDismiss
                                     )
                                 }
                             }
                         }
+                    }
 
-                        is LookupEvent.Error -> {
-                            Text(
-                                text = state.message,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.dangerRed
-                            )
-                            TactileButton(onClick = { refreshKey++ }, modifier = Modifier.fillMaxWidth()) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Text("Tekrar Dene")
-                            }
-                        }
-
-                        is LookupEvent.Ready -> {
-                            val entry = state.entry
-                            PopupWordBody(
-                                entry = entry,
-                                source = state.source,
-                                isEnriching = state.isEnriching,
-                                enrichmentNote = state.enrichmentNote,
-                                autoSave = autoSave,
-                                savedManually = savedManually,
-                                undone = undone,
-                                showCloseIcon = pickableWords.isEmpty(),
-                                onSpeak = onSpeak,
-                                onRefresh = { refreshKey++ },
-                                onSaveManual = {
-                                    scope.launch {
-                                        val res = container.repository.upsertWord(
-                                            entry = entry,
-                                            overwriteContent = false,
-                                            incrementLookup = true
-                                        )
-                                        lastUpsert = res
-                                        savedManually = true
-                                        undone = false
-                                    }
-                                },
-                                onUndo = {
-                                    val u = lastUpsert ?: return@PopupWordBody
-                                    scope.launch {
-                                        if (u.previous != null) {
-                                            container.repository.restoreWord(u.previous)
-                                        } else {
-                                            container.repository.deleteWord(u.id)
-                                        }
-                                        undone = true
-                                        savedManually = false
-                                    }
-                                },
-                                onDismiss = onDismiss
-                            )
-                        }
+                    // Sticky bottom action bar (P2-4)
+                    if (showStickyWordFooter) {
+                        HorizontalDivider(color = colors.cardBorder.copy(alpha = 0.7f))
+                        PopupStickyFooter(
+                            autoSave = autoSave,
+                            savedManually = uiState.savedManually,
+                            undone = uiState.undone,
+                            onSaveManual = onSaveManual,
+                            onUndo = onUndo,
+                            onDismiss = onDismiss
+                        )
                     }
                 }
             }
@@ -457,19 +553,17 @@ private fun PopupSheetContent(
 }
 
 @Composable
-private fun PopupWordBody(
+private fun PopupWordDetails(
     entry: WordEntry,
     source: LookupSource,
     isEnriching: Boolean,
+    enrichingWithAi: Boolean,
     enrichmentNote: String?,
-    autoSave: Boolean,
-    savedManually: Boolean,
-    undone: Boolean,
+    isConfigWarning: Boolean,
     showCloseIcon: Boolean,
     onSpeak: (String) -> Unit,
     onRefresh: () -> Unit,
-    onSaveManual: () -> Unit,
-    onUndo: () -> Unit,
+    onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = SnapTheme.colors
@@ -525,7 +619,7 @@ private fun PopupWordBody(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
                 Text(
-                    text = "AI ile zenginleştiriliyor...",
+                    text = if (enrichingWithAi) "AI ile zenginleştiriliyor..." else "Örnekler zenginleştiriliyor...",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -534,8 +628,13 @@ private fun PopupWordBody(
             Text(
                 text = enrichmentNote,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isConfigWarning) colors.dangerRed else MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (isConfigWarning) {
+                TextButton(onClick = onOpenSettings) {
+                    Text("Ayarlar", style = MaterialTheme.typography.labelSmall)
+                }
+            }
         }
     }
 
@@ -544,6 +643,21 @@ private fun PopupWordBody(
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.primary
     )
+
+    if (entry.contextSentence.isNotBlank()) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = colors.softAccentBg.copy(alpha = 0.45f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Bağlam: \"${entry.contextSentence}\"",
+                style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+            )
+        }
+    }
 
     if (examples.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -593,34 +707,75 @@ private fun PopupWordBody(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
 
-    Spacer(Modifier.height(2.dp))
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+@Composable
+private fun PopupStickyFooter(
+    autoSave: Boolean,
+    savedManually: Boolean,
+    undone: Boolean,
+    onSaveManual: () -> Unit,
+    onUndo: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = SnapTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (autoSave || savedManually) {
             if (!undone) {
-                TactileSecondaryButton(onClick = onUndo, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Geri Al")
-                }
-            } else {
-                TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Tekrar Kaydet")
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = colors.successGreen,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Defterine kaydedildi",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.successGreen
+                    )
                 }
             }
-            TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                Text(if (undone) "Kapat" else "Kaydedildi ✓")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (!undone) {
+                    TactileSecondaryButton(onClick = onUndo, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Geri Al")
+                    }
+                } else {
+                    TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Tekrar Kaydet")
+                    }
+                }
+                TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text(if (undone) "Kapat" else "Tamam")
+                }
             }
         } else {
-            TactileSecondaryButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                Text("Kapat")
-            }
-            TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Defterime Kaydet")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                TactileSecondaryButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text("Kapat")
+                }
+                TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Defterime Kaydet")
+                }
             }
         }
     }

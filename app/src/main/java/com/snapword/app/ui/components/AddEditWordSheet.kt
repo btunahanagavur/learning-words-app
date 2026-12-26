@@ -105,9 +105,11 @@ fun AddEditWordSheet(
     var previewEntry by remember { mutableStateOf<WordEntry?>(null) }
     var previewSource by remember { mutableStateOf<LookupSource?>(null) }
     var previewEnriching by remember { mutableStateOf(false) }
+    var previewEnrichingWithAi by remember { mutableStateOf(false) }
     var previewNote by remember { mutableStateOf<String?>(null) }
     var previewUpsert by remember { mutableStateOf<UpsertResult?>(null) }
     var previewUndone by remember { mutableStateOf(false) }
+    var quickLookupJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     // Manual / Edit state
     var word by remember { mutableStateOf(editingWord?.word.orEmpty()) }
@@ -121,6 +123,7 @@ fun AddEditWordSheet(
     var antonyms by remember { mutableStateOf(editingWord?.antonyms.orEmpty()) }
     var tags by remember { mutableStateOf(editingWord?.tags.orEmpty()) }
     var note by remember { mutableStateOf(editingWord?.note.orEmpty()) }
+    var contextSentence by remember { mutableStateOf(editingWord?.contextSentence.orEmpty()) }
     var manualBusy by remember { mutableStateOf(false) }
     var fillBusy by remember { mutableStateOf(false) }
     var manualError by remember { mutableStateOf<String?>(null) }
@@ -131,18 +134,20 @@ fun AddEditWordSheet(
             quickError = "Bir kelime yaz."
             return
         }
+        quickLookupJob?.cancel()
         quickBusy = true
         quickError = null
         previewUndone = false
         previewNote = null
         previewUpsert = null
-        scope.launch {
+        quickLookupJob = scope.launch {
             pipeline.lookupAndEnrich(
                 rawText = clean,
                 forceRefresh = false,
                 autoSave = true,
                 initialTags = quickTags.trim()
             ).collect { event ->
+                if (previewUndone && event is LookupEvent.Ready) return@collect
                 when (event) {
                     is LookupEvent.Loading -> {
                         previewEnriching = true
@@ -151,6 +156,7 @@ fun AddEditWordSheet(
                         previewEntry = event.entry
                         previewSource = event.source
                         previewEnriching = event.isEnriching
+                        previewEnrichingWithAi = event.enrichingWithAi
                         previewNote = event.enrichmentNote
                         event.upsertResult?.let { previewUpsert = it }
                     }
@@ -214,6 +220,7 @@ fun AddEditWordSheet(
                     sourceLabel = Srs.dueLabel(editingWord),
                     isAiSource = false,
                     isEnriching = false,
+                    enrichingWithAi = false,
                     noteText = if (editingWord.correctCount + editingWord.wrongCount > 0) {
                         "${editingWord.correctCount} doğru • ${editingWord.wrongCount} yanlış"
                     } else null,
@@ -304,6 +311,7 @@ fun AddEditWordSheet(
                             sourceLabel = previewSource?.badge ?: "Kaydedildi",
                             isAiSource = previewSource == LookupSource.AI,
                             isEnriching = previewEnriching,
+                            enrichingWithAi = previewEnrichingWithAi,
                             noteText = previewNote,
                             onSpeak = onSpeak
                         )
@@ -316,9 +324,13 @@ fun AddEditWordSheet(
                                 TactileSecondaryButton(
                                     onClick = {
                                         val u = previewUpsert ?: return@TactileSecondaryButton
+                                        quickLookupJob?.cancel()
+                                        quickLookupJob = null
+                                        quickBusy = false
+                                        previewEnriching = false
+                                        previewUndone = true
                                         scope.launch {
                                             onUndoQuickSave(u)
-                                            previewUndone = true
                                         }
                                     },
                                     modifier = Modifier.weight(1f)
@@ -644,6 +656,13 @@ fun AddEditWordSheet(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    OutlinedTextField(
+                        value = contextSentence,
+                        onValueChange = { contextSentence = it },
+                        label = { Text("Görüldüğü bağlam cümlesi (opsiyonel)") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
                     manualError?.let {
                         Text(
@@ -673,7 +692,8 @@ fun AddEditWordSheet(
                                 synonyms = synonyms.trim(),
                                 antonyms = antonyms.trim(),
                                 tags = tags.trim(),
-                                note = note.trim()
+                                note = note.trim(),
+                                contextSentence = contextSentence.trim()
                             )
                             scope.launch {
                                 val ok = onSaveManual(entry)
@@ -720,6 +740,7 @@ private fun WordPreviewCard(
     sourceLabel: String,
     isAiSource: Boolean,
     isEnriching: Boolean,
+    enrichingWithAi: Boolean,
     noteText: String?,
     onSpeak: (String) -> Unit
 ) {
@@ -773,7 +794,7 @@ private fun WordPreviewCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
                     Text(
-                        text = "AI ile zenginleştiriliyor...",
+                        text = if (enrichingWithAi) "AI ile zenginleştiriliyor..." else "Örnekler zenginleştiriliyor...",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -792,6 +813,21 @@ private fun WordPreviewCard(
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.primary
         )
+
+        if (entry.contextSentence.isNotBlank()) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = colors.softAccentBg.copy(alpha = 0.45f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Bağlam: \"${entry.contextSentence}\"",
+                    style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
+        }
 
         if (examples.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

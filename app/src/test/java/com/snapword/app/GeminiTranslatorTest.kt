@@ -72,4 +72,24 @@ class GeminiTranslatorTest {
         assertFalse(entry.exampleEn.isBlank())
         assertEquals(1, WordFormat.examples(entry).size)
     }
+
+    @Test
+    fun parseSentenceResultExtractsTranslationAndKeyWords() {
+        val raw = """
+            ```json
+            {
+              "translation": "Baskı altında oldukça dayanıklı kaldı.",
+              "keyWords": [
+                { "word": "resilient", "turkish": "dayanıklı" },
+                { "word": "pressure", "turkish": "baskı" }
+              ]
+            }
+            ```
+        """.trimIndent()
+        val parsed = GeminiTranslator.parseSentenceResult(raw, "She stayed quite resilient under pressure.")
+        assertEquals("Baskı altında oldukça dayanıklı kaldı.", parsed.translation)
+        assertEquals(2, parsed.keyWords.size)
+        assertEquals("resilient", parsed.keyWords[0].word)
+        assertEquals("dayanıklı", parsed.keyWords[0].turkish)
+    }
 }

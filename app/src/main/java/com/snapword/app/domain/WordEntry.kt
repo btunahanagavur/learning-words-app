@@ -47,11 +47,20 @@ data class WordEntry(
     val dueAt: Long = System.currentTimeMillis(),
     val lastReviewedAt: Long = 0L,
     val correctCount: Int = 0,
-    val wrongCount: Int = 0
+    val wrongCount: Int = 0,
+    val contextSentence: String = "",
+    val suspended: Boolean = false,
+    val enrichState: String = ENRICH_DONE
 ) {
-    val isDue: Boolean get() = !learned && dueAt <= System.currentTimeMillis()
+    val isDue: Boolean get() = !suspended && dueAt <= System.currentTimeMillis()
 
     fun tagList(): List<String> = WordFormat.tagList(tags)
+
+    companion object {
+        const val ENRICH_PENDING = "PENDING"
+        const val ENRICH_DONE = "DONE"
+        const val ENRICH_FAILED = "FAILED"
+    }
 }
 
 data class UpsertResult(

@@ -5,13 +5,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.longOrNull
 
 /**
  * Kelime defterini JSON (v3 tam yedek), CSV, Anki TSV ve düz metin olarak dışa/içe aktarır.
@@ -50,7 +44,9 @@ object BackupManager {
         val dueAt: Long = 0L,
         val lastReviewedAt: Long = 0L,
         val correctCount: Int = 0,
-        val wrongCount: Int = 0
+        val wrongCount: Int = 0,
+        val contextSentence: String = "",
+        val suspended: Boolean = false
     )
 
     @Serializable
@@ -87,7 +83,9 @@ object BackupManager {
                     dueAt = w.dueAt,
                     lastReviewedAt = w.lastReviewedAt,
                     correctCount = w.correctCount,
-                    wrongCount = w.wrongCount
+                    wrongCount = w.wrongCount,
+                    contextSentence = w.contextSentence,
+                    suspended = w.suspended
                 )
             }
         )
@@ -138,7 +136,9 @@ object BackupManager {
                     dueAt = obj.optLong("dueAt", now),
                     lastReviewedAt = obj.optLong("lastReviewedAt", 0L),
                     correctCount = obj.optInt("correctCount", 0).coerceAtLeast(0),
-                    wrongCount = obj.optInt("wrongCount", 0).coerceAtLeast(0)
+                    wrongCount = obj.optInt("wrongCount", 0).coerceAtLeast(0),
+                    contextSentence = obj.optString("contextSentence"),
+                    suspended = obj.optBoolean("suspended", false)
                 )
             )
         }
@@ -266,21 +266,4 @@ object BackupManager {
             .replace("\r\n", "<br>")
             .replace("\n", "<br>")
             .replace("\r", "<br>")
-
-    private fun JsonObject.optString(key: String): String =
-        (this[key] as? JsonPrimitive)?.takeIf { !it.isString || it.content != "null" }?.let {
-            if (it is kotlinx.serialization.json.JsonNull) "" else it.content
-        }.orEmpty()
-
-    private fun JsonObject.optBoolean(key: String, default: Boolean): Boolean =
-        (this[key] as? JsonPrimitive)?.booleanOrNull ?: default
-
-    private fun JsonObject.optInt(key: String, default: Int): Int =
-        (this[key] as? JsonPrimitive)?.intOrNull ?: default
-
-    private fun JsonObject.optLong(key: String, default: Long): Long =
-        (this[key] as? JsonPrimitive)?.longOrNull ?: default
-
-    private fun JsonObject.optDouble(key: String, default: Double): Double =
-        (this[key] as? JsonPrimitive)?.doubleOrNull ?: default
 }

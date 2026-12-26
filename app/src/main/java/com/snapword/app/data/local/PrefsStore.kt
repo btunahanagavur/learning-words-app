@@ -6,10 +6,14 @@ import com.snapword.app.domain.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 data class AppSettings(
     val hasApiKey: Boolean = false,
+    val apiKeyError: Boolean = false,
+    val apiKeyMemoryOnly: Boolean = false,
     val model: String = PrefsStore.DEFAULT_MODEL,
+    val onlineEnrichment: Boolean = true,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val reminderEnabled: Boolean = false,
@@ -47,8 +51,11 @@ class PrefsStore(
         }.getOrDefault(ThemeMode.SYSTEM)
 
         return AppSettings(
-            hasApiKey = secretStore.getApiKey().isNotBlank(),
+            hasApiKey = secretStore.hasStoredKey(),
+            apiKeyError = secretStore.hasDecryptError(),
+            apiKeyMemoryOnly = secretStore.isMemoryOnly(),
             model = model,
+            onlineEnrichment = sp.getBoolean(KEY_ONLINE_ENRICHMENT, true),
             autoSave = sp.getBoolean(KEY_AUTO_SAVE, true),
             autoSpeak = sp.getBoolean(KEY_AUTO_SPEAK, false),
             reminderEnabled = sp.getBoolean(KEY_REMINDER_ENABLED, false),
@@ -62,76 +69,95 @@ class PrefsStore(
         )
     }
 
-    private fun refresh() {
-        _settings.value = loadSettings()
+    fun getApiKey(): String {
+        val key = secretStore.getApiKey()
+        if (secretStore.hasDecryptError()) {
+            _settings.update { it.copy(apiKeyError = true) }
+        }
+        return key
     }
 
-    fun getApiKey(): String = secretStore.getApiKey()
-
-    fun setApiKey(key: String) {
-        secretStore.setApiKey(key)
-        refresh()
+    fun setApiKey(key: String): Boolean {
+        val persisted = secretStore.setApiKey(key)
+        _settings.update {
+            it.copy(
+                hasApiKey = key.isNotBlank(),
+                apiKeyError = false,
+                apiKeyMemoryOnly = secretStore.isMemoryOnly()
+            )
+        }
+        return persisted
     }
 
     fun getModel(): String = _settings.value.model
     fun setModel(model: String) {
-        sp.edit().putString(KEY_MODEL, model.trim().ifEmpty { DEFAULT_MODEL }).apply()
-        refresh()
+        val clean = model.trim().ifEmpty { DEFAULT_MODEL }
+        sp.edit().putString(KEY_MODEL, clean).apply()
+        _settings.update { it.copy(model = clean) }
+    }
+
+    fun setOnlineEnrichment(v: Boolean) {
+        sp.edit().putBoolean(KEY_ONLINE_ENRICHMENT, v).apply()
+        _settings.update { it.copy(onlineEnrichment = v) }
     }
 
     fun setAutoSave(v: Boolean) {
         sp.edit().putBoolean(KEY_AUTO_SAVE, v).apply()
-        refresh()
+        _settings.update { it.copy(autoSave = v) }
     }
 
     fun setAutoSpeak(v: Boolean) {
         sp.edit().putBoolean(KEY_AUTO_SPEAK, v).apply()
-        refresh()
+        _settings.update { it.copy(autoSpeak = v) }
     }
 
     fun setReminderEnabled(v: Boolean) {
         sp.edit().putBoolean(KEY_REMINDER_ENABLED, v).apply()
-        refresh()
+        _settings.update { it.copy(reminderEnabled = v) }
     }
 
     fun setReminderHour(hour: Int) {
-        sp.edit().putInt(KEY_REMINDER_HOUR, hour.coerceIn(0, 23)).apply()
-        refresh()
+        val clamped = hour.coerceIn(0, 23)
+        sp.edit().putInt(KEY_REMINDER_HOUR, clamped).apply()
+        _settings.update { it.copy(reminderHour = clamped) }
     }
 
     fun setSortMode(mode: SortMode) {
         sp.edit().putString(KEY_SORT, mode.name).apply()
-        refresh()
+        _settings.update { it.copy(sortMode = mode) }
     }
 
     fun setFlashReverse(v: Boolean) {
         sp.edit().putBoolean(KEY_FLASH_REVERSE, v).apply()
-        refresh()
+        _settings.update { it.copy(flashReverse = v) }
     }
 
     fun setSpeechRate(rate: Float) {
-        sp.edit().putFloat(KEY_SPEECH_RATE, rate.coerceIn(0.6f, 1.4f)).apply()
-        refresh()
+        val clamped = rate.coerceIn(0.6f, 1.4f)
+        sp.edit().putFloat(KEY_SPEECH_RATE, clamped).apply()
+        _settings.update { it.copy(speechRate = clamped) }
     }
 
     fun setThemeMode(mode: ThemeMode) {
         sp.edit().putString(KEY_THEME_MODE, mode.name).apply()
-        refresh()
+        _settings.update { it.copy(themeMode = mode) }
     }
 
     fun setDailyGoal(goal: Int) {
-        sp.edit().putInt(KEY_DAILY_GOAL, goal.coerceIn(5, 50)).apply()
-        refresh()
+        val clamped = goal.coerceIn(5, 50)
+        sp.edit().putInt(KEY_DAILY_GOAL, clamped).apply()
+        _settings.update { it.copy(dailyGoal = clamped) }
     }
 
     fun setFreeBannerDismissed(v: Boolean) {
         sp.edit().putBoolean(KEY_FREE_BANNER_DISMISSED, v).apply()
-        refresh()
+        _settings.update { it.copy(freeBannerDismissed = v) }
     }
 
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
+        private const val KEY_ONLINE_ENRICHMENT = "online_enrichment"
         private const val KEY_AUTO_SAVE = "auto_save"
         private const val KEY_AUTO_SPEAK = "auto_speak"
         private const val KEY_REMINDER_ENABLED = "reminder_enabled"

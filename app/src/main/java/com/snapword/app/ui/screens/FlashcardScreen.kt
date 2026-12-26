@@ -115,7 +115,7 @@ class FlashcardViewModel(
                 w.tagList().any { SearchFold.fold(it) == tagFold }
             }
             val now = System.currentTimeMillis()
-            val due = byTag.filter { !it.learned && it.dueAt <= now }.sortedBy { it.dueAt }
+            val due = byTag.filter { !it.suspended && it.dueAt <= now }.sortedBy { it.dueAt }
             val finalPractice = practice || (due.isEmpty() && byTag.isNotEmpty())
             val deck = if (finalPractice) byTag.shuffled() else due
 
@@ -161,7 +161,7 @@ class FlashcardViewModel(
         val isCorrect = grade != Srs.Grade.AGAIN
         viewModelScope.launch {
             if (s.practiceMode) {
-                repository.logPracticeReview(card.id, isCorrect)
+                repository.logAnswer(card.id, isCorrect, "practice")
             } else {
                 repository.applyReview(card, grade)
             }
@@ -465,6 +465,15 @@ fun FlashcardScreen(
                                 color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Center
                             )
+                            if (card.contextSentence.isNotBlank()) {
+                                Spacer(Modifier.height(10.dp))
+                                Text(
+                                    text = "Bağlam: \"${card.contextSentence}\"",
+                                    style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                             val examples = WordFormat.examples(card)
                             if (examples.isNotEmpty()) {
                                 Spacer(Modifier.height(14.dp))

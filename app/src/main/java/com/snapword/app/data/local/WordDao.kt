@@ -5,12 +5,22 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+
+data class DailyReviewStatRow(
+    val day: String,
+    val total: Int,
+    val correct: Int
+)
 
 @Dao
 interface WordDao {
     @Query("SELECT * FROM words ORDER BY updated_at DESC")
     fun observeAllWords(): Flow<List<WordEntity>>
+
+    @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
+    fun observeById(id: Long): Flow<WordEntity?>
 
     @Query(
         """
@@ -25,6 +35,39 @@ interface WordDao {
     @Query("SELECT * FROM reviews ORDER BY reviewed_at DESC")
     fun observeAllReviews(): Flow<List<ReviewLogEntity>>
 
+    @Query("SELECT COUNT(*) FROM words")
+    fun observeTotalCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM words WHERE learned = 1")
+    fun observeLearnedCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
+    fun observeDueCount(now: Long): Flow<Int>
+
+    @Query("SELECT * FROM words ORDER BY lookup_count DESC, updated_at DESC LIMIT 5")
+    fun observeMostLooked(): Flow<List<WordEntity>>
+
+    @Query("SELECT * FROM words WHERE wrong_count > 0 ORDER BY wrong_count DESC, correct_count ASC LIMIT 5")
+    fun observeHardest(): Flow<List<WordEntity>>
+
+    @Query("SELECT tags FROM words WHERE tags != ''")
+    fun observeNonEmptyTags(): Flow<List<String>>
+
+    @Query(
+        """
+        SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS day,
+               COUNT(*) AS total,
+               SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
+        FROM reviews
+        GROUP BY day
+        ORDER BY day DESC
+        """
+    )
+    fun observeDailyReviewStats(): Flow<List<DailyReviewStatRow>>
+
+    @Query("SELECT DISTINCT date(created_at / 1000, 'unixepoch', 'localtime') FROM words ORDER BY 1 DESC")
+    fun observeWordCreationDays(): Flow<List<String>>
+
     @Query("SELECT * FROM words WHERE word_lower = :wordLower LIMIT 1")
     suspend fun findByWordLower(wordLower: String): WordEntity?
 
@@ -34,10 +77,10 @@ interface WordDao {
     @Query("SELECT * FROM words ORDER BY updated_at DESC")
     suspend fun getAllWordsOnce(): List<WordEntity>
 
-    @Query("SELECT * FROM words WHERE learned = 0 AND due_at <= :now ORDER BY due_at ASC")
+    @Query("SELECT * FROM words WHERE suspended = 0 AND due_at <= :now ORDER BY due_at ASC")
     suspend fun getDueWordsOnce(now: Long): List<WordEntity>
 
-    @Query("SELECT COUNT(*) FROM words WHERE learned = 0 AND due_at <= :now")
+    @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
     suspend fun getDueCountOnce(now: Long): Int
 
     @Query("SELECT * FROM words WHERE id != :excludeId ORDER BY RANDOM() LIMIT 1")
@@ -49,7 +92,7 @@ interface WordDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertWord(entity: WordEntity): Long
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertRestore(entity: WordEntity): Long
 
     @Update

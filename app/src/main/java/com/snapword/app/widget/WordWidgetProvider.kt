@@ -14,8 +14,11 @@ import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class WordWidgetProvider : AppWidgetProvider() {
 
@@ -23,7 +26,9 @@ class WordWidgetProvider : AppWidgetProvider() {
         val pending = goAsync()
         scope.launch {
             try {
-                updateWidgets(context.applicationContext, manager, appWidgetIds, pickNew = false)
+                withTimeoutOrNull(WIDGET_TIMEOUT_MS) {
+                    updateWidgets(context.applicationContext, manager, appWidgetIds, pickNew = false)
+                }
             } finally {
                 pending.finish()
             }
@@ -37,9 +42,11 @@ class WordWidgetProvider : AppWidgetProvider() {
             val appCtx = context.applicationContext
             scope.launch {
                 try {
-                    val manager = AppWidgetManager.getInstance(appCtx)
-                    val ids = manager.getAppWidgetIds(ComponentName(appCtx, WordWidgetProvider::class.java))
-                    if (ids.isNotEmpty()) updateWidgets(appCtx, manager, ids, pickNew = true)
+                    withTimeoutOrNull(WIDGET_TIMEOUT_MS) {
+                        val manager = AppWidgetManager.getInstance(appCtx)
+                        val ids = manager.getAppWidgetIds(ComponentName(appCtx, WordWidgetProvider::class.java))
+                        if (ids.isNotEmpty()) updateWidgets(appCtx, manager, ids, pickNew = true)
+                    }
                 } finally {
                     pending.finish()
                 }
@@ -51,15 +58,24 @@ class WordWidgetProvider : AppWidgetProvider() {
         const val ACTION_WIDGET_NEXT = "com.snapword.app.ACTION_WIDGET_NEXT"
         private const val WIDGET_PREFS = "snapword_widget"
         private const val KEY_LAST_WORD_ID = "last_word_id"
+        private const val WIDGET_TIMEOUT_MS = 8_000L
+        private const val DEBOUNCE_MS = 500L
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        @Volatile
+        private var debounceJob: Job? = null
 
         fun requestUpdate(context: Context) {
             val appCtx = context.applicationContext
-            scope.launch {
-                val manager = AppWidgetManager.getInstance(appCtx)
-                val ids = manager.getAppWidgetIds(ComponentName(appCtx, WordWidgetProvider::class.java))
-                if (ids.isNotEmpty()) {
-                    updateWidgets(appCtx, manager, ids, pickNew = false)
+            debounceJob?.cancel()
+            debounceJob = scope.launch {
+                delay(DEBOUNCE_MS)
+                withTimeoutOrNull(WIDGET_TIMEOUT_MS) {
+                    val manager = AppWidgetManager.getInstance(appCtx)
+                    val ids = manager.getAppWidgetIds(ComponentName(appCtx, WordWidgetProvider::class.java))
+                    if (ids.isNotEmpty()) {
+                        updateWidgets(appCtx, manager, ids, pickNew = false)
+                    }
                 }
             }
         }
