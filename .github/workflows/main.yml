@@ -28,7 +28,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.8'
 
       - name: Accept Android SDK Licenses
         run: |
@@ -44,11 +44,11 @@ jobs:
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee /tmp/cert.txt
-          grep -q "CN=KelimeKarti Debug" /tmp/cert.txt
+          grep -q "CN=SnapWord Debug" /tmp/cert.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KelimeKarti-APK
+          name: SnapWord-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

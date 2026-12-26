@@ -1,0 +1,591 @@
+package com.snapword.app.ui.screens
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Book
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.TableView
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.snapword.app.data.local.AppSettings
+import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.local.OfflineDictionary
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.ThemeMode
+import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.theme.SnapTheme
+import com.snapword.app.worker.ReminderScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
+private val DAILY_GOAL_OPTIONS = listOf(5, 10, 15, 20, 30)
+private val REMINDER_HOURS = listOf(8, 12, 18, 20, 21, 22)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+    settings: AppSettings,
+    prefs: PrefsStore,
+    repository: WordRepository,
+    offlineDictionary: OfflineDictionary,
+    onSpeakSample: (String) -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val colors = SnapTheme.colors
+
+    var apiKeyText by remember { mutableStateOf(prefs.getApiKey()) }
+    var showKey by remember { mutableStateOf(false) }
+    var modelText by remember { mutableStateOf(settings.model) }
+    var testing by remember { mutableStateOf(false) }
+    var testMessage by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+    var dictMeta by remember { mutableStateOf<DictMeta?>(null) }
+    var showPlainImport by remember { mutableStateOf(false) }
+    var plainInput by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        dictMeta = offlineDictionary.getMeta()
+    }
+
+    // Android 13+ notification permission launcher
+    val notifLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            prefs.setReminderEnabled(true)
+            ReminderScheduler.scheduleNext(context, prefs.settings.value.reminderHour)
+            onShowMessage("Günlük hatırlatma açıldı.")
+        } else {
+            prefs.setReminderEnabled(false)
+            onShowMessage("Bildirim izni verilmediği için hatırlatma açılamadı.")
+        }
+    }
+
+    // Export JSON
+    val exportJsonLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val words = repository.getAllWordsOnce()
+                val content = BackupManager.exportJson(words)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                }
+                words.size
+            }.onSuccess { onShowMessage("$it kelime JSON olarak yedeklendi.") }
+                .onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
+        }
+    }
+
+    // Import JSON
+    val importJsonLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val raw = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        .orEmpty()
+                }
+                val parsed = BackupManager.parseJson(raw)
+                repository.importWords(parsed)
+            }.onSuccess { stats ->
+                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel.")
+            }.onFailure {
+                onShowMessage("JSON okunamadı: ${it.localizedMessage}")
+            }
+        }
+    }
+
+    // Export CSV
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val words = repository.getAllWordsOnce()
+                val content = BackupManager.exportCsv(words)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                }
+                words.size
+            }.onSuccess { onShowMessage("$it kelime CSV olarak dışa aktarıldı.") }
+                .onFailure { onShowMessage("CSV hatası: ${it.localizedMessage}") }
+        }
+    }
+
+    // Export Anki TSV
+    val exportAnkiLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/tab-separated-values")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val words = repository.getAllWordsOnce()
+                val content = BackupManager.exportAnkiTsv(words)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                }
+                words.size
+            }.onSuccess { onShowMessage("$it kelime Anki destesi olarak aktarıldı.") }
+                .onFailure { onShowMessage("Anki aktarma hatası: ${it.localizedMessage}") }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 12.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Ayarlar",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        // Theme Picker
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Palette, title = "Tema Görünümü")
+            Spacer(Modifier.height(10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ThemeMode.entries.forEach { mode ->
+                    FilterChip(
+                        selected = settings.themeMode == mode,
+                        onClick = { prefs.setThemeMode(mode) },
+                        label = { Text(mode.label) }
+                    )
+                }
+            }
+        }
+
+        // Gemini AI Settings (Encrypted Keystore)
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Key, title = "Gemini AI (Ücretsiz)")
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "API anahtarı olmadan da çevrimdışı sözlük + ücretsiz mod çalışır. Anahtarın cihazında Android Keystore ile şifrelenerek saklanır.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = apiKeyText,
+                onValueChange = {
+                    apiKeyText = it
+                    testMessage = null
+                },
+                label = { Text("Gemini API Anahtarı") },
+                placeholder = { Text("AIza...") },
+                singleLine = true,
+                visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { showKey = !showKey }) {
+                        Icon(
+                            imageVector = if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            contentDescription = if (showKey) "Gizle" else "Göster"
+                        )
+                    }
+                },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = "Ücretsiz Tier Modelleri (0 TL)",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrefsStore.SUGGESTED_MODELS.forEach { m ->
+                    FilterChip(
+                        selected = modelText == m,
+                        onClick = {
+                            modelText = m
+                            prefs.setModel(m)
+                            testMessage = null
+                        },
+                        label = { Text(m, style = MaterialTheme.typography.labelSmall) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = modelText,
+                onValueChange = { modelText = it; testMessage = null },
+                label = { Text("Model adı") },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileButton(
+                    onClick = {
+                        prefs.setApiKey(apiKeyText)
+                        prefs.setModel(modelText)
+                        onShowMessage(if (apiKeyText.isBlank()) "API anahtarı temizlendi." else "API ayarları şifrelenerek kaydedildi.")
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Kaydet")
+                }
+                TactileSecondaryButton(
+                    onClick = {
+                        testing = true
+                        testMessage = null
+                        scope.launch {
+                            runCatching {
+                                GeminiTranslator.testConnection(apiKeyText, modelText)
+                            }.onSuccess { displayName ->
+                                prefs.setApiKey(apiKeyText)
+                                prefs.setModel(modelText)
+                                testMessage = true to "Bağlantı başarılı: $displayName"
+                            }.onFailure { err ->
+                                testMessage = false to (err.message ?: "Bağlantı başarısız.")
+                            }
+                            testing = false
+                        }
+                    },
+                    enabled = !testing && apiKeyText.isNotBlank(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (testing) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text("Bağlantıyı Test Et")
+                    }
+                }
+            }
+            testMessage?.let { (ok, msg) ->
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (ok) {
+                        Icon(
+                            Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = colors.successGreen,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (ok) colors.successGreen else colors.dangerRed
+                    )
+                }
+            }
+        }
+
+        // Offline Dictionary Info
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Book, title = "Çevrimdışı Sözlük")
+            Spacer(Modifier.height(8.dp))
+            val meta = dictMeta
+            Text(
+                text = if (meta != null && meta.entryCount > 0) {
+                    "Sürüm: ${meta.version} • ${meta.entryCount} İngilizce kelime • ${meta.lemmaCount} kök eşleşmesi"
+                } else {
+                    "Çevrimdışı sözlük hazırlanıyor..."
+                },
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Kaynak: ${meta?.source ?: "Wiktionary (Kaikki.org, CC-BY-SA 4.0)"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        // Study & Audio Settings
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.RecordVoiceOver, title = "Çalışma ve Ses")
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = "Günlük hedef (kelime/tekrar)",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DAILY_GOAL_OPTIONS.forEach { goal ->
+                    FilterChip(
+                        selected = settings.dailyGoal == goal,
+                        onClick = { prefs.setDailyGoal(goal) },
+                        label = { Text("$goal") }
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            SwitchRow(
+                title = "Popup'ta otomatik kaydet",
+                subtitle = "Kapalıysa çeviri sonrası Kaydet butonuna basarsın",
+                checked = settings.autoSave,
+                onCheckedChange = { prefs.setAutoSave(it) }
+            )
+            SwitchRow(
+                title = "Otomatik seslendir",
+                subtitle = "Kart ve popup açıldığında İngilizce kelimeyi oku",
+                checked = settings.autoSpeak,
+                onCheckedChange = { prefs.setAutoSpeak(it) }
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Konuşma hızı: ${String.format(Locale.US, "%.1fx", settings.speechRate)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { onSpeakSample("resilient") }) {
+                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Sesi dene")
+                }
+            }
+            Slider(
+                value = settings.speechRate,
+                onValueChange = { prefs.setSpeechRate(it) },
+                valueRange = 0.6f..1.4f,
+                steps = 7
+            )
+        }
+
+        // Daily Reminder (WorkManager)
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.NotificationsActive, title = "Günlük Hatırlatma")
+            Spacer(Modifier.height(6.dp))
+            SwitchRow(
+                title = "Hatırlatma bildirimi",
+                subtitle = "Tekrar bekleyen kelime varsa günde 1 kez bildir",
+                checked = settings.reminderEnabled,
+                onCheckedChange = { enabled ->
+                    if (enabled) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            prefs.setReminderEnabled(true)
+                            ReminderScheduler.scheduleNext(context, settings.reminderHour)
+                            onShowMessage("Günlük hatırlatma ${settings.reminderHour}:00 olarak ayarlandı.")
+                        }
+                    } else {
+                        prefs.setReminderEnabled(false)
+                        ReminderScheduler.cancel(context)
+                        onShowMessage("Günlük hatırlatma kapatıldı.")
+                    }
+                }
+            )
+            if (settings.reminderEnabled) {
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    REMINDER_HOURS.forEach { h ->
+                        FilterChip(
+                            selected = settings.reminderHour == h,
+                            onClick = {
+                                prefs.setReminderHour(h)
+                                ReminderScheduler.scheduleNext(context, h)
+                            },
+                            label = { Text(String.format(Locale.US, "%02d:00", h)) }
+                        )
+                    }
+                }
+            }
+        }
+
+        // Backup & Import
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Backup, title = "Yedekle ve İçe Aktar")
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileSecondaryButton(
+                    onClick = { exportJsonLauncher.launch("snapword_backup.json") },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Rounded.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text("JSON Yedek")
+                }
+                TactileSecondaryButton(
+                    onClick = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text("JSON Yükle")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileSecondaryButton(
+                    onClick = { exportAnkiLauncher.launch("snapword_anki.tsv") },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Anki TSV")
+                }
+                TactileSecondaryButton(
+                    onClick = { exportCsvLauncher.launch("snapword_export.csv") },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Rounded.TableView, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text("CSV")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            TactileSecondaryButton(
+                onClick = { showPlainImport = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text("Düz Metin / Pano İçe Aktar")
+            }
+        }
+    }
+
+    if (showPlainImport) {
+        AlertDialog(
+            onDismissRequest = { showPlainImport = false },
+            title = { Text("Düz Metin İçe Aktar") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Her satıra bir kelime yaz:\nresilient = dayanıklı\nubiquitous: her yerde bulunan",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = plainInput,
+                        onValueChange = { plainInput = it },
+                        minLines = 5,
+                        maxLines = 8,
+                        placeholder = { Text("Metni buraya yapıştır...") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val raw = plainInput
+                        showPlainImport = false
+                        plainInput = ""
+                        scope.launch {
+                            val entries = BackupManager.parsePlainText(raw)
+                            if (entries.isEmpty()) {
+                                onShowMessage("Geçerli satır bulunamadı.")
+                            } else {
+                                val res = repository.importWords(entries)
+                                onShowMessage("Aktarıldı: ${res.added} yeni, ${res.updated} güncel.")
+                            }
+                        }
+                    }
+                ) { Text("İçe Aktar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPlainImport = false }) { Text("Vazgeç") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(text = title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
+            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}

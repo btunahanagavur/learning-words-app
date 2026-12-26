@@ -1,0 +1,149 @@
+package com.snapword.app.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.view.View
+import android.widget.RemoteViews
+import com.snapword.app.R
+import com.snapword.app.data.local.SnapWordDatabase
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.ui.MainActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+class WordWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
+        val pending = goAsync()
+        scope.launch {
+            try {
+                updateWidgets(context.applicationContext, manager, appWidgetIds, pickNew = false)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_WIDGET_NEXT) {
+            val pending = goAsync()
+            val appCtx = context.applicationContext
+            scope.launch {
+                try {
+                    val manager = AppWidgetManager.getInstance(appCtx)
+                    val ids = manager.getAppWidgetIds(ComponentName(appCtx, WordWidgetProvider::class.java))
+                    if (ids.isNotEmpty()) updateWidgets(appCtx, manager, ids, pickNew = true)
+                } finally {
+                    pending.finish()
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val ACTION_WIDGET_NEXT = "com.snapword.app.ACTION_WIDGET_NEXT"
+        private const val WIDGET_PREFS = "snapword_widget"
+        private const val KEY_LAST_WORD_ID = "last_word_id"
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        fun requestUpdate(context: Context) {
+            val appCtx = context.applicationContext
+            scope.launch {
+                val manager = AppWidgetManager.getInstance(appCtx)
+                val ids = manager.getAppWidgetIds(ComponentName(appCtx, WordWidgetProvider::class.java))
+                if (ids.isNotEmpty()) {
+                    updateWidgets(appCtx, manager, ids, pickNew = false)
+                }
+            }
+        }
+
+        private suspend fun updateWidgets(
+            context: Context,
+            manager: AppWidgetManager,
+            appWidgetIds: IntArray,
+            pickNew: Boolean
+        ) {
+            val dao = SnapWordDatabase.getInstance(context).wordDao()
+            val prefs = context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE)
+            val lastId = prefs.getLong(KEY_LAST_WORD_ID, -1L)
+
+            val entry = (if (!pickNew && lastId > 0L) dao.getById(lastId) else null)
+                ?: (if (lastId > 0L) dao.getRandomWordExcluding(lastId) else null)
+                ?: dao.getAnyRandomWord()
+
+            val domain = entry?.toDomain()
+            if (domain != null) {
+                prefs.edit().putLong(KEY_LAST_WORD_ID, domain.id).apply()
+            }
+
+            val dueCount = dao.getDueCountOnce(System.currentTimeMillis())
+
+            val openAppIntent = PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val openFlashcardsIntent = PendingIntent.getActivity(
+                context,
+                2,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_FLASHCARDS)
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val nextIntent = PendingIntent.getBroadcast(
+                context,
+                1,
+                Intent(context, WordWidgetProvider::class.java).apply { action = ACTION_WIDGET_NEXT },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            for (widgetId in appWidgetIds) {
+                val views = RemoteViews(context.packageName, R.layout.widget_word)
+                views.setOnClickPendingIntent(R.id.widgetRoot, openAppIntent)
+                views.setOnClickPendingIntent(R.id.btnWidgetNext, nextIntent)
+                views.setOnClickPendingIntent(R.id.tvWidgetDue, openFlashcardsIntent)
+
+                if (domain == null) {
+                    views.setTextViewText(R.id.tvWidgetWord, "SnapWord")
+                    views.setViewVisibility(R.id.tvWidgetMeta, View.GONE)
+                    views.setTextViewText(R.id.tvWidgetTurkish, "Henüz kelime yok")
+                    views.setTextViewText(R.id.tvWidgetExample, "Uygulamayı açıp ilk kelimeni ekle.")
+                    views.setViewVisibility(R.id.tvWidgetExample, View.VISIBLE)
+                    views.setViewVisibility(R.id.tvWidgetDue, View.GONE)
+                } else {
+                    views.setTextViewText(R.id.tvWidgetWord, domain.word)
+                    val meta = WordFormat.meta(domain)
+                    if (meta.isNotEmpty()) {
+                        views.setTextViewText(R.id.tvWidgetMeta, meta)
+                        views.setViewVisibility(R.id.tvWidgetMeta, View.VISIBLE)
+                    } else {
+                        views.setViewVisibility(R.id.tvWidgetMeta, View.GONE)
+                    }
+                    views.setTextViewText(R.id.tvWidgetTurkish, domain.turkish)
+                    if (domain.exampleEn.isNotBlank()) {
+                        views.setTextViewText(R.id.tvWidgetExample, domain.exampleEn)
+                        views.setViewVisibility(R.id.tvWidgetExample, View.VISIBLE)
+                    } else {
+                        views.setViewVisibility(R.id.tvWidgetExample, View.GONE)
+                    }
+                    val dueText = if (dueCount > 0) "$dueCount kelime tekrar bekliyor →" else "Bugünkü tekrarlar tamam ✓"
+                    views.setTextViewText(R.id.tvWidgetDue, dueText)
+                    views.setViewVisibility(R.id.tvWidgetDue, View.VISIBLE)
+                }
+                manager.updateAppWidget(widgetId, views)
+            }
+        }
+    }
+}
