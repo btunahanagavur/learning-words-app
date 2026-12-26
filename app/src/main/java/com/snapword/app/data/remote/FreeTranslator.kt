@@ -109,7 +109,7 @@ object FreeTranslator {
         } catch (e: LookupException) {
             throw e
         } catch (_: SocketTimeoutException) {
-            throw LookupException("Sözlük sunucusu zamanında yanıt vermedi. Tekrar dene.")
+            throw LookupException("Sözlük sunucusu zamanında yanıt vermedi. Tekrar dene.", isTransient = true)
         } catch (e: Exception) {
             if (e.isNetworkOfflineError()) {
                 throw LookupException(
@@ -163,7 +163,7 @@ object FreeTranslator {
         } catch (e: LookupException) {
             throw e
         } catch (_: SocketTimeoutException) {
-            throw LookupException("Çeviri sunucusu zamanında yanıt vermedi. Tekrar dene.")
+            throw LookupException("Çeviri sunucusu zamanında yanıt vermedi. Tekrar dene.", isTransient = true)
         } catch (e: Exception) {
             if (e.isNetworkOfflineError()) {
                 throw LookupException(
@@ -225,7 +225,11 @@ object FreeTranslator {
             if (resp.code == 404 && ignore404) return@await null
             if (!resp.isSuccessful) {
                 if (ignore404) return@await null
-                throw LookupException("Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code}).")
+                throw LookupException(
+                    "Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code}).",
+                    isRateLimit = resp.code == 429,
+                    isTransient = resp.code >= 500
+                )
             }
             resp.body?.string()
         }

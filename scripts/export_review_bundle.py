@@ -25,6 +25,7 @@ CORE_FILES = [
     ("kotlin", "app/src/main/java/com/snapword/app/domain/WordFormat.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/domain/JsonExt.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/domain/TextTokenizer.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/domain/BackupManager.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/WordEntity.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/WordFtsEntity.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/ReviewLogEntity.kt"),
@@ -66,18 +67,18 @@ def main() -> int:
     out = Path(args.out)
 
     sections = [
-        "# SnapWord v4.4 — Architecture & Core Source Bundle",
+        "# SnapWord v4.5 — Architecture & Core Source Bundle",
         "",
         "> Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.",
         "> `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.",
         "",
         "## Stack Summary",
         "- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, exact release-task signing guard)",
-        "- **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes, `AddEditWordSheet` deferral + `FlashcardViewModel` job guards)",
-        "- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + Robolectric verified SQLite tests",
-        "- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` with `lockWord`, `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback on both word and sentence + honest truncation notice)",
-        "- **Security:** Android Keystore AES-256-GCM (`SecretStore`, no plaintext fallback) + privacy-safe `ClipboardReader` + centered single-sentence masked context (`TextTokenizer.sentenceContaining`) + backup exclusion rules",
-        "- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`, sequential grace-period `EnrichSweepWorker`), Quick Settings Tile (`SnapWordTileService`), Home Widget (`WordWidgetProvider`, debounced + 8s bounded + `CoroutineExceptionHandler`)",
+        "- **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes, `rememberSaveable` `AddEditWordSheet`, per-card `key` flip + `FlashcardViewModel` requestedPractice/updated-reinsert)",
+        "- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v3 (including `enrichState`, `suspended`, `contextSentence`) + truncated `\"wt\"` SAF exports",
+        "- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` with `lockWord`, `isTransient`/`isRateLimit`, `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback)",
+        "- **Security:** Android Keystore AES-256-GCM (`SecretStore`, `keyTouched` safe save + explicit remove button) + privacy-safe `ClipboardReader` + centered single-sentence masked context",
+        "- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`, sequential `EnrichSweepWorker` advancing past `WORD_ERROR` while retrying service errors), Quick Settings Tile, Home Widget",
         "",
         "## Included Files",
     ]

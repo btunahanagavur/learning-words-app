@@ -61,6 +61,9 @@ class LibraryViewModel(
     private val _selectedTag = MutableStateFlow<String?>(null)
     val selectedTag: StateFlow<String?> = _selectedTag
 
+    private val _editingWord = MutableStateFlow<WordEntry?>(null)
+    val editingWord: StateFlow<WordEntry?> = _editingWord
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val words: StateFlow<List<WordEntry>> = combine(
         query,
@@ -87,6 +90,10 @@ class LibraryViewModel(
 
     fun setSelectedTag(tag: String?) {
         _selectedTag.value = tag
+    }
+
+    fun setEditingWord(word: WordEntry?) {
+        _editingWord.value = word
     }
 
     private data class LibraryParams(

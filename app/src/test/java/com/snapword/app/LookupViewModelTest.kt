@@ -343,4 +343,61 @@ class LookupViewModelTest {
         assertEquals(WordEntry.ENRICH_DONE, stored.enrichState)
         assertTrue("Saving completed AI result must not schedule worker", deferredIds.isEmpty())
     }
+
+    /** S8: autoSave=false -> refresh existing DB word (unsaved in session) -> manual save overwrites & syncs UI. */
+    @Test
+    fun autoSaveFalseRefreshExistingWordThenManualSaveOverwritesDbAndSyncsUi() = runBlocking {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        dao.insertWord(
+            WordEntry(
+                word = "vivid",
+                turkish = "eski anlam",
+                level = "B1",
+                lookupCount = 2,
+                enrichState = WordEntry.ENRICH_DONE
+            ).let { com.snapword.app.data.local.WordEntity(
+                word = it.word,
+                wordLower = it.word,
+                turkish = it.turkish,
+                level = it.level,
+                lookupCount = it.lookupCount,
+                enrichState = it.enrichState
+            ) }
+        )
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _, _ ->
+                WordEntry(word = "vivid", turkish = "yeni AI anlamı", level = "B2")
+            }
+        )
+        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { false })
+
+        vm.startWithText("vivid")
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && !ev.isEnriching && ev.entry.turkish == "eski anlam"
+        }
+
+        vm.refreshCurrent()
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && !ev.isEnriching && ev.entry.turkish == "yeni AI anlamı"
+        }
+
+        vm.saveManual()
+        awaitUntil { vm.state.value.savedManually }
+
+        val stored = repo.findByWord("vivid")!!
+        assertEquals("yeni AI anlamı", stored.turkish)
+        assertEquals("B2", stored.level)
+        assertEquals(2, stored.lookupCount)
+
+        val shown = (vm.state.value.event as LookupEvent.Ready).entry
+        assertEquals(stored.turkish, shown.turkish)
+        assertEquals(stored.id, shown.id)
+    }
 }

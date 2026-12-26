@@ -52,6 +52,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,12 +96,12 @@ fun AddEditWordSheet(
     val colors = SnapTheme.colors
 
     // Existing word opens in Detail View first; tapping "Düzenle" flips to edit form
-    var showDetailMode by remember { mutableStateOf(isExisting) }
-    var selectedTab by remember { mutableIntStateOf(if (isExisting) 1 else initialTab.coerceIn(0, 1)) }
+    var showDetailMode by rememberSaveable(editingWord?.id) { mutableStateOf(isExisting) }
+    var selectedTab by rememberSaveable(editingWord?.id) { mutableIntStateOf(if (isExisting) 1 else initialTab.coerceIn(0, 1)) }
 
     // Quick Add & inline Preview state
-    var quickQuery by remember { mutableStateOf("") }
-    var quickTags by remember { mutableStateOf("") }
+    var quickQuery by rememberSaveable(editingWord?.id) { mutableStateOf("") }
+    var quickTags by rememberSaveable(editingWord?.id) { mutableStateOf("") }
     var suggestions by remember { mutableStateOf<List<DictHit>>(emptyList()) }
     var quickBusy by remember { mutableStateOf(false) }
     var quickError by remember { mutableStateOf<String?>(null) }
@@ -114,19 +115,19 @@ fun AddEditWordSheet(
     var previewUndone by remember { mutableStateOf(false) }
     var quickLookupJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
-    // Manual / Edit state
-    var word by remember { mutableStateOf(editingWord?.word.orEmpty()) }
-    var turkish by remember { mutableStateOf(editingWord?.turkish.orEmpty()) }
-    var partOfSpeech by remember { mutableStateOf(editingWord?.partOfSpeech.orEmpty()) }
-    var phonetic by remember { mutableStateOf(editingWord?.phonetic.orEmpty()) }
-    var level by remember { mutableStateOf(editingWord?.level.orEmpty()) }
-    var exampleEn by remember { mutableStateOf(editingWord?.exampleEn.orEmpty()) }
-    var exampleTr by remember { mutableStateOf(editingWord?.exampleTr.orEmpty()) }
-    var synonyms by remember { mutableStateOf(editingWord?.synonyms.orEmpty()) }
-    var antonyms by remember { mutableStateOf(editingWord?.antonyms.orEmpty()) }
-    var tags by remember { mutableStateOf(editingWord?.tags.orEmpty()) }
-    var note by remember { mutableStateOf(editingWord?.note.orEmpty()) }
-    var contextSentence by remember { mutableStateOf(editingWord?.contextSentence.orEmpty()) }
+    // Manual / Edit state (preserved across configuration changes via rememberSaveable)
+    var word by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.word.orEmpty()) }
+    var turkish by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.turkish.orEmpty()) }
+    var partOfSpeech by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.partOfSpeech.orEmpty()) }
+    var phonetic by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.phonetic.orEmpty()) }
+    var level by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.level.orEmpty()) }
+    var exampleEn by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.exampleEn.orEmpty()) }
+    var exampleTr by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.exampleTr.orEmpty()) }
+    var synonyms by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.synonyms.orEmpty()) }
+    var antonyms by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.antonyms.orEmpty()) }
+    var tags by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.tags.orEmpty()) }
+    var note by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.note.orEmpty()) }
+    var contextSentence by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.contextSentence.orEmpty()) }
     var manualBusy by remember { mutableStateOf(false) }
     var fillBusy by remember { mutableStateOf(false) }
     var manualError by remember { mutableStateOf<String?>(null) }
@@ -566,19 +567,23 @@ fun AddEditWordSheet(
                                             synonyms = synonyms,
                                             antonyms = antonyms,
                                             tags = tags,
-                                            note = note
+                                            note = note,
+                                            contextSentence = contextSentence
                                         )
                                     )
                                 }.onSuccess { filled ->
-                                    word = filled.word
-                                    turkish = filled.turkish
-                                    partOfSpeech = filled.partOfSpeech
-                                    phonetic = filled.phonetic
-                                    level = filled.level
-                                    exampleEn = filled.exampleEn
-                                    exampleTr = filled.exampleTr
-                                    synonyms = filled.synonyms
-                                    antonyms = filled.antonyms
+                                    // S6: Preserve edits made while fillMissingFields was in-flight; keep examples paired.
+                                    if (word.isBlank()) word = filled.word
+                                    if (turkish.isBlank()) turkish = filled.turkish
+                                    if (partOfSpeech.isBlank()) partOfSpeech = filled.partOfSpeech
+                                    if (phonetic.isBlank()) phonetic = filled.phonetic
+                                    if (level.isBlank()) level = filled.level
+                                    if (exampleEn.isBlank() && exampleTr.isBlank()) {
+                                        exampleEn = filled.exampleEn
+                                        exampleTr = filled.exampleTr
+                                    }
+                                    if (synonyms.isBlank()) synonyms = filled.synonyms
+                                    if (antonyms.isBlank()) antonyms = filled.antonyms
                                 }.onFailure {
                                     manualError = it.message ?: "Boş alanlar doldurulamadı."
                                 }

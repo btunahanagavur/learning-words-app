@@ -231,7 +231,7 @@ object GeminiTranslator {
         } catch (e: LookupException) {
             throw e
         } catch (_: SocketTimeoutException) {
-            throw LookupException("Sunucu zamanında yanıt vermedi.")
+            throw LookupException("Sunucu zamanında yanıt vermedi.", isTransient = true)
         } catch (e: Exception) {
             if (e.isNetworkOfflineError()) {
                 throw LookupException("İnternet bağlantısı yok.", isNetworkOffline = true)
@@ -312,8 +312,15 @@ object GeminiTranslator {
                             delay(800L * attempt)
                             continue@modelLoop
                         }
-                        e.code == 404 || e.code == 500 || e.code == 503 -> {
+                        e.code == 404 -> {
                             lastError = LookupException(friendlyHttpMessage(e.code, candidateModel, e.body))
+                            break@modelLoop
+                        }
+                        e.code == 500 || e.code == 503 -> {
+                            lastError = LookupException(
+                                friendlyHttpMessage(e.code, candidateModel, e.body),
+                                isTransient = true
+                            )
                             break@modelLoop
                         }
                         else -> {
@@ -329,7 +336,10 @@ object GeminiTranslator {
                     break@modelLoop
                 } catch (_: SocketTimeoutException) {
                     if (attempt < 2) continue@modelLoop
-                    lastError = LookupException("Sunucu zamanında yanıt vermedi. Tekrar dene.")
+                    lastError = LookupException(
+                        "Sunucu zamanında yanıt vermedi. Tekrar dene.",
+                        isTransient = true
+                    )
                     break@modelLoop
                 } catch (e: Exception) {
                     if (e.isNetworkOfflineError()) {

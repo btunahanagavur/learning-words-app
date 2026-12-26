@@ -213,7 +213,7 @@ class TranslationPipeline(
         // 3. Background online enrichment with timeout & Gemini -> FreeTranslator fallback
         val target = baselineEntry?.word ?: clean
         val effectiveContext = baselineEntry?.contextSentence?.ifBlank { cleanContext } ?: cleanContext
-        val lockWord = baselineEntry != null || refreshWordId != null
+        val lockWord = baselineEntry != null || refreshWordId != null || forceRefresh
         val outcome = fetchOnline(
             target = target,
             context = effectiveContext,
@@ -510,23 +510,38 @@ class TranslationPipeline(
         if (needsOnline) {
             val apiKey = apiKeyProvider()
             val online = if (apiKey.isNotBlank()) {
-                val aiRes = suspendRunCatching { aiEnrich(working, apiKey, modelProvider()) }
-                if (aiRes.isSuccess) {
-                    aiRes.getOrThrow()
+                val aiTimeoutMs = minOf(8_000L, (popupTimeoutMs * 2) / 3)
+                val freeTimeoutMs = maxOf(3_000L, popupTimeoutMs - aiTimeoutMs)
+                var aiErr: Throwable? = null
+                val aiEntry = withTimeoutOrNull(aiTimeoutMs) {
+                    val aiRes = suspendRunCatching { aiEnrich(working, apiKey, modelProvider()) }
+                    if (aiRes.isSuccess) {
+                        aiRes.getOrThrow()
+                    } else {
+                        aiErr = aiRes.exceptionOrNull()
+                        null
+                    }
+                }
+                if (aiEntry != null) {
+                    aiEntry
                 } else {
-                    val tx = aiRes.exceptionOrNull() as? LookupException
+                    val tx = aiErr as? LookupException
                     if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
                         null
                     } else {
-                        suspendRunCatching {
-                            WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
-                        }.getOrNull()
+                        withTimeoutOrNull(freeTimeoutMs) {
+                            suspendRunCatching {
+                                WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
+                            }.getOrNull()
+                        }
                     }
                 }
             } else {
-                suspendRunCatching {
-                    WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
-                }.getOrNull()
+                withTimeoutOrNull(popupTimeoutMs) {
+                    suspendRunCatching {
+                        WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
+                    }.getOrNull()
+                }
             }
             if (online != null) working = online
         }

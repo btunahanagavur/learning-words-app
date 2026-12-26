@@ -15,6 +15,12 @@ object BackupManager {
 
     private const val BACKUP_VERSION = 3
 
+    private val VALID_ENRICH_STATES = setOf(
+        WordEntry.ENRICH_PENDING,
+        WordEntry.ENRICH_DONE,
+        WordEntry.ENRICH_FAILED
+    )
+
     private val prettyJson = Json {
         prettyPrint = true
         encodeDefaults = true
@@ -46,7 +52,8 @@ object BackupManager {
         val correctCount: Int = 0,
         val wrongCount: Int = 0,
         val contextSentence: String = "",
-        val suspended: Boolean = false
+        val suspended: Boolean = false,
+        val enrichState: String = WordEntry.ENRICH_DONE
     )
 
     @Serializable
@@ -85,7 +92,8 @@ object BackupManager {
                     correctCount = w.correctCount,
                     wrongCount = w.wrongCount,
                     contextSentence = w.contextSentence,
-                    suspended = w.suspended
+                    suspended = w.suspended,
+                    enrichState = w.enrichState
                 )
             }
         )
@@ -113,6 +121,8 @@ object BackupManager {
             if (word.isEmpty() || turkish.isEmpty()) continue
             val ease = obj.optDouble("srsEase", Srs.DEFAULT_EASE)
                 .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
+            val enrichState = obj.optString("enrichState")
+                .takeIf { it in VALID_ENRICH_STATES } ?: WordEntry.ENRICH_DONE
             result.add(
                 WordEntry(
                     word = word,
@@ -138,7 +148,8 @@ object BackupManager {
                     correctCount = obj.optInt("correctCount", 0).coerceAtLeast(0),
                     wrongCount = obj.optInt("wrongCount", 0).coerceAtLeast(0),
                     contextSentence = obj.optString("contextSentence"),
-                    suspended = obj.optBoolean("suspended", false)
+                    suspended = obj.optBoolean("suspended", false),
+                    enrichState = enrichState
                 )
             )
         }
@@ -185,7 +196,8 @@ object BackupManager {
                     turkish = turkish,
                     createdAt = now,
                     updatedAt = now,
-                    dueAt = now
+                    dueAt = now,
+                    enrichState = WordEntry.ENRICH_PENDING
                 )
             )
         }

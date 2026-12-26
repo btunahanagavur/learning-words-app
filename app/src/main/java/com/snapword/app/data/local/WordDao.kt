@@ -131,4 +131,10 @@ interface WordDao {
 
     @Query("UPDATE words SET wrong_count = wrong_count + 1 WHERE id = :wordId")
     suspend fun incrementWrong(wordId: Long)
+
+    @Query("UPDATE words SET correct_count = CASE WHEN correct_count > 0 THEN correct_count - 1 ELSE 0 END WHERE id = :wordId")
+    suspend fun decrementCorrect(wordId: Long)
+
+    @Query("UPDATE words SET wrong_count = CASE WHEN wrong_count > 0 THEN wrong_count - 1 ELSE 0 END WHERE id = :wordId")
+    suspend fun decrementWrong(wordId: Long)
 }

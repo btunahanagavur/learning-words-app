@@ -10,12 +10,10 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.snapword.app.SnapWordApp
-import com.snapword.app.domain.WordEntry
-import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 /**
- * R3: Bekleyen (PENDING) kelimeleri paralel 429 patlaması yaratmadan sırayla zenginleştirir.
+ * R3 & S5: Bekleyen (PENDING) kelimeleri paralel 429 patlaması yaratmadan sırayla zenginleştirir.
  * Açılış taraması 2 dakikalık bekleme penceresiyle aktif popup aramalarıyla çakışmaz ve
  * kalıcı FAILED satırlara dokunmaz (bunlar yalnızca API anahtarı/model değişince yeniden kuyruğa alınır).
  */
@@ -34,22 +32,10 @@ class EnrichSweepWorker(
         val before = if (includeRecent) Long.MAX_VALUE else System.currentTimeMillis() - GRACE_PERIOD_MS
         val ids = repo.getPendingWordIds(before = before, limit = BATCH_LIMIT)
 
-        ids.forEachIndexed { index, id ->
-            val row = repo.getById(id) ?: return@forEachIndexed
-            if (row.enrichState != WordEntry.ENRICH_PENDING) return@forEachIndexed
-
-            when (EnrichExecutor.enrichRow(row, repo, prefs)) {
-                EnrichStepOutcome.DONE -> {
-                    if (index < ids.lastIndex) delay(350L)
-                }
-                EnrichStepOutcome.CONFIG_ERROR -> return Result.success()
-                EnrichStepOutcome.PARTIAL_PENDING_RETRY,
-                EnrichStepOutcome.RETRYABLE_ERROR -> {
-                    return if (runAttemptCount < 3) Result.retry() else Result.success()
-                }
-            }
+        val shouldRetry = EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
+            EnrichExecutor.enrichRow(row, repo, prefs)
         }
-        return Result.success()
+        return if (shouldRetry && runAttemptCount < 3) Result.retry() else Result.success()
     }
 
     companion object {

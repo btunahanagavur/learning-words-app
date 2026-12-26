@@ -3,9 +3,12 @@ package com.snapword.app.ui.screens
 import android.Manifest
 import android.app.StatusBarManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon as AndroidIcon
+import android.net.Uri
 import android.os.Build
+import java.io.IOException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -102,6 +105,7 @@ fun SettingsScreen(
     val colors = SnapTheme.colors
 
     var apiKeyText by remember { mutableStateOf("") }
+    var keyTouched by remember { mutableStateOf(false) }
     var showKey by remember { mutableStateOf(false) }
     var modelText by remember { mutableStateOf(settings.model) }
     var testing by remember { mutableStateOf(false) }
@@ -111,11 +115,12 @@ fun SettingsScreen(
     var plainInput by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
-        dictMeta = offlineDictionary.getMeta()
+        // S3: Load stored key immediately (independent of dictionary meta) and never overwrite user typing.
         val storedKey = withContext(Dispatchers.IO) { prefs.getApiKey() }
-        if (apiKeyText.isEmpty() && storedKey.isNotEmpty()) {
+        if (!keyTouched && storedKey.isNotEmpty()) {
             apiKeyText = storedKey
         }
+        dictMeta = offlineDictionary.getMeta()
     }
 
     // Android 13+ notification permission launcher
@@ -132,7 +137,7 @@ fun SettingsScreen(
         }
     }
 
-    // Export JSON
+    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization)
     val exportJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
@@ -140,28 +145,26 @@ fun SettingsScreen(
         scope.launch {
             runCatching {
                 val words = repository.getAllWordsOnce()
-                val content = BackupManager.exportJson(words)
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
-                }
+                writeTextToUri(context, uri) { BackupManager.exportJson(words) }
                 words.size
             }.onSuccess { onShowMessage("$it kelime JSON olarak yedeklendi.") }
                 .onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
         }
     }
 
-    // Import JSON
+    // Import JSON (S4: read & parse on Dispatchers.IO)
     val importJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             runCatching {
-                val raw = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                        .orEmpty()
+                val parsed = withContext(Dispatchers.IO) {
+                    val stream = context.contentResolver.openInputStream(uri)
+                        ?: throw IOException("Dosya okuma akışı açılamadı.")
+                    val raw = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    BackupManager.parseJson(raw)
                 }
-                val parsed = BackupManager.parseJson(raw)
                 repository.importWords(parsed)
             }.onSuccess { stats ->
                 onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel.")
@@ -179,10 +182,7 @@ fun SettingsScreen(
         scope.launch {
             runCatching {
                 val words = repository.getAllWordsOnce()
-                val content = BackupManager.exportCsv(words)
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
-                }
+                writeTextToUri(context, uri) { BackupManager.exportCsv(words) }
                 words.size
             }.onSuccess { onShowMessage("$it kelime CSV olarak dışa aktarıldı.") }
                 .onFailure { onShowMessage("CSV hatası: ${it.localizedMessage}") }
@@ -197,10 +197,7 @@ fun SettingsScreen(
         scope.launch {
             runCatching {
                 val words = repository.getAllWordsOnce()
-                val content = BackupManager.exportAnkiTsv(words)
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
-                }
+                writeTextToUri(context, uri) { BackupManager.exportAnkiTsv(words) }
                 words.size
             }.onSuccess { onShowMessage("$it kelime Anki destesi olarak aktarıldı.") }
                 .onFailure { onShowMessage("Anki aktarma hatası: ${it.localizedMessage}") }
@@ -264,6 +261,7 @@ fun SettingsScreen(
                 value = apiKeyText,
                 onValueChange = {
                     apiKeyText = it
+                    keyTouched = true
                     testMessage = null
                 },
                 label = { Text("Gemini API Anahtarı") },
@@ -320,7 +318,14 @@ fun SettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileButton(
                     onClick = {
-                        val persisted = prefs.setApiKey(apiKeyText)
+                        // S3: Only persist the API key if user actually touched the field and entered text.
+                        val updatingKey = keyTouched && apiKeyText.isNotBlank()
+                        val persisted = if (updatingKey) {
+                            keyTouched = false
+                            prefs.setApiKey(apiKeyText)
+                        } else {
+                            true
+                        }
                         prefs.setModel(modelText)
                         if (settings.onlineEnrichment) {
                             scope.launch {
@@ -330,7 +335,7 @@ fun SettingsScreen(
                         }
                         onShowMessage(
                             when {
-                                apiKeyText.isBlank() -> "API anahtarı temizlendi."
+                                !updatingKey -> "Model ayarı kaydedildi."
                                 persisted -> "API ayarları şifrelenerek kaydedildi."
                                 else -> "Keystore hatası: anahtar yalnızca bellekte tutuldu."
                             }
@@ -349,6 +354,7 @@ fun SettingsScreen(
                                 GeminiTranslator.testConnection(apiKeyText, modelText)
                             }.onSuccess { displayName ->
                                 prefs.setApiKey(apiKeyText)
+                                keyTouched = false
                                 prefs.setModel(modelText)
                                 if (settings.onlineEnrichment) {
                                     repository.requeueFailed()
@@ -369,6 +375,26 @@ fun SettingsScreen(
                     } else {
                         Text("Bağlantıyı Test Et")
                     }
+                }
+            }
+            if (settings.hasApiKey || settings.apiKeyError || settings.apiKeyMemoryOnly) {
+                TextButton(
+                    onClick = {
+                        prefs.setApiKey("")
+                        apiKeyText = ""
+                        keyTouched = false
+                        testMessage = null
+                        if (settings.onlineEnrichment) {
+                            scope.launch {
+                                repository.requeueFailed()
+                                EnrichSweepWorker.enqueue(context, includeRecent = true)
+                            }
+                        }
+                        onShowMessage("API anahtarı kaldırıldı.")
+                    },
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("Kayıtlı anahtarı kaldır", color = colors.dangerRed)
                 }
             }
             testMessage?.let { (ok, msg) ->
@@ -483,7 +509,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             SwitchRow(
                 title = "Çevrimiçi zenginleştirme",
-                subtitle = "Açıkken yalnızca seçili kelime ve (varsa) geçtiği tek cümle — link, e-posta ve uzun sayılar maskelenerek — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir",
+                subtitle = "Açıkken seçili kelime ile geçtiği tek cümle (link, e-posta ve uzun sayılar maskelenerek) — \"Tümünü çevir\" seçilirse mesajın ilk bölümü — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir",
                 checked = settings.onlineEnrichment,
                 onCheckedChange = { enabled ->
                     prefs.setOnlineEnrichment(enabled)
@@ -646,6 +672,9 @@ fun SettingsScreen(
                                 onShowMessage("Geçerli satır bulunamadı.")
                             } else {
                                 val res = repository.importWords(entries)
+                                if (res.added > 0 && settings.onlineEnrichment) {
+                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                                }
                                 onShowMessage("Aktarıldı: ${res.added} yeni, ${res.updated} güncel.")
                             }
                         }
@@ -657,6 +686,17 @@ fun SettingsScreen(
             }
         )
     }
+}
+
+private suspend fun writeTextToUri(
+    context: Context,
+    uri: Uri,
+    build: () -> String
+) = withContext(Dispatchers.IO) {
+    val content = build()
+    val out = context.contentResolver.openOutputStream(uri, "wt")
+        ?: throw IOException("Dosya yazma akışı açılamadı.")
+    out.use { it.write(content.toByteArray(Charsets.UTF_8)) }
 }
 
 @Composable

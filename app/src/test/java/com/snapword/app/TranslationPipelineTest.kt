@@ -164,6 +164,16 @@ internal class FakeWordDao(
         words[wordId]?.let { words[wordId] = it.copy(wrongCount = it.wrongCount + 1) }
         publish()
     }
+
+    override suspend fun decrementCorrect(wordId: Long) {
+        words[wordId]?.let { words[wordId] = it.copy(correctCount = (it.correctCount - 1).coerceAtLeast(0)) }
+        publish()
+    }
+
+    override suspend fun decrementWrong(wordId: Long) {
+        words[wordId]?.let { words[wordId] = it.copy(wrongCount = (it.wrongCount - 1).coerceAtLeast(0)) }
+        publish()
+    }
 }
 
 class TranslationPipelineTest {
@@ -721,5 +731,52 @@ class TranslationPipelineTest {
         val ready = events.filterIsInstance<SentenceLookupEvent.Ready>().single()
         assertEquals(LookupSource.FREE_ONLINE, ready.source)
         assertEquals("Merhaba dünya", ready.result.translation)
+    }
+
+    /** P2: forceRefresh without refreshWordId (autoSave=false) still locks the English word. */
+    @Test
+    fun forceRefreshWithoutRowIdStillPassesLockWordTrue() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        var capturedLock: Boolean? = null
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { w, _, _, _, lockWord ->
+                capturedLock = lockWord
+                WordEntry(word = w, turkish = "çöp kutusu")
+            }
+        )
+
+        pipeline.lookupAndEnrich("bin", forceRefresh = true, autoSave = false, refreshWordId = null).toList()
+        assertEquals(true, capturedLock)
+    }
+
+    /** S6: fillMissingFields returns offline dictionary result if online enrichment times out. */
+    @Test
+    fun fillMissingFieldsReturnsOfflineResultOnOnlineTimeout() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { DictHit(word = "resilient", turkish = "dayanıklı", ipa = "/rɪˈzɪl.jənt/") },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiEnrich = { p, _, _ ->
+                kotlinx.coroutines.delay(10_000L)
+                p.copy(level = "B2")
+            },
+            freeTranslate = {
+                kotlinx.coroutines.delay(10_000L)
+                WordEntry(word = "resilient", turkish = "uzun")
+            },
+            popupTimeoutMs = 300L
+        )
+
+        val result = pipeline.fillMissingFields(WordEntry(word = "resilient", turkish = ""))
+        assertEquals("dayanıklı", result.turkish)
+        assertEquals("/rɪˈzɪl.jənt/", result.phonetic)
     }
 }

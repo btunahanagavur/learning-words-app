@@ -23,7 +23,8 @@ internal enum class EnrichStepOutcome {
     DONE,
     PARTIAL_PENDING_RETRY,
     RETRYABLE_ERROR,
-    CONFIG_ERROR
+    CONFIG_ERROR,
+    WORD_ERROR
 }
 
 internal object EnrichExecutor {
@@ -35,21 +36,33 @@ internal object EnrichExecutor {
         row: WordEntry,
         repo: WordRepository,
         prefs: PrefsStore
+    ): EnrichStepOutcome = enrichRow(
+        row = row,
+        repo = repo,
+        apiKey = prefs.getApiKey(),
+        model = prefs.getModel()
+    )
+
+    suspend fun enrichRow(
+        row: WordEntry,
+        repo: WordRepository,
+        apiKey: String,
+        model: String,
+        aiTranslate: suspend (word: String, context: String, apiKey: String, model: String, lockWord: Boolean) -> WordEntry =
+            { w, ctx, key, m, lock -> GeminiTranslator.translate(w, key, m, contextSentence = ctx, lockWord = lock) },
+        freeTranslate: suspend (word: String) -> WordEntry =
+            { w -> FreeTranslator.translate(w) },
+        aiTimeoutMs: Long = AI_TIMEOUT_MS,
+        freeFallbackTimeoutMs: Long = FREE_FALLBACK_TIMEOUT_MS,
+        freeOnlyTimeoutMs: Long = FREE_ONLY_TIMEOUT_MS
     ): EnrichStepOutcome {
-        val apiKey = prefs.getApiKey()
         val useAi = apiKey.isNotBlank()
 
         if (useAi) {
             var aiErr: Throwable? = null
-            val aiEntry = withTimeoutOrNull(AI_TIMEOUT_MS) {
+            val aiEntry = withTimeoutOrNull(aiTimeoutMs) {
                 val aiRes = suspendRunCatching {
-                    GeminiTranslator.translate(
-                        word = row.word,
-                        apiKey = apiKey,
-                        model = prefs.getModel(),
-                        contextSentence = row.contextSentence,
-                        lockWord = true
-                    )
+                    aiTranslate(row.word, row.contextSentence, apiKey, model, true)
                 }
                 if (aiRes.isSuccess) {
                     aiRes.getOrThrow()
@@ -80,38 +93,124 @@ internal object EnrichExecutor {
                 return EnrichStepOutcome.RETRYABLE_ERROR
             }
 
-            // 429/5xx/timeout: try FreeTranslator inside 4s budget, keep ENRICH_PENDING for later AI completion.
-            val freeEntry = withTimeoutOrNull(FREE_FALLBACK_TIMEOUT_MS) {
-                suspendRunCatching { FreeTranslator.translate(row.word) }.getOrNull()
+            // S5: Distinguish transient/rate-limit/timeout service errors from per-word failures (filter/bad parse).
+            val serviceIssue = aiErr == null || tx?.isRateLimit == true || tx?.isTransient == true
+
+            var freeErr: Throwable? = null
+            val freeEntry = withTimeoutOrNull(freeFallbackTimeoutMs) {
+                val freeRes = suspendRunCatching { freeTranslate(row.word) }
+                if (freeRes.isSuccess) {
+                    freeRes.getOrThrow()
+                } else {
+                    freeErr = freeRes.exceptionOrNull()
+                    null
+                }
             }
-            return if (freeEntry != null) {
-                repo.applyEnrichment(
-                    baseId = row.id,
-                    expectedUpdatedAt = row.updatedAt,
-                    ai = freeEntry.copy(enrichState = WordEntry.ENRICH_PENDING),
-                    isNewRow = row.createdAt == row.updatedAt,
-                    preferEnrichment = false,
-                    targetEnrichState = WordEntry.ENRICH_PENDING
-                )
-                EnrichStepOutcome.PARTIAL_PENDING_RETRY
+            if (freeEntry != null) {
+                return if (!serviceIssue) {
+                    // Word rejected/filtered by Gemini, enriched via FreeTranslator -> finalize as DONE.
+                    repo.applyEnrichment(
+                        baseId = row.id,
+                        expectedUpdatedAt = row.updatedAt,
+                        ai = freeEntry.copy(enrichState = WordEntry.ENRICH_DONE),
+                        isNewRow = row.createdAt == row.updatedAt,
+                        preferEnrichment = false,
+                        targetEnrichState = WordEntry.ENRICH_DONE
+                    )
+                    EnrichStepOutcome.DONE
+                } else {
+                    // Service issue (429/5xx/timeout): save FreeTranslator fallback but keep PENDING for later AI pass.
+                    repo.applyEnrichment(
+                        baseId = row.id,
+                        expectedUpdatedAt = row.updatedAt,
+                        ai = freeEntry.copy(enrichState = WordEntry.ENRICH_PENDING),
+                        isNewRow = row.createdAt == row.updatedAt,
+                        preferEnrichment = false,
+                        targetEnrichState = WordEntry.ENRICH_PENDING
+                    )
+                    EnrichStepOutcome.PARTIAL_PENDING_RETRY
+                }
+            }
+
+            val freeTx = freeErr as? LookupException
+            val freeServiceIssue = freeErr == null ||
+                freeTx?.isNetworkOffline == true ||
+                freeTx?.isRateLimit == true ||
+                freeTx?.isTransient == true
+
+            return if (!serviceIssue && !freeServiceIssue) {
+                repo.markEnrichState(row.id, WordEntry.ENRICH_FAILED)
+                EnrichStepOutcome.WORD_ERROR
             } else {
                 EnrichStepOutcome.RETRYABLE_ERROR
             }
         } else {
-            val freeEntry = withTimeoutOrNull(FREE_ONLY_TIMEOUT_MS) {
-                suspendRunCatching { FreeTranslator.translate(row.word) }.getOrNull()
-            } ?: return EnrichStepOutcome.RETRYABLE_ERROR
+            var freeErr: Throwable? = null
+            val freeEntry = withTimeoutOrNull(freeOnlyTimeoutMs) {
+                val freeRes = suspendRunCatching { freeTranslate(row.word) }
+                if (freeRes.isSuccess) {
+                    freeRes.getOrThrow()
+                } else {
+                    freeErr = freeRes.exceptionOrNull()
+                    null
+                }
+            }
+            if (freeEntry != null) {
+                repo.applyEnrichment(
+                    baseId = row.id,
+                    expectedUpdatedAt = row.updatedAt,
+                    ai = freeEntry.copy(enrichState = WordEntry.ENRICH_DONE),
+                    isNewRow = row.createdAt == row.updatedAt,
+                    preferEnrichment = false,
+                    targetEnrichState = WordEntry.ENRICH_DONE
+                )
+                return EnrichStepOutcome.DONE
+            }
 
-            repo.applyEnrichment(
-                baseId = row.id,
-                expectedUpdatedAt = row.updatedAt,
-                ai = freeEntry.copy(enrichState = WordEntry.ENRICH_DONE),
-                isNewRow = row.createdAt == row.updatedAt,
-                preferEnrichment = false,
-                targetEnrichState = WordEntry.ENRICH_DONE
-            )
-            return EnrichStepOutcome.DONE
+            val freeTx = freeErr as? LookupException
+            val serviceIssue = freeErr == null ||
+                freeTx?.isNetworkOffline == true ||
+                freeTx?.isRateLimit == true ||
+                freeTx?.isTransient == true
+            return if (serviceIssue) {
+                EnrichStepOutcome.RETRYABLE_ERROR
+            } else {
+                repo.markEnrichState(row.id, WordEntry.ENRICH_FAILED)
+                EnrichStepOutcome.WORD_ERROR
+            }
         }
+    }
+
+    /**
+     * Runs sequential enrichment sweep over [ids].
+     * Returns `true` if caller should retry due to a service/network/quota error, `false` otherwise.
+     * S5: WORD_ERROR advances to the next word so one problematic entry never blocks the queue.
+     */
+    suspend fun runSweep(
+        ids: List<Long>,
+        repo: WordRepository,
+        delayBetweenMs: Long = 350L,
+        enrichOne: suspend (WordEntry) -> EnrichStepOutcome
+    ): Boolean {
+        ids.forEachIndexed { index, id ->
+            val row = repo.getById(id) ?: return@forEachIndexed
+            if (row.enrichState != WordEntry.ENRICH_PENDING) return@forEachIndexed
+
+            when (enrichOne(row)) {
+                EnrichStepOutcome.DONE -> {
+                    if (index < ids.lastIndex && delayBetweenMs > 0L) {
+                        kotlinx.coroutines.delay(delayBetweenMs)
+                    }
+                }
+                EnrichStepOutcome.WORD_ERROR -> {
+                    // Continue past this word so remaining queue items are still processed.
+                }
+                EnrichStepOutcome.CONFIG_ERROR -> return false
+                EnrichStepOutcome.PARTIAL_PENDING_RETRY,
+                EnrichStepOutcome.RETRYABLE_ERROR -> return true
+            }
+        }
+        return false
     }
 }
 
@@ -137,16 +236,12 @@ class EnrichWordWorker(
 
         return when (EnrichExecutor.enrichRow(row, repo, prefs)) {
             EnrichStepOutcome.DONE,
-            EnrichStepOutcome.CONFIG_ERROR -> Result.success()
-            EnrichStepOutcome.PARTIAL_PENDING_RETRY ->
-                if (runAttemptCount < 2) Result.retry() else Result.success()
+            EnrichStepOutcome.CONFIG_ERROR,
+            EnrichStepOutcome.WORD_ERROR -> Result.success()
+            // S5: On transient outage keep row ENRICH_PENDING so future sweeps can pick it up.
+            EnrichStepOutcome.PARTIAL_PENDING_RETRY,
             EnrichStepOutcome.RETRYABLE_ERROR ->
-                if (runAttemptCount < 2) {
-                    Result.retry()
-                } else {
-                    repo.markEnrichState(wordId, WordEntry.ENRICH_FAILED)
-                    Result.failure()
-                }
+                if (runAttemptCount < 2) Result.retry() else Result.success()
         }
     }
 

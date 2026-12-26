@@ -19,7 +19,8 @@ class LookupException(
     message: String,
     val isConfigError: Boolean = false,
     val isNetworkOffline: Boolean = false,
-    val isRateLimit: Boolean = false
+    val isRateLimit: Boolean = false,
+    val isTransient: Boolean = false
 ) : Exception(message)
 
 data class KeyWordHint(

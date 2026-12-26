@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,6 +83,7 @@ data class FlashcardUiState(
     val totalInitial: Int = 0,
     val flipped: Boolean = false,
     val reverse: Boolean = false,
+    val requestedPractice: Boolean = false,
     val practiceMode: Boolean = false,
     val selectedTag: String? = null,
     val allTags: List<String> = emptyList(),
@@ -95,9 +97,17 @@ data class FlashcardUiState(
 
 class FlashcardViewModel(
     private val repository: WordRepository,
-    private val prefs: PrefsStore
+    initialReverse: Boolean = false,
+    private val onReverseChanged: (Boolean) -> Unit = {}
 ) : ViewModel() {
-    private val _state = MutableStateFlow(FlashcardUiState(reverse = prefs.settings.value.flashReverse))
+
+    constructor(repository: WordRepository, prefs: PrefsStore) : this(
+        repository = repository,
+        initialReverse = prefs.settings.value.flashReverse,
+        onReverseChanged = { prefs.setFlashReverse(it) }
+    )
+
+    private val _state = MutableStateFlow(FlashcardUiState(reverse = initialReverse))
     val state: StateFlow<FlashcardUiState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
@@ -120,10 +130,11 @@ class FlashcardViewModel(
             val byTag = if (tagFold == null) all else all.filter { w ->
                 w.tagList().any { SearchFold.fold(it) == tagFold }
             }
+            val activeByTag = byTag.filter { !it.suspended }
             val now = System.currentTimeMillis()
-            val due = byTag.filter { !it.suspended && it.dueAt <= now }.sortedBy { it.dueAt }
-            val finalPractice = practice || (due.isEmpty() && byTag.isNotEmpty())
-            val deck = if (finalPractice) byTag.shuffled() else due
+            val due = activeByTag.filter { it.dueAt <= now }.sortedBy { it.dueAt }
+            val finalPractice = practice || (due.isEmpty() && activeByTag.isNotEmpty())
+            val deck = if (finalPractice) activeByTag.shuffled() else due
 
             _state.update {
                 it.copy(
@@ -132,6 +143,7 @@ class FlashcardViewModel(
                     index = 0,
                     totalInitial = deck.size,
                     flipped = false,
+                    requestedPractice = practice,
                     practiceMode = finalPractice,
                     selectedTag = tag,
                     allTags = tags,
@@ -149,7 +161,7 @@ class FlashcardViewModel(
 
     fun toggleReverse() {
         val next = !_state.value.reverse
-        prefs.setFlashReverse(next)
+        onReverseChanged(next)
         _state.update { it.copy(reverse = next, flipped = false) }
     }
 
@@ -158,7 +170,7 @@ class FlashcardViewModel(
     }
 
     fun selectTag(tag: String?) {
-        loadDeck(practice = _state.value.practiceMode, tag = tag)
+        loadDeck(practice = _state.value.requestedPractice, tag = tag)
     }
 
     fun grade(grade: Srs.Grade) {
@@ -167,8 +179,12 @@ class FlashcardViewModel(
         val card = s.current ?: return
         val isCorrect = grade != Srs.Grade.AGAIN
         actionJob = viewModelScope.launch {
-            if (s.practiceMode) {
+            val updated = if (s.practiceMode) {
                 repository.logAnswer(card.id, isCorrect, "practice")
+                card.copy(
+                    correctCount = card.correctCount + if (isCorrect) 1 else 0,
+                    wrongCount = card.wrongCount + if (isCorrect) 0 else 1
+                )
             } else {
                 repository.applyReview(card, grade)
             }
@@ -176,7 +192,7 @@ class FlashcardViewModel(
             var reInsertedAt = -1
             if (grade == Srs.Grade.AGAIN && newDeck.size - s.index > 1) {
                 val insertIdx = minOf(newDeck.size, s.index + 3)
-                newDeck.add(insertIdx, card)
+                newDeck.add(insertIdx, updated)
                 reInsertedAt = insertIdx
             }
             _state.update {
@@ -197,7 +213,9 @@ class FlashcardViewModel(
         val s = _state.value
         val last = s.undoStack.lastOrNull() ?: return
         actionJob = viewModelScope.launch {
-            if (!last.wasPractice) {
+            if (last.wasPractice) {
+                repository.undoPracticeAnswer(last.previousEntry.id, last.wasCorrect)
+            } else {
                 repository.undoReview(last.previousEntry)
             }
             val restoredDeck = s.deck.toMutableList()
@@ -358,167 +376,169 @@ fun FlashcardScreen(
                 }
             }
         } else {
-            // 3D Flip Card
-            val rotation by animateFloatAsState(
-                targetValue = if (state.flipped) 180f else 0f,
-                animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
-                label = "cardFlip"
-            )
-            val density = LocalDensity.current.density
+            // 3D Flip Card (S7: reset rotation animation cleanly per card)
+            key(state.index, card.id) {
+                val rotation by animateFloatAsState(
+                    targetValue = if (state.flipped) 180f else 0f,
+                    animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
+                    label = "cardFlip"
+                )
+                val density = LocalDensity.current.density
 
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        rotationY = rotation
-                        cameraDistance = 12f * density
-                    }
-                    .clickable { viewModel.flip() },
-                contentAlignment = Alignment.Center
-            ) {
-                if (rotation <= 90f) {
-                    // Front face
-                    SnapCard(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(24.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            rotationY = rotation
+                            cameraDistance = 12f * density
+                        }
+                        .clickable { viewModel.flip() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (rotation <= 90f) {
+                        // Front face
+                        SnapCard(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(24.dp)
                         ) {
-                            if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
-                            if (!state.reverse) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
+                                if (!state.reverse) {
+                                    IconButton(onClick = { onSpeak(card.word) }) {
+                                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = if (state.reverse) card.turkish else card.word,
+                                    style = MaterialTheme.typography.displaySmall,
+                                    textAlign = TextAlign.Center
+                                )
+                                if (!state.reverse) {
+                                    val meta = WordFormat.meta(card)
+                                    if (meta.isNotEmpty()) {
+                                        Spacer(Modifier.height(8.dp))
+                                        Text(
+                                            text = meta,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                text = "Çevirmek için karta dokun",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    } else {
+                        // Back face (counter-rotated so text never mirrors)
+                        SnapCard(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { rotationY = 180f },
+                            contentPadding = PaddingValues(24.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
                                 IconButton(onClick = { onSpeak(card.word) }) {
                                     Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
-                        }
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = if (state.reverse) card.turkish else card.word,
-                                style = MaterialTheme.typography.displaySmall,
-                                textAlign = TextAlign.Center
-                            )
-                            if (!state.reverse) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState()),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = card.word,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    textAlign = TextAlign.Center
+                                )
                                 val meta = WordFormat.meta(card)
                                 if (meta.isNotEmpty()) {
-                                    Spacer(Modifier.height(8.dp))
                                     Text(
                                         text = meta,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                            }
-                        }
-                        Text(
-                            text = "Çevirmek için karta dokun",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                } else {
-                    // Back face (counter-rotated so text never mirrors)
-                    SnapCard(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { rotationY = 180f },
-                        contentPadding = PaddingValues(24.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
-                            IconButton(onClick = { onSpeak(card.word) }) {
-                                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .verticalScroll(rememberScrollState()),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = card.word,
-                                style = MaterialTheme.typography.headlineMedium,
-                                textAlign = TextAlign.Center
-                            )
-                            val meta = WordFormat.meta(card)
-                            if (meta.isNotEmpty()) {
+                                Spacer(Modifier.height(12.dp))
                                 Text(
-                                    text = meta,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                text = card.turkish,
-                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                                color = MaterialTheme.colorScheme.primary,
-                                textAlign = TextAlign.Center
-                            )
-                            if (card.contextSentence.isNotBlank()) {
-                                Spacer(Modifier.height(10.dp))
-                                Text(
-                                    text = "Bağlam: \"${card.contextSentence}\"",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    text = card.turkish,
+                                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = MaterialTheme.colorScheme.primary,
                                     textAlign = TextAlign.Center
                                 )
-                            }
-                            val examples = WordFormat.examples(card)
-                            if (examples.isNotEmpty()) {
-                                Spacer(Modifier.height(14.dp))
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    examples.forEach { ex ->
-                                        Surface(
-                                            shape = RoundedCornerShape(14.dp),
-                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Column(modifier = Modifier.padding(12.dp)) {
-                                                Text(
-                                                    text = ex.en,
-                                                    style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
-                                                )
-                                                if (ex.tr.isNotBlank()) {
-                                                    Spacer(Modifier.height(4.dp))
+                                if (card.contextSentence.isNotBlank()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text(
+                                        text = "Bağlam: \"${card.contextSentence}\"",
+                                        style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                                val examples = WordFormat.examples(card)
+                                if (examples.isNotEmpty()) {
+                                    Spacer(Modifier.height(14.dp))
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        examples.forEach { ex ->
+                                            Surface(
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Column(modifier = Modifier.padding(12.dp)) {
                                                     Text(
-                                                        text = ex.tr,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        text = ex.en,
+                                                        style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
                                                     )
+                                                    if (ex.tr.isNotBlank()) {
+                                                        Spacer(Modifier.height(4.dp))
+                                                        Text(
+                                                            text = ex.tr,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
-                            }
-                            val extra = WordFormat.extra(card)
-                            if (extra.isNotBlank()) {
-                                Spacer(Modifier.height(10.dp))
-                                Text(
-                                    text = extra,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
+                                val extra = WordFormat.extra(card)
+                                if (extra.isNotBlank()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text(
+                                        text = extra,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }

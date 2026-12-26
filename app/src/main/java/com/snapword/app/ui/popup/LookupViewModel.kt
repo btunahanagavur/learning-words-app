@@ -49,6 +49,7 @@ class LookupViewModel(
     private var lookupJob: Job? = null
     private var sentenceJob: Job? = null
     private var manualSavedMeta: Triple<Long, Long, Boolean>? = null // (id, updatedAt, wasNew)
+    private var refreshedUnsaved: Boolean = false
 
     fun startWithText(rawText: String) {
         // N4: Defer any in-flight enrichment on the previous word BEFORE resetting state.
@@ -62,6 +63,7 @@ class LookupViewModel(
         }
         cancelJobs()
         manualSavedMeta = null
+        refreshedUnsaved = false
         _state.update {
             LookupUiState(
                 rawInput = trimmed,
@@ -86,6 +88,7 @@ class LookupViewModel(
         hasRequest = true
         cancelJobs()
         manualSavedMeta = null
+        refreshedUnsaved = false
         _state.update {
             LookupUiState(
                 waitingForClipboard = true,
@@ -135,6 +138,7 @@ class LookupViewModel(
         lookupJob?.cancel()
         sentenceJob?.cancel()
         manualSavedMeta = null
+        refreshedUnsaved = false
         _state.update {
             it.copy(
                 activeQuery = raw,
@@ -195,11 +199,14 @@ class LookupViewModel(
     fun saveManual() {
         val ready = _state.value.event as? LookupEvent.Ready ?: return
         val entry = ready.entry
+        val overwrite = refreshedUnsaved
+        refreshedUnsaved = false
         viewModelScope.launch {
+            // S8: Overwrite DB content when user explicitly refreshed an unsaved lookup before saving.
             val res = repository.upsertWord(
                 entry = entry,
-                overwriteContent = false,
-                incrementLookup = true
+                overwriteContent = overwrite,
+                incrementLookup = !overwrite
             )
             val savedRow = repository.getById(res.id)
             if (savedRow != null) {
@@ -212,7 +219,8 @@ class LookupViewModel(
                 it.copy(
                     lastUpsert = res,
                     savedManually = true,
-                    undone = false
+                    undone = false,
+                    event = (it.event as? LookupEvent.Ready)?.copy(entry = savedRow ?: entry) ?: it.event
                 )
             }
         }
@@ -224,6 +232,7 @@ class LookupViewModel(
         lookupJob?.cancel()
         lookupJob = null
         manualSavedMeta = null
+        refreshedUnsaved = false
         _state.update {
             it.copy(
                 undone = true,
@@ -261,6 +270,7 @@ class LookupViewModel(
         val before = (_state.value.event as? LookupEvent.Ready)?.takeIf { forceRefresh }
         lookupJob?.cancel()
         manualSavedMeta = null
+        refreshedUnsaved = false
         val autoSave = autoSaveProvider()
         _state.update {
             if (before != null) {
@@ -301,6 +311,9 @@ class LookupViewModel(
                         )
                     }
                     return@collect
+                }
+                if (forceRefresh && refreshWordId == null && incoming is LookupEvent.Ready && !incoming.isEnriching) {
+                    refreshedUnsaved = true
                 }
                 if (!forceRefresh && incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
                     val savedMeta = manualSavedMeta

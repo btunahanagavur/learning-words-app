@@ -551,6 +551,13 @@ class WordRepository(
         }
     }
 
+    suspend fun undoPracticeAnswer(wordId: Long, wasCorrect: Boolean) = withContext(Dispatchers.IO) {
+        txRunner.run {
+            if (wasCorrect) dao.decrementCorrect(wordId) else dao.decrementWrong(wordId)
+            dao.deleteLatestReviewForWord(wordId)
+        }
+    }
+
     suspend fun deleteWord(id: Long) = withContext(Dispatchers.IO) {
         txRunner.run {
             dao.deleteWordById(id)
@@ -598,9 +605,18 @@ class WordRepository(
                         added++
                     } else {
                         val existing = existingEntity.toDomain()
+                        val mergedEnrichState = if (
+                            existing.enrichState == WordEntry.ENRICH_DONE ||
+                            incoming.enrichState == WordEntry.ENRICH_DONE
+                        ) {
+                            WordEntry.ENRICH_DONE
+                        } else {
+                            existing.enrichState
+                        }
                         val merged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
                             note = existing.note.ifBlank { incoming.note },
                             contextSentence = existing.contextSentence.ifBlank { incoming.contextSentence },
+                            enrichState = mergedEnrichState,
                             updatedAt = maxOf(existing.updatedAt, incoming.updatedAt)
                         )
                         val mergedEntity = merged.toEntity()

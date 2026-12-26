@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -206,9 +207,17 @@ private fun SnapWordRoot(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    var showAddSheet by remember { mutableStateOf(false) }
-    var addInitialTab by remember { mutableIntStateOf(0) }
-    var editingWord by remember { mutableStateOf<WordEntry?>(null) }
+    var showAddSheet by rememberSaveable { mutableStateOf(false) }
+    var addInitialTab by rememberSaveable { mutableIntStateOf(0) }
+    var editingWordId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val editingWord by libraryVm.editingWord.collectAsStateWithLifecycle()
+
+    LaunchedEffect(showAddSheet, editingWordId) {
+        val id = editingWordId
+        if (showAddSheet && id != null && editingWord?.id != id) {
+            libraryVm.setEditingWord(repo.getById(id))
+        }
+    }
 
     fun showToastMessage(msg: String) {
         scope.launch {
@@ -258,7 +267,8 @@ private fun SnapWordRoot(
                         onOpenQuiz = { navController.navigate(MainActivity.ROUTE_QUIZ) },
                         onOpenStory = { navController.navigate(MainActivity.ROUTE_STORY) },
                         onOpenAdd = { tab ->
-                            editingWord = null
+                            libraryVm.setEditingWord(null)
+                            editingWordId = null
                             addInitialTab = tab
                             showAddSheet = true
                         },
@@ -298,11 +308,13 @@ private fun SnapWordRoot(
                             }
                         },
                         onEditWord = { item ->
-                            editingWord = item
+                            libraryVm.setEditingWord(item)
+                            editingWordId = item.id
                             showAddSheet = true
                         },
                         onOpenAdd = {
-                            editingWord = null
+                            libraryVm.setEditingWord(null)
+                            editingWordId = null
                             addInitialTab = 0
                             showAddSheet = true
                         }
@@ -372,7 +384,7 @@ private fun SnapWordRoot(
         }
     }
 
-    if (showAddSheet) {
+    if (showAddSheet && (editingWordId == null || editingWord != null)) {
         AddEditWordSheet(
             editingWord = editingWord,
             initialTab = addInitialTab,
@@ -410,7 +422,8 @@ private fun SnapWordRoot(
             onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) },
             onDismiss = {
                 showAddSheet = false
-                editingWord = null
+                libraryVm.setEditingWord(null)
+                editingWordId = null
             }
         )
     }

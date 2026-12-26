@@ -29,7 +29,13 @@ class BackupManagerTest {
             srsReps = 4,
             createdAt = 100L,
             updatedAt = 200L,
-            dueAt = 300L
+            dueAt = 300L,
+            lastReviewedAt = 250L,
+            correctCount = 7,
+            wrongCount = 2,
+            contextSentence = "The team stayed resilient under pressure.",
+            suspended = true,
+            enrichState = WordEntry.ENRICH_PENDING
         )
     )
 
@@ -45,7 +51,16 @@ class BackupManagerTest {
         assertEquals("YDS, iş", p.tags)
         assertTrue(p.learned)
         assertEquals(3, p.lookupCount)
+        assertEquals(25, p.srsInterval)
+        assertEquals(4, p.srsReps)
         assertEquals(2.65, p.srsEase, 0.001)
+        assertEquals(300L, p.dueAt)
+        assertEquals(250L, p.lastReviewedAt)
+        assertEquals(7, p.correctCount)
+        assertEquals(2, p.wrongCount)
+        assertEquals("The team stayed resilient under pressure.", p.contextSentence)
+        assertTrue(p.suspended)
+        assertEquals(WordEntry.ENRICH_PENDING, p.enrichState)
     }
 
     @Test
@@ -55,6 +70,7 @@ class BackupManagerTest {
         assertEquals(1, parsed.size)
         assertEquals("book", parsed[0].word)
         assertEquals("kitap", parsed[0].turkish)
+        assertEquals(WordEntry.ENRICH_DONE, parsed[0].enrichState)
     }
 
     @Test
@@ -71,7 +87,9 @@ class BackupManagerTest {
         assertEquals("ubiquitous", parsed[0].word)
         assertEquals("sıfat", parsed[0].partOfSpeech)
         assertEquals("Phones are ubiquitous.", parsed[0].exampleEn)
+        assertEquals(WordEntry.ENRICH_PENDING, parsed[0].enrichState)
         assertEquals("ephemeral", parsed[1].word)
+        assertEquals(WordEntry.ENRICH_PENDING, parsed[1].enrichState)
         assertEquals("give up", parsed[2].word)
     }
 
