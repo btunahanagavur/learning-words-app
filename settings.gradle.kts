@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "KelimeKarti"
+rootProject.name = "SnapWord"
 include(":app")

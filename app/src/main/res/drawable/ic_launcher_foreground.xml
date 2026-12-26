@@ -4,7 +4,20 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Back tilted flashcard -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,30h40c3.3,0 6,2.7 6,6v36c0,3.3 -2.7,6 -6,6H34c-3.3,0 -6,-2.7 -6,-6V36C28,32.7 30.7,30 34,30zM38,44v4h32v-4H38zM38,54v4h24v-4H38zM38,64v4h18v-4H38z" />
+        android:fillColor="#55FFFFFF"
+        android:pathData="M34,34 L68,26 Q75,24 77,31 L82,63 Q84,70 77,72 L43,80 Q36,82 34,75 L29,43 Q27,36 34,34 Z" />
+    <!-- Front crisp white card -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M31,32 L68,32 Q76,32 76,40 L76,68 Q76,76 68,76 L31,76 Q23,76 23,68 L23,40 Q23,32 31,32 Z" />
+    <!-- Golden lightning snap spark inside card -->
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M53,39 L40,56 L49,56 L46,69 L60,51 L51,51 Z" />
+    <!-- Small subtle accent line -->
+    <path
+        android:fillColor="#FF5B4DF7"
+        android:pathData="M31,66 Q31,64 33,64 L40,64 Q42,64 42,66 Q42,68 40,68 L33,68 Q31,68 31,66 Z" />
 </vector>

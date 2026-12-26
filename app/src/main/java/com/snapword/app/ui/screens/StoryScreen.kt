@@ -1,0 +1,357 @@
+package com.snapword.app.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.theme.SnapTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class StorySource(val label: String) {
+    DUE("Tekrar Bekleyenler"),
+    RECENT("Son Eklenenler"),
+    HARDEST("Zorlandıklarım"),
+    RANDOM("Rastgele")
+}
+
+private val STORY_LEVELS = listOf("A2", "B1", "B2", "C1")
+
+data class StoryUiState(
+    val source: StorySource = StorySource.DUE,
+    val level: String = "B1",
+    val loading: Boolean = false,
+    val targetWords: List<WordEntry> = emptyList(),
+    val story: GeminiTranslator.StoryResult? = null,
+    val error: String? = null,
+    val showTurkish: Boolean = false
+)
+
+class StoryViewModel(
+    private val repository: WordRepository,
+    private val prefs: PrefsStore
+) : ViewModel() {
+    private val _state = MutableStateFlow(StoryUiState())
+    val state: StateFlow<StoryUiState> = _state.asStateFlow()
+
+    fun setSource(source: StorySource) = _state.update { it.copy(source = source) }
+    fun setLevel(level: String) = _state.update { it.copy(level = level) }
+    fun toggleTurkish() = _state.update { it.copy(showTurkish = !it.showTurkish) }
+
+    fun generate() {
+        viewModelScope.launch {
+            _state.update { it.copy(loading = true, error = null, showTurkish = false) }
+            val all = repository.getAllWordsOnce()
+            val chosen = when (_state.value.source) {
+                StorySource.DUE -> {
+                    val now = System.currentTimeMillis()
+                    all.filter { !it.learned && it.dueAt <= now }.take(6).ifEmpty { all.take(6) }
+                }
+                StorySource.RECENT -> all.sortedByDescending { it.createdAt }.take(6)
+                StorySource.HARDEST -> all.filter { it.wrongCount > 0 }.sortedByDescending { it.wrongCount }.take(6)
+                    .ifEmpty { all.take(6) }
+                StorySource.RANDOM -> all.shuffled().take(6)
+            }
+            if (chosen.size < 2) {
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        error = "Hikâye üretmek için defterinde en az 2 kelime olmalı."
+                    )
+                }
+                return@launch
+            }
+            runCatching {
+                GeminiTranslator.generateStory(
+                    words = chosen,
+                    level = _state.value.level,
+                    apiKey = prefs.getApiKey(),
+                    model = prefs.getModel()
+                )
+            }.onSuccess { res ->
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        targetWords = chosen,
+                        story = res,
+                        error = null
+                    )
+                }
+            }.onFailure { err ->
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        error = err.message ?: "Hikâye üretilemedi."
+                    )
+                }
+            }
+        }
+    }
+
+    companion object {
+        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    StoryViewModel(repository, prefs) as T
+            }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun StoryScreen(
+    viewModel: StoryViewModel,
+    isSpeaking: Boolean,
+    onSpeak: (String) -> Unit,
+    onStopSpeak: () -> Unit,
+    onBack: () -> Unit
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val colors = SnapTheme.colors
+    var selectedChipWord by remember { mutableStateOf<WordEntry?>(null) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 8.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = {
+                onStopSpeak()
+                onBack()
+            }) {
+                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+            }
+            Text(
+                text = "AI Mini Hikâye",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            Text(text = "Kelime Kaynağı", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StorySource.entries.forEach { src ->
+                    FilterChip(
+                        selected = state.source == src,
+                        onClick = { viewModel.setSource(src) },
+                        label = { Text(src.label) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(text = "CEFR Seviyesi", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                STORY_LEVELS.forEach { lv ->
+                    FilterChip(
+                        selected = state.level == lv,
+                        onClick = { viewModel.setLevel(lv) },
+                        label = { Text(lv) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            TactileButton(
+                onClick = {
+                    selectedChipWord = null
+                    viewModel.generate()
+                },
+                enabled = !state.loading,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (state.loading) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                } else {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                Text(if (state.loading) "Hikâye Yazılıyor..." else "Hikâye Üret")
+            }
+        }
+
+        state.error?.let { err ->
+            SnapCard(containerColor = colors.dangerSoftBg, borderColor = colors.dangerRed.copy(alpha = 0.35f)) {
+                Text(text = err, color = colors.dangerRed, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        state.story?.let { story ->
+            SnapCard(contentPadding = PaddingValues(18.dp)) {
+                Text(text = story.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Model: ${story.usedModel} • ${state.level}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                val highlighted = remember(story.storyEn, state.targetWords) {
+                    buildAnnotatedString {
+                        append(story.storyEn)
+                        val lowerStory = story.storyEn.lowercase()
+                        for (w in state.targetWords) {
+                            val needle = w.word.trim().lowercase()
+                            if (needle.length < 2) continue
+                            var idx = lowerStory.indexOf(needle)
+                            while (idx >= 0) {
+                                addStyle(
+                                    SpanStyle(
+                                        color = colors.violetAccent,
+                                        fontWeight = FontWeight.ExtraBold
+                                    ),
+                                    start = idx,
+                                    end = (idx + needle.length).coerceAtMost(story.storyEn.length)
+                                )
+                                idx = lowerStory.indexOf(needle, idx + needle.length)
+                            }
+                        }
+                    }
+                }
+                Text(text = highlighted, style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TactileSecondaryButton(
+                        onClick = { if (isSpeaking) onStopSpeak() else onSpeak(story.storyEn) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(if (isSpeaking) "Durdur" else "Dinle")
+                    }
+                    TactileSecondaryButton(
+                        onClick = viewModel::toggleTurkish,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(if (state.showTurkish) "Gizle" else "Türkçesi")
+                    }
+                }
+                AnimatedVisibility(visible = state.showTurkish && story.storyTr.isNotBlank()) {
+                    Column {
+                        Spacer(Modifier.height(12.dp))
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = story.storyTr,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (state.targetWords.isNotEmpty()) {
+                SnapCard(contentPadding = PaddingValues(16.dp)) {
+                    Text(
+                        text = "Hikâyedeki Kelimeler (dinlemek & anlamı görmek için dokun)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.targetWords.forEach { w ->
+                            AssistChip(
+                                onClick = {
+                                    selectedChipWord = w
+                                    onSpeak(w.word)
+                                },
+                                label = { Text(w.word) }
+                            )
+                        }
+                    }
+                    selectedChipWord?.let { w ->
+                        Spacer(Modifier.height(10.dp))
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = colors.softAccentBg,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${w.word}: ",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = w.turkish,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

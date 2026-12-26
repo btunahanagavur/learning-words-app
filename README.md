@@ -1,32 +1,33 @@
-# KelimeKartı (Android)
+# SnapWord v4
 
-Herhangi bir uygulamada İngilizce (veya Türkçe) bir kelime seçtiğinde anlık çeviri, telaffuz, eş/zıt anlam ve örnek cümle gösteren; aralıklı tekrar sistemi (SRS) ile kalıcı öğrenmeyi sağlayan yerel Android uygulaması.
+**SnapWord**, Android üzerinde herhangi bir uygulamada kelime seçip **anında çevirip kaydetmeni**, çevrimdışı sözlükten **<30 ms** yanıt almanı ve **SM-2 aralıklı tekrar (SRS)**, **Quiz** ve **AI Mini Hikâye** ile kalıcı öğrenmeni sağlayan modern bir kelime defteri uygulamasıdır.
 
-## Özellikler
-- **API Anahtarsız Çalışma (Hibrit Çeviri Motoru):** APK'yı kuran herkes hiçbir ayar yapmadan **Ücretsiz Sözlük Modu** (MyMemory + Free Dictionary API) ile hemen çeviri, IPA okunuş, tür, eş/zıt anlam ve örnek cümle alabilir. İsteğe bağlı olarak ücretsiz Gemini API anahtarı girenlerde **Yapay Zekâ Modu** açılır (deyim analizi, doğal örnek cümleler ve AI Hikâye Pratiği).
-- **Güncel Gemini 2026 Modelleri & Otomatik Yedekleme:** Varsayılan olarak `gemini-3.5-flash-lite` (`thinkingLevel: "MINIMAL"`), önerilerde `gemini-3.6-flash` ve `gemma-4-31b-it`. Kota (429) veya sunucu hatasında sıradaki ücretsiz modele, hepsi dolarsa otomatik olarak Ücretsiz Sözlük'e düşer.
-- **Anlık Seç-Çevir-Kaydet (`PROCESS_TEXT` + `SEND`):** Önce yerel veritabanını kontrol eder (kayıtlı kelimeler internetsiz ve anında açılır). `singleTask` ile üst üste popup açılmaz; başarısız **Yenile** denemesinde mevcut kelime ekranda kalır. Güvenli **Geri Al**, mevcut kelimeyi silmeden eski hâline döndürür.
-- **Aralıklı Tekrar (SRS Flashcard):** SM-2 benzeri algoritma (`Bilemedim / Zor / İyi / Kolay`), aralık önizlemeleri, `EN→TR` / `TR→EN` yön değiştirme, **son kartı geri alma (`↶`)** ve SRS'i bozmayan **Pratik Modu**.
-- **AI Mini Hikâye Pratiği:** Seçtiğin 5–7 kelimeyle seviyene (`A2–C1`) uygun kısa hikâye yazar, hedef kelimeleri vurgular, seslendirir ve Türkçe çevirisini açıp kapatmana izin verir.
-- **Etiket / Klasör Sistemi:** Kelimeleri (`Genel`, `İş`, `Dizi/Film`, `YDS/IELTS`, `Yazılım`, `Günlük` veya özel etiketlerle) gruplayıp liste, Flashcard, Quiz ve Hikâye'yi etikete göre filtrele.
-- **Sesli Telaffuz (TTS):** Popup, liste, kart, quiz, hikâye ve istatistiklerde Android'in yerleşik (ücretsiz ve internetsiz) İngilizce seslendirmesi; ayarlanabilir okuma hızı.
-- **Quiz Modları:** `EN → TR`, `TR → EN` çoktan seçmeli ve harf ipuçlu **Yazarak** cevap modu (ekran döndürme güvenli).
-- **İstatistikler & Seri (Streak):** Gün serisi, toplam/öğrenilen kelime, doğruluk oranı, son 7 gün aktivite grafiği, en çok bakılan ve en çok zorlanılan kelimeler.
-- **Ana Ekran Widget'ı:** Günün kelimesi, tek dokunuşla yenileme ve doğrudan tekrar ekranını açan bekleyen kelime rozeti.
-- **Yedekleme & Geri Yükleme:** Tam **JSON (v3)** yedek/geri yükleme (etiketler ve SRS dahil), **Metin / Panodan İçe Aktarma** (eski v1 yedekleri için), **CSV**, **Anki TSV** ve panoya kopyalama.
-- **Koyu / Açık / Sistem Teması:** Ayarlar'dan tek dokunuşla görünüm seçimi.
-- **Güvenlik & Gizlilik:** API anahtarı şifre maskeli (göster/gizle), `x-goog-api-key` başlığında gönderilir ve Android Auto Backup / cihaz aktarımından hariç tutulur.
-- **Günlük Hatırlatma:** İstediğin saatte bekleyen tekrar sayısını bildiren günlük bildirim (arka planda güvenli + erken tetiklenme korumalı).
-- **Kelime Yönetimi:** Türkçe karakter duyarsız anlık arama, sıralama, elle ekleme/düzenleme (döndürmede taslak korunur) ve kırmızı görsel geri bildirimli kaydırarak silme (Geri Al destekli).
+## Öne Çıkan Özellikler (v4 Faz 1)
+- **Bağımsız Uygulama:** `com.snapword.app` paket adıyla sıfırdan, modern mimariyle yeniden yazıldı.
+- **Modern Android Mimarisi:** Jetpack Compose + Material 3, MVVM + `ViewModel` + `StateFlow`, **Room + FTS4** (Türkçe karakter duyarlı hızlı arama), **WorkManager** (güvenilir günlük hatırlatma), **OkHttp** (HTTP/2) ve **Kotlinx Serialization**.
+- **Anlık Çevrimdışı Sözlük (Ekim 2026):** Uygulamaya gömülü sıkıştırılmış Wiktionary EN↔TR SQLite veritabanı (`app/src/main/assets/snapword_dict.db.gz`), kök (lemma) çözümleme ve Türkçe ters arama desteğiyle internetsiz bile anında popup ve otomatik tamamlama sunar.
+- **Hibrit Çeviri & Zenginleştirme:** Popup önce defterinden / çevrimdışı sözlükten anında açılır; internet varsa arka planda **Gemini AI** (2026 ücretsiz tier: `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemma-4-31b-it`, otomatik fallback) veya API anahtarsız **FreeTranslator** (paralel Free Dictionary API + MyMemory) ile sessizce zenginleştirir.
+- **Hızlı & Manuel Kelime Ekleme:** 2 sekmeli (`Hızlı Ekle` / `Manuel Ekle`) ekleme ekranı, anlık çevrimdışı öneriler ve `"Boş alanları doldur"` desteği.
+- **Elit Arayüz & Temalar:** Dokunsal 3D butonlar, animasyonlu günlük hedef halkası, 3D çevirmeli flashcard'lar, **Sistem / Açık / Koyu / AMOLED** tema desteği ve ana ekran widget'ı.
+- **Güvenlik:** Gemini API anahtarı cihazda **Android Keystore (AES-256-GCM)** ile şifrelenir ve Android bulut yedeklemesinden hariç tutulur.
+- **Yedekleme & Aktarım:** JSON (v1/v2/v3 uyumlu tam yedek), Anki TSV, CSV (Excel/Sheets uyumlu UTF-8 BOM) ve Düz Metin/Pano içe aktarma.
 
-## Kurulum & Güncelleme
-1. GitHub'da **Actions** sekmesine gir ve **Build Android APK** işinin bitmesini bekle.
-2. **Artifacts** bölümünden `KelimeKarti-APK` dosyasını indir, zip içinden `app-debug.apk` dosyasını çıkar ve telefonuna kur.
-3. İstersen hiçbir anahtar girmeden doğrudan kullan; Yapay Zekâ ve Hikâye modları için **Ayarlar**'a [Google AI Studio](https://aistudio.google.com/apikey) üzerinden alacağın ücretsiz Gemini API anahtarını yapıştırıp **"Bağlantıyı Test Et"** ile doğrula.
+## Sözlük Verisi & Atıf
+Gömülü çevrimdışı sözlük `scripts/build_dictionary.py` betiğiyle üretilmiştir:
+- **Kaynak:** Wiktionary verileri — [Kaikki.org](https://kaikki.org/) (Ekim 2026 derlemesi)
+- **Lisans:** [Creative Commons Attribution-ShareAlike 4.0 (CC-BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/)
 
-> **Önemli Not:** Repoda sabit debug imza anahtarı (`app/debug.keystore`) bulunduğundan v2 ve v3 güncellemeleri veri kaybı olmadan doğrudan eskisinin üstüne kurulur. (API anahtarın APK'nın içinde değil, yalnızca senin telefonunda saklanır; APK'yı başkalarıyla güvenle paylaşabilirsin.)
+## Geliştirme & Derleme
+Gereksinimler: JDK 17, Gradle 8.8, Android SDK (`compileSdk 35`, `minSdk 26`).
 
-## Test ve Derleme (Yerel)
 ```bash
 gradle testDebugUnitTest lintDebug assembleDebug
 ```
+
+Çevrimdışı sözlüğü yeniden üretmek için:
+```bash
+python3 scripts/build_dictionary.py --out app/src/main/assets/snapword_dict.db.gz
+```
+
+APK çıktısı: `app/build/outputs/apk/debug/app-debug.apk`  
+GitHub Actions her PR ve `main` push işleminde testleri, lint'i ve APK imza kontrolünü (`CN=SnapWord Debug`) çalıştırarak **`SnapWord-APK`** artifact'ini üretir.
