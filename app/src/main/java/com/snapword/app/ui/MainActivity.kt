@@ -59,7 +59,10 @@ import com.snapword.app.ui.screens.StoryScreen
 import com.snapword.app.ui.screens.StoryViewModel
 import com.snapword.app.ui.screens.StudyHomeScreen
 import com.snapword.app.ui.theme.SnapWordTheme
+import com.snapword.app.worker.EnrichWordWorker
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
@@ -377,8 +380,10 @@ private fun SnapWordRoot(
             pipeline = container.translationPipeline,
             onSpeak = { speaker.speak(it) },
             onUndoQuickSave = { upsert ->
-                if (upsert.previous != null) repo.restoreWord(upsert.previous)
-                else repo.deleteWord(upsert.id)
+                withContext(NonCancellable) {
+                    if (upsert.previous != null) repo.restoreWord(upsert.previous)
+                    else repo.deleteWord(upsert.id)
+                }
             },
             onReSaveQuickWord = { entry ->
                 repo.upsertWord(entry, overwriteContent = false, incrementLookup = true)
@@ -387,21 +392,22 @@ private fun SnapWordRoot(
                 if (editingWord != null) {
                     repo.updateWordContent(entry)
                 } else {
-                    val existing = repo.findByWord(entry.word)
-                    if (existing != null) false
-                    else {
-                        repo.upsertWord(entry, overwriteContent = false, incrementLookup = false)
+                    val inserted = repo.insertManualIfAbsent(entry)
+                    if (inserted) {
                         showToastMessage("\"${entry.word}\" eklendi.")
-                        true
                     }
+                    inserted
                 }
             },
             onDelete = if (editingWord != null) {
                 { item ->
-                    repo.deleteWord(item.id)
+                    withContext(NonCancellable) {
+                        repo.deleteWord(item.id)
+                    }
                     showToastMessage("\"${item.word}\" silindi.")
                 }
             } else null,
+            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) },
             onDismiss = {
                 showAddSheet = false
                 editingWord = null

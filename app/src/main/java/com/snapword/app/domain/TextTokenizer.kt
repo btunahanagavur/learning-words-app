@@ -66,14 +66,15 @@ object TextTokenizer {
             .filter { it.isNotEmpty() }
 
         val boundaryRegex = Regex("(?i)(?<!\\p{L})${Regex.escape(cleanToken)}(?!\\p{L})")
-        val matched = sentences.firstOrNull { boundaryRegex.containsMatchIn(it) }
-            ?: sentences.firstOrNull { it.contains(cleanToken, ignoreCase = true) }
-            ?: return ""
+        val matched = sentences.firstOrNull { boundaryRegex.containsMatchIn(it) } ?: return ""
 
         if (matched.length <= maxLen) return matched
-        val cut = matched.substring(0, maxLen)
-        val lastSpace = cut.lastIndexOf(' ')
-        return (if (lastSpace > maxLen / 2) cut.substring(0, lastSpace) else cut).trimEnd() + "…"
+        val match = boundaryRegex.find(matched) ?: return ""
+        val center = (match.range.first + match.range.last + 1) / 2
+        val start = (center - maxLen / 2).coerceIn(0, matched.length - maxLen)
+        val end = (start + maxLen).coerceAtMost(matched.length)
+        val window = matched.substring(start, end).trim()
+        return (if (start > 0) "…" else "") + window + (if (end < matched.length) "…" else "")
     }
 
     fun isUsefulClipboardText(raw: String?): Boolean {

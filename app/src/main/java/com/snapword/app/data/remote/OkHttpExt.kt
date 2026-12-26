@@ -18,7 +18,8 @@ import kotlin.coroutines.resumeWithException
 class LookupException(
     message: String,
     val isConfigError: Boolean = false,
-    val isNetworkOffline: Boolean = false
+    val isNetworkOffline: Boolean = false,
+    val isRateLimit: Boolean = false
 ) : Exception(message)
 
 data class KeyWordHint(
@@ -29,7 +30,8 @@ data class KeyWordHint(
 data class SentenceTranslation(
     val original: String,
     val translation: String,
-    val keyWords: List<KeyWordHint> = emptyList()
+    val keyWords: List<KeyWordHint> = emptyList(),
+    val wasTruncated: Boolean = false
 )
 
 suspend fun <T> OkHttpClient.await(request: Request, read: (Response) -> T): T =

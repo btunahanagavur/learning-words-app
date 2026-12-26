@@ -80,6 +80,7 @@ import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
 import com.snapword.app.ui.theme.SnapTheme
 import com.snapword.app.ui.theme.SnapWordTheme
+import com.snapword.app.worker.EnrichSweepWorker
 import com.snapword.app.worker.EnrichWordWorker
 
 /**
@@ -101,7 +102,8 @@ class ProcessTextActivity : ComponentActivity() {
             repository = c.repository,
             pipeline = c.translationPipeline,
             autoSaveProvider = { c.prefs.settings.value.autoSave },
-            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) }
+            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) },
+            onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(app) }
         )
     }
 
@@ -441,6 +443,13 @@ private fun PopupSheetContent(
                                                 style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
+                                            if (res.wasTruncated) {
+                                                Text(
+                                                    text = "Metin uzun olduğu için ilk bölümü çevrildi.",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = colors.streakOrange
+                                                )
+                                            }
                                         }
                                     }
                                     if (res.keyWords.isNotEmpty()) {

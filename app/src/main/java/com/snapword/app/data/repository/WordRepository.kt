@@ -206,8 +206,12 @@ class WordRepository(
 
     suspend fun getById(id: Long): WordEntry? = dao.getById(id)?.toDomain()
 
-    suspend fun getUnenrichedWordIds(limit: Int = 20): List<Long> =
-        dao.getUnenrichedWordIds(limit)
+    suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long> =
+        dao.getPendingWordIds(before, limit)
+
+    suspend fun requeueFailed() = withContext(Dispatchers.IO) {
+        txRunner.run { dao.requeueFailed() }
+    }
 
     suspend fun getAllWordsOnce(): List<WordEntry> =
         dao.getAllWordsOnce().map { it.toDomain() }
@@ -285,15 +289,21 @@ class WordRepository(
         expectedUpdatedAt: Long,
         ai: WordEntry,
         isNewRow: Boolean,
-        preferEnrichment: Boolean = true
+        preferEnrichment: Boolean = true,
+        targetEnrichState: String = WordEntry.ENRICH_DONE
     ): WordEntry? = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
             val row = dao.getById(baseId)?.toDomain() ?: return@run null
+            val nextState = if (row.enrichState == WordEntry.ENRICH_DONE) {
+                WordEntry.ENRICH_DONE
+            } else {
+                targetEnrichState
+            }
             if (SearchFold.normalizeKey(ai.word) != SearchFold.normalizeKey(row.word)) {
-                if (row.enrichState != WordEntry.ENRICH_DONE) {
-                    dao.updateWord(row.copy(enrichState = WordEntry.ENRICH_DONE).toEntity())
+                if (row.enrichState != nextState) {
+                    dao.updateWord(row.copy(enrichState = nextState).toEntity())
                 }
-                return@run row.copy(enrichState = WordEntry.ENRICH_DONE)
+                return@run row.copy(enrichState = nextState)
             }
             val untouched = isNewRow && row.updatedAt == expectedUpdatedAt
             val merged = WordFormat.mergeWordFields(
@@ -306,7 +316,7 @@ class WordRepository(
                 note = row.note,
                 contextSentence = row.contextSentence.ifBlank { ai.contextSentence },
                 updatedAt = row.updatedAt,
-                enrichState = WordEntry.ENRICH_DONE
+                enrichState = nextState
             )
             dao.updateWord(merged.toEntity())
             merged
@@ -322,12 +332,18 @@ class WordRepository(
     suspend fun applyRefresh(
         wordId: Long,
         fresh: WordEntry,
-        preferEnrichment: Boolean
+        preferEnrichment: Boolean,
+        targetEnrichState: String = WordEntry.ENRICH_DONE
     ): WordEntry? = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
             val row = dao.getById(wordId)?.toDomain() ?: return@run null
             if (SearchFold.normalizeKey(fresh.word) != SearchFold.normalizeKey(row.word)) {
                 return@run row
+            }
+            val nextState = if (row.enrichState == WordEntry.ENRICH_DONE) {
+                WordEntry.ENRICH_DONE
+            } else {
+                targetEnrichState
             }
             val merged = WordFormat.mergeWordFields(row, fresh, preferEnrichment = preferEnrichment).copy(
                 id = row.id,
@@ -344,7 +360,7 @@ class WordRepository(
                 lastReviewedAt = row.lastReviewedAt,
                 correctCount = row.correctCount,
                 wrongCount = row.wrongCount,
-                enrichState = WordEntry.ENRICH_DONE,
+                enrichState = nextState,
                 updatedAt = System.currentTimeMillis()
             )
             dao.updateWord(merged.toEntity())
@@ -352,6 +368,31 @@ class WordRepository(
         }
         if (updated != null) requestWidgetRefresh()
         updated
+    }
+
+    suspend fun insertManualIfAbsent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
+        val inserted = txRunner.run {
+            val key = SearchFold.normalizeKey(entry.word)
+            if (dao.findByWordLower(key) != null) return@run false
+            val now = System.currentTimeMillis()
+            val fresh = entry.copy(
+                id = 0L,
+                word = entry.word.trim(),
+                learned = false,
+                suspended = false,
+                lookupCount = 1,
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now,
+                srsInterval = 0,
+                srsEase = Srs.DEFAULT_EASE,
+                srsReps = 0
+            )
+            dao.insertWord(fresh.toEntity())
+            true
+        }
+        if (inserted) requestWidgetRefresh()
+        inserted
     }
 
     suspend fun markEnrichState(id: Long, state: String) = withContext(Dispatchers.IO) {

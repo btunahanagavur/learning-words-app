@@ -36,7 +36,8 @@ class LookupViewModel(
     private val repository: WordRepository,
     private val pipeline: TranslationPipeline,
     private val autoSaveProvider: () -> Boolean,
-    private val onScheduleDeferredEnrich: (Long) -> Unit = {}
+    private val onScheduleDeferredEnrich: (Long) -> Unit = {},
+    private val onScheduleDelayedSweep: () -> Unit = {}
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LookupUiState())
@@ -162,14 +163,15 @@ class LookupViewModel(
         }
         val ready = s.event as? LookupEvent.Ready
         val targetWord = ready?.entry?.word?.takeIf { it.isNotBlank() } ?: s.activeQuery
-        val targetId = ready?.entry?.id?.takeIf { it > 0L }
-            ?: s.lastUpsert?.id?.takeIf { s.savedManually }
+        val candidateId = s.lastUpsert?.id?.takeIf { it > 0L } ?: ready?.entry?.id?.takeIf { it > 0L }
+        // R1: Only persist refresh on a known row when autoSave is on or user manually saved in this session.
+        val refreshWordId = candidateId?.takeIf { autoSaveProvider() || s.savedManually }
         if (targetWord.isBlank()) return
         launchLookup(
             query = targetWord,
             contextSentence = ready?.entry?.contextSentence.orEmpty(),
             forceRefresh = true,
-            refreshWordId = targetId
+            refreshWordId = refreshWordId
         )
     }
 
@@ -300,17 +302,28 @@ class LookupViewModel(
                     }
                     return@collect
                 }
-                if (incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
+                if (!forceRefresh && incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
                     val savedMeta = manualSavedMeta
                     if (savedMeta != null && !_state.value.undone) {
                         val (rowId, expectedUpdatedAt, wasNew) = savedMeta
-                        repository.applyEnrichment(
-                            baseId = rowId,
-                            expectedUpdatedAt = expectedUpdatedAt,
-                            ai = incoming.entry,
-                            isNewRow = wasNew,
-                            preferEnrichment = incoming.source == LookupSource.AI
-                        )
+                        val online = incoming.source == LookupSource.AI || incoming.source == LookupSource.FREE_ONLINE
+                        if (online) {
+                            repository.applyEnrichment(
+                                baseId = rowId,
+                                expectedUpdatedAt = expectedUpdatedAt,
+                                ai = incoming.entry,
+                                isNewRow = wasNew,
+                                preferEnrichment = incoming.source == LookupSource.AI,
+                                targetEnrichState = incoming.entry.enrichState
+                            )
+                            if (incoming.entry.enrichState != WordEntry.ENRICH_DONE) {
+                                onScheduleDelayedSweep()
+                            }
+                        } else if (incoming.isConfigWarning) {
+                            repository.markEnrichState(rowId, WordEntry.ENRICH_FAILED)
+                        } else {
+                            onScheduleDeferredEnrich(rowId)
+                        }
                     }
                 }
                 _state.update { curr ->
@@ -343,11 +356,18 @@ class LookupViewModel(
             repository: WordRepository,
             pipeline: TranslationPipeline,
             autoSaveProvider: () -> Boolean,
-            onScheduleDeferredEnrich: (Long) -> Unit
+            onScheduleDeferredEnrich: (Long) -> Unit,
+            onScheduleDelayedSweep: () -> Unit = {}
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                LookupViewModel(repository, pipeline, autoSaveProvider, onScheduleDeferredEnrich) as T
+                LookupViewModel(
+                    repository,
+                    pipeline,
+                    autoSaveProvider,
+                    onScheduleDeferredEnrich,
+                    onScheduleDelayedSweep
+                ) as T
         }
     }
 }

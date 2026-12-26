@@ -10,6 +10,7 @@ import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.widget.WordWidgetProvider
+import com.snapword.app.worker.EnrichSweepWorker
 import com.snapword.app.worker.EnrichWordWorker
 
 class AppContainer(context: Context) {
@@ -34,7 +35,8 @@ class AppContainer(context: Context) {
             repository = repository,
             offlineDictionary = offlineDictionary,
             prefs = prefs,
-            onScheduleDeferredEnrich = { wordId -> EnrichWordWorker.enqueue(appContext, wordId) }
+            onScheduleDeferredEnrich = { wordId -> EnrichWordWorker.enqueue(appContext, wordId) },
+            onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(appContext) }
         )
     }
 }

@@ -39,7 +39,7 @@ jobs:
           fi
 
       - name: Run Unit Tests, Lint, and Build Debug APK
-        run: gradle testDebugUnitTest lintDebug assembleDebug --stacktrace
+        run: gradle test lintDebug assembleDebug --stacktrace
 
       - name: Verify APK Signature
         run: |
@@ -60,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v4.3.${{ github.run_number }}"
+          TAG="v4.4.${{ github.run_number }}"
           APK_NAME="SnapWord-${TAG}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
           if gh release view "$TAG" >/dev/null 2>&1; then

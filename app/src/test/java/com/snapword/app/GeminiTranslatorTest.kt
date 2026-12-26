@@ -4,6 +4,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.domain.WordFormat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GeminiTranslatorTest {
@@ -91,5 +92,23 @@ class GeminiTranslatorTest {
         assertEquals(2, parsed.keyWords.size)
         assertEquals("resilient", parsed.keyWords[0].word)
         assertEquals("dayanıklı", parsed.keyWords[0].turkish)
+    }
+
+    @Test
+    fun buildPromptSwitchesRulesWhenLockWordIsTrue() {
+        val locked = GeminiTranslator.buildPrompt("bin", "", lockWord = true)
+        assertTrue(locked.contains("English dictionary entry"))
+        assertTrue(locked.contains("Return it unchanged in \"word\""))
+        assertFalse(locked.contains("If the text is Turkish"))
+
+        val unlocked = GeminiTranslator.buildPrompt("kalem", "", lockWord = false)
+        assertTrue(unlocked.contains("If the text is Turkish"))
+    }
+
+    @Test
+    fun parseSentenceResultPreservesWasTruncatedFlag() {
+        val raw = """{ "translation": "Merhaba dünya.", "keyWords": [] }"""
+        val parsed = GeminiTranslator.parseSentenceResult(raw, "Hello world", wasTruncated = true)
+        assertTrue(parsed.wasTruncated)
     }
 }

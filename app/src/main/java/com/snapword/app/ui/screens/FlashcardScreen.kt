@@ -61,6 +61,7 @@ import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
 import com.snapword.app.ui.theme.SnapTheme
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -99,12 +100,17 @@ class FlashcardViewModel(
     private val _state = MutableStateFlow(FlashcardUiState(reverse = prefs.settings.value.flashReverse))
     val state: StateFlow<FlashcardUiState> = _state.asStateFlow()
 
+    private var loadJob: Job? = null
+    private var actionJob: Job? = null
+
     init {
         loadDeck(practice = false, tag = null)
     }
 
     fun loadDeck(practice: Boolean, tag: String?) {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        actionJob?.cancel()
+        loadJob = viewModelScope.launch {
             _state.update { it.copy(loading = true, flipped = false) }
             val all = repository.getAllWordsOnce()
             val tags = all.flatMap { it.tagList() }
@@ -156,10 +162,11 @@ class FlashcardViewModel(
     }
 
     fun grade(grade: Srs.Grade) {
+        if (actionJob?.isActive == true) return
         val s = _state.value
         val card = s.current ?: return
         val isCorrect = grade != Srs.Grade.AGAIN
-        viewModelScope.launch {
+        actionJob = viewModelScope.launch {
             if (s.practiceMode) {
                 repository.logAnswer(card.id, isCorrect, "practice")
             } else {
@@ -186,9 +193,10 @@ class FlashcardViewModel(
     }
 
     fun undo() {
+        if (actionJob?.isActive == true) return
         val s = _state.value
         val last = s.undoStack.lastOrNull() ?: return
-        viewModelScope.launch {
+        actionJob = viewModelScope.launch {
             if (!last.wasPractice) {
                 repository.undoReview(last.previousEntry)
             }
@@ -230,7 +238,7 @@ fun FlashcardScreen(
     val colors = SnapTheme.colors
     val card = state.current
 
-    LaunchedEffect(card?.id, state.reverse) {
+    LaunchedEffect(state.index, card?.id, state.reverse) {
         if (autoSpeak && !state.reverse && card != null && !state.done) {
             onSpeak(card.word)
         }

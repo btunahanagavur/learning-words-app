@@ -62,4 +62,22 @@ class TextTokenizerTest {
 
         assertEquals("", TextTokenizer.sentenceContaining(msg, "nonexistent"))
     }
+
+    @Test
+    fun sentenceContainingCentersWindowAroundLateMatchInLongSentence() {
+        val prefix = "word ".repeat(42) // ~210 chars
+        val suffix = " tail".repeat(25) // ~125 chars
+        val msg = "${prefix}resilient${suffix}"
+        val ctx = TextTokenizer.sentenceContaining(msg, "resilient", maxLen = 180)
+        assertTrue("Centered window must include target word: $ctx", ctx.contains("resilient"))
+        assertTrue("Window trimmed at start must begin with ellipsis: $ctx", ctx.startsWith("…"))
+        assertTrue("Window trimmed at end must end with ellipsis: $ctx", ctx.endsWith("…"))
+    }
+
+    @Test
+    fun sentenceContainingDoesNotMatchSubstringInsideAnotherWord() {
+        val msg = "Good morning everyone! Have a great day."
+        assertEquals("", TextTokenizer.sentenceContaining(msg, "go"))
+        assertTrue(TextTokenizer.sentenceContaining("Let us go now.", "go").contains("go"))
+    }
 }

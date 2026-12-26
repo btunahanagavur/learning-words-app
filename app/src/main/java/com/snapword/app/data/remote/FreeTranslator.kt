@@ -121,11 +121,21 @@ object FreeTranslator {
         }
     }
 
+    private const val MAX_SENTENCE_LENGTH = 450
+
     suspend fun translateSentence(
         rawSentence: String,
         client: OkHttpClient = HttpClientFactory.client
     ): SentenceTranslation = withContext(Dispatchers.IO) {
-        val clean = rawSentence.replace(Regex("\\s+"), " ").trim().take(450)
+        val normalized = rawSentence.replace(Regex("\\s+"), " ").trim()
+        val wasTruncated = normalized.length > MAX_SENTENCE_LENGTH
+        val clean = if (wasTruncated) {
+            val cut = normalized.substring(0, MAX_SENTENCE_LENGTH)
+            val lastSpace = cut.lastIndexOf(' ')
+            (if (lastSpace > MAX_SENTENCE_LENGTH / 2) cut.substring(0, lastSpace) else cut).trim()
+        } else {
+            normalized
+        }
         if (clean.isEmpty()) {
             throw LookupException("Çevrilecek geçerli bir metin bulunamadı.")
         }
@@ -142,7 +152,12 @@ object FreeTranslator {
                 .distinctBy { it.lowercase(Locale.ROOT) }
                 .take(3)
                 .map { KeyWordHint(word = it, turkish = "") }
-            SentenceTranslation(original = clean, translation = translated, keyWords = keywords)
+            SentenceTranslation(
+                original = clean,
+                translation = translated,
+                keyWords = keywords,
+                wasTruncated = wasTruncated
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: LookupException) {

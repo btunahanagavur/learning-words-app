@@ -78,8 +78,8 @@ class TranslationPipeline(
     private val apiKeyProvider: () -> String,
     private val modelProvider: () -> String,
     private val onlineEnrichmentEnabled: () -> Boolean = { true },
-    private val aiTranslate: suspend (word: String, context: String, apiKey: String, model: String) -> WordEntry =
-        { w, ctx, key, model -> GeminiTranslator.translate(w, key, model, contextSentence = ctx) },
+    private val aiTranslate: suspend (word: String, context: String, apiKey: String, model: String, lockWord: Boolean) -> WordEntry =
+        { w, ctx, key, model, lock -> GeminiTranslator.translate(w, key, model, contextSentence = ctx, lockWord = lock) },
     private val freeTranslate: suspend (word: String) -> WordEntry =
         { w -> FreeTranslator.translate(w) },
     private val aiEnrich: suspend (partial: WordEntry, apiKey: String, model: String) -> WordEntry =
@@ -89,20 +89,23 @@ class TranslationPipeline(
     private val freeTranslateSentence: suspend (sentence: String) -> SentenceTranslation =
         { s -> FreeTranslator.translateSentence(s) },
     private val onScheduleDeferredEnrich: (Long) -> Unit = {},
+    private val onScheduleDelayedSweep: () -> Unit = {},
     private val popupTimeoutMs: Long = 12_000L
 ) {
     constructor(
         repository: WordRepository,
         offlineDictionary: OfflineDictionary,
         prefs: PrefsStore,
-        onScheduleDeferredEnrich: (Long) -> Unit = {}
+        onScheduleDeferredEnrich: (Long) -> Unit = {},
+        onScheduleDelayedSweep: () -> Unit = {}
     ) : this(
         repository = repository,
         offlineLookup = { offlineDictionary.lookup(it) },
         apiKeyProvider = { prefs.getApiKey() },
         modelProvider = { prefs.getModel() },
         onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
-        onScheduleDeferredEnrich = onScheduleDeferredEnrich
+        onScheduleDeferredEnrich = onScheduleDeferredEnrich,
+        onScheduleDelayedSweep = onScheduleDelayedSweep
     )
 
     fun lookupAndEnrich(
@@ -210,20 +213,24 @@ class TranslationPipeline(
         // 3. Background online enrichment with timeout & Gemini -> FreeTranslator fallback
         val target = baselineEntry?.word ?: clean
         val effectiveContext = baselineEntry?.contextSentence?.ifBlank { cleanContext } ?: cleanContext
+        val lockWord = baselineEntry != null || refreshWordId != null
         val outcome = fetchOnline(
             target = target,
             context = effectiveContext,
             apiKey = apiKey,
             model = modelProvider(),
-            useAi = useAi
+            useAi = useAi,
+            lockWord = lockWord
         )
 
         val enriched = outcome.entry
         if (enriched != null) {
+            // P2-1: Keep ENRICH_PENDING when user has an API key but Gemini fell back to FreeTranslator.
+            val targetEnrichState = if (outcome.usedAi || !useAi) WordEntry.ENRICH_DONE else WordEntry.ENRICH_PENDING
             val tagged = enriched.copy(
                 tags = initialTags.trim(),
                 contextSentence = effectiveContext,
-                enrichState = WordEntry.ENRICH_DONE
+                enrichState = targetEnrichState
             )
             val prefer = outcome.usedAi
             var refreshMismatchNote: String? = null
@@ -237,15 +244,18 @@ class TranslationPipeline(
                         expectedUpdatedAt = baselineEntry.updatedAt,
                         ai = tagged,
                         isNewRow = !initialUpsert.wasExisting,
-                        preferEnrichment = prefer
+                        preferEnrichment = prefer,
+                        targetEnrichState = targetEnrichState
                     ) ?: return@flow
                     updated
                 }
-                autoSave && refreshWordId != null -> {
+                // R1: Persist explicit refresh on a known saved row ID even when autoSave is false.
+                refreshWordId != null -> {
                     val refreshed = repository.applyRefresh(
                         wordId = refreshWordId,
                         fresh = tagged,
-                        preferEnrichment = prefer
+                        preferEnrichment = prefer,
+                        targetEnrichState = targetEnrichState
                     ) ?: tagged
                     if (SearchFold.normalizeKey(tagged.word) != SearchFold.normalizeKey(refreshed.word)) {
                         refreshMismatchNote = "Farklı kelime döndü, mevcut kayıt korundu"
@@ -265,10 +275,22 @@ class TranslationPipeline(
                     repository.getById(saved.id) ?: merged.copy(id = saved.id)
                 }
                 else -> {
-                    if (baselineEntry != null) {
+                    // R2: Stamp actual targetEnrichState instead of inheriting baselineEntry.enrichState.
+                    val merged = if (baselineEntry != null) {
                         WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = prefer)
                     } else tagged
+                    merged.copy(enrichState = targetEnrichState)
                 }
+            }
+
+            if (targetEnrichState == WordEntry.ENRICH_PENDING && (autoSave || refreshWordId != null)) {
+                onScheduleDelayedSweep()
+            }
+
+            val note = when {
+                refreshMismatchNote != null -> refreshMismatchNote
+                useAi && !outcome.usedAi -> "Gemini yoğun — ücretsiz sözlük gösteriliyor"
+                else -> null
             }
 
             emit(
@@ -278,7 +300,7 @@ class TranslationPipeline(
                     else if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
                     isEnriching = false,
                     upsertResult = initialUpsert,
-                    enrichmentNote = refreshMismatchNote
+                    enrichmentNote = note
                 )
             )
         } else {
@@ -354,16 +376,35 @@ class TranslationPipeline(
 
         val apiKey = apiKeyProvider()
         val useAi = apiKey.isNotBlank()
-        val outcome = withTimeoutOrNull(popupTimeoutMs) {
-            if (useAi) {
+        val outcome: Pair<SentenceTranslation, LookupSource>? = if (useAi) {
+            // P2-2: Apply the same 8s/4s split timeout used in fetchOnline.
+            val aiTimeoutMs = minOf(8_000L, (popupTimeoutMs * 2) / 3)
+            val freeTimeoutMs = maxOf(3_000L, popupTimeoutMs - aiTimeoutMs)
+            var aiErr: Throwable? = null
+            val aiOutcome = withTimeoutOrNull(aiTimeoutMs) {
                 val aiRes = suspendRunCatching { aiTranslateSentence(clean, apiKey, modelProvider()) }
-                if (aiRes.isSuccess) return@withTimeoutOrNull aiRes.getOrThrow() to LookupSource.AI
-                val err = aiRes.exceptionOrNull() as? LookupException
+                if (aiRes.isSuccess) {
+                    aiRes.getOrThrow() to LookupSource.AI
+                } else {
+                    aiErr = aiRes.exceptionOrNull()
+                    null
+                }
+            }
+            if (aiOutcome != null) {
+                aiOutcome
+            } else {
+                val err = aiErr as? LookupException
                 if (err?.isConfigError == true || err?.isNetworkOffline == true) {
                     throw err
                 }
+                withTimeoutOrNull(freeTimeoutMs) {
+                    freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
+                }
             }
-            freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
+        } else {
+            withTimeoutOrNull(popupTimeoutMs) {
+                freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
+            }
         }
 
         if (outcome == null) {
@@ -388,7 +429,8 @@ class TranslationPipeline(
         context: String,
         apiKey: String,
         model: String,
-        useAi: Boolean
+        useAi: Boolean,
+        lockWord: Boolean
     ): OnlineOutcome {
         if (useAi) {
             val aiTimeoutMs = minOf(8_000L, (popupTimeoutMs * 2) / 3)
@@ -397,7 +439,7 @@ class TranslationPipeline(
             var aiErr: Throwable? = null
             var aiTimedOut = false
             val aiOutcome = withTimeoutOrNull(aiTimeoutMs) {
-                val aiRes = suspendRunCatching { aiTranslate(target, context, apiKey, model) }
+                val aiRes = suspendRunCatching { aiTranslate(target, context, apiKey, model, lockWord) }
                 if (aiRes.isSuccess) {
                     OnlineOutcome(entry = aiRes.getOrThrow(), usedAi = true)
                 } else {

@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -85,6 +86,7 @@ fun AddEditWordSheet(
     onReSaveQuickWord: suspend (WordEntry) -> UpsertResult,
     onSaveManual: suspend (WordEntry) -> Boolean,
     onDelete: (suspend (WordEntry) -> Unit)? = null,
+    onScheduleDeferredEnrich: (Long) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val isExisting = editingWord != null
@@ -107,6 +109,7 @@ fun AddEditWordSheet(
     var previewEnriching by remember { mutableStateOf(false) }
     var previewEnrichingWithAi by remember { mutableStateOf(false) }
     var previewNote by remember { mutableStateOf<String?>(null) }
+    var previewIsConfigWarning by remember { mutableStateOf(false) }
     var previewUpsert by remember { mutableStateOf<UpsertResult?>(null) }
     var previewUndone by remember { mutableStateOf(false) }
     var quickLookupJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -128,17 +131,33 @@ fun AddEditWordSheet(
     var fillBusy by remember { mutableStateOf(false) }
     var manualError by remember { mutableStateOf<String?>(null) }
 
+    fun deferUnfinished() {
+        val id = previewUpsert?.id ?: return
+        if (previewEnriching && !previewUndone) {
+            onScheduleDeferredEnrich(id)
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            deferUnfinished()
+            quickLookupJob?.cancel()
+        }
+    }
+
     fun runQuickLookup(target: String) {
         val clean = target.trim()
         if (clean.isEmpty()) {
             quickError = "Bir kelime yaz."
             return
         }
+        deferUnfinished()
         quickLookupJob?.cancel()
         quickBusy = true
         quickError = null
         previewUndone = false
         previewNote = null
+        previewIsConfigWarning = false
         previewUpsert = null
         quickLookupJob = scope.launch {
             pipeline.lookupAndEnrich(
@@ -158,11 +177,13 @@ fun AddEditWordSheet(
                         previewEnriching = event.isEnriching
                         previewEnrichingWithAi = event.enrichingWithAi
                         previewNote = event.enrichmentNote
+                        previewIsConfigWarning = event.isConfigWarning
                         event.upsertResult?.let { previewUpsert = it }
                     }
                     is LookupEvent.Error -> {
                         quickError = event.message
                         previewEnriching = false
+                        previewIsConfigWarning = event.isConfigError
                     }
                 }
             }
@@ -295,7 +316,16 @@ fun AddEditWordSheet(
                         )
                         SegmentedButton(
                             selected = selectedTab == 1,
-                            onClick = { selectedTab = 1 },
+                            onClick = {
+                                if (selectedTab != 1) {
+                                    deferUnfinished()
+                                    quickLookupJob?.cancel()
+                                    quickLookupJob = null
+                                    previewEnriching = false
+                                    quickBusy = false
+                                    selectedTab = 1
+                                }
+                            },
                             shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                             label = { Text("Manuel Ekle") }
                         )
@@ -313,6 +343,7 @@ fun AddEditWordSheet(
                             isEnriching = previewEnriching,
                             enrichingWithAi = previewEnrichingWithAi,
                             noteText = previewNote,
+                            isConfigWarning = previewIsConfigWarning,
                             onSpeak = onSpeak
                         )
                         Spacer(Modifier.height(4.dp))
@@ -342,8 +373,12 @@ fun AddEditWordSheet(
                                 TactileSecondaryButton(
                                     onClick = {
                                         scope.launch {
-                                            previewUpsert = onReSaveQuickWord(activePreview)
+                                            val res = onReSaveQuickWord(activePreview)
+                                            previewUpsert = res
                                             previewUndone = false
+                                            if (activePreview.enrichState != WordEntry.ENRICH_DONE) {
+                                                onScheduleDeferredEnrich(res.id)
+                                            }
                                         }
                                     },
                                     modifier = Modifier.weight(1f)
@@ -354,8 +389,15 @@ fun AddEditWordSheet(
                             }
                             TactileButton(
                                 onClick = {
+                                    deferUnfinished()
+                                    quickLookupJob?.cancel()
+                                    quickLookupJob = null
+                                    quickBusy = false
                                     previewEntry = null
                                     previewSource = null
+                                    previewEnriching = false
+                                    previewNote = null
+                                    previewIsConfigWarning = false
                                     previewUpsert = null
                                     previewUndone = false
                                     quickQuery = ""
@@ -742,6 +784,7 @@ private fun WordPreviewCard(
     isEnriching: Boolean,
     enrichingWithAi: Boolean,
     noteText: String?,
+    isConfigWarning: Boolean = false,
     onSpeak: (String) -> Unit
 ) {
     val colors = SnapTheme.colors
@@ -803,7 +846,7 @@ private fun WordPreviewCard(
                 Text(
                     text = noteText,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (isConfigWarning) colors.dangerRed else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

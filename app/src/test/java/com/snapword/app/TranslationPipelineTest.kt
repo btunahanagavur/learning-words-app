@@ -87,12 +87,21 @@ internal class FakeWordDao(
 
     override suspend fun getById(id: Long): WordEntity? = words[id]
 
-    override suspend fun getUnenrichedWordIds(limit: Int): List<Long> =
+    override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> =
         words.values
-            .filter { it.enrichState != WordEntry.ENRICH_DONE }
-            .sortedByDescending { it.updatedAt }
+            .filter { it.enrichState == WordEntry.ENRICH_PENDING && it.updatedAt < before }
+            .sortedBy { it.updatedAt }
             .take(limit)
             .map { it.id }
+
+    override suspend fun requeueFailed() {
+        for ((id, entity) in words.toMap()) {
+            if (entity.enrichState == WordEntry.ENRICH_FAILED) {
+                words[id] = entity.copy(enrichState = WordEntry.ENRICH_PENDING)
+            }
+        }
+        publish()
+    }
 
     override suspend fun getAllWordsOnce(): List<WordEntity> =
         words.values.sortedByDescending { it.updatedAt }
@@ -175,7 +184,7 @@ class TranslationPipelineTest {
             offlineLookup = { DictHit(word = "resilient", turkish = "dayanıklı") },
             apiKeyProvider = { "fake-key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 releaseAi.await()
                 WordEntry(
                     word = "resilient",
@@ -238,7 +247,7 @@ class TranslationPipelineTest {
             },
             apiKeyProvider = { "fake-key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 // AI returns different word ("pen") than offline baseline ("pencil")
                 WordEntry(
                     word = "pen",
@@ -298,7 +307,7 @@ class TranslationPipelineTest {
             },
             apiKeyProvider = { "fake-key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 WordEntry(
                     word = "run",
                     turkish = "koşmak, akmak",
@@ -397,7 +406,7 @@ class TranslationPipelineTest {
             offlineLookup = { null },
             apiKeyProvider = { "key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ -> throw LookupException("HTTP 429") },
+            aiTranslate = { _, _, _, _, _ -> throw LookupException("HTTP 429", isRateLimit = true) },
             freeTranslate = { WordEntry(word = "vivid", turkish = "canlı") }
         )
 
@@ -411,7 +420,7 @@ class TranslationPipelineTest {
             offlineLookup = { DictHit(word = "calm", turkish = "sakin", ipa = "/kɑːm/") },
             apiKeyProvider = { "bad-key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ -> throw LookupException("Invalid API key", isConfigError = true) }
+            aiTranslate = { _, _, _, _, _ -> throw LookupException("Invalid API key", isConfigError = true) }
         )
         val badKeyEvents = badKeyPipeline.lookupAndEnrich("calm", autoSave = true).toList()
         val warning = badKeyEvents.filterIsInstance<LookupEvent.Ready>().last()
@@ -476,7 +485,7 @@ class TranslationPipelineTest {
             offlineLookup = { null },
             apiKeyProvider = { "key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 WordEntry(word = "thousand", turkish = "bin (sayı)", exampleEn = "A thousand stars.")
             }
         )
@@ -552,7 +561,7 @@ class TranslationPipelineTest {
             offlineLookup = { null },
             apiKeyProvider = { "valid-key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 WordEntry(word = "vivid", turkish = "canlı, parlak", level = "B2")
             }
         )
@@ -581,7 +590,7 @@ class TranslationPipelineTest {
             offlineLookup = { q -> if (q == "running") DictHit(word = "run", turkish = "koşmak") else null },
             apiKeyProvider = { "key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 aiCalled = true
                 WordEntry(word = "run", turkish = "koşmak")
             }
@@ -602,7 +611,7 @@ class TranslationPipelineTest {
             offlineLookup = { null },
             apiKeyProvider = { "key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 kotlinx.coroutines.delay(5_000L)
                 WordEntry(word = "calm", turkish = "sakin (ai)")
             },
@@ -614,5 +623,103 @@ class TranslationPipelineTest {
         val ready = events.filterIsInstance<LookupEvent.Ready>().last()
         assertEquals(LookupSource.FREE_ONLINE, ready.source)
         assertEquals("sakin (free)", ready.entry.turkish)
+    }
+
+    /** R3: getPendingWordIds skips recent rows (<2m) and FAILED rows until requeueFailed(). */
+    @Test
+    fun pendingWordIdsSkipsRecentAndFailedUntilRequeued() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val now = 1_000_000L
+        val oldFailedId = dao.insertWord(
+            WordEntry(word = "fail", turkish = "hata", enrichState = WordEntry.ENRICH_FAILED, updatedAt = now - 300_000L).toEntity()
+        )
+        val oldPendingId = dao.insertWord(
+            WordEntry(word = "old", turkish = "eski", enrichState = WordEntry.ENRICH_PENDING, updatedAt = now - 200_000L).toEntity()
+        )
+        dao.insertWord(
+            WordEntry(word = "fresh", turkish = "yeni", enrichState = WordEntry.ENRICH_PENDING, updatedAt = now - 10_000L).toEntity()
+        )
+
+        val cutoff = now - 120_000L
+        assertEquals(listOf(oldPendingId), repo.getPendingWordIds(cutoff, 10))
+        repo.requeueFailed()
+        assertEquals(listOf(oldFailedId, oldPendingId), repo.getPendingWordIds(cutoff, 10))
+    }
+
+    /** R6: lockWord=true when baseline exists or on refresh; false for brand-new online lookup. */
+    @Test
+    fun pipelinePassesLockWordTrueForBaselineAndRefreshOnly() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val lockFlags = mutableListOf<Boolean>()
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q -> if (q == "bin") DictHit(word = "bin", turkish = "çöp kutusu") else null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { w, _, _, _, lockWord ->
+                lockFlags.add(lockWord)
+                WordEntry(word = w, turkish = "anlam-$w", level = "B1")
+            }
+        )
+
+        pipeline.lookupAndEnrich("kalem", autoSave = false).toList()
+        pipeline.lookupAndEnrich("bin", autoSave = true).toList()
+        val binId = repo.findByWord("bin")!!.id
+        pipeline.lookupAndEnrich("bin", forceRefresh = true, autoSave = true, refreshWordId = binId).toList()
+
+        assertEquals(listOf(false, true, true), lockFlags)
+    }
+
+    /** P2-1: Gemini 429 fallback to FreeTranslator keeps ENRICH_PENDING and schedules delayed sweep. */
+    @Test
+    fun geminiQuotaFallbackToFreeKeepsEnrichPendingAndSchedulesDelayedSweep() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        var sweepScheduled = 0
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _, _ -> throw LookupException("HTTP 429", isRateLimit = true) },
+            freeTranslate = { WordEntry(word = "vivid", turkish = "canlı") },
+            onScheduleDelayedSweep = { sweepScheduled++ }
+        )
+
+        val events = pipeline.lookupAndEnrich("vivid", autoSave = true).toList()
+        val ready = events.filterIsInstance<LookupEvent.Ready>().last()
+        assertEquals(LookupSource.FREE_ONLINE, ready.source)
+        assertEquals(WordEntry.ENRICH_PENDING, ready.entry.enrichState)
+        assertEquals(WordEntry.ENRICH_PENDING, repo.findByWord("vivid")?.enrichState)
+        assertTrue(ready.enrichmentNote.orEmpty().contains("Gemini yoğun"))
+        assertEquals(1, sweepScheduled)
+    }
+
+    /** P2-2: Slow Gemini sentence translation exceeding its sub-budget falls back to FreeTranslator. */
+    @Test
+    fun slowGeminiSentenceTimeoutFallsBackToFreeTranslator() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslateSentence = { _, _, _ ->
+                kotlinx.coroutines.delay(5_000L)
+                SentenceTranslation(original = "Hello", translation = "AI")
+            },
+            freeTranslateSentence = { s ->
+                SentenceTranslation(original = s, translation = "Merhaba dünya")
+            },
+            popupTimeoutMs = 900L
+        )
+
+        val events = pipeline.translateSentence("Hello world").toList()
+        val ready = events.filterIsInstance<SentenceLookupEvent.Ready>().single()
+        assertEquals(LookupSource.FREE_ONLINE, ready.source)
+        assertEquals("Merhaba dünya", ready.result.translation)
     }
 }

@@ -77,7 +77,7 @@ import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
 import com.snapword.app.ui.theme.SnapTheme
-import com.snapword.app.worker.EnrichWordWorker
+import com.snapword.app.worker.EnrichSweepWorker
 import com.snapword.app.worker.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -296,6 +296,12 @@ fun SettingsScreen(
                             modelText = m
                             prefs.setModel(m)
                             testMessage = null
+                            if (settings.onlineEnrichment) {
+                                scope.launch {
+                                    repository.requeueFailed()
+                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                                }
+                            }
                         },
                         label = { Text(m, style = MaterialTheme.typography.labelSmall) }
                     )
@@ -316,9 +322,10 @@ fun SettingsScreen(
                     onClick = {
                         val persisted = prefs.setApiKey(apiKeyText)
                         prefs.setModel(modelText)
-                        if (apiKeyText.isNotBlank() && settings.onlineEnrichment) {
+                        if (settings.onlineEnrichment) {
                             scope.launch {
-                                EnrichWordWorker.enqueuePending(context, repository, limit = 10)
+                                repository.requeueFailed()
+                                EnrichSweepWorker.enqueue(context, includeRecent = true)
                             }
                         }
                         onShowMessage(
@@ -344,7 +351,8 @@ fun SettingsScreen(
                                 prefs.setApiKey(apiKeyText)
                                 prefs.setModel(modelText)
                                 if (settings.onlineEnrichment) {
-                                    EnrichWordWorker.enqueuePending(context, repository, limit = 10)
+                                    repository.requeueFailed()
+                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
                                 }
                                 testMessage = true to "Bağlantı başarılı: $displayName"
                             }.onFailure { err ->
@@ -480,9 +488,7 @@ fun SettingsScreen(
                 onCheckedChange = { enabled ->
                     prefs.setOnlineEnrichment(enabled)
                     if (enabled) {
-                        scope.launch {
-                            EnrichWordWorker.enqueuePending(context, repository, limit = 10)
-                        }
+                        EnrichSweepWorker.enqueue(context, includeRecent = false)
                     }
                 }
             )

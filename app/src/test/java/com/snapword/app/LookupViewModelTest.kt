@@ -56,7 +56,7 @@ class LookupViewModelTest {
             offlineLookup = { DictHit(word = "resilient", turkish = "dayanıklı") },
             apiKeyProvider = { "key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 aiCalls++
                 WordEntry(word = "resilient", turkish = "dirençli")
             }
@@ -90,7 +90,7 @@ class LookupViewModelTest {
             offlineLookup = { DictHit(word = "vivid", turkish = "canlı", ipa = "/ˈvɪv.ɪd/") },
             apiKeyProvider = { "key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { _, _, _, _ ->
+            aiTranslate = { _, _, _, _, _ ->
                 if (failOnline) throw LookupException("İnternet bağlantısı yok.", isNetworkOffline = true)
                 WordEntry(word = "vivid", turkish = "canlı, parlak", level = "B2")
             }
@@ -131,7 +131,7 @@ class LookupViewModelTest {
             offlineLookup = { q -> DictHit(word = q, turkish = "anlam-$q") },
             apiKeyProvider = { "key" },
             modelProvider = { "gemini-3.5-flash-lite" },
-            aiTranslate = { w, _, _, _ ->
+            aiTranslate = { w, _, _, _, _ ->
                 releaseAi.await()
                 WordEntry(word = w, turkish = "ai-$w")
             }
@@ -186,5 +186,161 @@ class LookupViewModelTest {
         }
         assertFalse(vm.state.value.waitingForClipboard)
         assertEquals("resilient", vm.state.value.activeQuery)
+    }
+
+    /** R1: autoSave=false -> manual save -> refresh persists refreshed content into DB. */
+    @Test
+    fun autoSaveFalseManualSaveThenRefreshPersistsToDatabase() = runBlocking {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        var refreshCall = 0
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { DictHit(word = "vivid", turkish = "canlı") },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _, _ ->
+                refreshCall++
+                if (refreshCall == 1) {
+                    WordEntry(word = "vivid", turkish = "canlı, parlak", level = "B2")
+                } else {
+                    WordEntry(word = "vivid", turkish = "çok canlı, göz alıcı", level = "B2")
+                }
+            }
+        )
+        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { false })
+
+        vm.startWithText("vivid")
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && !ev.isEnriching
+        }
+        vm.saveManual()
+        awaitUntil { vm.state.value.savedManually && repo.findByWord("vivid") != null }
+
+        val savedId = repo.findByWord("vivid")!!.id
+        vm.refreshCurrent()
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && !ev.isEnriching && ev.entry.turkish.contains("göz alıcı")
+        }
+
+        val updated = repo.getById(savedId)!!
+        assertEquals("çok canlı, göz alıcı", updated.turkish)
+        assertEquals(WordEntry.ENRICH_DONE, updated.enrichState)
+    }
+
+    /** R1: autoSave=false -> refresh WITHOUT saving must NOT create a DB row. */
+    @Test
+    fun autoSaveFalseRefreshWithoutSavingDoesNotWriteToDatabase() = runBlocking {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { DictHit(word = "vivid", turkish = "canlı") },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _, _ ->
+                WordEntry(word = "vivid", turkish = "canlı, parlak", level = "B2")
+            }
+        )
+        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { false })
+
+        vm.startWithText("vivid")
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && !ev.isEnriching
+        }
+        vm.refreshCurrent()
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && !ev.isEnriching
+        }
+        assertTrue("Refresh without saving must not write to DB", repo.getAllWordsOnce().isEmpty())
+    }
+
+    /** R2-A: autoSave=false -> save while enriching -> network error keeps PENDING and defers. */
+    @Test
+    fun autoSaveFalseSaveWhileEnrichingThenNetworkFailureKeepsPendingAndDefers() = runBlocking {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val deferredIds = mutableListOf<Long>()
+        val releaseAi = CompletableDeferred<Unit>()
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { DictHit(word = "resilient", turkish = "dayanıklı") },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _, _ ->
+                releaseAi.await()
+                throw LookupException("İnternet bağlantısı yok.", isNetworkOffline = true)
+            }
+        )
+        val vm = LookupViewModel(
+            repository = repo,
+            pipeline = pipeline,
+            autoSaveProvider = { false },
+            onScheduleDeferredEnrich = { id -> deferredIds.add(id) }
+        )
+
+        vm.startWithText("resilient")
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && ev.isEnriching
+        }
+
+        vm.saveManual()
+        awaitUntil { vm.state.value.savedManually && repo.findByWord("resilient") != null }
+        val savedId = repo.findByWord("resilient")!!.id
+
+        releaseAi.complete(Unit)
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && !ev.isEnriching
+        }
+        awaitUntil { savedId in deferredIds }
+
+        val stored = repo.getById(savedId)!!
+        assertEquals("Network failure must keep row PENDING", WordEntry.ENRICH_PENDING, stored.enrichState)
+        assertTrue("Network failure must defer worker for id=$savedId", savedId in deferredIds)
+    }
+
+    /** R2-B: autoSave=false -> AI finishes -> manual save marks DONE and does NOT defer worker. */
+    @Test
+    fun autoSaveFalseSaveAfterAiFinishesMarksDoneWithoutDeferring() = runBlocking {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val deferredIds = mutableListOf<Long>()
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { DictHit(word = "resilient", turkish = "dayanıklı") },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _, _ ->
+                WordEntry(word = "resilient", turkish = "dirençli, esnek", level = "B2")
+            }
+        )
+        val vm = LookupViewModel(
+            repository = repo,
+            pipeline = pipeline,
+            autoSaveProvider = { false },
+            onScheduleDeferredEnrich = { id -> deferredIds.add(id) }
+        )
+
+        vm.startWithText("resilient")
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && !ev.isEnriching
+        }
+        val ready = vm.state.value.event as LookupEvent.Ready
+        assertEquals(WordEntry.ENRICH_DONE, ready.entry.enrichState)
+
+        vm.saveManual()
+        awaitUntil { vm.state.value.savedManually && repo.findByWord("resilient") != null }
+        delay(50L)
+
+        val stored = repo.findByWord("resilient")!!
+        assertEquals(WordEntry.ENRICH_DONE, stored.enrichState)
+        assertTrue("Saving completed AI result must not schedule worker", deferredIds.isEmpty())
     }
 }

@@ -282,8 +282,28 @@ class SnapWordDatabaseMigrationTest {
                     word = "resilient",
                     turkish = "dayanıklı",
                     enrichState = WordEntry.ENRICH_FAILED,
+                    createdAt = now - 300_000L,
+                    updatedAt = now - 300_000L,
+                    dueAt = now
+                ).toEntity()
+            )
+            val recentPendingId = dao.insertWord(
+                WordEntry(
+                    word = "vivid",
+                    turkish = "canlı",
+                    enrichState = WordEntry.ENRICH_PENDING,
                     createdAt = now,
                     updatedAt = now,
+                    dueAt = now
+                ).toEntity()
+            )
+            val oldPendingId = dao.insertWord(
+                WordEntry(
+                    word = "anchor",
+                    turkish = "çapa",
+                    enrichState = WordEntry.ENRICH_PENDING,
+                    createdAt = now - 240_000L,
+                    updatedAt = now - 240_000L,
                     dueAt = now
                 ).toEntity()
             )
@@ -291,7 +311,13 @@ class SnapWordDatabaseMigrationTest {
             assertEquals(1, hits.size)
             assertEquals("resilient", hits[0].word)
 
-            assertEquals(listOf(id), dao.getUnenrichedWordIds(10))
+            val graceCutoff = now - 120_000L
+            // Must skip recent PENDING ("vivid") and FAILED ("resilient")
+            assertEquals(listOf(oldPendingId), dao.getPendingWordIds(graceCutoff, 10))
+            // After requeueFailed(), FAILED becomes PENDING and returns oldest-first
+            dao.requeueFailed()
+            assertEquals(listOf(id, oldPendingId), dao.getPendingWordIds(graceCutoff, 10))
+            assertTrue(dao.getPendingWordIds(Long.MAX_VALUE, 10).contains(recentPendingId))
 
             dao.insertReview(
                 ReviewLogEntity(

@@ -90,6 +90,7 @@ object GeminiTranslator {
         apiKey: String,
         model: String,
         contextSentence: String = "",
+        lockWord: Boolean = false,
         client: OkHttpClient = HttpClientFactory.client
     ): WordEntry = withContext(Dispatchers.IO) {
         if (apiKey.isBlank()) {
@@ -104,7 +105,7 @@ object GeminiTranslator {
         }
         val cleanContext = sanitizeInput(contextSentence, maxLength = MAX_CONTEXT_LENGTH)
         val (entry, _) = callWithFallback(
-            prompt = buildPrompt(cleanWord, cleanContext),
+            prompt = buildPrompt(cleanWord, cleanContext, lockWord = lockWord),
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "MINIMAL",
@@ -126,7 +127,15 @@ object GeminiTranslator {
                 isConfigError = true
             )
         }
-        val cleanSentence = sentence.replace(Regex("\\s+"), " ").trim().take(MAX_SENTENCE_LENGTH)
+        val normalized = sentence.replace(Regex("\\s+"), " ").trim()
+        val wasTruncated = normalized.length > MAX_SENTENCE_LENGTH
+        val cleanSentence = if (wasTruncated) {
+            val cut = normalized.substring(0, MAX_SENTENCE_LENGTH)
+            val lastSpace = cut.lastIndexOf(' ')
+            (if (lastSpace > MAX_SENTENCE_LENGTH / 2) cut.substring(0, lastSpace) else cut).trim()
+        } else {
+            normalized
+        }
         if (cleanSentence.isEmpty()) {
             throw LookupException("Çevrilecek geçerli bir metin bulunamadı.")
         }
@@ -136,7 +145,7 @@ object GeminiTranslator {
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "MINIMAL",
             client = client,
-            parse = { text -> parseSentenceResult(text, cleanSentence) }
+            parse = { text -> parseSentenceResult(text, cleanSentence, wasTruncated = wasTruncated) }
         )
         result
     }
@@ -148,7 +157,14 @@ object GeminiTranslator {
         client: OkHttpClient = HttpClientFactory.client
     ): WordEntry = withContext(Dispatchers.IO) {
         val target = partial.word.ifBlank { partial.turkish }
-        val fresh = translate(target, apiKey, model, contextSentence = partial.contextSentence, client = client)
+        val fresh = translate(
+            word = target,
+            apiKey = apiKey,
+            model = model,
+            contextSentence = partial.contextSentence,
+            lockWord = partial.word.isNotBlank(),
+            client = client
+        )
         WordFormat.mergeWordFields(partial, fresh, preferEnrichment = false)
     }
 
@@ -286,7 +302,10 @@ object GeminiTranslator {
                         }
                         e.code == 429 -> {
                             rateLimitedUntil[candidateModel] = System.currentTimeMillis() + RATE_LIMIT_COOLDOWN_MS
-                            lastError = LookupException(friendlyHttpMessage(e.code, candidateModel, e.body))
+                            lastError = LookupException(
+                                friendlyHttpMessage(e.code, candidateModel, e.body),
+                                isRateLimit = true
+                            )
                             break@modelLoop
                         }
                         (e.code == 500 || e.code == 503) && attempt < 2 -> {
@@ -457,7 +476,11 @@ object GeminiTranslator {
         )
     }
 
-    internal fun parseSentenceResult(rawText: String, original: String): SentenceTranslation {
+    internal fun parseSentenceResult(
+        rawText: String,
+        original: String,
+        wasTruncated: Boolean = false
+    ): SentenceTranslation {
         val parsed = try {
             json.parseToJsonElement(extractJsonObject(stripThoughtTags(rawText))).jsonObject
         } catch (_: Exception) {
@@ -480,7 +503,12 @@ object GeminiTranslator {
                 if (keyWords.size >= 3) break
             }
         }
-        return SentenceTranslation(original = original, translation = translation, keyWords = keyWords)
+        return SentenceTranslation(
+            original = original,
+            translation = translation,
+            keyWords = keyWords,
+            wasTruncated = wasTruncated
+        )
     }
 
     private fun parseStoryResult(rawText: String): StoryResult {
@@ -509,21 +537,32 @@ object GeminiTranslator {
         return if (start >= 0 && end > start) trimmed.substring(start, end + 1) else trimmed
     }
 
-    private fun buildPrompt(cleanWord: String, contextSentence: String): String {
+    internal fun buildPrompt(cleanWord: String, contextSentence: String, lockWord: Boolean = false): String {
         val quoted = Json.encodeToString(cleanWord)
         val contextLine = if (contextSentence.isNotBlank() && !contextSentence.equals(cleanWord, ignoreCase = true)) {
             "\n            Original sentence where the user saw this word: ${Json.encodeToString(contextSentence)}\n            Choose the meaning that fits this sentence context."
         } else ""
-        return """
-            You are a concise English-to-Turkish vocabulary tutor.
-            The user selected this text: $quoted$contextLine
-
+        val rulesBlock = if (lockWord) {
+            """
+            Rules:
+            - The text is an English dictionary entry. Analyze exactly this English word or phrase.
+            - Return it unchanged in "word", even if it also looks Turkish or inflected.
+            """.trimIndent()
+        } else {
+            """
             Rules:
             - If the text is English, analyze it as an English word or short expression.
             - If the text is Turkish, find the most common English equivalent and analyze THAT English word.
             - If the text is an inflected form (e.g. "running", "went", "mice"), use the base/dictionary form in "word"
               unless the inflected form is itself a common lexical item.
             - If it is a long sentence, pick the most important/difficult word or idiom in it.
+            """.trimIndent()
+        }
+        return """
+            You are a concise English-to-Turkish vocabulary tutor.
+            The user selected this text: $quoted$contextLine
+
+            $rulesBlock
 
             Return ONLY a valid JSON object (no markdown, no explanation) with these exact keys:
             {

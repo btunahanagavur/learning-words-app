@@ -16,8 +16,8 @@ android {
         applicationId = "com.snapword.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 300 + runNumber
-        versionName = if (runNumber > 0) "4.3.$runNumber" else "4.3"
+        versionCode = 400 + runNumber
+        versionName = if (runNumber > 0) "4.4.$runNumber" else "4.4"
     }
 
     androidResources {
@@ -86,10 +86,8 @@ android {
 }
 
 gradle.taskGraph.whenReady {
-    val buildingRelease = allTasks.any {
-        it.name.contains("Release", ignoreCase = false) &&
-            (it.name.startsWith("assemble") || it.name.startsWith("bundle") || it.name.startsWith("package"))
-    }
+    val releaseTasks = setOf("assembleRelease", "bundleRelease", "packageRelease", "packageReleaseBundle")
+    val buildingRelease = allTasks.any { it.name in releaseTasks }
     if (buildingRelease && android.signingConfigs.findByName("release") == null) {
         throw GradleException("Release build requires SIGNING_KEYSTORE_PATH and signing credentials.")
     }
