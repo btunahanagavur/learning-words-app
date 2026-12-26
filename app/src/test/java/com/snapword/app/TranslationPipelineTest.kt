@@ -32,7 +32,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicLong
 
-private class FakeWordDao(
+internal class FakeWordDao(
     private val throwOnFind: Boolean = false
 ) : WordDao {
     private val seq = AtomicLong(1L)
@@ -86,6 +86,13 @@ private class FakeWordDao(
     }
 
     override suspend fun getById(id: Long): WordEntity? = words[id]
+
+    override suspend fun getUnenrichedWordIds(limit: Int): List<Long> =
+        words.values
+            .filter { it.enrichState != WordEntry.ENRICH_DONE }
+            .sortedByDescending { it.updatedAt }
+            .take(limit)
+            .map { it.id }
 
     override suspend fun getAllWordsOnce(): List<WordEntity> =
         words.values.sortedByDescending { it.updatedAt }
@@ -449,5 +456,163 @@ class TranslationPipelineTest {
         )
         val events = pipeline.lookupAndEnrich("hello", autoSave = true).toList()
         assertTrue(events.last() is LookupEvent.Error)
+    }
+
+    /** N1: applyRefresh must ignore mismatched word ("bin" -> "thousand"). */
+    @Test
+    fun applyRefreshIgnoresMismatchedWordFromAi() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val binId = dao.insertWord(
+            WordEntry(
+                word = "bin",
+                turkish = "çöp kutusu",
+                exampleEn = "Put it in the bin.",
+                exampleTr = "Çöp kutusuna at."
+            ).toEntity()
+        )
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ ->
+                WordEntry(word = "thousand", turkish = "bin (sayı)", exampleEn = "A thousand stars.")
+            }
+        )
+
+        val events = pipeline.lookupAndEnrich("bin", forceRefresh = true, autoSave = true, refreshWordId = binId).toList()
+        val last = events.filterIsInstance<LookupEvent.Ready>().last()
+        assertEquals("bin", last.entry.word)
+        assertEquals("çöp kutusu", last.entry.turkish)
+        assertTrue(last.enrichmentNote.orEmpty().contains("Farklı kelime"))
+
+        val stored = repo.getById(binId)!!
+        assertEquals("bin", stored.word)
+        assertEquals("çöp kutusu", stored.turkish)
+    }
+
+    /** N2: Manual setLearned(true) sets srsReps >= 2 so subsequent GOOD never drops to 1 day. */
+    @Test
+    fun manuallyLearnedWordExtendsOnGoodReview() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val id = dao.insertWord(WordEntry(word = "anchor", turkish = "çapa", srsInterval = 0, srsReps = 0).toEntity())
+
+        repo.setLearned(id, true)
+        val learned = repo.getById(id)!!
+        assertTrue(learned.srsReps >= 2)
+        assertEquals(21, learned.srsInterval)
+
+        val afterGood = repo.applyReview(learned, com.snapword.app.domain.Srs.Grade.GOOD)
+        assertTrue("Expected interval > 21 after GOOD on learned word, got ${afterGood.srsInterval}", afterGood.srsInterval > 21)
+    }
+
+    /** N3: Looking up the same word 3 times in one day penalizes SRS only once. */
+    @Test
+    fun threeLookupsSameDayPenalizeSrsOnlyOnce() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val futureDue = System.currentTimeMillis() + 10 * com.snapword.app.domain.Srs.DAY_MS
+        val id = dao.insertWord(
+            WordEntry(
+                word = "resilient",
+                turkish = "dayanıklı",
+                srsInterval = 20,
+                srsReps = 4,
+                srsEase = 2.5,
+                dueAt = futureDue
+            ).toEntity()
+        )
+
+        repo.registerLookup(id)
+        repo.registerLookup(id)
+        repo.registerLookup(id)
+
+        val after = repo.getById(id)!!
+        assertEquals(10, after.srsInterval)
+        assertEquals(2.4, after.srsEase, 0.001)
+        assertEquals(4, after.lookupCount)
+    }
+
+    /** N4: ENRICH_FAILED words resume enrichment when looked up again. */
+    @Test
+    fun enrichFailedWordResumesOnNextLookup() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        dao.insertWord(
+            WordEntry(
+                word = "vivid",
+                turkish = "canlı",
+                enrichState = WordEntry.ENRICH_FAILED
+            ).toEntity()
+        )
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "valid-key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ ->
+                WordEntry(word = "vivid", turkish = "canlı, parlak", level = "B2")
+            }
+        )
+
+        val events = pipeline.lookupAndEnrich("vivid", autoSave = true).toList()
+        val last = events.filterIsInstance<LookupEvent.Ready>().last()
+        assertEquals(LookupSource.AI, last.source)
+        assertEquals(WordEntry.ENRICH_DONE, repo.findByWord("vivid")?.enrichState)
+    }
+
+    /** N7: Looking up "running" when "run" is already ENRICH_DONE skips online AI call. */
+    @Test
+    fun lemmaMatchToAlreadyDoneWordSkipsOnlineEnrichment() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        dao.insertWord(
+            WordEntry(
+                word = "run",
+                turkish = "koşmak",
+                enrichState = WordEntry.ENRICH_DONE
+            ).toEntity()
+        )
+        var aiCalled = false
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q -> if (q == "running") DictHit(word = "run", turkish = "koşmak") else null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ ->
+                aiCalled = true
+                WordEntry(word = "run", turkish = "koşmak")
+            }
+        )
+
+        val events = pipeline.lookupAndEnrich("running", autoSave = true).toList()
+        assertFalse("Must skip online AI call when matched row is already DONE", aiCalled)
+        assertEquals(LookupSource.SAVED, events.filterIsInstance<LookupEvent.Ready>().last().source)
+    }
+
+    /** N7: Slow Gemini exceeding its sub-budget falls back cleanly to FreeTranslator. */
+    @Test
+    fun slowGeminiTimeoutFallsBackToFreeTranslator() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "key" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _ ->
+                kotlinx.coroutines.delay(5_000L)
+                WordEntry(word = "calm", turkish = "sakin (ai)")
+            },
+            freeTranslate = { WordEntry(word = "calm", turkish = "sakin (free)") },
+            popupTimeoutMs = 900L
+        )
+
+        val events = pipeline.lookupAndEnrich("calm", autoSave = true).toList()
+        val ready = events.filterIsInstance<LookupEvent.Ready>().last()
+        assertEquals(LookupSource.FREE_ONLINE, ready.source)
+        assertEquals("sakin (free)", ready.entry.turkish)
     }
 }

@@ -1,14 +1,16 @@
 package com.snapword.app.domain
 
 /**
- * WhatsApp/Instagram mesajı veya pano metninden seçilebilir kelimeleri ayıklar
- * ve pano içeriğinin çeviri önerisine uygun olup olmadığını denetler.
+ * WhatsApp/Instagram mesajı veya pano metninden seçilebilir kelimeleri ayıklar,
+ * gizlilik dostu tek-cümle bağlam çıkarır ve pano içeriğini denetler.
  */
 object TextTokenizer {
     private val URL_REGEX = Regex("(https?://|www\\.)\\S+", RegexOption.IGNORE_CASE)
     private val EMAIL_REGEX = Regex("^[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}$", RegexOption.IGNORE_CASE)
     private val INLINE_EMAIL_REGEX = Regex("[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}", RegexOption.IGNORE_CASE)
+    private val PHONE_OR_LONG_NUM_REGEX = Regex("\\+?\\d[\\d\\s\\-]{4,}\\d")
     private val MANY_DIGITS_REGEX = Regex("\\d{5,}")
+    private val SENTENCE_SPLIT_REGEX = Regex("(?<=[.!?…])\\s+|\\r?\\n+")
     private val WORD_TOKEN_REGEX = Regex("[A-Za-zçğıöşüÇĞİÖŞÜ]+(?:'[A-Za-z]+)?")
 
     fun normalize(raw: String): String =
@@ -39,6 +41,39 @@ object TextTokenizer {
             }
         }
         return result
+    }
+
+    /**
+     * Mesajdan yalnızca [token] kelimesinin geçtiği tek cümleyi çıkarır;
+     * URL, e-posta ve uzun sayı dizilerini (telefon/kod/IBAN) maskeler.
+     */
+    fun sentenceContaining(raw: String, token: String, maxLen: Int = 180): String {
+        val cleanToken = normalize(token)
+        if (cleanToken.isEmpty() || raw.isBlank()) return ""
+
+        val cleanedRaw = raw
+            .replace('’', '\'')
+            .replace('‘', '\'')
+            .replace('ʼ', '\'')
+            .let { URL_REGEX.replace(it, "[…]") }
+            .let { INLINE_EMAIL_REGEX.replace(it, "[…]") }
+            .let { PHONE_OR_LONG_NUM_REGEX.replace(it, "[…]") }
+            .let { MANY_DIGITS_REGEX.replace(it, "[…]") }
+
+        val sentences = cleanedRaw
+            .split(SENTENCE_SPLIT_REGEX)
+            .map { it.replace(Regex("\\s+"), " ").trim() }
+            .filter { it.isNotEmpty() }
+
+        val boundaryRegex = Regex("(?i)(?<!\\p{L})${Regex.escape(cleanToken)}(?!\\p{L})")
+        val matched = sentences.firstOrNull { boundaryRegex.containsMatchIn(it) }
+            ?: sentences.firstOrNull { it.contains(cleanToken, ignoreCase = true) }
+            ?: return ""
+
+        if (matched.length <= maxLen) return matched
+        val cut = matched.substring(0, maxLen)
+        val lastSpace = cut.lastIndexOf(' ')
+        return (if (lastSpace > maxLen / 2) cut.substring(0, lastSpace) else cut).trimEnd() + "…"
     }
 
     fun isUsefulClipboardText(raw: String?): Boolean {

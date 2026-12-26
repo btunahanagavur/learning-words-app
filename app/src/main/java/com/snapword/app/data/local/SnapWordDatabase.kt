@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [WordEntity::class, WordFtsEntity::class, ReviewLogEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class SnapWordDatabase : RoomDatabase() {
@@ -31,6 +31,19 @@ abstract class SnapWordDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE words SET srs_reps = 2 WHERE learned = 1 AND srs_reps < 2")
+                db.execSQL(
+                    """
+                    UPDATE words
+                    SET due_at = CAST(strftime('%s','now') AS INTEGER) * 1000 + (id % 14) * 86400000
+                    WHERE learned = 1 AND due_at < CAST(strftime('%s','now') AS INTEGER) * 1000
+                    """.trimIndent()
+                )
+            }
+        }
+
         @Volatile
         private var instance: SnapWordDatabase? = null
 
@@ -41,7 +54,7 @@ abstract class SnapWordDatabase : RoomDatabase() {
                     SnapWordDatabase::class.java,
                     DB_NAME
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }

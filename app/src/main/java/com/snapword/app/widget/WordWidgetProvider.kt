@@ -6,12 +6,14 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import com.snapword.app.R
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.MainActivity
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -60,7 +62,10 @@ class WordWidgetProvider : AppWidgetProvider() {
         private const val KEY_LAST_WORD_ID = "last_word_id"
         private const val WIDGET_TIMEOUT_MS = 8_000L
         private const val DEBOUNCE_MS = 500L
-        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+            Log.w("WordWidgetProvider", "Widget update failed", throwable)
+        }
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
 
         @Volatile
         private var debounceJob: Job? = null

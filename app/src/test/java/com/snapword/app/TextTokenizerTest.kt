@@ -47,4 +47,19 @@ class TextTokenizerTest {
         assertFalse(tokens.any { it.equals("org", ignoreCase = true) })
         assertFalse(tokens.any { it.equals("hi", ignoreCase = true) })
     }
+
+    @Test
+    fun sentenceContainingExtractsSingleMaskedSentence() {
+        val msg = "Private intro with +90 555 123 4567 and secret@mail.com. " +
+            "This resilient team checked https://secret.example/abc before shipping! " +
+            "Follow up tomorrow."
+        val ctx = TextTokenizer.sentenceContaining(msg, "resilient")
+        assertTrue(ctx.contains("resilient"))
+        assertFalse("Must exclude unrelated first sentence", ctx.contains("Private intro"))
+        assertFalse("Must exclude unrelated third sentence", ctx.contains("Follow up"))
+        assertFalse("Must mask URLs", ctx.contains("secret.example"))
+        assertTrue(ctx.contains("[…]"))
+
+        assertEquals("", TextTokenizer.sentenceContaining(msg, "nonexistent"))
+    }
 }

@@ -42,6 +42,7 @@ CORE_FILES = [
     ("kotlin", "app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/theme/Theme.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/MainActivity.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt"),
@@ -59,18 +60,18 @@ def main() -> int:
     out = Path(args.out)
 
     sections = [
-        "# SnapWord v4.2 — Architecture & Core Source Bundle",
+        "# SnapWord v4.3 — Architecture & Core Source Bundle",
         "",
         "> Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.",
         "> `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.",
         "",
         "## Stack Summary",
-        "- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release)",
+        "- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, unsigned release guard)",
         "- **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes)",
-        "- **Persistence:** Room v2 with exported schema + `MIGRATION_1_2` + FTS4 (`words`, `words_fts`, `reviews`) + Read-only offline SQLite dictionary (`Wiktionary CC-BY-SA 4.0` + `Tatoeba CC-BY 2.0`)",
-        "- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` 2026 free-tier models with `ModelCaps` cache, 429 cooldown, fallback + parallel `FreeTranslator`)",
-        "- **Security:** Android Keystore AES-256-GCM (`SecretStore`, no plaintext fallback) + privacy-safe `ClipboardReader` + backup exclusion rules",
-        "- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`), Quick Settings Tile (`SnapWordTileService`), Home Widget (`WordWidgetProvider`, debounced + 8s bounded)",
+        "- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + Robolectric/MigrationTestHelper verified SQLite tests",
+        "- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` 2026 free-tier models with `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback + parallel `FreeTranslator`)",
+        "- **Security:** Android Keystore AES-256-GCM (`SecretStore`, no plaintext fallback) + privacy-safe `ClipboardReader` + single-sentence masked context (`TextTokenizer.sentenceContaining`) + backup exclusion rules",
+        "- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`), Quick Settings Tile (`SnapWordTileService`), Home Widget (`WordWidgetProvider`, debounced + 8s bounded + `CoroutineExceptionHandler`)",
         "",
         "## Included Files",
     ]

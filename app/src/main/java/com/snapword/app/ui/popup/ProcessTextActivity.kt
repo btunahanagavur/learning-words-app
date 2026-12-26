@@ -93,7 +93,6 @@ import com.snapword.app.worker.EnrichWordWorker
 class ProcessTextActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
-    private var pendingClipboardRead = false
 
     private val vm: LookupViewModel by viewModels {
         val app = application as SnapWordApp
@@ -114,6 +113,9 @@ class ProcessTextActivity : ComponentActivity() {
         speaker = Speaker(this) { container.prefs.settings.value.speechRate }
         if (savedInstanceState == null || !vm.hasRequest) {
             handleIncomingIntent(intent)
+        } else if (hasWindowFocus()) {
+            // N6: Handle configuration change while waitingForClipboard is still true in ViewModel.
+            consumeClipboard()
         }
 
         setContent {
@@ -176,9 +178,8 @@ class ProcessTextActivity : ComponentActivity() {
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         if (intent.action == ACTION_CLIPBOARD_POPUP) {
-            pendingClipboardRead = true
             vm.startWaitingForClipboard()
-            // P0-7: Popup already focused onNewIntent won't emit onWindowFocusChanged again
+            // P0-7 & N6: Popup already focused onNewIntent won't emit onWindowFocusChanged again
             if (hasWindowFocus()) consumeClipboard()
             return
         }
@@ -188,13 +189,11 @@ class ProcessTextActivity : ComponentActivity() {
             else -> intent.getStringExtra(EXTRA_INITIAL_TEXT)
                 ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         }.trim()
-        pendingClipboardRead = false
         vm.startWithText(text)
     }
 
     private fun consumeClipboard() {
-        if (!pendingClipboardRead) return
-        pendingClipboardRead = false
+        if (!vm.state.value.waitingForClipboard) return
         vm.onClipboardResolved(ClipboardReader.readText(this))
     }
 
@@ -524,6 +523,7 @@ private fun PopupSheetContent(
                                         enrichmentNote = state.enrichmentNote,
                                         isConfigWarning = state.isConfigWarning,
                                         showCloseIcon = uiState.pickableWords.isEmpty(),
+                                        canRefresh = !uiState.undone,
                                         onSpeak = onSpeak,
                                         onRefresh = onRefresh,
                                         onOpenSettings = onOpenSettings,
@@ -561,6 +561,7 @@ private fun PopupWordDetails(
     enrichmentNote: String?,
     isConfigWarning: Boolean,
     showCloseIcon: Boolean,
+    canRefresh: Boolean,
     onSpeak: (String) -> Unit,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -596,8 +597,10 @@ private fun PopupWordDetails(
         IconButton(onClick = { onSpeak(entry.word) }) {
             Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
         }
-        IconButton(onClick = onRefresh) {
-            Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+        if (canRefresh) {
+            IconButton(onClick = onRefresh) {
+                Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+            }
         }
         if (showCloseIcon) {
             IconButton(onClick = onDismiss) {

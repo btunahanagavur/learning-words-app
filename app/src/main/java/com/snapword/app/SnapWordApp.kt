@@ -2,6 +2,7 @@ package com.snapword.app
 
 import android.app.Application
 import com.snapword.app.di.AppContainer
+import com.snapword.app.worker.EnrichWordWorker
 import com.snapword.app.worker.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +20,9 @@ class SnapWordApp : Application() {
         container = AppContainer(this)
         appScope.launch {
             container.offlineDictionary.warmUp()
+            if (container.prefs.settings.value.onlineEnrichment) {
+                EnrichWordWorker.enqueuePending(this@SnapWordApp, container.repository, limit = 10)
+            }
         }
         val settings = container.prefs.settings.value
         if (settings.reminderEnabled) {

@@ -77,6 +77,7 @@ import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
 import com.snapword.app.ui.theme.SnapTheme
+import com.snapword.app.worker.EnrichWordWorker
 import com.snapword.app.worker.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -315,6 +316,11 @@ fun SettingsScreen(
                     onClick = {
                         val persisted = prefs.setApiKey(apiKeyText)
                         prefs.setModel(modelText)
+                        if (apiKeyText.isNotBlank() && settings.onlineEnrichment) {
+                            scope.launch {
+                                EnrichWordWorker.enqueuePending(context, repository, limit = 10)
+                            }
+                        }
                         onShowMessage(
                             when {
                                 apiKeyText.isBlank() -> "API anahtarı temizlendi."
@@ -337,6 +343,9 @@ fun SettingsScreen(
                             }.onSuccess { displayName ->
                                 prefs.setApiKey(apiKeyText)
                                 prefs.setModel(modelText)
+                                if (settings.onlineEnrichment) {
+                                    EnrichWordWorker.enqueuePending(context, repository, limit = 10)
+                                }
                                 testMessage = true to "Bağlantı başarılı: $displayName"
                             }.onFailure { err ->
                                 testMessage = false to (err.message ?: "Bağlantı başarısız.")
@@ -466,9 +475,16 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             SwitchRow(
                 title = "Çevrimiçi zenginleştirme",
-                subtitle = "Açıkken kelimeler Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir; kapalıyken sadece çevrimdışı sözlük çalışır",
+                subtitle = "Açıkken yalnızca seçili kelime ve (varsa) geçtiği tek cümle — link, e-posta ve uzun sayılar maskelenerek — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir",
                 checked = settings.onlineEnrichment,
-                onCheckedChange = { prefs.setOnlineEnrichment(it) }
+                onCheckedChange = { enabled ->
+                    prefs.setOnlineEnrichment(enabled)
+                    if (enabled) {
+                        scope.launch {
+                            EnrichWordWorker.enqueuePending(context, repository, limit = 10)
+                        }
+                    }
+                }
             )
             SwitchRow(
                 title = "Popup'ta otomatik kaydet",

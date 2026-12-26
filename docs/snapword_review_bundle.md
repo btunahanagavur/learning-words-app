@@ -1,15 +1,15 @@
-# SnapWord v4.2 — Architecture & Core Source Bundle
+# SnapWord v4.3 — Architecture & Core Source Bundle
 
 > Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.
 > `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.
 
 ## Stack Summary
-- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release)
+- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, unsigned release guard)
 - **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes)
-- **Persistence:** Room v2 with exported schema + `MIGRATION_1_2` + FTS4 (`words`, `words_fts`, `reviews`) + Read-only offline SQLite dictionary (`Wiktionary CC-BY-SA 4.0` + `Tatoeba CC-BY 2.0`)
-- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` 2026 free-tier models with `ModelCaps` cache, 429 cooldown, fallback + parallel `FreeTranslator`)
-- **Security:** Android Keystore AES-256-GCM (`SecretStore`, no plaintext fallback) + privacy-safe `ClipboardReader` + backup exclusion rules
-- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`), Quick Settings Tile (`SnapWordTileService`), Home Widget (`WordWidgetProvider`, debounced + 8s bounded)
+- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + Robolectric/MigrationTestHelper verified SQLite tests
+- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` 2026 free-tier models with `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback + parallel `FreeTranslator`)
+- **Security:** Android Keystore AES-256-GCM (`SecretStore`, no plaintext fallback) + privacy-safe `ClipboardReader` + single-sentence masked context (`TextTokenizer.sentenceContaining`) + backup exclusion rules
+- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`), Quick Settings Tile (`SnapWordTileService`), Home Widget (`WordWidgetProvider`, debounced + 8s bounded + `CoroutineExceptionHandler`)
 
 ## Included Files
 - `app/build.gradle.kts`
@@ -42,6 +42,7 @@
 - `app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt`
 - `app/src/main/java/com/snapword/app/ui/theme/Theme.kt`
 - `app/src/main/java/com/snapword/app/ui/MainActivity.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt`
@@ -67,8 +68,8 @@ android {
         applicationId = "com.snapword.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 200 + runNumber
-        versionName = if (runNumber > 0) "4.2.$runNumber" else "4.2"
+        versionCode = 300 + runNumber
+        versionName = if (runNumber > 0) "4.3.$runNumber" else "4.3"
     }
 
     androidResources {
@@ -128,6 +129,26 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
+    sourceSets {
+        getByName("test").assets.srcDir("$projectDir/schemas")
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val buildingRelease = allTasks.any {
+        it.name.contains("Release", ignoreCase = false) &&
+            (it.name.startsWith("assemble") || it.name.startsWith("bundle") || it.name.startsWith("package"))
+    }
+    if (buildingRelease && android.signingConfigs.findByName("release") == null) {
+        throw GradleException("Release build requires SIGNING_KEYSTORE_PATH and signing credentials.")
+    }
 }
 
 ksp {
@@ -163,6 +184,9 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("androidx.room:room-testing:2.6.1")
+    testImplementation("androidx.test:core-ktx:1.6.1")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }
 ```
 
@@ -280,6 +304,7 @@ package com.snapword.app
 
 import android.app.Application
 import com.snapword.app.di.AppContainer
+import com.snapword.app.worker.EnrichWordWorker
 import com.snapword.app.worker.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -297,6 +322,9 @@ class SnapWordApp : Application() {
         container = AppContainer(this)
         appScope.launch {
             container.offlineDictionary.warmUp()
+            if (container.prefs.settings.value.onlineEnrichment) {
+                EnrichWordWorker.enqueuePending(this@SnapWordApp, container.repository, limit = 10)
+            }
         }
         val settings = container.prefs.settings.value
         if (settings.reminderEnabled) {
@@ -717,14 +745,16 @@ fun JsonObject.optDouble(key: String, default: Double): Double =
 package com.snapword.app.domain
 
 /**
- * WhatsApp/Instagram mesajı veya pano metninden seçilebilir kelimeleri ayıklar
- * ve pano içeriğinin çeviri önerisine uygun olup olmadığını denetler.
+ * WhatsApp/Instagram mesajı veya pano metninden seçilebilir kelimeleri ayıklar,
+ * gizlilik dostu tek-cümle bağlam çıkarır ve pano içeriğini denetler.
  */
 object TextTokenizer {
     private val URL_REGEX = Regex("(https?://|www\\.)\\S+", RegexOption.IGNORE_CASE)
     private val EMAIL_REGEX = Regex("^[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}$", RegexOption.IGNORE_CASE)
     private val INLINE_EMAIL_REGEX = Regex("[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}", RegexOption.IGNORE_CASE)
+    private val PHONE_OR_LONG_NUM_REGEX = Regex("\\+?\\d[\\d\\s\\-]{4,}\\d")
     private val MANY_DIGITS_REGEX = Regex("\\d{5,}")
+    private val SENTENCE_SPLIT_REGEX = Regex("(?<=[.!?…])\\s+|\\r?\\n+")
     private val WORD_TOKEN_REGEX = Regex("[A-Za-zçğıöşüÇĞİÖŞÜ]+(?:'[A-Za-z]+)?")
 
     fun normalize(raw: String): String =
@@ -755,6 +785,39 @@ object TextTokenizer {
             }
         }
         return result
+    }
+
+    /**
+     * Mesajdan yalnızca [token] kelimesinin geçtiği tek cümleyi çıkarır;
+     * URL, e-posta ve uzun sayı dizilerini (telefon/kod/IBAN) maskeler.
+     */
+    fun sentenceContaining(raw: String, token: String, maxLen: Int = 180): String {
+        val cleanToken = normalize(token)
+        if (cleanToken.isEmpty() || raw.isBlank()) return ""
+
+        val cleanedRaw = raw
+            .replace('’', '\'')
+            .replace('‘', '\'')
+            .replace('ʼ', '\'')
+            .let { URL_REGEX.replace(it, "[…]") }
+            .let { INLINE_EMAIL_REGEX.replace(it, "[…]") }
+            .let { PHONE_OR_LONG_NUM_REGEX.replace(it, "[…]") }
+            .let { MANY_DIGITS_REGEX.replace(it, "[…]") }
+
+        val sentences = cleanedRaw
+            .split(SENTENCE_SPLIT_REGEX)
+            .map { it.replace(Regex("\\s+"), " ").trim() }
+            .filter { it.isNotEmpty() }
+
+        val boundaryRegex = Regex("(?i)(?<!\\p{L})${Regex.escape(cleanToken)}(?!\\p{L})")
+        val matched = sentences.firstOrNull { boundaryRegex.containsMatchIn(it) }
+            ?: sentences.firstOrNull { it.contains(cleanToken, ignoreCase = true) }
+            ?: return ""
+
+        if (matched.length <= maxLen) return matched
+        val cut = matched.substring(0, maxLen)
+        val lastSpace = cut.lastIndexOf(' ')
+        return (if (lastSpace > maxLen / 2) cut.substring(0, lastSpace) else cut).trimEnd() + "…"
     }
 
     fun isUsefulClipboardText(raw: String?): Boolean {
@@ -946,7 +1009,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [WordEntity::class, WordFtsEntity::class, ReviewLogEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class SnapWordDatabase : RoomDatabase() {
@@ -968,6 +1031,19 @@ abstract class SnapWordDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE words SET srs_reps = 2 WHERE learned = 1 AND srs_reps < 2")
+                db.execSQL(
+                    """
+                    UPDATE words
+                    SET due_at = CAST(strftime('%s','now') AS INTEGER) * 1000 + (id % 14) * 86400000
+                    WHERE learned = 1 AND due_at < CAST(strftime('%s','now') AS INTEGER) * 1000
+                    """.trimIndent()
+                )
+            }
+        }
+
         @Volatile
         private var instance: SnapWordDatabase? = null
 
@@ -978,7 +1054,7 @@ abstract class SnapWordDatabase : RoomDatabase() {
                     SnapWordDatabase::class.java,
                     DB_NAME
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }
@@ -1063,6 +1139,9 @@ interface WordDao {
 
     @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): WordEntity?
+
+    @Query("SELECT id FROM words WHERE enrich_state != 'DONE' ORDER BY updated_at DESC LIMIT :limit")
+    suspend fun getUnenrichedWordIds(limit: Int = 20): List<Long>
 
     @Query("SELECT * FROM words ORDER BY updated_at DESC")
     suspend fun getAllWordsOnce(): List<WordEntity>
@@ -1967,6 +2046,9 @@ class WordRepository(
 
     suspend fun getById(id: Long): WordEntry? = dao.getById(id)?.toDomain()
 
+    suspend fun getUnenrichedWordIds(limit: Int = 20): List<Long> =
+        dao.getUnenrichedWordIds(limit)
+
     suspend fun getAllWordsOnce(): List<WordEntry> =
         dao.getAllWordsOnce().map { it.toDomain() }
 
@@ -2084,6 +2166,9 @@ class WordRepository(
     ): WordEntry? = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
             val row = dao.getById(wordId)?.toDomain() ?: return@run null
+            if (SearchFold.normalizeKey(fresh.word) != SearchFold.normalizeKey(row.word)) {
+                return@run row
+            }
             val merged = WordFormat.mergeWordFields(row, fresh, preferEnrichment = preferEnrichment).copy(
                 id = row.id,
                 word = row.word,
@@ -2130,15 +2215,16 @@ class WordRepository(
     }
 
     private fun registerLookupOn(e: WordEntry, now: Long): WordEntry {
-        val softened = if (e.srsInterval > 0) maxOf(1, e.srsInterval / 2) else 0
-        return if (e.srsInterval > 0) {
+        val penalize = e.srsInterval > 0 && e.dueAt > now
+        return if (penalize) {
+            val softened = maxOf(1, e.srsInterval / 2)
             e.copy(
                 lookupCount = e.lookupCount + 1,
                 updatedAt = now,
                 srsInterval = softened,
                 srsReps = maxOf(1, e.srsReps - 1),
                 learned = softened >= Srs.LEARNED_THRESHOLD_DAYS,
-                dueAt = minOf(e.dueAt, now),
+                dueAt = now,
                 srsEase = (e.srsEase - 0.1).coerceAtLeast(1.3)
             )
         } else {
@@ -2183,7 +2269,13 @@ class WordRepository(
             val now = System.currentTimeMillis()
             val updated = if (learned) {
                 val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
-                e.copy(learned = true, srsInterval = interval, dueAt = now + interval * Srs.DAY_MS, updatedAt = now)
+                e.copy(
+                    learned = true,
+                    srsInterval = interval,
+                    srsReps = maxOf(e.srsReps, 2),
+                    dueAt = now + interval * Srs.DAY_MS,
+                    updatedAt = now
+                )
             } else {
                 e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
             }
@@ -2340,6 +2432,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.remote.suspendRunCatching
+import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
@@ -2475,7 +2568,7 @@ class TranslationPipeline(
                     }
                 } else null
                 val shown = if (upsert != null) repository.getById(upsert.id) ?: withContext else withContext
-                val shouldResumeEnrich = onlineAllowed && shown.enrichState == WordEntry.ENRICH_PENDING
+                val shouldResumeEnrich = onlineAllowed && shown.enrichState != WordEntry.ENRICH_DONE
                 emit(
                     LookupEvent.Ready(
                         entry = shown,
@@ -2504,22 +2597,27 @@ class TranslationPipeline(
                 val toSave = hitEntry.copy(
                     enrichState = if (needsOnline) WordEntry.ENRICH_PENDING else WordEntry.ENRICH_DONE
                 )
+                val alreadyDone: Boolean
                 if (autoSave) {
                     initialUpsert = repository.upsertWord(toSave, overwriteContent = false, incrementLookup = true)
                     baselineEntry = repository.getById(initialUpsert.id) ?: toSave.copy(id = initialUpsert.id)
+                    // N7: If existing row (e.g. "run" matched from "running") is already ENRICH_DONE, skip online call.
+                    alreadyDone = baselineEntry.enrichState == WordEntry.ENRICH_DONE
                 } else {
                     baselineEntry = toSave
+                    alreadyDone = false
                 }
+                val willEnrich = needsOnline && !alreadyDone
                 emit(
                     LookupEvent.Ready(
                         entry = baselineEntry,
-                        source = LookupSource.OFFLINE_DICT,
-                        isEnriching = needsOnline,
+                        source = if (initialUpsert?.wasExisting == true) LookupSource.SAVED else LookupSource.OFFLINE_DICT,
+                        isEnriching = willEnrich,
                         upsertResult = initialUpsert,
                         enrichingWithAi = useAi
                     )
                 )
-                if (!needsOnline) return@flow
+                if (!willEnrich) return@flow
             } else if (!onlineAllowed) {
                 emit(
                     LookupEvent.Error(
@@ -2552,6 +2650,7 @@ class TranslationPipeline(
                 enrichState = WordEntry.ENRICH_DONE
             )
             val prefer = outcome.usedAi
+            var refreshMismatchNote: String? = null
 
             val shown: WordEntry = when {
                 autoSave && initialUpsert != null && baselineEntry != null -> {
@@ -2567,11 +2666,15 @@ class TranslationPipeline(
                     updated
                 }
                 autoSave && refreshWordId != null -> {
-                    repository.applyRefresh(
+                    val refreshed = repository.applyRefresh(
                         wordId = refreshWordId,
                         fresh = tagged,
                         preferEnrichment = prefer
                     ) ?: tagged
+                    if (SearchFold.normalizeKey(tagged.word) != SearchFold.normalizeKey(refreshed.word)) {
+                        refreshMismatchNote = "Farklı kelime döndü, mevcut kayıt korundu"
+                    }
+                    refreshed
                 }
                 autoSave -> {
                     val merged = if (baselineEntry != null) {
@@ -2595,9 +2698,11 @@ class TranslationPipeline(
             emit(
                 LookupEvent.Ready(
                     entry = shown,
-                    source = if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
+                    source = if (refreshMismatchNote != null) LookupSource.SAVED
+                    else if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
                     isEnriching = false,
-                    upsertResult = initialUpsert
+                    upsertResult = initialUpsert,
+                    enrichmentNote = refreshMismatchNote
                 )
             )
         } else {
@@ -2709,34 +2814,50 @@ class TranslationPipeline(
         model: String,
         useAi: Boolean
     ): OnlineOutcome {
-        val timed = withTimeoutOrNull(popupTimeoutMs) {
-            if (useAi) {
+        if (useAi) {
+            val aiTimeoutMs = minOf(8_000L, (popupTimeoutMs * 2) / 3)
+            val freeTimeoutMs = maxOf(3_000L, popupTimeoutMs - aiTimeoutMs)
+
+            var aiErr: Throwable? = null
+            var aiTimedOut = false
+            val aiOutcome = withTimeoutOrNull(aiTimeoutMs) {
                 val aiRes = suspendRunCatching { aiTranslate(target, context, apiKey, model) }
                 if (aiRes.isSuccess) {
-                    return@withTimeoutOrNull OnlineOutcome(entry = aiRes.getOrThrow(), usedAi = true)
+                    OnlineOutcome(entry = aiRes.getOrThrow(), usedAi = true)
+                } else {
+                    aiErr = aiRes.exceptionOrNull()
+                    null
                 }
-                val err = aiRes.exceptionOrNull()
-                val tx = err as? LookupException
-                if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
-                    return@withTimeoutOrNull OnlineOutcome(error = err)
-                }
-                // Non-config Gemini error (e.g. 429/503/parse): fall back to FreeTranslator
+            }
+            if (aiOutcome != null) return aiOutcome
+            if (aiErr == null) aiTimedOut = true
+
+            val tx = aiErr as? LookupException
+            if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+                return OnlineOutcome(error = aiErr)
+            }
+
+            // Non-config Gemini error or timeout: fall back to FreeTranslator within remaining budget
+            val freeOutcome = withTimeoutOrNull(freeTimeoutMs) {
                 val freeRes = suspendRunCatching { freeTranslate(target) }
-                return@withTimeoutOrNull if (freeRes.isSuccess) {
+                if (freeRes.isSuccess) {
                     OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
                 } else {
-                    OnlineOutcome(error = err ?: freeRes.exceptionOrNull())
+                    OnlineOutcome(error = aiErr ?: freeRes.exceptionOrNull(), timedOut = aiTimedOut && freeRes.exceptionOrNull() == null)
                 }
-            } else {
+            }
+            return freeOutcome ?: OnlineOutcome(error = aiErr, timedOut = true)
+        } else {
+            val timed = withTimeoutOrNull(popupTimeoutMs) {
                 val freeRes = suspendRunCatching { freeTranslate(target) }
-                return@withTimeoutOrNull if (freeRes.isSuccess) {
+                if (freeRes.isSuccess) {
                     OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
                 } else {
                     OnlineOutcome(error = freeRes.exceptionOrNull())
                 }
             }
+            return timed ?: OnlineOutcome(timedOut = true)
         }
-        return timed ?: OnlineOutcome(timedOut = true)
     }
 
     private fun hitNeedsFreeEnrichment(hit: WordEntry): Boolean =
@@ -2949,6 +3070,11 @@ object GeminiTranslator {
     private val modelCapsCache = ConcurrentHashMap<String, ModelCaps>()
     private val rateLimitedUntil = ConcurrentHashMap<String, Long>()
 
+    internal fun clearCaches() {
+        modelCapsCache.clear()
+        rateLimitedUntil.clear()
+    }
+
     fun sanitizeInput(raw: String, maxLength: Int = MAX_INPUT_LENGTH): String {
         val cleaned = raw
             .replace('’', '\'')
@@ -3131,12 +3257,9 @@ object GeminiTranslator {
         var lastError: LookupException? = null
 
         for (candidateModel in modelsToTry) {
-            val cached = modelCapsCache[candidateModel]
-            var thinkingLevel: String? = if (cached != null) {
-                if (cached.thinkingLevel == null) null else initialThinkingLevel
-            } else {
-                initialThinkingLevel
-            }
+            val cacheKey = "$candidateModel|$initialThinkingLevel"
+            val cached = modelCapsCache[cacheKey]
+            var thinkingLevel: String? = if (cached != null) cached.thinkingLevel else initialThinkingLevel
             var includeJsonMime = cached?.includeJsonMime ?: true
             var attempt = 0
 
@@ -3152,7 +3275,7 @@ object GeminiTranslator {
                         client = client
                     )
                     val parsed = parse(text)
-                    modelCapsCache[candidateModel] = ModelCaps(thinkingLevel, includeJsonMime)
+                    modelCapsCache[cacheKey] = ModelCaps(thinkingLevel, includeJsonMime)
                     return parsed to candidateModel
                 } catch (e: CancellationException) {
                     throw e
@@ -3853,6 +3976,7 @@ import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.suspendRunCatching
+import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.WordEntry
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -3912,11 +4036,12 @@ class EnrichWordWorker(
         }
 
         val (enriched, usedAi) = result
+        // N4: Untouched offline rows (createdAt == updatedAt) get full AI enrichment; edited rows are preserved.
         repo.applyEnrichment(
             baseId = row.id,
             expectedUpdatedAt = row.updatedAt,
             ai = enriched.copy(enrichState = WordEntry.ENRICH_DONE),
-            isNewRow = false,
+            isNewRow = row.createdAt == row.updatedAt,
             preferEnrichment = usedAi
         )
         return Result.success()
@@ -3939,6 +4064,18 @@ class EnrichWordWorker(
                     .enqueueUniqueWork("enrich-$wordId", ExistingWorkPolicy.KEEP, req)
             }
         }
+
+        suspend fun enqueuePending(
+            context: Context,
+            repository: WordRepository,
+            limit: Int = 10
+        ) {
+            runCatching {
+                repository.getUnenrichedWordIds(limit).forEach { id ->
+                    enqueue(context, id)
+                }
+            }
+        }
     }
 }
 ```
@@ -3953,12 +4090,14 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import com.snapword.app.R
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.MainActivity
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -4007,7 +4146,10 @@ class WordWidgetProvider : AppWidgetProvider() {
         private const val KEY_LAST_WORD_ID = "last_word_id"
         private const val WIDGET_TIMEOUT_MS = 8_000L
         private const val DEBOUNCE_MS = 500L
-        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+            Log.w("WordWidgetProvider", "Widget update failed", throwable)
+        }
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
 
         @Volatile
         private var debounceJob: Job? = null
@@ -4715,6 +4857,121 @@ private fun SnapWordRoot(
 }
 ```
 
+## `app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.FilterMode
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
+class StatsViewModel(
+    private val repository: WordRepository,
+    prefs: PrefsStore
+) : ViewModel() {
+    val stats: StateFlow<DashboardStats> = prefs.settings
+        .map { it.dailyGoal }
+        .distinctUntilChanged()
+        .let { goalFlow ->
+            @OptIn(ExperimentalCoroutinesApi::class)
+            goalFlow.flatMapLatest { goal -> repository.observeDashboardStats(goal) }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = DashboardStats(dailyGoal = prefs.settings.value.dailyGoal)
+        )
+
+    companion object {
+        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    StatsViewModel(repository, prefs) as T
+            }
+    }
+}
+
+class LibraryViewModel(
+    private val savedStateHandle: SavedStateHandle,
+    private val repository: WordRepository,
+    prefs: PrefsStore
+) : ViewModel() {
+    val query: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
+
+    private val _filter = MutableStateFlow(FilterMode.ALL)
+    val filter: StateFlow<FilterMode> = _filter
+
+    private val _selectedTag = MutableStateFlow<String?>(null)
+    val selectedTag: StateFlow<String?> = _selectedTag
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val words: StateFlow<List<WordEntry>> = combine(
+        query,
+        _filter,
+        _selectedTag,
+        prefs.settings.map { it.sortMode }.distinctUntilChanged()
+    ) { q, f, tag, sort ->
+        LibraryParams(q, f, tag, sort)
+    }.flatMapLatest { p ->
+        repository.observeWords(p.query, p.filter, p.tag, p.sort)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+
+    fun setQuery(value: String) {
+        savedStateHandle[KEY_QUERY] = value
+    }
+
+    fun setFilter(mode: FilterMode) {
+        _filter.value = mode
+    }
+
+    fun setSelectedTag(tag: String?) {
+        _selectedTag.value = tag
+    }
+
+    private data class LibraryParams(
+        val query: String,
+        val filter: FilterMode,
+        val tag: String?,
+        val sort: com.snapword.app.domain.SortMode
+    )
+
+    companion object {
+        private const val KEY_QUERY = "library_query"
+
+        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+                    val handle = extras.createSavedStateHandle()
+                    return LibraryViewModel(handle, repository, prefs) as T
+                }
+            }
+    }
+}
+```
+
 ## `app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt`
 ```kotlin
 package com.snapword.app.ui.popup
@@ -4774,6 +5031,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.SentenceLookupEvent
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
@@ -4819,6 +5077,8 @@ class LookupViewModel(
     private var manualSavedMeta: Triple<Long, Long, Boolean>? = null // (id, updatedAt, wasNew)
 
     fun startWithText(rawText: String) {
+        // N4: Defer any in-flight enrichment on the previous word BEFORE resetting state.
+        deferUnfinished()
         hasRequest = true
         val trimmed = rawText.trim()
         val pickable = if (TextTokenizer.shouldOfferWordPicker(trimmed)) {
@@ -4848,6 +5108,7 @@ class LookupViewModel(
     }
 
     fun startWaitingForClipboard() {
+        deferUnfinished()
         hasRequest = true
         cancelJobs()
         manualSavedMeta = null
@@ -4869,7 +5130,8 @@ class LookupViewModel(
 
     fun selectWordFromMessage(token: String) {
         val raw = _state.value.rawInput
-        val ctx = if (raw.length in 1..280 && !raw.equals(token, ignoreCase = true)) raw else ""
+        // N5: Send ONLY the single sentence containing the token (URLs/emails/numbers masked).
+        val ctx = TextTokenizer.sentenceContaining(raw, token)
         sentenceJob?.cancel()
         _state.update {
             it.copy(
@@ -4895,6 +5157,7 @@ class LookupViewModel(
     fun translateWholeMessage() {
         val raw = _state.value.rawInput.trim()
         if (raw.isEmpty()) return
+        deferUnfinished()
         lookupJob?.cancel()
         sentenceJob?.cancel()
         manualSavedMeta = null
@@ -4918,6 +5181,8 @@ class LookupViewModel(
 
     fun refreshCurrent() {
         val s = _state.value
+        // N1: Never refresh after Undo.
+        if (s.undone) return
         if (s.sentenceMode) {
             translateWholeMessage()
             return
@@ -4925,6 +5190,7 @@ class LookupViewModel(
         val ready = s.event as? LookupEvent.Ready
         val targetWord = ready?.entry?.word?.takeIf { it.isNotBlank() } ?: s.activeQuery
         val targetId = ready?.entry?.id?.takeIf { it > 0L }
+            ?: s.lastUpsert?.id?.takeIf { s.savedManually }
         if (targetWord.isBlank()) return
         launchLookup(
             query = targetWord,
@@ -4942,7 +5208,7 @@ class LookupViewModel(
         }
         val q = s.activeQuery.trim()
         if (q.isEmpty()) return
-        val ctx = if (s.pickableWords.isNotEmpty() && s.rawInput.length <= 280) s.rawInput else ""
+        val ctx = if (s.pickableWords.isNotEmpty()) TextTokenizer.sentenceContaining(s.rawInput, q) else ""
         launchLookup(
             query = q,
             contextSentence = ctx,
@@ -4963,6 +5229,9 @@ class LookupViewModel(
             val savedRow = repository.getById(res.id)
             if (savedRow != null) {
                 manualSavedMeta = Triple(savedRow.id, savedRow.updatedAt, !res.wasExisting)
+                if (savedRow.enrichState != WordEntry.ENRICH_DONE && lookupJob?.isActive != true) {
+                    onScheduleDeferredEnrich(savedRow.id)
+                }
             }
             _state.update {
                 it.copy(
@@ -4996,22 +5265,45 @@ class LookupViewModel(
         }
     }
 
+    private fun deferUnfinished() {
+        val s = _state.value
+        val ready = s.event as? LookupEvent.Ready ?: return
+        val id = s.lastUpsert?.id ?: return
+        if (ready.isEnriching && !s.undone) {
+            onScheduleDeferredEnrich(id)
+        }
+    }
+
     private fun launchLookup(
         query: String,
         contextSentence: String,
         forceRefresh: Boolean,
         refreshWordId: Long?
     ) {
+        if (!forceRefresh) {
+            deferUnfinished()
+        }
+        val before = (_state.value.event as? LookupEvent.Ready)?.takeIf { forceRefresh }
         lookupJob?.cancel()
         manualSavedMeta = null
         val autoSave = autoSaveProvider()
         _state.update {
-            it.copy(
-                savedManually = false,
-                undone = false,
-                lastUpsert = if (forceRefresh) it.lastUpsert else null,
-                event = LookupEvent.Loading(query)
-            )
+            if (before != null) {
+                it.copy(
+                    event = before.copy(
+                        isEnriching = true,
+                        enrichmentNote = null,
+                        isConfigWarning = false
+                    )
+                )
+            } else {
+                it.copy(
+                    savedManually = false,
+                    undone = false,
+                    lastUpsert = null,
+                    event = LookupEvent.Loading(query)
+                )
+            }
         }
         lookupJob = viewModelScope.launch {
             pipeline.lookupAndEnrich(
@@ -5022,6 +5314,19 @@ class LookupViewModel(
                 refreshWordId = refreshWordId
             ).collect { incoming ->
                 if (_state.value.undone && incoming is LookupEvent.Ready) return@collect
+                if (before != null && incoming is LookupEvent.Loading) return@collect
+                if (before != null && incoming is LookupEvent.Error) {
+                    _state.update {
+                        it.copy(
+                            event = before.copy(
+                                isEnriching = false,
+                                enrichmentNote = incoming.message,
+                                isConfigWarning = incoming.isConfigError
+                            )
+                        )
+                    }
+                    return@collect
+                }
                 if (incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
                     val savedMeta = manualSavedMeta
                     if (savedMeta != null && !_state.value.undone) {
@@ -5031,7 +5336,7 @@ class LookupViewModel(
                             expectedUpdatedAt = expectedUpdatedAt,
                             ai = incoming.entry,
                             isNewRow = wasNew,
-                            preferEnrichment = incoming.source == com.snapword.app.data.repository.LookupSource.AI
+                            preferEnrichment = incoming.source == LookupSource.AI
                         )
                     }
                 }
@@ -5055,12 +5360,7 @@ class LookupViewModel(
     }
 
     override fun onCleared() {
-        val s = _state.value
-        val ready = s.event as? LookupEvent.Ready
-        val upsert = s.lastUpsert
-        if (ready != null && ready.isEnriching && upsert != null && !s.undone) {
-            onScheduleDeferredEnrich(upsert.id)
-        }
+        deferUnfinished()
         cancelJobs()
         super.onCleared()
     }
@@ -5177,7 +5477,6 @@ import com.snapword.app.worker.EnrichWordWorker
 class ProcessTextActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
-    private var pendingClipboardRead = false
 
     private val vm: LookupViewModel by viewModels {
         val app = application as SnapWordApp
@@ -5198,6 +5497,9 @@ class ProcessTextActivity : ComponentActivity() {
         speaker = Speaker(this) { container.prefs.settings.value.speechRate }
         if (savedInstanceState == null || !vm.hasRequest) {
             handleIncomingIntent(intent)
+        } else if (hasWindowFocus()) {
+            // N6: Handle configuration change while waitingForClipboard is still true in ViewModel.
+            consumeClipboard()
         }
 
         setContent {
@@ -5260,9 +5562,8 @@ class ProcessTextActivity : ComponentActivity() {
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         if (intent.action == ACTION_CLIPBOARD_POPUP) {
-            pendingClipboardRead = true
             vm.startWaitingForClipboard()
-            // P0-7: Popup already focused onNewIntent won't emit onWindowFocusChanged again
+            // P0-7 & N6: Popup already focused onNewIntent won't emit onWindowFocusChanged again
             if (hasWindowFocus()) consumeClipboard()
             return
         }
@@ -5272,13 +5573,11 @@ class ProcessTextActivity : ComponentActivity() {
             else -> intent.getStringExtra(EXTRA_INITIAL_TEXT)
                 ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         }.trim()
-        pendingClipboardRead = false
         vm.startWithText(text)
     }
 
     private fun consumeClipboard() {
-        if (!pendingClipboardRead) return
-        pendingClipboardRead = false
+        if (!vm.state.value.waitingForClipboard) return
         vm.onClipboardResolved(ClipboardReader.readText(this))
     }
 
@@ -5608,6 +5907,7 @@ private fun PopupSheetContent(
                                         enrichmentNote = state.enrichmentNote,
                                         isConfigWarning = state.isConfigWarning,
                                         showCloseIcon = uiState.pickableWords.isEmpty(),
+                                        canRefresh = !uiState.undone,
                                         onSpeak = onSpeak,
                                         onRefresh = onRefresh,
                                         onOpenSettings = onOpenSettings,
@@ -5645,6 +5945,7 @@ private fun PopupWordDetails(
     enrichmentNote: String?,
     isConfigWarning: Boolean,
     showCloseIcon: Boolean,
+    canRefresh: Boolean,
     onSpeak: (String) -> Unit,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -5680,8 +5981,10 @@ private fun PopupWordDetails(
         IconButton(onClick = { onSpeak(entry.word) }) {
             Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
         }
-        IconButton(onClick = onRefresh) {
-            Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+        if (canRefresh) {
+            IconButton(onClick = onRefresh) {
+                Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+            }
         }
         if (showCloseIcon) {
             IconButton(onClick = onDismiss) {

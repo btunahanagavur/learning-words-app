@@ -8,6 +8,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.remote.suspendRunCatching
+import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
@@ -143,7 +144,7 @@ class TranslationPipeline(
                     }
                 } else null
                 val shown = if (upsert != null) repository.getById(upsert.id) ?: withContext else withContext
-                val shouldResumeEnrich = onlineAllowed && shown.enrichState == WordEntry.ENRICH_PENDING
+                val shouldResumeEnrich = onlineAllowed && shown.enrichState != WordEntry.ENRICH_DONE
                 emit(
                     LookupEvent.Ready(
                         entry = shown,
@@ -172,22 +173,27 @@ class TranslationPipeline(
                 val toSave = hitEntry.copy(
                     enrichState = if (needsOnline) WordEntry.ENRICH_PENDING else WordEntry.ENRICH_DONE
                 )
+                val alreadyDone: Boolean
                 if (autoSave) {
                     initialUpsert = repository.upsertWord(toSave, overwriteContent = false, incrementLookup = true)
                     baselineEntry = repository.getById(initialUpsert.id) ?: toSave.copy(id = initialUpsert.id)
+                    // N7: If existing row (e.g. "run" matched from "running") is already ENRICH_DONE, skip online call.
+                    alreadyDone = baselineEntry.enrichState == WordEntry.ENRICH_DONE
                 } else {
                     baselineEntry = toSave
+                    alreadyDone = false
                 }
+                val willEnrich = needsOnline && !alreadyDone
                 emit(
                     LookupEvent.Ready(
                         entry = baselineEntry,
-                        source = LookupSource.OFFLINE_DICT,
-                        isEnriching = needsOnline,
+                        source = if (initialUpsert?.wasExisting == true) LookupSource.SAVED else LookupSource.OFFLINE_DICT,
+                        isEnriching = willEnrich,
                         upsertResult = initialUpsert,
                         enrichingWithAi = useAi
                     )
                 )
-                if (!needsOnline) return@flow
+                if (!willEnrich) return@flow
             } else if (!onlineAllowed) {
                 emit(
                     LookupEvent.Error(
@@ -220,6 +226,7 @@ class TranslationPipeline(
                 enrichState = WordEntry.ENRICH_DONE
             )
             val prefer = outcome.usedAi
+            var refreshMismatchNote: String? = null
 
             val shown: WordEntry = when {
                 autoSave && initialUpsert != null && baselineEntry != null -> {
@@ -235,11 +242,15 @@ class TranslationPipeline(
                     updated
                 }
                 autoSave && refreshWordId != null -> {
-                    repository.applyRefresh(
+                    val refreshed = repository.applyRefresh(
                         wordId = refreshWordId,
                         fresh = tagged,
                         preferEnrichment = prefer
                     ) ?: tagged
+                    if (SearchFold.normalizeKey(tagged.word) != SearchFold.normalizeKey(refreshed.word)) {
+                        refreshMismatchNote = "Farklı kelime döndü, mevcut kayıt korundu"
+                    }
+                    refreshed
                 }
                 autoSave -> {
                     val merged = if (baselineEntry != null) {
@@ -263,9 +274,11 @@ class TranslationPipeline(
             emit(
                 LookupEvent.Ready(
                     entry = shown,
-                    source = if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
+                    source = if (refreshMismatchNote != null) LookupSource.SAVED
+                    else if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
                     isEnriching = false,
-                    upsertResult = initialUpsert
+                    upsertResult = initialUpsert,
+                    enrichmentNote = refreshMismatchNote
                 )
             )
         } else {
@@ -377,34 +390,50 @@ class TranslationPipeline(
         model: String,
         useAi: Boolean
     ): OnlineOutcome {
-        val timed = withTimeoutOrNull(popupTimeoutMs) {
-            if (useAi) {
+        if (useAi) {
+            val aiTimeoutMs = minOf(8_000L, (popupTimeoutMs * 2) / 3)
+            val freeTimeoutMs = maxOf(3_000L, popupTimeoutMs - aiTimeoutMs)
+
+            var aiErr: Throwable? = null
+            var aiTimedOut = false
+            val aiOutcome = withTimeoutOrNull(aiTimeoutMs) {
                 val aiRes = suspendRunCatching { aiTranslate(target, context, apiKey, model) }
                 if (aiRes.isSuccess) {
-                    return@withTimeoutOrNull OnlineOutcome(entry = aiRes.getOrThrow(), usedAi = true)
+                    OnlineOutcome(entry = aiRes.getOrThrow(), usedAi = true)
+                } else {
+                    aiErr = aiRes.exceptionOrNull()
+                    null
                 }
-                val err = aiRes.exceptionOrNull()
-                val tx = err as? LookupException
-                if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
-                    return@withTimeoutOrNull OnlineOutcome(error = err)
-                }
-                // Non-config Gemini error (e.g. 429/503/parse): fall back to FreeTranslator
+            }
+            if (aiOutcome != null) return aiOutcome
+            if (aiErr == null) aiTimedOut = true
+
+            val tx = aiErr as? LookupException
+            if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+                return OnlineOutcome(error = aiErr)
+            }
+
+            // Non-config Gemini error or timeout: fall back to FreeTranslator within remaining budget
+            val freeOutcome = withTimeoutOrNull(freeTimeoutMs) {
                 val freeRes = suspendRunCatching { freeTranslate(target) }
-                return@withTimeoutOrNull if (freeRes.isSuccess) {
+                if (freeRes.isSuccess) {
                     OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
                 } else {
-                    OnlineOutcome(error = err ?: freeRes.exceptionOrNull())
+                    OnlineOutcome(error = aiErr ?: freeRes.exceptionOrNull(), timedOut = aiTimedOut && freeRes.exceptionOrNull() == null)
                 }
-            } else {
+            }
+            return freeOutcome ?: OnlineOutcome(error = aiErr, timedOut = true)
+        } else {
+            val timed = withTimeoutOrNull(popupTimeoutMs) {
                 val freeRes = suspendRunCatching { freeTranslate(target) }
-                return@withTimeoutOrNull if (freeRes.isSuccess) {
+                if (freeRes.isSuccess) {
                     OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
                 } else {
                     OnlineOutcome(error = freeRes.exceptionOrNull())
                 }
             }
+            return timed ?: OnlineOutcome(timedOut = true)
         }
-        return timed ?: OnlineOutcome(timedOut = true)
     }
 
     private fun hitNeedsFreeEnrichment(hit: WordEntry): Boolean =

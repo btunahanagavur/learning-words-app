@@ -74,6 +74,9 @@ interface WordDao {
     @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): WordEntity?
 
+    @Query("SELECT id FROM words WHERE enrich_state != 'DONE' ORDER BY updated_at DESC LIMIT :limit")
+    suspend fun getUnenrichedWordIds(limit: Int = 20): List<Long>
+
     @Query("SELECT * FROM words ORDER BY updated_at DESC")
     suspend fun getAllWordsOnce(): List<WordEntity>
 

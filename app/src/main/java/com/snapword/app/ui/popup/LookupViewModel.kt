@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.SentenceLookupEvent
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
@@ -49,6 +50,8 @@ class LookupViewModel(
     private var manualSavedMeta: Triple<Long, Long, Boolean>? = null // (id, updatedAt, wasNew)
 
     fun startWithText(rawText: String) {
+        // N4: Defer any in-flight enrichment on the previous word BEFORE resetting state.
+        deferUnfinished()
         hasRequest = true
         val trimmed = rawText.trim()
         val pickable = if (TextTokenizer.shouldOfferWordPicker(trimmed)) {
@@ -78,6 +81,7 @@ class LookupViewModel(
     }
 
     fun startWaitingForClipboard() {
+        deferUnfinished()
         hasRequest = true
         cancelJobs()
         manualSavedMeta = null
@@ -99,7 +103,8 @@ class LookupViewModel(
 
     fun selectWordFromMessage(token: String) {
         val raw = _state.value.rawInput
-        val ctx = if (raw.length in 1..280 && !raw.equals(token, ignoreCase = true)) raw else ""
+        // N5: Send ONLY the single sentence containing the token (URLs/emails/numbers masked).
+        val ctx = TextTokenizer.sentenceContaining(raw, token)
         sentenceJob?.cancel()
         _state.update {
             it.copy(
@@ -125,6 +130,7 @@ class LookupViewModel(
     fun translateWholeMessage() {
         val raw = _state.value.rawInput.trim()
         if (raw.isEmpty()) return
+        deferUnfinished()
         lookupJob?.cancel()
         sentenceJob?.cancel()
         manualSavedMeta = null
@@ -148,6 +154,8 @@ class LookupViewModel(
 
     fun refreshCurrent() {
         val s = _state.value
+        // N1: Never refresh after Undo.
+        if (s.undone) return
         if (s.sentenceMode) {
             translateWholeMessage()
             return
@@ -155,6 +163,7 @@ class LookupViewModel(
         val ready = s.event as? LookupEvent.Ready
         val targetWord = ready?.entry?.word?.takeIf { it.isNotBlank() } ?: s.activeQuery
         val targetId = ready?.entry?.id?.takeIf { it > 0L }
+            ?: s.lastUpsert?.id?.takeIf { s.savedManually }
         if (targetWord.isBlank()) return
         launchLookup(
             query = targetWord,
@@ -172,7 +181,7 @@ class LookupViewModel(
         }
         val q = s.activeQuery.trim()
         if (q.isEmpty()) return
-        val ctx = if (s.pickableWords.isNotEmpty() && s.rawInput.length <= 280) s.rawInput else ""
+        val ctx = if (s.pickableWords.isNotEmpty()) TextTokenizer.sentenceContaining(s.rawInput, q) else ""
         launchLookup(
             query = q,
             contextSentence = ctx,
@@ -193,6 +202,9 @@ class LookupViewModel(
             val savedRow = repository.getById(res.id)
             if (savedRow != null) {
                 manualSavedMeta = Triple(savedRow.id, savedRow.updatedAt, !res.wasExisting)
+                if (savedRow.enrichState != WordEntry.ENRICH_DONE && lookupJob?.isActive != true) {
+                    onScheduleDeferredEnrich(savedRow.id)
+                }
             }
             _state.update {
                 it.copy(
@@ -226,22 +238,45 @@ class LookupViewModel(
         }
     }
 
+    private fun deferUnfinished() {
+        val s = _state.value
+        val ready = s.event as? LookupEvent.Ready ?: return
+        val id = s.lastUpsert?.id ?: return
+        if (ready.isEnriching && !s.undone) {
+            onScheduleDeferredEnrich(id)
+        }
+    }
+
     private fun launchLookup(
         query: String,
         contextSentence: String,
         forceRefresh: Boolean,
         refreshWordId: Long?
     ) {
+        if (!forceRefresh) {
+            deferUnfinished()
+        }
+        val before = (_state.value.event as? LookupEvent.Ready)?.takeIf { forceRefresh }
         lookupJob?.cancel()
         manualSavedMeta = null
         val autoSave = autoSaveProvider()
         _state.update {
-            it.copy(
-                savedManually = false,
-                undone = false,
-                lastUpsert = if (forceRefresh) it.lastUpsert else null,
-                event = LookupEvent.Loading(query)
-            )
+            if (before != null) {
+                it.copy(
+                    event = before.copy(
+                        isEnriching = true,
+                        enrichmentNote = null,
+                        isConfigWarning = false
+                    )
+                )
+            } else {
+                it.copy(
+                    savedManually = false,
+                    undone = false,
+                    lastUpsert = null,
+                    event = LookupEvent.Loading(query)
+                )
+            }
         }
         lookupJob = viewModelScope.launch {
             pipeline.lookupAndEnrich(
@@ -252,6 +287,19 @@ class LookupViewModel(
                 refreshWordId = refreshWordId
             ).collect { incoming ->
                 if (_state.value.undone && incoming is LookupEvent.Ready) return@collect
+                if (before != null && incoming is LookupEvent.Loading) return@collect
+                if (before != null && incoming is LookupEvent.Error) {
+                    _state.update {
+                        it.copy(
+                            event = before.copy(
+                                isEnriching = false,
+                                enrichmentNote = incoming.message,
+                                isConfigWarning = incoming.isConfigError
+                            )
+                        )
+                    }
+                    return@collect
+                }
                 if (incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
                     val savedMeta = manualSavedMeta
                     if (savedMeta != null && !_state.value.undone) {
@@ -261,7 +309,7 @@ class LookupViewModel(
                             expectedUpdatedAt = expectedUpdatedAt,
                             ai = incoming.entry,
                             isNewRow = wasNew,
-                            preferEnrichment = incoming.source == com.snapword.app.data.repository.LookupSource.AI
+                            preferEnrichment = incoming.source == LookupSource.AI
                         )
                     }
                 }
@@ -285,12 +333,7 @@ class LookupViewModel(
     }
 
     override fun onCleared() {
-        val s = _state.value
-        val ready = s.event as? LookupEvent.Ready
-        val upsert = s.lastUpsert
-        if (ready != null && ready.isEnriching && upsert != null && !s.undone) {
-            onScheduleDeferredEnrich(upsert.id)
-        }
+        deferUnfinished()
         cancelJobs()
         super.onCleared()
     }

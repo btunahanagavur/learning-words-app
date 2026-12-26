@@ -14,6 +14,7 @@ import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.suspendRunCatching
+import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.WordEntry
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -73,11 +74,12 @@ class EnrichWordWorker(
         }
 
         val (enriched, usedAi) = result
+        // N4: Untouched offline rows (createdAt == updatedAt) get full AI enrichment; edited rows are preserved.
         repo.applyEnrichment(
             baseId = row.id,
             expectedUpdatedAt = row.updatedAt,
             ai = enriched.copy(enrichState = WordEntry.ENRICH_DONE),
-            isNewRow = false,
+            isNewRow = row.createdAt == row.updatedAt,
             preferEnrichment = usedAi
         )
         return Result.success()
@@ -98,6 +100,18 @@ class EnrichWordWorker(
             runCatching {
                 WorkManager.getInstance(context.applicationContext)
                     .enqueueUniqueWork("enrich-$wordId", ExistingWorkPolicy.KEEP, req)
+            }
+        }
+
+        suspend fun enqueuePending(
+            context: Context,
+            repository: WordRepository,
+            limit: Int = 10
+        ) {
+            runCatching {
+                repository.getUnenrichedWordIds(limit).forEach { id ->
+                    enqueue(context, id)
+                }
             }
         }
     }

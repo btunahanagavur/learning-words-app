@@ -206,6 +206,9 @@ class WordRepository(
 
     suspend fun getById(id: Long): WordEntry? = dao.getById(id)?.toDomain()
 
+    suspend fun getUnenrichedWordIds(limit: Int = 20): List<Long> =
+        dao.getUnenrichedWordIds(limit)
+
     suspend fun getAllWordsOnce(): List<WordEntry> =
         dao.getAllWordsOnce().map { it.toDomain() }
 
@@ -323,6 +326,9 @@ class WordRepository(
     ): WordEntry? = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
             val row = dao.getById(wordId)?.toDomain() ?: return@run null
+            if (SearchFold.normalizeKey(fresh.word) != SearchFold.normalizeKey(row.word)) {
+                return@run row
+            }
             val merged = WordFormat.mergeWordFields(row, fresh, preferEnrichment = preferEnrichment).copy(
                 id = row.id,
                 word = row.word,
@@ -369,15 +375,16 @@ class WordRepository(
     }
 
     private fun registerLookupOn(e: WordEntry, now: Long): WordEntry {
-        val softened = if (e.srsInterval > 0) maxOf(1, e.srsInterval / 2) else 0
-        return if (e.srsInterval > 0) {
+        val penalize = e.srsInterval > 0 && e.dueAt > now
+        return if (penalize) {
+            val softened = maxOf(1, e.srsInterval / 2)
             e.copy(
                 lookupCount = e.lookupCount + 1,
                 updatedAt = now,
                 srsInterval = softened,
                 srsReps = maxOf(1, e.srsReps - 1),
                 learned = softened >= Srs.LEARNED_THRESHOLD_DAYS,
-                dueAt = minOf(e.dueAt, now),
+                dueAt = now,
                 srsEase = (e.srsEase - 0.1).coerceAtLeast(1.3)
             )
         } else {
@@ -422,7 +429,13 @@ class WordRepository(
             val now = System.currentTimeMillis()
             val updated = if (learned) {
                 val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
-                e.copy(learned = true, srsInterval = interval, dueAt = now + interval * Srs.DAY_MS, updatedAt = now)
+                e.copy(
+                    learned = true,
+                    srsInterval = interval,
+                    srsReps = maxOf(e.srsReps, 2),
+                    dueAt = now + interval * Srs.DAY_MS,
+                    updatedAt = now
+                )
             } else {
                 e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
             }

@@ -52,6 +52,11 @@ object GeminiTranslator {
     private val modelCapsCache = ConcurrentHashMap<String, ModelCaps>()
     private val rateLimitedUntil = ConcurrentHashMap<String, Long>()
 
+    internal fun clearCaches() {
+        modelCapsCache.clear()
+        rateLimitedUntil.clear()
+    }
+
     fun sanitizeInput(raw: String, maxLength: Int = MAX_INPUT_LENGTH): String {
         val cleaned = raw
             .replace('’', '\'')
@@ -234,12 +239,9 @@ object GeminiTranslator {
         var lastError: LookupException? = null
 
         for (candidateModel in modelsToTry) {
-            val cached = modelCapsCache[candidateModel]
-            var thinkingLevel: String? = if (cached != null) {
-                if (cached.thinkingLevel == null) null else initialThinkingLevel
-            } else {
-                initialThinkingLevel
-            }
+            val cacheKey = "$candidateModel|$initialThinkingLevel"
+            val cached = modelCapsCache[cacheKey]
+            var thinkingLevel: String? = if (cached != null) cached.thinkingLevel else initialThinkingLevel
             var includeJsonMime = cached?.includeJsonMime ?: true
             var attempt = 0
 
@@ -255,7 +257,7 @@ object GeminiTranslator {
                         client = client
                     )
                     val parsed = parse(text)
-                    modelCapsCache[candidateModel] = ModelCaps(thinkingLevel, includeJsonMime)
+                    modelCapsCache[cacheKey] = ModelCaps(thinkingLevel, includeJsonMime)
                     return parsed to candidateModel
                 } catch (e: CancellationException) {
                     throw e

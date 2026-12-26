@@ -16,8 +16,8 @@ android {
         applicationId = "com.snapword.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 200 + runNumber
-        versionName = if (runNumber > 0) "4.2.$runNumber" else "4.2"
+        versionCode = 300 + runNumber
+        versionName = if (runNumber > 0) "4.3.$runNumber" else "4.3"
     }
 
     androidResources {
@@ -77,6 +77,22 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val buildingRelease = allTasks.any {
+        it.name.contains("Release", ignoreCase = false) &&
+            (it.name.startsWith("assemble") || it.name.startsWith("bundle") || it.name.startsWith("package"))
+    }
+    if (buildingRelease && android.signingConfigs.findByName("release") == null) {
+        throw GradleException("Release build requires SIGNING_KEYSTORE_PATH and signing credentials.")
+    }
 }
 
 ksp {
@@ -112,4 +128,7 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("androidx.room:room-testing:2.6.1")
+    testImplementation("androidx.test:core-ktx:1.6.1")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }
