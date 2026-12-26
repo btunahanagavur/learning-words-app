@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,13 +45,13 @@ import com.snapword.app.data.local.AppSettings
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.ui.components.DailyGoalRing
 import com.snapword.app.ui.components.SnapCard
-import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.theme.Indigo500
 import com.snapword.app.ui.theme.SnapTheme
 import com.snapword.app.ui.theme.Violet500
 
 @Composable
 fun StudyHomeScreen(
+    dailySession: @Composable () -> Unit,
     stats: DashboardStats,
     settings: AppSettings,
     hasClipboardReady: Boolean = false,
@@ -185,12 +186,15 @@ fun StudyHomeScreen(
             }
         }
 
-        // Hero Daily Goal Card
-        SnapCard(contentPadding = PaddingValues(20.dp)) {
+        // Single primary action: "Bugünkü 5 dakikan"
+        dailySession()
+
+        // Compact Daily Goal Progress Card (no competing primary CTA button)
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(18.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 DailyGoalRing(
                     current = stats.todayCount,
@@ -200,65 +204,57 @@ fun StudyHomeScreen(
                     val goalDone = stats.todayCount >= stats.dailyGoal
                     Text(
                         text = if (goalDone) "Günlük hedef tamam!" else "Günlük hedef",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = if (goalDone) colors.successGreen else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = when {
                             stats.total == 0 -> "İlk kelimeni ekleyerek öğrenmeye başla."
                             stats.due > 0 -> "${stats.due} kelime tekrar bekliyor."
-                            else -> "Harika! Bekleyen tekrar yok, pratik yapabilirsin."
+                            else -> "Harika! Bekleyen tekrar yok."
                         },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            TactileButton(
-                onClick = { if (stats.total == 0) onOpenAdd(0) else onOpenFlashcards() },
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = if (stats.due > 0) MaterialTheme.colorScheme.primary else colors.successGreen,
-                shadowColor = if (stats.due > 0) {
-                    if (colors.isDark) Color(0xFF3E359E) else Color(0xFF4536E0)
-                } else colors.successShadow
-            ) {
-                Icon(
-                    imageVector = if (stats.total == 0) Icons.Rounded.Add else Icons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    when {
-                        stats.total == 0 -> "İlk Kelimeni Ekle"
-                        stats.due > 0 -> "Tekrar Et (${stats.due})"
-                        else -> "Pratik Yap"
-                    }
-                )
-            }
         }
 
-        // Quick Actions 2x2 Grid
+        // Free Study Modes
         Text(
-            text = "Çalışma Modları",
+            text = "Serbest çalışma",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            ActionTile(
+            CompactActionTile(
+                title = "Kartlar",
+                subtitle = if (stats.due > 0) "${stats.due} tekrar bekliyor" else "Serbest pratik",
+                icon = Icons.Rounded.Style,
+                iconBg = colors.softAccentBg,
+                iconTint = MaterialTheme.colorScheme.primary,
+                onClick = onOpenFlashcards,
+                modifier = Modifier.weight(1f)
+            )
+            CompactActionTile(
                 title = "Quiz",
-                subtitle = "Çoktan seçmeli & yazma",
+                subtitle = "Seçmeli & yazma",
                 icon = Icons.Rounded.Quiz,
                 iconBg = colors.infoSoftBg,
                 iconTint = colors.infoSky,
                 onClick = onOpenQuiz,
                 modifier = Modifier.weight(1f)
             )
-            ActionTile(
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            CompactActionTile(
                 title = "AI Hikâye",
                 subtitle = "Kelimelerinle okuma",
                 icon = Icons.Rounded.AutoStories,
@@ -267,12 +263,7 @@ fun StudyHomeScreen(
                 onClick = onOpenStory,
                 modifier = Modifier.weight(1f)
             )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            ActionTile(
+            CompactActionTile(
                 title = "Manuel Ekle",
                 subtitle = "Otomatik tamamlamalı",
                 icon = Icons.Rounded.Add,
@@ -281,16 +272,16 @@ fun StudyHomeScreen(
                 onClick = { onOpenAdd(1) },
                 modifier = Modifier.weight(1f)
             )
-            ActionTile(
-                title = "Defterim",
-                subtitle = "${stats.total} kayıtlı kelime",
-                icon = Icons.Rounded.Book,
-                iconBg = colors.streakSoftBg,
-                iconTint = colors.streakOrange,
-                onClick = onOpenLibrary,
-                modifier = Modifier.weight(1f)
-            )
         }
+        CompactActionTile(
+            title = "Defterim",
+            subtitle = "${stats.total} kayıtlı kelime • Ara, düzenle, etiketle",
+            icon = Icons.Rounded.Book,
+            iconBg = colors.streakSoftBg,
+            iconTint = colors.streakOrange,
+            onClick = onOpenLibrary,
+            modifier = Modifier.fillMaxWidth()
+        )
 
         // Free-mode / Offline dictionary banner (shown only when no Gemini key is set)
         if (!settings.hasApiKey && !settings.freeBannerDismissed) {
@@ -335,7 +326,7 @@ fun StudyHomeScreen(
 }
 
 @Composable
-private fun ActionTile(
+private fun CompactActionTile(
     title: String,
     subtitle: String,
     icon: ImageVector,
@@ -347,32 +338,37 @@ private fun ActionTile(
     SnapCard(
         modifier = modifier,
         onClick = onClick,
-        contentPadding = PaddingValues(16.dp)
+        contentPadding = PaddingValues(14.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .background(iconBg, RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(24.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(iconBg, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2
+                )
+            }
         }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2
-        )
     }
 }

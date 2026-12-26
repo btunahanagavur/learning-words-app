@@ -112,6 +112,8 @@ class FlashcardViewModel(
 
     private var loadJob: Job? = null
     private var actionJob: Job? = null
+    @Volatile
+    private var actionBusy = false
 
     init {
         loadDeck(practice = false, tag = null)
@@ -120,6 +122,7 @@ class FlashcardViewModel(
     fun loadDeck(practice: Boolean, tag: String?) {
         loadJob?.cancel()
         actionJob?.cancel()
+        actionBusy = false
         loadJob = viewModelScope.launch {
             _state.update { it.copy(loading = true, flipped = false) }
             val all = repository.getAllWordsOnce()
@@ -174,63 +177,75 @@ class FlashcardViewModel(
     }
 
     fun grade(grade: Srs.Grade) {
-        if (actionJob?.isActive == true) return
+        if (actionBusy) return
         val s = _state.value
         val card = s.current ?: return
         val isCorrect = grade != Srs.Grade.AGAIN
+        actionBusy = true
         actionJob = viewModelScope.launch {
-            val updated = if (s.practiceMode) {
-                repository.logAnswer(card.id, isCorrect, "practice")
-                card.copy(
-                    correctCount = card.correctCount + if (isCorrect) 1 else 0,
-                    wrongCount = card.wrongCount + if (isCorrect) 0 else 1
-                )
-            } else {
-                repository.applyReview(card, grade)
-            }
-            val newDeck = s.deck.toMutableList()
-            var reInsertedAt = -1
-            if (grade == Srs.Grade.AGAIN && newDeck.size - s.index > 1) {
-                val insertIdx = minOf(newDeck.size, s.index + 3)
-                newDeck.add(insertIdx, updated)
-                reInsertedAt = insertIdx
-            }
-            _state.update {
-                it.copy(
-                    deck = newDeck,
-                    index = s.index + 1,
-                    flipped = false,
-                    reviewedCount = s.reviewedCount + 1,
-                    correctCount = s.correctCount + if (isCorrect) 1 else 0,
-                    undoStack = s.undoStack + FlashcardUndo(card, s.practiceMode, isCorrect, reInsertedAt)
-                )
+            try {
+                val updated = if (s.practiceMode) {
+                    repository.logAnswer(card.id, isCorrect, "practice")
+                    card.copy(
+                        correctCount = card.correctCount + if (isCorrect) 1 else 0,
+                        wrongCount = card.wrongCount + if (isCorrect) 0 else 1
+                    )
+                } else {
+                    repository.applyReview(card, grade)
+                }
+                val newDeck = s.deck.toMutableList()
+                var reInsertedAt = -1
+                if (grade == Srs.Grade.AGAIN && newDeck.size - s.index > 1) {
+                    val insertIdx = minOf(newDeck.size, s.index + 3)
+                    newDeck.add(insertIdx, updated)
+                    reInsertedAt = insertIdx
+                }
+                actionBusy = false
+                _state.update {
+                    it.copy(
+                        deck = newDeck,
+                        index = s.index + 1,
+                        flipped = false,
+                        reviewedCount = s.reviewedCount + 1,
+                        correctCount = s.correctCount + if (isCorrect) 1 else 0,
+                        undoStack = s.undoStack + FlashcardUndo(card, s.practiceMode, isCorrect, reInsertedAt)
+                    )
+                }
+            } finally {
+                actionBusy = false
             }
         }
     }
 
     fun undo() {
-        if (actionJob?.isActive == true) return
+        if (actionBusy) return
         val s = _state.value
         val last = s.undoStack.lastOrNull() ?: return
+        actionBusy = true
         actionJob = viewModelScope.launch {
-            if (last.wasPractice) {
-                repository.undoPracticeAnswer(last.previousEntry.id, last.wasCorrect)
-            } else {
-                repository.undoReview(last.previousEntry)
-            }
-            val restoredDeck = s.deck.toMutableList()
-            if (last.reInsertedIndex in restoredDeck.indices) {
-                restoredDeck.removeAt(last.reInsertedIndex)
-            }
-            _state.update {
-                it.copy(
-                    deck = restoredDeck,
-                    index = (s.index - 1).coerceAtLeast(0),
-                    flipped = true,
-                    reviewedCount = (s.reviewedCount - 1).coerceAtLeast(0),
-                    correctCount = (s.correctCount - if (last.wasCorrect) 1 else 0).coerceAtLeast(0),
-                    undoStack = s.undoStack.dropLast(1)
-                )
+            try {
+                if (last.wasPractice) {
+                    repository.undoPracticeAnswer(last.previousEntry.id, last.wasCorrect)
+                } else {
+                    repository.undoReview(last.previousEntry)
+                }
+                val restoredDeck = s.deck.toMutableList()
+                if (last.reInsertedIndex in restoredDeck.indices) {
+                    restoredDeck.removeAt(last.reInsertedIndex)
+                }
+                actionBusy = false
+                _state.update {
+                    it.copy(
+                        deck = restoredDeck,
+                        index = (s.index - 1).coerceAtLeast(0),
+                        flipped = true,
+                        reviewedCount = (s.reviewedCount - 1).coerceAtLeast(0),
+                        correctCount = (s.correctCount - if (last.wasCorrect) 1 else 0).coerceAtLeast(0),
+                        undoStack = s.undoStack.dropLast(1)
+                    )
+                }
+            } finally {
+                actionBusy = false
             }
         }
     }

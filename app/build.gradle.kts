@@ -16,8 +16,8 @@ android {
         applicationId = "com.snapword.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 600 + runNumber
-        versionName = if (runNumber > 0) "4.6.$runNumber" else "4.6"
+        versionCode = 700 + runNumber
+        versionName = if (runNumber > 0) "5.0.$runNumber" else "5.0"
     }
 
     androidResources {

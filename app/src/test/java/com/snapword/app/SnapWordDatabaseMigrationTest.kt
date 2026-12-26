@@ -7,6 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
+import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.ReviewLogEntity
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.data.local.toEntity
@@ -19,6 +20,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -343,8 +345,63 @@ class SnapWordDatabaseMigrationTest {
             assertEquals("GOOD", allReviews[0].grade)
             assertEquals(1, dao.countMatchingReview(id, now, "review"))
             assertEquals(0, dao.countMatchingReview(id, now + 1, "review"))
+
+            // v5 session count SQL queries on real SQLite:
+            // id (FAILED, has review? wait: lastReviewedAt=0, srsReps=0, learned=false -> unseen!)
+            // recentPendingId (unseen), oldPendingId (unseen) -> 3 unseen, 0 seen reviews due
+            assertEquals(0, dao.observeDueReviewCount(now).first())
+            assertEquals(3, dao.observeUnseenCount(now).first())
+            assertEquals(1, dao.observeIntroducedSince(now - 60_000L).first())
+            assertEquals(0, dao.observeIntroducedSince(now + 60_000L).first())
         } finally {
             db.close()
         }
+    }
+
+    /** Stage 3: Verify turkishCandidates against the real bundled snapword_dict.db.bin asset. */
+    @Test
+    fun realBundledDictionaryTurkishCandidatesRankCommonWordsFirst() = runBlocking {
+        val dict = OfflineDictionary(ApplicationProvider.getApplicationContext())
+        dict.warmUp()
+
+        val kalem = dict.turkishCandidates("kalem")
+        assertTrue("Expected multiple candidates for 'kalem', got ${kalem.map { it.word }}", kalem.size >= 2)
+        assertEquals("pen", kalem.first().word)
+        assertTrue(kalem.any { it.word == "pencil" })
+
+        val yuz = dict.turkishCandidates("yüz")
+        assertTrue("Expected multiple candidates for 'yüz', got ${yuz.map { it.word }}", yuz.size >= 2)
+        assertEquals("face", yuz.first().word)
+        assertTrue(yuz.any { it.word == "hundred" })
+
+        val cay = dict.turkishCandidates("çay")
+        assertTrue("Expected multiple candidates for 'çay', got ${cay.map { it.word }}", cay.size >= 2)
+        assertEquals("tea", cay.first().word)
+        assertTrue(cay.any { it.word == "creek" })
+
+        val cayAscii = dict.turkishCandidates("cay")
+        assertTrue("Expected multiple candidates for 'cay', got ${cayAscii.map { it.word }}", cayAscii.size >= 2)
+        assertEquals("tea", cayAscii.first().word)
+        assertTrue(cayAscii.any { it.word == "creek" })
+
+        val ev = dict.turkishCandidates("ev")
+        assertTrue("Expected multiple candidates for 'ev', got ${ev.map { it.word }}", ev.size >= 2)
+        assertEquals("home", ev.first().word)
+        assertTrue(ev.any { it.word == "house" })
+        assertTrue(ev.any { it.word == "dwelling" })
+
+        val kosmak = dict.turkishCandidates("koşmak")
+        assertTrue("Expected multiple candidates for 'koşmak', got ${kosmak.map { it.word }}", kosmak.size >= 2)
+        assertEquals("run", kosmak.first().word)
+
+        val guzel = dict.turkishCandidates("güzel")
+        assertTrue("Expected multiple candidates for 'güzel', got ${guzel.map { it.word }}", guzel.size >= 2)
+        val guzelWords = guzel.map { it.word }.toSet()
+        assertTrue("Expected pretty/beautiful/nice in $guzelWords", guzelWords.containsAll(listOf("pretty", "beautiful", "nice")))
+
+        // English lookup must NOT mark viaTurkish and stays untouched.
+        val penHit = dict.lookup("pen")
+        assertEquals("pen", penHit?.word)
+        assertFalse(penHit!!.viaTurkish)
     }
 }

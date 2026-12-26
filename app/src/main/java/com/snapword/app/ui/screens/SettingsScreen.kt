@@ -77,6 +77,9 @@ import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.components.AutoBackupCard
+import com.snapword.app.ui.components.CrashLogCard
+import com.snapword.app.ui.components.SessionSettingsCard
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
@@ -231,6 +234,9 @@ fun SettingsScreen(
             text = "Ayarlar",
             style = MaterialTheme.typography.headlineMedium
         )
+
+        CrashLogCard()
+        SessionSettingsCard(settings = settings, prefs = prefs)
 
         // Theme Picker
         SnapCard(contentPadding = PaddingValues(16.dp)) {
@@ -606,6 +612,8 @@ fun SettingsScreen(
                 }
             }
         }
+
+        AutoBackupCard(settings = settings, prefs = prefs, onShowMessage = onShowMessage)
 
         // Backup & Import
         SnapCard(contentPadding = PaddingValues(16.dp)) {

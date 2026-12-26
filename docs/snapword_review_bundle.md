@@ -1,15 +1,16 @@
-# SnapWord v4.6 — Architecture & Core Source Bundle
+# SnapWord v5.0 — Architecture & Core Source Bundle
 
 > Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.
 > `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.
 
 ## Stack Summary
-- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, exact release-task signing guard)
-- **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes, `rememberSaveable` `AddEditWordSheet`, per-card `key` flip + `FlashcardViewModel` requestedPractice/updated-reinsert)
-- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v4 (words + `reviews` history, `optRawString` preserving literal `"null"`, legacy v1/v2 SRS normalization, user-authored plain-text `updatedAt = now + 1`, SRS progress merge on import) + truncated `"wt"` SAF exports
-- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` with `lockWord`, `isTransient`/`isRateLimit`, HTTP `500..599` retry, mixed fallback transient preservation, `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback)
-- **Security:** Android Keystore AES-256-GCM (`SecretStore`, `keyTouched` safe save + explicit remove button) + privacy-safe `ClipboardReader` + centered single-sentence masked context
-- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`, chained sequential `EnrichSweepWorker` with `SweepOutcome` STOP/RETRY/DONE + JSON import sweep trigger), Quick Settings Tile, Home Widget
+- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, `SourceFile,LineNumberTable` kept for `CrashLog`)
+- **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes, `Bugünkü 5 dakikan` `DailySessionScreen`, compact `StudyHomeScreen`, `TurkishChoices`, `AutoBackupCard`, `CrashLogCard`)
+- **Study Engine:** Pure-Kotlin `domain/study/` (`SessionPlanner`, `QuestionFactory`, `ClozeBuilder`, `AnswerChecker`), `DailySessionViewModel`, 6 question modes (meaning/word/cloze choice, typed cloze/word, self fallback)
+- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v4 + weekly verified SAF `AutoBackupWorker` (keeps last 4)
+- **Dictionary:** Bundled Wiktionary + Tatoeba SQLite (`OfflineDictionary`), <5 ms English lookup unchanged, Turkish multi-candidate `turkishCandidates` boundary search + `TurkishRanker`
+- **Network & Security:** Cancellable OkHttp `await()` + `GeminiTranslator`, Android Keystore AES-256-GCM (`SecretStore`), privacy-safe `ClipboardReader`, local-only `CrashLog`
+- **Background:** WorkManager (`DailyReminderWorker` targeting `ROUTE_SESSION`, `EnrichWordWorker`, chained `EnrichSweepWorker`, `AutoBackupWorker`), Quick Settings Tile, Home Widget
 
 ## Included Files
 - `app/build.gradle.kts`
@@ -19,13 +20,20 @@
 - `app/proguard-rules.pro`
 - `app/src/main/java/com/snapword/app/SnapWordApp.kt`
 - `app/src/main/java/com/snapword/app/di/AppContainer.kt`
+- `app/src/main/java/com/snapword/app/util/CrashLog.kt`
 - `app/src/main/java/com/snapword/app/domain/WordEntry.kt`
 - `app/src/main/java/com/snapword/app/domain/Srs.kt`
 - `app/src/main/java/com/snapword/app/domain/SearchFold.kt`
+- `app/src/main/java/com/snapword/app/domain/TurkishRanker.kt`
 - `app/src/main/java/com/snapword/app/domain/WordFormat.kt`
 - `app/src/main/java/com/snapword/app/domain/JsonExt.kt`
 - `app/src/main/java/com/snapword/app/domain/TextTokenizer.kt`
 - `app/src/main/java/com/snapword/app/domain/BackupManager.kt`
+- `app/src/main/java/com/snapword/app/domain/study/StudyModels.kt`
+- `app/src/main/java/com/snapword/app/domain/study/SessionPlanner.kt`
+- `app/src/main/java/com/snapword/app/domain/study/ClozeBuilder.kt`
+- `app/src/main/java/com/snapword/app/domain/study/AnswerChecker.kt`
+- `app/src/main/java/com/snapword/app/domain/study/QuestionFactory.kt`
 - `app/src/main/java/com/snapword/app/data/local/WordEntity.kt`
 - `app/src/main/java/com/snapword/app/data/local/WordFtsEntity.kt`
 - `app/src/main/java/com/snapword/app/data/local/ReviewLogEntity.kt`
@@ -42,11 +50,17 @@
 - `app/src/main/java/com/snapword/app/data/remote/FreeTranslator.kt`
 - `app/src/main/java/com/snapword/app/worker/EnrichWordWorker.kt`
 - `app/src/main/java/com/snapword/app/worker/EnrichSweepWorker.kt`
+- `app/src/main/java/com/snapword/app/worker/DailyReminderWorker.kt`
+- `app/src/main/java/com/snapword/app/worker/AutoBackupWorker.kt`
 - `app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt`
 - `app/src/main/java/com/snapword/app/ui/theme/Theme.kt`
 - `app/src/main/java/com/snapword/app/ui/MainActivity.kt`
 - `app/src/main/java/com/snapword/app/ui/components/AddEditWordSheet.kt`
+- `app/src/main/java/com/snapword/app/ui/components/V5Cards.kt`
 - `app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/StudyHomeScreen.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/DailySessionScreen.kt`
 - `app/src/main/java/com/snapword/app/ui/screens/SettingsScreen.kt`
 - `app/src/main/java/com/snapword/app/ui/screens/FlashcardScreen.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt`
@@ -75,8 +89,8 @@ android {
         applicationId = "com.snapword.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 600 + runNumber
-        versionName = if (runNumber > 0) "4.6.$runNumber" else "4.6"
+        versionCode = 700 + runNumber
+        versionName = if (runNumber > 0) "5.0.$runNumber" else "5.0"
     }
 
     androidResources {
@@ -301,6 +315,9 @@ dependencies {
 
 ## `app/proguard-rules.pro`
 ```text
+# Paylaşılan hata kaydında satır numaraları okunabilsin
+-keepattributes SourceFile,LineNumberTable
+
 # Kotlinx Serialization
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.AnnotationsKt
@@ -360,6 +377,7 @@ package com.snapword.app
 import android.app.Application
 import android.util.Log
 import com.snapword.app.di.AppContainer
+import com.snapword.app.util.CrashLog
 import com.snapword.app.worker.EnrichSweepWorker
 import com.snapword.app.worker.ReminderScheduler
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -379,6 +397,7 @@ class SnapWordApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         container = AppContainer(this)
         appScope.launch {
             runCatching { container.offlineDictionary.warmUp() }
@@ -448,6 +467,45 @@ class AppContainer(context: Context) {
             onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(appContext) }
         )
     }
+}
+```
+
+## `app/src/main/java/com/snapword/app/util/CrashLog.kt`
+```kotlin
+package com.snapword.app.util
+
+import android.content.Context
+import android.os.Build
+import com.snapword.app.BuildConfig
+import java.io.File
+import java.util.Date
+
+/** Son çökmeyi cihazda saklar. Hiçbir yere kendiliğinden göndermez ve yedeğe girmez. */
+object CrashLog {
+    private const val FILE_NAME = "last_crash.txt"
+    private const val MAX_CHARS = 20_000
+
+    fun install(context: Context) {
+        val file = file(context)
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching {
+                val header = "SnapWord ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+                    "Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}\n${Date()}\n\n"
+                file.writeText((header + error.stackTraceToString()).take(MAX_CHARS))
+            }
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
+    fun read(context: Context): String? =
+        runCatching { file(context).takeIf { it.exists() }?.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    fun clear(context: Context) {
+        runCatching { file(context).delete() }
+    }
+
+    private fun file(context: Context) = File(context.applicationContext.noBackupFilesDir, FILE_NAME)
 }
 ```
 
@@ -698,6 +756,36 @@ object SearchFold {
             .take(8)
         return tokens.joinToString(" ") { "$it*" }
     }
+}
+```
+
+## `app/src/main/java/com/snapword/app/domain/TurkishRanker.kt`
+```kotlin
+package com.snapword.app.domain
+
+/** Türkçe aramada adayları sıralar: aranan sözcük, anlam listesinde ne kadar öndeyse o kadar iyidir. */
+object TurkishRanker {
+    fun <T> rank(
+        query: String,
+        hits: List<T>,
+        limit: Int = 6,
+        word: (T) -> String,
+        turkish: (T) -> String,
+        hasExample: (T) -> Boolean
+    ): List<T> {
+        val key = SearchFold.fold(query).trim()
+        fun score(hit: T): Int {
+            val meanings = turkish(hit).split(',', ';').map { SearchFold.fold(it).trim() }
+            val position = meanings.indexOf(key).takeIf { it >= 0 } ?: NOT_EXACT
+            val multiWord = if (word(hit).trim().contains(' ')) 2 else 0
+            return position * 4 + multiWord + if (hasExample(hit)) 0 else 1
+        }
+        return hits.distinctBy { SearchFold.normalizeKey(word(it)) }
+            .sortedWith(compareBy({ score(it) }, { word(it).length }))
+            .take(limit)
+    }
+
+    private const val NOT_EXACT = 20
 }
 ```
 
@@ -1281,6 +1369,367 @@ object BackupManager {
 }
 ```
 
+## `app/src/main/java/com/snapword/app/domain/study/StudyModels.kt`
+```kotlin
+package com.snapword.app.domain.study
+
+import com.snapword.app.domain.WordEntry
+
+/** Sorular kolaydan zora sıralıdır. SELF, yeterli çeldirici olmadığında kullanılan klasik karttır. */
+enum class QuestionKind {
+    MEANING_CHOICE,
+    WORD_CHOICE,
+    CLOZE_CHOICE,
+    TYPE_CLOZE,
+    TYPE_WORD,
+    SELF;
+
+    val isTyped: Boolean get() = this == TYPE_CLOZE || this == TYPE_WORD
+    val isChoice: Boolean get() = this == MEANING_CHOICE || this == WORD_CHOICE || this == CLOZE_CHOICE
+}
+
+data class Cloze(
+    val masked: String,
+    /** Cümlede geçen biçim, ör. "running". */
+    val surface: String,
+    val translation: String = "",
+    /** true ise cümle kullanıcının kendi mesajından gelir. */
+    val fromUser: Boolean = false
+)
+
+data class Question(
+    val entry: WordEntry,
+    val kind: QuestionKind,
+    val options: List<String> = emptyList(),
+    val correctOption: String = "",
+    val accepted: List<String> = emptyList(),
+    val cloze: Cloze? = null
+)
+
+enum class Verdict { CORRECT, TYPO, WRONG }
+
+data class SessionItem(
+    val entry: WordEntry,
+    val isNew: Boolean,
+    val failures: Int = 0
+)
+
+data class SessionCounts(val reviews: Int, val fresh: Int) {
+    val total: Int get() = reviews + fresh
+}
+
+val WordEntry.isUnseen: Boolean
+    get() = lastReviewedAt == 0L && srsReps == 0 && !learned
+```
+
+## `app/src/main/java/com/snapword/app/domain/study/SessionPlanner.kt`
+```kotlin
+package com.snapword.app.domain.study
+
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+
+/** Günlük oturumu kurar: önce unutulmak üzere olanlar, araya az sayıda yeni kelime. */
+object SessionPlanner {
+
+    /** Ana sayfa, widget ve oturum aynı sayıyı göstersin diye tek hesap burada yapılır. */
+    fun counts(dueReviews: Int, unseen: Int, newLeftToday: Int, size: Int): SessionCounts {
+        val newBudget = minOf(unseen, newLeftToday).coerceAtLeast(0)
+        val fresh = when {
+            dueReviews >= size * 2 -> 0 // Birikme varken yeni kelime ekleme
+            else -> minOf(newBudget, maxOf(size / 3, size - dueReviews))
+        }
+        return SessionCounts(reviews = minOf(dueReviews, size - fresh), fresh = fresh)
+    }
+
+    fun plan(words: List<WordEntry>, now: Long, newLeftToday: Int, size: Int): List<SessionItem> {
+        val due = words.filter { !it.suspended && it.dueAt <= now }
+        val (unseen, seen) = due.partition { it.isUnseen }
+        val c = counts(seen.size, unseen.size, newLeftToday, size)
+        val reviews = seen.sortedBy { it.dueAt }.take(c.reviews).map { SessionItem(it, isNew = false) }
+        // Defterde yüzlerce kelime birikse de en çok aranan ve en taze olan öne geçer.
+        val fresh = unseen
+            .sortedWith(compareByDescending<WordEntry> { it.lookupCount }.thenByDescending { it.createdAt })
+            .take(c.fresh)
+            .map { SessionItem(it, isNew = true) }
+        return interleave(reviews, fresh)
+    }
+
+    private fun interleave(reviews: List<SessionItem>, fresh: List<SessionItem>): List<SessionItem> {
+        if (fresh.isEmpty()) return reviews
+        val gap = reviews.size / fresh.size
+        val out = ArrayList<SessionItem>(reviews.size + fresh.size)
+        var r = 0
+        for (item in fresh) {
+            repeat(gap) { if (r < reviews.size) out += reviews[r++] }
+            out += item
+        }
+        while (r < reviews.size) out += reviews[r++]
+        return out
+    }
+
+    fun gradeFor(verdict: Verdict, usedHint: Boolean, alreadyKnown: Boolean = false): Srs.Grade = when {
+        verdict == Verdict.WRONG -> Srs.Grade.AGAIN
+        alreadyKnown -> Srs.Grade.EASY
+        usedHint || verdict == Verdict.TYPO -> Srs.Grade.HARD
+        else -> Srs.Grade.GOOD
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/domain/study/ClozeBuilder.kt`
+```kotlin
+package com.snapword.app.domain.study
+
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
+import java.util.Locale
+
+/** Kelimeyi önce kullanıcının kendi cümlesinde, yoksa örnek cümlede boşluğa çevirir. */
+object ClozeBuilder {
+    const val BLANK = "_____"
+    private const val MIN_OTHER_WORDS = 2
+    private val WORD = Regex("\\p{L}+")
+
+    private val IRREGULAR: Map<String, List<String>> = mapOf(
+        "be" to listOf("am", "is", "are", "was", "were", "been", "being"),
+        "become" to listOf("became"), "begin" to listOf("began", "begun"),
+        "break" to listOf("broke", "broken"), "bring" to listOf("brought"),
+        "build" to listOf("built"), "buy" to listOf("bought"), "catch" to listOf("caught"),
+        "choose" to listOf("chose", "chosen"), "come" to listOf("came"),
+        "do" to listOf("does", "did", "done"), "draw" to listOf("drew", "drawn"),
+        "drive" to listOf("drove", "driven"), "eat" to listOf("ate", "eaten"),
+        "fall" to listOf("fell", "fallen"), "feel" to listOf("felt"),
+        "fight" to listOf("fought"), "find" to listOf("found"), "forget" to listOf("forgot", "forgotten"),
+        "get" to listOf("got", "gotten"), "give" to listOf("gave", "given"),
+        "go" to listOf("goes", "went", "gone"), "grow" to listOf("grew", "grown"),
+        "have" to listOf("has", "had"), "hear" to listOf("heard"), "hold" to listOf("held"),
+        "keep" to listOf("kept"), "know" to listOf("knew", "known"), "leave" to listOf("left"),
+        "lead" to listOf("led"), "lose" to listOf("lost"), "make" to listOf("made"),
+        "mean" to listOf("meant"), "meet" to listOf("met"), "pay" to listOf("paid"),
+        "rise" to listOf("rose", "risen"), "run" to listOf("ran"), "say" to listOf("said"),
+        "see" to listOf("saw", "seen"), "sell" to listOf("sold"), "send" to listOf("sent"),
+        "speak" to listOf("spoke", "spoken"), "spend" to listOf("spent"),
+        "stand" to listOf("stood"), "steal" to listOf("stole", "stolen"),
+        "take" to listOf("took", "taken"), "teach" to listOf("taught"),
+        "tell" to listOf("told"), "think" to listOf("thought"), "throw" to listOf("threw", "thrown"),
+        "understand" to listOf("understood"), "wake" to listOf("woke", "woken"),
+        "wear" to listOf("wore", "worn"), "win" to listOf("won"), "write" to listOf("wrote", "written"),
+        "child" to listOf("children"), "man" to listOf("men"), "woman" to listOf("women"),
+        "person" to listOf("people"), "foot" to listOf("feet"), "tooth" to listOf("teeth"),
+        "mouse" to listOf("mice")
+    )
+
+    fun build(entry: WordEntry): Cloze? {
+        val own = entry.contextSentence.trim()
+        if (own.isNotEmpty()) {
+            mask(own, entry.word)?.let { (masked, surface) ->
+                return Cloze(masked = masked, surface = surface, fromUser = true)
+            }
+        }
+        for (ex in WordFormat.examples(entry)) {
+            mask(ex.en, entry.word)?.let { (masked, surface) ->
+                return Cloze(masked = masked, surface = surface, translation = ex.tr)
+            }
+        }
+        return null
+    }
+
+    /** Cümledeki tüm geçişleri kapatır; aksi hâlde cevap cümlenin devamında görünürdü. */
+    internal fun mask(sentence: String, word: String): Pair<String, String>? {
+        val base = word.trim()
+        if (base.isEmpty()) return null
+        val alternatives = forms(base).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
+        val regex = Regex("(?i)(?<![\\p{L}\\p{N}])(?:$alternatives)(?![\\p{L}\\p{N}])")
+        val first = regex.find(sentence) ?: return null
+        val masked = regex.replace(sentence, BLANK)
+        if (WORD.findAll(masked).count() < MIN_OTHER_WORDS) return null
+        return masked to first.value
+    }
+
+    internal fun forms(word: String): Set<String> {
+        val lower = word.lowercase(Locale.ROOT)
+        val head = lower.substringBefore(' ')
+        val tail = lower.removePrefix(head)
+        val out = linkedSetOf(lower)
+        inflect(head).mapTo(out) { it + tail }
+        return out
+    }
+
+    private fun inflect(w: String): List<String> {
+        val out = mutableListOf<String>()
+        IRREGULAR[w]?.let { out += it }
+        if (w.length < 2) return out
+        val last = w.last()
+        val prev = w[w.length - 2]
+        val consonantY = last == 'y' && prev !in "aeiou"
+        val stemE = if (last == 'e') w.dropLast(1) else w
+        out += if (consonantY) w.dropLast(1) + "ies" else w + "s"
+        if (last in "sxz" || w.endsWith("ch") || w.endsWith("sh") || last == 'o') out += w + "es"
+        out += if (consonantY) w.dropLast(1) + "ied" else stemE + "ed"
+        out += stemE + "ing"
+        if (w.endsWith("ie")) out += w.dropLast(2) + "ying"
+        val canDouble = w.length >= 3 && last !in "aeiouwxy" && prev in "aeiou" && w[w.length - 3] !in "aeiou"
+        if (canDouble) {
+            out += w + last + "ed"
+            out += w + last + "ing"
+        }
+        return out
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/domain/study/AnswerChecker.kt`
+```kotlin
+package com.snapword.app.domain.study
+
+import java.util.Locale
+import kotlin.math.abs
+
+/** Yazılan cevabı değerlendirir: küçük yazım hatasını hoş görür, başka bir gerçek kelimeyi görmez. */
+object AnswerChecker {
+    private val LEADING = Regex("^(?:to|a|an|the)\\s+")
+
+    /** Türkçe klavyede kolayca karışan ı/İ harflerini de eşitler. */
+    fun normalize(raw: String): String = raw
+        .replace('’', '\'')
+        .replace('‘', '\'')
+        .replace('İ', 'i')
+        .lowercase(Locale.ROOT)
+        .replace("\u0307", "")
+        .replace('ı', 'i')
+        .replace(Regex("\\s+"), " ")
+        .trim()
+        .trim('.', ',', '!', '?', ';', ':', '"', '\'')
+
+    /** @param otherWords Defterdeki diğer kelimeler; "form" yerine "from" yazmak yazım hatası sayılmaz. */
+    fun check(typed: String, accepted: List<String>, otherWords: Set<String> = emptySet()): Verdict {
+        val answer = normalize(typed)
+        if (answer.isEmpty()) return Verdict.WRONG
+        val targets = accepted.map(::normalize).filter { it.isNotEmpty() }
+        if (targets.any { it == answer || bare(it) == bare(answer) }) return Verdict.CORRECT
+        if (answer in otherWords) return Verdict.WRONG
+        val close = targets.any { target ->
+            val limit = when {
+                target.length < 4 -> 0
+                target.length < 8 -> 1
+                else -> 2
+            }
+            limit > 0 && distance(bare(answer), bare(target)) <= limit
+        }
+        return if (close) Verdict.TYPO else Verdict.WRONG
+    }
+
+    private fun bare(s: String): String = LEADING.replace(s, "").ifEmpty { s }
+
+    /** Yan yana iki harfin yer değişimini tek hata sayan Damerau-Levenshtein uzaklığı. */
+    internal fun distance(a: String, b: String): Int {
+        if (abs(a.length - b.length) > 2) return 3
+        val d = Array(a.length + 1) { IntArray(b.length + 1) }
+        for (i in 0..a.length) d[i][0] = i
+        for (j in 0..b.length) d[0][j] = j
+        for (i in 1..a.length) {
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                d[i][j] = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+                    d[i][j] = minOf(d[i][j], d[i - 2][j - 2] + 1)
+                }
+            }
+        }
+        return d[a.length][b.length]
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/domain/study/QuestionFactory.kt`
+```kotlin
+package com.snapword.app.domain.study
+
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.WordEntry
+import kotlin.random.Random
+
+/** Kelimenin olgunluğuna göre soru tipi seçer ve çeldiricileri hazırlar. */
+class QuestionFactory(
+    private val pool: List<WordEntry>,
+    private val typingEnabled: Boolean = true,
+    private val random: Random = Random.Default
+) {
+    private val meaningKeys: Map<Long, Set<String>> = pool.associate { it.id to meaningKeys(it.turkish) }
+
+    val knownWords: Set<String> = pool.mapTo(HashSet()) { AnswerChecker.normalize(it.word) }
+
+    fun create(entry: WordEntry): Question {
+        val cloze = ClozeBuilder.build(entry)
+        val wanted = pickKind(entry, cloze)
+        if (wanted.isTyped) {
+            return Question(
+                entry = entry,
+                kind = wanted,
+                accepted = listOfNotNull(entry.word, cloze?.surface.takeIf { wanted == QuestionKind.TYPE_CLOZE }),
+                cloze = cloze.takeIf { wanted == QuestionKind.TYPE_CLOZE }
+            )
+        }
+        val others = distractors(entry)
+        if (others.size < OPTION_COUNT - 1) return Question(entry = entry, kind = QuestionKind.SELF, cloze = cloze)
+
+        val label: (WordEntry) -> String =
+            if (wanted == QuestionKind.MEANING_CHOICE) { e -> shortMeaning(e.turkish) } else { e -> e.word }
+        val correct = label(entry)
+        return Question(
+            entry = entry,
+            kind = wanted,
+            options = (others.map(label) + correct).shuffled(random),
+            correctOption = correct,
+            cloze = cloze.takeIf { wanted == QuestionKind.CLOZE_CHOICE }
+        )
+    }
+
+    private fun pickKind(entry: WordEntry, cloze: Cloze?): QuestionKind {
+        val typable = typingEnabled && entry.word.length <= MAX_TYPED_LENGTH
+        val recognition = if (cloze != null) QuestionKind.CLOZE_CHOICE else QuestionKind.WORD_CHOICE
+        return when {
+            entry.srsReps == 0 || entry.srsInterval <= 0 -> QuestionKind.MEANING_CHOICE
+            entry.srsInterval < TYPING_FROM_DAYS || !typable -> recognition
+            entry.srsInterval < RECALL_FROM_DAYS && cloze != null -> QuestionKind.TYPE_CLOZE
+            else -> QuestionKind.TYPE_WORD
+        }
+    }
+
+    /** Anlamı kesişen kelimeler elenir; yoksa iki şık birden doğru olurdu. */
+    private fun distractors(entry: WordEntry): List<WordEntry> {
+        val ownMeanings = meaningKeys(entry.turkish)
+        val ownWord = SearchFold.normalizeKey(entry.word)
+        val synonyms = entry.synonyms.split(',').map { SearchFold.normalizeKey(it) }.toSet()
+        val pos = SearchFold.fold(entry.partOfSpeech)
+        return pool.asSequence()
+            .filter { it.id != entry.id }
+            .filter { SearchFold.normalizeKey(it.word).let { w -> w != ownWord && w !in synonyms } }
+            .filter { it.turkish.isNotBlank() && meaningKeys[it.id].orEmpty().none { m -> m in ownMeanings } }
+            .toList()
+            .shuffled(random)
+            .sortedByDescending { pos.isNotEmpty() && SearchFold.fold(it.partOfSpeech) == pos }
+            .distinctBy { SearchFold.fold(shortMeaning(it.turkish)) }
+            .take(OPTION_COUNT - 1)
+    }
+
+    companion object {
+        const val OPTION_COUNT = 4
+        const val TYPING_FROM_DAYS = 4
+        const val RECALL_FROM_DAYS = 21
+        private const val MAX_TYPED_LENGTH = 24
+
+        fun shortMeaning(turkish: String): String =
+            turkish.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }.take(2).joinToString(", ")
+                .ifEmpty { turkish.trim() }
+
+        internal fun meaningKeys(turkish: String): Set<String> =
+            turkish.split(',', ';', '/').map { SearchFold.fold(it).trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+}
+```
+
 ## `app/src/main/java/com/snapword/app/data/local/WordEntity.kt`
 ```kotlin
 package com.snapword.app.data.local
@@ -1543,9 +1992,6 @@ interface WordDao {
     )
     fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntity>>
 
-    @Query("SELECT * FROM reviews ORDER BY reviewed_at DESC")
-    fun observeAllReviews(): Flow<List<ReviewLogEntity>>
-
     @Query("SELECT COUNT(*) FROM words")
     fun observeTotalCount(): Flow<Int>
 
@@ -1554,6 +2000,34 @@ interface WordDao {
 
     @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
     fun observeDueCount(now: Long): Flow<Int>
+
+    // Yeni kelime: hiç tekrar edilmemiş ve elle "öğrenildi" yapılmamış (bkz. WordEntry.isUnseen)
+    @Query(
+        """
+        SELECT COUNT(*) FROM words
+        WHERE suspended = 0 AND due_at <= :now
+          AND NOT (last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0)
+        """
+    )
+    fun observeDueReviewCount(now: Long): Flow<Int>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM words
+        WHERE suspended = 0 AND due_at <= :now
+          AND last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0
+        """
+    )
+    fun observeUnseenCount(now: Long): Flow<Int>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM (
+            SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
+        ) WHERE first_at >= :since
+        """
+    )
+    fun observeIntroducedSince(since: Long): Flow<Int>
 
     @Query("SELECT * FROM words ORDER BY lookup_count DESC, updated_at DESC LIMIT 5")
     fun observeMostLooked(): Flow<List<WordEntity>>
@@ -1664,6 +2138,7 @@ package com.snapword.app.data.local
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.TurkishRanker
 import com.snapword.app.domain.WordEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -1683,7 +2158,9 @@ data class DictHit(
     val exampleTr: String = "",
     val synonyms: String = "",
     val antonyms: String = "",
-    val matchedFromLemma: String? = null
+    val matchedFromLemma: String? = null,
+    /** true ise eşleşme Türkçe dizinden geldi; birden fazla İngilizce karşılık olabilir. */
+    val viaTurkish: Boolean = false
 ) {
     fun toWordEntry(): WordEntry = WordEntry(
         word = word,
@@ -1768,10 +2245,79 @@ class OfflineDictionary(context: Context) {
 
         val trFold = SearchFold.fold(clean)
         queryTrIndex(database, trFold)?.let { enKey ->
-            queryEntry(database, enKey)?.let { return@withContext it }
+            queryEntry(database, enKey)?.let { return@withContext it.copy(viaTurkish = true) }
         }
 
         null
+    }
+
+    /** Türkçe bir sözcüğün İngilizce karşılıkları, en olası başta.
+     *  `tr_index` tablosunda `tr_fold` PRIMARY KEY olduğu için tek satır döner; bu yüzden
+     *  diakritik işaretlerini `tr_index` + ham girdiden toplayıp `entries.turkish` üzerinde
+     *  virgül/noktalı virgül sınırlarıyla tüm eşleşenleri tararız. */
+    suspend fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
+        val key = SearchFold.fold(rawQuery).trim()
+        if (key.isEmpty()) return@withContext emptyList()
+        val database = ensureDb() ?: return@withContext emptyList()
+        val trHits = runCatching {
+            database.rawQuery(
+                """
+                SELECT e.word, e.ipa, e.pos, e.turkish, e.example_en, e.example_tr, e.synonyms, e.antonyms
+                FROM tr_index t
+                JOIN entries e ON t.word_lower = e.word_lower
+                WHERE t.tr_fold = ?
+                LIMIT 40
+                """.trimIndent(),
+                arrayOf(key)
+            ).use { c -> buildList { while (c.moveToNext()) add(c.toDictHit(0)) } }
+        }.getOrDefault(emptyList())
+
+        val trLocale = Locale("tr", "TR")
+        val canonicalTerms = LinkedHashSet<String>()
+        rawQuery.trim().lowercase(trLocale).takeIf { it.isNotEmpty() }?.let { canonicalTerms.add(it) }
+        for (hit in trHits) {
+            hit.turkish.split(',', ';').forEach { part ->
+                val cleanPart = part.trim()
+                if (cleanPart.isNotEmpty() && SearchFold.fold(cleanPart) == key) {
+                    canonicalTerms.add(cleanPart.lowercase(trLocale))
+                }
+            }
+        }
+
+        val entryHits = mutableListOf<DictHit>()
+        for (term in canonicalTerms) {
+            val escaped = term
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            val rows = runCatching {
+                database.rawQuery(
+                    """
+                    SELECT word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
+                    FROM entries
+                    WHERE turkish = ?1
+                       OR turkish LIKE ?2 || ',%' ESCAPE '\'
+                       OR turkish LIKE '%, ' || ?2 ESCAPE '\'
+                       OR turkish LIKE '%, ' || ?2 || ',%' ESCAPE '\'
+                       OR turkish LIKE ?2 || ';%' ESCAPE '\'
+                       OR turkish LIKE '%; ' || ?2 ESCAPE '\'
+                       OR turkish LIKE '%; ' || ?2 || ';%' ESCAPE '\'
+                    LIMIT 60
+                    """.trimIndent(),
+                    arrayOf(term, escaped)
+                ).use { c -> buildList { while (c.moveToNext()) add(c.toDictHit(0)) } }
+            }.getOrDefault(emptyList())
+            entryHits.addAll(rows)
+        }
+
+        TurkishRanker.rank(
+            query = rawQuery,
+            hits = trHits + entryHits,
+            limit = limit,
+            word = { it.word },
+            turkish = { it.turkish },
+            hasExample = { it.exampleEn.isNotBlank() }
+        )
     }
 
     suspend fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
@@ -2141,7 +2687,13 @@ data class AppSettings(
     val speechRate: Float = 0.9f,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dailyGoal: Int = 10,
-    val freeBannerDismissed: Boolean = false
+    val freeBannerDismissed: Boolean = false,
+    val sessionSize: Int = 12,
+    val newPerDay: Int = 5,
+    val typingQuestions: Boolean = true,
+    val backupFolder: String = "",
+    val lastBackupAt: Long = 0L,
+    val backupError: String = ""
 )
 
 class PrefsStore(
@@ -2183,7 +2735,13 @@ class PrefsStore(
             speechRate = sp.getFloat(KEY_SPEECH_RATE, 0.9f).coerceIn(0.6f, 1.4f),
             themeMode = themeMode,
             dailyGoal = sp.getInt(KEY_DAILY_GOAL, 10).coerceIn(5, 50),
-            freeBannerDismissed = sp.getBoolean(KEY_FREE_BANNER_DISMISSED, false)
+            freeBannerDismissed = sp.getBoolean(KEY_FREE_BANNER_DISMISSED, false),
+            sessionSize = sp.getInt(KEY_SESSION_SIZE, 12).coerceIn(6, 30),
+            newPerDay = sp.getInt(KEY_NEW_PER_DAY, 5).coerceIn(0, 20),
+            typingQuestions = sp.getBoolean(KEY_TYPING_QUESTIONS, true),
+            backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
+            lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
+            backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty()
         )
     }
 
@@ -2272,6 +2830,39 @@ class PrefsStore(
         _settings.update { it.copy(freeBannerDismissed = v) }
     }
 
+    fun setSessionSize(size: Int) {
+        val clamped = size.coerceIn(6, 30)
+        sp.edit().putInt(KEY_SESSION_SIZE, clamped).apply()
+        _settings.update { it.copy(sessionSize = clamped) }
+    }
+
+    fun setNewPerDay(count: Int) {
+        val clamped = count.coerceIn(0, 20)
+        sp.edit().putInt(KEY_NEW_PER_DAY, clamped).apply()
+        _settings.update { it.copy(newPerDay = clamped) }
+    }
+
+    fun setTypingQuestions(v: Boolean) {
+        sp.edit().putBoolean(KEY_TYPING_QUESTIONS, v).apply()
+        _settings.update { it.copy(typingQuestions = v) }
+    }
+
+    /** Boş metin otomatik yedeği kapatır. */
+    fun setBackupFolder(uri: String) {
+        sp.edit().putString(KEY_BACKUP_FOLDER, uri).remove(KEY_BACKUP_ERROR).apply()
+        _settings.update { it.copy(backupFolder = uri, backupError = "") }
+    }
+
+    fun setBackupSuccess(at: Long) {
+        sp.edit().putLong(KEY_LAST_BACKUP_AT, at).remove(KEY_BACKUP_ERROR).apply()
+        _settings.update { it.copy(lastBackupAt = at, backupError = "") }
+    }
+
+    fun setBackupError(message: String) {
+        sp.edit().putString(KEY_BACKUP_ERROR, message).apply()
+        _settings.update { it.copy(backupError = message) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -2286,6 +2877,12 @@ class PrefsStore(
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DAILY_GOAL = "daily_goal"
         private const val KEY_FREE_BANNER_DISMISSED = "free_banner_dismissed"
+        private const val KEY_SESSION_SIZE = "session_size"
+        private const val KEY_NEW_PER_DAY = "new_per_day"
+        private const val KEY_TYPING_QUESTIONS = "typing_questions"
+        private const val KEY_BACKUP_FOLDER = "backup_folder"
+        private const val KEY_LAST_BACKUP_AT = "last_backup_at"
+        private const val KEY_BACKUP_ERROR = "backup_error"
 
         const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
         val SUGGESTED_MODELS = listOf("gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-31b-it")
@@ -2323,16 +2920,20 @@ import com.snapword.app.domain.Srs
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.domain.study.SessionPlanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -2508,6 +3109,35 @@ class WordRepository(
                 allTags = lists.allTags
             )
         }.flowOn(Dispatchers.Default)
+    }
+
+    /** Bugün ilk kez çalışılan kelime sayısı; günlük yeni kelime sınırı buna göre işler. */
+    suspend fun countIntroducedToday(now: Long = System.currentTimeMillis()): Int =
+        dao.observeIntroducedSince(startOfDay(now)).first()
+
+    /** Ana sayfa ve widget için oturum özeti. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeSessionCounts(size: Int, newPerDay: Int): Flow<SessionCounts> {
+        val ticker = flow {
+            while (true) {
+                emit(System.currentTimeMillis())
+                delay(60_000L)
+            }
+        }
+        return ticker.flatMapLatest { now ->
+            combine(
+                dao.observeDueReviewCount(now),
+                dao.observeUnseenCount(now),
+                dao.observeIntroducedSince(startOfDay(now))
+            ) { due, unseen, introduced ->
+                SessionPlanner.counts(due, unseen, newPerDay - introduced, size)
+            }
+        }
+    }
+
+    private fun startOfDay(now: Long): Long {
+        val zone = ZoneId.systemDefault()
+        return Instant.ofEpochMilli(now).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
     }
 
     suspend fun findByWord(word: String): WordEntry? =
@@ -2807,7 +3437,8 @@ class WordRepository(
     suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
             val now = System.currentTimeMillis()
-            val current = dao.getById(entry.id)?.toDomain() ?: entry
+            // Kelime bu arada silindiyse sahipsiz inceleme kaydı oluşturma
+            val current = dao.getById(entry.id)?.toDomain() ?: return@run entry
             val r = Srs.schedule(current, grade, now)
             val correct = grade != Srs.Grade.AGAIN
             val next = current.copy(
@@ -2840,7 +3471,20 @@ class WordRepository(
 
     suspend fun undoReview(previous: WordEntry) = withContext(Dispatchers.IO) {
         txRunner.run {
-            dao.upsertRestore(previous.toEntity())
+            // Yalnızca SRS alanlarını geri al; aradaki düzenleme ve AI içeriği korunur
+            val row = dao.getById(previous.id)?.toDomain() ?: return@run
+            dao.updateWord(
+                row.copy(
+                    learned = previous.learned,
+                    srsInterval = previous.srsInterval,
+                    srsEase = previous.srsEase,
+                    srsReps = previous.srsReps,
+                    dueAt = previous.dueAt,
+                    lastReviewedAt = previous.lastReviewedAt,
+                    correctCount = previous.correctCount,
+                    wrongCount = previous.wrongCount
+                ).toEntity()
+            )
             dao.deleteLatestReviewForWord(previous.id)
         }
         requestWidgetRefresh()
@@ -2848,6 +3492,7 @@ class WordRepository(
 
     suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(Dispatchers.IO) {
         txRunner.run {
+            if (dao.getById(wordId) == null) return@run
             if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
             dao.insertReview(
                 ReviewLogEntity(
@@ -3058,6 +3703,9 @@ sealed interface LookupEvent {
         val enrichingWithAi: Boolean = false
     ) : LookupEvent
 
+    /** Türkçe sözcüğün birden çok karşılığı var; kullanıcı seçene kadar hiçbir şey kaydedilmez. */
+    data class Choices(val query: String, val candidates: List<DictHit>) : LookupEvent
+
     data class Error(
         val message: String,
         val isConfigError: Boolean = false,
@@ -3109,7 +3757,8 @@ class TranslationPipeline(
         { s -> FreeTranslator.translateSentence(s) },
     private val onScheduleDeferredEnrich: (Long) -> Unit = {},
     private val onScheduleDelayedSweep: () -> Unit = {},
-    private val popupTimeoutMs: Long = 12_000L
+    private val popupTimeoutMs: Long = 12_000L,
+    private val turkishCandidates: suspend (String) -> List<DictHit> = { emptyList() }
 ) {
     constructor(
         repository: WordRepository,
@@ -3124,7 +3773,8 @@ class TranslationPipeline(
         modelProvider = { prefs.getModel() },
         onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
         onScheduleDeferredEnrich = onScheduleDeferredEnrich,
-        onScheduleDelayedSweep = onScheduleDelayedSweep
+        onScheduleDelayedSweep = onScheduleDelayedSweep,
+        turkishCandidates = { offlineDictionary.turkishCandidates(it) }
     )
 
     fun lookupAndEnrich(
@@ -3186,6 +3836,13 @@ class TranslationPipeline(
         // 2. Instant offline dictionary hit (<30 ms)
         if (baselineEntry == null) {
             val offlineHit = if (!forceRefresh) offlineLookup(clean) else null
+            if (offlineHit?.viaTurkish == true) {
+                val candidates = turkishCandidates(clean)
+                if (candidates.size > 1) {
+                    emit(LookupEvent.Choices(clean, candidates))
+                    return@flow
+                }
+            }
             if (offlineHit != null) {
                 val hitEntry = offlineHit.toWordEntry().copy(
                     tags = initialTags.trim(),
@@ -5087,6 +5744,234 @@ class EnrichSweepWorker(
 }
 ```
 
+## `app/src/main/java/com/snapword/app/worker/DailyReminderWorker.kt`
+```kotlin
+package com.snapword.app.worker
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import com.snapword.app.R
+import com.snapword.app.SnapWordApp
+import com.snapword.app.ui.MainActivity
+import com.snapword.app.widget.WordWidgetProvider
+import kotlinx.coroutines.flow.first
+
+class DailyReminderWorker(
+    appContext: Context,
+    params: WorkerParameters
+) : CoroutineWorker(appContext, params) {
+
+    override suspend fun doWork(): Result {
+        val container = (applicationContext as SnapWordApp).container
+        val settings = container.prefs.settings.value
+        if (!settings.reminderEnabled) return Result.success()
+
+        // Bir sonraki gün için tekrar planla
+        ReminderScheduler.scheduleNext(applicationContext, settings.reminderHour)
+        runCatching { WordWidgetProvider.requestUpdate(applicationContext) }
+
+        val session = container.repository
+            .observeSessionCounts(settings.sessionSize, settings.newPerDay)
+            .first()
+        if (session.total <= 0) return Result.success()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) return Result.success()
+        }
+
+        ensureChannel(applicationContext)
+        val openIntent = Intent(applicationContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_SESSION)
+        }
+        val pi = PendingIntent.getActivity(
+            applicationContext,
+            1001,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_snapword)
+            .setContentTitle("Tekrar zamanı!")
+            .setContentText("Bugünkü 5 dakikan hazır: ${session.total} kelime")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .build()
+
+        runCatching {
+            NotificationManagerCompat.from(applicationContext).notify(NOTIFICATION_ID, notification)
+        }
+        return Result.success()
+    }
+
+    private fun ensureChannel(context: Context) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Günlük Hatırlatma",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = "Tekrar bekleyen kelimeler için günlük hatırlatma"
+        }
+        nm.createNotificationChannel(channel)
+    }
+
+    companion object {
+        const val CHANNEL_ID = "snapword_daily_reminder"
+        private const val NOTIFICATION_ID = 4201
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/worker/AutoBackupWorker.kt`
+```kotlin
+package com.snapword.app.worker
+
+import android.content.ContentResolver
+import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.snapword.app.SnapWordApp
+import com.snapword.app.domain.BackupManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+
+/** Seçilen klasöre haftalık tam yedek alır. Eski yedekleri ancak yenisi okunup doğrulandıktan sonra siler. */
+class AutoBackupWorker(
+    appContext: Context,
+    params: WorkerParameters
+) : CoroutineWorker(appContext, params) {
+
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        val container = (applicationContext as SnapWordApp).container
+        val prefs = container.prefs
+        val folder = prefs.settings.value.backupFolder
+        if (folder.isBlank()) return@withContext Result.success()
+        try {
+            val words = container.repository.getAllWordsOnce()
+            // Boş defter eski, dolu yedeklerin yerini almasın.
+            if (words.isEmpty()) return@withContext Result.success()
+            val json = BackupManager.exportJson(words, container.repository.getBackupReviewsOnce())
+            writeVerified(applicationContext.contentResolver, Uri.parse(folder), json, words.size)
+            prefs.setBackupSuccess(System.currentTimeMillis())
+            Result.success()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: SecurityException) {
+            prefs.setBackupError("Yedek klasörüne erişim kalkmış. Klasörü yeniden seç.")
+            Result.success()
+        } catch (_: Exception) {
+            if (runAttemptCount < 2) {
+                Result.retry()
+            } else {
+                prefs.setBackupError("Son yedek alınamadı. Klasörü ve boş alanı kontrol et.")
+                Result.success()
+            }
+        }
+    }
+
+    private fun writeVerified(resolver: ContentResolver, tree: Uri, json: String, expectedWords: Int) {
+        val treeId = DocumentsContract.getTreeDocumentId(tree)
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, treeId)
+        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss", Locale.US))
+        val target = DocumentsContract.createDocument(resolver, parent, "application/json", "$PREFIX$stamp.json")
+            ?: throw IOException("Yedek dosyası oluşturulamadı.")
+        try {
+            val out = resolver.openOutputStream(target, "wt") ?: throw IOException("Yedek dosyası açılamadı.")
+            out.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            val input = resolver.openInputStream(target) ?: throw IOException("Yedek dosyası okunamadı.")
+            val written = input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            if (BackupManager.parseBackup(written).words.size != expectedWords) {
+                throw IOException("Yedek doğrulanamadı.")
+            }
+        } catch (e: Exception) {
+            runCatching { DocumentsContract.deleteDocument(resolver, target) }
+            throw e
+        }
+        runCatching { deleteOld(resolver, tree, treeId) }
+    }
+
+    /** Yalnızca bu uygulamanın adlandırdığı dosyalara dokunur. */
+    private fun deleteOld(resolver: ContentResolver, tree: Uri, treeId: String) {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, treeId)
+        val columns = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME
+        )
+        val found = mutableListOf<Pair<String, String>>()
+        resolver.query(children, columns, null, null, null)?.use { c ->
+            while (c.moveToNext()) {
+                val name = c.getString(1).orEmpty()
+                if (NAME.matches(name)) found += c.getString(0) to name
+            }
+        }
+        found.sortedByDescending { it.second }.drop(KEEP).forEach { (id, _) ->
+            DocumentsContract.deleteDocument(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, id))
+        }
+    }
+
+    companion object {
+        private const val PREFIX = "snapword-otomatik-"
+        private const val KEEP = 4
+        private const val PERIODIC = "auto-backup"
+        private const val ONCE = "auto-backup-now"
+        private val NAME = Regex("snapword-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}\\.json")
+
+        fun schedule(context: Context) {
+            val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(7, TimeUnit.DAYS)
+                .setInitialDelay(7, TimeUnit.DAYS)
+                .build()
+            WorkManager.getInstance(context.applicationContext)
+                .enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request)
+        }
+
+        fun runNow(context: Context) {
+            WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+                ONCE,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<AutoBackupWorker>().build()
+            )
+        }
+
+        fun cancel(context: Context) {
+            val manager = WorkManager.getInstance(context.applicationContext)
+            manager.cancelUniqueWork(PERIODIC)
+            manager.cancelUniqueWork(ONCE)
+        }
+    }
+}
+```
+
 ## `app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt`
 ```kotlin
 package com.snapword.app.widget
@@ -5101,6 +5986,7 @@ import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import com.snapword.app.R
+import com.snapword.app.SnapWordApp
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.MainActivity
@@ -5110,6 +5996,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -5195,7 +6082,10 @@ class WordWidgetProvider : AppWidgetProvider() {
                 prefs.edit().putLong(KEY_LAST_WORD_ID, domain.id).apply()
             }
 
-            val dueCount = dao.getDueCountOnce(System.currentTimeMillis())
+            // Ana sayfadaki "Bugünkü 5 dakikan" kartıyla aynı hesap
+            val container = (context.applicationContext as SnapWordApp).container
+            val settings = container.prefs.settings.value
+            val session = container.repository.observeSessionCounts(settings.sessionSize, settings.newPerDay).first()
 
             val openAppIntent = PendingIntent.getActivity(
                 context,
@@ -5210,7 +6100,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                 2,
                 Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_FLASHCARDS)
+                    putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_SESSION)
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -5250,7 +6140,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.tvWidgetExample, View.GONE)
                     }
-                    val dueText = if (dueCount > 0) "$dueCount kelime tekrar bekliyor →" else "Bugünkü tekrarlar tamam ✓"
+                    val dueText = if (session.total > 0) "Bugünkü oturum: ${session.total} kelime →" else "Bugünlük tamam ✓"
                     views.setTextViewText(R.id.tvWidgetDue, dueText)
                     views.setViewVisibility(R.id.tvWidgetDue, View.VISIBLE)
                 }
@@ -5498,8 +6388,11 @@ import com.snapword.app.SnapWordApp
 import com.snapword.app.domain.Speaker
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.AddEditWordSheet
+import com.snapword.app.ui.components.DailySessionCard
 import com.snapword.app.ui.popup.ClipboardReader
 import com.snapword.app.ui.popup.ProcessTextActivity
+import com.snapword.app.ui.screens.DailySessionScreen
+import com.snapword.app.ui.screens.DailySessionViewModel
 import com.snapword.app.ui.screens.FlashcardScreen
 import com.snapword.app.ui.screens.FlashcardViewModel
 import com.snapword.app.ui.screens.LibraryScreen
@@ -5612,6 +6505,7 @@ class MainActivity : ComponentActivity() {
         const val ROUTE_FLASHCARDS = "flashcards"
         const val ROUTE_QUIZ = "quiz"
         const val ROUTE_STORY = "story"
+        const val ROUTE_SESSION = "session"
 
         private val VALID_START_ROUTES = setOf(
             ROUTE_STUDY,
@@ -5620,7 +6514,8 @@ class MainActivity : ComponentActivity() {
             ROUTE_SETTINGS,
             ROUTE_FLASHCARDS,
             ROUTE_QUIZ,
-            ROUTE_STORY
+            ROUTE_STORY,
+            ROUTE_SESSION
         )
 
         private fun sanitizeStartRoute(raw: String?): String? =
@@ -5646,6 +6541,7 @@ private fun SnapWordRoot(
     val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
     val libraryVm: LibraryViewModel = viewModel(factory = LibraryViewModel.factory(repo, prefs))
     val stats by statsVm.stats.collectAsStateWithLifecycle()
+    val sessionCounts by statsVm.sessionCounts.collectAsStateWithLifecycle()
     val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
     val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
     val filterMode by libraryVm.filter.collectAsStateWithLifecycle()
@@ -5711,6 +6607,12 @@ private fun SnapWordRoot(
             ) {
                 composable(MainActivity.ROUTE_STUDY) {
                     StudyHomeScreen(
+                        dailySession = {
+                            DailySessionCard(
+                                counts = sessionCounts,
+                                onStart = { navController.navigate(MainActivity.ROUTE_SESSION) }
+                            )
+                        },
                         stats = stats,
                         settings = settings,
                         hasClipboardReady = hasClipboardReady,
@@ -5789,6 +6691,16 @@ private fun SnapWordRoot(
                         offlineDictionary = container.offlineDictionary,
                         onSpeakSample = { speaker.speak(it) },
                         onShowMessage = ::showToastMessage
+                    )
+                }
+
+                composable(MainActivity.ROUTE_SESSION) {
+                    val vm: DailySessionViewModel = viewModel(factory = DailySessionViewModel.factory(repo, prefs))
+                    DailySessionScreen(
+                        viewModel = vm,
+                        autoSpeak = settings.autoSpeak,
+                        onSpeak = { speaker.speak(it) },
+                        onBack = { navController.popBackStack() }
                     )
                 }
 
@@ -5993,6 +6905,7 @@ fun AddEditWordSheet(
     var quickBusy by remember { mutableStateOf(false) }
     var quickError by remember { mutableStateOf<String?>(null) }
     var previewEntry by remember { mutableStateOf<WordEntry?>(null) }
+    var choices by remember { mutableStateOf<LookupEvent.Choices?>(null) }
     var previewSource by remember { mutableStateOf<LookupSource?>(null) }
     var previewEnriching by remember { mutableStateOf(false) }
     var previewEnrichingWithAi by remember { mutableStateOf(false) }
@@ -6047,6 +6960,7 @@ fun AddEditWordSheet(
         previewNote = null
         previewIsConfigWarning = false
         previewUpsert = null
+        choices = null
         quickLookupJob = scope.launch {
             pipeline.lookupAndEnrich(
                 rawText = clean,
@@ -6067,6 +6981,10 @@ fun AddEditWordSheet(
                         previewNote = event.enrichmentNote
                         previewIsConfigWarning = event.isConfigWarning
                         event.upsertResult?.let { previewUpsert = it }
+                    }
+                    is LookupEvent.Choices -> {
+                        choices = event
+                        previewEnriching = false
                     }
                     is LookupEvent.Error -> {
                         quickError = event.message
@@ -6309,13 +7227,14 @@ fun AddEditWordSheet(
                             onValueChange = {
                                 quickQuery = it
                                 quickError = null
+                                choices = null
                             },
                             label = { Text("İngilizce veya Türkçe kelime") },
                             placeholder = { Text("Örn: resilient, give up, kitap...") },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (quickQuery.isNotEmpty()) {
-                                    IconButton(onClick = { quickQuery = "" }) {
+                                    IconButton(onClick = { quickQuery = ""; choices = null }) {
                                         Icon(Icons.Rounded.Close, contentDescription = "Temizle")
                                     }
                                 }
@@ -6325,7 +7244,11 @@ fun AddEditWordSheet(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        if (suggestions.isNotEmpty()) {
+                        choices?.let { c ->
+                            TurkishChoices(query = c.query, candidates = c.candidates, onPick = { runQuickLookup(it) })
+                        }
+
+                        if (suggestions.isNotEmpty() && choices == null) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
@@ -6816,6 +7739,217 @@ private fun WordPreviewCard(
 }
 ```
 
+## `app/src/main/java/com/snapword/app/ui/components/V5Cards.kt`
+```kotlin
+package com.snapword.app.ui.components
+
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.snapword.app.data.local.AppSettings
+import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.ui.theme.SnapTheme
+import com.snapword.app.util.CrashLog
+import com.snapword.app.worker.AutoBackupWorker
+import java.text.DateFormat
+import java.util.Date
+
+/** Ana sayfanın tek ana eylemi. */
+@Composable
+fun DailySessionCard(counts: SessionCounts, onStart: () -> Unit, modifier: Modifier = Modifier) {
+    SnapCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Bugünkü 5 dakikan", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                text = when {
+                    counts.total == 0 -> "Bugünlük tamam. Yeni kelimeler çevirdikçe burada birikir."
+                    counts.fresh == 0 -> "${counts.reviews} tekrar hazır"
+                    counts.reviews == 0 -> "${counts.fresh} yeni kelime hazır"
+                    else -> "${counts.reviews} tekrar ve ${counts.fresh} yeni kelime hazır"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (counts.total > 0) {
+                TactileButton(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Başla") }
+            }
+        }
+    }
+}
+
+/** Türkçe aramada "hangi İngilizce kelime?" listesi. Popup ve Hızlı Ekle ortak kullanır. */
+@Composable
+fun TurkishChoices(query: String, candidates: List<DictHit>, onPick: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("\"$query\" için hangisini arıyorsun?", style = MaterialTheme.typography.titleMedium)
+        candidates.forEach { hit ->
+            Surface(
+                onClick = { onPick(hit.word) },
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Text(
+                        text = if (hit.pos.isBlank()) hit.word else "${hit.word} (${hit.pos})",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Text(hit.turkish, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SessionSettingsCard(settings: AppSettings, prefs: PrefsStore) {
+    SnapCard(contentPadding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Günlük Oturum", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+            Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(8, 12, 20, 30).forEach { n ->
+                    FilterChip(
+                        selected = settings.sessionSize == n,
+                        onClick = { prefs.setSessionSize(n) },
+                        label = { Text("$n") }
+                    )
+                }
+            }
+            Text("Günde en fazla yeni kelime", style = MaterialTheme.typography.labelMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 3, 5, 10, 20).forEach { n ->
+                    FilterChip(
+                        selected = settings.newPerDay == n,
+                        onClick = { prefs.setNewPerDay(n) },
+                        label = { Text("$n") }
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Yazma soruları")
+                    Text(
+                        "Kapalıyken bütün sorular seçmeli olur",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = settings.typingQuestions, onCheckedChange = prefs::setTypingQuestions)
+            }
+        }
+    }
+}
+
+@Composable
+fun AutoBackupCard(settings: AppSettings, prefs: PrefsStore, onShowMessage: (String) -> Unit) {
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
+            .onSuccess {
+                prefs.setBackupFolder(uri.toString())
+                AutoBackupWorker.schedule(context)
+                AutoBackupWorker.runNow(context)
+                onShowMessage("Otomatik yedek açıldı, ilk yedek alınıyor.")
+            }
+            .onFailure { onShowMessage("Bu klasöre kalıcı erişim alınamadı, başka bir klasör seç.") }
+    }
+    SnapCard(contentPadding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Otomatik Yedek", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+            Text(
+                text = when {
+                    settings.backupFolder.isBlank() -> "Seçtiğin klasöre haftada bir tam yedek alınır, son 4 yedek saklanır."
+                    settings.lastBackupAt == 0L -> "Açık. Henüz yedek alınmadı."
+                    else -> "Son yedek: " +
+                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(settings.lastBackupAt))
+                },
+                style = MaterialTheme.typography.bodySmall
+            )
+            if (settings.backupError.isNotBlank()) {
+                Text(settings.backupError, style = MaterialTheme.typography.bodySmall, color = SnapTheme.colors.dangerRed)
+            }
+            TactileSecondaryButton(onClick = { picker.launch(null) }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (settings.backupFolder.isBlank()) "Klasör Seç" else "Klasörü Değiştir")
+            }
+            if (settings.backupFolder.isNotBlank()) {
+                Row {
+                    TextButton(onClick = { AutoBackupWorker.runNow(context) }) { Text("Şimdi yedekle") }
+                    TextButton(
+                        onClick = {
+                            AutoBackupWorker.cancel(context)
+                            prefs.setBackupFolder("")
+                        }
+                    ) { Text("Kapat") }
+                }
+            }
+        }
+    }
+}
+
+/** Yalnızca önceki bir çökme varsa görünür. Kayıt cihazda kalır, kullanıcı isterse paylaşır. */
+@Composable
+fun CrashLogCard() {
+    val context = LocalContext.current
+    var log by remember { mutableStateOf(CrashLog.read(context)) }
+    val text = log ?: return
+    SnapCard(contentPadding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Uygulama en son beklenmedik şekilde kapandı", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Teknik kayıt yalnızca telefonunda duruyor. Paylaşmadan önce içeriğini görebilirsin.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Row {
+                TextButton(
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                        context.startActivity(Intent.createChooser(send, "Hata kaydını paylaş"))
+                    }
+                ) { Text("Paylaş") }
+                TextButton(
+                    onClick = {
+                        CrashLog.clear(context)
+                        log = null
+                    }
+                ) { Text("Sil") }
+            }
+        }
+    }
+}
+```
+
 ## `app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt`
 ```kotlin
 package com.snapword.app.ui.screens
@@ -6831,6 +7965,7 @@ import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.SessionCounts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -6856,6 +7991,17 @@ class StatsViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = DashboardStats(dailyGoal = prefs.settings.value.dailyGoal)
+        )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val sessionCounts: StateFlow<SessionCounts> = prefs.settings
+        .map { it.sessionSize to it.newPerDay }
+        .distinctUntilChanged()
+        .flatMapLatest { (size, newPerDay) -> repository.observeSessionCounts(size, newPerDay) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = SessionCounts(0, 0)
         )
 
     companion object {
@@ -6935,6 +8081,1018 @@ class LibraryViewModel(
                 }
             }
     }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/StudyHomeScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Book
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.snapword.app.data.local.AppSettings
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.ui.components.DailyGoalRing
+import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.theme.Indigo500
+import com.snapword.app.ui.theme.SnapTheme
+import com.snapword.app.ui.theme.Violet500
+
+@Composable
+fun StudyHomeScreen(
+    dailySession: @Composable () -> Unit,
+    stats: DashboardStats,
+    settings: AppSettings,
+    hasClipboardReady: Boolean = false,
+    onUseClipboard: () -> Unit = {},
+    onDismissClipboard: () -> Unit = {},
+    onOpenFlashcards: () -> Unit,
+    onOpenQuiz: () -> Unit,
+    onOpenStory: () -> Unit,
+    onOpenAdd: (initialTab: Int) -> Unit,
+    onOpenLibrary: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onDismissBanner: () -> Unit
+) {
+    val colors = SnapTheme.colors
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 12.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Header with brand logo + streak chip + quick add
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        Brush.linearGradient(listOf(Indigo500, Violet500)),
+                        RoundedCornerShape(12.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Bolt,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "SnapWord",
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
+                )
+                Text(
+                    text = "${stats.total} kelime • ${stats.learned} öğrenildi",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = colors.streakSoftBg
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = colors.streakOrange,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        text = "${stats.streak}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.streakOrange
+                    )
+                }
+            }
+            Spacer(Modifier.width(6.dp))
+            Surface(
+                onClick = { onOpenAdd(0) },
+                shape = CircleShape,
+                color = colors.softAccentBg
+            ) {
+                Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = "Kelime Ekle",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        // Privacy-safe in-app clipboard button (reads clipboard ONLY on user tap)
+        if (hasClipboardReady) {
+            SnapCard(
+                containerColor = colors.softAccentBg.copy(alpha = 0.8f),
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                onClick = onUseClipboard,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentPaste,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Panodaki metni çevir",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Gizliliğin için içerik yalnızca dokununca okunur",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = onDismissClipboard, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Gizle",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Single primary action: "Bugünkü 5 dakikan"
+        dailySession()
+
+        // Compact Daily Goal Progress Card (no competing primary CTA button)
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                DailyGoalRing(
+                    current = stats.todayCount,
+                    goal = stats.dailyGoal
+                )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val goalDone = stats.todayCount >= stats.dailyGoal
+                    Text(
+                        text = if (goalDone) "Günlük hedef tamam!" else "Günlük hedef",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = if (goalDone) colors.successGreen else MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = when {
+                            stats.total == 0 -> "İlk kelimeni ekleyerek öğrenmeye başla."
+                            stats.due > 0 -> "${stats.due} kelime tekrar bekliyor."
+                            else -> "Harika! Bekleyen tekrar yok."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        // Free Study Modes
+        Text(
+            text = "Serbest çalışma",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            CompactActionTile(
+                title = "Kartlar",
+                subtitle = if (stats.due > 0) "${stats.due} tekrar bekliyor" else "Serbest pratik",
+                icon = Icons.Rounded.Style,
+                iconBg = colors.softAccentBg,
+                iconTint = MaterialTheme.colorScheme.primary,
+                onClick = onOpenFlashcards,
+                modifier = Modifier.weight(1f)
+            )
+            CompactActionTile(
+                title = "Quiz",
+                subtitle = "Seçmeli & yazma",
+                icon = Icons.Rounded.Quiz,
+                iconBg = colors.infoSoftBg,
+                iconTint = colors.infoSky,
+                onClick = onOpenQuiz,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            CompactActionTile(
+                title = "AI Hikâye",
+                subtitle = "Kelimelerinle okuma",
+                icon = Icons.Rounded.AutoStories,
+                iconBg = colors.violetSoftBg,
+                iconTint = colors.violetAccent,
+                onClick = onOpenStory,
+                modifier = Modifier.weight(1f)
+            )
+            CompactActionTile(
+                title = "Manuel Ekle",
+                subtitle = "Otomatik tamamlamalı",
+                icon = Icons.Rounded.Add,
+                iconBg = colors.successSoftBg,
+                iconTint = colors.successGreen,
+                onClick = { onOpenAdd(1) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+        CompactActionTile(
+            title = "Defterim",
+            subtitle = "${stats.total} kayıtlı kelime • Ara, düzenle, etiketle",
+            icon = Icons.Rounded.Book,
+            iconBg = colors.streakSoftBg,
+            iconTint = colors.streakOrange,
+            onClick = onOpenLibrary,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Free-mode / Offline dictionary banner (shown only when no Gemini key is set)
+        if (!settings.hasApiKey && !settings.freeBannerDismissed) {
+            SnapCard(
+                containerColor = colors.softAccentBg.copy(alpha = 0.7f),
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                onClick = onOpenSettings
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon(
+                        imageVector = Icons.Rounded.Bolt,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Çevrimdışı sözlük + ücretsiz mod aktif",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "API anahtarı gerekmeden anında çeviri çalışıyor. Ayarlar'dan ücretsiz Gemini anahtarı eklersen AI örnek cümleler ve Mini Hikâyeler de açılır.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = onDismissBanner, modifier = Modifier.size(24.dp)) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Gizle",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactActionTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    iconBg: Color,
+    iconTint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    SnapCard(
+        modifier = modifier,
+        onClick = onClick,
+        contentPadding = PaddingValues(14.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(iconBg, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2
+                )
+            }
+        }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.AnswerChecker
+import com.snapword.app.domain.study.Question
+import com.snapword.app.domain.study.QuestionFactory
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.domain.study.SessionItem
+import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.Verdict
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.random.Random
+
+data class SessionConfig(
+    val size: Int = 12,
+    val newPerDay: Int = 5,
+    val typingEnabled: Boolean = true
+)
+
+data class DailySessionUiState(
+    val loading: Boolean = true,
+    val finished: Boolean = false,
+    val error: String? = null,
+    val question: Question? = null,
+    val isNew: Boolean = false,
+    /** Her soruda artar; aynı kelime tekrar gelse de arayüzün alanlarını sıfırlar. */
+    val questionSeq: Int = 0,
+    val completed: Int = 0,
+    val planned: Int = 0,
+    /** null iken cevap bekleniyor, doluyken sonuç gösteriliyor. */
+    val verdict: Verdict? = null,
+    val answer: String = "",
+    val hintShown: Boolean = false,
+    val revealed: Boolean = false,
+    val firstTryCorrect: Int = 0,
+    val newWords: Int = 0,
+    val struggled: List<WordEntry> = emptyList()
+)
+
+/**
+ * "Bugünkü 5 dakikan". Cevap, kullanıcı sonucu görüp devam edince kaydedilir;
+ * böylece "Doğru saymalıydı" düzeltmesi geri alma gerektirmez.
+ */
+class DailySessionViewModel(
+    private val repository: WordRepository,
+    private val config: () -> SessionConfig,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val random: Random = Random.Default
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(DailySessionUiState())
+    val state: StateFlow<DailySessionUiState> = _state.asStateFlow()
+
+    private val queue = ArrayDeque<SessionItem>()
+    private var factory = QuestionFactory(emptyList())
+    private var current: SessionItem? = null
+    private var alreadyKnown = false
+    private var job: Job? = null
+
+    init {
+        start()
+    }
+
+    fun start() {
+        job?.cancel()
+        job = viewModelScope.launch {
+            _state.value = DailySessionUiState(questionSeq = _state.value.questionSeq)
+            guarded {
+                val cfg = config()
+                val words = repository.getAllWordsOnce()
+                val newLeft = cfg.newPerDay - repository.countIntroducedToday(clock())
+                factory = QuestionFactory(words, cfg.typingEnabled, random)
+                queue.clear()
+                queue.addAll(SessionPlanner.plan(words, clock(), newLeft, cfg.size))
+                _state.update { it.copy(planned = queue.size) }
+                showNext()
+            }
+        }
+    }
+
+    fun choose(option: String) {
+        val q = askable() ?: return
+        if (!q.kind.isChoice) return
+        settle(if (option == q.correctOption) Verdict.CORRECT else Verdict.WRONG, option)
+    }
+
+    fun submitTyped(text: String) {
+        val q = askable() ?: return
+        if (!q.kind.isTyped || text.isBlank()) return
+        settle(AnswerChecker.check(text, q.accepted, factory.knownWords), text.trim())
+    }
+
+    fun showHint() {
+        if (askable()?.kind?.isTyped == true) _state.update { it.copy(hintShown = true) }
+    }
+
+    fun reveal() {
+        if (askable()?.kind == QuestionKind.SELF) _state.update { it.copy(revealed = true) }
+    }
+
+    fun selfGrade(knew: Boolean) {
+        val q = askable() ?: return
+        if (q.kind != QuestionKind.SELF || !_state.value.revealed) return
+        settle(if (knew) Verdict.CORRECT else Verdict.WRONG, "")
+        next()
+    }
+
+    fun dontKnow() {
+        if (askable() != null) settle(Verdict.WRONG, "")
+    }
+
+    /** Yeni kelimeyi zaten bilen kullanıcı onu 4 gün ileri atar. */
+    fun alreadyKnowIt() {
+        if (askable() == null || current?.isNew != true) return
+        alreadyKnown = true
+        settle(Verdict.CORRECT, "")
+        next()
+    }
+
+    /** Yazılan cevap geçerli bir eş anlamlıysa kullanıcı kararı düzeltir. */
+    fun acceptAnyway() {
+        val s = _state.value
+        if (s.verdict == Verdict.WRONG && s.question?.kind?.isTyped == true && s.answer.isNotBlank()) {
+            _state.update { it.copy(verdict = Verdict.CORRECT) }
+        }
+    }
+
+    fun next() {
+        if (job?.isActive == true) return
+        val s = _state.value
+        val verdict = s.verdict ?: return
+        val item = current ?: return
+        val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
+        job = viewModelScope.launch {
+            guarded {
+                // Kullanıcı sonuç ekranından çıksa bile verilen cevap kaydedilsin
+                val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
+                record(item, updated, grade)
+                showNext()
+            }
+        }
+    }
+
+    private fun record(item: SessionItem, updated: WordEntry, grade: Srs.Grade) {
+        val failed = grade == Srs.Grade.AGAIN
+        val failures = item.failures + if (failed) 1 else 0
+        val askAgain = failed && failures < MAX_FAILURES
+        if (askAgain) {
+            queue.add(minOf(REQUEUE_GAP, queue.size), item.copy(entry = updated, failures = failures))
+        }
+        _state.update { s ->
+            s.copy(
+                completed = s.completed + if (askAgain) 0 else 1,
+                firstTryCorrect = s.firstTryCorrect + if (!failed && item.failures == 0) 1 else 0,
+                newWords = s.newWords + if (item.isNew && item.failures == 0) 1 else 0,
+                struggled = if (failed && item.failures == 0) s.struggled + updated else s.struggled
+            )
+        }
+    }
+
+    private suspend fun showNext() {
+        alreadyKnown = false
+        while (true) {
+            val item = queue.removeFirstOrNull()
+            if (item == null) {
+                current = null
+                _state.update { it.copy(loading = false, finished = true, question = null, verdict = null) }
+                return
+            }
+            // Oturum sırasında silinen kelimeyi atla, AI ile zenginleşeni güncel hâliyle sor.
+            val row = repository.getById(item.entry.id)
+            if (row == null || row.suspended) {
+                _state.update { it.copy(planned = (it.planned - 1).coerceAtLeast(0)) }
+                continue
+            }
+            current = item.copy(entry = row)
+            _state.update {
+                it.copy(
+                    loading = false,
+                    error = null,
+                    question = factory.create(row),
+                    isNew = item.isNew && item.failures == 0,
+                    questionSeq = it.questionSeq + 1,
+                    verdict = null,
+                    answer = "",
+                    hintShown = false,
+                    revealed = false
+                )
+            }
+            return
+        }
+    }
+
+    private fun askable(): Question? {
+        val s = _state.value
+        return s.question?.takeIf { s.verdict == null && job?.isActive != true }
+    }
+
+    private fun settle(verdict: Verdict, answer: String) {
+        _state.update { it.copy(verdict = verdict, answer = answer) }
+    }
+
+    private suspend fun guarded(block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            _state.update { it.copy(loading = false, error = "Oturum kaydedilemedi. Tekrar dene.") }
+        }
+    }
+
+    companion object {
+        /** Aynı kelime bir oturumda en fazla 3 kez sorulur; fazlası yorar, öğretmez. */
+        private const val MAX_FAILURES = 3
+        private const val REQUEUE_GAP = 3
+
+        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    DailySessionViewModel(
+                        repository = repository,
+                        config = {
+                            val s = prefs.settings.value
+                            SessionConfig(s.sessionSize, s.newPerDay, s.typingQuestions)
+                        }
+                    ) as T
+            }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/DailySessionScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.snapword.app.domain.study.Question
+import com.snapword.app.domain.study.QuestionFactory
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.domain.study.Verdict
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.theme.SnapTheme
+
+@Composable
+fun DailySessionScreen(
+    viewModel: DailySessionViewModel,
+    autoSpeak: Boolean,
+    onSpeak: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val question = state.question
+    val haptic = LocalHapticFeedback.current
+
+    // Kelime cevabın kendisiyse sonuç görünene kadar seslendirilmez.
+    val mayHearWord = question?.kind == QuestionKind.MEANING_CHOICE || state.verdict != null
+    LaunchedEffect(state.questionSeq, mayHearWord) {
+        if (autoSpeak && question != null && mayHearWord) onSpeak(question.entry.word)
+    }
+    LaunchedEffect(state.questionSeq, state.verdict) {
+        if (state.verdict == Verdict.WRONG) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+
+    fun leave() {
+        viewModel.next() // Sonuç ekranındaysa cevabı kaydeder, değilse etkisizdir
+        onBack()
+    }
+    BackHandler { leave() }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+            .padding(horizontal = 20.dp)
+            .padding(top = 8.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { leave() }) {
+                Icon(Icons.Rounded.Close, contentDescription = "Oturumu kapat")
+            }
+            val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier.weight(1f).height(10.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelMedium)
+        }
+
+        when {
+            state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            state.finished -> SessionSummary(state, onAgain = viewModel::start, onBack = onBack)
+            question != null -> QuestionBody(state, question, viewModel, onSpeak)
+            else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TactileButton(onClick = viewModel::start) { Text("Tekrar Dene") }
+            }
+        }
+        state.error?.let {
+            Text(it, color = SnapTheme.colors.dangerRed, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.QuestionBody(
+    state: DailySessionUiState,
+    question: Question,
+    viewModel: DailySessionViewModel,
+    onSpeak: (String) -> Unit
+) {
+    val entry = question.entry
+    val answered = state.verdict != null
+    var typed by rememberSaveable(state.questionSeq) { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(
+            text = when (question.kind) {
+                QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime: anlamı hangisi?" else "Anlamı hangisi?"
+                QuestionKind.WORD_CHOICE -> "Hangi kelime?"
+                QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
+                QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
+                QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
+                QuestionKind.SELF -> "Hatırlıyor musun?"
+            },
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        val cloze = question.cloze.takeIf {
+            question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE
+        }
+        val meaning = QuestionFactory.shortMeaning(entry.turkish)
+        val showsWord = question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF
+        if (cloze != null) {
+            if (cloze.fromUser) {
+                Text(
+                    text = "Senin karşılaştığın cümle",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Text(cloze.masked, style = MaterialTheme.typography.headlineSmall)
+            Text(meaning, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (showsWord) entry.word else meaning,
+                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.weight(1f)
+                )
+                if (showsWord) {
+                    IconButton(onClick = { onSpeak(entry.word) }) {
+                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+                    }
+                }
+            }
+        }
+        if (state.hintShown && !answered) {
+            Text("İpucu: ${entry.word.take(1)}… (${entry.word.length} harf)", style = MaterialTheme.typography.bodyMedium)
+        }
+
+        when {
+            question.kind.isChoice -> question.options.forEach { option ->
+                ChoiceRow(
+                    text = option,
+                    answered = answered,
+                    isCorrect = option == question.correctOption,
+                    isPicked = option == state.answer,
+                    onClick = { viewModel.choose(option) }
+                )
+            }
+            question.kind.isTyped && !answered -> {
+                OutlinedTextField(
+                    value = typed,
+                    onValueChange = { typed = it },
+                    label = { Text("Cevabın") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { viewModel.submitTyped(typed) }),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            question.kind == QuestionKind.SELF && state.revealed -> {
+                Text(
+                    entry.turkish,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        if (answered) Feedback(state, question, onSpeak)
+    }
+
+    QuestionActions(state, question, typed, viewModel)
+}
+
+@Composable
+private fun ChoiceRow(
+    text: String,
+    answered: Boolean,
+    isCorrect: Boolean,
+    isPicked: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = SnapTheme.colors
+    val (bg, mark) = when {
+        answered && isCorrect -> colors.successSoftBg to " ✓"
+        answered && isPicked -> colors.dangerSoftBg to " ✗"
+        else -> MaterialTheme.colorScheme.surfaceVariant to ""
+    }
+    Surface(
+        onClick = onClick,
+        enabled = !answered,
+        shape = RoundedCornerShape(16.dp),
+        color = bg,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = text + mark,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
+        )
+    }
+}
+
+@Composable
+private fun Feedback(state: DailySessionUiState, question: Question, onSpeak: (String) -> Unit) {
+    val colors = SnapTheme.colors
+    val entry = question.entry
+    val (title, tint) = when (state.verdict) {
+        Verdict.CORRECT -> "Doğru" to colors.successGreen
+        Verdict.TYPO -> "Çok yakın, yazımına dikkat et" to colors.streakOrange
+        else -> "Doğrusu bu" to colors.dangerRed
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(title, color = tint, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+        if (question.kind.isTyped && state.verdict != Verdict.CORRECT && state.answer.isNotBlank()) {
+            Text("Yazdığın: ${state.answer}", style = MaterialTheme.typography.bodyMedium)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "${entry.word}: ${entry.turkish}",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = { onSpeak(entry.word) }) {
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+            }
+        }
+        val cloze = question.cloze
+        if (cloze != null && cloze.surface.lowercase() != entry.word.lowercase()) {
+            Text("Cümledeki biçimi: ${cloze.surface}", style = MaterialTheme.typography.bodyMedium)
+        }
+        if (cloze != null && cloze.translation.isNotBlank()) {
+            Text(cloze.translation, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun QuestionActions(
+    state: DailySessionUiState,
+    question: Question,
+    typed: String,
+    viewModel: DailySessionViewModel
+) {
+    val wide = Modifier.fillMaxWidth()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when {
+            state.verdict != null -> {
+                if (state.verdict == Verdict.WRONG && question.kind.isTyped && state.answer.isNotBlank()) {
+                    TextButton(onClick = viewModel::acceptAnyway, modifier = wide) {
+                        Text("Cevabım da doğruydu")
+                    }
+                }
+                TactileButton(onClick = viewModel::next, modifier = wide) { Text("Devam") }
+            }
+            question.kind == QuestionKind.SELF && !state.revealed ->
+                TactileButton(onClick = viewModel::reveal, modifier = wide) { Text("Cevabı Göster") }
+            question.kind == QuestionKind.SELF -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileSecondaryButton(onClick = { viewModel.selfGrade(false) }, modifier = Modifier.weight(1f)) {
+                    Text("Bilemedim")
+                }
+                TactileButton(onClick = { viewModel.selfGrade(true) }, modifier = Modifier.weight(1f)) {
+                    Text("Bildim")
+                }
+            }
+            else -> {
+                if (question.kind.isTyped) {
+                    TactileButton(
+                        onClick = { viewModel.submitTyped(typed) },
+                        enabled = typed.isNotBlank(),
+                        modifier = wide
+                    ) { Text("Kontrol Et") }
+                }
+                Row(modifier = wide, horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = viewModel::dontKnow) { Text("Bilmiyorum") }
+                    if (question.kind.isTyped && !state.hintShown) {
+                        TextButton(onClick = viewModel::showHint) { Text("İpucu") }
+                    }
+                    if (state.isNew) {
+                        TextButton(onClick = viewModel::alreadyKnowIt) { Text("Zaten biliyorum") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.SessionSummary(
+    state: DailySessionUiState,
+    onAgain: () -> Unit,
+    onBack: () -> Unit
+) {
+    val empty = state.completed == 0
+    Column(
+        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+    ) {
+        Text(
+            text = if (empty) "Bugün için hazır kelime yok" else "Bugünlük tamam",
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center
+        )
+        if (empty) {
+            Text(
+                "Okurken karşılaştığın kelimeleri SnapWord ile çevir, bir sonraki oturumunda karşına çıksınlar.",
+                textAlign = TextAlign.Center
+            )
+        } else {
+            Text(
+                text = "${state.completed} kelime çalıştın, ${state.firstTryCorrect} tanesini ilk seferde bildin." +
+                    if (state.newWords > 0) " ${state.newWords} yeni kelimeye başladın." else "",
+                textAlign = TextAlign.Center
+            )
+            if (state.struggled.isNotEmpty()) {
+                Text("Zorlayanlar", style = MaterialTheme.typography.titleMedium)
+                state.struggled.forEach {
+                    Text("${it.word}: ${QuestionFactory.shortMeaning(it.turkish)}", textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+    if (!empty) {
+        TactileSecondaryButton(onClick = onAgain, modifier = Modifier.fillMaxWidth()) { Text("Bir Tur Daha") }
+    }
+    TactileButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Ana Sayfa") }
 }
 ```
 
@@ -7019,6 +9177,9 @@ import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.components.AutoBackupCard
+import com.snapword.app.ui.components.CrashLogCard
+import com.snapword.app.ui.components.SessionSettingsCard
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
@@ -7173,6 +9334,9 @@ fun SettingsScreen(
             text = "Ayarlar",
             style = MaterialTheme.typography.headlineMedium
         )
+
+        CrashLogCard()
+        SessionSettingsCard(settings = settings, prefs = prefs)
 
         // Theme Picker
         SnapCard(contentPadding = PaddingValues(16.dp)) {
@@ -7549,6 +9713,8 @@ fun SettingsScreen(
             }
         }
 
+        AutoBackupCard(settings = settings, prefs = prefs, onShowMessage = onShowMessage)
+
         // Backup & Import
         SnapCard(contentPadding = PaddingValues(16.dp)) {
             SectionHeader(icon = Icons.Rounded.Backup, title = "Yedekle ve İçe Aktar")
@@ -7809,6 +9975,8 @@ class FlashcardViewModel(
 
     private var loadJob: Job? = null
     private var actionJob: Job? = null
+    @Volatile
+    private var actionBusy = false
 
     init {
         loadDeck(practice = false, tag = null)
@@ -7817,6 +9985,7 @@ class FlashcardViewModel(
     fun loadDeck(practice: Boolean, tag: String?) {
         loadJob?.cancel()
         actionJob?.cancel()
+        actionBusy = false
         loadJob = viewModelScope.launch {
             _state.update { it.copy(loading = true, flipped = false) }
             val all = repository.getAllWordsOnce()
@@ -7871,63 +10040,75 @@ class FlashcardViewModel(
     }
 
     fun grade(grade: Srs.Grade) {
-        if (actionJob?.isActive == true) return
+        if (actionBusy) return
         val s = _state.value
         val card = s.current ?: return
         val isCorrect = grade != Srs.Grade.AGAIN
+        actionBusy = true
         actionJob = viewModelScope.launch {
-            val updated = if (s.practiceMode) {
-                repository.logAnswer(card.id, isCorrect, "practice")
-                card.copy(
-                    correctCount = card.correctCount + if (isCorrect) 1 else 0,
-                    wrongCount = card.wrongCount + if (isCorrect) 0 else 1
-                )
-            } else {
-                repository.applyReview(card, grade)
-            }
-            val newDeck = s.deck.toMutableList()
-            var reInsertedAt = -1
-            if (grade == Srs.Grade.AGAIN && newDeck.size - s.index > 1) {
-                val insertIdx = minOf(newDeck.size, s.index + 3)
-                newDeck.add(insertIdx, updated)
-                reInsertedAt = insertIdx
-            }
-            _state.update {
-                it.copy(
-                    deck = newDeck,
-                    index = s.index + 1,
-                    flipped = false,
-                    reviewedCount = s.reviewedCount + 1,
-                    correctCount = s.correctCount + if (isCorrect) 1 else 0,
-                    undoStack = s.undoStack + FlashcardUndo(card, s.practiceMode, isCorrect, reInsertedAt)
-                )
+            try {
+                val updated = if (s.practiceMode) {
+                    repository.logAnswer(card.id, isCorrect, "practice")
+                    card.copy(
+                        correctCount = card.correctCount + if (isCorrect) 1 else 0,
+                        wrongCount = card.wrongCount + if (isCorrect) 0 else 1
+                    )
+                } else {
+                    repository.applyReview(card, grade)
+                }
+                val newDeck = s.deck.toMutableList()
+                var reInsertedAt = -1
+                if (grade == Srs.Grade.AGAIN && newDeck.size - s.index > 1) {
+                    val insertIdx = minOf(newDeck.size, s.index + 3)
+                    newDeck.add(insertIdx, updated)
+                    reInsertedAt = insertIdx
+                }
+                actionBusy = false
+                _state.update {
+                    it.copy(
+                        deck = newDeck,
+                        index = s.index + 1,
+                        flipped = false,
+                        reviewedCount = s.reviewedCount + 1,
+                        correctCount = s.correctCount + if (isCorrect) 1 else 0,
+                        undoStack = s.undoStack + FlashcardUndo(card, s.practiceMode, isCorrect, reInsertedAt)
+                    )
+                }
+            } finally {
+                actionBusy = false
             }
         }
     }
 
     fun undo() {
-        if (actionJob?.isActive == true) return
+        if (actionBusy) return
         val s = _state.value
         val last = s.undoStack.lastOrNull() ?: return
+        actionBusy = true
         actionJob = viewModelScope.launch {
-            if (last.wasPractice) {
-                repository.undoPracticeAnswer(last.previousEntry.id, last.wasCorrect)
-            } else {
-                repository.undoReview(last.previousEntry)
-            }
-            val restoredDeck = s.deck.toMutableList()
-            if (last.reInsertedIndex in restoredDeck.indices) {
-                restoredDeck.removeAt(last.reInsertedIndex)
-            }
-            _state.update {
-                it.copy(
-                    deck = restoredDeck,
-                    index = (s.index - 1).coerceAtLeast(0),
-                    flipped = true,
-                    reviewedCount = (s.reviewedCount - 1).coerceAtLeast(0),
-                    correctCount = (s.correctCount - if (last.wasCorrect) 1 else 0).coerceAtLeast(0),
-                    undoStack = s.undoStack.dropLast(1)
-                )
+            try {
+                if (last.wasPractice) {
+                    repository.undoPracticeAnswer(last.previousEntry.id, last.wasCorrect)
+                } else {
+                    repository.undoReview(last.previousEntry)
+                }
+                val restoredDeck = s.deck.toMutableList()
+                if (last.reInsertedIndex in restoredDeck.indices) {
+                    restoredDeck.removeAt(last.reInsertedIndex)
+                }
+                actionBusy = false
+                _state.update {
+                    it.copy(
+                        deck = restoredDeck,
+                        index = (s.index - 1).coerceAtLeast(0),
+                        flipped = true,
+                        reviewedCount = (s.reviewedCount - 1).coerceAtLeast(0),
+                        correctCount = (s.correctCount - if (last.wasCorrect) 1 else 0).coerceAtLeast(0),
+                        undoStack = s.undoStack.dropLast(1)
+                    )
+                }
+            } finally {
+                actionBusy = false
             }
         }
     }
@@ -8500,6 +10681,17 @@ class LookupViewModel(
         )
     }
 
+    /** Türkçe aramada gösterilen adaylardan biri seçildi. */
+    fun selectCandidate(word: String) {
+        if (_state.value.event !is LookupEvent.Choices) return
+        launchLookup(
+            query = word,
+            contextSentence = "",
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
     fun submitManualQuery(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
@@ -8823,6 +11015,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -8843,6 +11036,7 @@ import com.snapword.app.ui.components.CefrBadge
 import com.snapword.app.ui.components.PillBadge
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.components.TurkishChoices
 import com.snapword.app.ui.theme.SnapTheme
 import com.snapword.app.ui.theme.SnapWordTheme
 import com.snapword.app.worker.EnrichSweepWorker
@@ -8888,7 +11082,7 @@ class ProcessTextActivity : ComponentActivity() {
         setContent {
             val settings by container.prefs.settings.collectAsStateWithLifecycle()
             val uiState by vm.state.collectAsStateWithLifecycle()
-            var spokenKey by remember { mutableStateOf("") }
+            var spokenKey by rememberSaveable { mutableStateOf("") }
 
             LaunchedEffect(uiState.event, settings.autoSpeak, uiState.requestSeq) {
                 val ready = uiState.event as? LookupEvent.Ready ?: return@LaunchedEffect
@@ -8905,6 +11099,7 @@ class ProcessTextActivity : ComponentActivity() {
                     autoSave = settings.autoSave,
                     onSpeak = { speaker.speak(it) },
                     onSelectWord = vm::selectWordFromMessage,
+                    onSelectCandidate = vm::selectCandidate,
                     onTranslateSentence = vm::translateWholeMessage,
                     onSubmitManual = vm::submitManualQuery,
                     onRefresh = vm::refreshCurrent,
@@ -8977,6 +11172,7 @@ private fun PopupSheetContent(
     autoSave: Boolean,
     onSpeak: (String) -> Unit,
     onSelectWord: (String) -> Unit,
+    onSelectCandidate: (String) -> Unit,
     onTranslateSentence: () -> Unit,
     onSubmitManual: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -9264,6 +11460,12 @@ private fun PopupSheetContent(
                                         }
                                     }
                                 }
+
+                                is LookupEvent.Choices -> TurkishChoices(
+                                    query = state.query,
+                                    candidates = state.candidates,
+                                    onPick = onSelectCandidate
+                                )
 
                                 is LookupEvent.Error -> {
                                     Text(
@@ -9624,6 +11826,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
+import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.ReviewLogEntity
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.data.local.toEntity
@@ -9636,6 +11839,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -9960,9 +12164,64 @@ class SnapWordDatabaseMigrationTest {
             assertEquals("GOOD", allReviews[0].grade)
             assertEquals(1, dao.countMatchingReview(id, now, "review"))
             assertEquals(0, dao.countMatchingReview(id, now + 1, "review"))
+
+            // v5 session count SQL queries on real SQLite:
+            // id (FAILED, has review? wait: lastReviewedAt=0, srsReps=0, learned=false -> unseen!)
+            // recentPendingId (unseen), oldPendingId (unseen) -> 3 unseen, 0 seen reviews due
+            assertEquals(0, dao.observeDueReviewCount(now).first())
+            assertEquals(3, dao.observeUnseenCount(now).first())
+            assertEquals(1, dao.observeIntroducedSince(now - 60_000L).first())
+            assertEquals(0, dao.observeIntroducedSince(now + 60_000L).first())
         } finally {
             db.close()
         }
+    }
+
+    /** Stage 3: Verify turkishCandidates against the real bundled snapword_dict.db.bin asset. */
+    @Test
+    fun realBundledDictionaryTurkishCandidatesRankCommonWordsFirst() = runBlocking {
+        val dict = OfflineDictionary(ApplicationProvider.getApplicationContext())
+        dict.warmUp()
+
+        val kalem = dict.turkishCandidates("kalem")
+        assertTrue("Expected multiple candidates for 'kalem', got ${kalem.map { it.word }}", kalem.size >= 2)
+        assertEquals("pen", kalem.first().word)
+        assertTrue(kalem.any { it.word == "pencil" })
+
+        val yuz = dict.turkishCandidates("yüz")
+        assertTrue("Expected multiple candidates for 'yüz', got ${yuz.map { it.word }}", yuz.size >= 2)
+        assertEquals("face", yuz.first().word)
+        assertTrue(yuz.any { it.word == "hundred" })
+
+        val cay = dict.turkishCandidates("çay")
+        assertTrue("Expected multiple candidates for 'çay', got ${cay.map { it.word }}", cay.size >= 2)
+        assertEquals("tea", cay.first().word)
+        assertTrue(cay.any { it.word == "creek" })
+
+        val cayAscii = dict.turkishCandidates("cay")
+        assertTrue("Expected multiple candidates for 'cay', got ${cayAscii.map { it.word }}", cayAscii.size >= 2)
+        assertEquals("tea", cayAscii.first().word)
+        assertTrue(cayAscii.any { it.word == "creek" })
+
+        val ev = dict.turkishCandidates("ev")
+        assertTrue("Expected multiple candidates for 'ev', got ${ev.map { it.word }}", ev.size >= 2)
+        assertEquals("home", ev.first().word)
+        assertTrue(ev.any { it.word == "house" })
+        assertTrue(ev.any { it.word == "dwelling" })
+
+        val kosmak = dict.turkishCandidates("koşmak")
+        assertTrue("Expected multiple candidates for 'koşmak', got ${kosmak.map { it.word }}", kosmak.size >= 2)
+        assertEquals("run", kosmak.first().word)
+
+        val guzel = dict.turkishCandidates("güzel")
+        assertTrue("Expected multiple candidates for 'güzel', got ${guzel.map { it.word }}", guzel.size >= 2)
+        val guzelWords = guzel.map { it.word }.toSet()
+        assertTrue("Expected pretty/beautiful/nice in $guzelWords", guzelWords.containsAll(listOf("pretty", "beautiful", "nice")))
+
+        // English lookup must NOT mark viaTurkish and stays untouched.
+        val penHit = dict.lookup("pen")
+        assertEquals("pen", penHit?.word)
+        assertFalse(penHit!!.viaTurkish)
     }
 }
 ```

@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -64,8 +65,7 @@ internal class FakeWordDao(
             list.filter { it.searchNorm.contains(needle) }
         }
 
-    override fun observeAllReviews(): Flow<List<ReviewLogEntity>> =
-        MutableStateFlow(reviews.toList())
+    private fun isUnseen(w: WordEntity) = w.lastReviewedAt == 0L && w.srsReps == 0 && !w.learned
 
     override fun observeTotalCount(): Flow<Int> = wordsFlow.map { it.size }
 
@@ -73,6 +73,19 @@ internal class FakeWordDao(
 
     override fun observeDueCount(now: Long): Flow<Int> =
         wordsFlow.map { l -> l.count { !it.suspended && it.dueAt <= now } }
+
+    override fun observeDueReviewCount(now: Long): Flow<Int> =
+        wordsFlow.map { l -> l.count { !it.suspended && it.dueAt <= now && !isUnseen(it) } }
+
+    override fun observeUnseenCount(now: Long): Flow<Int> =
+        wordsFlow.map { l -> l.count { !it.suspended && it.dueAt <= now && isUnseen(it) } }
+
+    override fun observeIntroducedSince(since: Long): Flow<Int> =
+        kotlinx.coroutines.flow.flowOf(
+            reviews.filter { it.kind == "review" }
+                .groupBy { it.wordId }
+                .count { (_, r) -> r.minOf { it.reviewedAt } >= since }
+        )
 
     override fun observeMostLooked(): Flow<List<WordEntity>> =
         wordsFlow.map { l -> l.sortedByDescending { it.lookupCount }.take(5) }
@@ -196,7 +209,7 @@ class TranslationPipelineTest {
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(StandardTestDispatcher())
+        Dispatchers.setMain(StandardTestDispatcher(TestCoroutineScheduler()))
     }
 
     @After
@@ -956,5 +969,27 @@ class TranslationPipelineTest {
         assertEquals(1, secondImport.updated)
         assertEquals(0, secondImport.reviewsAdded)
         assertEquals(2, repo.getBackupReviewsOnce().size)
+    }
+
+    /** Stage 3: Turkish query with multiple dictionary candidates emits Choices and writes nothing to DB. */
+    @Test
+    fun turkishQueryWithMultipleCandidatesEmitsChoicesWithoutWritingToDb() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val pen = DictHit(word = "pen", turkish = "kalem", pos = "isim", viaTurkish = true)
+        val pencil = DictHit(word = "pencil", turkish = "kurşun kalem, kalem", pos = "isim")
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q -> if (q == "kalem") pen else null },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            turkishCandidates = { q -> if (q == "kalem") listOf(pen, pencil) else emptyList() }
+        )
+
+        val events = pipeline.lookupAndEnrich("kalem", autoSave = true).toList()
+        val choices = events.filterIsInstance<LookupEvent.Choices>().single()
+        assertEquals("kalem", choices.query)
+        assertEquals(listOf("pen", "pencil"), choices.candidates.map { it.word })
+        assertTrue("DB must remain empty until user chooses a candidate", repo.getAllWordsOnce().isEmpty())
     }
 }

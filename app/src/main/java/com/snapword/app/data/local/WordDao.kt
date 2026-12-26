@@ -32,9 +32,6 @@ interface WordDao {
     )
     fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntity>>
 
-    @Query("SELECT * FROM reviews ORDER BY reviewed_at DESC")
-    fun observeAllReviews(): Flow<List<ReviewLogEntity>>
-
     @Query("SELECT COUNT(*) FROM words")
     fun observeTotalCount(): Flow<Int>
 
@@ -43,6 +40,34 @@ interface WordDao {
 
     @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
     fun observeDueCount(now: Long): Flow<Int>
+
+    // Yeni kelime: hiç tekrar edilmemiş ve elle "öğrenildi" yapılmamış (bkz. WordEntry.isUnseen)
+    @Query(
+        """
+        SELECT COUNT(*) FROM words
+        WHERE suspended = 0 AND due_at <= :now
+          AND NOT (last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0)
+        """
+    )
+    fun observeDueReviewCount(now: Long): Flow<Int>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM words
+        WHERE suspended = 0 AND due_at <= :now
+          AND last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0
+        """
+    )
+    fun observeUnseenCount(now: Long): Flow<Int>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM (
+            SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
+        ) WHERE first_at >= :since
+        """
+    )
+    fun observeIntroducedSince(since: Long): Flow<Int>
 
     @Query("SELECT * FROM words ORDER BY lookup_count DESC, updated_at DESC LIMIT 5")
     fun observeMostLooked(): Flow<List<WordEntity>>

@@ -45,8 +45,11 @@ import com.snapword.app.SnapWordApp
 import com.snapword.app.domain.Speaker
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.AddEditWordSheet
+import com.snapword.app.ui.components.DailySessionCard
 import com.snapword.app.ui.popup.ClipboardReader
 import com.snapword.app.ui.popup.ProcessTextActivity
+import com.snapword.app.ui.screens.DailySessionScreen
+import com.snapword.app.ui.screens.DailySessionViewModel
 import com.snapword.app.ui.screens.FlashcardScreen
 import com.snapword.app.ui.screens.FlashcardViewModel
 import com.snapword.app.ui.screens.LibraryScreen
@@ -159,6 +162,7 @@ class MainActivity : ComponentActivity() {
         const val ROUTE_FLASHCARDS = "flashcards"
         const val ROUTE_QUIZ = "quiz"
         const val ROUTE_STORY = "story"
+        const val ROUTE_SESSION = "session"
 
         private val VALID_START_ROUTES = setOf(
             ROUTE_STUDY,
@@ -167,7 +171,8 @@ class MainActivity : ComponentActivity() {
             ROUTE_SETTINGS,
             ROUTE_FLASHCARDS,
             ROUTE_QUIZ,
-            ROUTE_STORY
+            ROUTE_STORY,
+            ROUTE_SESSION
         )
 
         private fun sanitizeStartRoute(raw: String?): String? =
@@ -193,6 +198,7 @@ private fun SnapWordRoot(
     val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
     val libraryVm: LibraryViewModel = viewModel(factory = LibraryViewModel.factory(repo, prefs))
     val stats by statsVm.stats.collectAsStateWithLifecycle()
+    val sessionCounts by statsVm.sessionCounts.collectAsStateWithLifecycle()
     val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
     val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
     val filterMode by libraryVm.filter.collectAsStateWithLifecycle()
@@ -258,6 +264,12 @@ private fun SnapWordRoot(
             ) {
                 composable(MainActivity.ROUTE_STUDY) {
                     StudyHomeScreen(
+                        dailySession = {
+                            DailySessionCard(
+                                counts = sessionCounts,
+                                onStart = { navController.navigate(MainActivity.ROUTE_SESSION) }
+                            )
+                        },
                         stats = stats,
                         settings = settings,
                         hasClipboardReady = hasClipboardReady,
@@ -336,6 +348,16 @@ private fun SnapWordRoot(
                         offlineDictionary = container.offlineDictionary,
                         onSpeakSample = { speaker.speak(it) },
                         onShowMessage = ::showToastMessage
+                    )
+                }
+
+                composable(MainActivity.ROUTE_SESSION) {
+                    val vm: DailySessionViewModel = viewModel(factory = DailySessionViewModel.factory(repo, prefs))
+                    DailySessionScreen(
+                        viewModel = vm,
+                        autoSpeak = settings.autoSpeak,
+                        onSpeak = { speaker.speak(it) },
+                        onBack = { navController.popBackStack() }
                     )
                 }
 

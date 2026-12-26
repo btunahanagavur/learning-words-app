@@ -16,16 +16,20 @@ import com.snapword.app.domain.Srs
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.domain.study.SessionPlanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -201,6 +205,35 @@ class WordRepository(
                 allTags = lists.allTags
             )
         }.flowOn(Dispatchers.Default)
+    }
+
+    /** Bugün ilk kez çalışılan kelime sayısı; günlük yeni kelime sınırı buna göre işler. */
+    suspend fun countIntroducedToday(now: Long = System.currentTimeMillis()): Int =
+        dao.observeIntroducedSince(startOfDay(now)).first()
+
+    /** Ana sayfa ve widget için oturum özeti. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeSessionCounts(size: Int, newPerDay: Int): Flow<SessionCounts> {
+        val ticker = flow {
+            while (true) {
+                emit(System.currentTimeMillis())
+                delay(60_000L)
+            }
+        }
+        return ticker.flatMapLatest { now ->
+            combine(
+                dao.observeDueReviewCount(now),
+                dao.observeUnseenCount(now),
+                dao.observeIntroducedSince(startOfDay(now))
+            ) { due, unseen, introduced ->
+                SessionPlanner.counts(due, unseen, newPerDay - introduced, size)
+            }
+        }
+    }
+
+    private fun startOfDay(now: Long): Long {
+        val zone = ZoneId.systemDefault()
+        return Instant.ofEpochMilli(now).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
     }
 
     suspend fun findByWord(word: String): WordEntry? =
@@ -500,7 +533,8 @@ class WordRepository(
     suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
             val now = System.currentTimeMillis()
-            val current = dao.getById(entry.id)?.toDomain() ?: entry
+            // Kelime bu arada silindiyse sahipsiz inceleme kaydı oluşturma
+            val current = dao.getById(entry.id)?.toDomain() ?: return@run entry
             val r = Srs.schedule(current, grade, now)
             val correct = grade != Srs.Grade.AGAIN
             val next = current.copy(
@@ -533,7 +567,20 @@ class WordRepository(
 
     suspend fun undoReview(previous: WordEntry) = withContext(Dispatchers.IO) {
         txRunner.run {
-            dao.upsertRestore(previous.toEntity())
+            // Yalnızca SRS alanlarını geri al; aradaki düzenleme ve AI içeriği korunur
+            val row = dao.getById(previous.id)?.toDomain() ?: return@run
+            dao.updateWord(
+                row.copy(
+                    learned = previous.learned,
+                    srsInterval = previous.srsInterval,
+                    srsEase = previous.srsEase,
+                    srsReps = previous.srsReps,
+                    dueAt = previous.dueAt,
+                    lastReviewedAt = previous.lastReviewedAt,
+                    correctCount = previous.correctCount,
+                    wrongCount = previous.wrongCount
+                ).toEntity()
+            )
             dao.deleteLatestReviewForWord(previous.id)
         }
         requestWidgetRefresh()
@@ -541,6 +588,7 @@ class WordRepository(
 
     suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(Dispatchers.IO) {
         txRunner.run {
+            if (dao.getById(wordId) == null) return@run
             if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
             dao.insertReview(
                 ReviewLogEntity(

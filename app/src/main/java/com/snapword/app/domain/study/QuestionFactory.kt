@@ -1,0 +1,84 @@
+package com.snapword.app.domain.study
+
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.WordEntry
+import kotlin.random.Random
+
+/** Kelimenin olgunluğuna göre soru tipi seçer ve çeldiricileri hazırlar. */
+class QuestionFactory(
+    private val pool: List<WordEntry>,
+    private val typingEnabled: Boolean = true,
+    private val random: Random = Random.Default
+) {
+    private val meaningKeys: Map<Long, Set<String>> = pool.associate { it.id to meaningKeys(it.turkish) }
+
+    val knownWords: Set<String> = pool.mapTo(HashSet()) { AnswerChecker.normalize(it.word) }
+
+    fun create(entry: WordEntry): Question {
+        val cloze = ClozeBuilder.build(entry)
+        val wanted = pickKind(entry, cloze)
+        if (wanted.isTyped) {
+            return Question(
+                entry = entry,
+                kind = wanted,
+                accepted = listOfNotNull(entry.word, cloze?.surface.takeIf { wanted == QuestionKind.TYPE_CLOZE }),
+                cloze = cloze.takeIf { wanted == QuestionKind.TYPE_CLOZE }
+            )
+        }
+        val others = distractors(entry)
+        if (others.size < OPTION_COUNT - 1) return Question(entry = entry, kind = QuestionKind.SELF, cloze = cloze)
+
+        val label: (WordEntry) -> String =
+            if (wanted == QuestionKind.MEANING_CHOICE) { e -> shortMeaning(e.turkish) } else { e -> e.word }
+        val correct = label(entry)
+        return Question(
+            entry = entry,
+            kind = wanted,
+            options = (others.map(label) + correct).shuffled(random),
+            correctOption = correct,
+            cloze = cloze.takeIf { wanted == QuestionKind.CLOZE_CHOICE }
+        )
+    }
+
+    private fun pickKind(entry: WordEntry, cloze: Cloze?): QuestionKind {
+        val typable = typingEnabled && entry.word.length <= MAX_TYPED_LENGTH
+        val recognition = if (cloze != null) QuestionKind.CLOZE_CHOICE else QuestionKind.WORD_CHOICE
+        return when {
+            entry.srsReps == 0 || entry.srsInterval <= 0 -> QuestionKind.MEANING_CHOICE
+            entry.srsInterval < TYPING_FROM_DAYS || !typable -> recognition
+            entry.srsInterval < RECALL_FROM_DAYS && cloze != null -> QuestionKind.TYPE_CLOZE
+            else -> QuestionKind.TYPE_WORD
+        }
+    }
+
+    /** Anlamı kesişen kelimeler elenir; yoksa iki şık birden doğru olurdu. */
+    private fun distractors(entry: WordEntry): List<WordEntry> {
+        val ownMeanings = meaningKeys(entry.turkish)
+        val ownWord = SearchFold.normalizeKey(entry.word)
+        val synonyms = entry.synonyms.split(',').map { SearchFold.normalizeKey(it) }.toSet()
+        val pos = SearchFold.fold(entry.partOfSpeech)
+        return pool.asSequence()
+            .filter { it.id != entry.id }
+            .filter { SearchFold.normalizeKey(it.word).let { w -> w != ownWord && w !in synonyms } }
+            .filter { it.turkish.isNotBlank() && meaningKeys[it.id].orEmpty().none { m -> m in ownMeanings } }
+            .toList()
+            .shuffled(random)
+            .sortedByDescending { pos.isNotEmpty() && SearchFold.fold(it.partOfSpeech) == pos }
+            .distinctBy { SearchFold.fold(shortMeaning(it.turkish)) }
+            .take(OPTION_COUNT - 1)
+    }
+
+    companion object {
+        const val OPTION_COUNT = 4
+        const val TYPING_FROM_DAYS = 4
+        const val RECALL_FROM_DAYS = 21
+        private const val MAX_TYPED_LENGTH = 24
+
+        fun shortMeaning(turkish: String): String =
+            turkish.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }.take(2).joinToString(", ")
+                .ifEmpty { turkish.trim() }
+
+        internal fun meaningKeys(turkish: String): Set<String> =
+            turkish.split(',', ';', '/').map { SearchFold.fold(it).trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+}

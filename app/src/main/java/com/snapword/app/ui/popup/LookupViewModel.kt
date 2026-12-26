@@ -125,6 +125,17 @@ class LookupViewModel(
         )
     }
 
+    /** Türkçe aramada gösterilen adaylardan biri seçildi. */
+    fun selectCandidate(word: String) {
+        if (_state.value.event !is LookupEvent.Choices) return
+        launchLookup(
+            query = word,
+            contextSentence = "",
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
     fun submitManualQuery(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return

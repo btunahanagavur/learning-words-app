@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -26,7 +27,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class LookupViewModelTest {
 
-    private val testDispatcher = UnconfinedTestDispatcher()
+    private val testDispatcher = UnconfinedTestDispatcher(TestCoroutineScheduler())
 
     @Before
     fun setUp() {
@@ -399,5 +400,42 @@ class LookupViewModelTest {
         val shown = (vm.state.value.event as LookupEvent.Ready).entry
         assertEquals(stored.turkish, shown.turkish)
         assertEquals(stored.id, shown.id)
+    }
+
+    /** Stage 3: Picking a candidate from LookupEvent.Choices saves only the chosen English word. */
+    @Test
+    fun selectCandidateFromChoicesLooksUpAndSavesChosenWord() = runBlocking {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val pen = DictHit(word = "pen", turkish = "kalem", pos = "isim", viaTurkish = true)
+        val pencil = DictHit(word = "pencil", turkish = "kurşun kalem, kalem", pos = "isim")
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q ->
+                when (q) {
+                    "kalem" -> pen
+                    "pencil" -> pencil
+                    else -> null
+                }
+            },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            turkishCandidates = { q -> if (q == "kalem") listOf(pen, pencil) else emptyList() }
+        )
+        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { true })
+
+        vm.startWithText("kalem")
+        awaitUntil { vm.state.value.event is LookupEvent.Choices }
+        assertTrue("DB must stay empty before selection", repo.getAllWordsOnce().isEmpty())
+
+        vm.selectCandidate("pencil")
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && ev.entry.word == "pencil"
+        }
+
+        val all = repo.getAllWordsOnce()
+        assertEquals(1, all.size)
+        assertEquals("pencil", all.single().word)
     }
 }

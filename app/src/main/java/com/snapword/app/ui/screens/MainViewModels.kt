@@ -11,6 +11,7 @@ import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.SessionCounts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +37,17 @@ class StatsViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = DashboardStats(dailyGoal = prefs.settings.value.dailyGoal)
+        )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val sessionCounts: StateFlow<SessionCounts> = prefs.settings
+        .map { it.sessionSize to it.newPerDay }
+        .distinctUntilChanged()
+        .flatMapLatest { (size, newPerDay) -> repository.observeSessionCounts(size, newPerDay) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = SessionCounts(0, 0)
         )
 
     companion object {

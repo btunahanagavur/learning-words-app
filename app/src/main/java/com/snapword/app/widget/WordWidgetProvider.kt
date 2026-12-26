@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import com.snapword.app.R
+import com.snapword.app.SnapWordApp
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.MainActivity
@@ -19,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -104,7 +106,10 @@ class WordWidgetProvider : AppWidgetProvider() {
                 prefs.edit().putLong(KEY_LAST_WORD_ID, domain.id).apply()
             }
 
-            val dueCount = dao.getDueCountOnce(System.currentTimeMillis())
+            // Ana sayfadaki "Bugünkü 5 dakikan" kartıyla aynı hesap
+            val container = (context.applicationContext as SnapWordApp).container
+            val settings = container.prefs.settings.value
+            val session = container.repository.observeSessionCounts(settings.sessionSize, settings.newPerDay).first()
 
             val openAppIntent = PendingIntent.getActivity(
                 context,
@@ -119,7 +124,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                 2,
                 Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_FLASHCARDS)
+                    putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_SESSION)
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -159,7 +164,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.tvWidgetExample, View.GONE)
                     }
-                    val dueText = if (dueCount > 0) "$dueCount kelime tekrar bekliyor →" else "Bugünkü tekrarlar tamam ✓"
+                    val dueText = if (session.total > 0) "Bugünkü oturum: ${session.total} kelime →" else "Bugünlük tamam ✓"
                     views.setTextViewText(R.id.tvWidgetDue, dueText)
                     views.setViewVisibility(R.id.tvWidgetDue, View.VISIBLE)
                 }

@@ -3,6 +3,7 @@ package com.snapword.app.data.local
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.TurkishRanker
 import com.snapword.app.domain.WordEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -22,7 +23,9 @@ data class DictHit(
     val exampleTr: String = "",
     val synonyms: String = "",
     val antonyms: String = "",
-    val matchedFromLemma: String? = null
+    val matchedFromLemma: String? = null,
+    /** true ise eşleşme Türkçe dizinden geldi; birden fazla İngilizce karşılık olabilir. */
+    val viaTurkish: Boolean = false
 ) {
     fun toWordEntry(): WordEntry = WordEntry(
         word = word,
@@ -107,10 +110,79 @@ class OfflineDictionary(context: Context) {
 
         val trFold = SearchFold.fold(clean)
         queryTrIndex(database, trFold)?.let { enKey ->
-            queryEntry(database, enKey)?.let { return@withContext it }
+            queryEntry(database, enKey)?.let { return@withContext it.copy(viaTurkish = true) }
         }
 
         null
+    }
+
+    /** Türkçe bir sözcüğün İngilizce karşılıkları, en olası başta.
+     *  `tr_index` tablosunda `tr_fold` PRIMARY KEY olduğu için tek satır döner; bu yüzden
+     *  diakritik işaretlerini `tr_index` + ham girdiden toplayıp `entries.turkish` üzerinde
+     *  virgül/noktalı virgül sınırlarıyla tüm eşleşenleri tararız. */
+    suspend fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
+        val key = SearchFold.fold(rawQuery).trim()
+        if (key.isEmpty()) return@withContext emptyList()
+        val database = ensureDb() ?: return@withContext emptyList()
+        val trHits = runCatching {
+            database.rawQuery(
+                """
+                SELECT e.word, e.ipa, e.pos, e.turkish, e.example_en, e.example_tr, e.synonyms, e.antonyms
+                FROM tr_index t
+                JOIN entries e ON t.word_lower = e.word_lower
+                WHERE t.tr_fold = ?
+                LIMIT 40
+                """.trimIndent(),
+                arrayOf(key)
+            ).use { c -> buildList { while (c.moveToNext()) add(c.toDictHit(0)) } }
+        }.getOrDefault(emptyList())
+
+        val trLocale = Locale("tr", "TR")
+        val canonicalTerms = LinkedHashSet<String>()
+        rawQuery.trim().lowercase(trLocale).takeIf { it.isNotEmpty() }?.let { canonicalTerms.add(it) }
+        for (hit in trHits) {
+            hit.turkish.split(',', ';').forEach { part ->
+                val cleanPart = part.trim()
+                if (cleanPart.isNotEmpty() && SearchFold.fold(cleanPart) == key) {
+                    canonicalTerms.add(cleanPart.lowercase(trLocale))
+                }
+            }
+        }
+
+        val entryHits = mutableListOf<DictHit>()
+        for (term in canonicalTerms) {
+            val escaped = term
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            val rows = runCatching {
+                database.rawQuery(
+                    """
+                    SELECT word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
+                    FROM entries
+                    WHERE turkish = ?1
+                       OR turkish LIKE ?2 || ',%' ESCAPE '\'
+                       OR turkish LIKE '%, ' || ?2 ESCAPE '\'
+                       OR turkish LIKE '%, ' || ?2 || ',%' ESCAPE '\'
+                       OR turkish LIKE ?2 || ';%' ESCAPE '\'
+                       OR turkish LIKE '%; ' || ?2 ESCAPE '\'
+                       OR turkish LIKE '%; ' || ?2 || ';%' ESCAPE '\'
+                    LIMIT 60
+                    """.trimIndent(),
+                    arrayOf(term, escaped)
+                ).use { c -> buildList { while (c.moveToNext()) add(c.toDictHit(0)) } }
+            }.getOrDefault(emptyList())
+            entryHits.addAll(rows)
+        }
+
+        TurkishRanker.rank(
+            query = rawQuery,
+            hits = trHits + entryHits,
+            limit = limit,
+            word = { it.word },
+            turkish = { it.turkish },
+            hasExample = { it.exampleEn.isNotBlank() }
+        )
     }
 
     suspend fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {

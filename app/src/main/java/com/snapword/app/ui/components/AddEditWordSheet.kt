@@ -106,6 +106,7 @@ fun AddEditWordSheet(
     var quickBusy by remember { mutableStateOf(false) }
     var quickError by remember { mutableStateOf<String?>(null) }
     var previewEntry by remember { mutableStateOf<WordEntry?>(null) }
+    var choices by remember { mutableStateOf<LookupEvent.Choices?>(null) }
     var previewSource by remember { mutableStateOf<LookupSource?>(null) }
     var previewEnriching by remember { mutableStateOf(false) }
     var previewEnrichingWithAi by remember { mutableStateOf(false) }
@@ -160,6 +161,7 @@ fun AddEditWordSheet(
         previewNote = null
         previewIsConfigWarning = false
         previewUpsert = null
+        choices = null
         quickLookupJob = scope.launch {
             pipeline.lookupAndEnrich(
                 rawText = clean,
@@ -180,6 +182,10 @@ fun AddEditWordSheet(
                         previewNote = event.enrichmentNote
                         previewIsConfigWarning = event.isConfigWarning
                         event.upsertResult?.let { previewUpsert = it }
+                    }
+                    is LookupEvent.Choices -> {
+                        choices = event
+                        previewEnriching = false
                     }
                     is LookupEvent.Error -> {
                         quickError = event.message
@@ -422,13 +428,14 @@ fun AddEditWordSheet(
                             onValueChange = {
                                 quickQuery = it
                                 quickError = null
+                                choices = null
                             },
                             label = { Text("İngilizce veya Türkçe kelime") },
                             placeholder = { Text("Örn: resilient, give up, kitap...") },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (quickQuery.isNotEmpty()) {
-                                    IconButton(onClick = { quickQuery = "" }) {
+                                    IconButton(onClick = { quickQuery = ""; choices = null }) {
                                         Icon(Icons.Rounded.Close, contentDescription = "Temizle")
                                     }
                                 }
@@ -438,7 +445,11 @@ fun AddEditWordSheet(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        if (suggestions.isNotEmpty()) {
+                        choices?.let { c ->
+                            TurkishChoices(query = c.query, candidates = c.candidates, onPick = { runQuickLookup(it) })
+                        }
+
+                        if (suggestions.isNotEmpty() && choices == null) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),

@@ -58,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,6 +79,7 @@ import com.snapword.app.ui.components.CefrBadge
 import com.snapword.app.ui.components.PillBadge
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.components.TurkishChoices
 import com.snapword.app.ui.theme.SnapTheme
 import com.snapword.app.ui.theme.SnapWordTheme
 import com.snapword.app.worker.EnrichSweepWorker
@@ -123,7 +125,7 @@ class ProcessTextActivity : ComponentActivity() {
         setContent {
             val settings by container.prefs.settings.collectAsStateWithLifecycle()
             val uiState by vm.state.collectAsStateWithLifecycle()
-            var spokenKey by remember { mutableStateOf("") }
+            var spokenKey by rememberSaveable { mutableStateOf("") }
 
             LaunchedEffect(uiState.event, settings.autoSpeak, uiState.requestSeq) {
                 val ready = uiState.event as? LookupEvent.Ready ?: return@LaunchedEffect
@@ -140,6 +142,7 @@ class ProcessTextActivity : ComponentActivity() {
                     autoSave = settings.autoSave,
                     onSpeak = { speaker.speak(it) },
                     onSelectWord = vm::selectWordFromMessage,
+                    onSelectCandidate = vm::selectCandidate,
                     onTranslateSentence = vm::translateWholeMessage,
                     onSubmitManual = vm::submitManualQuery,
                     onRefresh = vm::refreshCurrent,
@@ -212,6 +215,7 @@ private fun PopupSheetContent(
     autoSave: Boolean,
     onSpeak: (String) -> Unit,
     onSelectWord: (String) -> Unit,
+    onSelectCandidate: (String) -> Unit,
     onTranslateSentence: () -> Unit,
     onSubmitManual: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -499,6 +503,12 @@ private fun PopupSheetContent(
                                         }
                                     }
                                 }
+
+                                is LookupEvent.Choices -> TurkishChoices(
+                                    query = state.query,
+                                    candidates = state.candidates,
+                                    onPick = onSelectCandidate
+                                )
 
                                 is LookupEvent.Error -> {
                                     Text(

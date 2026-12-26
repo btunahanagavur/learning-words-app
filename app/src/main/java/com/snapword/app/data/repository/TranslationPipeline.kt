@@ -39,6 +39,9 @@ sealed interface LookupEvent {
         val enrichingWithAi: Boolean = false
     ) : LookupEvent
 
+    /** Türkçe sözcüğün birden çok karşılığı var; kullanıcı seçene kadar hiçbir şey kaydedilmez. */
+    data class Choices(val query: String, val candidates: List<DictHit>) : LookupEvent
+
     data class Error(
         val message: String,
         val isConfigError: Boolean = false,
@@ -90,7 +93,8 @@ class TranslationPipeline(
         { s -> FreeTranslator.translateSentence(s) },
     private val onScheduleDeferredEnrich: (Long) -> Unit = {},
     private val onScheduleDelayedSweep: () -> Unit = {},
-    private val popupTimeoutMs: Long = 12_000L
+    private val popupTimeoutMs: Long = 12_000L,
+    private val turkishCandidates: suspend (String) -> List<DictHit> = { emptyList() }
 ) {
     constructor(
         repository: WordRepository,
@@ -105,7 +109,8 @@ class TranslationPipeline(
         modelProvider = { prefs.getModel() },
         onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
         onScheduleDeferredEnrich = onScheduleDeferredEnrich,
-        onScheduleDelayedSweep = onScheduleDelayedSweep
+        onScheduleDelayedSweep = onScheduleDelayedSweep,
+        turkishCandidates = { offlineDictionary.turkishCandidates(it) }
     )
 
     fun lookupAndEnrich(
@@ -167,6 +172,13 @@ class TranslationPipeline(
         // 2. Instant offline dictionary hit (<30 ms)
         if (baselineEntry == null) {
             val offlineHit = if (!forceRefresh) offlineLookup(clean) else null
+            if (offlineHit?.viaTurkish == true) {
+                val candidates = turkishCandidates(clean)
+                if (candidates.size > 1) {
+                    emit(LookupEvent.Choices(clean, candidates))
+                    return@flow
+                }
+            }
             if (offlineHit != null) {
                 val hitEntry = offlineHit.toWordEntry().copy(
                     tags = initialTags.trim(),

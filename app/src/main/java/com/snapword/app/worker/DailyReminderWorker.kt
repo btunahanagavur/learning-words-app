@@ -17,6 +17,7 @@ import com.snapword.app.R
 import com.snapword.app.SnapWordApp
 import com.snapword.app.ui.MainActivity
 import com.snapword.app.widget.WordWidgetProvider
+import kotlinx.coroutines.flow.first
 
 class DailyReminderWorker(
     appContext: Context,
@@ -32,8 +33,10 @@ class DailyReminderWorker(
         ReminderScheduler.scheduleNext(applicationContext, settings.reminderHour)
         runCatching { WordWidgetProvider.requestUpdate(applicationContext) }
 
-        val dueCount = container.database.wordDao().getDueCountOnce(System.currentTimeMillis())
-        if (dueCount <= 0) return Result.success()
+        val session = container.repository
+            .observeSessionCounts(settings.sessionSize, settings.newPerDay)
+            .first()
+        if (session.total <= 0) return Result.success()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
@@ -46,7 +49,7 @@ class DailyReminderWorker(
         ensureChannel(applicationContext)
         val openIntent = Intent(applicationContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_FLASHCARDS)
+            putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_SESSION)
         }
         val pi = PendingIntent.getActivity(
             applicationContext,
@@ -58,7 +61,7 @@ class DailyReminderWorker(
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_snapword)
             .setContentTitle("Tekrar zamanı!")
-            .setContentText("$dueCount kelime seni bekliyor — serini koru.")
+            .setContentText("Bugünkü 5 dakikan hazır: ${session.total} kelime")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pi)
             .setAutoCancel(true)

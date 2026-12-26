@@ -23,7 +23,13 @@ data class AppSettings(
     val speechRate: Float = 0.9f,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dailyGoal: Int = 10,
-    val freeBannerDismissed: Boolean = false
+    val freeBannerDismissed: Boolean = false,
+    val sessionSize: Int = 12,
+    val newPerDay: Int = 5,
+    val typingQuestions: Boolean = true,
+    val backupFolder: String = "",
+    val lastBackupAt: Long = 0L,
+    val backupError: String = ""
 )
 
 class PrefsStore(
@@ -65,7 +71,13 @@ class PrefsStore(
             speechRate = sp.getFloat(KEY_SPEECH_RATE, 0.9f).coerceIn(0.6f, 1.4f),
             themeMode = themeMode,
             dailyGoal = sp.getInt(KEY_DAILY_GOAL, 10).coerceIn(5, 50),
-            freeBannerDismissed = sp.getBoolean(KEY_FREE_BANNER_DISMISSED, false)
+            freeBannerDismissed = sp.getBoolean(KEY_FREE_BANNER_DISMISSED, false),
+            sessionSize = sp.getInt(KEY_SESSION_SIZE, 12).coerceIn(6, 30),
+            newPerDay = sp.getInt(KEY_NEW_PER_DAY, 5).coerceIn(0, 20),
+            typingQuestions = sp.getBoolean(KEY_TYPING_QUESTIONS, true),
+            backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
+            lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
+            backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty()
         )
     }
 
@@ -154,6 +166,39 @@ class PrefsStore(
         _settings.update { it.copy(freeBannerDismissed = v) }
     }
 
+    fun setSessionSize(size: Int) {
+        val clamped = size.coerceIn(6, 30)
+        sp.edit().putInt(KEY_SESSION_SIZE, clamped).apply()
+        _settings.update { it.copy(sessionSize = clamped) }
+    }
+
+    fun setNewPerDay(count: Int) {
+        val clamped = count.coerceIn(0, 20)
+        sp.edit().putInt(KEY_NEW_PER_DAY, clamped).apply()
+        _settings.update { it.copy(newPerDay = clamped) }
+    }
+
+    fun setTypingQuestions(v: Boolean) {
+        sp.edit().putBoolean(KEY_TYPING_QUESTIONS, v).apply()
+        _settings.update { it.copy(typingQuestions = v) }
+    }
+
+    /** Boş metin otomatik yedeği kapatır. */
+    fun setBackupFolder(uri: String) {
+        sp.edit().putString(KEY_BACKUP_FOLDER, uri).remove(KEY_BACKUP_ERROR).apply()
+        _settings.update { it.copy(backupFolder = uri, backupError = "") }
+    }
+
+    fun setBackupSuccess(at: Long) {
+        sp.edit().putLong(KEY_LAST_BACKUP_AT, at).remove(KEY_BACKUP_ERROR).apply()
+        _settings.update { it.copy(lastBackupAt = at, backupError = "") }
+    }
+
+    fun setBackupError(message: String) {
+        sp.edit().putString(KEY_BACKUP_ERROR, message).apply()
+        _settings.update { it.copy(backupError = message) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -168,6 +213,12 @@ class PrefsStore(
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DAILY_GOAL = "daily_goal"
         private const val KEY_FREE_BANNER_DISMISSED = "free_banner_dismissed"
+        private const val KEY_SESSION_SIZE = "session_size"
+        private const val KEY_NEW_PER_DAY = "new_per_day"
+        private const val KEY_TYPING_QUESTIONS = "typing_questions"
+        private const val KEY_BACKUP_FOLDER = "backup_folder"
+        private const val KEY_LAST_BACKUP_AT = "last_backup_at"
+        private const val KEY_BACKUP_ERROR = "backup_error"
 
         const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
         val SUGGESTED_MODELS = listOf("gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-31b-it")

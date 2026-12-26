@@ -3,6 +3,7 @@ package com.snapword.app
 import android.app.Application
 import android.util.Log
 import com.snapword.app.di.AppContainer
+import com.snapword.app.util.CrashLog
 import com.snapword.app.worker.EnrichSweepWorker
 import com.snapword.app.worker.ReminderScheduler
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -22,6 +23,7 @@ class SnapWordApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         container = AppContainer(this)
         appScope.launch {
             runCatching { container.offlineDictionary.warmUp() }

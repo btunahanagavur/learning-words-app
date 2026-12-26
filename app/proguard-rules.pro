@@ -1,3 +1,6 @@
+# Paylaşılan hata kaydında satır numaraları okunabilsin
+-keepattributes SourceFile,LineNumberTable
+
 # Kotlinx Serialization
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.AnnotationsKt
