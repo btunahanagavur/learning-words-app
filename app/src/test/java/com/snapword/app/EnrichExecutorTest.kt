@@ -3,16 +3,34 @@ package com.snapword.app
 import com.snapword.app.data.local.toEntity
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.worker.EnrichExecutor
 import com.snapword.app.worker.EnrichStepOutcome
+import com.snapword.app.worker.SweepOutcome
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class EnrichExecutorTest {
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     /** S5: A word rejected/filtered by both providers is marked FAILED and sweep advances to the next word. */
     @Test
@@ -27,7 +45,7 @@ class EnrichExecutorTest {
             WordEntry(word = "resilient", turkish = "dayanıklı", enrichState = WordEntry.ENRICH_PENDING, createdAt = now + 1, updatedAt = now + 1).toEntity()
         )
 
-        val shouldRetry = EnrichExecutor.runSweep(
+        val outcome = EnrichExecutor.runSweep(
             ids = listOf(badId, goodId),
             repo = repo,
             delayBetweenMs = 0L
@@ -47,7 +65,7 @@ class EnrichExecutorTest {
             )
         }
 
-        assertFalse("Sweep must not retry when only a single word failed permanently", shouldRetry)
+        assertEquals("Sweep must complete cleanly when only a single word failed permanently", SweepOutcome.DONE, outcome)
         assertEquals(WordEntry.ENRICH_FAILED, repo.getById(badId)?.enrichState)
         assertEquals(WordEntry.ENRICH_DONE, repo.getById(goodId)?.enrichState)
         assertEquals("dirençli", repo.getById(goodId)?.turkish)
@@ -66,7 +84,7 @@ class EnrichExecutorTest {
         )
         var visited = 0
 
-        val shouldRetry = EnrichExecutor.runSweep(
+        val outcome = EnrichExecutor.runSweep(
             ids = listOf(firstId, secondId),
             repo = repo,
             delayBetweenMs = 0L
@@ -86,7 +104,7 @@ class EnrichExecutorTest {
             )
         }
 
-        assertTrue("Sweep must request retry on transient error", shouldRetry)
+        assertEquals("Sweep must request retry on transient error", SweepOutcome.RETRY, outcome)
         assertEquals("Sweep must stop at first transient error", 1, visited)
         assertEquals(WordEntry.ENRICH_PENDING, repo.getById(firstId)?.enrichState)
         assertEquals(WordEntry.ENRICH_PENDING, repo.getById(secondId)?.enrichState)
@@ -123,5 +141,63 @@ class EnrichExecutorTest {
         )
         assertEquals(EnrichStepOutcome.RETRYABLE_ERROR, offlineOutcome)
         assertEquals(WordEntry.ENRICH_PENDING, repo.getById(offlineId)?.enrichState)
+    }
+
+    /** T1: Plain-text imported meaning stays intact while AI fills only blank fields. */
+    @Test
+    fun plainTextImportedMeaningIsNotOverwrittenByAi() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val parsed = BackupManager.parsePlainText("resilient = dayanıklı", now = 1_000L)
+        repo.importWords(parsed)
+        val row = repo.getAllWordsOnce().single()
+
+        val outcome = EnrichExecutor.enrichRow(
+            row = row,
+            repo = repo,
+            apiKey = "key",
+            model = "gemini-3.5-flash-lite",
+            aiTranslate = { w, _, _, _, _ ->
+                WordEntry(
+                    word = w,
+                    turkish = "dirençli",
+                    level = "B2",
+                    phonetic = "/rɪˈzɪl.jənt/",
+                    exampleEn = "She is resilient.",
+                    exampleTr = "O dayanıklıdır."
+                )
+            }
+        )
+
+        assertEquals(EnrichStepOutcome.DONE, outcome)
+        val updated = repo.getById(row.id)!!
+        assertEquals("dayanıklı", updated.turkish)
+        assertEquals("B2", updated.level)
+        assertEquals("/rɪˈzɪl.jənt/", updated.phonetic)
+        assertEquals("She is resilient.", updated.exampleEn)
+        assertEquals("O dayanıklıdır.", updated.exampleTr)
+        assertEquals(WordEntry.ENRICH_DONE, updated.enrichState)
+    }
+
+    /** T5: CONFIG_ERROR returns SweepOutcome.STOP so worker does not chain subsequent batches. */
+    @Test
+    fun runSweepReturnsStopOnConfigError() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val id1 = dao.insertWord(WordEntry(word = "first", turkish = "ilk", enrichState = WordEntry.ENRICH_PENDING).toEntity())
+        val id2 = dao.insertWord(WordEntry(word = "second", turkish = "ikinci", enrichState = WordEntry.ENRICH_PENDING).toEntity())
+        var visited = 0
+
+        val outcome = EnrichExecutor.runSweep(
+            ids = listOf(id1, id2),
+            repo = repo,
+            delayBetweenMs = 0L
+        ) {
+            visited++
+            EnrichStepOutcome.CONFIG_ERROR
+        }
+
+        assertEquals(SweepOutcome.STOP, outcome)
+        assertEquals(1, visited)
     }
 }

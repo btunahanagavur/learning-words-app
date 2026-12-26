@@ -1,6 +1,8 @@
 package com.snapword.app
 
 import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.BackupReview
+import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -82,15 +84,102 @@ class BackupManagerTest {
             ephemeral: geçici
             give up - vazgeçmek
         """.trimIndent()
-        val parsed = BackupManager.parsePlainText(raw)
+        val parsed = BackupManager.parsePlainText(raw, now = 5_000L)
         assertEquals(3, parsed.size)
         assertEquals("ubiquitous", parsed[0].word)
         assertEquals("sıfat", parsed[0].partOfSpeech)
         assertEquals("Phones are ubiquitous.", parsed[0].exampleEn)
         assertEquals(WordEntry.ENRICH_PENDING, parsed[0].enrichState)
+        assertEquals(5_000L, parsed[0].createdAt)
+        assertTrue("T1: updatedAt must exceed createdAt so AI does not overwrite user text", parsed[0].updatedAt > parsed[0].createdAt)
         assertEquals("ephemeral", parsed[1].word)
         assertEquals(WordEntry.ENRICH_PENDING, parsed[1].enrichState)
+        assertTrue(parsed[1].updatedAt > parsed[1].createdAt)
         assertEquals("give up", parsed[2].word)
+    }
+
+    /** T3: Legacy v1/v2 backups upgrade learned srsReps to >= 2 and stagger overdue dueAt across 14 days. */
+    @Test
+    fun parseLegacyBackupNormalizesLearnedRepsAndSpreadsOverdueDates() {
+        val now = 100 * Srs.DAY_MS
+        val pastDue = now - 10 * Srs.DAY_MS
+        val legacyJson = """
+            {
+              "version": 2,
+              "exportedAt": $now,
+              "words": [
+                {"word": "one", "turkish": "bir", "learned": true, "srsReps": 0, "dueAt": $pastDue},
+                {"word": "two", "turkish": "iki", "learned": true, "srsReps": 1, "dueAt": $pastDue},
+                {"word": "three", "turkish": "üç", "learned": true, "srsReps": 0, "dueAt": $pastDue}
+              ]
+            }
+        """.trimIndent()
+
+        val parsed = BackupManager.parseJson(legacyJson, now = now)
+        assertEquals(3, parsed.size)
+        assertEquals(2, parsed[0].srsReps)
+        assertEquals(2, parsed[1].srsReps)
+        assertEquals(2, parsed[2].srsReps)
+        assertEquals(now, parsed[0].dueAt)
+        assertEquals(now + 1 * Srs.DAY_MS, parsed[1].dueAt)
+        assertEquals(now + 2 * Srs.DAY_MS, parsed[2].dueAt)
+
+        // Raw array format is also treated as legacy (< 3).
+        val rawArr = """[{"word": "alpha", "turkish": "alfa", "learned": true, "srsReps": 0, "dueAt": $pastDue}]"""
+        val rawParsed = BackupManager.parseJson(rawArr, now = now)
+        assertEquals(2, rawParsed[0].srsReps)
+        assertEquals(now, rawParsed[0].dueAt)
+    }
+
+    /** T4: v4 JSON round-trip preserves review history including grade, prevInterval, and ease. */
+    @Test
+    fun v4JsonRoundTripPreservesReviewsWithFsrsFields() {
+        val reviews = listOf(
+            BackupReview(
+                word = "resilient",
+                reviewedAt = 12_345L,
+                correct = true,
+                kind = "review",
+                grade = "GOOD",
+                prevInterval = 4,
+                ease = 2.6
+            ),
+            BackupReview(
+                word = "resilient",
+                reviewedAt = 23_456L,
+                correct = false,
+                kind = "quiz",
+                grade = "",
+                prevInterval = 0,
+                ease = 2.5
+            )
+        )
+        val json = BackupManager.exportJson(sampleWords, reviews = reviews, now = 999L)
+        assertTrue(json.contains("\"version\": 4"))
+        val parsed = BackupManager.parseBackup(json, now = 999L)
+        assertEquals(1, parsed.words.size)
+        assertEquals(2, parsed.reviews.size)
+        assertEquals(reviews[0], parsed.reviews[0])
+        assertEquals(reviews[1], parsed.reviews[1])
+    }
+
+    /** P2: Literal English word "null" survives JSON export/import while JSON null stays empty string. */
+    @Test
+    fun parseBackupPreservesEnglishWordNull() {
+        val words = listOf(WordEntry(word = "null", turkish = "geçersiz, boş"))
+        val exported = BackupManager.exportJson(words, now = 100L)
+        val parsed = BackupManager.parseBackup(exported, now = 100L)
+        assertEquals(1, parsed.words.size)
+        assertEquals("null", parsed.words[0].word)
+        assertEquals("geçersiz, boş", parsed.words[0].turkish)
+
+        val jsonWithRealNull = """
+            {"version": 4, "exportedAt": 100, "words": [{"word": "null", "turkish": "boş", "phonetic": null}]}
+        """.trimIndent()
+        val parsedNullField = BackupManager.parseBackup(jsonWithRealNull, now = 100L)
+        assertEquals(1, parsedNullField.words.size)
+        assertEquals("null", parsedNullField.words[0].word)
+        assertEquals("", parsedNullField.words[0].phonetic)
     }
 
     @Test

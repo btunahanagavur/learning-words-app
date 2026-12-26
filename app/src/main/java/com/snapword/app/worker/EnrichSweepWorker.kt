@@ -32,10 +32,20 @@ class EnrichSweepWorker(
         val before = if (includeRecent) Long.MAX_VALUE else System.currentTimeMillis() - GRACE_PERIOD_MS
         val ids = repo.getPendingWordIds(before = before, limit = BATCH_LIMIT)
 
-        val shouldRetry = EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
-            EnrichExecutor.enrichRow(row, repo, prefs)
+        return when (
+            EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
+                EnrichExecutor.enrichRow(row, repo, prefs)
+            }
+        ) {
+            SweepOutcome.STOP -> Result.success()
+            SweepOutcome.RETRY -> if (runAttemptCount < 3) Result.retry() else Result.success()
+            SweepOutcome.DONE -> {
+                if (ids.size == BATCH_LIMIT) {
+                    enqueueNextBatch(applicationContext, includeRecent)
+                }
+                Result.success()
+            }
         }
-        return if (shouldRetry && runAttemptCount < 3) Result.retry() else Result.success()
     }
 
     companion object {
@@ -56,6 +66,21 @@ class EnrichSweepWorker(
             runCatching {
                 WorkManager.getInstance(context.applicationContext)
                     .enqueueUniqueWork(UNIQUE_WORK_NAME, policy, req)
+            }
+        }
+
+        fun enqueueNextBatch(context: Context, includeRecent: Boolean) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val req = OneTimeWorkRequestBuilder<EnrichSweepWorker>()
+                .setConstraints(constraints)
+                .setInitialDelay(1, TimeUnit.MINUTES)
+                .setInputData(workDataOf(KEY_INCLUDE_RECENT to includeRecent))
+                .build()
+            runCatching {
+                WorkManager.getInstance(context.applicationContext)
+                    .enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
             }
         }
 

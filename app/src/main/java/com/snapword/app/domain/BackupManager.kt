@@ -8,12 +8,27 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 
 /**
- * Kelime defterini JSON (v3 tam yedek), CSV, Anki TSV ve düz metin olarak dışa/içe aktarır.
+ * Kelime defterini JSON (v4 tam yedek), CSV, Anki TSV ve düz metin olarak dışa/içe aktarır.
  * Tamamen pure Kotlin + kotlinx.serialization kullanır.
  */
+data class BackupReview(
+    val word: String,
+    val reviewedAt: Long,
+    val correct: Boolean,
+    val kind: String = "review",
+    val grade: String = "",
+    val prevInterval: Int = 0,
+    val ease: Double = Srs.DEFAULT_EASE
+)
+
+data class ParsedBackup(
+    val words: List<WordEntry>,
+    val reviews: List<BackupReview> = emptyList()
+)
+
 object BackupManager {
 
-    private const val BACKUP_VERSION = 3
+    private const val BACKUP_VERSION = 4
 
     private val VALID_ENRICH_STATES = setOf(
         WordEntry.ENRICH_PENDING,
@@ -57,13 +72,29 @@ object BackupManager {
     )
 
     @Serializable
+    private data class BackupReviewDto(
+        val word: String,
+        val reviewedAt: Long,
+        val correct: Boolean,
+        val kind: String = "review",
+        val grade: String = "",
+        val prevInterval: Int = 0,
+        val ease: Double = Srs.DEFAULT_EASE
+    )
+
+    @Serializable
     private data class BackupEnvelopeDto(
         val version: Int = BACKUP_VERSION,
         val exportedAt: Long,
-        val words: List<BackupWordDto>
+        val words: List<BackupWordDto>,
+        val reviews: List<BackupReviewDto> = emptyList()
     )
 
-    fun exportJson(words: List<WordEntry>, now: Long = System.currentTimeMillis()): String {
+    fun exportJson(
+        words: List<WordEntry>,
+        reviews: List<BackupReview> = emptyList(),
+        now: Long = System.currentTimeMillis()
+    ): String {
         val dto = BackupEnvelopeDto(
             version = BACKUP_VERSION,
             exportedAt = now,
@@ -95,16 +126,29 @@ object BackupManager {
                     suspended = w.suspended,
                     enrichState = w.enrichState
                 )
+            },
+            reviews = reviews.map { r ->
+                BackupReviewDto(
+                    word = r.word,
+                    reviewedAt = r.reviewedAt,
+                    correct = r.correct,
+                    kind = r.kind,
+                    grade = r.grade,
+                    prevInterval = r.prevInterval,
+                    ease = r.ease
+                )
             }
         )
         return prettyJson.encodeToString(dto)
     }
 
-    /** v1/v2/v3 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
-    fun parseJson(json: String, now: Long = System.currentTimeMillis()): List<WordEntry> {
+    /** v1/v2/v3/v4 nesne (`{ "words": [...], "reviews": [...] }`) veya doğrudan dizi (`[...]`) JSON yedeğini okur. */
+    fun parseBackup(json: String, now: Long = System.currentTimeMillis()): ParsedBackup {
         val trimmed = json.trim().removePrefix("\uFEFF")
         val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
             .getOrElse { throw IllegalArgumentException("Geçersiz JSON yedek dosyası.") }
+
+        val legacy = (element as? JsonObject)?.optInt("version", 1)?.let { it < 3 } ?: true
 
         val arr: JsonArray = when (element) {
             is JsonObject -> element["words"]?.jsonArray
@@ -113,48 +157,81 @@ object BackupManager {
             else -> throw IllegalArgumentException("Geçersiz JSON yedek dosyası.")
         }
 
-        val result = mutableListOf<WordEntry>()
+        val words = mutableListOf<WordEntry>()
         for (item in arr) {
             val obj = item as? JsonObject ?: continue
-            val word = obj.optString("word").trim()
-            val turkish = obj.optString("turkish").trim()
+            val word = obj.optRawString("word")
+            val turkish = obj.optRawString("turkish")
             if (word.isEmpty() || turkish.isEmpty()) continue
             val ease = obj.optDouble("srsEase", Srs.DEFAULT_EASE)
                 .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
-            val enrichState = obj.optString("enrichState")
+            val enrichState = obj.optRawString("enrichState")
                 .takeIf { it in VALID_ENRICH_STATES } ?: WordEntry.ENRICH_DONE
-            result.add(
+            val learned = obj.optBoolean("learned", false)
+            val reps = obj.optInt("srsReps", 0).coerceAtLeast(0)
+            val due = obj.optLong("dueAt", now)
+            words.add(
                 WordEntry(
                     word = word,
-                    phonetic = obj.optString("phonetic"),
-                    partOfSpeech = obj.optString("partOfSpeech"),
+                    phonetic = obj.optRawString("phonetic"),
+                    partOfSpeech = obj.optRawString("partOfSpeech"),
                     turkish = turkish,
-                    exampleEn = obj.optString("exampleEn"),
-                    exampleTr = obj.optString("exampleTr"),
-                    synonyms = obj.optString("synonyms"),
-                    antonyms = obj.optString("antonyms"),
-                    level = obj.optString("level"),
-                    note = obj.optString("note"),
-                    tags = obj.optString("tags"),
-                    learned = obj.optBoolean("learned", false),
+                    exampleEn = obj.optRawString("exampleEn"),
+                    exampleTr = obj.optRawString("exampleTr"),
+                    synonyms = obj.optRawString("synonyms"),
+                    antonyms = obj.optRawString("antonyms"),
+                    level = obj.optRawString("level"),
+                    note = obj.optRawString("note"),
+                    tags = obj.optRawString("tags"),
+                    learned = learned,
                     lookupCount = obj.optInt("lookupCount", 1).coerceAtLeast(1),
                     createdAt = obj.optLong("createdAt", now),
                     updatedAt = obj.optLong("updatedAt", now),
                     srsInterval = obj.optInt("srsInterval", 0).coerceAtLeast(0),
                     srsEase = ease,
-                    srsReps = obj.optInt("srsReps", 0).coerceAtLeast(0),
-                    dueAt = obj.optLong("dueAt", now),
+                    srsReps = if (learned) maxOf(reps, 2) else reps,
+                    dueAt = if (legacy && learned && due < now) now + (words.size % 14) * Srs.DAY_MS else due,
                     lastReviewedAt = obj.optLong("lastReviewedAt", 0L),
                     correctCount = obj.optInt("correctCount", 0).coerceAtLeast(0),
                     wrongCount = obj.optInt("wrongCount", 0).coerceAtLeast(0),
-                    contextSentence = obj.optString("contextSentence"),
+                    contextSentence = obj.optRawString("contextSentence"),
                     suspended = obj.optBoolean("suspended", false),
                     enrichState = enrichState
                 )
             )
         }
-        return result
+
+        val reviews = mutableListOf<BackupReview>()
+        val reviewArr = if (element is JsonObject) element["reviews"] as? JsonArray else null
+        if (reviewArr != null) {
+            for (item in reviewArr) {
+                val obj = item as? JsonObject ?: continue
+                val word = obj.optRawString("word")
+                val reviewedAt = obj.optLong("reviewedAt", 0L)
+                if (word.isEmpty() || reviewedAt <= 0L) continue
+                val ease = obj.optDouble("ease", Srs.DEFAULT_EASE)
+                    .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
+                val kind = obj.optRawString("kind").ifBlank { "review" }
+                reviews.add(
+                    BackupReview(
+                        word = word,
+                        reviewedAt = reviewedAt,
+                        correct = obj.optBoolean("correct", false),
+                        kind = kind,
+                        grade = obj.optRawString("grade"),
+                        prevInterval = obj.optInt("prevInterval", 0).coerceAtLeast(0),
+                        ease = ease
+                    )
+                )
+            }
+        }
+
+        return ParsedBackup(words = words, reviews = reviews)
     }
+
+    /** v1/v2/v3/v4 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
+    fun parseJson(json: String, now: Long = System.currentTimeMillis()): List<WordEntry> =
+        parseBackup(json, now).words
 
     /**
      * Düz metin / pano yedeğini ayrıştırır:
@@ -195,7 +272,7 @@ object BackupManager {
                     partOfSpeech = pos,
                     turkish = turkish,
                     createdAt = now,
-                    updatedAt = now,
+                    updatedAt = now + 1, // T1: user-authored content; AI only fills blank fields
                     dueAt = now,
                     enrichState = WordEntry.ENRICH_PENDING
                 )

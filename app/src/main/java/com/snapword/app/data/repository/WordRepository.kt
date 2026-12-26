@@ -4,10 +4,12 @@ import com.snapword.app.data.local.DailyReviewStatRow
 import com.snapword.app.data.local.ReviewLogEntity
 import com.snapword.app.data.local.WordDao
 import com.snapword.app.data.local.toEntity
+import com.snapword.app.domain.BackupReview
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.DayActivity
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.ImportStats
+import com.snapword.app.domain.ParsedBackup
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.SortMode
 import com.snapword.app.domain.Srs
@@ -613,12 +615,30 @@ class WordRepository(
                         } else {
                             existing.enrichState
                         }
-                        val merged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
+                        val textMerged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
                             note = existing.note.ifBlank { incoming.note },
                             contextSentence = existing.contextSentence.ifBlank { incoming.contextSentence },
                             enrichState = mergedEnrichState,
                             updatedAt = maxOf(existing.updatedAt, incoming.updatedAt)
                         )
+                        val takeProgress = incoming.lastReviewedAt > existing.lastReviewedAt ||
+                            (incoming.lastReviewedAt == existing.lastReviewedAt && incoming.srsInterval > existing.srsInterval)
+                        val merged = if (!takeProgress) {
+                            textMerged
+                        } else {
+                            textMerged.copy(
+                                learned = incoming.learned,
+                                suspended = incoming.suspended,
+                                srsInterval = incoming.srsInterval,
+                                srsEase = incoming.srsEase,
+                                srsReps = incoming.srsReps,
+                                dueAt = incoming.dueAt,
+                                lastReviewedAt = incoming.lastReviewedAt,
+                                correctCount = maxOf(existing.correctCount, incoming.correctCount),
+                                wrongCount = maxOf(existing.wrongCount, incoming.wrongCount),
+                                lookupCount = maxOf(existing.lookupCount, incoming.lookupCount)
+                            )
+                        }
                         val mergedEntity = merged.toEntity()
                         dao.updateWord(mergedEntity)
                         existingByKey[key] = mergedEntity
@@ -629,6 +649,57 @@ class WordRepository(
         }
         requestWidgetRefresh()
         ImportStats(added = added, updated = updated, skipped = skipped)
+    }
+
+    suspend fun getBackupReviewsOnce(): List<BackupReview> = withContext(Dispatchers.IO) {
+        val wordById = dao.getAllWordsOnce().associate { it.id to it.word }
+        dao.getAllReviewsOnce().mapNotNull { r ->
+            val word = wordById[r.wordId] ?: return@mapNotNull null
+            BackupReview(
+                word = word,
+                reviewedAt = r.reviewedAt,
+                correct = r.correct,
+                kind = r.kind,
+                grade = r.grade,
+                prevInterval = r.prevInterval,
+                ease = r.ease
+            )
+        }
+    }
+
+    suspend fun importBackup(backup: ParsedBackup): ImportStats = withContext(Dispatchers.IO) {
+        val wordStats = importWords(backup.words)
+        if (backup.reviews.isEmpty()) return@withContext wordStats
+
+        val idByKey = dao.getAllWordsOnce().associate { it.wordLower to it.id }
+        val seen = HashSet<Triple<Long, Long, String>>()
+        var reviewsAdded = 0
+
+        for (chunk in backup.reviews.chunked(200)) {
+            txRunner.run {
+                for (rev in chunk) {
+                    val wordId = idByKey[SearchFold.normalizeKey(rev.word)] ?: continue
+                    if (rev.reviewedAt <= 0L) continue
+                    val kind = rev.kind.ifBlank { "review" }
+                    if (!seen.add(Triple(wordId, rev.reviewedAt, kind))) continue
+                    if (dao.countMatchingReview(wordId, rev.reviewedAt, kind) > 0) continue
+                    val ease = rev.ease.takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
+                    dao.insertReview(
+                        ReviewLogEntity(
+                            wordId = wordId,
+                            reviewedAt = rev.reviewedAt,
+                            correct = rev.correct,
+                            kind = kind,
+                            grade = rev.grade,
+                            prevInterval = rev.prevInterval.coerceAtLeast(0),
+                            ease = ease
+                        )
+                    )
+                    reviewsAdded++
+                }
+            }
+        }
+        wordStats.copy(reviewsAdded = reviewsAdded)
     }
 
     private fun requestWidgetRefresh() {

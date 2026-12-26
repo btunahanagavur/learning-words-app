@@ -14,21 +14,30 @@ import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.SentenceLookupEvent
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.BackupReview
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.WordEntry
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicLong
 
@@ -144,6 +153,12 @@ internal class FakeWordDao(
         publish()
     }
 
+    override suspend fun getAllReviewsOnce(): List<ReviewLogEntity> =
+        reviews.sortedBy { it.reviewedAt }
+
+    override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int =
+        reviews.count { it.wordId == wordId && it.reviewedAt == reviewedAt && it.kind == kind }
+
     override suspend fun insertReview(review: ReviewLogEntity): Long {
         val id = reviews.size + 1L
         reviews.add(review.copy(id = id))
@@ -176,7 +191,18 @@ internal class FakeWordDao(
     }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TranslationPipelineTest {
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     /**
      * Mandatory Regression Test #1 (P0-1):
@@ -778,5 +804,157 @@ class TranslationPipelineTest {
         val result = pipeline.fillMissingFields(WordEntry(word = "resilient", turkish = ""))
         assertEquals("dayanıklı", result.turkish)
         assertEquals("/rɪˈzɪl.jənt/", result.phonetic)
+    }
+
+    /** T2: Importing backup over a freshly looked-up word adopts the backup's more advanced SRS progress. */
+    @Test
+    fun importWordsAdoptsMoreAdvancedProgressForExistingWord() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val existingId = dao.insertWord(
+            WordEntry(
+                word = "resilient",
+                turkish = "dayanıklı",
+                learned = false,
+                srsInterval = 0,
+                srsReps = 0,
+                srsEase = 2.5,
+                dueAt = 100L,
+                lastReviewedAt = 0L,
+                correctCount = 1,
+                wrongCount = 2,
+                lookupCount = 3,
+                createdAt = 100L,
+                updatedAt = 200L
+            ).toEntity()
+        )
+
+        val backupEntry = WordEntry(
+            word = "resilient",
+            turkish = "dirençli",
+            learned = true,
+            suspended = true,
+            srsInterval = 30,
+            srsReps = 4,
+            srsEase = 2.7,
+            dueAt = 90_000L,
+            lastReviewedAt = 5_000L,
+            correctCount = 6,
+            wrongCount = 1,
+            lookupCount = 2,
+            createdAt = 50L,
+            updatedAt = 5_000L
+        )
+        val stats = repo.importWords(listOf(backupEntry))
+        assertEquals(0, stats.added)
+        assertEquals(1, stats.updated)
+
+        val merged = repo.getById(existingId)!!
+        assertEquals(100L, merged.createdAt) // Must preserve existing createdAt
+        assertTrue(merged.learned)
+        assertTrue(merged.suspended)
+        assertEquals(30, merged.srsInterval)
+        assertEquals(4, merged.srsReps)
+        assertEquals(2.7, merged.srsEase, 0.001)
+        assertEquals(90_000L, merged.dueAt)
+        assertEquals(5_000L, merged.lastReviewedAt)
+        assertEquals(6, merged.correctCount)
+        assertEquals(2, merged.wrongCount)
+        assertEquals(3, merged.lookupCount)
+    }
+
+    /** T2: When local word has newer review progress than backup, local progress is preserved. */
+    @Test
+    fun importWordsKeepsLocalProgressWhenLocalIsNewer() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+        val existingId = dao.insertWord(
+            WordEntry(
+                word = "anchor",
+                turkish = "çapa",
+                learned = true,
+                srsInterval = 40,
+                srsReps = 5,
+                srsEase = 2.8,
+                dueAt = 100_000L,
+                lastReviewedAt = 9_000L,
+                correctCount = 10,
+                wrongCount = 1,
+                lookupCount = 4
+            ).toEntity()
+        )
+
+        val olderBackup = WordEntry(
+            word = "anchor",
+            turkish = "dayanak",
+            learned = false,
+            srsInterval = 10,
+            srsReps = 2,
+            srsEase = 2.3,
+            dueAt = 20_000L,
+            lastReviewedAt = 5_000L,
+            correctCount = 2,
+            wrongCount = 5,
+            lookupCount = 1
+        )
+        repo.importWords(listOf(olderBackup))
+
+        val merged = repo.getById(existingId)!!
+        assertTrue(merged.learned)
+        assertEquals(40, merged.srsInterval)
+        assertEquals(5, merged.srsReps)
+        assertEquals(2.8, merged.srsEase, 0.001)
+        assertEquals(100_000L, merged.dueAt)
+        assertEquals(9_000L, merged.lastReviewedAt)
+        assertEquals(10, merged.correctCount)
+        assertEquals(1, merged.wrongCount)
+        assertEquals(4, merged.lookupCount)
+    }
+
+    /** T4: Importing a v4 backup restores review logs once without duplicating on second import. */
+    @Test
+    fun importBackupRestoresReviewsWithoutDuplicatesOnReimport() = runTest {
+        val words = listOf(WordEntry(word = "resilient", turkish = "dayanıklı"))
+        val reviews = listOf(
+            BackupReview(
+                word = "resilient",
+                reviewedAt = 1_000L,
+                correct = true,
+                kind = "review",
+                grade = "GOOD",
+                prevInterval = 3,
+                ease = 2.6
+            ),
+            BackupReview(
+                word = "Resilient",
+                reviewedAt = 2_000L,
+                correct = false,
+                kind = "quiz",
+                grade = "",
+                prevInterval = 0,
+                ease = 2.5
+            )
+        )
+        val json = BackupManager.exportJson(words, reviews = reviews, now = 3_000L)
+        val parsed = BackupManager.parseBackup(json, now = 3_000L)
+
+        val dao = FakeWordDao()
+        val repo = WordRepository(dao)
+
+        val firstImport = repo.importBackup(parsed)
+        assertEquals(1, firstImport.added)
+        assertEquals(2, firstImport.reviewsAdded)
+        val stored = repo.getBackupReviewsOnce()
+        assertEquals(2, stored.size)
+        assertEquals("GOOD", stored[0].grade)
+        assertEquals(3, stored[0].prevInterval)
+        assertEquals(2.6, stored[0].ease, 0.001)
+        assertEquals("quiz", stored[1].kind)
+
+        val secondImport = repo.importBackup(parsed)
+        assertEquals(0, secondImport.added)
+        assertEquals(1, secondImport.updated)
+        assertEquals(0, secondImport.reviewsAdded)
+        assertEquals(2, repo.getBackupReviewsOnce().size)
     }
 }

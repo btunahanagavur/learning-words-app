@@ -73,7 +73,8 @@ data class UpsertResult(
 data class ImportStats(
     val added: Int,
     val updated: Int,
-    val skipped: Int
+    val skipped: Int,
+    val reviewsAdded: Int = 0
 )
 
 data class DayActivity(

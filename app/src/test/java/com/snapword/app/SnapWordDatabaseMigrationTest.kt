@@ -337,6 +337,12 @@ class SnapWordDatabaseMigrationTest {
             assertEquals(1, daily.size)
             assertEquals(1, daily[0].total)
             assertEquals(1, daily[0].correct)
+
+            val allReviews = dao.getAllReviewsOnce()
+            assertEquals(1, allReviews.size)
+            assertEquals("GOOD", allReviews[0].grade)
+            assertEquals(1, dao.countMatchingReview(id, now, "review"))
+            assertEquals(0, dao.countMatchingReview(id, now + 1, "review"))
         } finally {
             db.close()
         }

@@ -16,6 +16,14 @@ fun JsonObject.optString(key: String): String =
         ?.takeIf { it != "null" }
         .orEmpty()
 
+/** Preserves literal `"null"` string values (e.g., the English word "null") while skipping JSON `null`. */
+fun JsonObject.optRawString(key: String): String =
+    (this[key] as? JsonPrimitive)
+        ?.takeIf { it !is JsonNull }
+        ?.content
+        ?.trim()
+        .orEmpty()
+
 fun JsonObject.optBoolean(key: String, default: Boolean): Boolean =
     (this[key] as? JsonPrimitive)?.booleanOrNull ?: default
 

@@ -27,6 +27,12 @@ internal enum class EnrichStepOutcome {
     WORD_ERROR
 }
 
+internal enum class SweepOutcome {
+    DONE,
+    RETRY,
+    STOP
+}
+
 internal object EnrichExecutor {
     private const val AI_TIMEOUT_MS = 8_000L
     private const val FREE_FALLBACK_TIMEOUT_MS = 4_000L
@@ -191,7 +197,7 @@ internal object EnrichExecutor {
         repo: WordRepository,
         delayBetweenMs: Long = 350L,
         enrichOne: suspend (WordEntry) -> EnrichStepOutcome
-    ): Boolean {
+    ): SweepOutcome {
         ids.forEachIndexed { index, id ->
             val row = repo.getById(id) ?: return@forEachIndexed
             if (row.enrichState != WordEntry.ENRICH_PENDING) return@forEachIndexed
@@ -205,12 +211,12 @@ internal object EnrichExecutor {
                 EnrichStepOutcome.WORD_ERROR -> {
                     // Continue past this word so remaining queue items are still processed.
                 }
-                EnrichStepOutcome.CONFIG_ERROR -> return false
+                EnrichStepOutcome.CONFIG_ERROR -> return SweepOutcome.STOP
                 EnrichStepOutcome.PARTIAL_PENDING_RETRY,
-                EnrichStepOutcome.RETRYABLE_ERROR -> return true
+                EnrichStepOutcome.RETRYABLE_ERROR -> return SweepOutcome.RETRY
             }
         }
-        return false
+        return SweepOutcome.DONE
     }
 }
 

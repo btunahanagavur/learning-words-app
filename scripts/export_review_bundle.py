@@ -67,7 +67,7 @@ def main() -> int:
     out = Path(args.out)
 
     sections = [
-        "# SnapWord v4.5 — Architecture & Core Source Bundle",
+        "# SnapWord v4.6 — Architecture & Core Source Bundle",
         "",
         "> Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.",
         "> `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.",
@@ -75,10 +75,10 @@ def main() -> int:
         "## Stack Summary",
         "- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, exact release-task signing guard)",
         "- **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes, `rememberSaveable` `AddEditWordSheet`, per-card `key` flip + `FlashcardViewModel` requestedPractice/updated-reinsert)",
-        "- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v3 (including `enrichState`, `suspended`, `contextSentence`) + truncated `\"wt\"` SAF exports",
-        "- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` with `lockWord`, `isTransient`/`isRateLimit`, `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback)",
+        "- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v4 (words + `reviews` history, `optRawString` preserving literal `\"null\"`, legacy v1/v2 SRS normalization, user-authored plain-text `updatedAt = now + 1`, SRS progress merge on import) + truncated `\"wt\"` SAF exports",
+        "- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` with `lockWord`, `isTransient`/`isRateLimit`, HTTP `500..599` retry, mixed fallback transient preservation, `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback)",
         "- **Security:** Android Keystore AES-256-GCM (`SecretStore`, `keyTouched` safe save + explicit remove button) + privacy-safe `ClipboardReader` + centered single-sentence masked context",
-        "- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`, sequential `EnrichSweepWorker` advancing past `WORD_ERROR` while retrying service errors), Quick Settings Tile, Home Widget",
+        "- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`, chained sequential `EnrichSweepWorker` with `SweepOutcome` STOP/RETRY/DONE + JSON import sweep trigger), Quick Settings Tile, Home Widget",
         "",
         "## Included Files",
     ]

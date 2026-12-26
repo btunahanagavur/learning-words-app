@@ -114,6 +114,12 @@ interface WordDao {
     @Query("DELETE FROM words WHERE id = :id")
     suspend fun deleteWordById(id: Long)
 
+    @Query("SELECT * FROM reviews ORDER BY reviewed_at ASC")
+    suspend fun getAllReviewsOnce(): List<ReviewLogEntity>
+
+    @Query("SELECT COUNT(*) FROM reviews WHERE word_id = :wordId AND reviewed_at = :reviewedAt AND kind = :kind")
+    suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int
+
     @Insert
     suspend fun insertReview(review: ReviewLogEntity): Long
 

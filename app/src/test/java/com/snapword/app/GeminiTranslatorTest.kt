@@ -1,9 +1,17 @@
 package com.snapword.app
 
 import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.LookupException
 import com.snapword.app.domain.WordFormat
+import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -110,5 +118,58 @@ class GeminiTranslatorTest {
         val raw = """{ "translation": "Merhaba dünya.", "keyWords": [] }"""
         val parsed = GeminiTranslator.parseSentenceResult(raw, "Hello world", wasTruncated = true)
         assertTrue(parsed.wasTruncated)
+    }
+
+    /** P2: Mixed 429 + HTTP 502 (retried twice) + malformed JSON on last model still surfaces isTransient & isRateLimit. */
+    @Test
+    fun callWithFallbackTreatsMixedRateLimit502AndBadJsonAsTransient() {
+        val callsByModel = mutableMapOf<String, Int>()
+        val jsonMedia = "application/json".toMediaType()
+        val mockClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val url = chain.request().url.toString()
+                val model = url.substringAfter("/models/").substringBefore(":")
+                val count = (callsByModel[model] ?: 0) + 1
+                callsByModel[model] = count
+                val (code, body) = when (model) {
+                    "gemini-3.5-flash-lite" -> 429 to """{"error":{"message":"rate limited"}}"""
+                    "gemma-4-31b-it" -> 502 to """{"error":{"message":"bad gateway"}}"""
+                    else -> 200 to """{"candidates":[{"content":{"parts":[{"text":"not-json"}]}}]}"""
+                }
+                Response.Builder()
+                    .request(chain.request())
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(code)
+                    .message("mock")
+                    .body(body.toResponseBody(jsonMedia))
+                    .build()
+            }
+            .build()
+
+        GeminiTranslator.clearCaches()
+        try {
+            var thrown: LookupException? = null
+            try {
+                runBlocking {
+                    GeminiTranslator.translate(
+                        word = "resilient",
+                        apiKey = "fake-key",
+                        model = "gemini-3.5-flash-lite",
+                        client = mockClient
+                    )
+                }
+            } catch (e: LookupException) {
+                thrown = e
+            }
+
+            assertNotNull("Expected LookupException to be thrown", thrown)
+            assertTrue("Mixed 429/502 + bad JSON must stay transient", thrown!!.isTransient)
+            assertTrue("Mixed error must retain rate-limit signal", thrown.isRateLimit)
+            assertEquals("HTTP 502 must be retried twice", 2, callsByModel["gemma-4-31b-it"])
+            assertEquals(1, callsByModel["gemini-3.5-flash-lite"])
+            assertEquals(1, callsByModel["gemini-3.6-flash"])
+        } finally {
+            GeminiTranslator.clearCaches()
+        }
     }
 }

@@ -253,6 +253,8 @@ object GeminiTranslator {
         val activeModels = allModels.filter { (rateLimitedUntil[it] ?: 0L) <= now }
         val modelsToTry = activeModels.ifEmpty { allModels }
         var lastError: LookupException? = null
+        var sawTransientOrRateLimit = false
+        var sawRateLimit = false
 
         for (candidateModel in modelsToTry) {
             val cacheKey = "$candidateModel|$initialThinkingLevel"
@@ -302,13 +304,16 @@ object GeminiTranslator {
                         }
                         e.code == 429 -> {
                             rateLimitedUntil[candidateModel] = System.currentTimeMillis() + RATE_LIMIT_COOLDOWN_MS
+                            sawRateLimit = true
+                            sawTransientOrRateLimit = true
                             lastError = LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isRateLimit = true
                             )
                             break@modelLoop
                         }
-                        (e.code == 500 || e.code == 503) && attempt < 2 -> {
+                        e.code in 500..599 && attempt < 2 -> {
+                            sawTransientOrRateLimit = true
                             delay(800L * attempt)
                             continue@modelLoop
                         }
@@ -316,7 +321,8 @@ object GeminiTranslator {
                             lastError = LookupException(friendlyHttpMessage(e.code, candidateModel, e.body))
                             break@modelLoop
                         }
-                        e.code == 500 || e.code == 503 -> {
+                        e.code in 500..599 -> {
+                            sawTransientOrRateLimit = true
                             lastError = LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isTransient = true
@@ -332,10 +338,17 @@ object GeminiTranslator {
                     }
                 } catch (e: LookupException) {
                     if (e.isConfigError || e.isNetworkOffline) throw e
+                    if (e.isRateLimit) {
+                        sawRateLimit = true
+                        sawTransientOrRateLimit = true
+                    } else if (e.isTransient) {
+                        sawTransientOrRateLimit = true
+                    }
                     lastError = e
                     break@modelLoop
                 } catch (_: SocketTimeoutException) {
                     if (attempt < 2) continue@modelLoop
+                    sawTransientOrRateLimit = true
                     lastError = LookupException(
                         "Sunucu zamanında yanıt vermedi. Tekrar dene.",
                         isTransient = true
@@ -353,7 +366,18 @@ object GeminiTranslator {
                 }
             }
         }
-        throw lastError ?: LookupException("Ücretsiz Gemini modellerine şu an ulaşılamıyor.")
+        val finalErr = lastError ?: LookupException(
+            "Ücretsiz Gemini modellerine şu an ulaşılamıyor.",
+            isTransient = true
+        )
+        if (sawTransientOrRateLimit && !finalErr.isTransient && !finalErr.isRateLimit) {
+            throw LookupException(
+                message = finalErr.message ?: "Ücretsiz Gemini modellerine şu an ulaşılamıyor.",
+                isRateLimit = sawRateLimit,
+                isTransient = true
+            )
+        }
+        throw finalErr
     }
 
     private class HttpError(val code: Int, val body: String) : Exception("HTTP $code")

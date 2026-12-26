@@ -1,4 +1,4 @@
-# SnapWord v4.5 — Architecture & Core Source Bundle
+# SnapWord v4.6 — Architecture & Core Source Bundle
 
 > Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.
 > `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.
@@ -6,10 +6,10 @@
 ## Stack Summary
 - **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, exact release-task signing guard)
 - **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes, `rememberSaveable` `AddEditWordSheet`, per-card `key` flip + `FlashcardViewModel` requestedPractice/updated-reinsert)
-- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v3 (including `enrichState`, `suspended`, `contextSentence`) + truncated `"wt"` SAF exports
-- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` with `lockWord`, `isTransient`/`isRateLimit`, `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback)
+- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v4 (words + `reviews` history, `optRawString` preserving literal `"null"`, legacy v1/v2 SRS normalization, user-authored plain-text `updatedAt = now + 1`, SRS progress merge on import) + truncated `"wt"` SAF exports
+- **Network:** Cancellable OkHttp `await()` + Kotlinx Serialization (`GeminiTranslator` with `lockWord`, `isTransient`/`isRateLimit`, HTTP `500..599` retry, mixed fallback transient preservation, `model|thinkingLevel` cache, 429 cooldown, 8s/4s split timeout fallback)
 - **Security:** Android Keystore AES-256-GCM (`SecretStore`, `keyTouched` safe save + explicit remove button) + privacy-safe `ClipboardReader` + centered single-sentence masked context
-- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`, sequential `EnrichSweepWorker` advancing past `WORD_ERROR` while retrying service errors), Quick Settings Tile, Home Widget
+- **Background:** WorkManager (`DailyReminderWorker`, `EnrichWordWorker`, chained sequential `EnrichSweepWorker` with `SweepOutcome` STOP/RETRY/DONE + JSON import sweep trigger), Quick Settings Tile, Home Widget
 
 ## Included Files
 - `app/build.gradle.kts`
@@ -75,8 +75,8 @@ android {
         applicationId = "com.snapword.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 500 + runNumber
-        versionName = if (runNumber > 0) "4.5.$runNumber" else "4.5"
+        versionCode = 600 + runNumber
+        versionName = if (runNumber > 0) "4.6.$runNumber" else "4.6"
     }
 
     androidResources {
@@ -528,7 +528,8 @@ data class UpsertResult(
 data class ImportStats(
     val added: Int,
     val updated: Int,
-    val skipped: Int
+    val skipped: Int,
+    val reviewsAdded: Int = 0
 )
 
 data class DayActivity(
@@ -800,6 +801,14 @@ fun JsonObject.optString(key: String): String =
         ?.takeIf { it != "null" }
         .orEmpty()
 
+/** Preserves literal `"null"` string values (e.g., the English word "null") while skipping JSON `null`. */
+fun JsonObject.optRawString(key: String): String =
+    (this[key] as? JsonPrimitive)
+        ?.takeIf { it !is JsonNull }
+        ?.content
+        ?.trim()
+        .orEmpty()
+
 fun JsonObject.optBoolean(key: String, default: Boolean): Boolean =
     (this[key] as? JsonPrimitive)?.booleanOrNull ?: default
 
@@ -922,12 +931,27 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 
 /**
- * Kelime defterini JSON (v3 tam yedek), CSV, Anki TSV ve düz metin olarak dışa/içe aktarır.
+ * Kelime defterini JSON (v4 tam yedek), CSV, Anki TSV ve düz metin olarak dışa/içe aktarır.
  * Tamamen pure Kotlin + kotlinx.serialization kullanır.
  */
+data class BackupReview(
+    val word: String,
+    val reviewedAt: Long,
+    val correct: Boolean,
+    val kind: String = "review",
+    val grade: String = "",
+    val prevInterval: Int = 0,
+    val ease: Double = Srs.DEFAULT_EASE
+)
+
+data class ParsedBackup(
+    val words: List<WordEntry>,
+    val reviews: List<BackupReview> = emptyList()
+)
+
 object BackupManager {
 
-    private const val BACKUP_VERSION = 3
+    private const val BACKUP_VERSION = 4
 
     private val VALID_ENRICH_STATES = setOf(
         WordEntry.ENRICH_PENDING,
@@ -971,13 +995,29 @@ object BackupManager {
     )
 
     @Serializable
+    private data class BackupReviewDto(
+        val word: String,
+        val reviewedAt: Long,
+        val correct: Boolean,
+        val kind: String = "review",
+        val grade: String = "",
+        val prevInterval: Int = 0,
+        val ease: Double = Srs.DEFAULT_EASE
+    )
+
+    @Serializable
     private data class BackupEnvelopeDto(
         val version: Int = BACKUP_VERSION,
         val exportedAt: Long,
-        val words: List<BackupWordDto>
+        val words: List<BackupWordDto>,
+        val reviews: List<BackupReviewDto> = emptyList()
     )
 
-    fun exportJson(words: List<WordEntry>, now: Long = System.currentTimeMillis()): String {
+    fun exportJson(
+        words: List<WordEntry>,
+        reviews: List<BackupReview> = emptyList(),
+        now: Long = System.currentTimeMillis()
+    ): String {
         val dto = BackupEnvelopeDto(
             version = BACKUP_VERSION,
             exportedAt = now,
@@ -1009,16 +1049,29 @@ object BackupManager {
                     suspended = w.suspended,
                     enrichState = w.enrichState
                 )
+            },
+            reviews = reviews.map { r ->
+                BackupReviewDto(
+                    word = r.word,
+                    reviewedAt = r.reviewedAt,
+                    correct = r.correct,
+                    kind = r.kind,
+                    grade = r.grade,
+                    prevInterval = r.prevInterval,
+                    ease = r.ease
+                )
             }
         )
         return prettyJson.encodeToString(dto)
     }
 
-    /** v1/v2/v3 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
-    fun parseJson(json: String, now: Long = System.currentTimeMillis()): List<WordEntry> {
+    /** v1/v2/v3/v4 nesne (`{ "words": [...], "reviews": [...] }`) veya doğrudan dizi (`[...]`) JSON yedeğini okur. */
+    fun parseBackup(json: String, now: Long = System.currentTimeMillis()): ParsedBackup {
         val trimmed = json.trim().removePrefix("\uFEFF")
         val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
             .getOrElse { throw IllegalArgumentException("Geçersiz JSON yedek dosyası.") }
+
+        val legacy = (element as? JsonObject)?.optInt("version", 1)?.let { it < 3 } ?: true
 
         val arr: JsonArray = when (element) {
             is JsonObject -> element["words"]?.jsonArray
@@ -1027,48 +1080,81 @@ object BackupManager {
             else -> throw IllegalArgumentException("Geçersiz JSON yedek dosyası.")
         }
 
-        val result = mutableListOf<WordEntry>()
+        val words = mutableListOf<WordEntry>()
         for (item in arr) {
             val obj = item as? JsonObject ?: continue
-            val word = obj.optString("word").trim()
-            val turkish = obj.optString("turkish").trim()
+            val word = obj.optRawString("word")
+            val turkish = obj.optRawString("turkish")
             if (word.isEmpty() || turkish.isEmpty()) continue
             val ease = obj.optDouble("srsEase", Srs.DEFAULT_EASE)
                 .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
-            val enrichState = obj.optString("enrichState")
+            val enrichState = obj.optRawString("enrichState")
                 .takeIf { it in VALID_ENRICH_STATES } ?: WordEntry.ENRICH_DONE
-            result.add(
+            val learned = obj.optBoolean("learned", false)
+            val reps = obj.optInt("srsReps", 0).coerceAtLeast(0)
+            val due = obj.optLong("dueAt", now)
+            words.add(
                 WordEntry(
                     word = word,
-                    phonetic = obj.optString("phonetic"),
-                    partOfSpeech = obj.optString("partOfSpeech"),
+                    phonetic = obj.optRawString("phonetic"),
+                    partOfSpeech = obj.optRawString("partOfSpeech"),
                     turkish = turkish,
-                    exampleEn = obj.optString("exampleEn"),
-                    exampleTr = obj.optString("exampleTr"),
-                    synonyms = obj.optString("synonyms"),
-                    antonyms = obj.optString("antonyms"),
-                    level = obj.optString("level"),
-                    note = obj.optString("note"),
-                    tags = obj.optString("tags"),
-                    learned = obj.optBoolean("learned", false),
+                    exampleEn = obj.optRawString("exampleEn"),
+                    exampleTr = obj.optRawString("exampleTr"),
+                    synonyms = obj.optRawString("synonyms"),
+                    antonyms = obj.optRawString("antonyms"),
+                    level = obj.optRawString("level"),
+                    note = obj.optRawString("note"),
+                    tags = obj.optRawString("tags"),
+                    learned = learned,
                     lookupCount = obj.optInt("lookupCount", 1).coerceAtLeast(1),
                     createdAt = obj.optLong("createdAt", now),
                     updatedAt = obj.optLong("updatedAt", now),
                     srsInterval = obj.optInt("srsInterval", 0).coerceAtLeast(0),
                     srsEase = ease,
-                    srsReps = obj.optInt("srsReps", 0).coerceAtLeast(0),
-                    dueAt = obj.optLong("dueAt", now),
+                    srsReps = if (learned) maxOf(reps, 2) else reps,
+                    dueAt = if (legacy && learned && due < now) now + (words.size % 14) * Srs.DAY_MS else due,
                     lastReviewedAt = obj.optLong("lastReviewedAt", 0L),
                     correctCount = obj.optInt("correctCount", 0).coerceAtLeast(0),
                     wrongCount = obj.optInt("wrongCount", 0).coerceAtLeast(0),
-                    contextSentence = obj.optString("contextSentence"),
+                    contextSentence = obj.optRawString("contextSentence"),
                     suspended = obj.optBoolean("suspended", false),
                     enrichState = enrichState
                 )
             )
         }
-        return result
+
+        val reviews = mutableListOf<BackupReview>()
+        val reviewArr = if (element is JsonObject) element["reviews"] as? JsonArray else null
+        if (reviewArr != null) {
+            for (item in reviewArr) {
+                val obj = item as? JsonObject ?: continue
+                val word = obj.optRawString("word")
+                val reviewedAt = obj.optLong("reviewedAt", 0L)
+                if (word.isEmpty() || reviewedAt <= 0L) continue
+                val ease = obj.optDouble("ease", Srs.DEFAULT_EASE)
+                    .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
+                val kind = obj.optRawString("kind").ifBlank { "review" }
+                reviews.add(
+                    BackupReview(
+                        word = word,
+                        reviewedAt = reviewedAt,
+                        correct = obj.optBoolean("correct", false),
+                        kind = kind,
+                        grade = obj.optRawString("grade"),
+                        prevInterval = obj.optInt("prevInterval", 0).coerceAtLeast(0),
+                        ease = ease
+                    )
+                )
+            }
+        }
+
+        return ParsedBackup(words = words, reviews = reviews)
     }
+
+    /** v1/v2/v3/v4 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
+    fun parseJson(json: String, now: Long = System.currentTimeMillis()): List<WordEntry> =
+        parseBackup(json, now).words
 
     /**
      * Düz metin / pano yedeğini ayrıştırır:
@@ -1109,7 +1195,7 @@ object BackupManager {
                     partOfSpeech = pos,
                     turkish = turkish,
                     createdAt = now,
-                    updatedAt = now,
+                    updatedAt = now + 1, // T1: user-authored content; AI only fills blank fields
                     dueAt = now,
                     enrichState = WordEntry.ENRICH_PENDING
                 )
@@ -1538,6 +1624,12 @@ interface WordDao {
 
     @Query("DELETE FROM words WHERE id = :id")
     suspend fun deleteWordById(id: Long)
+
+    @Query("SELECT * FROM reviews ORDER BY reviewed_at ASC")
+    suspend fun getAllReviewsOnce(): List<ReviewLogEntity>
+
+    @Query("SELECT COUNT(*) FROM reviews WHERE word_id = :wordId AND reviewed_at = :reviewedAt AND kind = :kind")
+    suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int
 
     @Insert
     suspend fun insertReview(review: ReviewLogEntity): Long
@@ -2219,10 +2311,12 @@ import com.snapword.app.data.local.DailyReviewStatRow
 import com.snapword.app.data.local.ReviewLogEntity
 import com.snapword.app.data.local.WordDao
 import com.snapword.app.data.local.toEntity
+import com.snapword.app.domain.BackupReview
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.DayActivity
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.ImportStats
+import com.snapword.app.domain.ParsedBackup
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.SortMode
 import com.snapword.app.domain.Srs
@@ -2828,12 +2922,30 @@ class WordRepository(
                         } else {
                             existing.enrichState
                         }
-                        val merged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
+                        val textMerged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
                             note = existing.note.ifBlank { incoming.note },
                             contextSentence = existing.contextSentence.ifBlank { incoming.contextSentence },
                             enrichState = mergedEnrichState,
                             updatedAt = maxOf(existing.updatedAt, incoming.updatedAt)
                         )
+                        val takeProgress = incoming.lastReviewedAt > existing.lastReviewedAt ||
+                            (incoming.lastReviewedAt == existing.lastReviewedAt && incoming.srsInterval > existing.srsInterval)
+                        val merged = if (!takeProgress) {
+                            textMerged
+                        } else {
+                            textMerged.copy(
+                                learned = incoming.learned,
+                                suspended = incoming.suspended,
+                                srsInterval = incoming.srsInterval,
+                                srsEase = incoming.srsEase,
+                                srsReps = incoming.srsReps,
+                                dueAt = incoming.dueAt,
+                                lastReviewedAt = incoming.lastReviewedAt,
+                                correctCount = maxOf(existing.correctCount, incoming.correctCount),
+                                wrongCount = maxOf(existing.wrongCount, incoming.wrongCount),
+                                lookupCount = maxOf(existing.lookupCount, incoming.lookupCount)
+                            )
+                        }
                         val mergedEntity = merged.toEntity()
                         dao.updateWord(mergedEntity)
                         existingByKey[key] = mergedEntity
@@ -2844,6 +2956,57 @@ class WordRepository(
         }
         requestWidgetRefresh()
         ImportStats(added = added, updated = updated, skipped = skipped)
+    }
+
+    suspend fun getBackupReviewsOnce(): List<BackupReview> = withContext(Dispatchers.IO) {
+        val wordById = dao.getAllWordsOnce().associate { it.id to it.word }
+        dao.getAllReviewsOnce().mapNotNull { r ->
+            val word = wordById[r.wordId] ?: return@mapNotNull null
+            BackupReview(
+                word = word,
+                reviewedAt = r.reviewedAt,
+                correct = r.correct,
+                kind = r.kind,
+                grade = r.grade,
+                prevInterval = r.prevInterval,
+                ease = r.ease
+            )
+        }
+    }
+
+    suspend fun importBackup(backup: ParsedBackup): ImportStats = withContext(Dispatchers.IO) {
+        val wordStats = importWords(backup.words)
+        if (backup.reviews.isEmpty()) return@withContext wordStats
+
+        val idByKey = dao.getAllWordsOnce().associate { it.wordLower to it.id }
+        val seen = HashSet<Triple<Long, Long, String>>()
+        var reviewsAdded = 0
+
+        for (chunk in backup.reviews.chunked(200)) {
+            txRunner.run {
+                for (rev in chunk) {
+                    val wordId = idByKey[SearchFold.normalizeKey(rev.word)] ?: continue
+                    if (rev.reviewedAt <= 0L) continue
+                    val kind = rev.kind.ifBlank { "review" }
+                    if (!seen.add(Triple(wordId, rev.reviewedAt, kind))) continue
+                    if (dao.countMatchingReview(wordId, rev.reviewedAt, kind) > 0) continue
+                    val ease = rev.ease.takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
+                    dao.insertReview(
+                        ReviewLogEntity(
+                            wordId = wordId,
+                            reviewedAt = rev.reviewedAt,
+                            correct = rev.correct,
+                            kind = kind,
+                            grade = rev.grade,
+                            prevInterval = rev.prevInterval.coerceAtLeast(0),
+                            ease = ease
+                        )
+                    )
+                    reviewsAdded++
+                }
+            }
+        }
+        wordStats.copy(reviewsAdded = reviewsAdded)
     }
 
     private fun requestWidgetRefresh() {
@@ -3763,6 +3926,8 @@ object GeminiTranslator {
         val activeModels = allModels.filter { (rateLimitedUntil[it] ?: 0L) <= now }
         val modelsToTry = activeModels.ifEmpty { allModels }
         var lastError: LookupException? = null
+        var sawTransientOrRateLimit = false
+        var sawRateLimit = false
 
         for (candidateModel in modelsToTry) {
             val cacheKey = "$candidateModel|$initialThinkingLevel"
@@ -3812,13 +3977,16 @@ object GeminiTranslator {
                         }
                         e.code == 429 -> {
                             rateLimitedUntil[candidateModel] = System.currentTimeMillis() + RATE_LIMIT_COOLDOWN_MS
+                            sawRateLimit = true
+                            sawTransientOrRateLimit = true
                             lastError = LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isRateLimit = true
                             )
                             break@modelLoop
                         }
-                        (e.code == 500 || e.code == 503) && attempt < 2 -> {
+                        e.code in 500..599 && attempt < 2 -> {
+                            sawTransientOrRateLimit = true
                             delay(800L * attempt)
                             continue@modelLoop
                         }
@@ -3826,7 +3994,8 @@ object GeminiTranslator {
                             lastError = LookupException(friendlyHttpMessage(e.code, candidateModel, e.body))
                             break@modelLoop
                         }
-                        e.code == 500 || e.code == 503 -> {
+                        e.code in 500..599 -> {
+                            sawTransientOrRateLimit = true
                             lastError = LookupException(
                                 friendlyHttpMessage(e.code, candidateModel, e.body),
                                 isTransient = true
@@ -3842,10 +4011,17 @@ object GeminiTranslator {
                     }
                 } catch (e: LookupException) {
                     if (e.isConfigError || e.isNetworkOffline) throw e
+                    if (e.isRateLimit) {
+                        sawRateLimit = true
+                        sawTransientOrRateLimit = true
+                    } else if (e.isTransient) {
+                        sawTransientOrRateLimit = true
+                    }
                     lastError = e
                     break@modelLoop
                 } catch (_: SocketTimeoutException) {
                     if (attempt < 2) continue@modelLoop
+                    sawTransientOrRateLimit = true
                     lastError = LookupException(
                         "Sunucu zamanında yanıt vermedi. Tekrar dene.",
                         isTransient = true
@@ -3863,7 +4039,18 @@ object GeminiTranslator {
                 }
             }
         }
-        throw lastError ?: LookupException("Ücretsiz Gemini modellerine şu an ulaşılamıyor.")
+        val finalErr = lastError ?: LookupException(
+            "Ücretsiz Gemini modellerine şu an ulaşılamıyor.",
+            isTransient = true
+        )
+        if (sawTransientOrRateLimit && !finalErr.isTransient && !finalErr.isRateLimit) {
+            throw LookupException(
+                message = finalErr.message ?: "Ücretsiz Gemini modellerine şu an ulaşılamıyor.",
+                isRateLimit = sawRateLimit,
+                isTransient = true
+            )
+        }
+        throw finalErr
     }
 
     private class HttpError(val code: Int, val body: String) : Exception("HTTP $code")
@@ -4549,6 +4736,12 @@ internal enum class EnrichStepOutcome {
     WORD_ERROR
 }
 
+internal enum class SweepOutcome {
+    DONE,
+    RETRY,
+    STOP
+}
+
 internal object EnrichExecutor {
     private const val AI_TIMEOUT_MS = 8_000L
     private const val FREE_FALLBACK_TIMEOUT_MS = 4_000L
@@ -4713,7 +4906,7 @@ internal object EnrichExecutor {
         repo: WordRepository,
         delayBetweenMs: Long = 350L,
         enrichOne: suspend (WordEntry) -> EnrichStepOutcome
-    ): Boolean {
+    ): SweepOutcome {
         ids.forEachIndexed { index, id ->
             val row = repo.getById(id) ?: return@forEachIndexed
             if (row.enrichState != WordEntry.ENRICH_PENDING) return@forEachIndexed
@@ -4727,12 +4920,12 @@ internal object EnrichExecutor {
                 EnrichStepOutcome.WORD_ERROR -> {
                     // Continue past this word so remaining queue items are still processed.
                 }
-                EnrichStepOutcome.CONFIG_ERROR -> return false
+                EnrichStepOutcome.CONFIG_ERROR -> return SweepOutcome.STOP
                 EnrichStepOutcome.PARTIAL_PENDING_RETRY,
-                EnrichStepOutcome.RETRYABLE_ERROR -> return true
+                EnrichStepOutcome.RETRYABLE_ERROR -> return SweepOutcome.RETRY
             }
         }
-        return false
+        return SweepOutcome.DONE
     }
 }
 
@@ -4824,10 +5017,20 @@ class EnrichSweepWorker(
         val before = if (includeRecent) Long.MAX_VALUE else System.currentTimeMillis() - GRACE_PERIOD_MS
         val ids = repo.getPendingWordIds(before = before, limit = BATCH_LIMIT)
 
-        val shouldRetry = EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
-            EnrichExecutor.enrichRow(row, repo, prefs)
+        return when (
+            EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
+                EnrichExecutor.enrichRow(row, repo, prefs)
+            }
+        ) {
+            SweepOutcome.STOP -> Result.success()
+            SweepOutcome.RETRY -> if (runAttemptCount < 3) Result.retry() else Result.success()
+            SweepOutcome.DONE -> {
+                if (ids.size == BATCH_LIMIT) {
+                    enqueueNextBatch(applicationContext, includeRecent)
+                }
+                Result.success()
+            }
         }
-        return if (shouldRetry && runAttemptCount < 3) Result.retry() else Result.success()
     }
 
     companion object {
@@ -4848,6 +5051,21 @@ class EnrichSweepWorker(
             runCatching {
                 WorkManager.getInstance(context.applicationContext)
                     .enqueueUniqueWork(UNIQUE_WORK_NAME, policy, req)
+            }
+        }
+
+        fun enqueueNextBatch(context: Context, includeRecent: Boolean) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val req = OneTimeWorkRequestBuilder<EnrichSweepWorker>()
+                .setConstraints(constraints)
+                .setInitialDelay(1, TimeUnit.MINUTES)
+                .setInputData(workDataOf(KEY_INCLUDE_RECENT to includeRecent))
+                .build()
+            runCatching {
+                WorkManager.getInstance(context.applicationContext)
+                    .enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
             }
         }
 
@@ -6800,6 +7018,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
@@ -6861,7 +7080,7 @@ fun SettingsScreen(
         }
     }
 
-    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization)
+    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization; T4: includes reviews)
     val exportJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
@@ -6869,14 +7088,21 @@ fun SettingsScreen(
         scope.launch {
             runCatching {
                 val words = repository.getAllWordsOnce()
-                writeTextToUri(context, uri) { BackupManager.exportJson(words) }
-                words.size
-            }.onSuccess { onShowMessage("$it kelime JSON olarak yedeklendi.") }
-                .onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
+                val reviews = repository.getBackupReviewsOnce()
+                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews) }
+                words.size to reviews.size
+            }.onSuccess { (wordCount, reviewCount) ->
+                val msg = if (reviewCount > 0) {
+                    "$wordCount kelime ve $reviewCount tekrar kaydı JSON olarak yedeklendi."
+                } else {
+                    "$wordCount kelime JSON olarak yedeklendi."
+                }
+                onShowMessage(msg)
+            }.onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
         }
     }
 
-    // Import JSON (S4: read & parse on Dispatchers.IO)
+    // Import JSON (S4: read & parse on Dispatchers.IO; T4: restores reviews; P2: triggers sweep for PENDING)
     val importJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -6887,11 +7113,18 @@ fun SettingsScreen(
                     val stream = context.contentResolver.openInputStream(uri)
                         ?: throw IOException("Dosya okuma akışı açılamadı.")
                     val raw = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    BackupManager.parseJson(raw)
+                    BackupManager.parseBackup(raw)
                 }
-                repository.importWords(parsed)
+                val stats = repository.importBackup(parsed)
+                if (parsed.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
+                    prefs.settings.value.onlineEnrichment
+                ) {
+                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                }
+                stats
             }.onSuccess { stats ->
-                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel.")
+                val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
+                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix.")
             }.onFailure {
                 onShowMessage("JSON okunamadı: ${it.localizedMessage}")
             }
@@ -9721,6 +9954,12 @@ class SnapWordDatabaseMigrationTest {
             assertEquals(1, daily.size)
             assertEquals(1, daily[0].total)
             assertEquals(1, daily[0].correct)
+
+            val allReviews = dao.getAllReviewsOnce()
+            assertEquals(1, allReviews.size)
+            assertEquals("GOOD", allReviews[0].grade)
+            assertEquals(1, dao.countMatchingReview(id, now, "review"))
+            assertEquals(0, dao.countMatchingReview(id, now + 1, "review"))
         } finally {
             db.close()
         }

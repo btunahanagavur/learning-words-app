@@ -76,6 +76,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
@@ -137,7 +138,7 @@ fun SettingsScreen(
         }
     }
 
-    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization)
+    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization; T4: includes reviews)
     val exportJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
@@ -145,14 +146,21 @@ fun SettingsScreen(
         scope.launch {
             runCatching {
                 val words = repository.getAllWordsOnce()
-                writeTextToUri(context, uri) { BackupManager.exportJson(words) }
-                words.size
-            }.onSuccess { onShowMessage("$it kelime JSON olarak yedeklendi.") }
-                .onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
+                val reviews = repository.getBackupReviewsOnce()
+                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews) }
+                words.size to reviews.size
+            }.onSuccess { (wordCount, reviewCount) ->
+                val msg = if (reviewCount > 0) {
+                    "$wordCount kelime ve $reviewCount tekrar kaydı JSON olarak yedeklendi."
+                } else {
+                    "$wordCount kelime JSON olarak yedeklendi."
+                }
+                onShowMessage(msg)
+            }.onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
         }
     }
 
-    // Import JSON (S4: read & parse on Dispatchers.IO)
+    // Import JSON (S4: read & parse on Dispatchers.IO; T4: restores reviews; P2: triggers sweep for PENDING)
     val importJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -163,11 +171,18 @@ fun SettingsScreen(
                     val stream = context.contentResolver.openInputStream(uri)
                         ?: throw IOException("Dosya okuma akışı açılamadı.")
                     val raw = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    BackupManager.parseJson(raw)
+                    BackupManager.parseBackup(raw)
                 }
-                repository.importWords(parsed)
+                val stats = repository.importBackup(parsed)
+                if (parsed.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
+                    prefs.settings.value.onlineEnrichment
+                ) {
+                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                }
+                stats
             }.onSuccess { stats ->
-                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel.")
+                val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
+                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix.")
             }.onFailure {
                 onShowMessage("JSON okunamadı: ${it.localizedMessage}")
             }
