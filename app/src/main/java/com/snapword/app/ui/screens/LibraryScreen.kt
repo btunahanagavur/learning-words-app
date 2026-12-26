@@ -389,10 +389,11 @@ private fun WordRowCard(
             }
         }
 
-        if (entry.exampleEn.isNotBlank()) {
+        val examples = remember(entry.exampleEn, entry.exampleTr) { WordFormat.examples(entry) }
+        if (examples.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = entry.exampleEn,
+                text = examples.first().en,
                 style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -410,6 +411,13 @@ private fun WordRowCard(
                 isLearned = entry.learned,
                 isDue = entry.isDue
             )
+            if (examples.size > 1) {
+                PillBadge(
+                    text = "+${examples.size - 1} örnek",
+                    backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             if (entry.lookupCount > 1) {
                 PillBadge(
                     text = "${entry.lookupCount}× bakıldı",

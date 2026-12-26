@@ -191,11 +191,19 @@ object FreeTranslator {
         val root = json.parseToJsonElement(rawJson).jsonObject
         val candidates = mutableListOf<String>()
 
+        val trLocale = Locale.forLanguageTag("tr-TR")
+        val sourceTrimmed = source.trim()
+        val sourceIsSingleLower = !sourceTrimmed.contains(' ') && sourceTrimmed.firstOrNull()?.isLowerCase() == true
+
         fun addCandidate(raw: String) {
-            val clean = raw.trim().trim('.', '"', '\'')
+            var clean = raw.trim().trim('.', '"', '\'')
             if (clean.isEmpty()) return
             if (clean.contains("MYMEMORY WARNING", ignoreCase = true)) return
+            if (sourceTrimmed.split(' ').size <= 3 && clean.equals(sourceTrimmed, ignoreCase = true)) return
             if (clean.length > 140) return
+            if (sourceIsSingleLower && clean.split(' ').size <= 2 && clean.firstOrNull()?.isUpperCase() == true) {
+                clean = clean.replaceFirstChar { it.lowercase(trLocale) }
+            }
             if (candidates.none { it.equals(clean, ignoreCase = true) }) {
                 candidates.add(clean)
             }

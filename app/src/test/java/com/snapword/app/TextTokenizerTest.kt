@@ -1,0 +1,38 @@
+package com.snapword.app
+
+import com.snapword.app.domain.TextTokenizer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TextTokenizerTest {
+
+    @Test
+    fun extractsUniqueCleanTokensForWordPicker() {
+        val msg = "Wait, this resilient team never gives up! Team resilient."
+        assertTrue(TextTokenizer.shouldOfferWordPicker(msg))
+        assertEquals(
+            listOf("Wait", "this", "resilient", "team", "never", "gives", "up"),
+            TextTokenizer.extractPickableWords(msg)
+        )
+    }
+
+    @Test
+    fun shortPhraseDoesNotTriggerWordPicker() {
+        assertFalse(TextTokenizer.shouldOfferWordPicker("give up"))
+        assertFalse(TextTokenizer.shouldOfferWordPicker("resilient"))
+    }
+
+    @Test
+    fun filtersOutNoiseFromClipboardSuggestions() {
+        assertTrue(TextTokenizer.isUsefulClipboardText("resilient"))
+        assertTrue(TextTokenizer.isUsefulClipboardText("I will handle the consequences tomorrow."))
+        assertFalse(TextTokenizer.isUsefulClipboardText("https://example.com/some/page"))
+        assertFalse(TextTokenizer.isUsefulClipboardText("user@example.com"))
+        assertFalse(TextTokenizer.isUsefulClipboardText("TR120006200012345678901234"))
+        assertFalse(TextTokenizer.isUsefulClipboardText("123456"))
+        assertFalse(TextTokenizer.isUsefulClipboardText("a"))
+        assertFalse(TextTokenizer.isUsefulClipboardText("   "))
+    }
+}

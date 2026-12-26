@@ -368,13 +368,36 @@ object GeminiTranslator {
         val level = parsed.optString("level").uppercase().take(2)
             .takeIf { it.matches(Regex("[ABC][12]")) }.orEmpty()
 
+        val enList = mutableListOf<String>()
+        val trList = mutableListOf<String>()
+        val exArr = parsed["examples"]?.let { runCatching { it.jsonArray }.getOrNull() }
+        if (exArr != null) {
+            for (el in exArr) {
+                val obj = runCatching { el.jsonObject }.getOrNull() ?: continue
+                val en = obj.optString("en")
+                val tr = obj.optString("tr")
+                if (en.isNotEmpty()) {
+                    enList.add(en)
+                    trList.add(tr)
+                }
+            }
+        }
+        if (enList.isEmpty()) {
+            val legacyEn = parsed.optString("exampleEn")
+            val legacyTr = parsed.optString("exampleTr")
+            if (legacyEn.isNotEmpty()) {
+                enList.add(legacyEn)
+                trList.add(legacyTr)
+            }
+        }
+
         return WordEntry(
             word = parsed.optString("word").ifEmpty { cleanWord },
             phonetic = parsed.optString("phonetic"),
             partOfSpeech = parsed.optString("partOfSpeech"),
             turkish = turkish,
-            exampleEn = parsed.optString("exampleEn"),
-            exampleTr = parsed.optString("exampleTr"),
+            exampleEn = enList.take(2).joinToString("\n"),
+            exampleTr = trList.take(2).joinToString("\n"),
             synonyms = parsed.optString("synonyms"),
             antonyms = parsed.optString("antonyms"),
             level = level
@@ -411,8 +434,10 @@ object GeminiTranslator {
               "phonetic": "brief IPA pronunciation like /ˈwɜːrd/ (empty string for long phrases)",
               "partOfSpeech": "Turkish part of speech label like fiil, isim, sıfat, zarf, deyim, edat",
               "turkish": "most common, natural Turkish meanings (max 3, separated by commas)",
-              "exampleEn": "one natural, clear English sentence using the word/phrase",
-              "exampleTr": "natural Turkish translation of that exact English sentence",
+              "examples": [
+                { "en": "first natural everyday English sentence using the word", "tr": "natural Turkish translation" },
+                { "en": "second natural work/academic English sentence showing another context", "tr": "natural Turkish translation" }
+              ],
               "synonyms": "up to 3 common English synonyms separated by commas (empty if none)",
               "antonyms": "up to 2 common English antonyms separated by commas (empty if none)",
               "level": "CEFR level estimate: A1, A2, B1, B2, C1 or C2"

@@ -1,7 +1,10 @@
 package com.snapword.app.ui.screens
 
 import android.Manifest
+import android.app.StatusBarManager
+import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon as AndroidIcon
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentPaste
@@ -351,20 +355,68 @@ fun SettingsScreen(
             SectionHeader(icon = Icons.Rounded.Book, title = "Çevrimdışı Sözlük")
             Spacer(Modifier.height(8.dp))
             val meta = dictMeta
+            val statusText = when {
+                meta == null -> "Çevrimdışı sözlük yükleniyor..."
+                meta.error != null -> "Sözlük hatası: ${meta.error}"
+                meta.entryCount > 0 -> buildString {
+                    append("Sürüm: ${meta.version} • ${meta.entryCount} İngilizce kelime")
+                    if (meta.lemmaCount > 0) append(" • ${meta.lemmaCount} kök")
+                    if (meta.bilingualExampleCount > 0) append("\n${meta.bilingualExampleCount} kelimede EN+TR örnek cümle")
+                    else if (meta.exampleCount > 0) append("\n${meta.exampleCount} kelimede örnek cümle")
+                }
+                else -> "Çevrimdışı sözlük boş görünüyor."
+            }
             Text(
-                text = if (meta != null && meta.entryCount > 0) {
-                    "Sürüm: ${meta.version} • ${meta.entryCount} İngilizce kelime • ${meta.lemmaCount} kök eşleşmesi"
-                } else {
-                    "Çevrimdışı sözlük hazırlanıyor..."
-                },
-                style = MaterialTheme.typography.bodyMedium
+                text = statusText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (meta?.error != null) colors.dangerRed else MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Kaynak: ${meta?.source ?: "Wiktionary (Kaikki.org, CC-BY-SA 4.0)"}",
+                text = "Kaynak: ${meta?.source ?: "Wiktionary (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        // WhatsApp & Instagram Quick Settings Tile guide
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Bolt, title = "WhatsApp & Instagram İpucu")
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"SnapWord Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Spacer(Modifier.height(10.dp))
+                TactileSecondaryButton(
+                    onClick = {
+                        val sbm = context.getSystemService(StatusBarManager::class.java)
+                        if (sbm == null) {
+                            onShowMessage("Bildirim paneli yöneticisine ulaşılamadı.")
+                            return@TactileSecondaryButton
+                        }
+                        sbm.requestAddTileService(
+                            ComponentName(context, com.snapword.app.ui.popup.SnapWordTileService::class.java),
+                            "SnapWord Çevir",
+                            AndroidIcon.createWithResource(context, com.snapword.app.R.drawable.ic_stat_snapword),
+                            context.mainExecutor
+                        ) { result ->
+                            val msg = when (result) {
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "\"SnapWord Çevir\" bildirim paneline eklendi!"
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "\"SnapWord Çevir\" zaten panelde ekli."
+                                else -> "Bildirim panelini düzenle menüsünden elle ekleyebilirsin."
+                            }
+                            onShowMessage(msg)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Bildirim Paneline Ekle")
+                }
+            }
         }
 
         // Study & Audio Settings

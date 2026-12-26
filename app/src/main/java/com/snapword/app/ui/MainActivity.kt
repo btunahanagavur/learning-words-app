@@ -1,5 +1,7 @@
 package com.snapword.app.ui
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -42,8 +44,10 @@ import androidx.navigation.compose.rememberNavController
 import com.snapword.app.SnapWordApp
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.Speaker
+import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.AddEditWordSheet
+import com.snapword.app.ui.popup.ProcessTextActivity
 import com.snapword.app.ui.screens.FlashcardScreen
 import com.snapword.app.ui.screens.FlashcardViewModel
 import com.snapword.app.ui.screens.LibraryScreen
@@ -70,6 +74,8 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
     private var pendingStartRoute by mutableStateOf<String?>(null)
+    private var clipboardSuggestion by mutableStateOf<String?>(null)
+    private var lastDismissedClip by mutableStateOf("")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -85,10 +91,41 @@ class MainActivity : ComponentActivity() {
                 SnapWordRoot(
                     app = application as SnapWordApp,
                     speaker = speaker,
+                    clipboardSuggestion = clipboardSuggestion,
+                    onUseClipboard = { text ->
+                        lastDismissedClip = text
+                        clipboardSuggestion = null
+                        startActivity(
+                            Intent(this, ProcessTextActivity::class.java).apply {
+                                putExtra(ProcessTextActivity.EXTRA_INITIAL_TEXT, text)
+                            }
+                        )
+                    },
+                    onDismissClipboard = {
+                        lastDismissedClip = clipboardSuggestion.orEmpty()
+                        clipboardSuggestion = null
+                    },
                     startRouteExtra = pendingStartRoute,
                     onConsumeStartRoute = { pendingStartRoute = null }
                 )
             }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        val text = runCatching {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return@runCatching ""
+            val clip = cm.primaryClip ?: return@runCatching ""
+            if (clip.itemCount <= 0) return@runCatching ""
+            clip.getItemAt(0).coerceToText(this)?.toString().orEmpty()
+        }.getOrDefault("")
+        val normalized = TextTokenizer.normalize(text)
+        clipboardSuggestion = if (TextTokenizer.isUsefulClipboardText(normalized) && normalized != lastDismissedClip) {
+            normalized
+        } else {
+            null
         }
     }
 
@@ -119,6 +156,9 @@ class MainActivity : ComponentActivity() {
 private fun SnapWordRoot(
     app: SnapWordApp,
     speaker: Speaker,
+    clipboardSuggestion: String?,
+    onUseClipboard: (String) -> Unit,
+    onDismissClipboard: () -> Unit,
     startRouteExtra: String?,
     onConsumeStartRoute: () -> Unit
 ) {
@@ -139,7 +179,6 @@ private fun SnapWordRoot(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Library filter state
     var searchQuery by remember { mutableStateOf("") }
     var filterMode by remember { mutableStateOf(FilterMode.ALL) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
@@ -147,12 +186,10 @@ private fun SnapWordRoot(
         repo.observeWords(searchQuery, filterMode, selectedTag, settings.sortMode)
     }.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    // Add / Edit bottom sheet state
     var showAddSheet by remember { mutableStateOf(false) }
     var addInitialTab by remember { mutableIntStateOf(0) }
     var editingWord by remember { mutableStateOf<WordEntry?>(null) }
 
-    // Deep-link handling from widget / reminder notification
     androidx.compose.runtime.LaunchedEffect(startRouteExtra) {
         if (!startRouteExtra.isNullOrBlank()) {
             navController.navigate(startRouteExtra) { launchSingleTop = true }
@@ -201,6 +238,9 @@ private fun SnapWordRoot(
                     StudyHomeScreen(
                         stats = stats,
                         settings = settings,
+                        clipboardSuggestion = clipboardSuggestion,
+                        onUseClipboard = onUseClipboard,
+                        onDismissClipboard = onDismissClipboard,
                         onOpenFlashcards = { navController.navigate(MainActivity.ROUTE_FLASHCARDS) },
                         onOpenQuiz = { navController.navigate(MainActivity.ROUTE_QUIZ) },
                         onOpenStory = { navController.navigate(MainActivity.ROUTE_STORY) },
@@ -313,6 +353,14 @@ private fun SnapWordRoot(
             initialTab = addInitialTab,
             offlineDictionary = container.offlineDictionary,
             pipeline = container.translationPipeline,
+            onSpeak = { speaker.speak(it) },
+            onUndoQuickSave = { upsert ->
+                if (upsert.previous != null) repo.restoreWord(upsert.previous)
+                else repo.deleteWord(upsert.id)
+            },
+            onReSaveQuickWord = { entry ->
+                repo.upsertWord(entry, overwriteContent = false, incrementLookup = true)
+            },
             onSaveManual = { entry ->
                 if (editingWord != null) {
                     repo.updateWordContent(entry)
@@ -332,9 +380,6 @@ private fun SnapWordRoot(
                     showToastMessage("\"${item.word}\" silindi.")
                 }
             } else null,
-            onQuickAdded = { added ->
-                showToastMessage("\"${added.word}\" kaydedildi.")
-            },
             onDismiss = {
                 showAddSheet = false
                 editingWord = null

@@ -16,8 +16,12 @@ android {
         applicationId = "com.snapword.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1 + runNumber
-        versionName = if (runNumber > 0) "4.0.$runNumber" else "4.0"
+        versionCode = 100 + runNumber
+        versionName = if (runNumber > 0) "4.1.$runNumber" else "4.1"
+    }
+
+    androidResources {
+        noCompress += "bin"
     }
 
     signingConfigs {

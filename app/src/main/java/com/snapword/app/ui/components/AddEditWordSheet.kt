@@ -18,10 +18,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,14 +54,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.local.DictHit
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.theme.SnapTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -70,24 +80,34 @@ fun AddEditWordSheet(
     initialTab: Int = 0,
     offlineDictionary: OfflineDictionary,
     pipeline: TranslationPipeline,
+    onSpeak: (String) -> Unit,
+    onUndoQuickSave: suspend (UpsertResult) -> Unit,
+    onReSaveQuickWord: suspend (WordEntry) -> UpsertResult,
     onSaveManual: suspend (WordEntry) -> Boolean,
     onDelete: (suspend (WordEntry) -> Unit)? = null,
-    onQuickAdded: (WordEntry) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val isEdit = editingWord != null
+    val isExisting = editingWord != null
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    val colors = SnapTheme.colors
 
-    var selectedTab by remember { mutableIntStateOf(if (isEdit) 1 else initialTab.coerceIn(0, 1)) }
+    // Existing word opens in Detail View first; tapping "Düzenle" flips to edit form
+    var showDetailMode by remember { mutableStateOf(isExisting) }
+    var selectedTab by remember { mutableIntStateOf(if (isExisting) 1 else initialTab.coerceIn(0, 1)) }
 
-    // Quick Add state
+    // Quick Add & inline Preview state
     var quickQuery by remember { mutableStateOf("") }
     var quickTags by remember { mutableStateOf("") }
     var suggestions by remember { mutableStateOf<List<DictHit>>(emptyList()) }
     var quickBusy by remember { mutableStateOf(false) }
-    var quickStatus by remember { mutableStateOf<String?>(null) }
     var quickError by remember { mutableStateOf<String?>(null) }
+    var previewEntry by remember { mutableStateOf<WordEntry?>(null) }
+    var previewSource by remember { mutableStateOf<LookupSource?>(null) }
+    var previewEnriching by remember { mutableStateOf(false) }
+    var previewNote by remember { mutableStateOf<String?>(null) }
+    var previewUpsert by remember { mutableStateOf<UpsertResult?>(null) }
+    var previewUndone by remember { mutableStateOf(false) }
 
     // Manual / Edit state
     var word by remember { mutableStateOf(editingWord?.word.orEmpty()) }
@@ -105,9 +125,47 @@ fun AddEditWordSheet(
     var fillBusy by remember { mutableStateOf(false) }
     var manualError by remember { mutableStateOf<String?>(null) }
 
-    // Instant offline autocomplete (<5 ms)
-    LaunchedEffect(quickQuery, selectedTab) {
-        if (selectedTab != 0 || quickQuery.trim().length < 2) {
+    fun runQuickLookup(target: String) {
+        val clean = target.trim()
+        if (clean.isEmpty()) {
+            quickError = "Bir kelime yaz."
+            return
+        }
+        quickBusy = true
+        quickError = null
+        previewUndone = false
+        previewNote = null
+        previewUpsert = null
+        scope.launch {
+            pipeline.lookupAndEnrich(
+                rawText = clean,
+                forceRefresh = false,
+                autoSave = true,
+                initialTags = quickTags.trim()
+            ).collect { event ->
+                when (event) {
+                    is LookupEvent.Loading -> {
+                        previewEnriching = true
+                    }
+                    is LookupEvent.Ready -> {
+                        previewEntry = event.entry
+                        previewSource = event.source
+                        previewEnriching = event.isEnriching
+                        previewNote = event.enrichmentNote
+                        event.upsertResult?.let { previewUpsert = it }
+                    }
+                    is LookupEvent.Error -> {
+                        quickError = event.message
+                        previewEnriching = false
+                    }
+                }
+            }
+            quickBusy = false
+        }
+    }
+
+    LaunchedEffect(quickQuery, selectedTab, previewEntry) {
+        if (selectedTab != 0 || previewEntry != null || quickQuery.trim().length < 2) {
             suggestions = emptyList()
             return@LaunchedEffect
         }
@@ -138,7 +196,11 @@ fun AddEditWordSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = if (isEdit) "Kelimeyi Düzenle" else "Yeni Kelime Ekle",
+                    text = when {
+                        showDetailMode -> "Kelime Detayı"
+                        isExisting -> "Kelimeyi Düzenle"
+                        else -> "Yeni Kelime Ekle"
+                    },
                     style = MaterialTheme.typography.headlineSmall
                 )
                 IconButton(onClick = onDismiss) {
@@ -146,393 +208,55 @@ fun AddEditWordSheet(
                 }
             }
 
-            // 2-Tab switcher for Add mode
-            if (!isEdit) {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                        label = { Text("Hızlı Ekle") }
-                    )
-                    SegmentedButton(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                        label = { Text("Manuel Ekle") }
-                    )
-                }
-            }
-
-            if (selectedTab == 0 && !isEdit) {
-                OutlinedTextField(
-                    value = quickQuery,
-                    onValueChange = {
-                        quickQuery = it
-                        quickError = null
-                    },
-                    label = { Text("İngilizce veya Türkçe kelime") },
-                    placeholder = { Text("Örn: resilient, give up, kitap...") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (quickQuery.isNotEmpty()) {
-                            IconButton(onClick = { quickQuery = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Temizle")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
+            if (showDetailMode && editingWord != null) {
+                WordPreviewCard(
+                    entry = editingWord,
+                    sourceLabel = Srs.dueLabel(editingWord),
+                    isAiSource = false,
+                    isEnriching = false,
+                    noteText = if (editingWord.correctCount + editingWord.wrongCount > 0) {
+                        "${editingWord.correctCount} doğru • ${editingWord.wrongCount} yanlış"
+                    } else null,
+                    onSpeak = onSpeak
                 )
-
-                // Offline dictionary autocomplete suggestions
-                if (suggestions.isNotEmpty()) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column {
-                            suggestions.forEachIndexed { idx, hit ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            word = hit.word
-                                            turkish = hit.turkish
-                                            partOfSpeech = hit.pos
-                                            phonetic = hit.ipa
-                                            exampleEn = hit.exampleEn
-                                            exampleTr = hit.exampleTr
-                                            synonyms = hit.synonyms
-                                            antonyms = hit.antonyms
-                                            tags = quickTags
-                                            selectedTab = 1
-                                        }
-                                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(
-                                                text = hit.word,
-                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                                            )
-                                            if (hit.pos.isNotBlank()) {
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(
-                                                    text = hit.pos,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        }
-                                        Text(
-                                            text = hit.turkish,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    Text(
-                                        text = "Düzenle",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                                if (idx < suggestions.lastIndex) {
-                                    HorizontalDivider(color = SnapTheme.colors.cardBorder.copy(alpha = 0.6f))
-                                }
-                            }
-                        }
-                    }
-                }
-
-                OutlinedTextField(
-                    value = quickTags,
-                    onValueChange = { quickTags = it },
-                    label = { Text("Etiketler (opsiyonel)") },
-                    placeholder = { Text("Örn: YDS, iş, dizi") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                quickStatus?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                quickError?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SnapTheme.colors.dangerRed
-                    )
-                }
-
-                TactileButton(
-                    onClick = {
-                        val target = quickQuery.trim()
-                        if (target.isEmpty()) {
-                            quickError = "Bir kelime yaz."
-                            return@TactileButton
-                        }
-                        quickBusy = true
-                        quickError = null
-                        quickStatus = "Sözlükte aranıyor..."
-                        scope.launch {
-                            var lastReady: WordEntry? = null
-                            pipeline.lookupAndEnrich(
-                                rawText = target,
-                                forceRefresh = false,
-                                autoSave = true,
-                                initialTags = quickTags.trim()
-                            ).collect { event ->
-                                when (event) {
-                                    is LookupEvent.Loading -> quickStatus = "Çevriliyor..."
-                                    is LookupEvent.Ready -> {
-                                        lastReady = event.entry
-                                        quickStatus = if (event.isEnriching) {
-                                            "Eklendi — AI zenginleştiriyor..."
-                                        } else {
-                                            "Kaydedildi (${event.source.badge})"
-                                        }
-                                    }
-                                    is LookupEvent.Error -> {
-                                        quickError = event.message
-                                        quickStatus = null
-                                    }
-                                }
-                            }
-                            quickBusy = false
-                            lastReady?.let {
-                                onQuickAdded(it)
-                                onDismiss()
-                            }
-                        }
-                    },
-                    enabled = !quickBusy && quickQuery.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    if (quickBusy) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                    } else {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    }
-                    Text(if (quickBusy) "Kaydediliyor..." else "Çevir & Kaydet")
-                }
-
-                Text(
-                    text = "İpucu: Önerilerden birine dokunarak bilgileri Manuel Ekle formunda inceleyip kaydedebilirsin.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                // Manual / Edit Form
-                TactileSecondaryButton(
-                    onClick = {
-                        fillBusy = true
-                        manualError = null
-                        scope.launch {
-                            runCatching {
-                                pipeline.fillMissingFields(
-                                    WordEntry(
-                                        word = word,
-                                        turkish = turkish,
-                                        partOfSpeech = partOfSpeech,
-                                        phonetic = phonetic,
-                                        level = level,
-                                        exampleEn = exampleEn,
-                                        exampleTr = exampleTr,
-                                        synonyms = synonyms,
-                                        antonyms = antonyms,
-                                        tags = tags,
-                                        note = note
-                                    )
-                                )
-                            }.onSuccess { filled ->
-                                word = filled.word
-                                turkish = filled.turkish
-                                partOfSpeech = filled.partOfSpeech
-                                phonetic = filled.phonetic
-                                level = filled.level
-                                exampleEn = filled.exampleEn
-                                exampleTr = filled.exampleTr
-                                synonyms = filled.synonyms
-                                antonyms = filled.antonyms
-                            }.onFailure {
-                                manualError = it.message ?: "Boş alanlar doldurulamadı."
-                            }
-                            fillBusy = false
-                        }
-                    },
-                    enabled = !fillBusy && (word.isNotBlank() || turkish.isNotBlank()),
-                    modifier = Modifier.fillMaxWidth(),
-                    contentColor = MaterialTheme.colorScheme.primary
-                ) {
-                    if (fillBusy) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                    } else {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    }
-                    Text(if (fillBusy) "Dolduruluyor..." else "Boş alanları doldur")
-                }
-
-                OutlinedTextField(
-                    value = word,
-                    onValueChange = { word = it; manualError = null },
-                    label = { Text("İngilizce kelime *") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = turkish,
-                    onValueChange = { turkish = it; manualError = null },
-                    label = { Text("Türkçe anlam *") },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = partOfSpeech,
-                        onValueChange = { partOfSpeech = it },
-                        label = { Text("Tür") },
-                        placeholder = { Text("fiil, isim...") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = phonetic,
-                        onValueChange = { phonetic = it },
-                        label = { Text("Okunuş (IPA)") },
-                        placeholder = { Text("/ˈwɜːrd/") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "CEFR Seviye",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                if (editingWord.tags.isNotBlank()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        CEFR_LEVELS.forEach { lv ->
-                            FilterChip(
-                                selected = level.equals(lv, ignoreCase = true),
-                                onClick = { level = if (level.equals(lv, ignoreCase = true)) "" else lv },
-                                label = { Text(lv) }
+                        editingWord.tagList().forEach { t ->
+                            PillBadge(
+                                text = "#$t",
+                                backgroundColor = colors.softAccentBg,
+                                contentColor = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                 }
-
-                OutlinedTextField(
-                    value = exampleEn,
-                    onValueChange = { exampleEn = it },
-                    label = { Text("Örnek cümle (EN)") },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = exampleTr,
-                    onValueChange = { exampleTr = it },
-                    label = { Text("Örnek çevirisi (TR)") },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = synonyms,
-                        onValueChange = { synonyms = it },
-                        label = { Text("Eş anlam") },
-                        singleLine = true,
+                if (editingWord.note.isNotBlank()) {
+                    Surface(
                         shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = antonyms,
-                        onValueChange = { antonyms = it },
-                        label = { Text("Zıt anlam") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                OutlinedTextField(
-                    value = tags,
-                    onValueChange = { tags = it },
-                    label = { Text("Etiketler (virgülle)") },
-                    placeholder = { Text("YDS, iş, film") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text("Kişisel not") },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                manualError?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SnapTheme.colors.dangerRed
-                    )
-                }
-
-                Spacer(Modifier.height(4.dp))
-                TactileButton(
-                    onClick = {
-                        if (word.isBlank() || turkish.isBlank()) {
-                            manualError = "İngilizce kelime ve Türkçe anlam zorunludur."
-                            return@TactileButton
-                        }
-                        manualBusy = true
-                        manualError = null
-                        val entry = (editingWord ?: WordEntry(word = word, turkish = turkish)).copy(
-                            word = word.trim(),
-                            turkish = turkish.trim(),
-                            partOfSpeech = partOfSpeech.trim(),
-                            phonetic = phonetic.trim(),
-                            level = level.trim().uppercase(),
-                            exampleEn = exampleEn.trim(),
-                            exampleTr = exampleTr.trim(),
-                            synonyms = synonyms.trim(),
-                            antonyms = antonyms.trim(),
-                            tags = tags.trim(),
-                            note = note.trim()
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Not: ${editingWord.note}",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(12.dp)
                         )
-                        scope.launch {
-                            val ok = onSaveManual(entry)
-                            manualBusy = false
-                            if (ok) onDismiss() else manualError = "Bu kelime zaten defterinde mevcut."
-                        }
-                    },
-                    enabled = !manualBusy,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(if (isEdit) "Değişiklikleri Kaydet" else "Defterime Kaydet")
+                    }
                 }
-
-                if (editingWord != null && onDelete != null) {
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    TactileSecondaryButton(
+                        onClick = { showDetailMode = false },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Düzenle")
+                    }
+                    TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                        Text("Tamam")
+                    }
+                }
+                if (onDelete != null) {
                     TextButton(
                         onClick = {
                             scope.launch {
@@ -545,14 +269,577 @@ fun AddEditWordSheet(
                         Icon(
                             Icons.Rounded.DeleteOutline,
                             contentDescription = null,
-                            tint = SnapTheme.colors.dangerRed,
+                            tint = colors.dangerRed,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("Kelimeyi Sil", color = SnapTheme.colors.dangerRed)
+                        Text("Kelimeyi Sil", color = colors.dangerRed)
+                    }
+                }
+            } else {
+                // 2-Tab switcher for Add mode
+                if (!isExisting) {
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        SegmentedButton(
+                            selected = selectedTab == 0,
+                            onClick = { selectedTab = 0 },
+                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                            label = { Text("Hızlı Ekle") }
+                        )
+                        SegmentedButton(
+                            selected = selectedTab == 1,
+                            onClick = { selectedTab = 1 },
+                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                            label = { Text("Manuel Ekle") }
+                        )
+                    }
+                }
+
+                if (selectedTab == 0 && !isExisting) {
+                    val activePreview = previewEntry
+                    if (activePreview != null) {
+                        // In-app popup-style preview right inside the sheet!
+                        WordPreviewCard(
+                            entry = activePreview,
+                            sourceLabel = previewSource?.badge ?: "Kaydedildi",
+                            isAiSource = previewSource == LookupSource.AI,
+                            isEnriching = previewEnriching,
+                            noteText = previewNote,
+                            onSpeak = onSpeak
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (!previewUndone && previewUpsert != null) {
+                                TactileSecondaryButton(
+                                    onClick = {
+                                        val u = previewUpsert ?: return@TactileSecondaryButton
+                                        scope.launch {
+                                            onUndoQuickSave(u)
+                                            previewUndone = true
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Text("Geri Al")
+                                }
+                            } else if (previewUndone) {
+                                TactileSecondaryButton(
+                                    onClick = {
+                                        scope.launch {
+                                            previewUpsert = onReSaveQuickWord(activePreview)
+                                            previewUndone = false
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Text("Tekrar Kaydet")
+                                }
+                            }
+                            TactileButton(
+                                onClick = {
+                                    previewEntry = null
+                                    previewSource = null
+                                    previewUpsert = null
+                                    previewUndone = false
+                                    quickQuery = ""
+                                    quickError = null
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text("Yeni Kelime")
+                            }
+                        }
+                        TextButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        ) {
+                            Text(if (previewUndone) "Kapat" else "Tamam — Defterimde Gör")
+                        }
+                    } else {
+                        OutlinedTextField(
+                            value = quickQuery,
+                            onValueChange = {
+                                quickQuery = it
+                                quickError = null
+                            },
+                            label = { Text("İngilizce veya Türkçe kelime") },
+                            placeholder = { Text("Örn: resilient, give up, kitap...") },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (quickQuery.isNotEmpty()) {
+                                    IconButton(onClick = { quickQuery = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Temizle")
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        if (suggestions.isNotEmpty()) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column {
+                                    suggestions.forEachIndexed { idx, hit ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { runQuickLookup(hit.word) }
+                                                .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(
+                                                        text = hit.word,
+                                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                                                    )
+                                                    if (hit.pos.isNotBlank()) {
+                                                        Spacer(Modifier.width(6.dp))
+                                                        Text(
+                                                            text = hit.pos,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.primary
+                                                        )
+                                                    }
+                                                }
+                                                Text(
+                                                    text = hit.turkish,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            IconButton(
+                                                onClick = {
+                                                    word = hit.word
+                                                    turkish = hit.turkish
+                                                    partOfSpeech = hit.pos
+                                                    phonetic = hit.ipa
+                                                    exampleEn = hit.exampleEn
+                                                    exampleTr = hit.exampleTr
+                                                    synonyms = hit.synonyms
+                                                    antonyms = hit.antonyms
+                                                    tags = quickTags
+                                                    selectedTab = 1
+                                                }
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.Edit,
+                                                    contentDescription = "Düzenleyerek ekle",
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
+                                        if (idx < suggestions.lastIndex) {
+                                            HorizontalDivider(color = colors.cardBorder.copy(alpha = 0.6f))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        OutlinedTextField(
+                            value = quickTags,
+                            onValueChange = { quickTags = it },
+                            label = { Text("Etiketler (opsiyonel)") },
+                            placeholder = { Text("Örn: YDS, iş, dizi") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        quickError?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.dangerRed
+                            )
+                        }
+
+                        TactileButton(
+                            onClick = { runQuickLookup(quickQuery) },
+                            enabled = !quickBusy && quickQuery.isNotBlank(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (quickBusy) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            } else {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                            }
+                            Text(if (quickBusy) "Çevriliyor..." else "Çevir & Kaydet")
+                        }
+
+                        Text(
+                            text = "Öneriye dokunduğunda çeviri ve örnek cümleler burada anında açılır. Kalem simgesiyle Manuel Ekle formuna geçebilirsin.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    // Manual / Edit Form
+                    TactileSecondaryButton(
+                        onClick = {
+                            fillBusy = true
+                            manualError = null
+                            scope.launch {
+                                runCatching {
+                                    pipeline.fillMissingFields(
+                                        WordEntry(
+                                            word = word,
+                                            turkish = turkish,
+                                            partOfSpeech = partOfSpeech,
+                                            phonetic = phonetic,
+                                            level = level,
+                                            exampleEn = exampleEn,
+                                            exampleTr = exampleTr,
+                                            synonyms = synonyms,
+                                            antonyms = antonyms,
+                                            tags = tags,
+                                            note = note
+                                        )
+                                    )
+                                }.onSuccess { filled ->
+                                    word = filled.word
+                                    turkish = filled.turkish
+                                    partOfSpeech = filled.partOfSpeech
+                                    phonetic = filled.phonetic
+                                    level = filled.level
+                                    exampleEn = filled.exampleEn
+                                    exampleTr = filled.exampleTr
+                                    synonyms = filled.synonyms
+                                    antonyms = filled.antonyms
+                                }.onFailure {
+                                    manualError = it.message ?: "Boş alanlar doldurulamadı."
+                                }
+                                fillBusy = false
+                            }
+                        },
+                        enabled = !fillBusy && (word.isNotBlank() || turkish.isNotBlank()),
+                        modifier = Modifier.fillMaxWidth(),
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ) {
+                        if (fillBusy) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
+                        Text(if (fillBusy) "Dolduruluyor..." else "Boş alanları doldur")
+                    }
+
+                    OutlinedTextField(
+                        value = word,
+                        onValueChange = { word = it; manualError = null },
+                        label = { Text("İngilizce kelime *") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = turkish,
+                        onValueChange = { turkish = it; manualError = null },
+                        label = { Text("Türkçe anlam *") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(
+                            value = partOfSpeech,
+                            onValueChange = { partOfSpeech = it },
+                            label = { Text("Tür") },
+                            placeholder = { Text("fiil, isim...") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = phonetic,
+                            onValueChange = { phonetic = it },
+                            label = { Text("Okunuş (IPA)") },
+                            placeholder = { Text("/ˈwɜːrd/") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "CEFR Seviye",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            CEFR_LEVELS.forEach { lv ->
+                                FilterChip(
+                                    selected = level.equals(lv, ignoreCase = true),
+                                    onClick = { level = if (level.equals(lv, ignoreCase = true)) "" else lv },
+                                    label = { Text(lv) }
+                                )
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = exampleEn,
+                        onValueChange = { exampleEn = it },
+                        label = { Text("Örnek cümle (EN, satır başına 1)") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = exampleTr,
+                        onValueChange = { exampleTr = it },
+                        label = { Text("Örnek çevirisi (TR, satır başına 1)") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(
+                            value = synonyms,
+                            onValueChange = { synonyms = it },
+                            label = { Text("Eş anlam") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = antonyms,
+                            onValueChange = { antonyms = it },
+                            label = { Text("Zıt anlam") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    OutlinedTextField(
+                        value = tags,
+                        onValueChange = { tags = it },
+                        label = { Text("Etiketler (virgülle)") },
+                        placeholder = { Text("YDS, iş, film") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        label = { Text("Kişisel not") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    manualError?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.dangerRed
+                        )
+                    }
+
+                    Spacer(Modifier.height(4.dp))
+                    TactileButton(
+                        onClick = {
+                            if (word.isBlank() || turkish.isBlank()) {
+                                manualError = "İngilizce kelime ve Türkçe anlam zorunludur."
+                                return@TactileButton
+                            }
+                            manualBusy = true
+                            manualError = null
+                            val entry = (editingWord ?: WordEntry(word = word, turkish = turkish)).copy(
+                                word = word.trim(),
+                                turkish = turkish.trim(),
+                                partOfSpeech = partOfSpeech.trim(),
+                                phonetic = phonetic.trim(),
+                                level = level.trim().uppercase(),
+                                exampleEn = exampleEn.trim(),
+                                exampleTr = exampleTr.trim(),
+                                synonyms = synonyms.trim(),
+                                antonyms = antonyms.trim(),
+                                tags = tags.trim(),
+                                note = note.trim()
+                            )
+                            scope.launch {
+                                val ok = onSaveManual(entry)
+                                manualBusy = false
+                                if (ok) onDismiss() else manualError = "Bu kelime zaten defterinde mevcut."
+                            }
+                        },
+                        enabled = !manualBusy,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(if (isExisting) "Değişiklikleri Kaydet" else "Defterime Kaydet")
+                    }
+
+                    if (editingWord != null && onDelete != null) {
+                        TextButton(
+                            onClick = {
+                                scope.launch {
+                                    onDelete(editingWord)
+                                    onDismiss()
+                                }
+                            },
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        ) {
+                            Icon(
+                                Icons.Rounded.DeleteOutline,
+                                contentDescription = null,
+                                tint = colors.dangerRed,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text("Kelimeyi Sil", color = colors.dangerRed)
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun WordPreviewCard(
+    entry: WordEntry,
+    sourceLabel: String,
+    isAiSource: Boolean,
+    isEnriching: Boolean,
+    noteText: String?,
+    onSpeak: (String) -> Unit
+) {
+    val colors = SnapTheme.colors
+    val examples = remember(entry.exampleEn, entry.exampleTr) { WordFormat.examples(entry) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = entry.word,
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
+                    )
+                    if (entry.level.isNotBlank()) CefrBadge(entry.level)
+                }
+                val meta = WordFormat.meta(entry)
+                if (meta.isNotEmpty()) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            IconButton(onClick = { onSpeak(entry.word) }) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.VolumeUp,
+                    contentDescription = "Seslendir",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PillBadge(
+                text = sourceLabel,
+                backgroundColor = if (isAiSource) colors.violetSoftBg else colors.softAccentBg,
+                contentColor = if (isAiSource) colors.violetAccent else MaterialTheme.colorScheme.primary
+            )
+            if (isEnriching) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
+                    Text(
+                        text = "AI ile zenginleştiriliyor...",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else if (!noteText.isNullOrBlank()) {
+                Text(
+                    text = noteText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Text(
+            text = entry.turkish,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        if (examples.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                examples.forEach { ex ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = ex.en,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
+                                )
+                                if (ex.tr.isNotBlank()) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = ex.tr,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            IconButton(onClick = { onSpeak(ex.en) }, modifier = Modifier.size(32.dp)) {
+                                Icon(
+                                    Icons.AutoMirrored.Rounded.VolumeUp,
+                                    contentDescription = "Örneği seslendir",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        val extra = WordFormat.extra(entry)
+        if (extra.isNotBlank()) {
+            Text(
+                text = extra,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

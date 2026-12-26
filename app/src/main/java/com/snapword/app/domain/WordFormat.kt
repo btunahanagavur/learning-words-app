@@ -1,9 +1,23 @@
 package com.snapword.app.domain
 
+data class ExamplePair(
+    val en: String,
+    val tr: String = ""
+)
+
 object WordFormat {
 
     fun meta(e: WordEntry): String =
         listOf(e.phonetic, e.partOfSpeech).filter { it.isNotBlank() }.joinToString("  •  ")
+
+    fun examples(e: WordEntry): List<ExamplePair> {
+        val enLines = e.exampleEn.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val trLines = e.exampleTr.lines().map { it.trim() }
+        if (enLines.isEmpty()) return emptyList()
+        return enLines.mapIndexed { idx, en ->
+            ExamplePair(en = en, tr = trLines.getOrNull(idx).orEmpty())
+        }
+    }
 
     fun extra(e: WordEntry): String {
         val parts = mutableListOf<String>()

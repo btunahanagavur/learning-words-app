@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +18,7 @@ import com.snapword.app.ui.theme.SnapTheme
 
 @Composable
 fun SnapCard(
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier.fillMaxWidth(),
     containerColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = SnapTheme.colors.cardBorder,
     borderWidth: Dp = 1.5.dp,
@@ -36,7 +37,7 @@ fun SnapCard(
             color = containerColor,
             border = border
         ) {
-            Column(modifier = Modifier.padding(contentPadding), content = content)
+            Column(modifier = Modifier.fillMaxWidth().padding(contentPadding), content = content)
         }
     } else {
         Surface(
@@ -45,7 +46,7 @@ fun SnapCard(
             color = containerColor,
             border = border
         ) {
-            Column(modifier = Modifier.padding(contentPadding), content = content)
+            Column(modifier = Modifier.fillMaxWidth().padding(contentPadding), content = content)
         }
     }
 }

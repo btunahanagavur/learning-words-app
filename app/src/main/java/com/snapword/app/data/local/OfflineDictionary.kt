@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.BufferedInputStream
 import java.io.File
 import java.util.Locale
 import java.util.zip.GZIPInputStream
@@ -40,12 +41,16 @@ data class DictMeta(
     val entryCount: Int = 0,
     val lemmaCount: Int = 0,
     val trIndexCount: Int = 0,
-    val source: String = "Wiktionary (CC-BY-SA 4.0)"
+    val exampleCount: Int = 0,
+    val bilingualExampleCount: Int = 0,
+    val source: String = "Wiktionary (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)",
+    val error: String? = null
 )
 
 /**
- * October 2026 Kaikki.org Wiktionary çevrimdışı SQLite sözlüğünü (gzipped asset)
+ * Ekim 2026 Kaikki.org Wiktionary + Tatoeba çevrimdışı SQLite sözlüğünü (.db.bin)
  * tek sefer atomik olarak noBackupFilesDir'e açar ve salt-okunur <5 ms sorgular sunar.
+ * Gzip magic-byte (0x1f 0x8b) kontrolü sayesinde hem sıkıştırılmış hem ham SQLite'ı güvenle okur.
  */
 class OfflineDictionary(context: Context) {
 
@@ -55,12 +60,18 @@ class OfflineDictionary(context: Context) {
     @Volatile
     private var db: SQLiteDatabase? = null
 
+    @Volatile
+    private var lastError: String? = null
+
     suspend fun warmUp() {
         withContext(Dispatchers.IO) { ensureDb() }
     }
 
     suspend fun getMeta(): DictMeta = withContext(Dispatchers.IO) {
-        val database = ensureDb() ?: return@withContext DictMeta()
+        val database = ensureDb()
+        if (database == null) {
+            return@withContext DictMeta(error = lastError ?: "Sözlük dosyası açılamadı.")
+        }
         val map = mutableMapOf<String, String>()
         runCatching {
             database.rawQuery("SELECT k, v FROM meta", null).use { c ->
@@ -68,11 +79,13 @@ class OfflineDictionary(context: Context) {
             }
         }
         DictMeta(
-            version = map["version"] ?: "2026.10",
+            version = map["version"] ?: "2026.10.2",
             entryCount = map["entry_count"]?.toIntOrNull() ?: 0,
             lemmaCount = map["lemma_count"]?.toIntOrNull() ?: 0,
             trIndexCount = map["tr_index_count"]?.toIntOrNull() ?: 0,
-            source = map["source"] ?: "Wiktionary (Kaikki.org, CC-BY-SA 4.0)"
+            exampleCount = map["example_count"]?.toIntOrNull() ?: 0,
+            bilingualExampleCount = map["bilingual_example_count"]?.toIntOrNull() ?: 0,
+            source = map["source"] ?: "Wiktionary (Kaikki.org, CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"
         )
     }
 
@@ -82,20 +95,16 @@ class OfflineDictionary(context: Context) {
         val database = ensureDb() ?: return@withContext null
         val lower = clean.lowercase(Locale.ROOT)
 
-        // 1. Direct English match
         queryEntry(database, lower)?.let { return@withContext it }
 
-        // 2. Lemma table lookup (went -> go, running -> run, mice -> mouse)
         queryLemma(database, lower)?.let { base ->
             queryEntry(database, base)?.let { return@withContext it.copy(matchedFromLemma = lower) }
         }
 
-        // 3. Rule-based stem fallback for simple inflections
         for (stem in candidateStems(lower)) {
             queryEntry(database, stem)?.let { return@withContext it.copy(matchedFromLemma = lower) }
         }
 
-        // 4. Reverse Turkish index lookup (kitap -> book, guzel -> beautiful)
         val trFold = SearchFold.fold(clean)
         queryTrIndex(database, trFold)?.let { enKey ->
             queryEntry(database, enKey)?.let { return@withContext it }
@@ -111,7 +120,6 @@ class OfflineDictionary(context: Context) {
         val lower = clean.lowercase(Locale.ROOT)
         val out = LinkedHashMap<String, DictHit>()
 
-        // Clustered PRIMARY KEY range scan (<3 ms)
         val upper = nextPrefixBound(lower)
         if (upper != null) {
             runCatching {
@@ -126,14 +134,12 @@ class OfflineDictionary(context: Context) {
                     arrayOf(lower, upper, limit.toString())
                 ).use { c ->
                     while (c.moveToNext()) {
-                        val key = c.getString(0)
-                        out[key] = c.toDictHit(1)
+                        out[c.getString(0)] = c.toDictHit(1)
                     }
                 }
             }
         }
 
-        // Also check Turkish reverse index when input has Turkish chars or EN results are sparse
         if (out.size < 2 || clean.any { it in "çğıöşüÇĞİÖŞÜ" }) {
             val trFold = SearchFold.fold(clean)
             val trUpper = nextPrefixBound(trFold)
@@ -170,14 +176,19 @@ class OfflineDictionary(context: Context) {
                 val targetDir = appContext.noBackupFilesDir
                 val targetFile = File(targetDir, DB_FILE_NAME)
                 if (!targetFile.exists() || targetFile.length() < 10_000L) {
-                    // Clean up older dictionary versions if any
                     targetDir.listFiles { f -> f.name.startsWith("snapword_dict_") && f.name != DB_FILE_NAME }
                         ?.forEach { it.delete() }
                     val tmpFile = File(targetDir, "$DB_FILE_NAME.tmp")
-                    appContext.assets.open(ASSET_NAME).use { assetIn ->
-                        GZIPInputStream(assetIn).use { gzIn ->
+                    BufferedInputStream(appContext.assets.open(ASSET_NAME), 32 * 1024).use { bis ->
+                        bis.mark(4)
+                        val b0 = bis.read()
+                        val b1 = bis.read()
+                        bis.reset()
+                        val isGzip = (b0 == 0x1F && b1 == 0x8B)
+                        val source = if (isGzip) GZIPInputStream(bis) else bis
+                        source.use { input ->
                             tmpFile.outputStream().use { out ->
-                                gzIn.copyTo(out, bufferSize = 32 * 1024)
+                                input.copyTo(out, bufferSize = 32 * 1024)
                             }
                         }
                     }
@@ -190,7 +201,12 @@ class OfflineDictionary(context: Context) {
                     targetFile.absolutePath,
                     null,
                     SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS
-                ).also { db = it }
+                ).also {
+                    db = it
+                    lastError = null
+                }
+            }.onFailure { err ->
+                lastError = err.localizedMessage ?: "Sözlük yüklenemedi."
             }.getOrNull()
         }
     }
@@ -271,7 +287,7 @@ class OfflineDictionary(context: Context) {
     }
 
     companion object {
-        private const val ASSET_NAME = "snapword_dict.db.gz"
-        private const val DB_FILE_NAME = "snapword_dict_2026_10.db"
+        private const val ASSET_NAME = "snapword_dict.db.bin"
+        private const val DB_FILE_NAME = "snapword_dict_2026_10_v2.db"
     }
 }

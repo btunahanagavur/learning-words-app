@@ -39,6 +39,29 @@ class FreeTranslatorTest {
     }
 
     @Test
+    fun parseMyMemoryFiltersEchoAndNormalizesCase() {
+        val echoSample = """
+            {
+              "responseData": { "translatedText": "Intercontinental" },
+              "matches": [
+                { "segment": "intercontinental", "translation": "Kıtalar arası", "quality": 80 }
+              ]
+            }
+        """.trimIndent()
+        assertEquals("kıtalar arası", FreeTranslator.parseMyMemoryJson(echoSample, "intercontinental"))
+
+        val capSample = """
+            {
+              "responseData": { "translatedText": "esnek" },
+              "matches": [
+                { "segment": "resilient", "translation": "Dayanıklı", "quality": 90 }
+              ]
+            }
+        """.trimIndent()
+        assertEquals("esnek, dayanıklı", FreeTranslator.parseMyMemoryJson(capSample, "resilient"))
+    }
+
+    @Test
     fun parseDictionaryJsonExtractsPhoneticExampleAndSynonyms() {
         val sample = """
             [

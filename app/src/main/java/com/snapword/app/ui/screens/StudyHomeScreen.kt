@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Quiz
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.local.AppSettings
 import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.ui.components.DailyGoalRing
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
@@ -52,6 +54,9 @@ import com.snapword.app.ui.theme.Violet500
 fun StudyHomeScreen(
     stats: DashboardStats,
     settings: AppSettings,
+    clipboardSuggestion: String? = null,
+    onUseClipboard: (String) -> Unit = {},
+    onDismissClipboard: () -> Unit = {},
     onOpenFlashcards: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenStory: () -> Unit,
@@ -137,6 +142,50 @@ fun StudyHomeScreen(
                         contentDescription = "Kelime Ekle",
                         tint = MaterialTheme.colorScheme.primary
                     )
+                }
+            }
+        }
+
+        // Smart in-app clipboard banner (zero intrusive background notifications)
+        if (!clipboardSuggestion.isNullOrBlank()) {
+            SnapCard(
+                containerColor = colors.softAccentBg.copy(alpha = 0.8f),
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                onClick = { onUseClipboard(clipboardSuggestion) },
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentPaste,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Panoda: \"${TextTokenizer.preview(clipboardSuggestion)}\"",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = if (TextTokenizer.shouldOfferWordPicker(clipboardSuggestion)) {
+                                "Mesajdan kelime seçmek için dokun"
+                            } else {
+                                "Anında çevirmek için dokun"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = onDismissClipboard, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Gizle",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
         }
