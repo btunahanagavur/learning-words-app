@@ -1,0 +1,25 @@
+# SnapWord — Workspace Rules (AG)
+
+- **State:** SnapWord **v5.0.15** on `main` (`dcf1ddb`, `com.snapword.app`, `minSdk 26`, `compileSdk/targetSdk 35`). Direct APK releases published via `.github/workflows/main.yml` (`CN=SnapWord Debug`).
+- **User & Language:** Reply concisely in **Turkish**. Escape literal `$` as `\$` in prose. Keep explanations practical and short.
+- **Token-Saving Rule:** **Do NOT read `docs/snapword_review_bundle.md`** (500+ KB, only for external AI reviewers like Claude without repo access). Search/read only the exact source files needed for the task.
+- **Sacred UX Rule:** Never add network calls or delays to the instant English lookup path (`OfflineDictionary.lookup` <5 ms) or the Quick Settings lightning tile (`SnapWordTileService` → `ProcessTextActivity`).
+- **Architecture:**
+  - UI: Jetpack Compose + M3 (`ui/screens/`, `ui/components/`, `ui/popup/`). 4 tabs + `StudyHomeScreen` (`Bugünkü 5 dakikan` hero), `DailySessionScreen`, `FlashcardScreen`, `QuizScreen`, `StoryScreen`, `LibraryScreen`, `StatsScreen`, `SettingsScreen`.
+  - Study engine (pure Kotlin): `domain/study/` (`SessionPlanner`, `QuestionFactory`, `ClozeBuilder`, `AnswerChecker`, `StudyModels`).
+  - Data: Room **v3** (`schemas/1.json..3.json`, FTS4, `MIGRATION_1_2`, `MIGRATION_2_3`), `WordRepository` (`TransactionRunner`), `TranslationPipeline`, `BackupManager` JSON **v4** (words + `reviews` history).
+  - Dictionary: `assets/snapword_dict.db.bin` (Wiktionary + Tatoeba SQLite, gzip). Note: `tr_index.tr_fold` is `PRIMARY KEY` (returns 1 row), so `turkishCandidates()` searches `entries.turkish` boundaries + `TurkishRanker`.
+  - Network & Security: Cancellable OkHttp `await()`, `GeminiTranslator` (BYOK optional, `lockWord`, HTTP `500..599` retry), `FreeTranslator`, Keystore AES-256-GCM (`SecretStore`), privacy-safe `ClipboardReader`, local-only `CrashLog`.
+  - Background: `DailyReminderWorker` (`ROUTE_SESSION`), `EnrichWordWorker`, chained `EnrichSweepWorker`, weekly verified SAF `AutoBackupWorker` (keeps last 4), `WordWidgetProvider`.
+- **Hard Guardrails:**
+  - Never modify/upload `app/debug.keystore` or `assets/snapword_dict.db.bin`, never change Gemini model names, and never bump Room schema version without a tested `Migration`.
+  - Do not bump `compileSdk`/`targetSdk` to 36 unless the user explicitly asks to prepare for Google Play.
+  - Keep unsigned `assembleRelease` blocked by the signing guard in `app/build.gradle.kts`.
+  - Use `[skip ci]` in commit messages for docs/rules-only changes so GitHub Actions does not build an unnecessary APK.
+- **Planned Brand Note:** User loves the lightning (`Bolt`) tile icon and plans to rename `SnapWord` to a lightning-themed name later (e.g., `LexiBolt`, `WordJolt`, `ZapLex`) — confirm final name before renaming.
+- **Build & Verify (Maven Central 429 workaround):**
+  - Write a temporary `/tmp/gradle-mirror.gradle` using `settingsEvaluated` (not `allprojects`, repo uses `FAIL_ON_PROJECT_REPOS`) rewriting `https://repo.maven.apache.org/maven2` to `https://maven-central.storage-download.googleapis.com/maven2/`.
+  - Run `gradle -I /tmp/gradle-mirror.gradle -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 test lintDebug assembleDebug --stacktrace`.
+  - Delete `/tmp/gradle-mirror.gradle` before committing. Update `docs/snapword_review_bundle.md` via `scripts/export_review_bundle.py` only when source code changes.
+  - In JVM coroutine unit tests without `Looper`, always pass an explicit `TestCoroutineScheduler()` to `StandardTestDispatcher`/`UnconfinedTestDispatcher`.
+- **Known Minor Backlog:** `güzel` ranks `fair` #1 before `pretty`/`beautiful`/`nice` (dict pos+length); `"on"`/`"at"` EN-TR toggle deferred to v5.1; `targetSdk = 36` + release keystore deferred to Play release.
