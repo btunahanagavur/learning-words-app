@@ -65,6 +65,7 @@ import javax.swing.filechooser.FileNameExtensionFilter
 fun SettingsDesktopScreen(appState: DesktopAppState) {
     val settings by appState.prefs.settings.collectAsState()
     val hotkeyState by appState.hotkeyManager.state.collectAsState()
+    val captureDiag by appState.selectionCapturer.lastDiagnostic.collectAsState()
     val scope = rememberCoroutineScope()
 
     var apiKeyInput by remember { mutableStateOf("") }
@@ -99,6 +100,13 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             style = MaterialTheme.typography.bodySmall,
                             color = if (hotkeyState.registered) VocaTheme.colors.successGreen else VocaTheme.colors.streakOrange
                         )
+                        captureDiag?.let { diag ->
+                            Text(
+                                "Son deneme: $diag",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = VocaTheme.colors.subtleText
+                            )
+                        }
                     }
                     OutlinedButton(
                         onClick = { recordingHotkey = !recordingHotkey },
@@ -174,8 +182,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         val saved = appState.prefs.setApiKey(apiKeyInput)
                         apiKeyInput = ""
                         testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
-                        scope.launch {
+                        appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
                             appState.repository.requeueFailed()
+                            appState.enrichScheduler.clearRateLimitCooldown()
                             appState.enrichScheduler.triggerSweep(includeRecent = true)
                         }
                     }, enabled = apiKeyInput.isNotBlank()) { Text("Kaydet") }
@@ -188,6 +197,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             }.onSuccess {
                                 testResult = "Bağlantı başarılı: $it"
                             }.onFailure {
+                                if (it is kotlinx.coroutines.CancellationException) throw it
                                 testResult = it.message ?: "Bağlantı başarısız."
                             }
                         }
@@ -207,8 +217,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             selected = settings.model == model,
                             onClick = {
                                 appState.prefs.setModel(model)
-                                scope.launch {
+                                appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
                                     appState.repository.requeueFailed()
+                                    appState.enrichScheduler.clearRateLimitCooldown()
                                     appState.enrichScheduler.triggerSweep(includeRecent = true)
                                 }
                             },
@@ -246,7 +257,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
-                            scope.launch {
+                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
                                 val count = appState.backupService.exportJsonToFile(file)
                                 appState.showToast("$count kelime JSON olarak dışa aktarıldı.")
                             }
@@ -254,19 +265,22 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     }) { Text("JSON Dışa Aktar") }
                     OutlinedButton(onClick = {
                         chooseOpenFile("json", "JSON Yedek (*.json)")?.let { file ->
-                            scope.launch {
+                            appState.launchAction("Yedek okunamadı.") {
                                 runCatching { appState.backupService.importBackupFromFile(file) }
                                     .onSuccess { (stats, safety) ->
                                         val safetyNote = if (safety != null) " (Önce güvenlik yedeği alındı)" else ""
                                         appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar eklendi$safetyNote.")
                                     }
-                                    .onFailure { appState.showToast(it.message ?: "Yedek okunamadı.") }
+                                    .onFailure {
+                                        if (it is kotlinx.coroutines.CancellationException) throw it
+                                        appState.showToast(it.message ?: "Yedek okunamadı.")
+                                    }
                             }
                         }
                     }) { Text("JSON İçe Aktar") }
                     OutlinedButton(onClick = {
                         chooseSaveFile("vocabolt_anki.tsv", "tsv", "Anki TSV (*.tsv)")?.let { file ->
-                            scope.launch {
+                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
                                 val c = appState.backupService.exportAnkiToFile(file)
                                 appState.showToast("$c kelime Anki TSV olarak kaydedildi.")
                             }
@@ -274,7 +288,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     }) { Text("Anki TSV") }
                     OutlinedButton(onClick = {
                         chooseSaveFile("vocabolt_export.csv", "csv", "CSV (*.csv)")?.let { file ->
-                            scope.launch {
+                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
                                 val c = appState.backupService.exportCsvToFile(file)
                                 appState.showToast("$c kelime CSV olarak kaydedildi.")
                             }
@@ -299,7 +313,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     OutlinedButton(onClick = {
                         chooseFolder()?.let { dir ->
                             appState.prefs.setBackupFolder(dir.absolutePath)
-                            scope.launch {
+                            appState.launchAction("Yedek alınamadı.") {
                                 if (appState.backupService.runAutoBackupNow()) {
                                     appState.showToast("Otomatik yedek açıldı ve ilk kopya alındı.")
                                 }
@@ -308,7 +322,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     }) { Text(if (settings.backupFolder.isBlank()) "Otomatik Yedek Klasörü Seç" else "Klasörü Değiştir") }
                     if (settings.backupFolder.isNotBlank()) {
                         TextButton(onClick = {
-                            scope.launch {
+                            appState.launchAction("Yedek alınamadı.") {
                                 val ok = appState.backupService.runAutoBackupNow()
                                 appState.showToast(if (ok) "Otomatik yedek alındı." else "Yedek alınamadı.")
                             }

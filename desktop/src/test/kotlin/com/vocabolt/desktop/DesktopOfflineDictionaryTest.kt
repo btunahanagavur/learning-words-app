@@ -17,7 +17,7 @@ class DesktopOfflineDictionaryTest {
     val temp = TemporaryFolder()
 
     @Test
-    fun extractsBundledDictionaryAndRunsEnglishTurkishAndHyphenFallbackLookups() = runBlocking {
+    fun extractsBundledDictionaryAndRunsEnglishTurkishHyphenAndSpellLookups() = runBlocking {
         val dict = DesktopOfflineDictionary(temp.newFolder("dict"))
         try {
             dict.warmUp()
@@ -48,12 +48,25 @@ class DesktopOfflineDictionaryTest {
             assertTrue(cay.any { it.word == "creek" })
 
             val rawWrapped = "well-\nbeing"
+            val cleaned = CopiedText.clean(rawWrapped)
+            val alts = CopiedText.hyphenAlternatives(rawWrapped)
             val hit = dict.lookupWithHyphenFallback(
-                cleanedQuery = CopiedText.clean(rawWrapped),
-                hyphenatedFallback = CopiedText.hyphenatedFallback(rawWrapped)
+                cleanedQuery = cleaned,
+                hyphenatedFallback = alts[cleaned.lowercase()]
             )
             assertNotNull("Expected hyphen fallback to resolve 'well-being'", hit)
             assertEquals("well-being", hit!!.word)
+
+            val quailtySuggestions = dict.spellSuggestions("quailty")
+            assertTrue(
+                "Expected 'quality' in suggestions for 'quailty', got ${quailtySuggestions.map { it.word }}",
+                quailtySuggestions.any { it.word == "quality" }
+            )
+            val recieveSuggestions = dict.spellSuggestions("recieve")
+            assertTrue(
+                "Expected 'receive' in suggestions for 'recieve', got ${recieveSuggestions.map { it.word }}",
+                recieveSuggestions.any { it.word == "receive" }
+            )
         } finally {
             dict.close()
         }

@@ -22,6 +22,7 @@
 - `core/src/main/kotlin/com/snapword/app/domain/JsonExt.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/TextTokenizer.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/CopiedText.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/SpellSuggester.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/BackupManager.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/study/StudyModels.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/study/SessionPlanner.kt`
@@ -42,6 +43,8 @@
 - `core/src/main/kotlin/com/snapword/app/ui/screens/DailySessionController.kt`
 - `core/src/main/kotlin/com/snapword/app/ui/popup/LookupController.kt`
 - `core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
+- `core/src/test/kotlin/com/snapword/app/CopiedTextTest.kt`
+- `core/src/test/kotlin/com/snapword/app/SpellSuggesterTest.kt`
 - `app/src/main/java/com/snapword/app/SnapWordApp.kt`
 - `app/src/main/java/com/snapword/app/di/AppContainer.kt`
 - `app/src/main/java/com/snapword/app/util/CrashLog.kt`
@@ -65,6 +68,7 @@
 - `app/src/test/java/com/snapword/app/SnapWordDatabaseMigrationTest.kt`
 - `app/src/test/java/com/snapword/app/RoomWordStoreContractTest.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/Main.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/util/DesktopCrashLog.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPaths.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/data/SqliteWordStore.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopOfflineDictionary.kt`
@@ -79,6 +83,7 @@
 - `desktop/src/main/kotlin/com/vocabolt/desktop/platform/SingleInstanceGuard.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopEnrichScheduler.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopBackupService.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/theme/DesktopTheme.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/DesktopAppState.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/MainWindow.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/popup/LookupPopupWindow.kt`
@@ -87,6 +92,15 @@
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/StatsDesktopScreen.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/SettingsDesktopScreen.kt`
 - `desktop/src/test/kotlin/com/vocabolt/desktop/SqliteWordStoreContractTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/SqliteWordStoreTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/WindowsSelectionCapturerTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/PopupPositionerTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopBackupServiceTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopOfflineDictionaryTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopPrefsAndSecretStoreTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopEnrichSchedulerTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/HotkeySpecTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/SingleInstanceGuardTest.kt`
 
 ## `settings.gradle.kts`
 ```gradle
@@ -1059,27 +1073,69 @@ object TextTokenizer {
 package com.snapword.app.domain
 
 import java.text.Normalizer
+import java.util.Locale
 
 object CopiedText {
     private val SOFT_HYPHEN = Regex("\u00AD\\s*")
     private val BROKEN_WORD = Regex("(\\p{L})[-\u2010]\\s*\\r?\\n\\s*(\\p{Ll})")
+    private val BROKEN_FULL = Regex("([\\p{L}-]*\\p{L})[-\u2010]\\s*\\r?\\n\\s*(\\p{Ll}[\\p{L}-]*)")
+    private val SOFT_LINE = Regex("(?<=[^\\s.!?…])[ \\t]*\\r?\\n[ \\t]*(?=[^\\s])")
 
-    /** PDF'ten kopyalanan metindeki satır sonu tirelerini ve bitişik harfleri (ﬁ, ﬂ) düzeltir. */
-    fun clean(raw: String): String = Normalizer.normalize(raw, Normalizer.Form.NFKC)
-        .replace(SOFT_HYPHEN, "")
+    private fun normalize(raw: String): String =
+        Normalizer.normalize(raw, Normalizer.Form.NFKC).replace(SOFT_HYPHEN, "")
+
+    /** PDF'ten kopyalanan metindeki satır sonu tirelerini, yumuşak satır sonlarını ve bitişik harfleri (ﬁ, ﬂ) düzeltir. */
+    fun clean(raw: String): String = normalize(raw)
         .replace(BROKEN_WORD, "$1$2")
+        .replace(SOFT_LINE, " ")
 
-    /**
-     * Satır sonuna denk gelen tireli kelimeler (örn. `well-\nknown`) için yedek arama hâlini üretir.
-     * Temizlenen metinden farklı değilse null döner.
-     */
-    fun hyphenatedFallback(raw: String): String? {
-        val normalized = Normalizer.normalize(raw, Normalizer.Form.NFKC)
-            .replace(SOFT_HYPHEN, "")
-        if (!BROKEN_WORD.containsMatchIn(normalized)) return null
-        val hyphenated = normalized.replace(BROKEN_WORD, "$1-$2")
-        val cleaned = normalized.replace(BROKEN_WORD, "$1$2")
-        return hyphenated.takeIf { it != cleaned }
+    /** "wellknown" -> "well-known": yalnızca bu seçimde satır sonunda bölünen kelimeler. */
+    fun hyphenAlternatives(raw: String): Map<String, String> =
+        BROKEN_FULL.findAll(normalize(raw)).associate { m ->
+            val (a, b) = m.destructured
+            (a + b).lowercase(Locale.ROOT) to "$a-$b"
+        }
+}
+```
+
+## `core/src/main/kotlin/com/snapword/app/domain/SpellSuggester.kt`
+```kotlin
+package com.snapword.app.domain
+
+import java.util.Locale
+
+object SpellSuggester {
+    /** Yer değiştirme, eksik, fazla veya yanlış tek harf 1 hata sayılır (Damerau-Levenshtein / OSA). */
+    fun distance(a: String, b: String): Int {
+        val d = Array(a.length + 1) { i ->
+            IntArray(b.length + 1) { j -> if (i == 0) j else if (j == 0) i else 0 }
+        }
+        for (i in 1..a.length) {
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                d[i][j] = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+                    d[i][j] = minOf(d[i][j], d[i - 2][j - 2] + 1)
+                }
+            }
+        }
+        return d[a.length][b.length]
+    }
+
+    fun suggest(query: String, candidates: List<String>, limit: Int = 3): List<String> {
+        val q = query.trim().lowercase(Locale.ROOT)
+        if (q.length < 3 || limit <= 0) return emptyList()
+        val max = if (q.length >= 8) 2 else 1
+        return candidates
+            .asSequence()
+            .map { it.lowercase(Locale.ROOT) }
+            .distinct()
+            .map { it to distance(q, it) }
+            .filter { it.second in 1..max }
+            .sortedWith(compareBy<Pair<String, Int>>({ it.second }, { it.first.length }, { it.first }))
+            .take(limit)
+            .map { it.first }
+            .toList()
     }
 }
 ```
@@ -2024,6 +2080,29 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         }
 
         return out.values.toList()
+    }
+
+    fun spellSuggestions(rawQuery: String, limit: Int = 3): List<DictHit> {
+        val clean = rawQuery.trim().lowercase(Locale.ROOT)
+        if (clean.length < 3 || clean.any { it.isWhitespace() }) return emptyList()
+        val first = clean.substring(0, 1)
+        val upper = nextPrefixBound(first) ?: return emptyList()
+        val minLen = (clean.length - 2).coerceAtLeast(2)
+        val maxLen = clean.length + 2
+        val candidates = runCatching {
+            executor.query(
+                """
+                SELECT word_lower FROM entries
+                WHERE word_lower >= ? AND word_lower < ?
+                  AND LENGTH(word_lower) BETWEEN CAST(? AS INTEGER) AND CAST(? AS INTEGER)
+                  AND INSTR(word_lower, ' ') = 0
+                """.trimIndent(),
+                arrayOf(first, upper, minLen.toString(), maxLen.toString())
+            ) { row -> row.getString(0) }
+        }.getOrDefault(emptyList())
+        return com.snapword.app.domain.SpellSuggester
+            .suggest(clean, candidates, limit)
+            .mapNotNull { queryEntry(it) }
     }
 
     private fun queryEntry(wordLower: String): DictHit? =
@@ -3024,7 +3103,9 @@ class TranslationPipeline(
     private val onScheduleDeferredEnrich: (Long) -> Unit = {},
     private val onScheduleDelayedSweep: () -> Unit = {},
     private val popupTimeoutMs: Long = 12_000L,
-    private val turkishCandidates: suspend (String) -> List<DictHit> = { emptyList() }
+    private val turkishCandidates: suspend (String) -> List<DictHit> = { emptyList() },
+    private val spellSuggestions: suspend (String) -> List<DictHit> = { emptyList() },
+    private val onRateLimited: () -> Unit = {}
 ) {
 
     fun lookupAndEnrich(
@@ -3124,6 +3205,13 @@ class TranslationPipeline(
                 )
                 if (!willEnrich) return@flow
             } else if (!onlineAllowed) {
+                if (!clean.contains(' ')) {
+                    val suggestions = spellSuggestions(clean)
+                    if (suggestions.isNotEmpty()) {
+                        emit(LookupEvent.Choices(clean, suggestions))
+                        return@flow
+                    }
+                }
                 emit(
                     LookupEvent.Error(
                         message = "Çevrimdışı sözlükte bulunamadı. Ayarlar'dan çevrimiçi zenginleştirmeyi açabilirsin.",
@@ -3231,6 +3319,9 @@ class TranslationPipeline(
             )
         } else {
             val tx = outcome.error as? LookupException
+            if (tx?.isRateLimit == true) {
+                onRateLimited()
+            }
             if (baselineEntry != null) {
                 if (tx?.isConfigError == true) {
                     if (autoSave && initialUpsert != null) {
@@ -3266,6 +3357,13 @@ class TranslationPipeline(
                     )
                 }
             } else {
+                if (!clean.contains(' ') && tx?.isConfigError != true) {
+                    val suggestions = spellSuggestions(clean)
+                    if (suggestions.isNotEmpty()) {
+                        emit(LookupEvent.Choices(clean, suggestions))
+                        return@flow
+                    }
+                }
                 emit(
                     LookupEvent.Error(
                         message = when {
@@ -3341,6 +3439,9 @@ class TranslationPipeline(
     }.catch { e ->
         if (e is CancellationException) throw e
         val tx = e as? LookupException
+        if (tx?.isRateLimit == true) {
+            onRateLimited()
+        }
         emit(
             SentenceLookupEvent.Error(
                 message = tx?.message ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
@@ -4497,8 +4598,13 @@ object FreeTranslator {
             if (resp.code == 404 && ignore404) return@await null
             if (!resp.isSuccessful) {
                 if (ignore404) return@await null
+                val message = if (resp.code == 429) {
+                    "Ücretsiz çeviri şu an yoğun. Biraz sonra tekrar dene veya Ayarlar'dan Gemini anahtarı ekle."
+                } else {
+                    "Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code})."
+                }
                 throw LookupException(
-                    "Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code}).",
+                    message,
                     isRateLimit = resp.code == 429,
                     isTransient = resp.code >= 500
                 )
@@ -4648,6 +4754,7 @@ enum class EnrichStepOutcome {
     DONE,
     PARTIAL_PENDING_RETRY,
     RETRYABLE_ERROR,
+    RATE_LIMITED,
     CONFIG_ERROR,
     WORD_ERROR
 }
@@ -4655,6 +4762,7 @@ enum class EnrichStepOutcome {
 enum class SweepOutcome {
     DONE,
     RETRY,
+    RATE_LIMITED,
     STOP
 }
 
@@ -4749,6 +4857,9 @@ object EnrichExecutor {
             }
 
             val freeTx = freeErr as? LookupException
+            if (tx?.isRateLimit == true || freeTx?.isRateLimit == true) {
+                return EnrichStepOutcome.RATE_LIMITED
+            }
             val freeServiceIssue = freeErr == null ||
                 freeTx?.isNetworkOffline == true ||
                 freeTx?.isRateLimit == true ||
@@ -4784,6 +4895,9 @@ object EnrichExecutor {
             }
 
             val freeTx = freeErr as? LookupException
+            if (freeTx?.isRateLimit == true) {
+                return EnrichStepOutcome.RATE_LIMITED
+            }
             val serviceIssue = freeErr == null ||
                 freeTx?.isNetworkOffline == true ||
                 freeTx?.isRateLimit == true ||
@@ -4815,6 +4929,7 @@ object EnrichExecutor {
                 }
                 EnrichStepOutcome.WORD_ERROR -> Unit
                 EnrichStepOutcome.CONFIG_ERROR -> return SweepOutcome.STOP
+                EnrichStepOutcome.RATE_LIMITED -> return SweepOutcome.RATE_LIMITED
                 EnrichStepOutcome.PARTIAL_PENDING_RETRY,
                 EnrichStepOutcome.RETRYABLE_ERROR -> return SweepOutcome.RETRY
             }
@@ -4974,6 +5089,30 @@ class DailySessionController(
                 record(item, updated, grade)
                 showNext()
             }
+        }
+    }
+
+    suspend fun flushPendingReview() {
+        if (_state.value.verdict != null && job?.isActive != true) {
+            next()
+        }
+        job?.join()
+    }
+
+    suspend fun flushPendingReviewDirect() {
+        val activeJob = job
+        if (activeJob?.isActive == true) {
+            activeJob.join()
+            return
+        }
+        val s = _state.value
+        val verdict = s.verdict ?: return
+        val item = current ?: return
+        val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
+        guarded {
+            val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
+            record(item, updated, grade)
+            showNext()
         }
     }
 
@@ -5197,6 +5336,7 @@ class LookupController(
     /** Türkçe aramada gösterilen adaylardan biri seçildi. */
     fun selectCandidate(word: String) {
         if (_state.value.event !is LookupEvent.Choices) return
+        _state.update { it.copy(activeQuery = word) }
         launchLookup(
             query = word,
             contextSentence = "",
@@ -5753,6 +5893,96 @@ abstract class WordStoreContractTest {
         } finally {
             closeStore(secondStore)
         }
+    }
+}
+```
+
+## `core/src/test/kotlin/com/snapword/app/CopiedTextTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.domain.CopiedText
+import com.snapword.app.domain.TextTokenizer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CopiedTextTest {
+
+    @Test
+    fun cleanFixesPdfLineBreakHyphensSoftLinesAndLigatures() {
+        assertEquals("resilient", CopiedText.clean("resil-\nient"))
+        assertEquals("resilient", CopiedText.clean("resil-\r\nient"))
+        assertEquals("resilient", CopiedText.clean("resil\u2010\nient"))
+        assertEquals("efficient", CopiedText.clean("e\uFB03cient"))
+        assertEquals("fluent", CopiedText.clean("\uFB02uent"))
+        assertEquals("softword", CopiedText.clean("soft\u00AD word"))
+        assertEquals("well-known", CopiedText.clean("well-known"))
+        assertEquals("Pages 10- 12", CopiedText.clean("Pages 10-\n12"))
+        assertEquals("Smith- Jones", CopiedText.clean("Smith-\nJones"))
+    }
+
+    @Test
+    fun hyphenAlternativesMapsOnlyBrokenWordsInSelection() {
+        assertEquals("wellknown", CopiedText.clean("well-\nknown"))
+        val alts = CopiedText.hyphenAlternatives("This is a well-\nknown fact.")
+        assertEquals(mapOf("wellknown" to "well-known"), alts)
+        assertNull(alts["otherword"])
+        assertTrue(CopiedText.hyphenAlternatives("well-known").isEmpty())
+        assertTrue(CopiedText.hyphenAlternatives("Pages 10-\n12").isEmpty())
+    }
+
+    @Test
+    fun softLineJoinPreservesFullPdfSentenceAndParagraphBreaks() {
+        val pdfText = """
+            Although the experiment was carefully designed, the results were
+            inconclusive because the sample
+            size was small.
+
+            Next paragraph starts here.
+        """.trimIndent()
+        val cleaned = CopiedText.clean(pdfText)
+        assertTrue(cleaned.contains("\n\nNext paragraph starts here."))
+        assertEquals(
+            "Although the experiment was carefully designed, the results were inconclusive because the sample size was small.",
+            TextTokenizer.sentenceContaining(cleaned, "inconclusive")
+        )
+    }
+}
+```
+
+## `core/src/test/kotlin/com/snapword/app/SpellSuggesterTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.domain.SpellSuggester
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SpellSuggesterTest {
+
+    @Test
+    fun suggestsCloseMatchesForTyposAndRespectsDistanceBounds() {
+        assertEquals(1, SpellSuggester.distance("quailty", "quality"))
+        assertEquals(1, SpellSuggester.distance("recieve", "receive"))
+        assertEquals(
+            listOf("quality"),
+            SpellSuggester.suggest("quailty", listOf("quality", "quantity", "quick", "quailty"))
+        )
+        assertEquals(
+            listOf("receive", "relieve"),
+            SpellSuggester.suggest("recieve", listOf("receive", "recipe", "relieve"))
+        )
+        assertEquals(
+            listOf("environment"),
+            SpellSuggester.suggest("enviroment", listOf("environment", "environmental", "enjoyment"))
+        )
+        // Words under 8 chars allow only distance 1
+        assertTrue(SpellSuggester.suggest("qulaty", listOf("quality")).isEmpty())
+        // Short queries (<3) return no suggestions
+        assertTrue(SpellSuggester.suggest("ab", listOf("ac", "ad")).isEmpty())
     }
 }
 ```
@@ -6477,6 +6707,11 @@ class OfflineDictionary(context: Context) {
         q.autocomplete(rawPrefix, limit)
     }
 
+    suspend fun spellSuggestions(rawQuery: String, limit: Int = 3): List<DictHit> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.spellSuggestions(rawQuery, limit)
+    }
+
     private suspend fun ensureQueries(): DictionaryQueries? {
         val existingDb = db
         val existingQueries = queries
@@ -6963,7 +7198,8 @@ fun createTranslationPipeline(
     onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
     onScheduleDeferredEnrich = onScheduleDeferredEnrich,
     onScheduleDelayedSweep = onScheduleDelayedSweep,
-    turkishCandidates = { offlineDictionary.turkishCandidates(it) }
+    turkishCandidates = { offlineDictionary.turkishCandidates(it) },
+    spellSuggestions = { offlineDictionary.spellSuggestions(it) }
 )
 ```
 
@@ -7008,7 +7244,8 @@ class EnrichWordWorker(
             EnrichStepOutcome.CONFIG_ERROR,
             EnrichStepOutcome.WORD_ERROR -> Result.success()
             EnrichStepOutcome.PARTIAL_PENDING_RETRY,
-            EnrichStepOutcome.RETRYABLE_ERROR ->
+            EnrichStepOutcome.RETRYABLE_ERROR,
+            EnrichStepOutcome.RATE_LIMITED ->
                 if (runAttemptCount < 2) Result.retry() else Result.success()
         }
     }
@@ -7076,7 +7313,8 @@ class EnrichSweepWorker(
             }
         ) {
             SweepOutcome.STOP -> Result.success()
-            SweepOutcome.RETRY -> if (runAttemptCount < 3) Result.retry() else Result.success()
+            SweepOutcome.RETRY,
+            SweepOutcome.RATE_LIMITED -> if (runAttemptCount < 3) Result.retry() else Result.success()
             SweepOutcome.DONE -> {
                 if (ids.size == BATCH_LIMIT) {
                     enqueueNextBatch(applicationContext, includeRecent)
@@ -8128,9 +8366,30 @@ class RoomWordStoreContractTest : WordStoreContractTest() {
 ```kotlin
 package com.vocabolt.desktop
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.WordEntry
 import com.sun.jna.Native
 import com.vocabolt.desktop.data.DesktopOfflineDictionary
@@ -8144,8 +8403,10 @@ import com.vocabolt.desktop.ui.theme.VocaBoltTheme
 import com.vocabolt.desktop.util.DesktopCrashLog
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import java.awt.Desktop
 import java.io.File
 import java.nio.file.Files
+import javax.swing.JOptionPane
 import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
@@ -8170,7 +8431,20 @@ fun main(args: Array<String>) {
         exitProcess(0)
     }
 
-    val appState = DesktopAppState(paths, crashLog, guard)
+    paths.migrateLegacyData()
+
+    val appState = try {
+        DesktopAppState(paths, crashLog, guard)
+    } catch (t: Throwable) {
+        crashLog.record(t)
+        runCatching { guard.close() }
+        showStartupErrorWindow(t, paths)
+        exitProcess(1)
+    }
+
+    if ("--tray" in args) {
+        appState.mainWindowVisible = false
+    }
     appStateRef = appState
     appState.startServices()
 
@@ -8186,9 +8460,94 @@ fun main(args: Array<String>) {
     }
 }
 
+private fun showStartupErrorWindow(error: Throwable, paths: DesktopPaths) {
+    val message = error.message?.takeIf { it.isNotBlank() } ?: error::class.java.simpleName
+    val backups = runCatching {
+        paths.safetyBackupDir.listFiles { f -> f.isFile && f.name.endsWith(".json", ignoreCase = true) }
+            ?.sortedByDescending { it.lastModified() }
+            ?.take(5)
+            ?.map { it.name }
+            .orEmpty()
+    }.getOrDefault(emptyList())
+
+    val shownCompose = runCatching {
+        application(exitProcessOnExit = false) {
+            VocaBoltTheme(themeMode = ThemeMode.SYSTEM) {
+                Window(
+                    onCloseRequest = ::exitApplication,
+                    title = "VocaBolt — Açılış Hatası",
+                    state = rememberWindowState(size = DpSize(560.dp, 380.dp))
+                ) {
+                    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text("VocaBolt veritabanını açamadı", style = MaterialTheme.typography.headlineSmall)
+                            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            Text(
+                                "Veri klasörü: ${paths.rootDir.absolutePath}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Text(
+                                if (backups.isEmpty()) {
+                                    "Güvenlik yedeği klasöründe henüz dosya yok: ${paths.safetyBackupDir.absolutePath}"
+                                } else {
+                                    "Güvenlik yedekleri (${paths.safetyBackupDir.absolutePath}):\n" +
+                                        backups.joinToString("\n") { "• $it" }
+                                },
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                OutlinedButton(onClick = { openFolder(paths.rootDir) }) {
+                                    Text("Veri Klasörünü Aç")
+                                }
+                                OutlinedButton(onClick = { openFolder(paths.safetyBackupDir) }) {
+                                    Text("Yedekleri Aç")
+                                }
+                                Spacer(Modifier.weight(1f))
+                                Button(onClick = ::exitApplication) {
+                                    Text("Kapat")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }.isSuccess
+
+    if (!shownCompose) {
+        val body = buildString {
+            appendLine("VocaBolt veritabanını açamadı:")
+            appendLine(message)
+            appendLine()
+            appendLine("Veri klasörü: ${paths.rootDir.absolutePath}")
+            appendLine("Güvenlik yedekleri: ${paths.safetyBackupDir.absolutePath}")
+            if (backups.isNotEmpty()) {
+                appendLine()
+                backups.forEach { appendLine("• $it") }
+            }
+        }
+        runCatching {
+            JOptionPane.showMessageDialog(null, body, "VocaBolt — Açılış Hatası", JOptionPane.ERROR_MESSAGE)
+        }
+    }
+}
+
+private fun openFolder(dir: File) {
+    runCatching {
+        dir.mkdirs()
+        if (Desktop.isDesktopSupported()) {
+            Desktop.getDesktop().open(dir)
+        }
+    }
+}
+
 /**
- * Kurulmuş jlink/jpackage paketi içinde `java.sql`, `sqlite-jdbc`, FTS4, gömülü sözlük
- * ve JNA çalışma zamanı bağımlılıklarının eksik olmadığını GUI açmadan doğrular.
+ * Kurulmuş jlink/jpackage paketi içinde `java.sql`, `sqlite-jdbc`, FTS4, gömülü sözlük,
+ * yazım önerisi ve JNA çalışma zamanı bağımlılıklarının eksik olmadığını GUI açmadan doğrular.
  */
 private fun runSmokeTest(outFile: File?) {
     val tmpDir: File = Files.createTempDirectory("vocabolt-smoke-").toFile()
@@ -8202,7 +8561,7 @@ private fun runSmokeTest(outFile: File?) {
                 check(fts.size == 1 && fts.first().word == "resilient") { "FTS4 failed" }
             }
         }
-        // 2) Gömülü sözlük (.db.bin -> açma + İngilizce + Türkçe sorgu)
+        // 2) Gömülü sözlük (.db.bin -> açma + İngilizce + Türkçe + yazım önerisi sorgusu)
         DesktopOfflineDictionary(File(tmpDir, "dict")).use { dict ->
             runBlocking {
                 dict.warmUp()
@@ -8210,6 +8569,8 @@ private fun runSmokeTest(outFile: File?) {
                 check(pen != null && pen.word == "pen") { "Dictionary lookup 'pen' failed" }
                 val kalem = dict.turkishCandidates("kalem")
                 check(kalem.size >= 2) { "Dictionary turkishCandidates 'kalem' failed" }
+                val suggestions = dict.spellSuggestions("quailty")
+                check(suggestions.any { it.word == "quality" }) { "Dictionary spellSuggestions 'quailty' failed" }
             }
         }
         // 3) JNA native erişilebilirlik kontrolü
@@ -8231,6 +8592,49 @@ private fun runSmokeTest(outFile: File?) {
         exitProcess(1)
     } finally {
         runCatching { tmpDir.deleteRecursively() }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/util/DesktopCrashLog.kt`
+```kotlin
+package com.vocabolt.desktop.util
+
+import java.io.File
+import java.util.Date
+
+/** Son çökmeyi yalnızca yerel diskte saklar; hiçbir yere göndermez. */
+class DesktopCrashLog(private val file: File) {
+
+    fun install() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            record(error)
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
+    fun record(error: Throwable) {
+        runCatching {
+            file.parentFile?.mkdirs()
+            val header = "VocaBolt PC 1.0\n" +
+                "${System.getProperty("os.name")} ${System.getProperty("os.version")} / " +
+                "Java ${System.getProperty("java.version")}\n${Date()}\n\n"
+            file.writeText((header + error.stackTraceToString()).take(MAX_CHARS), Charsets.UTF_8)
+        }
+    }
+
+    fun read(): String? =
+        runCatching { file.takeIf { it.exists() }?.readText(Charsets.UTF_8) }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() }
+
+    fun clear() {
+        runCatching { file.delete() }
+    }
+
+    companion object {
+        private const val MAX_CHARS = 20_000
     }
 }
 ```
@@ -8257,11 +8661,45 @@ class DesktopPaths(val rootDir: File = defaultRootDir()) {
         safetyBackupDir.mkdirs()
     }
 
+    /** Kurulum klasöründe kalmış eski veriyi bir kez kopyalar. Tek kopya kilidi alındıktan sonra, DB açılmadan çağır. */
+    fun migrateLegacyData(legacyDir: File? = defaultLegacyDir()) {
+        val old = legacyDir ?: return
+        val sameDir = runCatching { old.canonicalFile == rootDir.canonicalFile }.getOrDefault(false)
+        if (sameDir || dbFile.exists() || !File(old, "vocabolt.db").exists()) return
+        ensureDirectories()
+        // Ana DB en son kopyalanır; yarıda kalırsa sonraki açılışta yeniden denenir.
+        listOf("vocabolt.db-wal", "settings.json", "secret.bin", "vocabolt.db").forEach { name ->
+            val src = File(old, name)
+            if (src.exists()) {
+                runCatching { src.copyTo(File(rootDir, name), overwrite = true) }
+            }
+        }
+        val oldSafety = File(old, "safety-backups")
+        if (oldSafety.isDirectory) {
+            oldSafety.listFiles { f -> f.isFile && f.name.endsWith(".json", ignoreCase = true) }
+                ?.forEach { src ->
+                    val dst = File(safetyBackupDir, src.name)
+                    if (!dst.exists()) {
+                        runCatching { src.copyTo(dst, overwrite = false) }
+                    }
+                }
+        }
+    }
+
     companion object {
         fun isWindows(): Boolean =
             System.getProperty("os.name").orEmpty().lowercase().contains("win")
 
         fun defaultRootDir(): File {
+            val localAppData = System.getenv("LOCALAPPDATA")
+            return if (isWindows() && !localAppData.isNullOrBlank()) {
+                File(localAppData, "VocaBoltData")
+            } else {
+                File(System.getProperty("user.home"), ".local/share/VocaBoltData")
+            }
+        }
+
+        fun defaultLegacyDir(): File? {
             val localAppData = System.getenv("LOCALAPPDATA")
             return if (isWindows() && !localAppData.isNullOrBlank()) {
                 File(localAppData, "VocaBolt")
@@ -8334,7 +8772,12 @@ class SqliteWordStore(
         }
         connection = DriverManager.getConnection(url)
         connection.autoCommit = true
-        initSchema(connection)
+        try {
+            initSchema(connection)
+        } catch (t: Throwable) {
+            runCatching { connection.close() }
+            throw t
+        }
     }
 
     private fun initSchema(conn: Connection) {
@@ -8343,8 +8786,20 @@ class SqliteWordStore(
                 st.execute("PRAGMA journal_mode = WAL")
             }
             st.execute("PRAGMA busy_timeout = 5000")
-            SCHEMA_STATEMENTS.forEach { st.execute(it) }
-            st.execute("PRAGMA user_version = 3")
+            val version = st.executeQuery("PRAGMA user_version").use { rs ->
+                if (rs.next()) rs.getInt(1) else 0
+            }
+            when {
+                version == 0 -> {
+                    SCHEMA_STATEMENTS.forEach { st.execute(it) }
+                    st.execute("PRAGMA user_version = $SCHEMA_VERSION")
+                }
+                version == SCHEMA_VERSION -> Unit
+                version > SCHEMA_VERSION -> throw IllegalStateException(
+                    "Veritabanı daha yeni bir VocaBolt sürümüne ait (şema v$version, desteklenen v$SCHEMA_VERSION). Uygulamayı güncelle."
+                )
+                else -> throw IllegalStateException("Desteklenmeyen veritabanı şema sürümü: v$version.")
+            }
         }
     }
 
@@ -8931,6 +9386,8 @@ class SqliteWordStore(
         }
 
     companion object {
+        private const val SCHEMA_VERSION = 3
+
         // Room 3.json şemasından birebir alındı (FTS4 + içerik senkronizasyon tetikleyicileri dahil).
         private val SCHEMA_STATEMENTS = listOf(
             "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')",
@@ -9021,6 +9478,11 @@ class DesktopOfflineDictionary(
     suspend fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
         val q = ensureQueries() ?: return@withContext emptyList()
         q.autocomplete(rawPrefix, limit)
+    }
+
+    suspend fun spellSuggestions(rawQuery: String, limit: Int = 3): List<DictHit> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.spellSuggestions(rawQuery, limit)
     }
 
     private suspend fun ensureQueries(): DictionaryQueries? {
@@ -9768,6 +10230,8 @@ class WindowsHotkeyManager(
         }
     }
 
+    fun windowHandle(): HWND? = hwnd
+
     companion object {
         private const val HOTKEY_ID = 0x5642
         private const val WM_POWERBROADCAST = 0x0218
@@ -9785,6 +10249,7 @@ internal interface ExtendedUser32 : StdCallLibrary {
     fun IsClipboardFormatAvailable(format: Int): Boolean
     fun GetClipboardData(uFormat: Int): Pointer?
     fun SetClipboardData(uFormat: Int, hMem: Pointer?): Pointer?
+    fun RegisterClipboardFormat(lpszFormat: String): Int
     fun GetAsyncKeyState(vKey: Int): Short
 
     companion object {
@@ -9797,7 +10262,9 @@ internal interface ExtendedUser32 : StdCallLibrary {
 internal interface ExtendedKernel32 : StdCallLibrary {
     fun GlobalLock(hMem: Pointer): Pointer?
     fun GlobalUnlock(hMem: Pointer): Boolean
+    fun GlobalSize(hMem: Pointer): com.sun.jna.platform.win32.BaseTSD.SIZE_T
     fun GlobalAlloc(uFlags: Int, dwBytes: com.sun.jna.platform.win32.BaseTSD.SIZE_T): Pointer?
+    fun GlobalFree(hMem: Pointer): Pointer?
 
     companion object {
         const val GMEM_MOVEABLE = 0x0002
@@ -9813,154 +10280,189 @@ internal interface ExtendedKernel32 : StdCallLibrary {
 package com.vocabolt.desktop.platform
 
 import com.snapword.app.domain.CopiedText
-import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.BaseTSD
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef.DWORD
+import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.platform.win32.WinDef.WORD
-import com.sun.jna.platform.win32.WinUser
 import com.sun.jna.platform.win32.WinUser.INPUT
 import com.vocabolt.desktop.data.DesktopPaths
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 sealed interface CaptureResult {
     data class SelectedText(
         val cleaned: String,
-        val hyphenatedFallback: String?
+        val hyphenAlternatives: Map<String, String>
     ) : CaptureResult
 
     data object NoSelection : CaptureResult
 
-    data class NonTextClipboardPreserved(val message: String) : CaptureResult
+    data class Failed(val reason: String) : CaptureResult
 }
 
 interface ClipboardNativeBridge {
     fun openClipboardWithRetry(retries: Int = 5, delayMs: Long = 20L): Boolean
     fun closeClipboard()
-    fun hasNonTextPayload(): Boolean
+    fun backupFormats(): Map<Int, ByteArray>
+    fun restoreFormats(formats: Map<Int, ByteArray>): Boolean
     fun readUnicodeText(): String?
-    fun writeUnicodeText(text: String?): Boolean
     fun getSequenceNumber(): Int
     fun areTriggerKeysDown(hotkeyVk: Int): Boolean
-    fun sendCtrlC()
+    fun releaseTriggerKeys(hotkeyVk: Int)
+    fun sendCtrlC(): Boolean
     fun sleepMs(ms: Long)
 }
 
 /**
- * Seçili metni güvenli sırayla alır (Aşama 3):
- * 1) Panoda resim/dosya varsa otomatik kopyalama yapmaz, kullanıcıya not döner.
- * 2) Mevcut pano metnini yalnızca bellekte saklar.
- * 3) Tetikleyici tuşların bırakılmasını bekler (≤500 ms).
- * 4) `GetClipboardSequenceNumber` oku → `SendInput` `Ctrl+C` gönder.
- * 5) Numara değişene kadar bekle (≤400 ms); değişmediyse eski pano metnini ASLA çevirme.
- * 6) Yeni metni oku, PDF satır sonu tire/bitişik harflerini temizle.
- * 7) Bu arada kullanıcı yeni bir şey kopyalamadıysa eski pano metnini geri koy.
+ * Seçili metni pano içeriğini engellemeden güvenli sırayla alır:
+ * - Mevcut pano biçimlerini (metin, resim, dosya, HTML, RTF, PNG) yalnızca bellekte yedekler.
+ * - Tetikleyici tuşların bırakılmasını bekler (≤600 ms); hâlâ basılıysa yalnızca key-up gönderir.
+ * - `SendInput Ctrl+C` ile iki kez dener (500 ms + 400 ms).
+ * - Pano numarası değişince metin gelene kadar kısa süre bekler (≤300 ms).
+ * - Kullanıcı arada başka bir şey kopyalamadıysa önceki pano biçimlerini geri yükler.
  */
 class WindowsSelectionCapturer(
     private val bridge: ClipboardNativeBridge = defaultBridge()
 ) {
-    fun capture(hotkeySpec: HotkeySpec): CaptureResult {
-        if (!bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
-            return CaptureResult.NoSelection
-        }
-        val previousText: String?
-        val hasNonText: Boolean
-        try {
-            hasNonText = bridge.hasNonTextPayload()
-            previousText = if (!hasNonText) bridge.readUnicodeText() else null
-        } finally {
-            bridge.closeClipboard()
-        }
+    private val _lastDiagnostic = MutableStateFlow<String?>(null)
+    val lastDiagnostic: StateFlow<String?> = _lastDiagnostic.asStateFlow()
 
-        if (hasNonText) {
-            return CaptureResult.NonTextClipboardPreserved(NON_TEXT_NOTE)
-        }
+    fun capture(spec: HotkeySpec): CaptureResult {
+        val backup = withClipboard { bridge.backupFormats() }
+        val backupStatus = if (backup == null) "yedek alınamadı (pano kilitli)" else "yedek ${backup.size} biçim"
 
-        // Kullanıcı Ctrl/Shift/Space vb. tuşları bırakana kadar bekle (≤500 ms)
-        var waitedRelease = 0L
-        while (waitedRelease < RELEASE_TIMEOUT_MS && bridge.areTriggerKeysDown(hotkeySpec.keyCode)) {
-            bridge.sleepMs(POLL_STEP_MS)
-            waitedRelease += POLL_STEP_MS
+        val releaseWaitMs = waitUntilMeasured(RELEASE_TIMEOUT_MS) { !bridge.areTriggerKeysDown(spec.keyCode) }
+        val forcedRelease = bridge.areTriggerKeysDown(spec.keyCode)
+        if (forcedRelease) {
+            bridge.releaseTriggerKeys(spec.keyCode)
         }
+        val releaseNote = if (forcedRelease) "tuş bırakma ${releaseWaitMs} ms (zorla bırakıldı)" else "tuş bırakma ${releaseWaitMs} ms"
 
-        val beforeSeq = bridge.getSequenceNumber()
-        bridge.sendCtrlC()
-
-        // Pano numarası değişene kadar bekle (≤400 ms)
-        var waitedCopy = 0L
-        var afterCopySeq = beforeSeq
-        while (waitedCopy < COPY_TIMEOUT_MS) {
-            afterCopySeq = bridge.getSequenceNumber()
-            if (afterCopySeq != beforeSeq) break
-            bridge.sleepMs(POLL_STEP_MS)
-            waitedCopy += POLL_STEP_MS
-        }
-        if (afterCopySeq == beforeSeq) {
-            return CaptureResult.NoSelection
-        }
-
-        if (!bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
-            return CaptureResult.NoSelection
-        }
-        val rawSelected = try {
-            bridge.readUnicodeText()
-        } finally {
-            bridge.closeClipboard()
-        }
-
-        // Kullanıcı arada yeni bir şey kopyalamadıysa eski pano metnini geri yükle
-        if (bridge.getSequenceNumber() == afterCopySeq) {
-            if (bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
-                try {
-                    bridge.writeUnicodeText(previousText)
-                } finally {
-                    bridge.closeClipboard()
-                }
+        val before = bridge.getSequenceNumber()
+        var copied = false
+        var attempt = 0
+        var totalCopyWaitMs = 0L
+        for (timeout in COPY_TIMEOUTS_MS) {
+            attempt++
+            if (!bridge.sendCtrlC()) {
+                _lastDiagnostic.value = "$releaseNote, kopyalama tuşu engellendi, deneme $attempt"
+                return CaptureResult.Failed("Windows kopyalama tuşunu engelledi.")
+            }
+            val waited = waitUntilMeasured(timeout) { bridge.getSequenceNumber() != before }
+            totalCopyWaitMs += waited
+            if (bridge.getSequenceNumber() != before) {
+                copied = true
+                break
             }
         }
+        if (!copied) {
+            _lastDiagnostic.value = "$releaseNote, kopyalama yanıtı yok, deneme $attempt"
+            return CaptureResult.NoSelection
+        }
 
-        val raw = rawSelected ?: return CaptureResult.NoSelection
-        val cleaned = CopiedText.clean(raw).trim()
-        if (cleaned.isEmpty()) return CaptureResult.NoSelection
-        return CaptureResult.SelectedText(
-            cleaned = cleaned,
-            hyphenatedFallback = CopiedText.hyphenatedFallback(raw)?.trim()
-        )
+        // Pano numarası metinden önce değişebilir; metin gelene kadar kısa süre dene.
+        var raw: String? = null
+        var ownSeq: Int? = null
+        val readWaitMs = waitUntilMeasured(READ_TIMEOUT_MS) {
+            withClipboard {
+                ownSeq = bridge.getSequenceNumber()
+                raw = bridge.readUnicodeText()
+            }
+            !raw.isNullOrBlank()
+        }
+
+        var restored = false
+        if (backup != null && ownSeq != null && bridge.getSequenceNumber() == ownSeq) {
+            restored = withClipboard { bridge.restoreFormats(backup) } ?: false
+        }
+        val restoreNote = when {
+            backup == null -> backupStatus
+            ownSeq == null -> "pano okunamadı"
+            bridge.getSequenceNumber() != ownSeq && !restored -> "yeni pano korundu"
+            restored -> "geri yüklendi"
+            else -> "geri yüklenemedi"
+        }
+
+        val text = raw
+        if (text == null) {
+            _lastDiagnostic.value = "$releaseNote, kopya ${totalCopyWaitMs} ms, metin yok, deneme $attempt, $restoreNote"
+            return CaptureResult.Failed("Kopyalanan içerikte metin yok.")
+        }
+        val cleaned = CopiedText.clean(text).trim()
+        if (cleaned.isEmpty()) {
+            _lastDiagnostic.value = "$releaseNote, kopya ${totalCopyWaitMs} ms, boş metin, deneme $attempt, $restoreNote"
+            return CaptureResult.NoSelection
+        }
+        // Gizlilik: seçilen metin teşhis satırına ASLA yazılmaz.
+        _lastDiagnostic.value = "$releaseNote, kopya ${totalCopyWaitMs} ms, okuma ${readWaitMs} ms, deneme $attempt, $restoreNote"
+        return CaptureResult.SelectedText(cleaned, CopiedText.hyphenAlternatives(text))
+    }
+
+    private fun waitUntilMeasured(timeoutMs: Long, done: () -> Boolean): Long {
+        var waited = 0L
+        while (!done()) {
+            if (waited >= timeoutMs) return waited
+            bridge.sleepMs(POLL_STEP_MS)
+            waited += POLL_STEP_MS
+        }
+        return waited
+    }
+
+    private fun <T> withClipboard(block: () -> T): T? {
+        if (!bridge.openClipboardWithRetry()) return null
+        return try {
+            block()
+        } finally {
+            bridge.closeClipboard()
+        }
     }
 
     companion object {
-        const val NON_TEXT_NOTE = "Panonda resim veya dosya var; bozulmaması için otomatik kopyalama yapılmadı. Metni kendin kopyalayıp yapıştır."
-        const val LOCK_RETRIES = 5
-        const val LOCK_RETRY_DELAY_MS = 20L
         const val POLL_STEP_MS = 10L
-        const val RELEASE_TIMEOUT_MS = 500L
-        const val COPY_TIMEOUT_MS = 400L
+        const val RELEASE_TIMEOUT_MS = 600L
+        const val READ_TIMEOUT_MS = 300L
+        val COPY_TIMEOUTS_MS = longArrayOf(500L, 400L)
+        const val MAX_BACKUP_BYTES = 64L * 1024 * 1024
 
-        fun defaultBridge(): ClipboardNativeBridge =
-            if (DesktopPaths.isWindows()) Win32ClipboardBridge() else NoOpClipboardBridge
+        fun defaultBridge(ownerHwndProvider: () -> HWND? = { null }): ClipboardNativeBridge =
+            if (DesktopPaths.isWindows()) Win32ClipboardBridge(ownerHwndProvider) else NoOpClipboardBridge
     }
 }
 
 private object NoOpClipboardBridge : ClipboardNativeBridge {
     override fun openClipboardWithRetry(retries: Int, delayMs: Long): Boolean = false
     override fun closeClipboard() = Unit
-    override fun hasNonTextPayload(): Boolean = false
+    override fun backupFormats(): Map<Int, ByteArray> = emptyMap()
+    override fun restoreFormats(formats: Map<Int, ByteArray>): Boolean = false
     override fun readUnicodeText(): String? = null
-    override fun writeUnicodeText(text: String?): Boolean = false
     override fun getSequenceNumber(): Int = 0
     override fun areTriggerKeysDown(hotkeyVk: Int): Boolean = false
-    override fun sendCtrlC() = Unit
+    override fun releaseTriggerKeys(hotkeyVk: Int) = Unit
+    override fun sendCtrlC(): Boolean = false
     override fun sleepMs(ms: Long) = Unit
 }
 
-private class Win32ClipboardBridge : ClipboardNativeBridge {
+private class Win32ClipboardBridge(
+    private val ownerHwndProvider: () -> HWND?
+) : ClipboardNativeBridge {
     private val user32Ext = ExtendedUser32.INSTANCE
     private val kernel32Ext = ExtendedKernel32.INSTANCE
     private val user32 = User32.INSTANCE
 
+    private val keepFormats: List<Int> by lazy {
+        listOf(CF_UNICODETEXT, CF_DIB, CF_HDROP) +
+            listOf("HTML Format", "Rich Text Format", "PNG")
+                .map { user32Ext.RegisterClipboardFormat(it) }
+                .filter { it != 0 }
+    }
+
     override fun openClipboardWithRetry(retries: Int, delayMs: Long): Boolean {
+        val owner = ownerHwndProvider()
         repeat(retries) { attempt ->
-            if (user32Ext.OpenClipboard(null)) return true
+            if (user32Ext.OpenClipboard(owner)) return true
             if (attempt < retries - 1) sleepMs(delayMs)
         }
         return false
@@ -9970,11 +10472,46 @@ private class Win32ClipboardBridge : ClipboardNativeBridge {
         runCatching { user32Ext.CloseClipboard() }
     }
 
-    override fun hasNonTextPayload(): Boolean =
-        user32Ext.IsClipboardFormatAvailable(CF_BITMAP) ||
-            user32Ext.IsClipboardFormatAvailable(CF_DIB) ||
-            user32Ext.IsClipboardFormatAvailable(CF_HDROP) ||
-            user32Ext.IsClipboardFormatAvailable(CF_DIBV5)
+    override fun backupFormats(): Map<Int, ByteArray> = keepFormats
+        .filter { user32Ext.IsClipboardFormatAvailable(it) }
+        .mapNotNull { format ->
+            val handle = user32Ext.GetClipboardData(format) ?: return@mapNotNull null
+            val size = kernel32Ext.GlobalSize(handle).toLong()
+            if (size !in 1..WindowsSelectionCapturer.MAX_BACKUP_BYTES) return@mapNotNull null
+            val ptr = kernel32Ext.GlobalLock(handle) ?: return@mapNotNull null
+            try {
+                format to ptr.getByteArray(0L, size.toInt())
+            } finally {
+                kernel32Ext.GlobalUnlock(handle)
+            }
+        }.toMap()
+
+    override fun restoreFormats(formats: Map<Int, ByteArray>): Boolean {
+        if (formats.isEmpty()) return true
+        if (!user32Ext.EmptyClipboard()) return false
+        var restoredAny = false
+        for ((format, bytes) in formats) {
+            if (bytes.isEmpty()) continue
+            val hMem = kernel32Ext.GlobalAlloc(ExtendedKernel32.GMEM_MOVEABLE, BaseTSD.SIZE_T(bytes.size.toLong()))
+                ?: continue
+            val ptr: Pointer? = kernel32Ext.GlobalLock(hMem)
+            if (ptr == null) {
+                kernel32Ext.GlobalFree(hMem)
+                continue
+            }
+            try {
+                ptr.write(0L, bytes, 0, bytes.size)
+            } finally {
+                kernel32Ext.GlobalUnlock(hMem)
+            }
+            if (user32Ext.SetClipboardData(format, hMem) != null) {
+                restoredAny = true
+            } else {
+                kernel32Ext.GlobalFree(hMem)
+            }
+        }
+        return restoredAny
+    }
 
     override fun readUnicodeText(): String? {
         if (!user32Ext.IsClipboardFormatAvailable(CF_UNICODETEXT)) return null
@@ -9987,44 +10524,61 @@ private class Win32ClipboardBridge : ClipboardNativeBridge {
         }
     }
 
-    override fun writeUnicodeText(text: String?): Boolean {
-        if (!user32Ext.EmptyClipboard()) return false
-        if (text == null) return true
-        val utf16Chars = text.toCharArray()
-        val byteLen = (utf16Chars.size + 1) * 2L
-        val hMem = kernel32Ext.GlobalAlloc(ExtendedKernel32.GMEM_MOVEABLE, BaseTSD.SIZE_T(byteLen))
-            ?: return false
-        val ptr: Pointer = kernel32Ext.GlobalLock(hMem) ?: return false
-        try {
-            ptr.setWideString(0L, text)
-        } finally {
-            kernel32Ext.GlobalUnlock(hMem)
-        }
-        return user32Ext.SetClipboardData(CF_UNICODETEXT, hMem) != null
-    }
-
     override fun getSequenceNumber(): Int = user32Ext.GetClipboardSequenceNumber()
 
     override fun areTriggerKeysDown(hotkeyVk: Int): Boolean {
-        val keys = intArrayOf(VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN, VK_SPACE, hotkeyVk)
-        return keys.any { vk -> (user32Ext.GetAsyncKeyState(vk).toInt() and 0x8000) != 0 }
+        val keys = intArrayOf(
+            VK_LCONTROL, VK_RCONTROL, VK_CONTROL,
+            VK_LSHIFT, VK_RSHIFT, VK_SHIFT,
+            VK_LMENU, VK_RMENU, VK_MENU,
+            VK_LWIN, VK_RWIN,
+            hotkeyVk
+        )
+        return keys.any { vk -> isKeyDown(vk) }
     }
 
-    override fun sendCtrlC() {
+    override fun releaseTriggerKeys(hotkeyVk: Int) {
+        val candidates = buildList {
+            add(hotkeyVk)
+            add(VK_LSHIFT); add(VK_RSHIFT)
+            add(VK_LCONTROL); add(VK_RCONTROL)
+            add(VK_LMENU); add(VK_RMENU)
+            add(VK_LWIN); add(VK_RWIN)
+            if (isKeyDown(VK_SHIFT) && !isKeyDown(VK_LSHIFT) && !isKeyDown(VK_RSHIFT)) add(VK_SHIFT)
+            if (isKeyDown(VK_CONTROL) && !isKeyDown(VK_LCONTROL) && !isKeyDown(VK_RCONTROL)) add(VK_CONTROL)
+            if (isKeyDown(VK_MENU) && !isKeyDown(VK_LMENU) && !isKeyDown(VK_RMENU)) add(VK_MENU)
+        }.distinct().filter { isKeyDown(it) }
+
+        if (candidates.isEmpty()) return
+        @Suppress("UNCHECKED_CAST")
+        val inputs = INPUT().toArray(candidates.size) as Array<INPUT>
+        candidates.forEachIndexed { idx, vk ->
+            val extended = vk == VK_RCONTROL || vk == VK_RMENU || vk == VK_LWIN || vk == VK_RWIN
+            setKeyInput(inputs[idx], vk, keyUp = true, extended = extended)
+        }
+        user32.SendInput(DWORD(candidates.size.toLong()), inputs, inputs[0].size())
+    }
+
+    override fun sendCtrlC(): Boolean {
+        @Suppress("UNCHECKED_CAST")
         val inputs = INPUT().toArray(4) as Array<INPUT>
         setKeyInput(inputs[0], VK_CONTROL, keyUp = false)
         setKeyInput(inputs[1], 'C'.code, keyUp = false)
         setKeyInput(inputs[2], 'C'.code, keyUp = true)
         setKeyInput(inputs[3], VK_CONTROL, keyUp = true)
-        user32.SendInput(DWORD(4), inputs, inputs[0].size())
+        return user32.SendInput(DWORD(4), inputs, inputs[0].size()).toInt() == 4
     }
 
-    private fun setKeyInput(input: INPUT, vk: Int, keyUp: Boolean) {
+    private fun isKeyDown(vk: Int): Boolean =
+        (user32Ext.GetAsyncKeyState(vk).toInt() and 0x8000) != 0
+
+    private fun setKeyInput(input: INPUT, vk: Int, keyUp: Boolean, extended: Boolean = false) {
         input.type = DWORD(INPUT.INPUT_KEYBOARD.toLong())
         input.input.setType("ki")
         input.input.ki.wVk = WORD(vk.toLong())
         input.input.ki.wScan = WORD(0)
-        input.input.ki.dwFlags = DWORD(if (keyUp) KEYEVENTF_KEYUP else 0L)
+        val flags = (if (keyUp) KEYEVENTF_KEYUP else 0L) or (if (extended) KEYEVENTF_EXTENDEDKEY else 0L)
+        input.input.ki.dwFlags = DWORD(flags)
         input.input.ki.time = DWORD(0)
         input.input.ki.dwExtraInfo = BaseTSD.ULONG_PTR(0)
     }
@@ -10034,18 +10588,22 @@ private class Win32ClipboardBridge : ClipboardNativeBridge {
     }
 
     companion object {
+        private const val KEYEVENTF_EXTENDEDKEY = 0x0001L
         private const val KEYEVENTF_KEYUP = 0x0002L
-        private const val CF_BITMAP = 2
         private const val CF_DIB = 8
         private const val CF_UNICODETEXT = 13
         private const val CF_HDROP = 15
-        private const val CF_DIBV5 = 17
         private const val VK_SHIFT = 0x10
         private const val VK_CONTROL = 0x11
         private const val VK_MENU = 0x12
-        private const val VK_SPACE = 0x20
         private const val VK_LWIN = 0x5B
         private const val VK_RWIN = 0x5C
+        private const val VK_LSHIFT = 0xA0
+        private const val VK_RSHIFT = 0xA1
+        private const val VK_LCONTROL = 0xA2
+        private const val VK_RCONTROL = 0xA3
+        private const val VK_LMENU = 0xA4
+        private const val VK_RMENU = 0xA5
     }
 }
 ```
@@ -10054,14 +10612,8 @@ private class Win32ClipboardBridge : ClipboardNativeBridge {
 ```kotlin
 package com.vocabolt.desktop.platform
 
-import com.sun.jna.platform.win32.User32
-import com.sun.jna.platform.win32.WinDef.POINT
-import com.sun.jna.platform.win32.WinUser
-import com.sun.jna.platform.win32.WinUser.MONITORINFO
-import com.vocabolt.desktop.data.DesktopPaths
 import java.awt.GraphicsEnvironment
 import java.awt.MouseInfo
-import kotlin.math.roundToInt
 
 data class WorkArea(
     val left: Int,
@@ -10093,52 +10645,13 @@ object PopupPositioner {
         return rawX.coerceIn(area.left, maxX) to rawY.coerceIn(area.top, maxY)
     }
 
-    /** İmlecin bulunduğu monitörün DPI ölçeklemesi hesaba katılmış konumunu ve çalışma alanını döner. */
+    /** İmlecin bulunduğu monitörün AWT koordinat sistemindeki konumunu ve çalışma alanını döner. */
     fun currentOrigin(widthDp: Int, heightDp: Int): Pair<Int, Int> {
-        val (cursorX, cursorY, area) = if (DesktopPaths.isWindows()) {
-            queryWin32Metrics() ?: queryAwtMetrics()
-        } else {
-            queryAwtMetrics()
-        }
+        val (cursorX, cursorY, area) = queryAwtMetrics()
         return computePopupOrigin(cursorX, cursorY, widthDp, heightDp, area)
     }
 
     private data class ScreenMetrics(val cursorX: Int, val cursorY: Int, val area: WorkArea)
-
-    private fun queryWin32Metrics(): ScreenMetrics? = runCatching {
-        val user32 = User32.INSTANCE
-        val pt = POINT()
-        if (!user32.GetCursorPos(pt)) return null
-        val hMon = user32.MonitorFromPoint(POINT.ByValue(pt.x, pt.y), WinUser.MONITOR_DEFAULTTONEAREST)
-        val info = MONITORINFO()
-        if (!user32.GetMonitorInfo(hMon, info).booleanValue()) return null
-
-        // AWT'nin mantıksal DP ölçeğini eşleştir (%125-%150 DPI ölçekleme için)
-        val screens = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
-        val scale = screens.firstOrNull { dev ->
-            val b = dev.defaultConfiguration.bounds
-            val t = dev.defaultConfiguration.defaultTransform
-            val physLeft = (b.x * t.scaleX).roundToInt()
-            val physTop = (b.y * t.scaleY).roundToInt()
-            val physRight = ((b.x + b.width) * t.scaleX).roundToInt()
-            val physBottom = ((b.y + b.height) * t.scaleY).roundToInt()
-            pt.x in physLeft..physRight && pt.y in physTop..physBottom
-        }?.defaultConfiguration?.defaultTransform?.let { it.scaleX to it.scaleY }
-            ?: (1.0 to 1.0)
-
-        val sx = scale.first.coerceAtLeast(1.0)
-        val sy = scale.second.coerceAtLeast(1.0)
-        ScreenMetrics(
-            cursorX = (pt.x / sx).roundToInt(),
-            cursorY = (pt.y / sy).roundToInt(),
-            area = WorkArea(
-                left = (info.rcWork.left / sx).roundToInt(),
-                top = (info.rcWork.top / sy).roundToInt(),
-                right = (info.rcWork.right / sx).roundToInt(),
-                bottom = (info.rcWork.bottom / sy).roundToInt()
-            )
-        )
-    }.getOrNull()
 
     private fun queryAwtMetrics(): ScreenMetrics = runCatching {
         val pointer = MouseInfo.getPointerInfo()?.location
@@ -10171,80 +10684,178 @@ import com.vocabolt.desktop.data.DesktopPaths
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.BufferedReader
+import java.io.BufferedWriter
+import java.io.InputStreamReader
 import java.io.OutputStreamWriter
-import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 /**
- * Windows yerleşik ses sentezini (System.Speech) çalıştırır.
- * Güvenlik: Metin ASLA komut satırına eklenmez; yalnızca UTF-8 stdin üzerinden veri olarak iletilir.
+ * Windows yerleşik ses sentezini (System.Speech) tek kalıcı PowerShell sürecinde çalıştırır.
+ * Güvenlik: Metin ASLA komut satırına eklenmez; yalnızca UTF-8 stdin üzerinden veri satırı olarak iletilir.
+ * İngilizce (`en-*`) ses yüklü değilse exit 3 ile çıkar ve Türkçe sesle yanlış telaffuz yapmaz.
  */
 class DesktopSpeaker(
-    private val speechRateProvider: () -> Float
+    private val speechRateProvider: () -> Float,
+    private val onError: (String) -> Unit = {},
+    private val isWindows: () -> Boolean = DesktopPaths::isWindows
 ) {
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
-    private val activeProcess = AtomicReference<Process?>(null)
+
+    private val executor = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "vocabolt-tts").apply { isDaemon = true }
+    }
+
+    private val writerLock = Any()
+
+    @Volatile
+    private var closed = false
+    private var process: Process? = null
+    private var writer: BufferedWriter? = null
 
     fun speak(text: String) {
-        val clean = text.trim()
-        if (clean.isEmpty() || !DesktopPaths.isWindows()) return
-        stop()
-
+        val clean = text.replace(Regex("[\\r\\n]+"), " ").trim()
+        if (clean.isEmpty() || closed || !isWindows()) return
         val rate = ((speechRateProvider().coerceIn(0.6f, 1.4f) - 1.0f) * 8f).roundToInt().coerceIn(-5, 5)
-        val script = CONSTANT_PS_SCRIPT.replace("__RATE__", rate.toString())
-
-        Thread({
-            var proc: Process? = null
-            try {
-                val pb = ProcessBuilder(
-                    "powershell.exe",
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-WindowStyle", "Hidden",
-                    "-Command", script
-                )
-                pb.redirectErrorStream(true)
-                proc = pb.start()
-                activeProcess.set(proc)
-                _isSpeaking.value = true
-                OutputStreamWriter(proc.outputStream, Charsets.UTF_8).use { writer ->
-                    writer.write(clean)
-                    writer.flush()
-                }
-                proc.waitFor()
-            } catch (_: Exception) {
-                // Ses paketi yoksa veya süreç iptal edildiyse sessizce çık.
-            } finally {
-                if (activeProcess.compareAndSet(proc, null)) {
+        runCatching {
+            executor.submit {
+                if (closed) return@submit
+                try {
+                    val w = ensureWorkerStarted() ?: return@submit
+                    synchronized(writerLock) {
+                        w.write("$rate|$clean\n")
+                        w.flush()
+                    }
+                    _isSpeaking.value = true
+                } catch (_: Exception) {
+                    resetWorker()
                     _isSpeaking.value = false
                 }
             }
-        }, "vocabolt-tts").apply { isDaemon = true }.start()
+        }
     }
 
     fun stop() {
-        val prev = activeProcess.getAndSet(null)
-        if (prev != null) {
-            runCatching { prev.destroyForcibly() }
-        }
         _isSpeaking.value = false
+        if (closed || !isWindows()) return
+        runCatching {
+            executor.submit {
+                val w = writer ?: return@submit
+                runCatching {
+                    synchronized(writerLock) {
+                        w.write("STOP\n")
+                        w.flush()
+                    }
+                }.onFailure { resetWorker() }
+            }
+        }
     }
 
-    fun shutdown() = stop()
+    fun shutdown() {
+        if (closed) return
+        closed = true
+        _isSpeaking.value = false
+        val p: Process?
+        val w: BufferedWriter?
+        synchronized(writerLock) {
+            p = process
+            w = writer
+            process = null
+            writer = null
+            if (w != null) {
+                runCatching {
+                    w.write("EXIT\n")
+                    w.flush()
+                    w.close()
+                }
+            }
+        }
+        if (p != null) {
+            runCatching {
+                if (!p.waitFor(500, TimeUnit.MILLISECONDS)) {
+                    p.destroyForcibly()
+                }
+            }
+        }
+        executor.shutdownNow()
+    }
+
+    private fun ensureWorkerStarted(): BufferedWriter? {
+        val existing = process
+        val existingWriter = writer
+        if (existing != null && existing.isAlive && existingWriter != null) {
+            return existingWriter
+        }
+        resetWorker()
+        val pb = ProcessBuilder(
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-WindowStyle", "Hidden",
+            "-Command", CONSTANT_PS_SCRIPT
+        )
+        pb.redirectError(ProcessBuilder.Redirect.DISCARD)
+        val proc = pb.start()
+        val outWriter = BufferedWriter(OutputStreamWriter(proc.outputStream, Charsets.UTF_8))
+        val inReader = BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8))
+
+        val ready = inReader.readLine()
+        if (ready == "READY") {
+            process = proc
+            writer = outWriter
+            return outWriter
+        }
+        val exitCode = runCatching { proc.waitFor() }.getOrDefault(-1)
+        runCatching { outWriter.close() }
+        runCatching { inReader.close() }
+        if (exitCode == EXIT_NO_ENGLISH_VOICE) {
+            onError(NO_ENGLISH_VOICE_MESSAGE)
+        }
+        return null
+    }
+
+    private fun resetWorker() {
+        val prevProc = process
+        val prevWriter = writer
+        process = null
+        writer = null
+        runCatching { prevWriter?.close() }
+        runCatching { prevProc?.destroyForcibly() }
+    }
 
     companion object {
+        const val EXIT_NO_ENGLISH_VOICE = 3
+        const val NO_ENGLISH_VOICE_MESSAGE =
+            "İngilizce ses yüklü değil. Windows Ayarları → Zaman ve Dil → Konuşma bölümünden ekle."
+
         // Kullanıcı metni yalnızca stdin'den okunur; komut enjeksiyonu riski yoktur.
-        private val CONSTANT_PS_SCRIPT = """
+        internal val CONSTANT_PS_SCRIPT = """
             [Console]::InputEncoding = [System.Text.Encoding]::UTF8
-            ${'$'}t = [Console]::In.ReadToEnd()
-            if ([string]::IsNullOrWhiteSpace(${'$'}t)) { exit 0 }
+            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
             Add-Type -AssemblyName System.Speech
             ${'$'}s = New-Object System.Speech.Synthesis.SpeechSynthesizer
             ${'$'}v = ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.Name -like 'en-*' } | Select-Object -First 1
-            if (${'$'}v) { ${'$'}s.SelectVoice(${'$'}v.VoiceInfo.Name) }
-            ${'$'}s.Rate = __RATE__
-            ${'$'}s.Speak(${'$'}t)
+            if (-not ${'$'}v) { ${'$'}s.Dispose(); exit 3 }
+            ${'$'}s.SelectVoice(${'$'}v.VoiceInfo.Name)
+            [Console]::Out.WriteLine('READY')
+            [Console]::Out.Flush()
+            while (${'$'}null -ne (${'$'}line = [Console]::In.ReadLine())) {
+                if (${'$'}line -eq 'EXIT') { break }
+                if (${'$'}line -eq 'STOP') { ${'$'}s.SpeakAsyncCancelAll(); continue }
+                ${'$'}idx = ${'$'}line.IndexOf('|')
+                if (${'$'}idx -lt 1) { continue }
+                ${'$'}r = 0
+                if (-not [int]::TryParse(${'$'}line.Substring(0, ${'$'}idx), [ref]${'$'}r)) { continue }
+                ${'$'}t = ${'$'}line.Substring(${'$'}idx + 1)
+                if ([string]::IsNullOrWhiteSpace(${'$'}t)) { continue }
+                ${'$'}s.SpeakAsyncCancelAll()
+                ${'$'}s.Rate = ${'$'}r
+                [void]${'$'}s.SpeakAsync(${'$'}t)
+            }
+            ${'$'}s.Dispose()
         """.trimIndent()
     }
 }
@@ -10273,7 +10884,7 @@ object WindowsAutostart {
                     WinReg.HKEY_CURRENT_USER,
                     RUN_KEY,
                     VALUE_NAME,
-                    "\"$exe\""
+                    "\"$exe\" --tray"
                 )
             } else {
                 if (Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)) {
@@ -10282,6 +10893,20 @@ object WindowsAutostart {
             }
             true
         }.getOrDefault(false)
+    }
+
+    /** Eski sürümden kalan `--tray` parametresi olmayan başlangıç kaydını yeniler. */
+    fun refreshIfEnabled() {
+        if (!DesktopPaths.isWindows()) return
+        runCatching {
+            if (!Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)) return
+            val exe = resolveExecutablePath() ?: return
+            val expected = "\"$exe\" --tray"
+            val current = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)
+            if (current != expected) {
+                Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME, expected)
+            }
+        }
     }
 
     fun isEnabled(): Boolean {
@@ -10413,8 +11038,10 @@ package com.vocabolt.desktop.service
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.worker.EnrichExecutor
+import com.snapword.app.worker.EnrichStepOutcome
 import com.snapword.app.worker.SweepOutcome
 import com.vocabolt.desktop.data.DesktopPrefsStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -10427,11 +11054,21 @@ import kotlinx.coroutines.withTimeoutOrNull
 class DesktopEnrichScheduler(
     private val scope: CoroutineScope,
     private val repository: WordRepository,
-    private val prefs: DesktopPrefsStore
+    private val prefs: DesktopPrefsStore,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val initialDelayMs: Long = 15_000L,
+    private val errorBackoffMs: Long = 60_000L,
+    private val rateLimitCooldownMs: Long = RATE_LIMIT_COOLDOWN_MS,
+    private val enrichOne: suspend (WordEntry) -> EnrichStepOutcome = { row ->
+        EnrichExecutor.enrichRow(row, repository, prefs.getApiKey(), prefs.getModel())
+    }
 ) {
     private val wake = Channel<Boolean>(Channel.CONFLATED) // includeRecent
     private val singleWordQueue = Channel<Long>(Channel.UNLIMITED)
     private var workerJob: Job? = null
+
+    @Volatile
+    private var rateLimitedUntilMs: Long = 0L
 
     fun start() {
         if (workerJob?.isActive == true) return
@@ -10439,51 +11076,84 @@ class DesktopEnrichScheduler(
             var retryBackoffMs = 30_000L
             var includeRecent = false
             // İlk açılışta kısa bekleme; aktif aramalarla çakışmasın.
-            delay(15_000L)
+            if (initialDelayMs > 0L) delay(initialDelayMs)
             while (isActive) {
-                // Öncelik ertelenmiş tekil kelimelerde
-                while (true) {
-                    val wordId = singleWordQueue.tryReceive().getOrNull() ?: break
-                    if (!prefs.settings.value.onlineEnrichment) continue
-                    val row = repository.getById(wordId) ?: continue
-                    if (row.enrichState == WordEntry.ENRICH_DONE) continue
-                    EnrichExecutor.enrichRow(row, repository, prefs.getApiKey(), prefs.getModel())
-                }
+                try {
+                    val cooldownRemaining = rateLimitedUntilMs - clock()
+                    if (cooldownRemaining > 0L) {
+                        val woken = withTimeoutOrNull(cooldownRemaining) { wake.receive() }
+                        if (woken != null) includeRecent = includeRecent || woken
+                        continue
+                    }
 
-                if (prefs.settings.value.onlineEnrichment) {
-                    val before = if (includeRecent) Long.MAX_VALUE else System.currentTimeMillis() - GRACE_PERIOD_MS
-                    includeRecent = false
-                    val ids = repository.getPendingWordIds(before = before, limit = BATCH_LIMIT)
-                    if (ids.isNotEmpty()) {
-                        when (
-                            EnrichExecutor.runSweep(ids = ids, repo = repository) { row ->
-                                EnrichExecutor.enrichRow(row, repository, prefs.getApiKey(), prefs.getModel())
-                            }
-                        ) {
-                            SweepOutcome.STOP -> retryBackoffMs = 5 * 60_000L
-                            SweepOutcome.RETRY -> {
-                                delay(retryBackoffMs)
-                                retryBackoffMs = (retryBackoffMs * 2).coerceAtMost(10 * 60_000L)
-                                continue
-                            }
-                            SweepOutcome.DONE -> {
-                                retryBackoffMs = 30_000L
-                                if (ids.size == BATCH_LIMIT) {
-                                    delay(5_000L)
+                    // Öncelik ertelenmiş tekil kelimelerde
+                    while (true) {
+                        val wordId = singleWordQueue.tryReceive().getOrNull() ?: break
+                        if (!prefs.settings.value.onlineEnrichment) continue
+                        val row = repository.getById(wordId) ?: continue
+                        if (row.enrichState == WordEntry.ENRICH_DONE) continue
+                        val outcome = enrichOne(row)
+                        if (outcome == EnrichStepOutcome.RATE_LIMITED) {
+                            notifyRateLimited()
+                            break
+                        }
+                    }
+
+                    if (rateLimitedUntilMs - clock() > 0L) {
+                        continue
+                    }
+
+                    if (prefs.settings.value.onlineEnrichment) {
+                        val before = if (includeRecent) Long.MAX_VALUE else clock() - GRACE_PERIOD_MS
+                        includeRecent = false
+                        val ids = repository.getPendingWordIds(before = before, limit = BATCH_LIMIT)
+                        if (ids.isNotEmpty()) {
+                            when (
+                                EnrichExecutor.runSweep(ids = ids, repo = repository) { row ->
+                                    enrichOne(row)
+                                }
+                            ) {
+                                SweepOutcome.STOP -> retryBackoffMs = 5 * 60_000L
+                                SweepOutcome.RATE_LIMITED -> {
+                                    notifyRateLimited()
                                     continue
+                                }
+                                SweepOutcome.RETRY -> {
+                                    delay(retryBackoffMs)
+                                    retryBackoffMs = (retryBackoffMs * 2).coerceAtMost(10 * 60_000L)
+                                    continue
+                                }
+                                SweepOutcome.DONE -> {
+                                    retryBackoffMs = 30_000L
+                                    if (ids.size == BATCH_LIMIT) {
+                                        delay(5_000L)
+                                        continue
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                val woken = withTimeoutOrNull(SWEEP_INTERVAL_MS) { wake.receive() }
-                if (woken != null) {
-                    includeRecent = woken
-                    delay(2_000L)
+                    val woken = withTimeoutOrNull(SWEEP_INTERVAL_MS) { wake.receive() }
+                    if (woken != null) {
+                        includeRecent = woken
+                        delay(2_000L)
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    delay(errorBackoffMs)
                 }
             }
         }
+    }
+
+    fun notifyRateLimited() {
+        rateLimitedUntilMs = maxOf(rateLimitedUntilMs, clock() + rateLimitCooldownMs)
+    }
+
+    fun clearRateLimitCooldown() {
+        rateLimitedUntilMs = 0L
     }
 
     fun enqueueDeferred(wordId: Long) {
@@ -10501,6 +11171,7 @@ class DesktopEnrichScheduler(
     }
 
     companion object {
+        const val RATE_LIMIT_COOLDOWN_MS = 10 * 60_000L
         private const val GRACE_PERIOD_MS = 2 * 60_000L
         private const val BATCH_LIMIT = 10
         private const val SWEEP_INTERVAL_MS = 3 * 60_000L
@@ -10679,14 +11350,224 @@ class DesktopBackupService(
     }
 
     companion object {
-        const val AUTO_PREFIX = "vocabolt-otomatik-"
+        const val AUTO_PREFIX = "vocabolt-pc-otomatik-"
         private const val SAFETY_PREFIX = "vocabolt-onceki-"
         private const val KEEP_COUNT = 4
         private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
         private const val CHECK_INTERVAL_MS = 60L * 60 * 1000
         private val STAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss", Locale.US)
-        private val AUTO_NAME_REGEX = Regex("(?:vocabolt|snapword)-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}(?:-\\d+)?\\.json")
+        private val AUTO_NAME_REGEX = Regex("vocabolt-pc-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}(?:-\\d+)?\\.json")
         private val SAFETY_NAME_REGEX = Regex("vocabolt-onceki-\\d{4}-\\d{2}-\\d{2}-\\d{6}(?:-\\d+)?\\.json")
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/theme/DesktopTheme.kt`
+```kotlin
+package com.vocabolt.desktop.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.snapword.app.domain.ThemeMode
+
+val Indigo500 = Color(0xFF5B4DF7)
+val Indigo600 = Color(0xFF4536E0)
+val Indigo400 = Color(0xFF8175FF)
+val Indigo300 = Color(0xFFA69CFF)
+val IndigoSoftLight = Color(0xFFEEECFF)
+val IndigoSoftDark = Color(0xFF232048)
+
+val Emerald500 = Color(0xFF16A34A)
+val Emerald400 = Color(0xFF22C55E)
+val EmeraldSoftLight = Color(0xFFDCFCE7)
+val EmeraldSoftDark = Color(0xFF102E1C)
+
+val Amber500 = Color(0xFFF59E0B)
+val Amber600 = Color(0xFFD97706)
+val AmberSoftLight = Color(0xFFFEF3C7)
+val AmberSoftDark = Color(0xFF36270B)
+
+val Coral500 = Color(0xFFEF4444)
+val CoralSoftLight = Color(0xFFFEE2E2)
+val CoralSoftDark = Color(0xFF381616)
+
+val Sky500 = Color(0xFF0EA5E9)
+val SkySoftLight = Color(0xFFE0F2FE)
+val SkySoftDark = Color(0xFF0F2A3A)
+
+val LightBg = Color(0xFFF7F8FC)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFEEF1F7)
+val LightBorder = Color(0xFFE1E6F0)
+val LightTextPrimary = Color(0xFF111827)
+val LightTextSecondary = Color(0xFF5A6577)
+
+val DarkBg = Color(0xFF0F121A)
+val DarkSurface = Color(0xFF171B26)
+val DarkSurfaceVariant = Color(0xFF222838)
+val DarkBorder = Color(0xFF2D354A)
+val DarkTextPrimary = Color(0xFFF3F4F6)
+val DarkTextSecondary = Color(0xFF9BA5B8)
+
+val AmoledBg = Color(0xFF000000)
+val AmoledSurface = Color(0xFF101218)
+val AmoledSurfaceVariant = Color(0xFF1A1D26)
+val AmoledBorder = Color(0xFF252A38)
+
+@Immutable
+data class VocaColors(
+    val isDark: Boolean,
+    val cardBorder: Color,
+    val streakOrange: Color,
+    val streakSoftBg: Color,
+    val successGreen: Color,
+    val successSoftBg: Color,
+    val dangerRed: Color,
+    val dangerSoftBg: Color,
+    val infoSky: Color,
+    val infoSoftBg: Color,
+    val softAccentBg: Color,
+    val subtleText: Color
+)
+
+private val LightVocaColors = VocaColors(
+    isDark = false,
+    cardBorder = LightBorder,
+    streakOrange = Amber600,
+    streakSoftBg = AmberSoftLight,
+    successGreen = Emerald500,
+    successSoftBg = EmeraldSoftLight,
+    dangerRed = Coral500,
+    dangerSoftBg = CoralSoftLight,
+    infoSky = Sky500,
+    infoSoftBg = SkySoftLight,
+    softAccentBg = IndigoSoftLight,
+    subtleText = LightTextSecondary
+)
+
+private val DarkVocaColors = VocaColors(
+    isDark = true,
+    cardBorder = DarkBorder,
+    streakOrange = Amber500,
+    streakSoftBg = AmberSoftDark,
+    successGreen = Emerald400,
+    successSoftBg = EmeraldSoftDark,
+    dangerRed = Coral500,
+    dangerSoftBg = CoralSoftDark,
+    infoSky = Sky500,
+    infoSoftBg = SkySoftDark,
+    softAccentBg = IndigoSoftDark,
+    subtleText = DarkTextSecondary
+)
+
+private val AmoledVocaColors = DarkVocaColors.copy(cardBorder = AmoledBorder)
+
+private val LightScheme = lightColorScheme(
+    primary = Indigo500,
+    onPrimary = Color.White,
+    primaryContainer = IndigoSoftLight,
+    onPrimaryContainer = Indigo600,
+    secondary = Indigo500,
+    onSecondary = Color.White,
+    tertiary = Amber500,
+    onTertiary = Color.White,
+    background = LightBg,
+    onBackground = LightTextPrimary,
+    surface = LightSurface,
+    onSurface = LightTextPrimary,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightTextSecondary,
+    outline = LightBorder,
+    error = Coral500,
+    onError = Color.White
+)
+
+private val DarkScheme = darkColorScheme(
+    primary = Indigo400,
+    onPrimary = Color(0xFF110C3A),
+    primaryContainer = IndigoSoftDark,
+    onPrimaryContainer = Indigo300,
+    secondary = Indigo400,
+    onSecondary = Color(0xFF110C3A),
+    tertiary = Amber500,
+    onTertiary = Color(0xFF281800),
+    background = DarkBg,
+    onBackground = DarkTextPrimary,
+    surface = DarkSurface,
+    onSurface = DarkTextPrimary,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkTextSecondary,
+    outline = DarkBorder,
+    error = Coral500,
+    onError = Color.White
+)
+
+private val AmoledScheme = DarkScheme.copy(
+    background = AmoledBg,
+    surface = AmoledSurface,
+    surfaceVariant = AmoledSurfaceVariant,
+    outline = AmoledBorder
+)
+
+private val VocaTypography = Typography(
+    headlineLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp),
+    headlineMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp),
+    headlineSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 24.sp),
+    titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
+    titleMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
+    titleSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
+    bodyLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
+    bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
+    labelLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp)
+)
+
+val LocalVocaColors = staticCompositionLocalOf { LightVocaColors }
+
+object VocaTheme {
+    val colors: VocaColors
+        @Composable get() = LocalVocaColors.current
+}
+
+@Composable
+fun VocaBoltTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    content: @Composable () -> Unit
+) {
+    val dark = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK, ThemeMode.AMOLED -> true
+    }
+    val scheme = when {
+        !dark -> LightScheme
+        themeMode == ThemeMode.AMOLED -> AmoledScheme
+        else -> DarkScheme
+    }
+    val colors = when {
+        !dark -> LightVocaColors
+        themeMode == ThemeMode.AMOLED -> AmoledVocaColors
+        else -> DarkVocaColors
+    }
+    CompositionLocalProvider(LocalVocaColors provides colors) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = VocaTypography,
+            content = content
+        )
     }
 }
 ```
@@ -10721,14 +11602,20 @@ import com.vocabolt.desktop.platform.WindowsSelectionCapturer
 import com.vocabolt.desktop.service.DesktopBackupService
 import com.vocabolt.desktop.service.DesktopEnrichScheduler
 import com.vocabolt.desktop.util.DesktopCrashLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.swing.Swing
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import javax.swing.SwingUtilities
 
 enum class DesktopTab(val label: String) {
     TODAY("Bugün"),
@@ -10750,26 +11637,44 @@ class DesktopAppState(
     val store = SqliteWordStore(paths.dbFile)
     val dictionary = DesktopOfflineDictionary(paths.dictDir)
     val repository = WordRepository(store = store, txRunner = store)
-    val speaker = DesktopSpeaker { prefs.settings.value.speechRate }
+    val speaker = DesktopSpeaker(
+        speechRateProvider = { prefs.settings.value.speechRate },
+        onError = { showToast(it) }
+    )
     val enrichScheduler = DesktopEnrichScheduler(scope, repository, prefs)
     val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir)
-    val selectionCapturer = WindowsSelectionCapturer()
 
-    // PDF satır sonunda bölünen tireli kelimeleri (örn. well-\nknown) bellek içinde yedek olarak dene
-    private val lastHyphenFallback = AtomicReference<String?>(null)
+    val hotkeyManager = WindowsHotkeyManager(
+        initialSpec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec(),
+        onHotkeyPressed = { handleHotkeyTrigger() }
+    )
+
+    val selectionCapturer = WindowsSelectionCapturer(
+        WindowsSelectionCapturer.defaultBridge { hotkeyManager.windowHandle() }
+    )
+
+    // PDF satır sonunda bölünen tireli kelimelerin yalnızca bu seçimdeki eşlemesi (ör. wellknown -> well-known)
+    private val lastHyphenAlternatives = AtomicReference<Map<String, String>>(emptyMap())
+    private val capturing = AtomicBoolean(false)
+    private val closed = AtomicBoolean(false)
+
+    @Volatile
+    private var flushedBeforeClose = false
 
     val pipeline = TranslationPipeline(
         repository = repository,
         offlineLookup = { query ->
-            val fallback = lastHyphenFallback.get()
-            dictionary.lookupWithHyphenFallback(query, fallback)
+            val alt = lastHyphenAlternatives.get()[query.trim().lowercase(Locale.ROOT)]
+            dictionary.lookupWithHyphenFallback(query, alt)
         },
         apiKeyProvider = { prefs.getApiKey() },
         modelProvider = { prefs.getModel() },
         onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
         onScheduleDeferredEnrich = { id -> enrichScheduler.enqueueDeferred(id) },
         onScheduleDelayedSweep = { enrichScheduler.triggerSweep(includeRecent = false) },
-        turkishCandidates = { q -> dictionary.turkishCandidates(q) }
+        turkishCandidates = { q -> dictionary.turkishCandidates(q) },
+        spellSuggestions = { q -> dictionary.spellSuggestions(q) },
+        onRateLimited = { enrichScheduler.notifyRateLimited() }
     )
 
     val lookupController = LookupController(
@@ -10791,17 +11696,14 @@ class DesktopAppState(
         autoStart = false
     )
 
-    val hotkeyManager = WindowsHotkeyManager(
-        initialSpec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec(),
-        onHotkeyPressed = { handleHotkeyTrigger() }
-    )
-
     var selectedTab by mutableStateOf(DesktopTab.TODAY)
     var sessionActive by mutableStateOf(false)
     var mainWindowVisible by mutableStateOf(true)
+    var mainWindowFocusRequest by mutableStateOf(0)
     var popupVisible by mutableStateOf(false)
     var popupOrigin by mutableStateOf(160 to 160)
     var popupOpenedAtMs by mutableStateOf(0L)
+    var popupToast by mutableStateOf<String?>(null)
     var libraryFocusRequest by mutableStateOf(0)
     var selectedLibraryWordId by mutableStateOf<Long?>(null)
     var statusMessage by mutableStateOf<String?>(null)
@@ -10810,6 +11712,7 @@ class DesktopAppState(
     val popupSize = DpSize(440.dp, 500.dp)
 
     fun startServices() {
+        WindowsAutostart.refreshIfEnabled()
         scope.launch(Dispatchers.IO) { dictionary.warmUp() }
         enrichScheduler.start()
         backupService.startPeriodicScheduler(scope)
@@ -10817,8 +11720,16 @@ class DesktopAppState(
     }
 
     fun showMainWindow(tab: DesktopTab? = null) {
-        if (tab != null) selectedTab = tab
-        mainWindowVisible = true
+        val action: () -> Unit = {
+            if (tab != null) selectedTab = tab
+            mainWindowVisible = true
+            mainWindowFocusRequest++
+        }
+        if (SwingUtilities.isEventDispatchThread()) {
+            action()
+        } else {
+            SwingUtilities.invokeLater(action)
+        }
     }
 
     fun hideMainWindowToTray() {
@@ -10831,33 +11742,44 @@ class DesktopAppState(
     }
 
     fun handleHotkeyTrigger() {
+        if (!capturing.compareAndSet(false, true)) return
         val spec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec()
         scope.launch(Dispatchers.IO) {
-            val capture = selectionCapturer.capture(spec)
-            val origin = PopupPositioner.currentOrigin(
-                widthDp = popupSize.width.value.toInt(),
-                heightDp = popupSize.height.value.toInt()
-            )
-            scope.launch(Dispatchers.Swing) {
-                popupOrigin = origin
-                popupOpenedAtMs = System.currentTimeMillis()
-                when (capture) {
-                    is CaptureResult.SelectedText -> {
-                        lastHyphenFallback.set(capture.hyphenatedFallback)
-                        lookupController.startWithText(capture.cleaned)
+            try {
+                val capture = selectionCapturer.capture(spec)
+                val origin = PopupPositioner.currentOrigin(
+                    widthDp = popupSize.width.value.toInt(),
+                    heightDp = popupSize.height.value.toInt()
+                )
+                scope.launch(Dispatchers.Swing) {
+                    popupOrigin = origin
+                    popupOpenedAtMs = System.currentTimeMillis()
+                    popupToast = null
+                    when (capture) {
+                        is CaptureResult.SelectedText -> {
+                            lastHyphenAlternatives.set(capture.hyphenAlternatives)
+                            lookupController.startWithText(capture.cleaned)
+                        }
+                        is CaptureResult.Failed -> {
+                            lastHyphenAlternatives.set(emptyMap())
+                            lookupController.openManualSearch(capture.reason)
+                        }
+                        CaptureResult.NoSelection -> {
+                            lastHyphenAlternatives.set(emptyMap())
+                            lookupController.openManualSearch(null)
+                        }
                     }
-                    is CaptureResult.NonTextClipboardPreserved -> {
-                        lastHyphenFallback.set(null)
-                        lookupController.openManualSearch(capture.message)
-                    }
-                    CaptureResult.NoSelection -> {
-                        lastHyphenFallback.set(null)
-                        lookupController.openManualSearch(null)
-                    }
+                    popupVisible = true
                 }
-                popupVisible = true
+            } finally {
+                capturing.set(false)
             }
         }
+    }
+
+    fun submitPopupManualQuery(text: String) {
+        lastHyphenAlternatives.set(emptyMap())
+        lookupController.submitManualQuery(text)
     }
 
     fun openQuickLookupManual() {
@@ -10867,7 +11789,8 @@ class DesktopAppState(
         )
         popupOrigin = origin
         popupOpenedAtMs = System.currentTimeMillis()
-        lastHyphenFallback.set(null)
+        popupToast = null
+        lastHyphenAlternatives.set(emptyMap())
         lookupController.openManualSearch(null)
         popupVisible = true
     }
@@ -10875,14 +11798,14 @@ class DesktopAppState(
     fun dismissPopup() {
         if (!popupVisible) return
         popupVisible = false
-        lastHyphenFallback.set(null)
+        popupToast = null
+        lastHyphenAlternatives.set(emptyMap())
     }
 
     fun openWordInLibrary(wordId: Long?) {
         dismissPopup()
         selectedLibraryWordId = wordId
-        selectedTab = DesktopTab.LIBRARY
-        mainWindowVisible = true
+        showMainWindow(DesktopTab.LIBRARY)
     }
 
     fun startDailySession() {
@@ -10911,11 +11834,48 @@ class DesktopAppState(
         }
     }
 
+    fun launchAction(errorText: String, block: suspend () -> Unit) {
+        scope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                showToast(errorText)
+            }
+        }
+    }
+
     fun showToast(message: String) {
-        statusMessage = message
+        val update = {
+            statusMessage = message
+            if (popupVisible) popupToast = message
+        }
+        if (SwingUtilities.isEventDispatchThread()) {
+            update()
+        } else {
+            SwingUtilities.invokeLater(update)
+        }
+    }
+
+    suspend fun flushBeforeClose() {
+        withTimeoutOrNull(2_000L) {
+            sessionController.flushPendingReview()
+        }
+        flushedBeforeClose = true
     }
 
     override fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        if (!flushedBeforeClose && !SwingUtilities.isEventDispatchThread()) {
+            runCatching {
+                runBlocking {
+                    withTimeoutOrNull(2_000L) {
+                        sessionController.flushPendingReviewDirect()
+                    }
+                }
+            }
+        }
         lookupController.dispose()
         hotkeyManager.stop()
         enrichScheduler.stop()
@@ -10990,6 +11950,8 @@ import com.vocabolt.desktop.ui.theme.VocaTheme
 import java.awt.Dimension
 import javax.imageio.ImageIO
 
+import kotlinx.coroutines.launch
+
 @Composable
 fun ApplicationScope.VocaBoltMainWindowAndTray(
     appState: DesktopAppState,
@@ -10999,6 +11961,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
     val trayIcon = remember { loadIconPainter("/icons/vocabolt_tray.png") ?: mainIcon }
     val trayState = rememberTrayState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val exiting = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
 
     LaunchedEffect(appState.trayNotificationPending) {
         val pending = appState.trayNotificationPending ?: return@LaunchedEffect
@@ -11025,8 +11988,13 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                 Item("Hızlı Çeviri", onClick = { appState.openQuickLookupManual() })
                 Separator()
                 Item("Tam Çıkış", onClick = {
-                    onExitCompletely()
-                    exitApplication()
+                    if (exiting.compareAndSet(false, true)) {
+                        appState.scope.launch {
+                            appState.flushBeforeClose()
+                            onExitCompletely()
+                            exitApplication()
+                        }
+                    }
                 })
             }
         )
@@ -11050,8 +12018,9 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
         LaunchedEffect(window) {
             window.minimumSize = Dimension(860, 580)
         }
-        LaunchedEffect(appState.mainWindowVisible) {
+        LaunchedEffect(appState.mainWindowVisible, appState.mainWindowFocusRequest) {
             if (appState.mainWindowVisible) {
+                windowState.isMinimized = false
                 window.toFront()
                 window.requestFocus()
             }
@@ -11263,15 +12232,16 @@ fun LookupPopupWindow(appState: DesktopAppState) {
                         appState.dismissPopup()
                         true
                     }
-                    Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six -> {
+                    Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six,
+                    Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4, Key.NumPad5, Key.NumPad6 -> {
                         val choices = uiState.event as? LookupEvent.Choices
                         if (choices != null) {
                             val idx = when (ev.key) {
-                                Key.One -> 0
-                                Key.Two -> 1
-                                Key.Three -> 2
-                                Key.Four -> 3
-                                Key.Five -> 4
+                                Key.One, Key.NumPad1 -> 0
+                                Key.Two, Key.NumPad2 -> 1
+                                Key.Three, Key.NumPad3 -> 2
+                                Key.Four, Key.NumPad4 -> 3
+                                Key.Five, Key.NumPad5 -> 4
                                 else -> 5
                             }
                             choices.candidates.getOrNull(idx)?.let {
@@ -11285,10 +12255,22 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             } else false
         }
     ) {
-        LaunchedEffect(appState.popupVisible) {
+        LaunchedEffect(appState.popupVisible, appState.popupOpenedAtMs) {
             if (appState.popupVisible) {
                 window.toFront()
                 window.requestFocus()
+                kotlinx.coroutines.delay(300L)
+                if (appState.popupVisible && !window.isFocused) {
+                    window.toFront()
+                    window.requestFocus()
+                }
+            }
+        }
+
+        LaunchedEffect(appState.popupToast) {
+            if (appState.popupToast != null) {
+                kotlinx.coroutines.delay(5_000L)
+                appState.popupToast = null
             }
         }
 
@@ -11310,7 +12292,8 @@ fun LookupPopupWindow(appState: DesktopAppState) {
         PopupContent(
             uiState = uiState,
             autoSave = settings.autoSave,
-            onSubmit = { appState.lookupController.submitManualQuery(it) },
+            popupToast = appState.popupToast,
+            onSubmit = { appState.submitPopupManualQuery(it) },
             onSelectWord = { appState.lookupController.selectWordFromMessage(it) },
             onSelectCandidate = { appState.lookupController.selectCandidate(it) },
             onTranslateSentence = { appState.lookupController.translateWholeMessage() },
@@ -11330,6 +12313,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
 private fun PopupContent(
     uiState: LookupUiState,
     autoSave: Boolean,
+    popupToast: String?,
     onSubmit: (String) -> Unit,
     onSelectWord: (String) -> Unit,
     onSelectCandidate: (String) -> Unit,
@@ -11407,7 +12391,7 @@ private fun PopupContent(
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .focusRequester(searchFocus)
                     .onPreviewKeyEvent {
-                        if (it.type == KeyEventType.KeyDown && it.key == Key.Enter) {
+                        if (it.type == KeyEventType.KeyDown && (it.key == Key.Enter || it.key == Key.NumPadEnter)) {
                             onSubmit(queryText)
                             true
                         } else false
@@ -11423,6 +12407,20 @@ private fun PopupContent(
                     .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                popupToast?.let { toast ->
+                    Surface(
+                        color = VocaTheme.colors.streakSoftBg,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            toast,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
                 uiState.clipboardNote?.let { note ->
                     Surface(
                         color = VocaTheme.colors.streakSoftBg,
@@ -11687,6 +12685,7 @@ private fun PopupContent(
 package com.vocabolt.desktop.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11765,6 +12764,7 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
             stats = stats,
             counts = counts,
             hotkey = settings.hotkeySpec,
+            popupVisible = appState.popupVisible,
             onStartSession = { appState.startDailySession() },
             onQuickLookup = { appState.openQuickLookupManual() }
         )
@@ -11776,22 +12776,26 @@ private fun DesktopHomePane(
     stats: DashboardStats,
     counts: SessionCounts,
     hotkey: String,
+    popupVisible: Boolean,
     onStartSession: () -> Unit,
     onQuickLookup: () -> Unit
 ) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(popupVisible) {
+        if (!popupVisible) runCatching { focus.requestFocus() }
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .focusRequester(focus)
             .onPreviewKeyEvent { ev ->
-                if (ev.type == KeyEventType.KeyDown && ev.key == Key.Enter && counts.total > 0) {
+                if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter) && counts.total > 0) {
                     onStartSession()
                     true
                 } else false
             }
+            .focusable()
             .padding(32.dp),
         contentAlignment = Alignment.TopCenter
     ) {
@@ -11889,7 +12893,7 @@ private fun DesktopHomePane(
                     Text("Masaüstü Kısayolları", style = MaterialTheme.typography.titleMedium)
                     Text(
                         "• Herhangi bir uygulamada metin seç → $hotkey ile anında çevir\n" +
-                            "• Oturum sırasında: 1–4 şık seç, Enter onayla/ilerle, H ipucu, Esc çık\n" +
+                            "• Oturum sırasında: 1–4 şık seç, Enter onayla/ilerle, F1 ipucu, Esc çık\n" +
                             "• Defterde: Ctrl+F ile anında ara",
                         style = MaterialTheme.typography.bodyMedium,
                         color = VocaTheme.colors.subtleText
@@ -11930,7 +12934,8 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
             appState.speaker.speak(question.entry.word)
         }
     }
-    LaunchedEffect(state.questionSeq, state.verdict) {
+    LaunchedEffect(state.questionSeq, state.verdict, appState.popupVisible) {
+        if (appState.popupVisible) return@LaunchedEffect
         if (question?.kind?.isTyped == true && state.verdict == null) {
             runCatching { textFocus.requestFocus() }
         } else {
@@ -11949,7 +12954,7 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                         appState.exitDailySession()
                         true
                     }
-                    Key.Enter -> {
+                    Key.Enter, Key.NumPadEnter -> {
                         when {
                             state.finished -> {
                                 appState.exitDailySession()
@@ -11972,18 +12977,19 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                             true
                         } else false
                     }
-                    Key.H -> {
-                        if (question?.kind?.isTyped == true && state.verdict == null && typed.isEmpty()) {
+                    Key.F1 -> {
+                        if (question?.kind?.isTyped == true && state.verdict == null) {
                             controller.showHint()
                             true
                         } else false
                     }
-                    Key.One, Key.Two, Key.Three, Key.Four -> {
+                    Key.One, Key.Two, Key.Three, Key.Four,
+                    Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4 -> {
                         if (state.verdict != null || question == null) return@onPreviewKeyEvent false
                         val idx = when (ev.key) {
-                            Key.One -> 0
-                            Key.Two -> 1
-                            Key.Three -> 2
+                            Key.One, Key.NumPad1 -> 0
+                            Key.Two, Key.NumPad2 -> 1
+                            Key.Three, Key.NumPad3 -> 2
                             else -> 3
                         }
                         when {
@@ -12008,6 +13014,7 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                     else -> false
                 }
             }
+            .focusable()
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -12194,7 +13201,7 @@ private fun DesktopQuestionCard(
                     .fillMaxWidth()
                     .focusRequester(textFocus)
                     .onPreviewKeyEvent { ev ->
-                        if (ev.type == KeyEventType.KeyDown && ev.key == Key.Enter) {
+                        if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter)) {
                             if (answered) onNext() else if (typed.isNotBlank()) onSubmitTyped()
                             true
                         } else false
@@ -12204,7 +13211,7 @@ private fun DesktopQuestionCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(onClick = onSubmitTyped, enabled = typed.isNotBlank()) { Text("Kontrol Et (Enter)") }
                     if (!state.hintShown) {
-                        OutlinedButton(onClick = onShowHint) { Text("İpucu (H)") }
+                        OutlinedButton(onClick = onShowHint) { Text("İpucu (F1)") }
                     }
                 }
             }
@@ -12509,7 +13516,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("\"${deleted.word}\" silindi", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                         TextButton(onClick = {
-                            scope.launch {
+                            appState.launchAction("Kelime geri yüklenemedi.") {
                                 appState.repository.restoreWord(deleted)
                                 lastDeleted = null
                             }
@@ -12570,12 +13577,13 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     state = activeEditor,
                     onChange = { editorMode = it },
                     onFillMissing = {
-                        scope.launch {
+                        appState.launchAction("Alanlar doldurulamadı.") {
                             runCatching {
                                 val filled = appState.pipeline.fillMissingFields(activeEditor.toWordEntry())
                                 editorMode = EditorState.fromEntry(filled, activeEditor.editingId)
                                 appState.showToast("Boş alanlar dolduruldu.")
                             }.onFailure { err ->
+                                if (err is kotlinx.coroutines.CancellationException) throw err
                                 appState.showToast(err.message ?: "Alanlar doldurulamadı.")
                             }
                         }
@@ -12585,7 +13593,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         if (entry.word.isBlank() || entry.turkish.isBlank()) {
                             appState.showToast("Kelime ve Türkçe anlam gerekli.")
                         } else {
-                            scope.launch {
+                            appState.launchAction("Kelime kaydedilemedi.") {
                                 val ok = if (activeEditor.editingId != null) {
                                     appState.repository.updateWordContent(entry)
                                 } else {
@@ -12607,7 +13615,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     onSpeak = { appState.speaker.speak(selectedWord.word) },
                     onEdit = { editorMode = EditorState.fromEntry(selectedWord, selectedWord.id) },
                     onRefreshOnline = {
-                        scope.launch {
+                        appState.launchAction("Kelime güncellenemedi.") {
                             appState.showToast("\"${selectedWord.word}\" güncelleniyor...")
                             val events = appState.pipeline.lookupAndEnrich(
                                 rawText = selectedWord.word,
@@ -12621,13 +13629,17 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         }
                     },
                     onToggleLearned = {
-                        scope.launch { appState.repository.setLearned(selectedWord.id, !selectedWord.learned) }
+                        appState.launchAction("Kelime durumu güncellenemedi.") {
+                            appState.repository.setLearned(selectedWord.id, !selectedWord.learned)
+                        }
                     },
                     onToggleSuspended = {
-                        scope.launch { appState.repository.setSuspended(selectedWord.id, !selectedWord.suspended) }
+                        appState.launchAction("Kelime durumu güncellenemedi.") {
+                            appState.repository.setSuspended(selectedWord.id, !selectedWord.suspended)
+                        }
                     },
                     onDelete = {
-                        scope.launch {
+                        appState.launchAction("Kelime silinemedi.") {
                             lastDeleted = selectedWord
                             appState.repository.deleteWord(selectedWord.id)
                             appState.selectedLibraryWordId = null
@@ -13073,6 +14085,7 @@ import javax.swing.filechooser.FileNameExtensionFilter
 fun SettingsDesktopScreen(appState: DesktopAppState) {
     val settings by appState.prefs.settings.collectAsState()
     val hotkeyState by appState.hotkeyManager.state.collectAsState()
+    val captureDiag by appState.selectionCapturer.lastDiagnostic.collectAsState()
     val scope = rememberCoroutineScope()
 
     var apiKeyInput by remember { mutableStateOf("") }
@@ -13107,6 +14120,13 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             style = MaterialTheme.typography.bodySmall,
                             color = if (hotkeyState.registered) VocaTheme.colors.successGreen else VocaTheme.colors.streakOrange
                         )
+                        captureDiag?.let { diag ->
+                            Text(
+                                "Son deneme: $diag",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = VocaTheme.colors.subtleText
+                            )
+                        }
                     }
                     OutlinedButton(
                         onClick = { recordingHotkey = !recordingHotkey },
@@ -13182,8 +14202,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         val saved = appState.prefs.setApiKey(apiKeyInput)
                         apiKeyInput = ""
                         testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
-                        scope.launch {
+                        appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
                             appState.repository.requeueFailed()
+                            appState.enrichScheduler.clearRateLimitCooldown()
                             appState.enrichScheduler.triggerSweep(includeRecent = true)
                         }
                     }, enabled = apiKeyInput.isNotBlank()) { Text("Kaydet") }
@@ -13196,6 +14217,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             }.onSuccess {
                                 testResult = "Bağlantı başarılı: $it"
                             }.onFailure {
+                                if (it is kotlinx.coroutines.CancellationException) throw it
                                 testResult = it.message ?: "Bağlantı başarısız."
                             }
                         }
@@ -13215,8 +14237,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             selected = settings.model == model,
                             onClick = {
                                 appState.prefs.setModel(model)
-                                scope.launch {
+                                appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
                                     appState.repository.requeueFailed()
+                                    appState.enrichScheduler.clearRateLimitCooldown()
                                     appState.enrichScheduler.triggerSweep(includeRecent = true)
                                 }
                             },
@@ -13254,7 +14277,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
-                            scope.launch {
+                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
                                 val count = appState.backupService.exportJsonToFile(file)
                                 appState.showToast("$count kelime JSON olarak dışa aktarıldı.")
                             }
@@ -13262,19 +14285,22 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     }) { Text("JSON Dışa Aktar") }
                     OutlinedButton(onClick = {
                         chooseOpenFile("json", "JSON Yedek (*.json)")?.let { file ->
-                            scope.launch {
+                            appState.launchAction("Yedek okunamadı.") {
                                 runCatching { appState.backupService.importBackupFromFile(file) }
                                     .onSuccess { (stats, safety) ->
                                         val safetyNote = if (safety != null) " (Önce güvenlik yedeği alındı)" else ""
                                         appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar eklendi$safetyNote.")
                                     }
-                                    .onFailure { appState.showToast(it.message ?: "Yedek okunamadı.") }
+                                    .onFailure {
+                                        if (it is kotlinx.coroutines.CancellationException) throw it
+                                        appState.showToast(it.message ?: "Yedek okunamadı.")
+                                    }
                             }
                         }
                     }) { Text("JSON İçe Aktar") }
                     OutlinedButton(onClick = {
                         chooseSaveFile("vocabolt_anki.tsv", "tsv", "Anki TSV (*.tsv)")?.let { file ->
-                            scope.launch {
+                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
                                 val c = appState.backupService.exportAnkiToFile(file)
                                 appState.showToast("$c kelime Anki TSV olarak kaydedildi.")
                             }
@@ -13282,7 +14308,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     }) { Text("Anki TSV") }
                     OutlinedButton(onClick = {
                         chooseSaveFile("vocabolt_export.csv", "csv", "CSV (*.csv)")?.let { file ->
-                            scope.launch {
+                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
                                 val c = appState.backupService.exportCsvToFile(file)
                                 appState.showToast("$c kelime CSV olarak kaydedildi.")
                             }
@@ -13307,7 +14333,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     OutlinedButton(onClick = {
                         chooseFolder()?.let { dir ->
                             appState.prefs.setBackupFolder(dir.absolutePath)
-                            scope.launch {
+                            appState.launchAction("Yedek alınamadı.") {
                                 if (appState.backupService.runAutoBackupNow()) {
                                     appState.showToast("Otomatik yedek açıldı ve ilk kopya alındı.")
                                 }
@@ -13316,7 +14342,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     }) { Text(if (settings.backupFolder.isBlank()) "Otomatik Yedek Klasörü Seç" else "Klasörü Değiştir") }
                     if (settings.backupFolder.isNotBlank()) {
                         TextButton(onClick = {
-                            scope.launch {
+                            appState.launchAction("Yedek alınamadı.") {
                                 val ok = appState.backupService.runAutoBackupNow()
                                 appState.showToast(if (ok) "Otomatik yedek alındı." else "Yedek alınamadı.")
                             }
@@ -13449,6 +14475,906 @@ class SqliteWordStoreContractTest : WordStoreContractTest() {
 
     override fun closeStore(store: WordStore) {
         (store as? Closeable)?.close()
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/SqliteWordStoreTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.snapword.app.domain.WordEntry
+import com.vocabolt.desktop.data.DesktopPaths
+import com.vocabolt.desktop.data.SqliteWordStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.sql.DriverManager
+
+class SqliteWordStoreTest {
+
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    @Test
+    fun transactionRollsBackOnException() = runBlocking {
+        val db = SqliteWordStore(dbFile = null)
+        try {
+            try {
+                db.run {
+                    db.insertWord(WordEntry(word = "rollbackme", turkish = "geri al"))
+                    throw IllegalStateException("simulated failure")
+                }
+                fail("Expected exception")
+            } catch (_: IllegalStateException) {
+            }
+            assertTrue(db.getAllWordsOnce().isEmpty())
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun concurrentHundredWritesAllPersistWithoutError() = runBlocking {
+        val file = File(temp.root, "concurrent.db")
+        val db = SqliteWordStore(file)
+        try {
+            (1..100).map { i ->
+                async(Dispatchers.IO) {
+                    db.insertWord(WordEntry(word = "word$i", turkish = "anlam $i"))
+                }
+            }.awaitAll()
+            assertEquals(100, db.getAllWordsOnce().size)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun reopenPreservesDataFtsAndSchemaVersionAndRejectsNewerSchema() = runBlocking {
+        val file = File(temp.root, "persist.db")
+        SqliteWordStore(file).use { db ->
+            db.insertWord(WordEntry(word = "resilient", turkish = "dayanıklı"))
+        }
+        SqliteWordStore(file).use { reopened ->
+            assertEquals(1, reopened.getAllWordsOnce().size)
+            val hits = reopened.observeFtsSearch("resil*").first()
+            assertEquals(1, hits.size)
+            assertEquals("resilient", hits.single().word)
+        }
+
+        // Bump user_version to 4 directly -> opening must fail and leave version as 4
+        DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
+            conn.createStatement().use { it.execute("PRAGMA user_version = 4") }
+        }
+        try {
+            SqliteWordStore(file).close()
+            fail("Expected IllegalStateException for schema v4")
+        } catch (e: IllegalStateException) {
+            assertTrue(e.message.orEmpty().contains("v4"))
+        }
+        DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
+            val v = conn.createStatement().use { st ->
+                st.executeQuery("PRAGMA user_version").use { rs -> rs.getInt(1) }
+            }
+            assertEquals(4, v)
+        }
+    }
+
+    @Test
+    fun migrateLegacyDataCopiesDbSettingsSecretWalAndSafetyBackupsOnce() {
+        val legacy = temp.newFolder("VocaBolt")
+        val target = temp.newFolder("VocaBoltData")
+        File(legacy, "vocabolt.db").writeText("db-v1", Charsets.UTF_8)
+        File(legacy, "vocabolt.db-wal").writeText("wal-v1", Charsets.UTF_8)
+        File(legacy, "settings.json").writeText("{\"dailyGoal\":15}", Charsets.UTF_8)
+        File(legacy, "secret.bin").writeBytes(byteArrayOf(1, 2, 3))
+        File(legacy, "safety-backups").apply {
+            mkdirs()
+            File(this, "vocabolt-onceki-2026-12-01-120000.json").writeText("{}", Charsets.UTF_8)
+        }
+
+        val paths = DesktopPaths(target)
+        paths.migrateLegacyData(legacy)
+
+        assertEquals("db-v1", paths.dbFile.readText(Charsets.UTF_8))
+        assertEquals("wal-v1", File(target, "vocabolt.db-wal").readText(Charsets.UTF_8))
+        assertEquals("{\"dailyGoal\":15}", paths.settingsFile.readText(Charsets.UTF_8))
+        assertEquals(3, paths.secretFile.readBytes().size)
+        assertTrue(File(paths.safetyBackupDir, "vocabolt-onceki-2026-12-01-120000.json").exists())
+
+        // Must NOT overwrite existing destination DB
+        File(legacy, "vocabolt.db").writeText("db-old-changed", Charsets.UTF_8)
+        paths.migrateLegacyData(legacy)
+        assertEquals("db-v1", paths.dbFile.readText(Charsets.UTF_8))
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/WindowsSelectionCapturerTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.vocabolt.desktop.platform.CaptureResult
+import com.vocabolt.desktop.platform.ClipboardNativeBridge
+import com.vocabolt.desktop.platform.HotkeySpec
+import com.vocabolt.desktop.platform.WindowsSelectionCapturer
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WindowsSelectionCapturerTest {
+
+    private class FakeClipboardBridge(
+        initialFormats: Map<Int, ByteArray> = emptyMap(),
+        var initialOpenFailures: Int = 0,
+        var readOpenFailures: Int = 0,
+        var triggerDownPolls: Int = 0,
+        var sendCtrlCResults: List<Boolean> = listOf(true),
+        var copySeqDelayPollsByAttempt: List<Int> = listOf(0),
+        var lateTextPolls: Int = 0,
+        var copiedTextByAttempt: List<String?> = emptyList(),
+        var simulateUserCopyBeforeRestore: String? = null
+    ) : ClipboardNativeBridge {
+        var formats: Map<Int, ByteArray> = initialFormats
+        var unicodeText: String? = initialFormats[CF_UNICODETEXT]?.toString(Charsets.UTF_16LE)?.trimEnd('\u0000')
+        var sequence: Int = 10
+        var ctrlCAttempts: Int = 0
+        var forcedReleaseCalled: Boolean = false
+        var restoreCalls: Int = 0
+        var sleptTotalMs: Long = 0L
+
+        private var openCalls = 0
+        private var pendingSeqPolls = -1
+        private var pendingText: String? = null
+        private var pendingSeqBump = false
+        private var remainingLateTextPolls = 0
+        private var readCalls = 0
+
+        override fun openClipboardWithRetry(retries: Int, delayMs: Long): Boolean {
+            openCalls++
+            if (openCalls == 1 && initialOpenFailures >= retries) {
+                sleptTotalMs += (retries - 1) * delayMs
+                return false
+            }
+            if (openCalls == 1 && initialOpenFailures > 0) {
+                sleptTotalMs += initialOpenFailures * delayMs
+                return true
+            }
+            if (openCalls == 2 && readOpenFailures >= retries) {
+                sleptTotalMs += (retries - 1) * delayMs
+                return false
+            }
+            return true
+        }
+
+        override fun closeClipboard() = Unit
+
+        override fun backupFormats(): Map<Int, ByteArray> = formats.mapValues { it.value.copyOf() }
+
+        override fun restoreFormats(formats: Map<Int, ByteArray>): Boolean {
+            restoreCalls++
+            this.formats = formats.mapValues { it.value.copyOf() }
+            this.unicodeText = formats[CF_UNICODETEXT]?.toString(Charsets.UTF_16LE)?.trimEnd('\u0000')
+            sequence++
+            return true
+        }
+
+        override fun readUnicodeText(): String? {
+            readCalls++
+            if (remainingLateTextPolls > 0) {
+                remainingLateTextPolls--
+                if (remainingLateTextPolls == 0 && pendingText != null) {
+                    unicodeText = pendingText
+                }
+                return null
+            }
+            val result = unicodeText
+            if (simulateUserCopyBeforeRestore != null) {
+                val userCopy = simulateUserCopyBeforeRestore!!
+                simulateUserCopyBeforeRestore = null
+                unicodeText = userCopy
+                formats = mapOf(CF_UNICODETEXT to (userCopy + "\u0000").toByteArray(Charsets.UTF_16LE))
+                sequence++
+            }
+            return result
+        }
+
+        override fun getSequenceNumber(): Int {
+            if (pendingSeqBump) {
+                if (pendingSeqPolls <= 0) {
+                    pendingSeqBump = false
+                    sequence++
+                    if (pendingText != null) {
+                        if (lateTextPolls > 0) {
+                            unicodeText = null
+                            remainingLateTextPolls = lateTextPolls
+                        } else {
+                            unicodeText = pendingText
+                        }
+                        formats = mapOf(CF_UNICODETEXT to ((pendingText ?: "") + "\u0000").toByteArray(Charsets.UTF_16LE))
+                    }
+                } else {
+                    pendingSeqPolls--
+                }
+            }
+            return sequence
+        }
+
+        override fun areTriggerKeysDown(hotkeyVk: Int): Boolean {
+            if (triggerDownPolls > 0) {
+                triggerDownPolls--
+                return true
+            }
+            return false
+        }
+
+        override fun releaseTriggerKeys(hotkeyVk: Int) {
+            forcedReleaseCalled = true
+            triggerDownPolls = 0
+        }
+
+        override fun sendCtrlC(): Boolean {
+            val attemptIdx = ctrlCAttempts++
+            val allowed = sendCtrlCResults.getOrElse(attemptIdx) { sendCtrlCResults.lastOrNull() ?: true }
+            if (!allowed) return false
+            val text = copiedTextByAttempt.getOrNull(attemptIdx)
+            if (text != null) {
+                pendingText = text
+                pendingSeqPolls = copySeqDelayPollsByAttempt.getOrElse(attemptIdx) { 0 }
+                pendingSeqBump = true
+            }
+            return true
+        }
+
+        override fun sleepMs(ms: Long) {
+            sleptTotalMs += ms
+            if (pendingSeqBump && pendingSeqPolls > 0) pendingSeqPolls--
+        }
+    }
+
+    private val defaultSpec = HotkeySpec.parse(HotkeySpec.DEFAULT)!!
+
+    @Test
+    fun imageHtmlRtfInClipboardStillCopiesAndRestoresAllFormats() {
+        val pngBytes = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 1, 2, 3)
+        val htmlBytes = "<b>hello</b>".toByteArray(Charsets.UTF_8)
+        val rtfBytes = "{\\rtf1 hello}".toByteArray(Charsets.UTF_8)
+        val bridge = FakeClipboardBridge(
+            initialFormats = mapOf(CF_DIB to pngBytes, CF_HTML to htmlBytes, CF_RTF to rtfBytes),
+            copiedTextByAttempt = listOf("e\uFB03cient well-\nknown")
+        )
+        val capturer = WindowsSelectionCapturer(bridge)
+        val result = capturer.capture(defaultSpec)
+
+        assertTrue(result is CaptureResult.SelectedText)
+        result as CaptureResult.SelectedText
+        assertEquals("efficient wellknown", result.cleaned)
+        assertEquals(mapOf("wellknown" to "well-known"), result.hyphenAlternatives)
+        assertEquals(1, bridge.ctrlCAttempts)
+        assertEquals(1, bridge.restoreCalls)
+        assertArrayEquals(pngBytes, bridge.formats[CF_DIB])
+        assertArrayEquals(htmlBytes, bridge.formats[CF_HTML])
+        assertArrayEquals(rtfBytes, bridge.formats[CF_RTF])
+        val diag = capturer.lastDiagnostic.value
+        assertNotNull(diag)
+        assertFalse("Diagnostic must never leak selected text", diag!!.contains("efficient"))
+    }
+
+    @Test
+    fun triggerKeysStillDownForcesReleaseAndSucceeds() {
+        val bridge = FakeClipboardBridge(
+            triggerDownPolls = 100,
+            copiedTextByAttempt = listOf("anchor")
+        )
+        val capturer = WindowsSelectionCapturer(bridge)
+        val result = capturer.capture(defaultSpec)
+
+        assertTrue(bridge.forcedReleaseCalled)
+        assertTrue(result is CaptureResult.SelectedText)
+        assertEquals("anchor", (result as CaptureResult.SelectedText).cleaned)
+        assertTrue(capturer.lastDiagnostic.value!!.contains("zorla"))
+    }
+
+    @Test
+    fun slowAppAndMissedFirstCopyRetrySucceed() {
+        val slowBridge = FakeClipboardBridge(
+            copySeqDelayPollsByAttempt = listOf(10),
+            copiedTextByAttempt = listOf("resilient")
+        )
+        val slowRes = WindowsSelectionCapturer(slowBridge).capture(defaultSpec)
+        assertTrue(slowRes is CaptureResult.SelectedText)
+        assertEquals("resilient", (slowRes as CaptureResult.SelectedText).cleaned)
+        assertEquals(1, slowBridge.ctrlCAttempts)
+
+        val retryBridge = FakeClipboardBridge(
+            copiedTextByAttempt = listOf(null, "persist")
+        )
+        val capturer = WindowsSelectionCapturer(retryBridge)
+        val retryRes = capturer.capture(defaultSpec)
+        assertTrue(retryRes is CaptureResult.SelectedText)
+        assertEquals("persist", (retryRes as CaptureResult.SelectedText).cleaned)
+        assertEquals(2, retryBridge.ctrlCAttempts)
+        assertTrue(capturer.lastDiagnostic.value!!.contains("deneme 2"))
+    }
+
+    @Test
+    fun lateUnicodeTextAfterSequenceBumpSucceeds() {
+        val bridge = FakeClipboardBridge(
+            lateTextPolls = 3,
+            copiedTextByAttempt = listOf("clarity")
+        )
+        val result = WindowsSelectionCapturer(bridge).capture(defaultSpec)
+        assertTrue(result is CaptureResult.SelectedText)
+        assertEquals("clarity", (result as CaptureResult.SelectedText).cleaned)
+    }
+
+    @Test
+    fun noSelectionReturnsNoSelectionAndPreservesClipboard() {
+        val oldText = "eski pano"
+        val bridge = FakeClipboardBridge(
+            initialFormats = mapOf(CF_UNICODETEXT to (oldText + "\u0000").toByteArray(Charsets.UTF_16LE)),
+            copiedTextByAttempt = listOf(null, null)
+        )
+        val capturer = WindowsSelectionCapturer(bridge)
+        val result = capturer.capture(defaultSpec)
+        assertEquals(CaptureResult.NoSelection, result)
+        assertEquals(2, bridge.ctrlCAttempts)
+        assertEquals(0, bridge.restoreCalls)
+        assertEquals(oldText, bridge.unicodeText)
+        assertTrue(capturer.lastDiagnostic.value!!.contains("kopyalama yanıtı yok"))
+    }
+
+    @Test
+    fun lockedClipboardAtInitialBackupStillCapturesSelection() {
+        val bridge = FakeClipboardBridge(
+            initialOpenFailures = 5,
+            copiedTextByAttempt = listOf("resil-\nient")
+        )
+        val result = WindowsSelectionCapturer(bridge).capture(defaultSpec)
+        assertTrue(result is CaptureResult.SelectedText)
+        assertEquals("resilient", (result as CaptureResult.SelectedText).cleaned)
+        assertEquals(0, bridge.restoreCalls)
+    }
+
+    @Test
+    fun blockedSendInputReturnsFailedAndUserCopyPreventsOverwrite() {
+        val blocked = FakeClipboardBridge(sendCtrlCResults = listOf(false))
+        val failed = WindowsSelectionCapturer(blocked).capture(defaultSpec)
+        assertTrue(failed is CaptureResult.Failed)
+
+        val midCopy = FakeClipboardBridge(
+            initialFormats = mapOf(CF_UNICODETEXT to "old\u0000".toByteArray(Charsets.UTF_16LE)),
+            copiedTextByAttempt = listOf("sample"),
+            simulateUserCopyBeforeRestore = "user-new-copy"
+        )
+        val res = WindowsSelectionCapturer(midCopy).capture(defaultSpec)
+        assertTrue(res is CaptureResult.SelectedText)
+        assertEquals("user-new-copy", midCopy.unicodeText)
+        assertEquals(0, midCopy.restoreCalls)
+    }
+
+    companion object {
+        private const val CF_DIB = 8
+        private const val CF_UNICODETEXT = 13
+        private const val CF_HTML = 49312
+        private const val CF_RTF = 49313
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/PopupPositionerTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.vocabolt.desktop.platform.PopupPositioner
+import com.vocabolt.desktop.platform.WorkArea
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PopupPositionerTest {
+
+    private fun assertInside(x: Int, y: Int, w: Int, h: Int, area: WorkArea) {
+        assertTrue("x=$x < left=${area.left}", x >= area.left)
+        assertTrue("y=$y < top=${area.top}", y >= area.top)
+        assertTrue("x+w=${x + w} > right=${area.right}", x + w <= area.right)
+        assertTrue("y+h=${y + h} > bottom=${area.bottom}", y + h <= area.bottom)
+    }
+
+    @Test
+    fun positionsBelowRightNormallyAndStaysInsideAllFourCorners() {
+        val w = 440
+        val h = 500
+        val primary = WorkArea(0, 0, 1920, 1040)
+        assertEquals(314 to 214, PopupPositioner.computePopupOrigin(300, 200, w, h, primary))
+
+        listOf(
+            0 to 0,
+            1919 to 0,
+            0 to 1039,
+            1919 to 1039
+        ).forEach { (cx, cy) ->
+            val (x, y) = PopupPositioner.computePopupOrigin(cx, cy, w, h, primary)
+            assertInside(x, y, w, h, primary)
+        }
+    }
+
+    @Test
+    fun handlesRightAndLeftScaledSecondaryMonitorsAtAllFourCorners() {
+        val w = 440
+        val h = 500
+        // Right secondary monitor at 125% / 150% logical bounds
+        val rightMon125 = WorkArea(1920, 0, 1920 + 1536, 824)
+        val rightMon150 = WorkArea(1920, 0, 1920 + 1280, 680)
+        // Left secondary monitor at negative logical coordinates
+        val leftMon = WorkArea(-1536, 0, 0, 824)
+
+        listOf(rightMon125, rightMon150, leftMon).forEach { mon ->
+            val corners = listOf(
+                mon.left to mon.top,
+                mon.right - 1 to mon.top,
+                mon.left to mon.bottom - 1,
+                mon.right - 1 to mon.bottom - 1
+            )
+            corners.forEach { (cx, cy) ->
+                val (x, y) = PopupPositioner.computePopupOrigin(cx, cy, w, h, mon)
+                assertInside(x, y, w, h, mon)
+            }
+        }
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopBackupServiceTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.WordEntry
+import com.vocabolt.desktop.data.DesktopPrefsStore
+import com.vocabolt.desktop.data.DesktopSecretStore
+import com.vocabolt.desktop.data.MemoryOnlyCipher
+import com.vocabolt.desktop.data.SqliteWordStore
+import com.vocabolt.desktop.service.DesktopBackupService
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+
+class DesktopBackupServiceTest {
+
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    @Test
+    fun importCreatesSafetyBackupIsIdempotentAndRotatesAutoBackupsToLast4() = runBlocking {
+        val db = SqliteWordStore(dbFile = null)
+        val repo = WordRepository(db, db)
+        val prefs = DesktopPrefsStore(
+            File(temp.root, "settings.json"),
+            DesktopSecretStore(File(temp.root, "secret.bin"), MemoryOnlyCipher)
+        )
+        val safetyDir = temp.newFolder("safety")
+        val autoDir = temp.newFolder("auto")
+        var clockNow = 1_700_000_000_000L
+        val service = DesktopBackupService(repo, prefs, safetyDir) { clockNow }
+
+        try {
+            // Seed existing PC word
+            val existingId = db.insertWord(WordEntry(word = "anchor", turkish = "çapa", createdAt = clockNow, updatedAt = clockNow, dueAt = clockNow))
+            db.insertReview(ReviewRecord(wordId = existingId, reviewedAt = clockNow, correct = true, grade = "GOOD"))
+
+            // Phone JSON backup v4
+            val phoneBackupFile = File(temp.root, "phone_backup.json")
+            phoneBackupFile.writeText(
+                BackupManager.exportJson(
+                    words = listOf(WordEntry(word = "resilient", turkish = "dayanıklı", srsInterval = 7, srsReps = 2, lastReviewedAt = clockNow)),
+                    reviews = listOf(com.snapword.app.domain.BackupReview(word = "resilient", reviewedAt = clockNow - 5000, correct = true, grade = "GOOD")),
+                    now = clockNow
+                ),
+                Charsets.UTF_8
+            )
+
+            // Import creates safety backup and merges phone word + review
+            val (stats1, safetyFile) = service.importBackupFromFile(phoneBackupFile)
+            assertNotNull(safetyFile)
+            assertTrue(safetyFile!!.exists())
+            assertEquals(1, stats1.added)
+            assertEquals(1, stats1.reviewsAdded)
+            assertEquals(2, repo.getAllWordsOnce().size)
+            assertEquals(2, repo.getBackupReviewsOnce().size)
+
+            // Re-import is completely idempotent (no duplicate reviews)
+            val (stats2, _) = service.importBackupFromFile(phoneBackupFile)
+            assertEquals(0, stats2.added)
+            assertEquals(0, stats2.reviewsAdded)
+            assertEquals(2, repo.getBackupReviewsOnce().size)
+
+            // Export back to file (PC -> Phone) preserves everything
+            val pcExport = File(temp.root, "pc_export.json")
+            assertEquals(2, service.exportJsonToFile(pcExport))
+            val reparsed = BackupManager.parseBackup(pcExport.readText(Charsets.UTF_8))
+            assertEquals(2, reparsed.words.size)
+            assertEquals(2, reparsed.reviews.size)
+
+            // Seed phone auto-backups in the same folder -> PC rotation must NOT touch them
+            val phoneBackup1 = File(autoDir, "vocabolt-otomatik-2026-12-01-120000.json").apply { writeText("{}", Charsets.UTF_8) }
+            val phoneBackup2 = File(autoDir, "snapword-otomatik-2026-11-01-120000.json").apply { writeText("{}", Charsets.UTF_8) }
+
+            // Weekly auto-backup rotation keeps only last 4 PC backups
+            prefs.setBackupFolder(autoDir.absolutePath)
+            repeat(6) {
+                clockNow += 8L * 24 * 60 * 60 * 1000
+                assertTrue(service.runAutoBackupNow())
+            }
+            val files = autoDir.listFiles { f -> f.name.startsWith(DesktopBackupService.AUTO_PREFIX) }?.sortedBy { it.name }.orEmpty()
+            assertEquals("Expected only last 4 PC auto backups to remain, got ${files.map { it.name }}", 4, files.size)
+            assertTrue(files.all { it.name.startsWith("vocabolt-pc-otomatik-") })
+            assertTrue("Phone vocabolt backup must never be deleted by PC rotation", phoneBackup1.exists())
+            assertTrue("Phone snapword backup must never be deleted by PC rotation", phoneBackup2.exists())
+            files.forEach { f ->
+                assertEquals(2, BackupManager.parseBackup(f.readText(Charsets.UTF_8)).words.size)
+            }
+        } finally {
+            db.close()
+        }
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopOfflineDictionaryTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.snapword.app.domain.CopiedText
+import com.vocabolt.desktop.data.DesktopOfflineDictionary
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class DesktopOfflineDictionaryTest {
+
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    @Test
+    fun extractsBundledDictionaryAndRunsEnglishTurkishHyphenAndSpellLookups() = runBlocking {
+        val dict = DesktopOfflineDictionary(temp.newFolder("dict"))
+        try {
+            dict.warmUp()
+            val meta = dict.getMeta()
+            assertTrue("Expected non-zero entries in dictionary, got ${meta.entryCount}", meta.entryCount > 10_000)
+
+            val pen = dict.lookup("pen")
+            assertNotNull(pen)
+            assertEquals("pen", pen!!.word)
+            assertFalse(pen.viaTurkish)
+
+            val running = dict.lookup("running")
+            assertNotNull(running)
+            assertEquals("running", running!!.word)
+            assertTrue(running.turkish.isNotBlank())
+
+            val kalem = dict.turkishCandidates("kalem")
+            assertTrue(kalem.size >= 2)
+            assertEquals("pen", kalem.first().word)
+            assertTrue(kalem.any { it.word == "pencil" })
+
+            val yuz = dict.turkishCandidates("yüz")
+            assertEquals("face", yuz.first().word)
+            assertTrue(yuz.any { it.word == "hundred" })
+
+            val cay = dict.turkishCandidates("çay")
+            assertEquals("tea", cay.first().word)
+            assertTrue(cay.any { it.word == "creek" })
+
+            val rawWrapped = "well-\nbeing"
+            val cleaned = CopiedText.clean(rawWrapped)
+            val alts = CopiedText.hyphenAlternatives(rawWrapped)
+            val hit = dict.lookupWithHyphenFallback(
+                cleanedQuery = cleaned,
+                hyphenatedFallback = alts[cleaned.lowercase()]
+            )
+            assertNotNull("Expected hyphen fallback to resolve 'well-being'", hit)
+            assertEquals("well-being", hit!!.word)
+
+            val quailtySuggestions = dict.spellSuggestions("quailty")
+            assertTrue(
+                "Expected 'quality' in suggestions for 'quailty', got ${quailtySuggestions.map { it.word }}",
+                quailtySuggestions.any { it.word == "quality" }
+            )
+            val recieveSuggestions = dict.spellSuggestions("recieve")
+            assertTrue(
+                "Expected 'receive' in suggestions for 'recieve', got ${recieveSuggestions.map { it.word }}",
+                recieveSuggestions.any { it.word == "receive" }
+            )
+        } finally {
+            dict.close()
+        }
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopPrefsAndSecretStoreTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.snapword.app.data.remote.ModelCatalog
+import com.snapword.app.domain.ThemeMode
+import com.vocabolt.desktop.data.DesktopPrefsStore
+import com.vocabolt.desktop.data.DesktopSecretStore
+import com.vocabolt.desktop.data.MemoryOnlyCipher
+import com.vocabolt.desktop.data.SecretCipher
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+
+class DesktopPrefsAndSecretStoreTest {
+
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private class FakeXorCipher : SecretCipher {
+        override val persistent: Boolean = true
+        override fun protect(plain: ByteArray): ByteArray = plain.map { (it.toInt() xor 0x5A).toByte() }.toByteArray()
+        override fun unprotect(cipher: ByteArray): ByteArray = cipher.map { (it.toInt() xor 0x5A).toByte() }.toByteArray()
+    }
+
+    @Test
+    fun secretStoreNeverWritesPlaintextAndHandlesDecryptFailure() {
+        val secretFile = File(temp.root, "secret.bin")
+        val apiKey = "AIzaSy-TEST-SECRET-VALUE-12345"
+        val store = DesktopSecretStore(secretFile, FakeXorCipher())
+
+        assertTrue(store.setApiKey(apiKey))
+        assertTrue(secretFile.exists())
+        val rawOnDisk = secretFile.readBytes().toString(Charsets.ISO_8859_1)
+        assertFalse("Raw API key must never appear on disk", rawOnDisk.contains(apiKey))
+        assertEquals(apiKey, DesktopSecretStore(secretFile, FakeXorCipher()).getApiKey())
+
+        // Corrupt bytes -> sets decryptError cleanly without crashing
+        secretFile.writeBytes(byteArrayOf(1, 2, 3))
+        val badCipher = object : SecretCipher {
+            override val persistent: Boolean = true
+            override fun protect(plain: ByteArray): ByteArray = plain
+            override fun unprotect(cipher: ByteArray): ByteArray = error("corrupt")
+        }
+        val corrupted = DesktopSecretStore(secretFile, badCipher)
+        assertEquals("", corrupted.getApiKey())
+        assertTrue(corrupted.hasDecryptError())
+
+        // Non-persistent fallback never creates file
+        val memFile = File(temp.root, "mem_secret.bin")
+        val memStore = DesktopSecretStore(memFile, MemoryOnlyCipher)
+        assertFalse(memStore.setApiKey(apiKey))
+        assertFalse(memFile.exists())
+        assertTrue(memStore.isMemoryOnly())
+        assertEquals(apiKey, memStore.getApiKey())
+    }
+
+    @Test
+    fun prefsStorePersistsAtomicallyAndMigratesDeprecatedModel() {
+        val settingsFile = File(temp.root, "settings.json")
+        settingsFile.writeText("""{"model":"gemini-2.0-flash","themeMode":"DARK","dailyGoal":25}""", Charsets.UTF_8)
+        val secretStore = DesktopSecretStore(File(temp.root, "secret.bin"), MemoryOnlyCipher)
+        val prefs = DesktopPrefsStore(settingsFile, secretStore)
+
+        assertEquals(ModelCatalog.DEFAULT_MODEL, prefs.getModel())
+        assertEquals(ThemeMode.DARK, prefs.settings.value.themeMode)
+        assertEquals(25, prefs.settings.value.dailyGoal)
+
+        prefs.setHotkeySpec("Ctrl+Shift+Q")
+        prefs.setLaunchOnStartup(true)
+        val reloaded = DesktopPrefsStore(settingsFile, secretStore)
+        assertEquals("Ctrl+Shift+Q", reloaded.settings.value.hotkeySpec)
+        assertTrue(reloaded.settings.value.launchOnStartup)
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopEnrichSchedulerTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.worker.EnrichStepOutcome
+import com.vocabolt.desktop.data.DesktopPrefsStore
+import com.vocabolt.desktop.data.DesktopSecretStore
+import com.vocabolt.desktop.data.MemoryOnlyCipher
+import com.vocabolt.desktop.data.SqliteWordStore
+import com.vocabolt.desktop.service.DesktopEnrichScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
+
+class DesktopEnrichSchedulerTest {
+
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    @Test
+    fun schedulerSurvivesUncaughtExceptionAndHonorsRateLimitCooldown() = runBlocking {
+        val db = SqliteWordStore(dbFile = null)
+        val repo = WordRepository(db, db)
+        val prefs = DesktopPrefsStore(
+            File(temp.root, "settings.json"),
+            DesktopSecretStore(File(temp.root, "secret.bin"), MemoryOnlyCipher)
+        )
+        val scope = CoroutineScope(SupervisorJob())
+        var nowMs = 1_000_000L
+        val attempts = AtomicInteger(0)
+        val id = db.insertWord(WordEntry(word = "anchor", turkish = "çapa", enrichState = WordEntry.ENRICH_PENDING, updatedAt = 1L))
+
+        val scheduler = DesktopEnrichScheduler(
+            scope = scope,
+            repository = repo,
+            prefs = prefs,
+            clock = { nowMs },
+            initialDelayMs = 0L,
+            errorBackoffMs = 30L,
+            rateLimitCooldownMs = 60_000L,
+            enrichOne = {
+                when (attempts.incrementAndGet()) {
+                    1 -> throw RuntimeException("unexpected crash")
+                    2 -> EnrichStepOutcome.RATE_LIMITED
+                    else -> {
+                        repo.markEnrichState(it.id, WordEntry.ENRICH_DONE)
+                        EnrichStepOutcome.DONE
+                    }
+                }
+            }
+        )
+
+        try {
+            scheduler.start()
+            waitFor { attempts.get() >= 2 }
+            val countAfterRateLimit = attempts.get()
+            // During cooldown, triggering sweep must NOT call enrichOne
+            scheduler.triggerSweep(includeRecent = true)
+            delay(150L)
+            assertEquals("Cooldown must block retries", countAfterRateLimit, attempts.get())
+
+            // Clearing cooldown + triggering sweep resumes and completes
+            scheduler.clearRateLimitCooldown()
+            scheduler.triggerSweep(includeRecent = true)
+            waitFor { repo.getById(id)?.enrichState == WordEntry.ENRICH_DONE }
+            assertTrue(attempts.get() >= 3)
+        } finally {
+            scheduler.stop()
+            scope.cancel()
+            db.close()
+        }
+    }
+
+    private suspend fun waitFor(timeoutMs: Long = 2_000L, condition: suspend () -> Boolean) {
+        val start = System.currentTimeMillis()
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            if (condition()) return
+            delay(20L)
+        }
+        assertTrue("Timed out waiting for condition", condition())
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/HotkeySpecTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.vocabolt.desktop.platform.HotkeySpec
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class HotkeySpecTest {
+
+    @Test
+    fun parsesAndFormatsDefaultAndPresets() {
+        val def = HotkeySpec.parse(HotkeySpec.DEFAULT)
+        assertNotNull(def)
+        assertEquals("Ctrl+Shift+Space", def!!.format())
+        assertFalse(def.isBlocked())
+        assertNull(def.validationWarning())
+
+        HotkeySpec.PRESETS.forEach { preset ->
+            val spec = HotkeySpec.parse(preset)
+            assertNotNull("Failed to parse preset $preset", spec)
+            assertFalse(spec!!.isBlocked())
+        }
+    }
+
+    @Test
+    fun blocksTurkishAltGrConflictAndWarnsOnEdgeScreenshotShortcut() {
+        val altGr = HotkeySpec.parse("Ctrl+Alt+A")!!
+        assertTrue(altGr.isBlocked())
+        assertTrue(altGr.validationWarning().orEmpty().contains("AltGr"))
+
+        val edgeShot = HotkeySpec.parse("Ctrl+Shift+S")!!
+        assertFalse(edgeShot.isBlocked())
+        assertTrue(edgeShot.validationWarning().orEmpty().contains("Edge"))
+
+        val noMod = HotkeySpec.parse("Space")!!
+        assertTrue(noMod.isBlocked())
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/SingleInstanceGuardTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.vocabolt.desktop.platform.SingleInstanceGuard
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+class SingleInstanceGuardTest {
+
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    @Test
+    fun secondInstanceSignalsPrimaryWithoutTakingLock() {
+        val lockFile = File(temp.root, "instance.lock")
+        val portFile = File(temp.root, "instance.port")
+        val signaled = CountDownLatch(1)
+
+        val primary = SingleInstanceGuard(lockFile, portFile)
+        val secondary = SingleInstanceGuard(lockFile, portFile)
+        try {
+            assertTrue(primary.acquireOrSignalExisting { signaled.countDown() })
+            assertFalse(secondary.acquireOrSignalExisting { })
+            assertTrue("Expected secondary launch to signal primary", signaled.await(3, TimeUnit.SECONDS))
+        } finally {
+            secondary.close()
+            primary.close()
+        }
     }
 }
 ```

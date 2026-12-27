@@ -1,154 +1,189 @@
 package com.vocabolt.desktop.platform
 
 import com.snapword.app.domain.CopiedText
-import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.BaseTSD
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef.DWORD
+import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.platform.win32.WinDef.WORD
-import com.sun.jna.platform.win32.WinUser
 import com.sun.jna.platform.win32.WinUser.INPUT
 import com.vocabolt.desktop.data.DesktopPaths
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 sealed interface CaptureResult {
     data class SelectedText(
         val cleaned: String,
-        val hyphenatedFallback: String?
+        val hyphenAlternatives: Map<String, String>
     ) : CaptureResult
 
     data object NoSelection : CaptureResult
 
-    data class NonTextClipboardPreserved(val message: String) : CaptureResult
+    data class Failed(val reason: String) : CaptureResult
 }
 
 interface ClipboardNativeBridge {
     fun openClipboardWithRetry(retries: Int = 5, delayMs: Long = 20L): Boolean
     fun closeClipboard()
-    fun hasNonTextPayload(): Boolean
+    fun backupFormats(): Map<Int, ByteArray>
+    fun restoreFormats(formats: Map<Int, ByteArray>): Boolean
     fun readUnicodeText(): String?
-    fun writeUnicodeText(text: String?): Boolean
     fun getSequenceNumber(): Int
     fun areTriggerKeysDown(hotkeyVk: Int): Boolean
-    fun sendCtrlC()
+    fun releaseTriggerKeys(hotkeyVk: Int)
+    fun sendCtrlC(): Boolean
     fun sleepMs(ms: Long)
 }
 
 /**
- * Seçili metni güvenli sırayla alır (Aşama 3):
- * 1) Panoda resim/dosya varsa otomatik kopyalama yapmaz, kullanıcıya not döner.
- * 2) Mevcut pano metnini yalnızca bellekte saklar.
- * 3) Tetikleyici tuşların bırakılmasını bekler (≤500 ms).
- * 4) `GetClipboardSequenceNumber` oku → `SendInput` `Ctrl+C` gönder.
- * 5) Numara değişene kadar bekle (≤400 ms); değişmediyse eski pano metnini ASLA çevirme.
- * 6) Yeni metni oku, PDF satır sonu tire/bitişik harflerini temizle.
- * 7) Bu arada kullanıcı yeni bir şey kopyalamadıysa eski pano metnini geri koy.
+ * Seçili metni pano içeriğini engellemeden güvenli sırayla alır:
+ * - Mevcut pano biçimlerini (metin, resim, dosya, HTML, RTF, PNG) yalnızca bellekte yedekler.
+ * - Tetikleyici tuşların bırakılmasını bekler (≤600 ms); hâlâ basılıysa yalnızca key-up gönderir.
+ * - `SendInput Ctrl+C` ile iki kez dener (500 ms + 400 ms).
+ * - Pano numarası değişince metin gelene kadar kısa süre bekler (≤300 ms).
+ * - Kullanıcı arada başka bir şey kopyalamadıysa önceki pano biçimlerini geri yükler.
  */
 class WindowsSelectionCapturer(
     private val bridge: ClipboardNativeBridge = defaultBridge()
 ) {
-    fun capture(hotkeySpec: HotkeySpec): CaptureResult {
-        if (!bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
-            return CaptureResult.NoSelection
-        }
-        val previousText: String?
-        val hasNonText: Boolean
-        try {
-            hasNonText = bridge.hasNonTextPayload()
-            previousText = if (!hasNonText) bridge.readUnicodeText() else null
-        } finally {
-            bridge.closeClipboard()
-        }
+    private val _lastDiagnostic = MutableStateFlow<String?>(null)
+    val lastDiagnostic: StateFlow<String?> = _lastDiagnostic.asStateFlow()
 
-        if (hasNonText) {
-            return CaptureResult.NonTextClipboardPreserved(NON_TEXT_NOTE)
-        }
+    fun capture(spec: HotkeySpec): CaptureResult {
+        val backup = withClipboard { bridge.backupFormats() }
+        val backupStatus = if (backup == null) "yedek alınamadı (pano kilitli)" else "yedek ${backup.size} biçim"
 
-        // Kullanıcı Ctrl/Shift/Space vb. tuşları bırakana kadar bekle (≤500 ms)
-        var waitedRelease = 0L
-        while (waitedRelease < RELEASE_TIMEOUT_MS && bridge.areTriggerKeysDown(hotkeySpec.keyCode)) {
-            bridge.sleepMs(POLL_STEP_MS)
-            waitedRelease += POLL_STEP_MS
+        val releaseWaitMs = waitUntilMeasured(RELEASE_TIMEOUT_MS) { !bridge.areTriggerKeysDown(spec.keyCode) }
+        val forcedRelease = bridge.areTriggerKeysDown(spec.keyCode)
+        if (forcedRelease) {
+            bridge.releaseTriggerKeys(spec.keyCode)
         }
+        val releaseNote = if (forcedRelease) "tuş bırakma ${releaseWaitMs} ms (zorla bırakıldı)" else "tuş bırakma ${releaseWaitMs} ms"
 
-        val beforeSeq = bridge.getSequenceNumber()
-        bridge.sendCtrlC()
-
-        // Pano numarası değişene kadar bekle (≤400 ms)
-        var waitedCopy = 0L
-        var afterCopySeq = beforeSeq
-        while (waitedCopy < COPY_TIMEOUT_MS) {
-            afterCopySeq = bridge.getSequenceNumber()
-            if (afterCopySeq != beforeSeq) break
-            bridge.sleepMs(POLL_STEP_MS)
-            waitedCopy += POLL_STEP_MS
-        }
-        if (afterCopySeq == beforeSeq) {
-            return CaptureResult.NoSelection
-        }
-
-        if (!bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
-            return CaptureResult.NoSelection
-        }
-        val rawSelected = try {
-            bridge.readUnicodeText()
-        } finally {
-            bridge.closeClipboard()
-        }
-
-        // Kullanıcı arada yeni bir şey kopyalamadıysa eski pano metnini geri yükle
-        if (bridge.getSequenceNumber() == afterCopySeq) {
-            if (bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
-                try {
-                    bridge.writeUnicodeText(previousText)
-                } finally {
-                    bridge.closeClipboard()
-                }
+        val before = bridge.getSequenceNumber()
+        var copied = false
+        var attempt = 0
+        var totalCopyWaitMs = 0L
+        for (timeout in COPY_TIMEOUTS_MS) {
+            attempt++
+            if (!bridge.sendCtrlC()) {
+                _lastDiagnostic.value = "$releaseNote, kopyalama tuşu engellendi, deneme $attempt"
+                return CaptureResult.Failed("Windows kopyalama tuşunu engelledi.")
+            }
+            val waited = waitUntilMeasured(timeout) { bridge.getSequenceNumber() != before }
+            totalCopyWaitMs += waited
+            if (bridge.getSequenceNumber() != before) {
+                copied = true
+                break
             }
         }
+        if (!copied) {
+            _lastDiagnostic.value = "$releaseNote, kopyalama yanıtı yok, deneme $attempt"
+            return CaptureResult.NoSelection
+        }
 
-        val raw = rawSelected ?: return CaptureResult.NoSelection
-        val cleaned = CopiedText.clean(raw).trim()
-        if (cleaned.isEmpty()) return CaptureResult.NoSelection
-        return CaptureResult.SelectedText(
-            cleaned = cleaned,
-            hyphenatedFallback = CopiedText.hyphenatedFallback(raw)?.trim()
-        )
+        // Pano numarası metinden önce değişebilir; metin gelene kadar kısa süre dene.
+        var raw: String? = null
+        var ownSeq: Int? = null
+        val readWaitMs = waitUntilMeasured(READ_TIMEOUT_MS) {
+            withClipboard {
+                ownSeq = bridge.getSequenceNumber()
+                raw = bridge.readUnicodeText()
+            }
+            !raw.isNullOrBlank()
+        }
+
+        var restored = false
+        if (backup != null && ownSeq != null && bridge.getSequenceNumber() == ownSeq) {
+            restored = withClipboard { bridge.restoreFormats(backup) } ?: false
+        }
+        val restoreNote = when {
+            backup == null -> backupStatus
+            ownSeq == null -> "pano okunamadı"
+            bridge.getSequenceNumber() != ownSeq && !restored -> "yeni pano korundu"
+            restored -> "geri yüklendi"
+            else -> "geri yüklenemedi"
+        }
+
+        val text = raw
+        if (text == null) {
+            _lastDiagnostic.value = "$releaseNote, kopya ${totalCopyWaitMs} ms, metin yok, deneme $attempt, $restoreNote"
+            return CaptureResult.Failed("Kopyalanan içerikte metin yok.")
+        }
+        val cleaned = CopiedText.clean(text).trim()
+        if (cleaned.isEmpty()) {
+            _lastDiagnostic.value = "$releaseNote, kopya ${totalCopyWaitMs} ms, boş metin, deneme $attempt, $restoreNote"
+            return CaptureResult.NoSelection
+        }
+        // Gizlilik: seçilen metin teşhis satırına ASLA yazılmaz.
+        _lastDiagnostic.value = "$releaseNote, kopya ${totalCopyWaitMs} ms, okuma ${readWaitMs} ms, deneme $attempt, $restoreNote"
+        return CaptureResult.SelectedText(cleaned, CopiedText.hyphenAlternatives(text))
+    }
+
+    private fun waitUntilMeasured(timeoutMs: Long, done: () -> Boolean): Long {
+        var waited = 0L
+        while (!done()) {
+            if (waited >= timeoutMs) return waited
+            bridge.sleepMs(POLL_STEP_MS)
+            waited += POLL_STEP_MS
+        }
+        return waited
+    }
+
+    private fun <T> withClipboard(block: () -> T): T? {
+        if (!bridge.openClipboardWithRetry()) return null
+        return try {
+            block()
+        } finally {
+            bridge.closeClipboard()
+        }
     }
 
     companion object {
-        const val NON_TEXT_NOTE = "Panonda resim veya dosya var; bozulmaması için otomatik kopyalama yapılmadı. Metni kendin kopyalayıp yapıştır."
-        const val LOCK_RETRIES = 5
-        const val LOCK_RETRY_DELAY_MS = 20L
         const val POLL_STEP_MS = 10L
-        const val RELEASE_TIMEOUT_MS = 500L
-        const val COPY_TIMEOUT_MS = 400L
+        const val RELEASE_TIMEOUT_MS = 600L
+        const val READ_TIMEOUT_MS = 300L
+        val COPY_TIMEOUTS_MS = longArrayOf(500L, 400L)
+        const val MAX_BACKUP_BYTES = 64L * 1024 * 1024
 
-        fun defaultBridge(): ClipboardNativeBridge =
-            if (DesktopPaths.isWindows()) Win32ClipboardBridge() else NoOpClipboardBridge
+        fun defaultBridge(ownerHwndProvider: () -> HWND? = { null }): ClipboardNativeBridge =
+            if (DesktopPaths.isWindows()) Win32ClipboardBridge(ownerHwndProvider) else NoOpClipboardBridge
     }
 }
 
 private object NoOpClipboardBridge : ClipboardNativeBridge {
     override fun openClipboardWithRetry(retries: Int, delayMs: Long): Boolean = false
     override fun closeClipboard() = Unit
-    override fun hasNonTextPayload(): Boolean = false
+    override fun backupFormats(): Map<Int, ByteArray> = emptyMap()
+    override fun restoreFormats(formats: Map<Int, ByteArray>): Boolean = false
     override fun readUnicodeText(): String? = null
-    override fun writeUnicodeText(text: String?): Boolean = false
     override fun getSequenceNumber(): Int = 0
     override fun areTriggerKeysDown(hotkeyVk: Int): Boolean = false
-    override fun sendCtrlC() = Unit
+    override fun releaseTriggerKeys(hotkeyVk: Int) = Unit
+    override fun sendCtrlC(): Boolean = false
     override fun sleepMs(ms: Long) = Unit
 }
 
-private class Win32ClipboardBridge : ClipboardNativeBridge {
+private class Win32ClipboardBridge(
+    private val ownerHwndProvider: () -> HWND?
+) : ClipboardNativeBridge {
     private val user32Ext = ExtendedUser32.INSTANCE
     private val kernel32Ext = ExtendedKernel32.INSTANCE
     private val user32 = User32.INSTANCE
 
+    private val keepFormats: List<Int> by lazy {
+        listOf(CF_UNICODETEXT, CF_DIB, CF_HDROP) +
+            listOf("HTML Format", "Rich Text Format", "PNG")
+                .map { user32Ext.RegisterClipboardFormat(it) }
+                .filter { it != 0 }
+    }
+
     override fun openClipboardWithRetry(retries: Int, delayMs: Long): Boolean {
+        val owner = ownerHwndProvider()
         repeat(retries) { attempt ->
-            if (user32Ext.OpenClipboard(null)) return true
+            if (user32Ext.OpenClipboard(owner)) return true
             if (attempt < retries - 1) sleepMs(delayMs)
         }
         return false
@@ -158,11 +193,46 @@ private class Win32ClipboardBridge : ClipboardNativeBridge {
         runCatching { user32Ext.CloseClipboard() }
     }
 
-    override fun hasNonTextPayload(): Boolean =
-        user32Ext.IsClipboardFormatAvailable(CF_BITMAP) ||
-            user32Ext.IsClipboardFormatAvailable(CF_DIB) ||
-            user32Ext.IsClipboardFormatAvailable(CF_HDROP) ||
-            user32Ext.IsClipboardFormatAvailable(CF_DIBV5)
+    override fun backupFormats(): Map<Int, ByteArray> = keepFormats
+        .filter { user32Ext.IsClipboardFormatAvailable(it) }
+        .mapNotNull { format ->
+            val handle = user32Ext.GetClipboardData(format) ?: return@mapNotNull null
+            val size = kernel32Ext.GlobalSize(handle).toLong()
+            if (size !in 1..WindowsSelectionCapturer.MAX_BACKUP_BYTES) return@mapNotNull null
+            val ptr = kernel32Ext.GlobalLock(handle) ?: return@mapNotNull null
+            try {
+                format to ptr.getByteArray(0L, size.toInt())
+            } finally {
+                kernel32Ext.GlobalUnlock(handle)
+            }
+        }.toMap()
+
+    override fun restoreFormats(formats: Map<Int, ByteArray>): Boolean {
+        if (formats.isEmpty()) return true
+        if (!user32Ext.EmptyClipboard()) return false
+        var restoredAny = false
+        for ((format, bytes) in formats) {
+            if (bytes.isEmpty()) continue
+            val hMem = kernel32Ext.GlobalAlloc(ExtendedKernel32.GMEM_MOVEABLE, BaseTSD.SIZE_T(bytes.size.toLong()))
+                ?: continue
+            val ptr: Pointer? = kernel32Ext.GlobalLock(hMem)
+            if (ptr == null) {
+                kernel32Ext.GlobalFree(hMem)
+                continue
+            }
+            try {
+                ptr.write(0L, bytes, 0, bytes.size)
+            } finally {
+                kernel32Ext.GlobalUnlock(hMem)
+            }
+            if (user32Ext.SetClipboardData(format, hMem) != null) {
+                restoredAny = true
+            } else {
+                kernel32Ext.GlobalFree(hMem)
+            }
+        }
+        return restoredAny
+    }
 
     override fun readUnicodeText(): String? {
         if (!user32Ext.IsClipboardFormatAvailable(CF_UNICODETEXT)) return null
@@ -175,44 +245,61 @@ private class Win32ClipboardBridge : ClipboardNativeBridge {
         }
     }
 
-    override fun writeUnicodeText(text: String?): Boolean {
-        if (!user32Ext.EmptyClipboard()) return false
-        if (text == null) return true
-        val utf16Chars = text.toCharArray()
-        val byteLen = (utf16Chars.size + 1) * 2L
-        val hMem = kernel32Ext.GlobalAlloc(ExtendedKernel32.GMEM_MOVEABLE, BaseTSD.SIZE_T(byteLen))
-            ?: return false
-        val ptr: Pointer = kernel32Ext.GlobalLock(hMem) ?: return false
-        try {
-            ptr.setWideString(0L, text)
-        } finally {
-            kernel32Ext.GlobalUnlock(hMem)
-        }
-        return user32Ext.SetClipboardData(CF_UNICODETEXT, hMem) != null
-    }
-
     override fun getSequenceNumber(): Int = user32Ext.GetClipboardSequenceNumber()
 
     override fun areTriggerKeysDown(hotkeyVk: Int): Boolean {
-        val keys = intArrayOf(VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN, VK_SPACE, hotkeyVk)
-        return keys.any { vk -> (user32Ext.GetAsyncKeyState(vk).toInt() and 0x8000) != 0 }
+        val keys = intArrayOf(
+            VK_LCONTROL, VK_RCONTROL, VK_CONTROL,
+            VK_LSHIFT, VK_RSHIFT, VK_SHIFT,
+            VK_LMENU, VK_RMENU, VK_MENU,
+            VK_LWIN, VK_RWIN,
+            hotkeyVk
+        )
+        return keys.any { vk -> isKeyDown(vk) }
     }
 
-    override fun sendCtrlC() {
+    override fun releaseTriggerKeys(hotkeyVk: Int) {
+        val candidates = buildList {
+            add(hotkeyVk)
+            add(VK_LSHIFT); add(VK_RSHIFT)
+            add(VK_LCONTROL); add(VK_RCONTROL)
+            add(VK_LMENU); add(VK_RMENU)
+            add(VK_LWIN); add(VK_RWIN)
+            if (isKeyDown(VK_SHIFT) && !isKeyDown(VK_LSHIFT) && !isKeyDown(VK_RSHIFT)) add(VK_SHIFT)
+            if (isKeyDown(VK_CONTROL) && !isKeyDown(VK_LCONTROL) && !isKeyDown(VK_RCONTROL)) add(VK_CONTROL)
+            if (isKeyDown(VK_MENU) && !isKeyDown(VK_LMENU) && !isKeyDown(VK_RMENU)) add(VK_MENU)
+        }.distinct().filter { isKeyDown(it) }
+
+        if (candidates.isEmpty()) return
+        @Suppress("UNCHECKED_CAST")
+        val inputs = INPUT().toArray(candidates.size) as Array<INPUT>
+        candidates.forEachIndexed { idx, vk ->
+            val extended = vk == VK_RCONTROL || vk == VK_RMENU || vk == VK_LWIN || vk == VK_RWIN
+            setKeyInput(inputs[idx], vk, keyUp = true, extended = extended)
+        }
+        user32.SendInput(DWORD(candidates.size.toLong()), inputs, inputs[0].size())
+    }
+
+    override fun sendCtrlC(): Boolean {
+        @Suppress("UNCHECKED_CAST")
         val inputs = INPUT().toArray(4) as Array<INPUT>
         setKeyInput(inputs[0], VK_CONTROL, keyUp = false)
         setKeyInput(inputs[1], 'C'.code, keyUp = false)
         setKeyInput(inputs[2], 'C'.code, keyUp = true)
         setKeyInput(inputs[3], VK_CONTROL, keyUp = true)
-        user32.SendInput(DWORD(4), inputs, inputs[0].size())
+        return user32.SendInput(DWORD(4), inputs, inputs[0].size()).toInt() == 4
     }
 
-    private fun setKeyInput(input: INPUT, vk: Int, keyUp: Boolean) {
+    private fun isKeyDown(vk: Int): Boolean =
+        (user32Ext.GetAsyncKeyState(vk).toInt() and 0x8000) != 0
+
+    private fun setKeyInput(input: INPUT, vk: Int, keyUp: Boolean, extended: Boolean = false) {
         input.type = DWORD(INPUT.INPUT_KEYBOARD.toLong())
         input.input.setType("ki")
         input.input.ki.wVk = WORD(vk.toLong())
         input.input.ki.wScan = WORD(0)
-        input.input.ki.dwFlags = DWORD(if (keyUp) KEYEVENTF_KEYUP else 0L)
+        val flags = (if (keyUp) KEYEVENTF_KEYUP else 0L) or (if (extended) KEYEVENTF_EXTENDEDKEY else 0L)
+        input.input.ki.dwFlags = DWORD(flags)
         input.input.ki.time = DWORD(0)
         input.input.ki.dwExtraInfo = BaseTSD.ULONG_PTR(0)
     }
@@ -222,17 +309,21 @@ private class Win32ClipboardBridge : ClipboardNativeBridge {
     }
 
     companion object {
+        private const val KEYEVENTF_EXTENDEDKEY = 0x0001L
         private const val KEYEVENTF_KEYUP = 0x0002L
-        private const val CF_BITMAP = 2
         private const val CF_DIB = 8
         private const val CF_UNICODETEXT = 13
         private const val CF_HDROP = 15
-        private const val CF_DIBV5 = 17
         private const val VK_SHIFT = 0x10
         private const val VK_CONTROL = 0x11
         private const val VK_MENU = 0x12
-        private const val VK_SPACE = 0x20
         private const val VK_LWIN = 0x5B
         private const val VK_RWIN = 0x5C
+        private const val VK_LSHIFT = 0xA0
+        private const val VK_RSHIFT = 0xA1
+        private const val VK_LCONTROL = 0xA2
+        private const val VK_RCONTROL = 0xA3
+        private const val VK_LMENU = 0xA4
+        private const val VK_RMENU = 0xA5
     }
 }

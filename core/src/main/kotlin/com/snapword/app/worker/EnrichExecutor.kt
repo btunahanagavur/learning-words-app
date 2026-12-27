@@ -13,6 +13,7 @@ enum class EnrichStepOutcome {
     DONE,
     PARTIAL_PENDING_RETRY,
     RETRYABLE_ERROR,
+    RATE_LIMITED,
     CONFIG_ERROR,
     WORD_ERROR
 }
@@ -20,6 +21,7 @@ enum class EnrichStepOutcome {
 enum class SweepOutcome {
     DONE,
     RETRY,
+    RATE_LIMITED,
     STOP
 }
 
@@ -114,6 +116,9 @@ object EnrichExecutor {
             }
 
             val freeTx = freeErr as? LookupException
+            if (tx?.isRateLimit == true || freeTx?.isRateLimit == true) {
+                return EnrichStepOutcome.RATE_LIMITED
+            }
             val freeServiceIssue = freeErr == null ||
                 freeTx?.isNetworkOffline == true ||
                 freeTx?.isRateLimit == true ||
@@ -149,6 +154,9 @@ object EnrichExecutor {
             }
 
             val freeTx = freeErr as? LookupException
+            if (freeTx?.isRateLimit == true) {
+                return EnrichStepOutcome.RATE_LIMITED
+            }
             val serviceIssue = freeErr == null ||
                 freeTx?.isNetworkOffline == true ||
                 freeTx?.isRateLimit == true ||
@@ -180,6 +188,7 @@ object EnrichExecutor {
                 }
                 EnrichStepOutcome.WORD_ERROR -> Unit
                 EnrichStepOutcome.CONFIG_ERROR -> return SweepOutcome.STOP
+                EnrichStepOutcome.RATE_LIMITED -> return SweepOutcome.RATE_LIMITED
                 EnrichStepOutcome.PARTIAL_PENDING_RETRY,
                 EnrichStepOutcome.RETRYABLE_ERROR -> return SweepOutcome.RETRY
             }

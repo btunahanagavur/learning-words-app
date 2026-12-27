@@ -19,7 +19,7 @@ object WindowsAutostart {
                     WinReg.HKEY_CURRENT_USER,
                     RUN_KEY,
                     VALUE_NAME,
-                    "\"$exe\""
+                    "\"$exe\" --tray"
                 )
             } else {
                 if (Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)) {
@@ -28,6 +28,20 @@ object WindowsAutostart {
             }
             true
         }.getOrDefault(false)
+    }
+
+    /** Eski sürümden kalan `--tray` parametresi olmayan başlangıç kaydını yeniler. */
+    fun refreshIfEnabled() {
+        if (!DesktopPaths.isWindows()) return
+        runCatching {
+            if (!Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)) return
+            val exe = resolveExecutablePath() ?: return
+            val expected = "\"$exe\" --tray"
+            val current = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)
+            if (current != expected) {
+                Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME, expected)
+            }
+        }
     }
 
     fun isEnabled(): Boolean {

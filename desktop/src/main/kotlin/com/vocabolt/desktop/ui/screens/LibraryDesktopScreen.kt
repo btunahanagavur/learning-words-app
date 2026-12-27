@@ -190,7 +190,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("\"${deleted.word}\" silindi", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                         TextButton(onClick = {
-                            scope.launch {
+                            appState.launchAction("Kelime geri yüklenemedi.") {
                                 appState.repository.restoreWord(deleted)
                                 lastDeleted = null
                             }
@@ -251,12 +251,13 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     state = activeEditor,
                     onChange = { editorMode = it },
                     onFillMissing = {
-                        scope.launch {
+                        appState.launchAction("Alanlar doldurulamadı.") {
                             runCatching {
                                 val filled = appState.pipeline.fillMissingFields(activeEditor.toWordEntry())
                                 editorMode = EditorState.fromEntry(filled, activeEditor.editingId)
                                 appState.showToast("Boş alanlar dolduruldu.")
                             }.onFailure { err ->
+                                if (err is kotlinx.coroutines.CancellationException) throw err
                                 appState.showToast(err.message ?: "Alanlar doldurulamadı.")
                             }
                         }
@@ -266,7 +267,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         if (entry.word.isBlank() || entry.turkish.isBlank()) {
                             appState.showToast("Kelime ve Türkçe anlam gerekli.")
                         } else {
-                            scope.launch {
+                            appState.launchAction("Kelime kaydedilemedi.") {
                                 val ok = if (activeEditor.editingId != null) {
                                     appState.repository.updateWordContent(entry)
                                 } else {
@@ -288,7 +289,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     onSpeak = { appState.speaker.speak(selectedWord.word) },
                     onEdit = { editorMode = EditorState.fromEntry(selectedWord, selectedWord.id) },
                     onRefreshOnline = {
-                        scope.launch {
+                        appState.launchAction("Kelime güncellenemedi.") {
                             appState.showToast("\"${selectedWord.word}\" güncelleniyor...")
                             val events = appState.pipeline.lookupAndEnrich(
                                 rawText = selectedWord.word,
@@ -302,13 +303,17 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         }
                     },
                     onToggleLearned = {
-                        scope.launch { appState.repository.setLearned(selectedWord.id, !selectedWord.learned) }
+                        appState.launchAction("Kelime durumu güncellenemedi.") {
+                            appState.repository.setLearned(selectedWord.id, !selectedWord.learned)
+                        }
                     },
                     onToggleSuspended = {
-                        scope.launch { appState.repository.setSuspended(selectedWord.id, !selectedWord.suspended) }
+                        appState.launchAction("Kelime durumu güncellenemedi.") {
+                            appState.repository.setSuspended(selectedWord.id, !selectedWord.suspended)
+                        }
                     },
                     onDelete = {
-                        scope.launch {
+                        appState.launchAction("Kelime silinemedi.") {
                             lastDeleted = selectedWord
                             appState.repository.deleteWord(selectedWord.id)
                             appState.selectedLibraryWordId = null

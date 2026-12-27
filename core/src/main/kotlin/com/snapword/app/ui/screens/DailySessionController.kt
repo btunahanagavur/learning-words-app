@@ -149,6 +149,30 @@ class DailySessionController(
         }
     }
 
+    suspend fun flushPendingReview() {
+        if (_state.value.verdict != null && job?.isActive != true) {
+            next()
+        }
+        job?.join()
+    }
+
+    suspend fun flushPendingReviewDirect() {
+        val activeJob = job
+        if (activeJob?.isActive == true) {
+            activeJob.join()
+            return
+        }
+        val s = _state.value
+        val verdict = s.verdict ?: return
+        val item = current ?: return
+        val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
+        guarded {
+            val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
+            record(item, updated, grade)
+            showNext()
+        }
+    }
+
     private fun record(item: SessionItem, updated: WordEntry, grade: Srs.Grade) {
         val failed = grade == Srs.Grade.AGAIN
         val failures = item.failures + if (failed) 1 else 0

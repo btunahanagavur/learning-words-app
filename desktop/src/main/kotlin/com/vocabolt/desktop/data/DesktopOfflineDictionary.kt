@@ -65,6 +65,11 @@ class DesktopOfflineDictionary(
         q.autocomplete(rawPrefix, limit)
     }
 
+    suspend fun spellSuggestions(rawQuery: String, limit: Int = 3): List<DictHit> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.spellSuggestions(rawQuery, limit)
+    }
+
     private suspend fun ensureQueries(): DictionaryQueries? {
         val existingConn = connection
         val existingQueries = queries

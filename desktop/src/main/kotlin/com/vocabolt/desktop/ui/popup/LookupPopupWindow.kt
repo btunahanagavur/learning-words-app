@@ -118,15 +118,16 @@ fun LookupPopupWindow(appState: DesktopAppState) {
                         appState.dismissPopup()
                         true
                     }
-                    Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six -> {
+                    Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six,
+                    Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4, Key.NumPad5, Key.NumPad6 -> {
                         val choices = uiState.event as? LookupEvent.Choices
                         if (choices != null) {
                             val idx = when (ev.key) {
-                                Key.One -> 0
-                                Key.Two -> 1
-                                Key.Three -> 2
-                                Key.Four -> 3
-                                Key.Five -> 4
+                                Key.One, Key.NumPad1 -> 0
+                                Key.Two, Key.NumPad2 -> 1
+                                Key.Three, Key.NumPad3 -> 2
+                                Key.Four, Key.NumPad4 -> 3
+                                Key.Five, Key.NumPad5 -> 4
                                 else -> 5
                             }
                             choices.candidates.getOrNull(idx)?.let {
@@ -140,10 +141,22 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             } else false
         }
     ) {
-        LaunchedEffect(appState.popupVisible) {
+        LaunchedEffect(appState.popupVisible, appState.popupOpenedAtMs) {
             if (appState.popupVisible) {
                 window.toFront()
                 window.requestFocus()
+                kotlinx.coroutines.delay(300L)
+                if (appState.popupVisible && !window.isFocused) {
+                    window.toFront()
+                    window.requestFocus()
+                }
+            }
+        }
+
+        LaunchedEffect(appState.popupToast) {
+            if (appState.popupToast != null) {
+                kotlinx.coroutines.delay(5_000L)
+                appState.popupToast = null
             }
         }
 
@@ -165,7 +178,8 @@ fun LookupPopupWindow(appState: DesktopAppState) {
         PopupContent(
             uiState = uiState,
             autoSave = settings.autoSave,
-            onSubmit = { appState.lookupController.submitManualQuery(it) },
+            popupToast = appState.popupToast,
+            onSubmit = { appState.submitPopupManualQuery(it) },
             onSelectWord = { appState.lookupController.selectWordFromMessage(it) },
             onSelectCandidate = { appState.lookupController.selectCandidate(it) },
             onTranslateSentence = { appState.lookupController.translateWholeMessage() },
@@ -185,6 +199,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
 private fun PopupContent(
     uiState: LookupUiState,
     autoSave: Boolean,
+    popupToast: String?,
     onSubmit: (String) -> Unit,
     onSelectWord: (String) -> Unit,
     onSelectCandidate: (String) -> Unit,
@@ -262,7 +277,7 @@ private fun PopupContent(
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .focusRequester(searchFocus)
                     .onPreviewKeyEvent {
-                        if (it.type == KeyEventType.KeyDown && it.key == Key.Enter) {
+                        if (it.type == KeyEventType.KeyDown && (it.key == Key.Enter || it.key == Key.NumPadEnter)) {
                             onSubmit(queryText)
                             true
                         } else false
@@ -278,6 +293,20 @@ private fun PopupContent(
                     .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                popupToast?.let { toast ->
+                    Surface(
+                        color = VocaTheme.colors.streakSoftBg,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            toast,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
                 uiState.clipboardNote?.let { note ->
                     Surface(
                         color = VocaTheme.colors.streakSoftBg,

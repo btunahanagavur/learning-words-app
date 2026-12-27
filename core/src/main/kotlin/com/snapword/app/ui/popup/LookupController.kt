@@ -141,6 +141,7 @@ class LookupController(
     /** Türkçe aramada gösterilen adaylardan biri seçildi. */
     fun selectCandidate(word: String) {
         if (_state.value.event !is LookupEvent.Choices) return
+        _state.update { it.copy(activeQuery = word) }
         launchLookup(
             query = word,
             contextSentence = "",

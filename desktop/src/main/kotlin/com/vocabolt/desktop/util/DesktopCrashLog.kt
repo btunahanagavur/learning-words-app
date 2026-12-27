@@ -9,14 +9,18 @@ class DesktopCrashLog(private val file: File) {
     fun install() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching {
-                file.parentFile?.mkdirs()
-                val header = "VocaBolt PC 1.0\n" +
-                    "${System.getProperty("os.name")} ${System.getProperty("os.version")} / " +
-                    "Java ${System.getProperty("java.version")}\n${Date()}\n\n"
-                file.writeText((header + error.stackTraceToString()).take(MAX_CHARS), Charsets.UTF_8)
-            }
+            record(error)
             previous?.uncaughtException(thread, error)
+        }
+    }
+
+    fun record(error: Throwable) {
+        runCatching {
+            file.parentFile?.mkdirs()
+            val header = "VocaBolt PC 1.0\n" +
+                "${System.getProperty("os.name")} ${System.getProperty("os.version")} / " +
+                "Java ${System.getProperty("java.version")}\n${Date()}\n\n"
+            file.writeText((header + error.stackTraceToString()).take(MAX_CHARS), Charsets.UTF_8)
         }
     }
 

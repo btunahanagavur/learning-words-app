@@ -37,7 +37,8 @@ class EnrichWordWorker(
             EnrichStepOutcome.CONFIG_ERROR,
             EnrichStepOutcome.WORD_ERROR -> Result.success()
             EnrichStepOutcome.PARTIAL_PENDING_RETRY,
-            EnrichStepOutcome.RETRYABLE_ERROR ->
+            EnrichStepOutcome.RETRYABLE_ERROR,
+            EnrichStepOutcome.RATE_LIMITED ->
                 if (runAttemptCount < 2) Result.retry() else Result.success()
         }
     }

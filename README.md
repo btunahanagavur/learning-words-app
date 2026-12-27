@@ -6,14 +6,14 @@
 
 - **`:core`** — Saf Kotlin/JVM ortak motor (`domain/`, `domain/study/`, `data/remote/`, `DictionaryQueries`, `WordStore`, `WordRepository`, `TranslationPipeline`, `EnrichExecutor`, `DailySessionController`, `LookupController`). Sıfır Android bağımlılığı.
 - **`:app`** — Android **v5.1** (`com.vocabolt.app`), Jetpack Compose + Material 3, Room v3 + FTS4, Keystore AES-256-GCM, Quick Settings karesi, ana ekran widget'ı ve haftalık doğrulanmış SAF yedekleme.
-- **`:desktop`** — Windows PC **v1.0** (`%LOCALAPPDATA%\VocaBolt\`), Compose Multiplatform Desktop, `sqlite-jdbc` (Room v3 şeması ve FTS4 tetikleyicileriyle birebir uyumlu), JNA `RegisterHotKey`, güvenli pano yakalama, PDF tire/ligatür temizleyici (`CopiedText`), Windows DPAPI API anahtarı şifreleme ve Windows yerleşik seslendirme (stdin üzerinden güvenli SAPI).
+- **`:desktop`** — Windows PC **v1.0** (`%LOCALAPPDATA%\VocaBoltData\`), Compose Multiplatform Desktop, `sqlite-jdbc` (Room v3 şeması ve FTS4 tetikleyicileriyle birebir uyumlu), JNA `RegisterHotKey`, güvenli çok biçimli pano yakalama, PDF tire/satır sonu/ligatür temizleyici (`CopiedText`), çevrimdışı yazım önerileri (`SpellSuggester`), Windows DPAPI API anahtarı şifreleme ve Windows yerleşik seslendirme (kalıcı PowerShell stdin SAPI).
 
 ## Windows PC 1.0 Kısayolları
 
 - **Global kısayol:** `Ctrl+Shift+Space` (Edge, PDF, Word vb. seç → imlecin yanında çevir; Ayarlar'dan değiştirilebilir)
-- **Oturum (`Bugünkü 5 dakikan`):** `1`–`4` şık seç, `Enter` onayla/ilerle, `H` ipucu, `Space` anlamı göster, `Esc` çık
+- **Oturum (`Bugünkü 5 dakikan`):** `1`–`4` şık seç, `Enter` onayla/ilerle, `F1` ipucu, `Space` anlamı göster, `Esc` çık
 - **Defter:** `Ctrl+F` arama kutusuna odaklan, `Esc` aramayı temizle
-- **Hızlı Çeviri penceresi:** `1`–`6` Türkçe aday seç, `Esc` veya dışarı tıklama ile kapat
+- **Hızlı Çeviri penceresi:** `1`–`6` Türkçe aday veya yazım önerisi seç, `Esc` veya dışarı tıklama ile kapat
 
 ## Sürüm ve Kurulumlar (GitHub Releases)
 

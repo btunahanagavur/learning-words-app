@@ -18,11 +18,45 @@ class DesktopPaths(val rootDir: File = defaultRootDir()) {
         safetyBackupDir.mkdirs()
     }
 
+    /** Kurulum klasöründe kalmış eski veriyi bir kez kopyalar. Tek kopya kilidi alındıktan sonra, DB açılmadan çağır. */
+    fun migrateLegacyData(legacyDir: File? = defaultLegacyDir()) {
+        val old = legacyDir ?: return
+        val sameDir = runCatching { old.canonicalFile == rootDir.canonicalFile }.getOrDefault(false)
+        if (sameDir || dbFile.exists() || !File(old, "vocabolt.db").exists()) return
+        ensureDirectories()
+        // Ana DB en son kopyalanır; yarıda kalırsa sonraki açılışta yeniden denenir.
+        listOf("vocabolt.db-wal", "settings.json", "secret.bin", "vocabolt.db").forEach { name ->
+            val src = File(old, name)
+            if (src.exists()) {
+                runCatching { src.copyTo(File(rootDir, name), overwrite = true) }
+            }
+        }
+        val oldSafety = File(old, "safety-backups")
+        if (oldSafety.isDirectory) {
+            oldSafety.listFiles { f -> f.isFile && f.name.endsWith(".json", ignoreCase = true) }
+                ?.forEach { src ->
+                    val dst = File(safetyBackupDir, src.name)
+                    if (!dst.exists()) {
+                        runCatching { src.copyTo(dst, overwrite = false) }
+                    }
+                }
+        }
+    }
+
     companion object {
         fun isWindows(): Boolean =
             System.getProperty("os.name").orEmpty().lowercase().contains("win")
 
         fun defaultRootDir(): File {
+            val localAppData = System.getenv("LOCALAPPDATA")
+            return if (isWindows() && !localAppData.isNullOrBlank()) {
+                File(localAppData, "VocaBoltData")
+            } else {
+                File(System.getProperty("user.home"), ".local/share/VocaBoltData")
+            }
+        }
+
+        fun defaultLegacyDir(): File? {
             val localAppData = System.getenv("LOCALAPPDATA")
             return if (isWindows() && !localAppData.isNullOrBlank()) {
                 File(localAppData, "VocaBolt")

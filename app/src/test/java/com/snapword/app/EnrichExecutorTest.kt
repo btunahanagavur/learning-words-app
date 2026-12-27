@@ -202,4 +202,30 @@ class EnrichExecutorTest {
         assertEquals(SweepOutcome.STOP, outcome)
         assertEquals(1, visited)
     }
+
+    /** P1-11: HTTP 429 returns EnrichStepOutcome.RATE_LIMITED and SweepOutcome.RATE_LIMITED. */
+    @Test
+    fun rateLimitReturnsRateLimitedOutcome() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(RoomWordStore(dao))
+        val id = dao.insertWord(WordEntry(word = "anchor", turkish = "çapa", enrichState = WordEntry.ENRICH_PENDING).toEntity())
+        val row = repo.getById(id)!!
+
+        val step = EnrichExecutor.enrichRow(
+            row = row,
+            repo = repo,
+            apiKey = "",
+            model = "",
+            freeTranslate = { throw LookupException("HTTP 429", isRateLimit = true) }
+        )
+        assertEquals(EnrichStepOutcome.RATE_LIMITED, step)
+        assertEquals(WordEntry.ENRICH_PENDING, repo.getById(id)?.enrichState)
+
+        val sweep = EnrichExecutor.runSweep(
+            ids = listOf(id),
+            repo = repo,
+            delayBetweenMs = 0L
+        ) { EnrichStepOutcome.RATE_LIMITED }
+        assertEquals(SweepOutcome.RATE_LIMITED, sweep)
+    }
 }

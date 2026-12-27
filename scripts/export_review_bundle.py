@@ -31,6 +31,7 @@ CORE_FILES = [
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/JsonExt.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/TextTokenizer.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/CopiedText.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/SpellSuggester.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/BackupManager.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/study/StudyModels.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/study/SessionPlanner.kt"),
@@ -51,6 +52,8 @@ CORE_FILES = [
     ("kotlin", "core/src/main/kotlin/com/snapword/app/ui/screens/DailySessionController.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/ui/popup/LookupController.kt"),
     ("kotlin", "core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt"),
+    ("kotlin", "core/src/test/kotlin/com/snapword/app/CopiedTextTest.kt"),
+    ("kotlin", "core/src/test/kotlin/com/snapword/app/SpellSuggesterTest.kt"),
     # :app
     ("kotlin", "app/src/main/java/com/snapword/app/SnapWordApp.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/di/AppContainer.kt"),
@@ -76,6 +79,7 @@ CORE_FILES = [
     ("kotlin", "app/src/test/java/com/snapword/app/RoomWordStoreContractTest.kt"),
     # :desktop
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/Main.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/util/DesktopCrashLog.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPaths.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/SqliteWordStore.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopOfflineDictionary.kt"),
@@ -90,6 +94,7 @@ CORE_FILES = [
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/SingleInstanceGuard.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopEnrichScheduler.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopBackupService.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/theme/DesktopTheme.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/DesktopAppState.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/MainWindow.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/popup/LookupPopupWindow.kt"),
@@ -98,6 +103,15 @@ CORE_FILES = [
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/StatsDesktopScreen.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/SettingsDesktopScreen.kt"),
     ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/SqliteWordStoreContractTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/SqliteWordStoreTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/WindowsSelectionCapturerTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/PopupPositionerTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/DesktopBackupServiceTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/DesktopOfflineDictionaryTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/DesktopPrefsAndSecretStoreTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/DesktopEnrichSchedulerTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/HotkeySpecTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/SingleInstanceGuardTest.kt"),
 ]
 
 

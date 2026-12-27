@@ -993,4 +993,67 @@ class TranslationPipelineTest {
         assertEquals(listOf("pen", "pencil"), choices.candidates.map { it.word })
         assertTrue("DB must remain empty until user chooses a candidate", repo.getAllWordsOnce().isEmpty())
     }
+
+    /** P1-11: Rate-limited single-word lookup emits Choices when spell suggestions exist and fires onRateLimited. */
+    @Test
+    fun rateLimitedSingleWordEmitsSpellSuggestionsAndNotifiesHook() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(RoomWordStore(dao))
+        var rateLimitHits = 0
+        val quality = DictHit(word = "quality", turkish = "kalite", pos = "isim")
+        val pipelineWithSug = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { null },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            freeTranslate = {
+                throw LookupException(
+                    "Ücretsiz çeviri şu an yoğun. Biraz sonra tekrar dene veya Ayarlar'dan Gemini anahtarı ekle.",
+                    isRateLimit = true
+                )
+            },
+            spellSuggestions = { q -> if (q == "quailty") listOf(quality) else emptyList() },
+            onRateLimited = { rateLimitHits++ }
+        )
+
+        val events1 = pipelineWithSug.lookupAndEnrich("quailty", autoSave = true).toList()
+        val choices = events1.filterIsInstance<LookupEvent.Choices>().single()
+        assertEquals(listOf("quality"), choices.candidates.map { it.word })
+        assertEquals(1, rateLimitHits)
+
+        // Multi-word miss or no suggestions -> returns friendly 429 error instead of Choices
+        val events2 = pipelineWithSug.lookupAndEnrich("two words", autoSave = true).toList()
+        val err = events2.filterIsInstance<LookupEvent.Error>().single()
+        assertTrue(err.message.contains("yoğun"))
+        assertEquals(2, rateLimitHits)
+    }
+
+    /** P2-4: flushPendingReview saves an answered verdict before shutdown. */
+    @Test
+    fun dailySessionFlushPendingReviewPersistsVerdict() = runTest {
+        val dao = FakeWordDao()
+        val repo = WordRepository(RoomWordStore(dao))
+        dao.insertWord(WordEntry(word = "anchor", turkish = "çapa", dueAt = 1_000L).toEntity())
+        dao.insertWord(WordEntry(word = "brisk", turkish = "canlı", dueAt = 1_000L).toEntity())
+        dao.insertWord(WordEntry(word = "calm", turkish = "sakin", dueAt = 1_000L).toEntity())
+        dao.insertWord(WordEntry(word = "dense", turkish = "yoğun", dueAt = 1_000L).toEntity())
+        val controller = com.snapword.app.ui.screens.DailySessionController(
+            scope = this,
+            repository = repo,
+            config = { com.snapword.app.ui.screens.SessionConfig(size = 5, newPerDay = 5, typingEnabled = false) },
+            clock = { 2_000L },
+            autoStart = true
+        )
+        testScheduler.advanceUntilIdle()
+        val q = controller.state.value.question!!
+        assertTrue("Expected choice question with 4 seeded words", q.kind.isChoice)
+        val answeredId = q.entry.id
+        controller.choose(q.correctOption)
+        assertEquals(0L, repo.getById(answeredId)!!.lastReviewedAt)
+        controller.flushPendingReview()
+        testScheduler.advanceUntilIdle()
+        val updated = repo.getById(answeredId)!!
+        assertEquals(1, updated.correctCount)
+        assertTrue(updated.lastReviewedAt > 0L)
+    }
 }

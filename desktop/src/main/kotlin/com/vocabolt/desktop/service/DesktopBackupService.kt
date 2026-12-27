@@ -167,13 +167,13 @@ class DesktopBackupService(
     }
 
     companion object {
-        const val AUTO_PREFIX = "vocabolt-otomatik-"
+        const val AUTO_PREFIX = "vocabolt-pc-otomatik-"
         private const val SAFETY_PREFIX = "vocabolt-onceki-"
         private const val KEEP_COUNT = 4
         private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
         private const val CHECK_INTERVAL_MS = 60L * 60 * 1000
         private val STAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss", Locale.US)
-        private val AUTO_NAME_REGEX = Regex("(?:vocabolt|snapword)-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}(?:-\\d+)?\\.json")
+        private val AUTO_NAME_REGEX = Regex("vocabolt-pc-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}(?:-\\d+)?\\.json")
         private val SAFETY_NAME_REGEX = Regex("vocabolt-onceki-\\d{4}-\\d{2}-\\d{2}-\\d{6}(?:-\\d+)?\\.json")
     }
 }

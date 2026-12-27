@@ -225,8 +225,13 @@ object FreeTranslator {
             if (resp.code == 404 && ignore404) return@await null
             if (!resp.isSuccessful) {
                 if (ignore404) return@await null
+                val message = if (resp.code == 429) {
+                    "Ücretsiz çeviri şu an yoğun. Biraz sonra tekrar dene veya Ayarlar'dan Gemini anahtarı ekle."
+                } else {
+                    "Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code})."
+                }
                 throw LookupException(
-                    "Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code}).",
+                    message,
                     isRateLimit = resp.code == 429,
                     isTransient = resp.code >= 500
                 )

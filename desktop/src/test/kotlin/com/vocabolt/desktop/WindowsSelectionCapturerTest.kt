@@ -4,63 +4,110 @@ import com.vocabolt.desktop.platform.CaptureResult
 import com.vocabolt.desktop.platform.ClipboardNativeBridge
 import com.vocabolt.desktop.platform.HotkeySpec
 import com.vocabolt.desktop.platform.WindowsSelectionCapturer
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WindowsSelectionCapturerTest {
 
     private class FakeClipboardBridge(
-        initialText: String? = null,
-        var nonText: Boolean = false,
-        var openFailuresBeforeSuccess: Int = 0,
+        initialFormats: Map<Int, ByteArray> = emptyMap(),
+        var initialOpenFailures: Int = 0,
+        var readOpenFailures: Int = 0,
         var triggerDownPolls: Int = 0,
-        var copyResultText: String? = null,
+        var sendCtrlCResults: List<Boolean> = listOf(true),
+        var copySeqDelayPollsByAttempt: List<Int> = listOf(0),
+        var lateTextPolls: Int = 0,
+        var copiedTextByAttempt: List<String?> = emptyList(),
         var simulateUserCopyBeforeRestore: String? = null
     ) : ClipboardNativeBridge {
-        var clipboardText: String? = initialText
+        var formats: Map<Int, ByteArray> = initialFormats
+        var unicodeText: String? = initialFormats[CF_UNICODETEXT]?.toString(Charsets.UTF_16LE)?.trimEnd('\u0000')
         var sequence: Int = 10
-        var ctrlCSent: Boolean = false
-        var writeCalls: Int = 0
-        var openAttempts: Int = 0
+        var ctrlCAttempts: Int = 0
+        var forcedReleaseCalled: Boolean = false
+        var restoreCalls: Int = 0
         var sleptTotalMs: Long = 0L
 
+        private var openCalls = 0
+        private var pendingSeqPolls = -1
+        private var pendingText: String? = null
+        private var pendingSeqBump = false
+        private var remainingLateTextPolls = 0
+        private var readCalls = 0
+
         override fun openClipboardWithRetry(retries: Int, delayMs: Long): Boolean {
-            repeat(retries) {
-                openAttempts++
-                if (openFailuresBeforeSuccess <= 0) return true
-                openFailuresBeforeSuccess--
-                sleepMs(delayMs)
+            openCalls++
+            if (openCalls == 1 && initialOpenFailures >= retries) {
+                sleptTotalMs += (retries - 1) * delayMs
+                return false
             }
-            return false
+            if (openCalls == 1 && initialOpenFailures > 0) {
+                sleptTotalMs += initialOpenFailures * delayMs
+                return true
+            }
+            if (openCalls == 2 && readOpenFailures >= retries) {
+                sleptTotalMs += (retries - 1) * delayMs
+                return false
+            }
+            return true
         }
 
         override fun closeClipboard() = Unit
-        override fun hasNonTextPayload(): Boolean = nonText
-        var readCalls: Int = 0
 
-        override fun readUnicodeText(): String? {
-            readCalls++
-            val current = clipboardText
-            if (readCalls == 2) {
-                simulateUserCopyBeforeRestore?.let { userCopy ->
-                    clipboardText = userCopy
-                    sequence++
-                }
-            }
-            return current
-        }
+        override fun backupFormats(): Map<Int, ByteArray> = formats.mapValues { it.value.copyOf() }
 
-        override fun writeUnicodeText(text: String?): Boolean {
-            writeCalls++
-            clipboardText = text
+        override fun restoreFormats(formats: Map<Int, ByteArray>): Boolean {
+            restoreCalls++
+            this.formats = formats.mapValues { it.value.copyOf() }
+            this.unicodeText = formats[CF_UNICODETEXT]?.toString(Charsets.UTF_16LE)?.trimEnd('\u0000')
             sequence++
             return true
         }
 
-        override fun getSequenceNumber(): Int = sequence
+        override fun readUnicodeText(): String? {
+            readCalls++
+            if (remainingLateTextPolls > 0) {
+                remainingLateTextPolls--
+                if (remainingLateTextPolls == 0 && pendingText != null) {
+                    unicodeText = pendingText
+                }
+                return null
+            }
+            val result = unicodeText
+            if (simulateUserCopyBeforeRestore != null) {
+                val userCopy = simulateUserCopyBeforeRestore!!
+                simulateUserCopyBeforeRestore = null
+                unicodeText = userCopy
+                formats = mapOf(CF_UNICODETEXT to (userCopy + "\u0000").toByteArray(Charsets.UTF_16LE))
+                sequence++
+            }
+            return result
+        }
+
+        override fun getSequenceNumber(): Int {
+            if (pendingSeqBump) {
+                if (pendingSeqPolls <= 0) {
+                    pendingSeqBump = false
+                    sequence++
+                    if (pendingText != null) {
+                        if (lateTextPolls > 0) {
+                            unicodeText = null
+                            remainingLateTextPolls = lateTextPolls
+                        } else {
+                            unicodeText = pendingText
+                        }
+                        formats = mapOf(CF_UNICODETEXT to ((pendingText ?: "") + "\u0000").toByteArray(Charsets.UTF_16LE))
+                    }
+                } else {
+                    pendingSeqPolls--
+                }
+            }
+            return sequence
+        }
 
         override fun areTriggerKeysDown(hotkeyVk: Int): Boolean {
             if (triggerDownPolls > 0) {
@@ -70,73 +117,155 @@ class WindowsSelectionCapturerTest {
             return false
         }
 
-        override fun sendCtrlC() {
-            ctrlCSent = true
-            val incoming = copyResultText
-            if (incoming != null) {
-                clipboardText = incoming
-                sequence++
+        override fun releaseTriggerKeys(hotkeyVk: Int) {
+            forcedReleaseCalled = true
+            triggerDownPolls = 0
+        }
+
+        override fun sendCtrlC(): Boolean {
+            val attemptIdx = ctrlCAttempts++
+            val allowed = sendCtrlCResults.getOrElse(attemptIdx) { sendCtrlCResults.lastOrNull() ?: true }
+            if (!allowed) return false
+            val text = copiedTextByAttempt.getOrNull(attemptIdx)
+            if (text != null) {
+                pendingText = text
+                pendingSeqPolls = copySeqDelayPollsByAttempt.getOrElse(attemptIdx) { 0 }
+                pendingSeqBump = true
             }
+            return true
         }
 
         override fun sleepMs(ms: Long) {
             sleptTotalMs += ms
+            if (pendingSeqBump && pendingSeqPolls > 0) pendingSeqPolls--
         }
     }
 
     private val defaultSpec = HotkeySpec.parse(HotkeySpec.DEFAULT)!!
 
     @Test
-    fun happyPathCleansPdfTextAndRestoresPreviousClipboard() {
+    fun imageHtmlRtfInClipboardStillCopiesAndRestoresAllFormats() {
+        val pngBytes = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 1, 2, 3)
+        val htmlBytes = "<b>hello</b>".toByteArray(Charsets.UTF_8)
+        val rtfBytes = "{\\rtf1 hello}".toByteArray(Charsets.UTF_8)
         val bridge = FakeClipboardBridge(
-            initialText = "eski pano metni",
-            openFailuresBeforeSuccess = 2,
-            triggerDownPolls = 3,
-            copyResultText = "e\uFB03cient well-\nknown"
+            initialFormats = mapOf(CF_DIB to pngBytes, CF_HTML to htmlBytes, CF_RTF to rtfBytes),
+            copiedTextByAttempt = listOf("e\uFB03cient well-\nknown")
         )
-        val result = WindowsSelectionCapturer(bridge).capture(defaultSpec)
+        val capturer = WindowsSelectionCapturer(bridge)
+        val result = capturer.capture(defaultSpec)
+
         assertTrue(result is CaptureResult.SelectedText)
         result as CaptureResult.SelectedText
         assertEquals("efficient wellknown", result.cleaned)
-        assertEquals("efficient well-known", result.hyphenatedFallback)
-        assertTrue(bridge.ctrlCSent)
-        assertEquals("eski pano metni", bridge.clipboardText)
-        assertEquals(1, bridge.writeCalls)
-        assertTrue(bridge.sleptTotalMs >= 40L) // 2x20ms lock retry + 3x10ms key release
+        assertEquals(mapOf("wellknown" to "well-known"), result.hyphenAlternatives)
+        assertEquals(1, bridge.ctrlCAttempts)
+        assertEquals(1, bridge.restoreCalls)
+        assertArrayEquals(pngBytes, bridge.formats[CF_DIB])
+        assertArrayEquals(htmlBytes, bridge.formats[CF_HTML])
+        assertArrayEquals(rtfBytes, bridge.formats[CF_RTF])
+        val diag = capturer.lastDiagnostic.value
+        assertNotNull(diag)
+        assertFalse("Diagnostic must never leak selected text", diag!!.contains("efficient"))
     }
 
     @Test
-    fun nonTextClipboardDoesNotSendCtrlCAndReturnsPreservedNote() {
-        val bridge = FakeClipboardBridge(nonText = true, copyResultText = "should-not-copy")
-        val result = WindowsSelectionCapturer(bridge).capture(defaultSpec)
-        assertTrue(result is CaptureResult.NonTextClipboardPreserved)
-        assertFalse(bridge.ctrlCSent)
-        assertEquals(0, bridge.writeCalls)
-    }
-
-    @Test
-    fun unchangedSequenceNumberReturnsNoSelectionAndNeverTranslatesOldClipboard() {
-        val bridge = FakeClipboardBridge(initialText = "eski metin", copyResultText = null)
-        val result = WindowsSelectionCapturer(bridge).capture(defaultSpec)
-        assertTrue(result is CaptureResult.NoSelection)
-        assertTrue(bridge.ctrlCSent)
-        assertEquals("eski metin", bridge.clipboardText)
-        assertEquals(0, bridge.writeCalls)
-    }
-
-    @Test
-    fun userCopyingMidCapturePreventsRestoreOverwrite() {
+    fun triggerKeysStillDownForcesReleaseAndSucceeds() {
         val bridge = FakeClipboardBridge(
-            initialText = "old",
-            copyResultText = "resil-\nient",
-            simulateUserCopyBeforeRestore = "user-new-copy"
+            triggerDownPolls = 100,
+            copiedTextByAttempt = listOf("anchor")
+        )
+        val capturer = WindowsSelectionCapturer(bridge)
+        val result = capturer.capture(defaultSpec)
+
+        assertTrue(bridge.forcedReleaseCalled)
+        assertTrue(result is CaptureResult.SelectedText)
+        assertEquals("anchor", (result as CaptureResult.SelectedText).cleaned)
+        assertTrue(capturer.lastDiagnostic.value!!.contains("zorla"))
+    }
+
+    @Test
+    fun slowAppAndMissedFirstCopyRetrySucceed() {
+        val slowBridge = FakeClipboardBridge(
+            copySeqDelayPollsByAttempt = listOf(10),
+            copiedTextByAttempt = listOf("resilient")
+        )
+        val slowRes = WindowsSelectionCapturer(slowBridge).capture(defaultSpec)
+        assertTrue(slowRes is CaptureResult.SelectedText)
+        assertEquals("resilient", (slowRes as CaptureResult.SelectedText).cleaned)
+        assertEquals(1, slowBridge.ctrlCAttempts)
+
+        val retryBridge = FakeClipboardBridge(
+            copiedTextByAttempt = listOf(null, "persist")
+        )
+        val capturer = WindowsSelectionCapturer(retryBridge)
+        val retryRes = capturer.capture(defaultSpec)
+        assertTrue(retryRes is CaptureResult.SelectedText)
+        assertEquals("persist", (retryRes as CaptureResult.SelectedText).cleaned)
+        assertEquals(2, retryBridge.ctrlCAttempts)
+        assertTrue(capturer.lastDiagnostic.value!!.contains("deneme 2"))
+    }
+
+    @Test
+    fun lateUnicodeTextAfterSequenceBumpSucceeds() {
+        val bridge = FakeClipboardBridge(
+            lateTextPolls = 3,
+            copiedTextByAttempt = listOf("clarity")
+        )
+        val result = WindowsSelectionCapturer(bridge).capture(defaultSpec)
+        assertTrue(result is CaptureResult.SelectedText)
+        assertEquals("clarity", (result as CaptureResult.SelectedText).cleaned)
+    }
+
+    @Test
+    fun noSelectionReturnsNoSelectionAndPreservesClipboard() {
+        val oldText = "eski pano"
+        val bridge = FakeClipboardBridge(
+            initialFormats = mapOf(CF_UNICODETEXT to (oldText + "\u0000").toByteArray(Charsets.UTF_16LE)),
+            copiedTextByAttempt = listOf(null, null)
+        )
+        val capturer = WindowsSelectionCapturer(bridge)
+        val result = capturer.capture(defaultSpec)
+        assertEquals(CaptureResult.NoSelection, result)
+        assertEquals(2, bridge.ctrlCAttempts)
+        assertEquals(0, bridge.restoreCalls)
+        assertEquals(oldText, bridge.unicodeText)
+        assertTrue(capturer.lastDiagnostic.value!!.contains("kopyalama yanıtı yok"))
+    }
+
+    @Test
+    fun lockedClipboardAtInitialBackupStillCapturesSelection() {
+        val bridge = FakeClipboardBridge(
+            initialOpenFailures = 5,
+            copiedTextByAttempt = listOf("resil-\nient")
         )
         val result = WindowsSelectionCapturer(bridge).capture(defaultSpec)
         assertTrue(result is CaptureResult.SelectedText)
         assertEquals("resilient", (result as CaptureResult.SelectedText).cleaned)
-        assertEquals("resil-ient", result.hyphenatedFallback)
-        // Because sequence changed again, restore must NOT overwrite user-new-copy
-        assertEquals("user-new-copy", bridge.clipboardText)
-        assertEquals(0, bridge.writeCalls)
+        assertEquals(0, bridge.restoreCalls)
+    }
+
+    @Test
+    fun blockedSendInputReturnsFailedAndUserCopyPreventsOverwrite() {
+        val blocked = FakeClipboardBridge(sendCtrlCResults = listOf(false))
+        val failed = WindowsSelectionCapturer(blocked).capture(defaultSpec)
+        assertTrue(failed is CaptureResult.Failed)
+
+        val midCopy = FakeClipboardBridge(
+            initialFormats = mapOf(CF_UNICODETEXT to "old\u0000".toByteArray(Charsets.UTF_16LE)),
+            copiedTextByAttempt = listOf("sample"),
+            simulateUserCopyBeforeRestore = "user-new-copy"
+        )
+        val res = WindowsSelectionCapturer(midCopy).capture(defaultSpec)
+        assertTrue(res is CaptureResult.SelectedText)
+        assertEquals("user-new-copy", midCopy.unicodeText)
+        assertEquals(0, midCopy.restoreCalls)
+    }
+
+    companion object {
+        private const val CF_DIB = 8
+        private const val CF_UNICODETEXT = 13
+        private const val CF_HTML = 49312
+        private const val CF_RTF = 49313
     }
 }

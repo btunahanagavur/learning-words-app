@@ -57,6 +57,8 @@ import com.vocabolt.desktop.ui.theme.VocaTheme
 import java.awt.Dimension
 import javax.imageio.ImageIO
 
+import kotlinx.coroutines.launch
+
 @Composable
 fun ApplicationScope.VocaBoltMainWindowAndTray(
     appState: DesktopAppState,
@@ -66,6 +68,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
     val trayIcon = remember { loadIconPainter("/icons/vocabolt_tray.png") ?: mainIcon }
     val trayState = rememberTrayState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val exiting = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
 
     LaunchedEffect(appState.trayNotificationPending) {
         val pending = appState.trayNotificationPending ?: return@LaunchedEffect
@@ -92,8 +95,13 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                 Item("Hızlı Çeviri", onClick = { appState.openQuickLookupManual() })
                 Separator()
                 Item("Tam Çıkış", onClick = {
-                    onExitCompletely()
-                    exitApplication()
+                    if (exiting.compareAndSet(false, true)) {
+                        appState.scope.launch {
+                            appState.flushBeforeClose()
+                            onExitCompletely()
+                            exitApplication()
+                        }
+                    }
                 })
             }
         )
@@ -117,8 +125,9 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
         LaunchedEffect(window) {
             window.minimumSize = Dimension(860, 580)
         }
-        LaunchedEffect(appState.mainWindowVisible) {
+        LaunchedEffect(appState.mainWindowVisible, appState.mainWindowFocusRequest) {
             if (appState.mainWindowVisible) {
+                windowState.isMinimized = false
                 window.toFront()
                 window.requestFocus()
             }

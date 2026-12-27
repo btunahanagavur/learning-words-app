@@ -57,7 +57,12 @@ class SqliteWordStore(
         }
         connection = DriverManager.getConnection(url)
         connection.autoCommit = true
-        initSchema(connection)
+        try {
+            initSchema(connection)
+        } catch (t: Throwable) {
+            runCatching { connection.close() }
+            throw t
+        }
     }
 
     private fun initSchema(conn: Connection) {
@@ -66,8 +71,20 @@ class SqliteWordStore(
                 st.execute("PRAGMA journal_mode = WAL")
             }
             st.execute("PRAGMA busy_timeout = 5000")
-            SCHEMA_STATEMENTS.forEach { st.execute(it) }
-            st.execute("PRAGMA user_version = 3")
+            val version = st.executeQuery("PRAGMA user_version").use { rs ->
+                if (rs.next()) rs.getInt(1) else 0
+            }
+            when {
+                version == 0 -> {
+                    SCHEMA_STATEMENTS.forEach { st.execute(it) }
+                    st.execute("PRAGMA user_version = $SCHEMA_VERSION")
+                }
+                version == SCHEMA_VERSION -> Unit
+                version > SCHEMA_VERSION -> throw IllegalStateException(
+                    "Veritabanı daha yeni bir VocaBolt sürümüne ait (şema v$version, desteklenen v$SCHEMA_VERSION). Uygulamayı güncelle."
+                )
+                else -> throw IllegalStateException("Desteklenmeyen veritabanı şema sürümü: v$version.")
+            }
         }
     }
 
@@ -654,6 +671,8 @@ class SqliteWordStore(
         }
 
     companion object {
+        private const val SCHEMA_VERSION = 3
+
         // Room 3.json şemasından birebir alındı (FTS4 + içerik senkronizasyon tetikleyicileri dahil).
         private val SCHEMA_STATEMENTS = listOf(
             "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')",

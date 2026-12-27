@@ -203,6 +203,8 @@ class WindowsHotkeyManager(
         }
     }
 
+    fun windowHandle(): HWND? = hwnd
+
     companion object {
         private const val HOTKEY_ID = 0x5642
         private const val WM_POWERBROADCAST = 0x0218
@@ -220,6 +222,7 @@ internal interface ExtendedUser32 : StdCallLibrary {
     fun IsClipboardFormatAvailable(format: Int): Boolean
     fun GetClipboardData(uFormat: Int): Pointer?
     fun SetClipboardData(uFormat: Int, hMem: Pointer?): Pointer?
+    fun RegisterClipboardFormat(lpszFormat: String): Int
     fun GetAsyncKeyState(vKey: Int): Short
 
     companion object {
@@ -232,7 +235,9 @@ internal interface ExtendedUser32 : StdCallLibrary {
 internal interface ExtendedKernel32 : StdCallLibrary {
     fun GlobalLock(hMem: Pointer): Pointer?
     fun GlobalUnlock(hMem: Pointer): Boolean
+    fun GlobalSize(hMem: Pointer): com.sun.jna.platform.win32.BaseTSD.SIZE_T
     fun GlobalAlloc(uFlags: Int, dwBytes: com.sun.jna.platform.win32.BaseTSD.SIZE_T): Pointer?
+    fun GlobalFree(hMem: Pointer): Pointer?
 
     companion object {
         const val GMEM_MOVEABLE = 0x0002

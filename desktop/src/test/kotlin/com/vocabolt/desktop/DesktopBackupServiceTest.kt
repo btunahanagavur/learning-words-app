@@ -74,14 +74,21 @@ class DesktopBackupServiceTest {
             assertEquals(2, reparsed.words.size)
             assertEquals(2, reparsed.reviews.size)
 
-            // Weekly auto-backup rotation keeps only last 4
+            // Seed phone auto-backups in the same folder -> PC rotation must NOT touch them
+            val phoneBackup1 = File(autoDir, "vocabolt-otomatik-2026-12-01-120000.json").apply { writeText("{}", Charsets.UTF_8) }
+            val phoneBackup2 = File(autoDir, "snapword-otomatik-2026-11-01-120000.json").apply { writeText("{}", Charsets.UTF_8) }
+
+            // Weekly auto-backup rotation keeps only last 4 PC backups
             prefs.setBackupFolder(autoDir.absolutePath)
             repeat(6) {
                 clockNow += 8L * 24 * 60 * 60 * 1000
                 assertTrue(service.runAutoBackupNow())
             }
             val files = autoDir.listFiles { f -> f.name.startsWith(DesktopBackupService.AUTO_PREFIX) }?.sortedBy { it.name }.orEmpty()
-            assertEquals("Expected only last 4 auto backups to remain, got ${files.map { it.name }}", 4, files.size)
+            assertEquals("Expected only last 4 PC auto backups to remain, got ${files.map { it.name }}", 4, files.size)
+            assertTrue(files.all { it.name.startsWith("vocabolt-pc-otomatik-") })
+            assertTrue("Phone vocabolt backup must never be deleted by PC rotation", phoneBackup1.exists())
+            assertTrue("Phone snapword backup must never be deleted by PC rotation", phoneBackup2.exists())
             files.forEach { f ->
                 assertEquals(2, BackupManager.parseBackup(f.readText(Charsets.UTF_8)).words.size)
             }

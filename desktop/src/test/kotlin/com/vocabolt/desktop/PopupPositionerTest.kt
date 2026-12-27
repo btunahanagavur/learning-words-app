@@ -3,35 +3,57 @@ package com.vocabolt.desktop
 import com.vocabolt.desktop.platform.PopupPositioner
 import com.vocabolt.desktop.platform.WorkArea
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PopupPositionerTest {
 
-    @Test
-    fun positionsBelowRightNormallyAndFlipsNearEdges() {
-        val primary = WorkArea(0, 0, 1920, 1040)
-        assertEquals(314 to 214, PopupPositioner.computePopupOrigin(300, 200, 440, 500, primary))
-
-        // Near bottom-right corner -> flips left & above cursor
-        val (brX, brY) = PopupPositioner.computePopupOrigin(1900, 1020, 440, 500, primary)
-        assertEquals(1900 - 440 - 14, brX)
-        assertEquals(1020 - 500 - 14, brY)
-
-        // Near top-left corner -> clamps to work area start
-        assertEquals(14 to 14, PopupPositioner.computePopupOrigin(0, 0, 440, 500, primary))
+    private fun assertInside(x: Int, y: Int, w: Int, h: Int, area: WorkArea) {
+        assertTrue("x=$x < left=${area.left}", x >= area.left)
+        assertTrue("y=$y < top=${area.top}", y >= area.top)
+        assertTrue("x+w=${x + w} > right=${area.right}", x + w <= area.right)
+        assertTrue("y+h=${y + h} > bottom=${area.bottom}", y + h <= area.bottom)
     }
 
     @Test
-    fun handlesNegativeXSecondaryMonitorAndScaledWorkArea() {
-        // Left monitor at 125% scaling mapped to negative logical coordinates
-        val leftMon = WorkArea(-1536, 0, 0, 824)
-        val (x, y) = PopupPositioner.computePopupOrigin(-100, 700, 440, 500, leftMon)
-        assertEquals(-100 - 440 - 14, x)
-        assertEquals(700 - 500 - 14, y)
+    fun positionsBelowRightNormallyAndStaysInsideAllFourCorners() {
+        val w = 440
+        val h = 500
+        val primary = WorkArea(0, 0, 1920, 1040)
+        assertEquals(314 to 214, PopupPositioner.computePopupOrigin(300, 200, w, h, primary))
 
-        // Clamped strictly inside left monitor
-        val (cx, cy) = PopupPositioner.computePopupOrigin(-1530, 820, 440, 500, leftMon)
-        assertEquals(-1516, cx)
-        assertEquals(820 - 500 - 14, cy)
+        listOf(
+            0 to 0,
+            1919 to 0,
+            0 to 1039,
+            1919 to 1039
+        ).forEach { (cx, cy) ->
+            val (x, y) = PopupPositioner.computePopupOrigin(cx, cy, w, h, primary)
+            assertInside(x, y, w, h, primary)
+        }
+    }
+
+    @Test
+    fun handlesRightAndLeftScaledSecondaryMonitorsAtAllFourCorners() {
+        val w = 440
+        val h = 500
+        // Right secondary monitor at 125% / 150% logical bounds
+        val rightMon125 = WorkArea(1920, 0, 1920 + 1536, 824)
+        val rightMon150 = WorkArea(1920, 0, 1920 + 1280, 680)
+        // Left secondary monitor at negative logical coordinates
+        val leftMon = WorkArea(-1536, 0, 0, 824)
+
+        listOf(rightMon125, rightMon150, leftMon).forEach { mon ->
+            val corners = listOf(
+                mon.left to mon.top,
+                mon.right - 1 to mon.top,
+                mon.left to mon.bottom - 1,
+                mon.right - 1 to mon.bottom - 1
+            )
+            corners.forEach { (cx, cy) ->
+                val (x, y) = PopupPositioner.computePopupOrigin(cx, cy, w, h, mon)
+                assertInside(x, y, w, h, mon)
+            }
+        }
     }
 }

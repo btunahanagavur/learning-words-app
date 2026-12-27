@@ -111,12 +111,14 @@ jobs:
           $msi = "dist\VocaBolt-PC-$ver.msi"
           $exe = "dist\VocaBolt-PC-$ver.exe"
           $notes = @"
+          **Önemli:** Güncellemeden önce Ayarlar → JSON Dışa Aktar ile yedek al, dosyayı Belgeler klasörüne kaydet.
+
           **VocaBolt PC v$ver (Windows 10/11, Java kurulumu gerekmez)**
 
           - Kurulum için ``VocaBolt-PC-$ver.exe`` veya ``VocaBolt-PC-$ver.msi`` dosyasını indirip çalıştır.
           - Kullanıcı bazlı kurulur (yönetici izni istemez).
           - Uygulama kod imzasız olduğu için Windows SmartScreen ilk açılışta uyarı gösterebilir: *"Ek bilgi"* → *"Yine de çalıştır"* diyebilirsin.
-          - Tüm verilerin ``%LOCALAPPDATA%\VocaBolt`` klasöründe saklanır; güncelleme ve kaldırma işlemlerinde silinmez.
+          - Tüm verilerin ``%LOCALAPPDATA%\VocaBoltData`` klasöründe saklanır; güncelleme ve kaldırma işlemlerinde silinmez.
           - Varsayılan kısayol: **Ctrl+Shift+Space** (Edge, PDF veya Word'de metin seçip bas).
           "@
           gh release view $tag *> $null

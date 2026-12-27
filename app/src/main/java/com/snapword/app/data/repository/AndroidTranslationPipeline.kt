@@ -17,5 +17,6 @@ fun createTranslationPipeline(
     onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
     onScheduleDeferredEnrich = onScheduleDeferredEnrich,
     onScheduleDelayedSweep = onScheduleDelayedSweep,
-    turkishCandidates = { offlineDictionary.turkishCandidates(it) }
+    turkishCandidates = { offlineDictionary.turkishCandidates(it) },
+    spellSuggestions = { offlineDictionary.spellSuggestions(it) }
 )

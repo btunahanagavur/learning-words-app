@@ -1,6 +1,7 @@
 package com.vocabolt.desktop.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,6 +80,7 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
             stats = stats,
             counts = counts,
             hotkey = settings.hotkeySpec,
+            popupVisible = appState.popupVisible,
             onStartSession = { appState.startDailySession() },
             onQuickLookup = { appState.openQuickLookupManual() }
         )
@@ -90,22 +92,26 @@ private fun DesktopHomePane(
     stats: DashboardStats,
     counts: SessionCounts,
     hotkey: String,
+    popupVisible: Boolean,
     onStartSession: () -> Unit,
     onQuickLookup: () -> Unit
 ) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(popupVisible) {
+        if (!popupVisible) runCatching { focus.requestFocus() }
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .focusRequester(focus)
             .onPreviewKeyEvent { ev ->
-                if (ev.type == KeyEventType.KeyDown && ev.key == Key.Enter && counts.total > 0) {
+                if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter) && counts.total > 0) {
                     onStartSession()
                     true
                 } else false
             }
+            .focusable()
             .padding(32.dp),
         contentAlignment = Alignment.TopCenter
     ) {
@@ -203,7 +209,7 @@ private fun DesktopHomePane(
                     Text("Masaüstü Kısayolları", style = MaterialTheme.typography.titleMedium)
                     Text(
                         "• Herhangi bir uygulamada metin seç → $hotkey ile anında çevir\n" +
-                            "• Oturum sırasında: 1–4 şık seç, Enter onayla/ilerle, H ipucu, Esc çık\n" +
+                            "• Oturum sırasında: 1–4 şık seç, Enter onayla/ilerle, F1 ipucu, Esc çık\n" +
                             "• Defterde: Ctrl+F ile anında ara",
                         style = MaterialTheme.typography.bodyMedium,
                         color = VocaTheme.colors.subtleText
@@ -244,7 +250,8 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
             appState.speaker.speak(question.entry.word)
         }
     }
-    LaunchedEffect(state.questionSeq, state.verdict) {
+    LaunchedEffect(state.questionSeq, state.verdict, appState.popupVisible) {
+        if (appState.popupVisible) return@LaunchedEffect
         if (question?.kind?.isTyped == true && state.verdict == null) {
             runCatching { textFocus.requestFocus() }
         } else {
@@ -263,7 +270,7 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                         appState.exitDailySession()
                         true
                     }
-                    Key.Enter -> {
+                    Key.Enter, Key.NumPadEnter -> {
                         when {
                             state.finished -> {
                                 appState.exitDailySession()
@@ -286,18 +293,19 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                             true
                         } else false
                     }
-                    Key.H -> {
-                        if (question?.kind?.isTyped == true && state.verdict == null && typed.isEmpty()) {
+                    Key.F1 -> {
+                        if (question?.kind?.isTyped == true && state.verdict == null) {
                             controller.showHint()
                             true
                         } else false
                     }
-                    Key.One, Key.Two, Key.Three, Key.Four -> {
+                    Key.One, Key.Two, Key.Three, Key.Four,
+                    Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4 -> {
                         if (state.verdict != null || question == null) return@onPreviewKeyEvent false
                         val idx = when (ev.key) {
-                            Key.One -> 0
-                            Key.Two -> 1
-                            Key.Three -> 2
+                            Key.One, Key.NumPad1 -> 0
+                            Key.Two, Key.NumPad2 -> 1
+                            Key.Three, Key.NumPad3 -> 2
                             else -> 3
                         }
                         when {
@@ -322,6 +330,7 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                     else -> false
                 }
             }
+            .focusable()
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -508,7 +517,7 @@ private fun DesktopQuestionCard(
                     .fillMaxWidth()
                     .focusRequester(textFocus)
                     .onPreviewKeyEvent { ev ->
-                        if (ev.type == KeyEventType.KeyDown && ev.key == Key.Enter) {
+                        if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter)) {
                             if (answered) onNext() else if (typed.isNotBlank()) onSubmitTyped()
                             true
                         } else false
@@ -518,7 +527,7 @@ private fun DesktopQuestionCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(onClick = onSubmitTyped, enabled = typed.isNotBlank()) { Text("Kontrol Et (Enter)") }
                     if (!state.hintShown) {
-                        OutlinedButton(onClick = onShowHint) { Text("İpucu (H)") }
+                        OutlinedButton(onClick = onShowHint) { Text("İpucu (F1)") }
                     }
                 }
             }

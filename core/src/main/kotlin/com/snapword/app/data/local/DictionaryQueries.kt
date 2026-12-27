@@ -172,6 +172,29 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         return out.values.toList()
     }
 
+    fun spellSuggestions(rawQuery: String, limit: Int = 3): List<DictHit> {
+        val clean = rawQuery.trim().lowercase(Locale.ROOT)
+        if (clean.length < 3 || clean.any { it.isWhitespace() }) return emptyList()
+        val first = clean.substring(0, 1)
+        val upper = nextPrefixBound(first) ?: return emptyList()
+        val minLen = (clean.length - 2).coerceAtLeast(2)
+        val maxLen = clean.length + 2
+        val candidates = runCatching {
+            executor.query(
+                """
+                SELECT word_lower FROM entries
+                WHERE word_lower >= ? AND word_lower < ?
+                  AND LENGTH(word_lower) BETWEEN CAST(? AS INTEGER) AND CAST(? AS INTEGER)
+                  AND INSTR(word_lower, ' ') = 0
+                """.trimIndent(),
+                arrayOf(first, upper, minLen.toString(), maxLen.toString())
+            ) { row -> row.getString(0) }
+        }.getOrDefault(emptyList())
+        return com.snapword.app.domain.SpellSuggester
+            .suggest(clean, candidates, limit)
+            .mapNotNull { queryEntry(it) }
+    }
+
     private fun queryEntry(wordLower: String): DictHit? =
         runCatching {
             executor.query(

@@ -4,80 +4,178 @@ import com.vocabolt.desktop.data.DesktopPaths
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.BufferedReader
+import java.io.BufferedWriter
+import java.io.InputStreamReader
 import java.io.OutputStreamWriter
-import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 /**
- * Windows yerleşik ses sentezini (System.Speech) çalıştırır.
- * Güvenlik: Metin ASLA komut satırına eklenmez; yalnızca UTF-8 stdin üzerinden veri olarak iletilir.
+ * Windows yerleşik ses sentezini (System.Speech) tek kalıcı PowerShell sürecinde çalıştırır.
+ * Güvenlik: Metin ASLA komut satırına eklenmez; yalnızca UTF-8 stdin üzerinden veri satırı olarak iletilir.
+ * İngilizce (`en-*`) ses yüklü değilse exit 3 ile çıkar ve Türkçe sesle yanlış telaffuz yapmaz.
  */
 class DesktopSpeaker(
-    private val speechRateProvider: () -> Float
+    private val speechRateProvider: () -> Float,
+    private val onError: (String) -> Unit = {},
+    private val isWindows: () -> Boolean = DesktopPaths::isWindows
 ) {
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
-    private val activeProcess = AtomicReference<Process?>(null)
+
+    private val executor = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "vocabolt-tts").apply { isDaemon = true }
+    }
+
+    private val writerLock = Any()
+
+    @Volatile
+    private var closed = false
+    private var process: Process? = null
+    private var writer: BufferedWriter? = null
 
     fun speak(text: String) {
-        val clean = text.trim()
-        if (clean.isEmpty() || !DesktopPaths.isWindows()) return
-        stop()
-
+        val clean = text.replace(Regex("[\\r\\n]+"), " ").trim()
+        if (clean.isEmpty() || closed || !isWindows()) return
         val rate = ((speechRateProvider().coerceIn(0.6f, 1.4f) - 1.0f) * 8f).roundToInt().coerceIn(-5, 5)
-        val script = CONSTANT_PS_SCRIPT.replace("__RATE__", rate.toString())
-
-        Thread({
-            var proc: Process? = null
-            try {
-                val pb = ProcessBuilder(
-                    "powershell.exe",
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-WindowStyle", "Hidden",
-                    "-Command", script
-                )
-                pb.redirectErrorStream(true)
-                proc = pb.start()
-                activeProcess.set(proc)
-                _isSpeaking.value = true
-                OutputStreamWriter(proc.outputStream, Charsets.UTF_8).use { writer ->
-                    writer.write(clean)
-                    writer.flush()
-                }
-                proc.waitFor()
-            } catch (_: Exception) {
-                // Ses paketi yoksa veya süreç iptal edildiyse sessizce çık.
-            } finally {
-                if (activeProcess.compareAndSet(proc, null)) {
+        runCatching {
+            executor.submit {
+                if (closed) return@submit
+                try {
+                    val w = ensureWorkerStarted() ?: return@submit
+                    synchronized(writerLock) {
+                        w.write("$rate|$clean\n")
+                        w.flush()
+                    }
+                    _isSpeaking.value = true
+                } catch (_: Exception) {
+                    resetWorker()
                     _isSpeaking.value = false
                 }
             }
-        }, "vocabolt-tts").apply { isDaemon = true }.start()
+        }
     }
 
     fun stop() {
-        val prev = activeProcess.getAndSet(null)
-        if (prev != null) {
-            runCatching { prev.destroyForcibly() }
-        }
         _isSpeaking.value = false
+        if (closed || !isWindows()) return
+        runCatching {
+            executor.submit {
+                val w = writer ?: return@submit
+                runCatching {
+                    synchronized(writerLock) {
+                        w.write("STOP\n")
+                        w.flush()
+                    }
+                }.onFailure { resetWorker() }
+            }
+        }
     }
 
-    fun shutdown() = stop()
+    fun shutdown() {
+        if (closed) return
+        closed = true
+        _isSpeaking.value = false
+        val p: Process?
+        val w: BufferedWriter?
+        synchronized(writerLock) {
+            p = process
+            w = writer
+            process = null
+            writer = null
+            if (w != null) {
+                runCatching {
+                    w.write("EXIT\n")
+                    w.flush()
+                    w.close()
+                }
+            }
+        }
+        if (p != null) {
+            runCatching {
+                if (!p.waitFor(500, TimeUnit.MILLISECONDS)) {
+                    p.destroyForcibly()
+                }
+            }
+        }
+        executor.shutdownNow()
+    }
+
+    private fun ensureWorkerStarted(): BufferedWriter? {
+        val existing = process
+        val existingWriter = writer
+        if (existing != null && existing.isAlive && existingWriter != null) {
+            return existingWriter
+        }
+        resetWorker()
+        val pb = ProcessBuilder(
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-WindowStyle", "Hidden",
+            "-Command", CONSTANT_PS_SCRIPT
+        )
+        pb.redirectError(ProcessBuilder.Redirect.DISCARD)
+        val proc = pb.start()
+        val outWriter = BufferedWriter(OutputStreamWriter(proc.outputStream, Charsets.UTF_8))
+        val inReader = BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8))
+
+        val ready = inReader.readLine()
+        if (ready == "READY") {
+            process = proc
+            writer = outWriter
+            return outWriter
+        }
+        val exitCode = runCatching { proc.waitFor() }.getOrDefault(-1)
+        runCatching { outWriter.close() }
+        runCatching { inReader.close() }
+        if (exitCode == EXIT_NO_ENGLISH_VOICE) {
+            onError(NO_ENGLISH_VOICE_MESSAGE)
+        }
+        return null
+    }
+
+    private fun resetWorker() {
+        val prevProc = process
+        val prevWriter = writer
+        process = null
+        writer = null
+        runCatching { prevWriter?.close() }
+        runCatching { prevProc?.destroyForcibly() }
+    }
 
     companion object {
+        const val EXIT_NO_ENGLISH_VOICE = 3
+        const val NO_ENGLISH_VOICE_MESSAGE =
+            "İngilizce ses yüklü değil. Windows Ayarları → Zaman ve Dil → Konuşma bölümünden ekle."
+
         // Kullanıcı metni yalnızca stdin'den okunur; komut enjeksiyonu riski yoktur.
-        private val CONSTANT_PS_SCRIPT = """
+        internal val CONSTANT_PS_SCRIPT = """
             [Console]::InputEncoding = [System.Text.Encoding]::UTF8
-            ${'$'}t = [Console]::In.ReadToEnd()
-            if ([string]::IsNullOrWhiteSpace(${'$'}t)) { exit 0 }
+            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
             Add-Type -AssemblyName System.Speech
             ${'$'}s = New-Object System.Speech.Synthesis.SpeechSynthesizer
             ${'$'}v = ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.Name -like 'en-*' } | Select-Object -First 1
-            if (${'$'}v) { ${'$'}s.SelectVoice(${'$'}v.VoiceInfo.Name) }
-            ${'$'}s.Rate = __RATE__
-            ${'$'}s.Speak(${'$'}t)
+            if (-not ${'$'}v) { ${'$'}s.Dispose(); exit 3 }
+            ${'$'}s.SelectVoice(${'$'}v.VoiceInfo.Name)
+            [Console]::Out.WriteLine('READY')
+            [Console]::Out.Flush()
+            while (${'$'}null -ne (${'$'}line = [Console]::In.ReadLine())) {
+                if (${'$'}line -eq 'EXIT') { break }
+                if (${'$'}line -eq 'STOP') { ${'$'}s.SpeakAsyncCancelAll(); continue }
+                ${'$'}idx = ${'$'}line.IndexOf('|')
+                if (${'$'}idx -lt 1) { continue }
+                ${'$'}r = 0
+                if (-not [int]::TryParse(${'$'}line.Substring(0, ${'$'}idx), [ref]${'$'}r)) { continue }
+                ${'$'}t = ${'$'}line.Substring(${'$'}idx + 1)
+                if ([string]::IsNullOrWhiteSpace(${'$'}t)) { continue }
+                ${'$'}s.SpeakAsyncCancelAll()
+                ${'$'}s.Rate = ${'$'}r
+                [void]${'$'}s.SpeakAsync(${'$'}t)
+            }
+            ${'$'}s.Dispose()
         """.trimIndent()
     }
 }

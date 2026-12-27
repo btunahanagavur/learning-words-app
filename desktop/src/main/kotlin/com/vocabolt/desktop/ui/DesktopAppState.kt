@@ -26,14 +26,20 @@ import com.vocabolt.desktop.platform.WindowsSelectionCapturer
 import com.vocabolt.desktop.service.DesktopBackupService
 import com.vocabolt.desktop.service.DesktopEnrichScheduler
 import com.vocabolt.desktop.util.DesktopCrashLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.swing.Swing
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import javax.swing.SwingUtilities
 
 enum class DesktopTab(val label: String) {
     TODAY("Bugün"),
@@ -55,26 +61,44 @@ class DesktopAppState(
     val store = SqliteWordStore(paths.dbFile)
     val dictionary = DesktopOfflineDictionary(paths.dictDir)
     val repository = WordRepository(store = store, txRunner = store)
-    val speaker = DesktopSpeaker { prefs.settings.value.speechRate }
+    val speaker = DesktopSpeaker(
+        speechRateProvider = { prefs.settings.value.speechRate },
+        onError = { showToast(it) }
+    )
     val enrichScheduler = DesktopEnrichScheduler(scope, repository, prefs)
     val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir)
-    val selectionCapturer = WindowsSelectionCapturer()
 
-    // PDF satır sonunda bölünen tireli kelimeleri (örn. well-\nknown) bellek içinde yedek olarak dene
-    private val lastHyphenFallback = AtomicReference<String?>(null)
+    val hotkeyManager = WindowsHotkeyManager(
+        initialSpec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec(),
+        onHotkeyPressed = { handleHotkeyTrigger() }
+    )
+
+    val selectionCapturer = WindowsSelectionCapturer(
+        WindowsSelectionCapturer.defaultBridge { hotkeyManager.windowHandle() }
+    )
+
+    // PDF satır sonunda bölünen tireli kelimelerin yalnızca bu seçimdeki eşlemesi (ör. wellknown -> well-known)
+    private val lastHyphenAlternatives = AtomicReference<Map<String, String>>(emptyMap())
+    private val capturing = AtomicBoolean(false)
+    private val closed = AtomicBoolean(false)
+
+    @Volatile
+    private var flushedBeforeClose = false
 
     val pipeline = TranslationPipeline(
         repository = repository,
         offlineLookup = { query ->
-            val fallback = lastHyphenFallback.get()
-            dictionary.lookupWithHyphenFallback(query, fallback)
+            val alt = lastHyphenAlternatives.get()[query.trim().lowercase(Locale.ROOT)]
+            dictionary.lookupWithHyphenFallback(query, alt)
         },
         apiKeyProvider = { prefs.getApiKey() },
         modelProvider = { prefs.getModel() },
         onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
         onScheduleDeferredEnrich = { id -> enrichScheduler.enqueueDeferred(id) },
         onScheduleDelayedSweep = { enrichScheduler.triggerSweep(includeRecent = false) },
-        turkishCandidates = { q -> dictionary.turkishCandidates(q) }
+        turkishCandidates = { q -> dictionary.turkishCandidates(q) },
+        spellSuggestions = { q -> dictionary.spellSuggestions(q) },
+        onRateLimited = { enrichScheduler.notifyRateLimited() }
     )
 
     val lookupController = LookupController(
@@ -96,17 +120,14 @@ class DesktopAppState(
         autoStart = false
     )
 
-    val hotkeyManager = WindowsHotkeyManager(
-        initialSpec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec(),
-        onHotkeyPressed = { handleHotkeyTrigger() }
-    )
-
     var selectedTab by mutableStateOf(DesktopTab.TODAY)
     var sessionActive by mutableStateOf(false)
     var mainWindowVisible by mutableStateOf(true)
+    var mainWindowFocusRequest by mutableStateOf(0)
     var popupVisible by mutableStateOf(false)
     var popupOrigin by mutableStateOf(160 to 160)
     var popupOpenedAtMs by mutableStateOf(0L)
+    var popupToast by mutableStateOf<String?>(null)
     var libraryFocusRequest by mutableStateOf(0)
     var selectedLibraryWordId by mutableStateOf<Long?>(null)
     var statusMessage by mutableStateOf<String?>(null)
@@ -115,6 +136,7 @@ class DesktopAppState(
     val popupSize = DpSize(440.dp, 500.dp)
 
     fun startServices() {
+        WindowsAutostart.refreshIfEnabled()
         scope.launch(Dispatchers.IO) { dictionary.warmUp() }
         enrichScheduler.start()
         backupService.startPeriodicScheduler(scope)
@@ -122,8 +144,16 @@ class DesktopAppState(
     }
 
     fun showMainWindow(tab: DesktopTab? = null) {
-        if (tab != null) selectedTab = tab
-        mainWindowVisible = true
+        val action: () -> Unit = {
+            if (tab != null) selectedTab = tab
+            mainWindowVisible = true
+            mainWindowFocusRequest++
+        }
+        if (SwingUtilities.isEventDispatchThread()) {
+            action()
+        } else {
+            SwingUtilities.invokeLater(action)
+        }
     }
 
     fun hideMainWindowToTray() {
@@ -136,33 +166,44 @@ class DesktopAppState(
     }
 
     fun handleHotkeyTrigger() {
+        if (!capturing.compareAndSet(false, true)) return
         val spec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec()
         scope.launch(Dispatchers.IO) {
-            val capture = selectionCapturer.capture(spec)
-            val origin = PopupPositioner.currentOrigin(
-                widthDp = popupSize.width.value.toInt(),
-                heightDp = popupSize.height.value.toInt()
-            )
-            scope.launch(Dispatchers.Swing) {
-                popupOrigin = origin
-                popupOpenedAtMs = System.currentTimeMillis()
-                when (capture) {
-                    is CaptureResult.SelectedText -> {
-                        lastHyphenFallback.set(capture.hyphenatedFallback)
-                        lookupController.startWithText(capture.cleaned)
+            try {
+                val capture = selectionCapturer.capture(spec)
+                val origin = PopupPositioner.currentOrigin(
+                    widthDp = popupSize.width.value.toInt(),
+                    heightDp = popupSize.height.value.toInt()
+                )
+                scope.launch(Dispatchers.Swing) {
+                    popupOrigin = origin
+                    popupOpenedAtMs = System.currentTimeMillis()
+                    popupToast = null
+                    when (capture) {
+                        is CaptureResult.SelectedText -> {
+                            lastHyphenAlternatives.set(capture.hyphenAlternatives)
+                            lookupController.startWithText(capture.cleaned)
+                        }
+                        is CaptureResult.Failed -> {
+                            lastHyphenAlternatives.set(emptyMap())
+                            lookupController.openManualSearch(capture.reason)
+                        }
+                        CaptureResult.NoSelection -> {
+                            lastHyphenAlternatives.set(emptyMap())
+                            lookupController.openManualSearch(null)
+                        }
                     }
-                    is CaptureResult.NonTextClipboardPreserved -> {
-                        lastHyphenFallback.set(null)
-                        lookupController.openManualSearch(capture.message)
-                    }
-                    CaptureResult.NoSelection -> {
-                        lastHyphenFallback.set(null)
-                        lookupController.openManualSearch(null)
-                    }
+                    popupVisible = true
                 }
-                popupVisible = true
+            } finally {
+                capturing.set(false)
             }
         }
+    }
+
+    fun submitPopupManualQuery(text: String) {
+        lastHyphenAlternatives.set(emptyMap())
+        lookupController.submitManualQuery(text)
     }
 
     fun openQuickLookupManual() {
@@ -172,7 +213,8 @@ class DesktopAppState(
         )
         popupOrigin = origin
         popupOpenedAtMs = System.currentTimeMillis()
-        lastHyphenFallback.set(null)
+        popupToast = null
+        lastHyphenAlternatives.set(emptyMap())
         lookupController.openManualSearch(null)
         popupVisible = true
     }
@@ -180,14 +222,14 @@ class DesktopAppState(
     fun dismissPopup() {
         if (!popupVisible) return
         popupVisible = false
-        lastHyphenFallback.set(null)
+        popupToast = null
+        lastHyphenAlternatives.set(emptyMap())
     }
 
     fun openWordInLibrary(wordId: Long?) {
         dismissPopup()
         selectedLibraryWordId = wordId
-        selectedTab = DesktopTab.LIBRARY
-        mainWindowVisible = true
+        showMainWindow(DesktopTab.LIBRARY)
     }
 
     fun startDailySession() {
@@ -216,11 +258,48 @@ class DesktopAppState(
         }
     }
 
+    fun launchAction(errorText: String, block: suspend () -> Unit) {
+        scope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                showToast(errorText)
+            }
+        }
+    }
+
     fun showToast(message: String) {
-        statusMessage = message
+        val update = {
+            statusMessage = message
+            if (popupVisible) popupToast = message
+        }
+        if (SwingUtilities.isEventDispatchThread()) {
+            update()
+        } else {
+            SwingUtilities.invokeLater(update)
+        }
+    }
+
+    suspend fun flushBeforeClose() {
+        withTimeoutOrNull(2_000L) {
+            sessionController.flushPendingReview()
+        }
+        flushedBeforeClose = true
     }
 
     override fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        if (!flushedBeforeClose && !SwingUtilities.isEventDispatchThread()) {
+            runCatching {
+                runBlocking {
+                    withTimeoutOrNull(2_000L) {
+                        sessionController.flushPendingReviewDirect()
+                    }
+                }
+            }
+        }
         lookupController.dispose()
         hotkeyManager.stop()
         enrichScheduler.stop()

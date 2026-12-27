@@ -92,7 +92,9 @@ class TranslationPipeline(
     private val onScheduleDeferredEnrich: (Long) -> Unit = {},
     private val onScheduleDelayedSweep: () -> Unit = {},
     private val popupTimeoutMs: Long = 12_000L,
-    private val turkishCandidates: suspend (String) -> List<DictHit> = { emptyList() }
+    private val turkishCandidates: suspend (String) -> List<DictHit> = { emptyList() },
+    private val spellSuggestions: suspend (String) -> List<DictHit> = { emptyList() },
+    private val onRateLimited: () -> Unit = {}
 ) {
 
     fun lookupAndEnrich(
@@ -192,6 +194,13 @@ class TranslationPipeline(
                 )
                 if (!willEnrich) return@flow
             } else if (!onlineAllowed) {
+                if (!clean.contains(' ')) {
+                    val suggestions = spellSuggestions(clean)
+                    if (suggestions.isNotEmpty()) {
+                        emit(LookupEvent.Choices(clean, suggestions))
+                        return@flow
+                    }
+                }
                 emit(
                     LookupEvent.Error(
                         message = "Çevrimdışı sözlükte bulunamadı. Ayarlar'dan çevrimiçi zenginleştirmeyi açabilirsin.",
@@ -299,6 +308,9 @@ class TranslationPipeline(
             )
         } else {
             val tx = outcome.error as? LookupException
+            if (tx?.isRateLimit == true) {
+                onRateLimited()
+            }
             if (baselineEntry != null) {
                 if (tx?.isConfigError == true) {
                     if (autoSave && initialUpsert != null) {
@@ -334,6 +346,13 @@ class TranslationPipeline(
                     )
                 }
             } else {
+                if (!clean.contains(' ') && tx?.isConfigError != true) {
+                    val suggestions = spellSuggestions(clean)
+                    if (suggestions.isNotEmpty()) {
+                        emit(LookupEvent.Choices(clean, suggestions))
+                        return@flow
+                    }
+                }
                 emit(
                     LookupEvent.Error(
                         message = when {
@@ -409,6 +428,9 @@ class TranslationPipeline(
     }.catch { e ->
         if (e is CancellationException) throw e
         val tx = e as? LookupException
+        if (tx?.isRateLimit == true) {
+            onRateLimited()
+        }
         emit(
             SentenceLookupEvent.Error(
                 message = tx?.message ?: "Cümle çevrilemedi. Bağlantını kontrol et.",

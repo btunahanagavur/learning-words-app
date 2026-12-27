@@ -38,7 +38,8 @@ class EnrichSweepWorker(
             }
         ) {
             SweepOutcome.STOP -> Result.success()
-            SweepOutcome.RETRY -> if (runAttemptCount < 3) Result.retry() else Result.success()
+            SweepOutcome.RETRY,
+            SweepOutcome.RATE_LIMITED -> if (runAttemptCount < 3) Result.retry() else Result.success()
             SweepOutcome.DONE -> {
                 if (ids.size == BATCH_LIMIT) {
                     enqueueNextBatch(applicationContext, includeRecent)
