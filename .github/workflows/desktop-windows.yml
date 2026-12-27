@@ -61,9 +61,8 @@ jobs:
         run: gradle :core:test :desktop:test --stacktrace
 
       - name: Build Packaged App & Windows Installers (MSI + EXE)
-        env:
-          PC_VERSION: 1.0.${{ github.run_number }}
-        run: gradle :desktop:suggestRuntimeModules :desktop:createDistributable :desktop:packageMsi :desktop:packageExe -PdesktopVersion=$env:PC_VERSION --stacktrace
+        shell: pwsh
+        run: gradle :desktop:suggestRuntimeModules :desktop:createDistributable :desktop:packageMsi :desktop:packageExe "-PdesktopVersion=1.0.${{ github.run_number }}" --stacktrace
 
       - name: Run Packaged Runtime Smoke Test
         shell: pwsh
