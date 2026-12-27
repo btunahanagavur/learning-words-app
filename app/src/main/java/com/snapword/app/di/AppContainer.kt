@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.room.withTransaction
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.local.SecretStore
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.data.repository.createTranslationPipeline
 import com.snapword.app.widget.WordWidgetProvider
 import com.snapword.app.worker.EnrichSweepWorker
 import com.snapword.app.worker.EnrichWordWorker
@@ -22,7 +24,7 @@ class AppContainer(context: Context) {
     val offlineDictionary: OfflineDictionary by lazy { OfflineDictionary(appContext) }
     val repository: WordRepository by lazy {
         WordRepository(
-            dao = database.wordDao(),
+            store = RoomWordStore(database.wordDao()),
             txRunner = object : TransactionRunner {
                 override suspend fun <T> run(block: suspend () -> T): T =
                     database.withTransaction { block() }
@@ -31,7 +33,7 @@ class AppContainer(context: Context) {
         )
     }
     val translationPipeline: TranslationPipeline by lazy {
-        TranslationPipeline(
+        createTranslationPipeline(
             repository = repository,
             offlineDictionary = offlineDictionary,
             prefs = prefs,

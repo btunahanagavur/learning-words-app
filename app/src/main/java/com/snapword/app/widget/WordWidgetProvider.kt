@@ -59,7 +59,7 @@ class WordWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_WIDGET_NEXT = "com.snapword.app.ACTION_WIDGET_NEXT"
+        const val ACTION_WIDGET_NEXT = "com.vocabolt.app.ACTION_WIDGET_NEXT"
         private const val WIDGET_PREFS = "snapword_widget"
         private const val KEY_LAST_WORD_ID = "last_word_id"
         private const val WIDGET_TIMEOUT_MS = 8_000L
@@ -142,7 +142,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.tvWidgetDue, openFlashcardsIntent)
 
                 if (domain == null) {
-                    views.setTextViewText(R.id.tvWidgetWord, "SnapWord")
+                    views.setTextViewText(R.id.tvWidgetWord, "VocaBolt")
                     views.setViewVisibility(R.id.tvWidgetMeta, View.GONE)
                     views.setTextViewText(R.id.tvWidgetTurkish, "Henüz kelime yok")
                     views.setTextViewText(R.id.tvWidgetExample, "Uygulamayı açıp ilk kelimeni ekle.")

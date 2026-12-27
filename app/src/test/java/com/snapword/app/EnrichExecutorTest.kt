@@ -2,6 +2,7 @@ package com.snapword.app
 
 import com.snapword.app.data.local.toEntity
 import com.snapword.app.data.remote.LookupException
+import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.WordEntry
@@ -37,7 +38,7 @@ class EnrichExecutorTest {
     @Test
     fun filteredWordMarksFailedAndSweepContinuesToNextWord() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val now = 1_000_000L
         val badId = dao.insertWord(
             WordEntry(word = "filtered", turkish = "filtre", enrichState = WordEntry.ENRICH_PENDING, createdAt = now, updatedAt = now).toEntity()
@@ -76,7 +77,7 @@ class EnrichExecutorTest {
     @Test
     fun transientErrorStopsSweepAndLeavesRowsPending() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val firstId = dao.insertWord(
             WordEntry(word = "first", turkish = "ilk", enrichState = WordEntry.ENRICH_PENDING).toEntity()
         )
@@ -115,7 +116,7 @@ class EnrichExecutorTest {
     @Test
     fun keylessNotFoundMarksFailedWhileKeylessOfflineRetries() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val notFoundId = dao.insertWord(
             WordEntry(word = "zxqv", turkish = "bilinmiyor", enrichState = WordEntry.ENRICH_PENDING).toEntity()
         )
@@ -148,7 +149,7 @@ class EnrichExecutorTest {
     @Test
     fun plainTextImportedMeaningIsNotOverwrittenByAi() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val parsed = BackupManager.parsePlainText("resilient = dayanıklı", now = 1_000L)
         repo.importWords(parsed)
         val row = repo.getAllWordsOnce().single()
@@ -184,7 +185,7 @@ class EnrichExecutorTest {
     @Test
     fun runSweepReturnsStopOnConfigError() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val id1 = dao.insertWord(WordEntry(word = "first", turkish = "ilk", enrichState = WordEntry.ENRICH_PENDING).toEntity())
         val id2 = dao.insertWord(WordEntry(word = "second", turkish = "ikinci", enrichState = WordEntry.ENRICH_PENDING).toEntity())
         var visited = 0

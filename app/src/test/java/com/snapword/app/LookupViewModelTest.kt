@@ -4,6 +4,7 @@ import com.snapword.app.data.local.DictHit
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.popup.LookupViewModel
@@ -50,7 +51,7 @@ class LookupViewModelTest {
     @Test
     fun refreshAfterUndoIsIgnoredAndKeepsUndoneState() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         var aiCalls = 0
         val pipeline = TranslationPipeline(
             repository = repo,
@@ -84,7 +85,7 @@ class LookupViewModelTest {
     @Test
     fun offlineErrorDuringRefreshPreservesExistingReadyCard() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         var failOnline = false
         val pipeline = TranslationPipeline(
             repository = repo,
@@ -124,7 +125,7 @@ class LookupViewModelTest {
     @Test
     fun switchingWordChipsDefersUnfinishedEnrichmentForPreviousWord() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val deferredIds = mutableListOf<Long>()
         val releaseAi = CompletableDeferred<Unit>()
         val pipeline = TranslationPipeline(
@@ -167,7 +168,7 @@ class LookupViewModelTest {
     @Test
     fun waitingForClipboardSurvivesInViewModelStateAndResolves() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = { q -> DictHit(word = q, turkish = "esnek") },
@@ -193,7 +194,7 @@ class LookupViewModelTest {
     @Test
     fun autoSaveFalseManualSaveThenRefreshPersistsToDatabase() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         var refreshCall = 0
         val pipeline = TranslationPipeline(
             repository = repo,
@@ -235,7 +236,7 @@ class LookupViewModelTest {
     @Test
     fun autoSaveFalseRefreshWithoutSavingDoesNotWriteToDatabase() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = { DictHit(word = "vivid", turkish = "canlı") },
@@ -264,7 +265,7 @@ class LookupViewModelTest {
     @Test
     fun autoSaveFalseSaveWhileEnrichingThenNetworkFailureKeepsPendingAndDefers() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val deferredIds = mutableListOf<Long>()
         val releaseAi = CompletableDeferred<Unit>()
         val pipeline = TranslationPipeline(
@@ -310,7 +311,7 @@ class LookupViewModelTest {
     @Test
     fun autoSaveFalseSaveAfterAiFinishesMarksDoneWithoutDeferring() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val deferredIds = mutableListOf<Long>()
         val pipeline = TranslationPipeline(
             repository = repo,
@@ -349,7 +350,7 @@ class LookupViewModelTest {
     @Test
     fun autoSaveFalseRefreshExistingWordThenManualSaveOverwritesDbAndSyncsUi() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         dao.insertWord(
             WordEntry(
                 word = "vivid",
@@ -406,7 +407,7 @@ class LookupViewModelTest {
     @Test
     fun selectCandidateFromChoicesLooksUpAndSavesChosenWord() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pen = DictHit(word = "pen", turkish = "kalem", pos = "isim", viaTurkish = true)
         val pencil = DictHit(word = "pencil", turkish = "kurşun kalem, kalem", pos = "isim")
         val pipeline = TranslationPipeline(

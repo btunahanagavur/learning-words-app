@@ -206,7 +206,7 @@ fun LibraryScreen(
                             text = if (query.isNotBlank()) {
                                 "Farklı bir arama veya filtre deneyebilirsin."
                             } else {
-                                "Sağ alttaki Ekle butonuna dokun veya herhangi bir uygulamada kelime seçip SnapWord'ü aç."
+                                "Sağ alttaki Ekle butonuna dokun veya herhangi bir uygulamada kelime seçip VocaBolt'u aç."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

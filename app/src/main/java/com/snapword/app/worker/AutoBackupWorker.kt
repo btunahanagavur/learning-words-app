@@ -97,11 +97,11 @@ class AutoBackupWorker(
     }
 
     companion object {
-        private const val PREFIX = "snapword-otomatik-"
+        private const val PREFIX = "vocabolt-otomatik-"
         private const val KEEP = 4
         private const val PERIODIC = "auto-backup"
         private const val ONCE = "auto-backup-now"
-        private val NAME = Regex("snapword-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}\\.json")
+        private val NAME = Regex("(?:vocabolt|snapword)-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}\\.json")
 
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(7, TimeUnit.DAYS)

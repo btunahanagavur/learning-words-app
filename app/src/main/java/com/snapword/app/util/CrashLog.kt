@@ -16,7 +16,7 @@ object CrashLog {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching {
-                val header = "SnapWord ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+                val header = "VocaBolt ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
                     "Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}\n${Date()}\n\n"
                 file.writeText((header + error.stackTraceToString()).take(MAX_CHARS))
             }

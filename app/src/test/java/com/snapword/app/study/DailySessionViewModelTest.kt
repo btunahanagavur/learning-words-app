@@ -1,6 +1,7 @@
 package com.snapword.app.study
 
 import com.snapword.app.data.local.toEntity
+import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
@@ -57,7 +58,7 @@ class DailySessionViewModelTest {
         withTimeout(5_000) { state.first(what) }.also { ui { } }
 
     private suspend fun start(dao: InMemoryWordDao, cfg: SessionConfig = SessionConfig()): DailySessionViewModel {
-        val vm = ui { DailySessionViewModel(WordRepository(dao), { cfg }, random = Random(3)) }
+        val vm = ui { DailySessionViewModel(WordRepository(RoomWordStore(dao)), { cfg }, random = Random(3)) }
         vm.await { !it.loading }
         return vm
     }
@@ -183,7 +184,7 @@ class DailySessionViewModelTest {
     @Test fun undoReviewKeepsEditsMadeInBetween() = runBlocking {
         val before = mature(1, "resilient")
         val dao = InMemoryWordDao(listOf(before.toEntity()))
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         repo.applyReview(before, Srs.Grade.AGAIN)
         dao.words[1] = dao.words[1]!!.copy(turkish = "dirençli", level = "B2")
         repo.undoReview(before)
@@ -196,7 +197,7 @@ class DailySessionViewModelTest {
 
     @Test fun reviewOfDeletedWordLeavesNoOrphanRecord() = runBlocking {
         val dao = InMemoryWordDao(emptyList())
-        WordRepository(dao).applyReview(mature(1, "resilient"), Srs.Grade.GOOD)
+        WordRepository(RoomWordStore(dao)).applyReview(mature(1, "resilient"), Srs.Grade.GOOD)
         assertEquals(0, dao.reviews.size)
     }
 }

@@ -1,0 +1,210 @@
+package com.vocabolt.desktop.data
+
+import com.snapword.app.data.remote.ModelCatalog
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.ThemeMode
+import com.vocabolt.desktop.platform.HotkeySpec
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+@Serializable
+private data class DesktopPrefsDto(
+    val model: String = ModelCatalog.DEFAULT_MODEL,
+    val onlineEnrichment: Boolean = true,
+    val autoSave: Boolean = true,
+    val autoSpeak: Boolean = false,
+    val sortMode: String = SortMode.RECENT.name,
+    val speechRate: Float = 0.9f,
+    val themeMode: String = ThemeMode.SYSTEM.name,
+    val dailyGoal: Int = 10,
+    val sessionSize: Int = 12,
+    val newPerDay: Int = 5,
+    val typingQuestions: Boolean = true,
+    val backupFolder: String = "",
+    val lastBackupAt: Long = 0L,
+    val backupError: String = "",
+    val hotkeySpec: String = HotkeySpec.DEFAULT,
+    val launchOnStartup: Boolean = false,
+    val trayNoticeShown: Boolean = false
+)
+
+data class DesktopSettings(
+    val hasApiKey: Boolean = false,
+    val apiKeyError: Boolean = false,
+    val apiKeyMemoryOnly: Boolean = false,
+    val model: String = ModelCatalog.DEFAULT_MODEL,
+    val onlineEnrichment: Boolean = true,
+    val autoSave: Boolean = true,
+    val autoSpeak: Boolean = false,
+    val sortMode: SortMode = SortMode.RECENT,
+    val speechRate: Float = 0.9f,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dailyGoal: Int = 10,
+    val sessionSize: Int = 12,
+    val newPerDay: Int = 5,
+    val typingQuestions: Boolean = true,
+    val backupFolder: String = "",
+    val lastBackupAt: Long = 0L,
+    val backupError: String = "",
+    val hotkeySpec: String = HotkeySpec.DEFAULT,
+    val launchOnStartup: Boolean = false,
+    val trayNoticeShown: Boolean = false
+)
+
+class DesktopPrefsStore(
+    private val settingsFile: File,
+    private val secretStore: DesktopSecretStore
+) {
+    private val json = Json {
+        prettyPrint = true
+        encodeDefaults = true
+        ignoreUnknownKeys = true
+    }
+    private val lock = Any()
+
+    private val _settings = MutableStateFlow(loadSettings())
+    val settings: StateFlow<DesktopSettings> = _settings.asStateFlow()
+
+    private fun loadSettings(): DesktopSettings {
+        val dto = runCatching {
+            if (settingsFile.exists()) {
+                json.decodeFromString<DesktopPrefsDto>(settingsFile.readText(Charsets.UTF_8))
+            } else {
+                DesktopPrefsDto()
+            }
+        }.getOrDefault(DesktopPrefsDto())
+
+        val rawModel = dto.model.trim()
+        val migratedModel = if (rawModel.isEmpty() || rawModel in ModelCatalog.DEPRECATED_MODELS) {
+            ModelCatalog.DEFAULT_MODEL
+        } else {
+            rawModel
+        }
+        val sortMode = runCatching { SortMode.valueOf(dto.sortMode) }.getOrDefault(SortMode.RECENT)
+        val themeMode = runCatching { ThemeMode.valueOf(dto.themeMode) }.getOrDefault(ThemeMode.SYSTEM)
+        val parsedHotkey = HotkeySpec.parse(dto.hotkeySpec)?.takeIf { !it.isBlocked() }?.format()
+            ?: HotkeySpec.DEFAULT
+
+        val loaded = DesktopSettings(
+            hasApiKey = secretStore.hasStoredKey(),
+            apiKeyError = secretStore.hasDecryptError(),
+            apiKeyMemoryOnly = secretStore.isMemoryOnly(),
+            model = migratedModel,
+            onlineEnrichment = dto.onlineEnrichment,
+            autoSave = dto.autoSave,
+            autoSpeak = dto.autoSpeak,
+            sortMode = sortMode,
+            speechRate = dto.speechRate.coerceIn(0.6f, 1.4f),
+            themeMode = themeMode,
+            dailyGoal = dto.dailyGoal.coerceIn(5, 50),
+            sessionSize = dto.sessionSize.coerceIn(6, 30),
+            newPerDay = dto.newPerDay.coerceIn(0, 20),
+            typingQuestions = dto.typingQuestions,
+            backupFolder = dto.backupFolder,
+            lastBackupAt = dto.lastBackupAt,
+            backupError = dto.backupError,
+            hotkeySpec = parsedHotkey,
+            launchOnStartup = dto.launchOnStartup,
+            trayNoticeShown = dto.trayNoticeShown
+        )
+
+        if (migratedModel != rawModel && settingsFile.exists()) {
+            persist(loaded)
+        }
+        return loaded
+    }
+
+    private fun updateAndPersist(transform: (DesktopSettings) -> DesktopSettings) {
+        synchronized(lock) {
+            val next = transform(_settings.value)
+            _settings.value = next
+            persist(next)
+        }
+    }
+
+    private fun persist(s: DesktopSettings) {
+        val dto = DesktopPrefsDto(
+            model = s.model,
+            onlineEnrichment = s.onlineEnrichment,
+            autoSave = s.autoSave,
+            autoSpeak = s.autoSpeak,
+            sortMode = s.sortMode.name,
+            speechRate = s.speechRate,
+            themeMode = s.themeMode.name,
+            dailyGoal = s.dailyGoal,
+            sessionSize = s.sessionSize,
+            newPerDay = s.newPerDay,
+            typingQuestions = s.typingQuestions,
+            backupFolder = s.backupFolder,
+            lastBackupAt = s.lastBackupAt,
+            backupError = s.backupError,
+            hotkeySpec = s.hotkeySpec,
+            launchOnStartup = s.launchOnStartup,
+            trayNoticeShown = s.trayNoticeShown
+        )
+        runCatching {
+            settingsFile.parentFile?.mkdirs()
+            val tmp = File(settingsFile.parentFile, "${settingsFile.name}.tmp")
+            tmp.writeText(json.encodeToString(dto), Charsets.UTF_8)
+            try {
+                Files.move(
+                    tmp.toPath(),
+                    settingsFile.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+                )
+            } catch (_: Exception) {
+                Files.move(tmp.toPath(), settingsFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+    }
+
+    fun getApiKey(): String {
+        val key = secretStore.getApiKey()
+        if (secretStore.hasDecryptError()) {
+            _settings.update { it.copy(apiKeyError = true) }
+        }
+        return key
+    }
+
+    fun setApiKey(key: String): Boolean {
+        val persisted = secretStore.setApiKey(key)
+        _settings.update {
+            it.copy(
+                hasApiKey = key.isNotBlank(),
+                apiKeyError = false,
+                apiKeyMemoryOnly = secretStore.isMemoryOnly()
+            )
+        }
+        return persisted
+    }
+
+    fun getModel(): String = _settings.value.model
+    fun setModel(model: String) = updateAndPersist {
+        it.copy(model = model.trim().ifEmpty { ModelCatalog.DEFAULT_MODEL })
+    }
+    fun setOnlineEnrichment(v: Boolean) = updateAndPersist { it.copy(onlineEnrichment = v) }
+    fun setAutoSave(v: Boolean) = updateAndPersist { it.copy(autoSave = v) }
+    fun setAutoSpeak(v: Boolean) = updateAndPersist { it.copy(autoSpeak = v) }
+    fun setSortMode(mode: SortMode) = updateAndPersist { it.copy(sortMode = mode) }
+    fun setSpeechRate(rate: Float) = updateAndPersist { it.copy(speechRate = rate.coerceIn(0.6f, 1.4f)) }
+    fun setThemeMode(mode: ThemeMode) = updateAndPersist { it.copy(themeMode = mode) }
+    fun setDailyGoal(goal: Int) = updateAndPersist { it.copy(dailyGoal = goal.coerceIn(5, 50)) }
+    fun setSessionSize(size: Int) = updateAndPersist { it.copy(sessionSize = size.coerceIn(6, 30)) }
+    fun setNewPerDay(count: Int) = updateAndPersist { it.copy(newPerDay = count.coerceIn(0, 20)) }
+    fun setTypingQuestions(v: Boolean) = updateAndPersist { it.copy(typingQuestions = v) }
+    fun setBackupFolder(path: String) = updateAndPersist { it.copy(backupFolder = path, backupError = "") }
+    fun setBackupSuccess(at: Long) = updateAndPersist { it.copy(lastBackupAt = at, backupError = "") }
+    fun setBackupError(message: String) = updateAndPersist { it.copy(backupError = message) }
+    fun setHotkeySpec(spec: String) = updateAndPersist { it.copy(hotkeySpec = spec) }
+    fun setLaunchOnStartup(v: Boolean) = updateAndPersist { it.copy(launchOnStartup = v) }
+    fun setTrayNoticeShown(v: Boolean) = updateAndPersist { it.copy(trayNoticeShown = v) }
+}

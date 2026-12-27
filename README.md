@@ -1,38 +1,40 @@
-# SnapWord v4.1
+# VocaBolt (Android v5.1 & Windows PC v1.0)
 
-**SnapWord**, Android üzerinde herhangi bir uygulamada kelime seçip **anında çevirip kaydetmeni**, çevrimdışı sözlükten **<30 ms** yanıt almanı ve **SM-2 aralıklı tekrar (SRS)**, **Quiz** ve **AI Mini Hikâye** ile kalıcı öğrenmeni sağlayan modern bir kelime defteri uygulamasıdır.
+**VocaBolt**, okurken karşılaştığın kelimeleri hem Android'de hem de Windows'ta **anında çevirip kaydetmeni**, çevrimdışı Wiktionary + Tatoeba sözlüğünden milisaniyeler içinde yanıt almanı ve **SM-2 aralıklı tekrar (SRS)** tabanlı **"Bugünkü 5 dakikan"** oturumlarıyla kalıcı öğrenmeni sağlayan açık ve gizlilik odaklı bir kelime defteridir.
 
-## Öne Çıkan Özellikler (v4.1)
-- **Bağımsız Uygulama:** `com.snapword.app` paket adıyla sıfırdan, modern mimariyle yazıldı.
-- **Modern Android Mimarisi:** Jetpack Compose + Material 3, MVVM + `ViewModel` + `StateFlow`, **Room + FTS4** (Türkçe karakter duyarlı hızlı arama), **WorkManager** (güvenilir günlük hatırlatma), **OkHttp** (HTTP/2) ve **Kotlinx Serialization**.
-- **Anlık Çevrimdışı Sözlük + İki Dilli Örnekler:** `app/src/main/assets/snapword_dict.db.bin` (`noCompress += "bin"`, gzip magic-byte kontrolü) ile **Ekim 2026 Wiktionary EN↔TR** + **Tatoeba insan çevirili EN+TR cümle çiftleri** gömülü olarak gelir.
-- **Hibrit Çeviri & 2'li AI Örnekler:** Popup ve uygulama içi **Hızlı Ekle** önizlemesi önce defterden / çevrimdışı sözlükten anında açılır; internet varsa arka planda **Gemini AI** (2026 ücretsiz tier, 2 farklı bağlamda EN+TR örnek) veya API anahtarsız paralel **FreeTranslator** ile zenginleştirir.
-- **WhatsApp & Instagram Desteği:**
-  - **Quick Settings Tile (`SnapWord Çevir`):** Metin seçilemeyen uygulamalarda mesajı kopyala → bildirim panelinden kareye dokun (Android 13+ için Ayarlar'da tek tıkla ekleme butonu).
-  - **Kelime Seçici (Word Picker):** Uzun mesajlar otomatik tıklanabilir kelime chip'lerine bölünür.
-  - **Akıllı Pano Önerisi:** SnapWord'e döndüğünde panoda anlamlı bir metin varsa ana ekranda tek dokunuşluk, kapatılabilir öneri kartı çıkar (rahatsız edici arka plan bildirimi yok).
-- **Uygulama İçi Önizleme & Detay Görünümü:** Hızlı Ekle'de kelime direkt kaybolmak yerine tüm anlam, IPA, örnek cümle ve seslendirme kontrolleriyle önizleme kartı açar; Defterim'de kelimelere dokununca önce **Detay Görünümü** açılır.
-- **Elit Arayüz & Temalar:** Uyumlu indigo-mor palet, 3D dokunsal butonlar, animasyonlu günlük hedef halkası, 3D çevirmeli flashcard'lar, **Sistem / Açık / Koyu / AMOLED** tema desteği ve ana ekran widget'ı.
-- **Güvenlik:** Gemini API anahtarı **Android Keystore (AES-256-GCM)** ile şifrelenir ve bulut yedeklemesinden hariç tutulur.
+## Modüller
+
+- **`:core`** — Saf Kotlin/JVM ortak motor (`domain/`, `domain/study/`, `data/remote/`, `DictionaryQueries`, `WordStore`, `WordRepository`, `TranslationPipeline`, `EnrichExecutor`, `DailySessionController`, `LookupController`). Sıfır Android bağımlılığı.
+- **`:app`** — Android **v5.1** (`com.vocabolt.app`), Jetpack Compose + Material 3, Room v3 + FTS4, Keystore AES-256-GCM, Quick Settings karesi, ana ekran widget'ı ve haftalık doğrulanmış SAF yedekleme.
+- **`:desktop`** — Windows PC **v1.0** (`%LOCALAPPDATA%\VocaBolt\`), Compose Multiplatform Desktop, `sqlite-jdbc` (Room v3 şeması ve FTS4 tetikleyicileriyle birebir uyumlu), JNA `RegisterHotKey`, güvenli pano yakalama, PDF tire/ligatür temizleyici (`CopiedText`), Windows DPAPI API anahtarı şifreleme ve Windows yerleşik seslendirme (stdin üzerinden güvenli SAPI).
+
+## Windows PC 1.0 Kısayolları
+
+- **Global kısayol:** `Ctrl+Shift+Space` (Edge, PDF, Word vb. seç → imlecin yanında çevir; Ayarlar'dan değiştirilebilir)
+- **Oturum (`Bugünkü 5 dakikan`):** `1`–`4` şık seç, `Enter` onayla/ilerle, `H` ipucu, `Space` anlamı göster, `Esc` çık
+- **Defter:** `Ctrl+F` arama kutusuna odaklan, `Esc` aramayı temizle
+- **Hızlı Çeviri penceresi:** `1`–`6` Türkçe aday seç, `Esc` veya dışarı tıklama ile kapat
+
+## Sürüm ve Kurulumlar (GitHub Releases)
+
+Her `main` push işleminde iki bağımsız GitHub Actions akışı çalışır:
+- **Android APK:** `android-v5.1.X` (`VocaBolt-Android-5.1.X.apk`, `CN=SnapWord Debug` imzalı, eski SnapWord'den bağımsız `com.vocabolt.app` kimliğiyle kurulur)
+- **Windows PC:** `pc-v1.0.X` (`VocaBolt-PC-1.0.X.msi` ve `VocaBolt-PC-1.0.X.exe`, kullanıcı bazlı kurulum, Java gerekmez, paketli `VocaBolt.exe --smoke-test` doğrulamalı)
 
 ## Sözlük & Cümle Verisi Atıfları
-Gömülü çevrimdışı sözlük `scripts/build_dictionary.py` betiğiyle üretilmiştir:
+
+Gömülü çevrimdışı sözlük (`app/src/main/assets/snapword_dict.db.bin`):
 - **Sözlük Verileri:** Wiktionary — [Kaikki.org](https://kaikki.org/) (Ekim 2026, [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))
 - **Çift Dilli Örnek Cümleler:** [Tatoeba Project](https://tatoeba.org/) ([CC-BY 2.0](https://creativecommons.org/licenses/by/2.0/))
 
 ## Geliştirme & Derleme
-```bash
-gradle testDebugUnitTest lintDebug assembleDebug
-```
 
-Çevrimdışı sözlüğü yeniden üretmek için:
 ```bash
-python3 scripts/build_dictionary.py --out app/src/main/assets/snapword_dict.db.bin
+gradle :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :desktop:test
+gradle :desktop:run --args="--smoke-test"
 ```
 
 Tek dosyalık mimari inceleme paketi üretmek için:
 ```bash
-python3 scripts/export_review_bundle.py --out snapword_review_bundle.md
+python3 scripts/export_review_bundle.py --out docs/snapword_review_bundle.md
 ```
-
-Her `main` push işleminde GitHub Actions testleri, lint'i ve `CN=SnapWord Debug` imza kontrolünü çalıştırıp doğrudan indirilebilir **`SnapWord-v4.1.X.apk`** Release sürümünü yayınlar.

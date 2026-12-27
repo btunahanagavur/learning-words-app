@@ -1,0 +1,101 @@
+package com.vocabolt.desktop.data
+
+import com.sun.jna.platform.win32.Crypt32Util
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+interface SecretCipher {
+    val persistent: Boolean
+    fun protect(plain: ByteArray): ByteArray
+    fun unprotect(cipher: ByteArray): ByteArray
+}
+
+object WindowsDpapiCipher : SecretCipher {
+    override val persistent: Boolean = true
+
+    override fun protect(plain: ByteArray): ByteArray =
+        Crypt32Util.cryptProtectData(plain)
+
+    override fun unprotect(cipher: ByteArray): ByteArray =
+        Crypt32Util.cryptUnprotectData(cipher)
+}
+
+object MemoryOnlyCipher : SecretCipher {
+    override val persistent: Boolean = false
+    override fun protect(plain: ByteArray): ByteArray = error("Persistent storage unavailable")
+    override fun unprotect(cipher: ByteArray): ByteArray = error("Persistent storage unavailable")
+}
+
+/**
+ * Windows'ta API anahtarını JNA `Crypt32Util` (DPAPI) ile şifreleyerek saklar.
+ * DPAPI kullanılamayan platformlarda (Linux/CI) diske ASLA düz metin yazmaz; yalnızca bellekte tutar.
+ */
+class DesktopSecretStore(
+    private val secretFile: File,
+    private val cipher: SecretCipher = defaultCipher()
+) {
+    @Volatile
+    private var memoryKey: String = ""
+
+    @Volatile
+    private var decryptError: Boolean = false
+
+    fun isMemoryOnly(): Boolean = !cipher.persistent
+
+    fun hasDecryptError(): Boolean = decryptError
+
+    fun hasStoredKey(): Boolean {
+        if (memoryKey.isNotBlank()) return true
+        return cipher.persistent && secretFile.exists() && secretFile.length() > 0L && !decryptError
+    }
+
+    fun getApiKey(): String {
+        if (memoryKey.isNotBlank()) return memoryKey
+        if (!cipher.persistent || !secretFile.exists() || secretFile.length() == 0L) return ""
+        return runCatching {
+            val raw = secretFile.readBytes()
+            val plain = cipher.unprotect(raw).toString(Charsets.UTF_8)
+            decryptError = false
+            memoryKey = plain
+            plain
+        }.getOrElse {
+            decryptError = true
+            ""
+        }
+    }
+
+    /** Diskte şifreli saklandıysa `true`, yalnızca bellek modundaysa `false` döner. */
+    fun setApiKey(key: String): Boolean {
+        val clean = key.trim()
+        memoryKey = clean
+        decryptError = false
+        if (clean.isEmpty()) {
+            runCatching { secretFile.delete() }
+            return cipher.persistent
+        }
+        if (!cipher.persistent) return false
+        return runCatching {
+            secretFile.parentFile?.mkdirs()
+            val encrypted = cipher.protect(clean.toByteArray(Charsets.UTF_8))
+            val tmp = File(secretFile.parentFile, "${secretFile.name}.tmp")
+            tmp.writeBytes(encrypted)
+            try {
+                Files.move(
+                    tmp.toPath(),
+                    secretFile.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+                )
+            } catch (_: Exception) {
+                Files.move(tmp.toPath(), secretFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    companion object {
+        fun defaultCipher(): SecretCipher =
+            if (DesktopPaths.isWindows()) WindowsDpapiCipher else MemoryOnlyCipher
+    }
+}

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SnapWord</string>
-    <string name="process_text_label">SnapWord\'de Çevir</string>
-    <string name="tile_label">SnapWord Çevir</string>
+    <string name="app_name">VocaBolt</string>
+    <string name="process_text_label">VocaBolt\'de Çevir</string>
+    <string name="tile_label">VocaBolt Çevir</string>
     <string name="widget_description">Günün kelimesi ve tekrar sayısını ana ekranda gösterir.</string>
 </resources>

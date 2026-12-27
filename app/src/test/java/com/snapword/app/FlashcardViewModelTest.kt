@@ -1,6 +1,7 @@
 package com.snapword.app
 
 import com.snapword.app.data.local.toEntity
+import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
@@ -48,7 +49,7 @@ class FlashcardViewModelTest {
     @Test
     fun againReinsertsUpdatedEntrySoSubsequentGoodUndoPreservesLapse() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pastDue = System.currentTimeMillis() - 5 * Srs.DAY_MS
 
         val id1 = dao.insertWord(
@@ -107,7 +108,7 @@ class FlashcardViewModelTest {
     @Test
     fun selectingTagWithNoDueWordsReturnsToSrsModeAfterClearingTag() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val now = System.currentTimeMillis()
         dao.insertWord(WordEntry(word = "dueword", turkish = "vadesi geldi", tags = "work", dueAt = now - 1_000L).toEntity())
         dao.insertWord(WordEntry(word = "future", turkish = "ileride", tags = "travel", dueAt = now + 10 * Srs.DAY_MS).toEntity())
@@ -134,7 +135,7 @@ class FlashcardViewModelTest {
     @Test
     fun practiceDeckExcludesSuspendedWordsAndPracticeUndoRevertsCounts() = runBlocking {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val futureDue = System.currentTimeMillis() + 10 * Srs.DAY_MS
         val activeId = dao.insertWord(
             WordEntry(word = "anchor", turkish = "çapa", dueAt = futureDue, suspended = false).toEntity()

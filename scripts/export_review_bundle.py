@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Exports the core SnapWord architectural & source files into a single lightweight
-Markdown bundle suitable for pasting or uploading to another AI reviewer (e.g., Claude).
+Exports the core VocaBolt (:core, :app, :desktop) architectural & source files into a single
+lightweight Markdown bundle suitable for external AI reviewers without repo access.
 
 Strictly excludes app/debug.keystore, local.properties, and binary assets.
 """
@@ -12,87 +12,109 @@ import argparse
 from pathlib import Path
 
 CORE_FILES = [
+    ("gradle", "settings.gradle.kts"),
+    ("gradle", "build.gradle.kts"),
+    ("gradle", "core/build.gradle.kts"),
     ("gradle", "app/build.gradle.kts"),
+    ("gradle", "desktop/build.gradle.kts"),
     ("xml", "app/src/main/AndroidManifest.xml"),
+    ("xml", "app/src/main/res/values/strings.xml"),
     ("xml", "app/src/main/res/xml/backup_rules.xml"),
     ("xml", "app/src/main/res/xml/data_extraction_rules.xml"),
     ("text", "app/proguard-rules.pro"),
+    # :core
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/WordEntry.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/Srs.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/SearchFold.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/TurkishRanker.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/WordFormat.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/JsonExt.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/TextTokenizer.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/CopiedText.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/BackupManager.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/study/StudyModels.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/study/SessionPlanner.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/study/ClozeBuilder.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/study/AnswerChecker.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/study/QuestionFactory.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/local/DictModels.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/local/DictionaryQueries.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/local/WordStore.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/repository/WordRepository.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/repository/TranslationPipeline.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/remote/ModelCatalog.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/remote/HttpClientFactory.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/remote/OkHttpExt.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/remote/GeminiTranslator.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/data/remote/FreeTranslator.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/worker/EnrichExecutor.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/ui/screens/DailySessionController.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/ui/popup/LookupController.kt"),
+    ("kotlin", "core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt"),
+    # :app
     ("kotlin", "app/src/main/java/com/snapword/app/SnapWordApp.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/di/AppContainer.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/util/CrashLog.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/WordEntry.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/Srs.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/SearchFold.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/TurkishRanker.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/WordFormat.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/JsonExt.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/TextTokenizer.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/BackupManager.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/study/StudyModels.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/study/SessionPlanner.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/study/ClozeBuilder.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/study/AnswerChecker.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/domain/study/QuestionFactory.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/WordEntity.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/WordFtsEntity.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/ReviewLogEntity.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/SnapWordDatabase.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/WordDao.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/data/local/RoomWordStore.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/OfflineDictionary.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/SecretStore.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/data/local/PrefsStore.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/data/repository/WordRepository.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/data/repository/TranslationPipeline.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/data/remote/HttpClientFactory.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/data/remote/OkHttpExt.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/data/remote/GeminiTranslator.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/data/remote/FreeTranslator.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/data/repository/AndroidTranslationPipeline.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/worker/EnrichWordWorker.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/worker/EnrichSweepWorker.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/worker/DailyReminderWorker.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/worker/AutoBackupWorker.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/theme/Theme.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/MainActivity.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/components/AddEditWordSheet.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/components/V5Cards.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/StudyHomeScreen.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/DailySessionScreen.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/SettingsScreen.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/FlashcardScreen.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt"),
-    ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/SnapWordTileService.kt"),
     ("kotlin", "app/src/test/java/com/snapword/app/SnapWordDatabaseMigrationTest.kt"),
+    ("kotlin", "app/src/test/java/com/snapword/app/RoomWordStoreContractTest.kt"),
+    # :desktop
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/Main.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPaths.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/SqliteWordStore.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopOfflineDictionary.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopSecretStore.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPrefsStore.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/HotkeySpec.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsHotkeyManager.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsSelectionCapturer.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/PopupPositioner.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/DesktopSpeaker.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsAutostart.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/SingleInstanceGuard.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopEnrichScheduler.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopBackupService.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/DesktopAppState.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/MainWindow.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/popup/LookupPopupWindow.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/TodayDesktopScreen.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/LibraryDesktopScreen.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/StatsDesktopScreen.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/SettingsDesktopScreen.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/SqliteWordStoreContractTest.kt"),
 ]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo-root", default=".")
-    parser.add_argument("--out", default="snapword_review_bundle.md")
+    parser.add_argument("--out", default="docs/snapword_review_bundle.md")
     args = parser.parse_args()
 
     root = Path(args.repo_root).resolve()
     out = Path(args.out)
 
     sections = [
-        "# SnapWord v5.0 — Architecture & Core Source Bundle",
+        "# VocaBolt (Android v5.1 & Windows PC v1.0) — Architecture & Core Source Bundle",
         "",
-        "> Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.",
-        "> `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.",
-        "",
-        "## Stack Summary",
-        "- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, `SourceFile,LineNumberTable` kept for `CrashLog`)",
-        "- **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes, `Bugünkü 5 dakikan` `DailySessionScreen`, compact `StudyHomeScreen`, `TurkishChoices`, `AutoBackupCard`, `CrashLogCard`)",
-        "- **Study Engine:** Pure-Kotlin `domain/study/` (`SessionPlanner`, `QuestionFactory`, `ClozeBuilder`, `AnswerChecker`), `DailySessionViewModel`, 6 question modes (meaning/word/cloze choice, typed cloze/word, self fallback)",
-        "- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v4 + weekly verified SAF `AutoBackupWorker` (keeps last 4)",
-        "- **Dictionary:** Bundled Wiktionary + Tatoeba SQLite (`OfflineDictionary`), <5 ms English lookup unchanged, Turkish multi-candidate `turkishCandidates` boundary search + `TurkishRanker`",
-        "- **Network & Security:** Cancellable OkHttp `await()` + `GeminiTranslator`, Android Keystore AES-256-GCM (`SecretStore`), privacy-safe `ClipboardReader`, local-only `CrashLog`",
-        "- **Background:** WorkManager (`DailyReminderWorker` targeting `ROUTE_SESSION`, `EnrichWordWorker`, chained `EnrichSweepWorker`, `AutoBackupWorker`), Quick Settings Tile, Home Widget",
+        "> Bu dosya yalnızca mimari inceleme için çekirdek kaynak kodlarını içerir.",
+        "> `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) hariç tutulmuştur.",
         "",
         "## Included Files",
     ]

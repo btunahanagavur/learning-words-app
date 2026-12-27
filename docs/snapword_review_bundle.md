@@ -1,73 +1,161 @@
-# SnapWord v5.0 — Architecture & Core Source Bundle
+# VocaBolt (Android v5.1 & Windows PC v1.0) — Architecture & Core Source Bundle
 
-> Bu dosya yalnızca mimari inceleme ve tavsiye almak için çekirdek kaynak kodlarını içerir.
-> `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) güvenlik ve boyut nedeniyle hariç tutulmuştur.
-
-## Stack Summary
-- **Package:** `com.snapword.app` (Android minSdk 26, compileSdk/targetSdk 35, R8 enabled on release, `SourceFile,LineNumberTable` kept for `CrashLog`)
-- **UI:** Jetpack Compose + Material 3 (4-tab NavigationBar, SYSTEM/LIGHT/DARK/AMOLED themes, `Bugünkü 5 dakikan` `DailySessionScreen`, compact `StudyHomeScreen`, `TurkishChoices`, `AutoBackupCard`, `CrashLogCard`)
-- **Study Engine:** Pure-Kotlin `domain/study/` (`SessionPlanner`, `QuestionFactory`, `ClozeBuilder`, `AnswerChecker`), `DailySessionViewModel`, 6 question modes (meaning/word/cloze choice, typed cloze/word, self fallback)
-- **Persistence:** Room v3 with exported schemas (`1.json`, `2.json`, `3.json`) + `MIGRATION_1_2` + `MIGRATION_2_3` + FTS4 + lossless `BackupManager` JSON v4 + weekly verified SAF `AutoBackupWorker` (keeps last 4)
-- **Dictionary:** Bundled Wiktionary + Tatoeba SQLite (`OfflineDictionary`), <5 ms English lookup unchanged, Turkish multi-candidate `turkishCandidates` boundary search + `TurkishRanker`
-- **Network & Security:** Cancellable OkHttp `await()` + `GeminiTranslator`, Android Keystore AES-256-GCM (`SecretStore`), privacy-safe `ClipboardReader`, local-only `CrashLog`
-- **Background:** WorkManager (`DailyReminderWorker` targeting `ROUTE_SESSION`, `EnrichWordWorker`, chained `EnrichSweepWorker`, `AutoBackupWorker`), Quick Settings Tile, Home Widget
+> Bu dosya yalnızca mimari inceleme için çekirdek kaynak kodlarını içerir.
+> `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) hariç tutulmuştur.
 
 ## Included Files
+- `settings.gradle.kts`
+- `build.gradle.kts`
+- `core/build.gradle.kts`
 - `app/build.gradle.kts`
+- `desktop/build.gradle.kts`
 - `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/values/strings.xml`
 - `app/src/main/res/xml/backup_rules.xml`
 - `app/src/main/res/xml/data_extraction_rules.xml`
 - `app/proguard-rules.pro`
+- `core/src/main/kotlin/com/snapword/app/domain/WordEntry.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/Srs.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/SearchFold.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/TurkishRanker.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/WordFormat.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/JsonExt.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/TextTokenizer.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/CopiedText.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/BackupManager.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/study/StudyModels.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/study/SessionPlanner.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/study/ClozeBuilder.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/study/AnswerChecker.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/study/QuestionFactory.kt`
+- `core/src/main/kotlin/com/snapword/app/data/local/DictModels.kt`
+- `core/src/main/kotlin/com/snapword/app/data/local/DictionaryQueries.kt`
+- `core/src/main/kotlin/com/snapword/app/data/local/WordStore.kt`
+- `core/src/main/kotlin/com/snapword/app/data/repository/WordRepository.kt`
+- `core/src/main/kotlin/com/snapword/app/data/repository/TranslationPipeline.kt`
+- `core/src/main/kotlin/com/snapword/app/data/remote/ModelCatalog.kt`
+- `core/src/main/kotlin/com/snapword/app/data/remote/HttpClientFactory.kt`
+- `core/src/main/kotlin/com/snapword/app/data/remote/OkHttpExt.kt`
+- `core/src/main/kotlin/com/snapword/app/data/remote/GeminiTranslator.kt`
+- `core/src/main/kotlin/com/snapword/app/data/remote/FreeTranslator.kt`
+- `core/src/main/kotlin/com/snapword/app/worker/EnrichExecutor.kt`
+- `core/src/main/kotlin/com/snapword/app/ui/screens/DailySessionController.kt`
+- `core/src/main/kotlin/com/snapword/app/ui/popup/LookupController.kt`
+- `core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
 - `app/src/main/java/com/snapword/app/SnapWordApp.kt`
 - `app/src/main/java/com/snapword/app/di/AppContainer.kt`
 - `app/src/main/java/com/snapword/app/util/CrashLog.kt`
-- `app/src/main/java/com/snapword/app/domain/WordEntry.kt`
-- `app/src/main/java/com/snapword/app/domain/Srs.kt`
-- `app/src/main/java/com/snapword/app/domain/SearchFold.kt`
-- `app/src/main/java/com/snapword/app/domain/TurkishRanker.kt`
-- `app/src/main/java/com/snapword/app/domain/WordFormat.kt`
-- `app/src/main/java/com/snapword/app/domain/JsonExt.kt`
-- `app/src/main/java/com/snapword/app/domain/TextTokenizer.kt`
-- `app/src/main/java/com/snapword/app/domain/BackupManager.kt`
-- `app/src/main/java/com/snapword/app/domain/study/StudyModels.kt`
-- `app/src/main/java/com/snapword/app/domain/study/SessionPlanner.kt`
-- `app/src/main/java/com/snapword/app/domain/study/ClozeBuilder.kt`
-- `app/src/main/java/com/snapword/app/domain/study/AnswerChecker.kt`
-- `app/src/main/java/com/snapword/app/domain/study/QuestionFactory.kt`
 - `app/src/main/java/com/snapword/app/data/local/WordEntity.kt`
 - `app/src/main/java/com/snapword/app/data/local/WordFtsEntity.kt`
 - `app/src/main/java/com/snapword/app/data/local/ReviewLogEntity.kt`
 - `app/src/main/java/com/snapword/app/data/local/SnapWordDatabase.kt`
 - `app/src/main/java/com/snapword/app/data/local/WordDao.kt`
+- `app/src/main/java/com/snapword/app/data/local/RoomWordStore.kt`
 - `app/src/main/java/com/snapword/app/data/local/OfflineDictionary.kt`
 - `app/src/main/java/com/snapword/app/data/local/SecretStore.kt`
 - `app/src/main/java/com/snapword/app/data/local/PrefsStore.kt`
-- `app/src/main/java/com/snapword/app/data/repository/WordRepository.kt`
-- `app/src/main/java/com/snapword/app/data/repository/TranslationPipeline.kt`
-- `app/src/main/java/com/snapword/app/data/remote/HttpClientFactory.kt`
-- `app/src/main/java/com/snapword/app/data/remote/OkHttpExt.kt`
-- `app/src/main/java/com/snapword/app/data/remote/GeminiTranslator.kt`
-- `app/src/main/java/com/snapword/app/data/remote/FreeTranslator.kt`
+- `app/src/main/java/com/snapword/app/data/repository/AndroidTranslationPipeline.kt`
 - `app/src/main/java/com/snapword/app/worker/EnrichWordWorker.kt`
 - `app/src/main/java/com/snapword/app/worker/EnrichSweepWorker.kt`
 - `app/src/main/java/com/snapword/app/worker/DailyReminderWorker.kt`
 - `app/src/main/java/com/snapword/app/worker/AutoBackupWorker.kt`
 - `app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt`
-- `app/src/main/java/com/snapword/app/ui/theme/Theme.kt`
-- `app/src/main/java/com/snapword/app/ui/MainActivity.kt`
-- `app/src/main/java/com/snapword/app/ui/components/AddEditWordSheet.kt`
-- `app/src/main/java/com/snapword/app/ui/components/V5Cards.kt`
-- `app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt`
-- `app/src/main/java/com/snapword/app/ui/screens/StudyHomeScreen.kt`
 - `app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt`
-- `app/src/main/java/com/snapword/app/ui/screens/DailySessionScreen.kt`
-- `app/src/main/java/com/snapword/app/ui/screens/SettingsScreen.kt`
-- `app/src/main/java/com/snapword/app/ui/screens/FlashcardScreen.kt`
-- `app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt`
-- `app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt`
-- `app/src/main/java/com/snapword/app/ui/popup/SnapWordTileService.kt`
 - `app/src/test/java/com/snapword/app/SnapWordDatabaseMigrationTest.kt`
+- `app/src/test/java/com/snapword/app/RoomWordStoreContractTest.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/Main.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPaths.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/data/SqliteWordStore.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopOfflineDictionary.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopSecretStore.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPrefsStore.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/HotkeySpec.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsHotkeyManager.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsSelectionCapturer.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/PopupPositioner.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/DesktopSpeaker.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsAutostart.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/SingleInstanceGuard.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopEnrichScheduler.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopBackupService.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/DesktopAppState.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/MainWindow.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/popup/LookupPopupWindow.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/TodayDesktopScreen.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/LibraryDesktopScreen.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/StatsDesktopScreen.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/SettingsDesktopScreen.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/SqliteWordStoreContractTest.kt`
+
+## `settings.gradle.kts`
+```gradle
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "VocaBolt"
+include(":core", ":app", ":desktop")
+```
+
+## `build.gradle.kts`
+```gradle
+plugins {
+    id("com.android.application") version "8.6.1" apply false
+    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+    id("org.jetbrains.kotlin.jvm") version "2.0.21" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.0.21" apply false
+    id("org.jetbrains.compose") version "1.7.3" apply false
+    id("com.google.devtools.ksp") version "2.0.21-1.0.27" apply false
+}
+```
+
+## `core/build.gradle.kts`
+```gradle
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    kotlin("jvm")
+    id("org.jetbrains.kotlin.plugin.serialization")
+    id("java-test-fixtures")
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+
+    testFixturesImplementation("junit:junit:4.13.2")
+    testFixturesImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    testFixturesImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+}
+```
 
 ## `app/build.gradle.kts`
 ```gradle
@@ -86,11 +174,11 @@ android {
     val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
 
     defaultConfig {
-        applicationId = "com.snapword.app"
+        applicationId = "com.vocabolt.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 700 + runNumber
-        versionName = if (runNumber > 0) "5.0.$runNumber" else "5.0"
+        versionCode = 800 + runNumber
+        versionName = if (runNumber > 0) "5.1.$runNumber" else "5.1"
     }
 
     androidResources {
@@ -171,6 +259,8 @@ ksp {
 }
 
 dependencies {
+    implementation(project(":core"))
+
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
@@ -198,10 +288,95 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation(testFixtures(project(":core")))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("androidx.room:room-testing:2.6.1")
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("org.robolectric:robolectric:4.14.1")
+}
+```
+
+## `desktop/build.gradle.kts`
+```gradle
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    kotlin("jvm")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
+    id("org.jetbrains.compose")
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+val generatedResourcesDir = layout.buildDirectory.dir("generated-resources")
+
+val copyBundledDictionary = tasks.register<Sync>("copyBundledDictionary") {
+    from(rootProject.file("app/src/main/assets/snapword_dict.db.bin"))
+    into(generatedResourcesDir.map { it.dir("dict") })
+}
+
+sourceSets {
+    main {
+        resources.srcDir(generatedResourcesDir)
+    }
+}
+
+tasks.named("processResources") {
+    dependsOn(copyBundledDictionary)
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+    implementation(compose.materialIconsExtended)
+
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.xerial:sqlite-jdbc:3.54.1.0")
+    implementation("net.java.dev.jna:jna:5.19.1")
+    implementation("net.java.dev.jna:jna-platform:5.19.1")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation(testFixtures(project(":core")))
+}
+
+compose.desktop {
+    application {
+        mainClass = "com.vocabolt.desktop.MainKt"
+
+        nativeDistributions {
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
+            packageName = "VocaBolt"
+            packageVersion = project.findProperty("desktopVersion")?.toString() ?: "1.0.0"
+            description = "VocaBolt — Anında Çeviri ve Kelime Defteri"
+            vendor = "VocaBolt"
+            modules("java.sql", "java.desktop", "java.naming", "java.logging", "jdk.unsupported", "jdk.crypto.ec")
+
+            windows {
+                perUserInstall = true
+                menu = true
+                menuGroup = "VocaBolt"
+                shortcut = true
+                upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"
+                iconFile.set(project.file("src/main/resources/icons/vocabolt.ico"))
+            }
+        }
+    }
 }
 ```
 
@@ -289,6 +464,17 @@ dependencies {
 </manifest>
 ```
 
+## `app/src/main/res/values/strings.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VocaBolt</string>
+    <string name="process_text_label">VocaBolt\'de Çevir</string>
+    <string name="tile_label">VocaBolt Çevir</string>
+    <string name="widget_description">Günün kelimesi ve tekrar sayısını ana ekranda gösterir.</string>
+</resources>
+```
+
 ## `app/src/main/res/xml/backup_rules.xml`
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -370,146 +556,7 @@ dependencies {
 -keep class com.snapword.app.ui.popup.SnapWordTileService { *; }
 ```
 
-## `app/src/main/java/com/snapword/app/SnapWordApp.kt`
-```kotlin
-package com.snapword.app
-
-import android.app.Application
-import android.util.Log
-import com.snapword.app.di.AppContainer
-import com.snapword.app.util.CrashLog
-import com.snapword.app.worker.EnrichSweepWorker
-import com.snapword.app.worker.ReminderScheduler
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-
-class SnapWordApp : Application() {
-    lateinit var container: AppContainer
-        private set
-
-    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-        Log.e("SnapWordApp", "Background startup error", throwable)
-    }
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
-
-    override fun onCreate() {
-        super.onCreate()
-        CrashLog.install(this)
-        container = AppContainer(this)
-        appScope.launch {
-            runCatching { container.offlineDictionary.warmUp() }
-                .onFailure { Log.e("SnapWordApp", "Dictionary warm-up failed", it) }
-            if (container.prefs.settings.value.onlineEnrichment) {
-                val hasPending = runCatching {
-                    container.repository.getPendingWordIds(
-                        before = System.currentTimeMillis() - EnrichSweepWorker.GRACE_PERIOD_MS,
-                        limit = 1
-                    ).isNotEmpty()
-                }.onFailure {
-                    Log.e("SnapWordApp", "Pending sweep lookup failed", it)
-                }.getOrDefault(false)
-                if (hasPending) {
-                    EnrichSweepWorker.enqueue(this@SnapWordApp, includeRecent = false)
-                }
-            }
-        }
-        val settings = container.prefs.settings.value
-        if (settings.reminderEnabled) {
-            ReminderScheduler.scheduleNext(this, settings.reminderHour)
-        }
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/di/AppContainer.kt`
-```kotlin
-package com.snapword.app.di
-
-import android.content.Context
-import androidx.room.withTransaction
-import com.snapword.app.data.local.OfflineDictionary
-import com.snapword.app.data.local.PrefsStore
-import com.snapword.app.data.local.SecretStore
-import com.snapword.app.data.local.SnapWordDatabase
-import com.snapword.app.data.repository.TransactionRunner
-import com.snapword.app.data.repository.TranslationPipeline
-import com.snapword.app.data.repository.WordRepository
-import com.snapword.app.widget.WordWidgetProvider
-import com.snapword.app.worker.EnrichSweepWorker
-import com.snapword.app.worker.EnrichWordWorker
-
-class AppContainer(context: Context) {
-    private val appContext = context.applicationContext
-
-    val secretStore: SecretStore by lazy { SecretStore(appContext) }
-    val prefs: PrefsStore by lazy { PrefsStore(appContext, secretStore) }
-    val database: SnapWordDatabase by lazy { SnapWordDatabase.getInstance(appContext) }
-    val offlineDictionary: OfflineDictionary by lazy { OfflineDictionary(appContext) }
-    val repository: WordRepository by lazy {
-        WordRepository(
-            dao = database.wordDao(),
-            txRunner = object : TransactionRunner {
-                override suspend fun <T> run(block: suspend () -> T): T =
-                    database.withTransaction { block() }
-            },
-            onWidgetRefresh = { WordWidgetProvider.requestUpdate(appContext) }
-        )
-    }
-    val translationPipeline: TranslationPipeline by lazy {
-        TranslationPipeline(
-            repository = repository,
-            offlineDictionary = offlineDictionary,
-            prefs = prefs,
-            onScheduleDeferredEnrich = { wordId -> EnrichWordWorker.enqueue(appContext, wordId) },
-            onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(appContext) }
-        )
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/util/CrashLog.kt`
-```kotlin
-package com.snapword.app.util
-
-import android.content.Context
-import android.os.Build
-import com.snapword.app.BuildConfig
-import java.io.File
-import java.util.Date
-
-/** Son çökmeyi cihazda saklar. Hiçbir yere kendiliğinden göndermez ve yedeğe girmez. */
-object CrashLog {
-    private const val FILE_NAME = "last_crash.txt"
-    private const val MAX_CHARS = 20_000
-
-    fun install(context: Context) {
-        val file = file(context)
-        val previous = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching {
-                val header = "SnapWord ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
-                    "Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}\n${Date()}\n\n"
-                file.writeText((header + error.stackTraceToString()).take(MAX_CHARS))
-            }
-            previous?.uncaughtException(thread, error)
-        }
-    }
-
-    fun read(context: Context): String? =
-        runCatching { file(context).takeIf { it.exists() }?.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
-
-    fun clear(context: Context) {
-        runCatching { file(context).delete() }
-    }
-
-    private fun file(context: Context) = File(context.applicationContext.noBackupFilesDir, FILE_NAME)
-}
-```
-
-## `app/src/main/java/com/snapword/app/domain/WordEntry.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/WordEntry.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -614,7 +661,7 @@ data class DashboardStats(
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/Srs.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/Srs.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -719,7 +766,7 @@ object Srs {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/SearchFold.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/SearchFold.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -759,7 +806,7 @@ object SearchFold {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/TurkishRanker.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/TurkishRanker.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -789,7 +836,7 @@ object TurkishRanker {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/WordFormat.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/WordFormat.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -869,7 +916,7 @@ object WordFormat {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/JsonExt.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/JsonExt.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -910,7 +957,7 @@ fun JsonObject.optDouble(key: String, default: Double): Double =
     (this[key] as? JsonPrimitive)?.doubleOrNull ?: default
 ```
 
-## `app/src/main/java/com/snapword/app/domain/TextTokenizer.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/TextTokenizer.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -1007,7 +1054,37 @@ object TextTokenizer {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/BackupManager.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/CopiedText.kt`
+```kotlin
+package com.snapword.app.domain
+
+import java.text.Normalizer
+
+object CopiedText {
+    private val SOFT_HYPHEN = Regex("\u00AD\\s*")
+    private val BROKEN_WORD = Regex("(\\p{L})[-\u2010]\\s*\\r?\\n\\s*(\\p{Ll})")
+
+    /** PDF'ten kopyalanan metindeki satır sonu tirelerini ve bitişik harfleri (ﬁ, ﬂ) düzeltir. */
+    fun clean(raw: String): String = Normalizer.normalize(raw, Normalizer.Form.NFKC)
+        .replace(SOFT_HYPHEN, "")
+        .replace(BROKEN_WORD, "$1$2")
+
+    /**
+     * Satır sonuna denk gelen tireli kelimeler (örn. `well-\nknown`) için yedek arama hâlini üretir.
+     * Temizlenen metinden farklı değilse null döner.
+     */
+    fun hyphenatedFallback(raw: String): String? {
+        val normalized = Normalizer.normalize(raw, Normalizer.Form.NFKC)
+            .replace(SOFT_HYPHEN, "")
+        if (!BROKEN_WORD.containsMatchIn(normalized)) return null
+        val hyphenated = normalized.replace(BROKEN_WORD, "$1-$2")
+        val cleaned = normalized.replace(BROKEN_WORD, "$1$2")
+        return hyphenated.takeIf { it != cleaned }
+    }
+}
+```
+
+## `core/src/main/kotlin/com/snapword/app/domain/BackupManager.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -1369,7 +1446,7 @@ object BackupManager {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/study/StudyModels.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/study/StudyModels.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -1422,7 +1499,7 @@ val WordEntry.isUnseen: Boolean
     get() = lastReviewedAt == 0L && srsReps == 0 && !learned
 ```
 
-## `app/src/main/java/com/snapword/app/domain/study/SessionPlanner.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/study/SessionPlanner.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -1477,7 +1554,7 @@ object SessionPlanner {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/study/ClozeBuilder.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/study/ClozeBuilder.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -1579,7 +1656,7 @@ object ClozeBuilder {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/study/AnswerChecker.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/study/AnswerChecker.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -1642,7 +1719,7 @@ object AnswerChecker {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/domain/study/QuestionFactory.kt`
+## `core/src/main/kotlin/com/snapword/app/domain/study/QuestionFactory.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -1730,424 +1807,11 @@ class QuestionFactory(
 }
 ```
 
-## `app/src/main/java/com/snapword/app/data/local/WordEntity.kt`
+## `core/src/main/kotlin/com/snapword/app/data/local/DictModels.kt`
 ```kotlin
 package com.snapword.app.data.local
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.Index
-import androidx.room.PrimaryKey
-import com.snapword.app.domain.SearchFold
-import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
-
-@Entity(
-    tableName = "words",
-    indices = [
-        Index(value = ["word_lower"], unique = true),
-        Index(value = ["due_at"]),
-        Index(value = ["search_norm"]),
-        Index(value = ["suspended", "due_at"])
-    ]
-)
-data class WordEntity(
-    @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "id") val id: Long = 0L,
-    @ColumnInfo(name = "word") val word: String,
-    @ColumnInfo(name = "word_lower") val wordLower: String,
-    @ColumnInfo(name = "phonetic") val phonetic: String = "",
-    @ColumnInfo(name = "part_of_speech") val partOfSpeech: String = "",
-    @ColumnInfo(name = "turkish") val turkish: String,
-    @ColumnInfo(name = "example_en") val exampleEn: String = "",
-    @ColumnInfo(name = "example_tr") val exampleTr: String = "",
-    @ColumnInfo(name = "synonyms") val synonyms: String = "",
-    @ColumnInfo(name = "antonyms") val antonyms: String = "",
-    @ColumnInfo(name = "level") val level: String = "",
-    @ColumnInfo(name = "note") val note: String = "",
-    @ColumnInfo(name = "tags") val tags: String = "",
-    @ColumnInfo(name = "search_norm") val searchNorm: String = "",
-    @ColumnInfo(name = "learned") val learned: Boolean = false,
-    @ColumnInfo(name = "lookup_count") val lookupCount: Int = 1,
-    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
-    @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis(),
-    @ColumnInfo(name = "srs_interval") val srsInterval: Int = 0,
-    @ColumnInfo(name = "srs_ease") val srsEase: Double = Srs.DEFAULT_EASE,
-    @ColumnInfo(name = "srs_reps") val srsReps: Int = 0,
-    @ColumnInfo(name = "due_at") val dueAt: Long = System.currentTimeMillis(),
-    @ColumnInfo(name = "last_reviewed_at") val lastReviewedAt: Long = 0L,
-    @ColumnInfo(name = "correct_count") val correctCount: Int = 0,
-    @ColumnInfo(name = "wrong_count") val wrongCount: Int = 0,
-    @ColumnInfo(name = "enrich_state", defaultValue = "'DONE'") val enrichState: String = WordEntry.ENRICH_DONE,
-    @ColumnInfo(name = "suspended", defaultValue = "0") val suspended: Boolean = false,
-    @ColumnInfo(name = "context_sentence", defaultValue = "''") val contextSentence: String = ""
-) {
-    fun toDomain(): WordEntry = WordEntry(
-        id = id,
-        word = word,
-        phonetic = phonetic,
-        partOfSpeech = partOfSpeech,
-        turkish = turkish,
-        exampleEn = exampleEn,
-        exampleTr = exampleTr,
-        synonyms = synonyms,
-        antonyms = antonyms,
-        level = level,
-        note = note,
-        tags = tags,
-        learned = learned,
-        lookupCount = lookupCount,
-        createdAt = createdAt,
-        updatedAt = updatedAt,
-        srsInterval = srsInterval,
-        srsEase = srsEase,
-        srsReps = srsReps,
-        dueAt = dueAt,
-        lastReviewedAt = lastReviewedAt,
-        correctCount = correctCount,
-        wrongCount = wrongCount,
-        contextSentence = contextSentence,
-        suspended = suspended,
-        enrichState = enrichState
-    )
-}
-
-fun WordEntry.toEntity(): WordEntity = WordEntity(
-    id = id,
-    word = word.trim(),
-    wordLower = SearchFold.normalizeKey(word),
-    phonetic = phonetic.trim(),
-    partOfSpeech = partOfSpeech.trim(),
-    turkish = turkish.trim(),
-    exampleEn = exampleEn.trim(),
-    exampleTr = exampleTr.trim(),
-    synonyms = synonyms.trim(),
-    antonyms = antonyms.trim(),
-    level = level.trim(),
-    note = note.trim(),
-    tags = tags.trim(),
-    searchNorm = SearchFold.buildSearchNorm(word, turkish, note, tags, synonyms),
-    learned = learned,
-    lookupCount = lookupCount,
-    createdAt = createdAt,
-    updatedAt = updatedAt,
-    srsInterval = srsInterval,
-    srsEase = srsEase,
-    srsReps = srsReps,
-    dueAt = dueAt,
-    lastReviewedAt = lastReviewedAt,
-    correctCount = correctCount,
-    wrongCount = wrongCount,
-    enrichState = enrichState,
-    suspended = suspended,
-    contextSentence = contextSentence.trim()
-)
-```
-
-## `app/src/main/java/com/snapword/app/data/local/WordFtsEntity.kt`
-```kotlin
-package com.snapword.app.data.local
-
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.Fts4
-
-@Fts4(contentEntity = WordEntity::class)
-@Entity(tableName = "words_fts")
-data class WordFtsEntity(
-    @ColumnInfo(name = "search_norm") val searchNorm: String
-)
-```
-
-## `app/src/main/java/com/snapword/app/data/local/ReviewLogEntity.kt`
-```kotlin
-package com.snapword.app.data.local
-
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.Index
-import androidx.room.PrimaryKey
-import com.snapword.app.domain.Srs
-
-@Entity(
-    tableName = "reviews",
-    indices = [
-        Index(value = ["word_id"]),
-        Index(value = ["reviewed_at"]),
-        Index(value = ["word_id", "reviewed_at"])
-    ]
-)
-data class ReviewLogEntity(
-    @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "id") val id: Long = 0L,
-    @ColumnInfo(name = "word_id") val wordId: Long,
-    @ColumnInfo(name = "reviewed_at") val reviewedAt: Long,
-    @ColumnInfo(name = "correct") val correct: Boolean,
-    @ColumnInfo(name = "kind") val kind: String = "review",
-    @ColumnInfo(name = "grade", defaultValue = "''") val grade: String = "",
-    @ColumnInfo(name = "prev_interval", defaultValue = "0") val prevInterval: Int = 0,
-    @ColumnInfo(name = "ease", defaultValue = "2.5") val ease: Double = Srs.DEFAULT_EASE
-)
-```
-
-## `app/src/main/java/com/snapword/app/data/local/SnapWordDatabase.kt`
-```kotlin
-package com.snapword.app.data.local
-
-import android.content.Context
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
-
-@Database(
-    entities = [WordEntity::class, WordFtsEntity::class, ReviewLogEntity::class],
-    version = 3,
-    exportSchema = true
-)
-abstract class SnapWordDatabase : RoomDatabase() {
-    abstract fun wordDao(): WordDao
-
-    companion object {
-        private const val DB_NAME = "snapword.db"
-
-        val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE words ADD COLUMN enrich_state TEXT NOT NULL DEFAULT 'DONE'")
-                db.execSQL("ALTER TABLE words ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("ALTER TABLE words ADD COLUMN context_sentence TEXT NOT NULL DEFAULT ''")
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_words_suspended_due_at ON words(suspended, due_at)")
-                db.execSQL("ALTER TABLE reviews ADD COLUMN grade TEXT NOT NULL DEFAULT ''")
-                db.execSQL("ALTER TABLE reviews ADD COLUMN prev_interval INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("ALTER TABLE reviews ADD COLUMN ease REAL NOT NULL DEFAULT 2.5")
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_reviews_word_id_reviewed_at ON reviews(word_id, reviewed_at)")
-            }
-        }
-
-        val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("UPDATE words SET srs_reps = 2 WHERE learned = 1 AND srs_reps < 2")
-                db.execSQL(
-                    """
-                    UPDATE words
-                    SET due_at = CAST(strftime('%s','now') AS INTEGER) * 1000 + (id % 14) * 86400000
-                    WHERE learned = 1 AND due_at < CAST(strftime('%s','now') AS INTEGER) * 1000
-                    """.trimIndent()
-                )
-            }
-        }
-
-        @Volatile
-        private var instance: SnapWordDatabase? = null
-
-        fun getInstance(context: Context): SnapWordDatabase =
-            instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    SnapWordDatabase::class.java,
-                    DB_NAME
-                )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
-                    .build()
-                    .also { instance = it }
-            }
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/data/local/WordDao.kt`
-```kotlin
-package com.snapword.app.data.local
-
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Update
-import androidx.room.Upsert
-import kotlinx.coroutines.flow.Flow
-
-data class DailyReviewStatRow(
-    val day: String,
-    val total: Int,
-    val correct: Int
-)
-
-@Dao
-interface WordDao {
-    @Query("SELECT * FROM words ORDER BY updated_at DESC")
-    fun observeAllWords(): Flow<List<WordEntity>>
-
-    @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
-    fun observeById(id: Long): Flow<WordEntity?>
-
-    @Query(
-        """
-        SELECT words.* FROM words
-        JOIN words_fts ON words.id = words_fts.rowid
-        WHERE words_fts MATCH :ftsQuery
-        ORDER BY words.updated_at DESC
-        """
-    )
-    fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntity>>
-
-    @Query("SELECT COUNT(*) FROM words")
-    fun observeTotalCount(): Flow<Int>
-
-    @Query("SELECT COUNT(*) FROM words WHERE learned = 1")
-    fun observeLearnedCount(): Flow<Int>
-
-    @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
-    fun observeDueCount(now: Long): Flow<Int>
-
-    // Yeni kelime: hiç tekrar edilmemiş ve elle "öğrenildi" yapılmamış (bkz. WordEntry.isUnseen)
-    @Query(
-        """
-        SELECT COUNT(*) FROM words
-        WHERE suspended = 0 AND due_at <= :now
-          AND NOT (last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0)
-        """
-    )
-    fun observeDueReviewCount(now: Long): Flow<Int>
-
-    @Query(
-        """
-        SELECT COUNT(*) FROM words
-        WHERE suspended = 0 AND due_at <= :now
-          AND last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0
-        """
-    )
-    fun observeUnseenCount(now: Long): Flow<Int>
-
-    @Query(
-        """
-        SELECT COUNT(*) FROM (
-            SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
-        ) WHERE first_at >= :since
-        """
-    )
-    fun observeIntroducedSince(since: Long): Flow<Int>
-
-    @Query("SELECT * FROM words ORDER BY lookup_count DESC, updated_at DESC LIMIT 5")
-    fun observeMostLooked(): Flow<List<WordEntity>>
-
-    @Query("SELECT * FROM words WHERE wrong_count > 0 ORDER BY wrong_count DESC, correct_count ASC LIMIT 5")
-    fun observeHardest(): Flow<List<WordEntity>>
-
-    @Query("SELECT tags FROM words WHERE tags != ''")
-    fun observeNonEmptyTags(): Flow<List<String>>
-
-    @Query(
-        """
-        SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS day,
-               COUNT(*) AS total,
-               SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
-        FROM reviews
-        GROUP BY day
-        ORDER BY day DESC
-        """
-    )
-    fun observeDailyReviewStats(): Flow<List<DailyReviewStatRow>>
-
-    @Query("SELECT DISTINCT date(created_at / 1000, 'unixepoch', 'localtime') FROM words ORDER BY 1 DESC")
-    fun observeWordCreationDays(): Flow<List<String>>
-
-    @Query("SELECT * FROM words WHERE word_lower = :wordLower LIMIT 1")
-    suspend fun findByWordLower(wordLower: String): WordEntity?
-
-    @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
-    suspend fun getById(id: Long): WordEntity?
-
-    @Query(
-        """
-        SELECT id FROM words
-        WHERE enrich_state = 'PENDING' AND updated_at < :before
-        ORDER BY updated_at ASC
-        LIMIT :limit
-        """
-    )
-    suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long>
-
-    @Query("UPDATE words SET enrich_state = 'PENDING' WHERE enrich_state = 'FAILED'")
-    suspend fun requeueFailed()
-
-    @Query("SELECT * FROM words ORDER BY updated_at DESC")
-    suspend fun getAllWordsOnce(): List<WordEntity>
-
-    @Query("SELECT * FROM words WHERE suspended = 0 AND due_at <= :now ORDER BY due_at ASC")
-    suspend fun getDueWordsOnce(now: Long): List<WordEntity>
-
-    @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
-    suspend fun getDueCountOnce(now: Long): Int
-
-    @Query("SELECT * FROM words WHERE id != :excludeId ORDER BY RANDOM() LIMIT 1")
-    suspend fun getRandomWordExcluding(excludeId: Long): WordEntity?
-
-    @Query("SELECT * FROM words ORDER BY RANDOM() LIMIT 1")
-    suspend fun getAnyRandomWord(): WordEntity?
-
-    @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertWord(entity: WordEntity): Long
-
-    @Upsert
-    suspend fun upsertRestore(entity: WordEntity): Long
-
-    @Update
-    suspend fun updateWord(entity: WordEntity)
-
-    @Query("DELETE FROM words WHERE id = :id")
-    suspend fun deleteWordById(id: Long)
-
-    @Query("SELECT * FROM reviews ORDER BY reviewed_at ASC")
-    suspend fun getAllReviewsOnce(): List<ReviewLogEntity>
-
-    @Query("SELECT COUNT(*) FROM reviews WHERE word_id = :wordId AND reviewed_at = :reviewedAt AND kind = :kind")
-    suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int
-
-    @Insert
-    suspend fun insertReview(review: ReviewLogEntity): Long
-
-    @Query(
-        """
-        DELETE FROM reviews WHERE id = (
-            SELECT id FROM reviews WHERE word_id = :wordId ORDER BY reviewed_at DESC, id DESC LIMIT 1
-        )
-        """
-    )
-    suspend fun deleteLatestReviewForWord(wordId: Long)
-
-    @Query("UPDATE words SET correct_count = correct_count + 1 WHERE id = :wordId")
-    suspend fun incrementCorrect(wordId: Long)
-
-    @Query("UPDATE words SET wrong_count = wrong_count + 1 WHERE id = :wordId")
-    suspend fun incrementWrong(wordId: Long)
-
-    @Query("UPDATE words SET correct_count = CASE WHEN correct_count > 0 THEN correct_count - 1 ELSE 0 END WHERE id = :wordId")
-    suspend fun decrementCorrect(wordId: Long)
-
-    @Query("UPDATE words SET wrong_count = CASE WHEN wrong_count > 0 THEN wrong_count - 1 ELSE 0 END WHERE id = :wordId")
-    suspend fun decrementWrong(wordId: Long)
-}
-```
-
-## `app/src/main/java/com/snapword/app/data/local/OfflineDictionary.kt`
-```kotlin
-package com.snapword.app.data.local
-
-import android.content.Context
-import android.database.sqlite.SQLiteDatabase
-import com.snapword.app.domain.SearchFold
-import com.snapword.app.domain.TurkishRanker
-import com.snapword.app.domain.WordEntry
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import java.io.BufferedInputStream
-import java.io.File
-import java.util.Locale
-import java.util.zip.GZIPInputStream
 
 data class DictHit(
     val word: String,
@@ -2184,39 +1848,34 @@ data class DictMeta(
     val source: String = "Wiktionary (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)",
     val error: String? = null
 )
+```
 
-/**
- * Ekim 2026 Kaikki.org Wiktionary + Tatoeba çevrimdışı SQLite sözlüğünü (.db.bin)
- * tek sefer atomik olarak noBackupFilesDir'e açar ve salt-okunur <5 ms sorgular sunar.
- * Gzip magic-byte (0x1f 0x8b) kontrolü sayesinde hem sıkıştırılmış hem ham SQLite'ı güvenle okur.
- */
-class OfflineDictionary(context: Context) {
+## `core/src/main/kotlin/com/snapword/app/data/local/DictionaryQueries.kt`
+```kotlin
+package com.snapword.app.data.local
 
-    private val appContext = context.applicationContext
-    private val openMutex = Mutex()
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.TurkishRanker
+import java.util.Locale
 
-    @Volatile
-    private var db: SQLiteDatabase? = null
+interface DictionaryRow {
+    fun getString(index: Int): String
+}
 
-    @Volatile
-    private var lastError: String? = null
+interface DictionarySqlExecutor {
+    fun <T> query(sql: String, args: Array<String> = emptyArray(), mapper: (DictionaryRow) -> T): List<T>
+}
 
-    suspend fun warmUp() {
-        withContext(Dispatchers.IO) { ensureDb() }
-    }
+class DictionaryQueries(private val executor: DictionarySqlExecutor) {
 
-    suspend fun getMeta(): DictMeta = withContext(Dispatchers.IO) {
-        val database = ensureDb()
-        if (database == null) {
-            return@withContext DictMeta(error = lastError ?: "Sözlük dosyası açılamadı.")
-        }
+    fun getMeta(): DictMeta {
         val map = mutableMapOf<String, String>()
         runCatching {
-            database.rawQuery("SELECT k, v FROM meta", null).use { c ->
-                while (c.moveToNext()) map[c.getString(0)] = c.getString(1)
-            }
+            executor.query("SELECT k, v FROM meta") { row ->
+                row.getString(0) to row.getString(1)
+            }.forEach { (k, v) -> map[k] = v }
         }
-        DictMeta(
+        return DictMeta(
             version = map["version"] ?: "2026.10.2",
             entryCount = map["entry_count"]?.toIntOrNull() ?: 0,
             lemmaCount = map["lemma_count"]?.toIntOrNull() ?: 0,
@@ -2227,40 +1886,38 @@ class OfflineDictionary(context: Context) {
         )
     }
 
-    suspend fun lookup(rawQuery: String): DictHit? = withContext(Dispatchers.IO) {
+    fun lookup(rawQuery: String): DictHit? {
         val clean = rawQuery.trim()
-        if (clean.isEmpty()) return@withContext null
-        val database = ensureDb() ?: return@withContext null
+        if (clean.isEmpty()) return null
         val lower = clean.lowercase(Locale.ROOT)
 
-        queryEntry(database, lower)?.let { return@withContext it }
+        queryEntry(lower)?.let { return it }
 
-        queryLemma(database, lower)?.let { base ->
-            queryEntry(database, base)?.let { return@withContext it.copy(matchedFromLemma = lower) }
+        queryLemma(lower)?.let { base ->
+            queryEntry(base)?.let { return it.copy(matchedFromLemma = lower) }
         }
 
         for (stem in candidateStems(lower)) {
-            queryEntry(database, stem)?.let { return@withContext it.copy(matchedFromLemma = lower) }
+            queryEntry(stem)?.let { return it.copy(matchedFromLemma = lower) }
         }
 
         val trFold = SearchFold.fold(clean)
-        queryTrIndex(database, trFold)?.let { enKey ->
-            queryEntry(database, enKey)?.let { return@withContext it.copy(viaTurkish = true) }
+        queryTrIndex(trFold)?.let { enKey ->
+            queryEntry(enKey)?.let { return it.copy(viaTurkish = true) }
         }
 
-        null
+        return null
     }
 
     /** Türkçe bir sözcüğün İngilizce karşılıkları, en olası başta.
      *  `tr_index` tablosunda `tr_fold` PRIMARY KEY olduğu için tek satır döner; bu yüzden
      *  diakritik işaretlerini `tr_index` + ham girdiden toplayıp `entries.turkish` üzerinde
      *  virgül/noktalı virgül sınırlarıyla tüm eşleşenleri tararız. */
-    suspend fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
+    fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> {
         val key = SearchFold.fold(rawQuery).trim()
-        if (key.isEmpty()) return@withContext emptyList()
-        val database = ensureDb() ?: return@withContext emptyList()
+        if (key.isEmpty()) return emptyList()
         val trHits = runCatching {
-            database.rawQuery(
+            executor.query(
                 """
                 SELECT e.word, e.ipa, e.pos, e.turkish, e.example_en, e.example_tr, e.synonyms, e.antonyms
                 FROM tr_index t
@@ -2269,10 +1926,10 @@ class OfflineDictionary(context: Context) {
                 LIMIT 40
                 """.trimIndent(),
                 arrayOf(key)
-            ).use { c -> buildList { while (c.moveToNext()) add(c.toDictHit(0)) } }
+            ) { row -> row.toDictHit(0) }
         }.getOrDefault(emptyList())
 
-        val trLocale = Locale("tr", "TR")
+        val trLocale = Locale.forLanguageTag("tr-TR")
         val canonicalTerms = LinkedHashSet<String>()
         rawQuery.trim().lowercase(trLocale).takeIf { it.isNotEmpty() }?.let { canonicalTerms.add(it) }
         for (hit in trHits) {
@@ -2291,7 +1948,7 @@ class OfflineDictionary(context: Context) {
                 .replace("%", "\\%")
                 .replace("_", "\\_")
             val rows = runCatching {
-                database.rawQuery(
+                executor.query(
                     """
                     SELECT word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
                     FROM entries
@@ -2305,12 +1962,12 @@ class OfflineDictionary(context: Context) {
                     LIMIT 60
                     """.trimIndent(),
                     arrayOf(term, escaped)
-                ).use { c -> buildList { while (c.moveToNext()) add(c.toDictHit(0)) } }
+                ) { row -> row.toDictHit(0) }
             }.getOrDefault(emptyList())
             entryHits.addAll(rows)
         }
 
-        TurkishRanker.rank(
+        return TurkishRanker.rank(
             query = rawQuery,
             hits = trHits + entryHits,
             limit = limit,
@@ -2320,17 +1977,16 @@ class OfflineDictionary(context: Context) {
         )
     }
 
-    suspend fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
+    fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> {
         val clean = rawPrefix.trim()
-        if (clean.length < 2) return@withContext emptyList()
-        val database = ensureDb() ?: return@withContext emptyList()
+        if (clean.length < 2) return emptyList()
         val lower = clean.lowercase(Locale.ROOT)
         val out = LinkedHashMap<String, DictHit>()
 
         val upper = nextPrefixBound(lower)
         if (upper != null) {
             runCatching {
-                database.rawQuery(
+                executor.query(
                     """
                     SELECT word_lower, word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
                     FROM entries
@@ -2339,11 +1995,8 @@ class OfflineDictionary(context: Context) {
                     LIMIT ?
                     """.trimIndent(),
                     arrayOf(lower, upper, limit.toString())
-                ).use { c ->
-                    while (c.moveToNext()) {
-                        out[c.getString(0)] = c.toDictHit(1)
-                    }
-                }
+                ) { row -> row.getString(0) to row.toDictHit(1) }
+                    .forEach { (k, hit) -> out[k] = hit }
             }
         }
 
@@ -2352,7 +2005,7 @@ class OfflineDictionary(context: Context) {
             val trUpper = nextPrefixBound(trFold)
             if (trUpper != null) {
                 runCatching {
-                    database.rawQuery(
+                    executor.query(
                         """
                         SELECT e.word_lower, e.word, e.ipa, e.pos, e.turkish, e.example_en, e.example_tr, e.synonyms, e.antonyms
                         FROM tr_index t
@@ -2362,90 +2015,45 @@ class OfflineDictionary(context: Context) {
                         LIMIT ?
                         """.trimIndent(),
                         arrayOf(trFold, trUpper, limit.toString())
-                    ).use { c ->
-                        while (c.moveToNext() && out.size < limit) {
-                            val key = c.getString(0)
-                            if (!out.containsKey(key)) out[key] = c.toDictHit(1)
+                    ) { row -> row.getString(0) to row.toDictHit(1) }
+                        .forEach { (key, hit) ->
+                            if (out.size < limit && !out.containsKey(key)) out[key] = hit
                         }
-                    }
                 }
             }
         }
 
-        out.values.toList()
+        return out.values.toList()
     }
 
-    private suspend fun ensureDb(): SQLiteDatabase? {
-        db?.let { if (it.isOpen) return it }
-        return openMutex.withLock {
-            db?.let { if (it.isOpen) return@withLock it }
-            runCatching {
-                val targetDir = appContext.noBackupFilesDir
-                val targetFile = File(targetDir, DB_FILE_NAME)
-                if (!targetFile.exists() || targetFile.length() < 10_000L) {
-                    targetDir.listFiles { f -> f.name.startsWith("snapword_dict_") && f.name != DB_FILE_NAME }
-                        ?.forEach { it.delete() }
-                    val tmpFile = File(targetDir, "$DB_FILE_NAME.tmp")
-                    BufferedInputStream(appContext.assets.open(ASSET_NAME), 32 * 1024).use { bis ->
-                        bis.mark(4)
-                        val b0 = bis.read()
-                        val b1 = bis.read()
-                        bis.reset()
-                        val isGzip = (b0 == 0x1F && b1 == 0x8B)
-                        val source = if (isGzip) GZIPInputStream(bis) else bis
-                        source.use { input ->
-                            tmpFile.outputStream().use { out ->
-                                input.copyTo(out, bufferSize = 32 * 1024)
-                            }
-                        }
-                    }
-                    if (!tmpFile.renameTo(targetFile)) {
-                        tmpFile.copyTo(targetFile, overwrite = true)
-                        tmpFile.delete()
-                    }
-                }
-                SQLiteDatabase.openDatabase(
-                    targetFile.absolutePath,
-                    null,
-                    SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS
-                ).also {
-                    db = it
-                    lastError = null
-                }
-            }.onFailure { err ->
-                lastError = err.localizedMessage ?: "Sözlük yüklenemedi."
-            }.getOrNull()
-        }
-    }
-
-    private fun queryEntry(database: SQLiteDatabase, wordLower: String): DictHit? =
+    private fun queryEntry(wordLower: String): DictHit? =
         runCatching {
-            database.rawQuery(
+            executor.query(
                 """
                 SELECT word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
                 FROM entries WHERE word_lower = ? LIMIT 1
                 """.trimIndent(),
                 arrayOf(wordLower)
-            ).use { c -> if (c.moveToFirst()) c.toDictHit(0) else null }
+            ) { row -> row.toDictHit(0) }.firstOrNull()
         }.getOrNull()
 
-    private fun queryLemma(database: SQLiteDatabase, formLower: String): String? =
+    private fun queryLemma(formLower: String): String? =
         runCatching {
-            database.rawQuery(
+            executor.query(
                 "SELECT lemma_lower FROM lemmas WHERE form_lower = ? LIMIT 1",
                 arrayOf(formLower)
-            ).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            ) { row -> row.getString(0) }.firstOrNull()
         }.getOrNull()
 
-    private fun queryTrIndex(database: SQLiteDatabase, trFold: String): String? =
+    private fun queryTrIndex(trFold: String): String? =
         runCatching {
-            database.rawQuery(
+            executor.query(
                 "SELECT word_lower FROM tr_index WHERE tr_fold = ? LIMIT 1",
                 arrayOf(trFold)
-            ).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            ) { row -> row.getString(0) }.firstOrNull()
         }.getOrNull()
 
-    private fun android.database.Cursor.toDictHit(offset: Int): DictHit = DictHit(
+    private fun DictionaryRow.toDictHit(offset: Int): DictHit = DictHit(
         word = getString(offset),
         ipa = getString(offset + 1),
         pos = getString(offset + 2),
@@ -2492,422 +2100,84 @@ class OfflineDictionary(context: Context) {
         if (lower.endsWith("ly") && lower.length > 4) stems.add(lower.dropLast(2))
         return stems.toList()
     }
-
-    companion object {
-        private const val ASSET_NAME = "snapword_dict.db.bin"
-        private const val DB_FILE_NAME = "snapword_dict_2026_10_v2.db"
-    }
 }
 ```
 
-## `app/src/main/java/com/snapword/app/data/local/SecretStore.kt`
+## `core/src/main/kotlin/com/snapword/app/data/local/WordStore.kt`
 ```kotlin
 package com.snapword.app.data.local
 
-import android.content.Context
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import android.util.Base64
-import java.security.KeyStore
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.flow.Flow
 
-/**
- * Gemini API anahtarını Android Keystore AES-256-GCM ile şifreleyerek saklar.
- * - Düz metin yedeği tutmaz; Keystore arızasında anahtarı yalnızca bellekte tutar ve kullanıcıyı uyarır.
- * - decrypt() asla yeni anahtar üretmez.
- * - hasStoredKey() Keystore IPC yapmadan anında yanıt verir.
- */
-class SecretStore(context: Context) {
-
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-
-    @Volatile
-    private var cachedKey: String? = null
-
-    @Volatile
-    private var decryptError: Boolean = false
-
-    @Volatile
-    private var memoryOnly: Boolean = false
-
-    fun hasStoredKey(): Boolean =
-        !cachedKey.isNullOrBlank() ||
-            !prefs.getString(KEY_API_ENCRYPTED, null).isNullOrBlank() ||
-            !prefs.getString(KEY_API_LEGACY_FALLBACK, null).isNullOrBlank()
-
-    fun hasDecryptError(): Boolean = decryptError
-
-    fun isMemoryOnly(): Boolean = memoryOnly
-
-    fun getApiKey(): String {
-        cachedKey?.let { return it }
-
-        // Eski sürümlerden kalan düz metin anahtarı varsa şifreleyip hemen sil
-        val legacy = prefs.getString(KEY_API_LEGACY_FALLBACK, null)?.trim().orEmpty()
-        if (legacy.isNotEmpty()) {
-            setApiKey(legacy)
-            return legacy
-        }
-
-        val raw = prefs.getString(KEY_API_ENCRYPTED, null)
-        if (raw.isNullOrBlank()) {
-            decryptError = false
-            return ""
-        }
-        return runCatching { decrypt(raw).trim() }
-            .onSuccess { decrypted ->
-                cachedKey = decrypted
-                decryptError = false
-            }
-            .getOrElse {
-                decryptError = true
-                ""
-            }
-    }
-
-    /**
-     * @return true if encrypted and persisted (or cleared); false if Keystore failed and key is kept memory-only.
-     */
-    fun setApiKey(apiKey: String): Boolean {
-        val clean = apiKey.trim()
-        if (clean.isEmpty()) {
-            cachedKey = ""
-            decryptError = false
-            memoryOnly = false
-            prefs.edit()
-                .remove(KEY_API_ENCRYPTED)
-                .remove(KEY_API_LEGACY_FALLBACK)
-                .apply()
-            return true
-        }
-        cachedKey = clean
-        decryptError = false
-        val encrypted = runCatching { encrypt(clean) }.getOrNull()
-        return if (encrypted != null) {
-            memoryOnly = false
-            prefs.edit()
-                .putString(KEY_API_ENCRYPTED, encrypted)
-                .remove(KEY_API_LEGACY_FALLBACK)
-                .apply()
-            true
-        } else {
-            // Düz metin olarak diske ASLA yazma: yalnızca bellekte tut ve UI'da uyar
-            memoryOnly = true
-            prefs.edit()
-                .remove(KEY_API_LEGACY_FALLBACK)
-                .remove(KEY_API_ENCRYPTED)
-                .apply()
-            false
-        }
-    }
-
-    private fun getExistingKey(): SecretKey? {
-        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        return ks.getKey(KEY_ALIAS, null) as? SecretKey
-    }
-
-    private fun getOrCreateKey(): SecretKey {
-        getExistingKey()?.let { return it }
-        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
-        val spec = KeyGenParameterSpec.Builder(
-            KEY_ALIAS,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-        )
-            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-            .setKeySize(256)
-            .build()
-        gen.init(spec)
-        return gen.generateKey()
-    }
-
-    private fun encrypt(plaintext: String): String {
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
-        val iv = cipher.iv
-        val ciphertext = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
-        val packed = ByteArray(1 + iv.size + ciphertext.size)
-        packed[0] = iv.size.toByte()
-        System.arraycopy(iv, 0, packed, 1, iv.size)
-        System.arraycopy(ciphertext, 0, packed, 1 + iv.size, ciphertext.size)
-        return Base64.encodeToString(packed, Base64.NO_WRAP)
-    }
-
-    private fun decrypt(encoded: String): String {
-        val key = getExistingKey() ?: error("Keystore key missing")
-        val packed = Base64.decode(encoded, Base64.NO_WRAP)
-        require(packed.size > 2) { "Encrypted payload too short" }
-        val ivLen = packed[0].toInt() and 0xFF
-        require(1 + ivLen < packed.size) { "Invalid IV length" }
-        val iv = packed.copyOfRange(1, 1 + ivLen)
-        val ciphertext = packed.copyOfRange(1 + ivLen, packed.size)
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
-        return String(cipher.doFinal(ciphertext), Charsets.UTF_8)
-    }
-
-    companion object {
-        const val PREFS_NAME = "snapword_secrets"
-        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        private const val KEY_ALIAS = "snapword_gemini_key_v1"
-        private const val TRANSFORMATION = "AES/GCM/NoPadding"
-        private const val KEY_API_ENCRYPTED = "gemini_api_key_enc"
-        private const val KEY_API_LEGACY_FALLBACK = "gemini_api_key_fb"
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/data/local/PrefsStore.kt`
-```kotlin
-package com.snapword.app.data.local
-
-import android.content.Context
-import com.snapword.app.domain.SortMode
-import com.snapword.app.domain.ThemeMode
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-
-data class AppSettings(
-    val hasApiKey: Boolean = false,
-    val apiKeyError: Boolean = false,
-    val apiKeyMemoryOnly: Boolean = false,
-    val model: String = PrefsStore.DEFAULT_MODEL,
-    val onlineEnrichment: Boolean = true,
-    val autoSave: Boolean = true,
-    val autoSpeak: Boolean = false,
-    val reminderEnabled: Boolean = false,
-    val reminderHour: Int = 20,
-    val sortMode: SortMode = SortMode.RECENT,
-    val flashReverse: Boolean = false,
-    val speechRate: Float = 0.9f,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dailyGoal: Int = 10,
-    val freeBannerDismissed: Boolean = false,
-    val sessionSize: Int = 12,
-    val newPerDay: Int = 5,
-    val typingQuestions: Boolean = true,
-    val backupFolder: String = "",
-    val lastBackupAt: Long = 0L,
-    val backupError: String = ""
+data class ReviewRecord(
+    val id: Long = 0L,
+    val wordId: Long,
+    val reviewedAt: Long,
+    val correct: Boolean,
+    val kind: String = "review",
+    val grade: String = "",
+    val prevInterval: Int = 0,
+    val ease: Double = Srs.DEFAULT_EASE
 )
 
-class PrefsStore(
-    context: Context,
-    private val secretStore: SecretStore
-) {
-    private val sp = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+data class DailyReviewStat(
+    val day: String,
+    val total: Int,
+    val correct: Int
+)
 
-    private val _settings = MutableStateFlow(loadSettings())
-    val settings: StateFlow<AppSettings> = _settings.asStateFlow()
+interface WordStore {
+    fun observeAllWords(): Flow<List<WordEntry>>
+    fun observeById(id: Long): Flow<WordEntry?>
+    fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntry>>
+    fun observeTotalCount(): Flow<Int>
+    fun observeLearnedCount(): Flow<Int>
+    fun observeDueCount(now: Long): Flow<Int>
+    fun observeDueReviewCount(now: Long): Flow<Int>
+    fun observeUnseenCount(now: Long): Flow<Int>
+    fun observeIntroducedSince(since: Long): Flow<Int>
+    fun observeMostLooked(): Flow<List<WordEntry>>
+    fun observeHardest(): Flow<List<WordEntry>>
+    fun observeNonEmptyTags(): Flow<List<String>>
+    fun observeDailyReviewStats(): Flow<List<DailyReviewStat>>
+    fun observeWordCreationDays(): Flow<List<String>>
 
-    private fun loadSettings(): AppSettings {
-        val rawModel = sp.getString(KEY_MODEL, DEFAULT_MODEL)?.trim().orEmpty()
-        val model = if (rawModel.isEmpty() || rawModel in DEPRECATED_MODELS) {
-            sp.edit().putString(KEY_MODEL, DEFAULT_MODEL).apply()
-            DEFAULT_MODEL
-        } else rawModel
+    suspend fun findByWordLower(wordLower: String): WordEntry?
+    suspend fun getById(id: Long): WordEntry?
+    suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long>
+    suspend fun requeueFailed()
+    suspend fun getAllWordsOnce(): List<WordEntry>
+    suspend fun getDueWordsOnce(now: Long): List<WordEntry>
+    suspend fun getDueCountOnce(now: Long): Int
+    suspend fun getRandomWordExcluding(excludeId: Long): WordEntry?
+    suspend fun getAnyRandomWord(): WordEntry?
 
-        val sortMode = runCatching {
-            SortMode.valueOf(sp.getString(KEY_SORT, SortMode.RECENT.name) ?: SortMode.RECENT.name)
-        }.getOrDefault(SortMode.RECENT)
+    suspend fun insertWord(entry: WordEntry): Long
+    suspend fun upsertRestore(entry: WordEntry): Long
+    suspend fun updateWord(entry: WordEntry)
+    suspend fun deleteWordById(id: Long)
 
-        val themeMode = runCatching {
-            ThemeMode.valueOf(sp.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
-        }.getOrDefault(ThemeMode.SYSTEM)
+    suspend fun getAllReviewsOnce(): List<ReviewRecord>
+    suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int
+    suspend fun insertReview(review: ReviewRecord): Long
+    suspend fun deleteLatestReviewForWord(wordId: Long)
 
-        return AppSettings(
-            hasApiKey = secretStore.hasStoredKey(),
-            apiKeyError = secretStore.hasDecryptError(),
-            apiKeyMemoryOnly = secretStore.isMemoryOnly(),
-            model = model,
-            onlineEnrichment = sp.getBoolean(KEY_ONLINE_ENRICHMENT, true),
-            autoSave = sp.getBoolean(KEY_AUTO_SAVE, true),
-            autoSpeak = sp.getBoolean(KEY_AUTO_SPEAK, false),
-            reminderEnabled = sp.getBoolean(KEY_REMINDER_ENABLED, false),
-            reminderHour = sp.getInt(KEY_REMINDER_HOUR, 20).coerceIn(0, 23),
-            sortMode = sortMode,
-            flashReverse = sp.getBoolean(KEY_FLASH_REVERSE, false),
-            speechRate = sp.getFloat(KEY_SPEECH_RATE, 0.9f).coerceIn(0.6f, 1.4f),
-            themeMode = themeMode,
-            dailyGoal = sp.getInt(KEY_DAILY_GOAL, 10).coerceIn(5, 50),
-            freeBannerDismissed = sp.getBoolean(KEY_FREE_BANNER_DISMISSED, false),
-            sessionSize = sp.getInt(KEY_SESSION_SIZE, 12).coerceIn(6, 30),
-            newPerDay = sp.getInt(KEY_NEW_PER_DAY, 5).coerceIn(0, 20),
-            typingQuestions = sp.getBoolean(KEY_TYPING_QUESTIONS, true),
-            backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
-            lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
-            backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty()
-        )
-    }
-
-    fun getApiKey(): String {
-        val key = secretStore.getApiKey()
-        if (secretStore.hasDecryptError()) {
-            _settings.update { it.copy(apiKeyError = true) }
-        }
-        return key
-    }
-
-    fun setApiKey(key: String): Boolean {
-        val persisted = secretStore.setApiKey(key)
-        _settings.update {
-            it.copy(
-                hasApiKey = key.isNotBlank(),
-                apiKeyError = false,
-                apiKeyMemoryOnly = secretStore.isMemoryOnly()
-            )
-        }
-        return persisted
-    }
-
-    fun getModel(): String = _settings.value.model
-    fun setModel(model: String) {
-        val clean = model.trim().ifEmpty { DEFAULT_MODEL }
-        sp.edit().putString(KEY_MODEL, clean).apply()
-        _settings.update { it.copy(model = clean) }
-    }
-
-    fun setOnlineEnrichment(v: Boolean) {
-        sp.edit().putBoolean(KEY_ONLINE_ENRICHMENT, v).apply()
-        _settings.update { it.copy(onlineEnrichment = v) }
-    }
-
-    fun setAutoSave(v: Boolean) {
-        sp.edit().putBoolean(KEY_AUTO_SAVE, v).apply()
-        _settings.update { it.copy(autoSave = v) }
-    }
-
-    fun setAutoSpeak(v: Boolean) {
-        sp.edit().putBoolean(KEY_AUTO_SPEAK, v).apply()
-        _settings.update { it.copy(autoSpeak = v) }
-    }
-
-    fun setReminderEnabled(v: Boolean) {
-        sp.edit().putBoolean(KEY_REMINDER_ENABLED, v).apply()
-        _settings.update { it.copy(reminderEnabled = v) }
-    }
-
-    fun setReminderHour(hour: Int) {
-        val clamped = hour.coerceIn(0, 23)
-        sp.edit().putInt(KEY_REMINDER_HOUR, clamped).apply()
-        _settings.update { it.copy(reminderHour = clamped) }
-    }
-
-    fun setSortMode(mode: SortMode) {
-        sp.edit().putString(KEY_SORT, mode.name).apply()
-        _settings.update { it.copy(sortMode = mode) }
-    }
-
-    fun setFlashReverse(v: Boolean) {
-        sp.edit().putBoolean(KEY_FLASH_REVERSE, v).apply()
-        _settings.update { it.copy(flashReverse = v) }
-    }
-
-    fun setSpeechRate(rate: Float) {
-        val clamped = rate.coerceIn(0.6f, 1.4f)
-        sp.edit().putFloat(KEY_SPEECH_RATE, clamped).apply()
-        _settings.update { it.copy(speechRate = clamped) }
-    }
-
-    fun setThemeMode(mode: ThemeMode) {
-        sp.edit().putString(KEY_THEME_MODE, mode.name).apply()
-        _settings.update { it.copy(themeMode = mode) }
-    }
-
-    fun setDailyGoal(goal: Int) {
-        val clamped = goal.coerceIn(5, 50)
-        sp.edit().putInt(KEY_DAILY_GOAL, clamped).apply()
-        _settings.update { it.copy(dailyGoal = clamped) }
-    }
-
-    fun setFreeBannerDismissed(v: Boolean) {
-        sp.edit().putBoolean(KEY_FREE_BANNER_DISMISSED, v).apply()
-        _settings.update { it.copy(freeBannerDismissed = v) }
-    }
-
-    fun setSessionSize(size: Int) {
-        val clamped = size.coerceIn(6, 30)
-        sp.edit().putInt(KEY_SESSION_SIZE, clamped).apply()
-        _settings.update { it.copy(sessionSize = clamped) }
-    }
-
-    fun setNewPerDay(count: Int) {
-        val clamped = count.coerceIn(0, 20)
-        sp.edit().putInt(KEY_NEW_PER_DAY, clamped).apply()
-        _settings.update { it.copy(newPerDay = clamped) }
-    }
-
-    fun setTypingQuestions(v: Boolean) {
-        sp.edit().putBoolean(KEY_TYPING_QUESTIONS, v).apply()
-        _settings.update { it.copy(typingQuestions = v) }
-    }
-
-    /** Boş metin otomatik yedeği kapatır. */
-    fun setBackupFolder(uri: String) {
-        sp.edit().putString(KEY_BACKUP_FOLDER, uri).remove(KEY_BACKUP_ERROR).apply()
-        _settings.update { it.copy(backupFolder = uri, backupError = "") }
-    }
-
-    fun setBackupSuccess(at: Long) {
-        sp.edit().putLong(KEY_LAST_BACKUP_AT, at).remove(KEY_BACKUP_ERROR).apply()
-        _settings.update { it.copy(lastBackupAt = at, backupError = "") }
-    }
-
-    fun setBackupError(message: String) {
-        sp.edit().putString(KEY_BACKUP_ERROR, message).apply()
-        _settings.update { it.copy(backupError = message) }
-    }
-
-    companion object {
-        const val PREF_NAME = "snapword_prefs"
-        private const val KEY_MODEL = "gemini_model"
-        private const val KEY_ONLINE_ENRICHMENT = "online_enrichment"
-        private const val KEY_AUTO_SAVE = "auto_save"
-        private const val KEY_AUTO_SPEAK = "auto_speak"
-        private const val KEY_REMINDER_ENABLED = "reminder_enabled"
-        private const val KEY_REMINDER_HOUR = "reminder_hour"
-        private const val KEY_SORT = "sort_mode"
-        private const val KEY_FLASH_REVERSE = "flash_reverse"
-        private const val KEY_SPEECH_RATE = "speech_rate"
-        private const val KEY_THEME_MODE = "theme_mode"
-        private const val KEY_DAILY_GOAL = "daily_goal"
-        private const val KEY_FREE_BANNER_DISMISSED = "free_banner_dismissed"
-        private const val KEY_SESSION_SIZE = "session_size"
-        private const val KEY_NEW_PER_DAY = "new_per_day"
-        private const val KEY_TYPING_QUESTIONS = "typing_questions"
-        private const val KEY_BACKUP_FOLDER = "backup_folder"
-        private const val KEY_LAST_BACKUP_AT = "last_backup_at"
-        private const val KEY_BACKUP_ERROR = "backup_error"
-
-        const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
-        val SUGGESTED_MODELS = listOf("gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-31b-it")
-        val FALLBACK_MODELS = listOf("gemini-3.5-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash")
-
-        private val DEPRECATED_MODELS = setOf(
-            "gemini-2.5-flash",
-            "gemini-2.5-pro",
-            "gemini-2.5-flash-lite",
-            "gemini-2.0-flash",
-            "gemini-2.0-flash-lite",
-            "gemini-3.5-flash"
-        )
-    }
+    suspend fun incrementCorrect(wordId: Long)
+    suspend fun incrementWrong(wordId: Long)
+    suspend fun decrementCorrect(wordId: Long)
+    suspend fun decrementWrong(wordId: Long)
 }
 ```
 
-## `app/src/main/java/com/snapword/app/data/repository/WordRepository.kt`
+## `core/src/main/kotlin/com/snapword/app/data/repository/WordRepository.kt`
 ```kotlin
 package com.snapword.app.data.repository
 
-import com.snapword.app.data.local.DailyReviewStatRow
-import com.snapword.app.data.local.ReviewLogEntity
-import com.snapword.app.data.local.WordDao
-import com.snapword.app.data.local.toEntity
+import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.local.WordStore
 import com.snapword.app.domain.BackupReview
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.DayActivity
@@ -2958,20 +2228,18 @@ private data class StatsLists(
 )
 
 private data class StatsReviews(
-    val daily: List<DailyReviewStatRow>,
+    val daily: List<DailyReviewStat>,
     val creationDays: List<String>
 )
 
 class WordRepository(
-    private val dao: WordDao,
+    private val store: WordStore,
     private val txRunner: TransactionRunner = DirectTransactionRunner,
     private val onWidgetRefresh: () -> Unit = {}
 ) {
-    fun observeAllWords(): Flow<List<WordEntry>> =
-        dao.observeAllWords().map { list -> list.map { it.toDomain() } }
+    fun observeAllWords(): Flow<List<WordEntry>> = store.observeAllWords()
 
-    fun observeById(id: Long): Flow<WordEntry?> =
-        dao.observeById(id).map { it?.toDomain() }
+    fun observeById(id: Long): Flow<WordEntry?> = store.observeById(id)
 
     fun observeWords(
         query: String,
@@ -2983,9 +2251,9 @@ class WordRepository(
         val ftsQuery = if (trimmed.isNotEmpty()) SearchFold.toFtsQuery(trimmed) else ""
         val useFts = ftsQuery.isNotEmpty()
         val sourceFlow = if (useFts) {
-            dao.observeFtsSearch(ftsQuery).map { it.map { e -> e.toDomain() } }
+            store.observeFtsSearch(ftsQuery)
         } else {
-            dao.observeAllWords().map { it.map { e -> e.toDomain() } }
+            store.observeAllWords()
         }
 
         val foldQuery = if (!useFts) SearchFold.fold(trimmed) else ""
@@ -3033,31 +2301,31 @@ class WordRepository(
             }
         }
         val countsFlow = combine(
-            dao.observeTotalCount(),
-            dao.observeLearnedCount(),
-            minuteTicker.flatMapLatest { now -> dao.observeDueCount(now) }
+            store.observeTotalCount(),
+            store.observeLearnedCount(),
+            minuteTicker.flatMapLatest { now -> store.observeDueCount(now) }
         ) { total, learned, due ->
             StatsCounts(total = total, learned = learned, due = due)
         }
 
         val listsFlow = combine(
-            dao.observeMostLooked(),
-            dao.observeHardest(),
-            dao.observeNonEmptyTags()
+            store.observeMostLooked(),
+            store.observeHardest(),
+            store.observeNonEmptyTags()
         ) { mostLooked, hardest, rawTags ->
             val tags = rawTags.flatMap { WordFormat.tagList(it) }
                 .distinctBy { SearchFold.fold(it) }
                 .sortedBy { SearchFold.fold(it) }
             StatsLists(
-                mostLooked = mostLooked.map { it.toDomain() },
-                hardest = hardest.map { it.toDomain() },
+                mostLooked = mostLooked,
+                hardest = hardest,
                 allTags = tags
             )
         }
 
         val reviewsFlow = combine(
-            dao.observeDailyReviewStats(),
-            dao.observeWordCreationDays()
+            store.observeDailyReviewStats(),
+            store.observeWordCreationDays()
         ) { daily, creationDays ->
             StatsReviews(daily = daily, creationDays = creationDays)
         }
@@ -3113,7 +2381,7 @@ class WordRepository(
 
     /** Bugün ilk kez çalışılan kelime sayısı; günlük yeni kelime sınırı buna göre işler. */
     suspend fun countIntroducedToday(now: Long = System.currentTimeMillis()): Int =
-        dao.observeIntroducedSince(startOfDay(now)).first()
+        store.observeIntroducedSince(startOfDay(now)).first()
 
     /** Ana sayfa ve widget için oturum özeti. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -3126,9 +2394,9 @@ class WordRepository(
         }
         return ticker.flatMapLatest { now ->
             combine(
-                dao.observeDueReviewCount(now),
-                dao.observeUnseenCount(now),
-                dao.observeIntroducedSince(startOfDay(now))
+                store.observeDueReviewCount(now),
+                store.observeUnseenCount(now),
+                store.observeIntroducedSince(startOfDay(now))
             ) { due, unseen, introduced ->
                 SessionPlanner.counts(due, unseen, newPerDay - introduced, size)
             }
@@ -3141,26 +2409,26 @@ class WordRepository(
     }
 
     suspend fun findByWord(word: String): WordEntry? =
-        dao.findByWordLower(SearchFold.normalizeKey(word))?.toDomain()
+        store.findByWordLower(SearchFold.normalizeKey(word))
 
-    suspend fun getById(id: Long): WordEntry? = dao.getById(id)?.toDomain()
+    suspend fun getById(id: Long): WordEntry? = store.getById(id)
 
     suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long> =
-        dao.getPendingWordIds(before, limit)
+        store.getPendingWordIds(before, limit)
 
     suspend fun requeueFailed() = withContext(Dispatchers.IO) {
-        txRunner.run { dao.requeueFailed() }
+        txRunner.run { store.requeueFailed() }
     }
 
     suspend fun getAllWordsOnce(): List<WordEntry> =
-        dao.getAllWordsOnce().map { it.toDomain() }
+        store.getAllWordsOnce()
 
     suspend fun getDueWordsOnce(now: Long = System.currentTimeMillis()): List<WordEntry> =
-        dao.getDueWordsOnce(now).map { it.toDomain() }
+        store.getDueWordsOnce(now)
 
     suspend fun getRandomWord(excludeId: Long = -1L): WordEntry? =
-        (if (excludeId > 0) dao.getRandomWordExcluding(excludeId) else null)?.toDomain()
-            ?: dao.getAnyRandomWord()?.toDomain()
+        (if (excludeId > 0) store.getRandomWordExcluding(excludeId) else null)
+            ?: store.getAnyRandomWord()
 
     suspend fun upsertWord(
         entry: WordEntry,
@@ -3169,7 +2437,7 @@ class WordRepository(
     ): UpsertResult = withContext(Dispatchers.IO) {
         val result = txRunner.run {
             val now = System.currentTimeMillis()
-            val existing = dao.findByWordLower(SearchFold.normalizeKey(entry.word))?.toDomain()
+            val existing = store.findByWordLower(SearchFold.normalizeKey(entry.word))
             if (existing != null) {
                 val merged = if (overwriteContent) {
                     WordFormat.mergeWordFields(existing, entry, preferEnrichment = true).copy(
@@ -3188,7 +2456,7 @@ class WordRepository(
                     )
                 }
                 val finalEntry = if (incrementLookup) registerLookupOn(merged, now) else merged
-                dao.updateWord(finalEntry.toEntity())
+                store.updateWord(finalEntry)
                 UpsertResult(
                     id = existing.id,
                     lookupCount = finalEntry.lookupCount,
@@ -3209,7 +2477,7 @@ class WordRepository(
                     srsEase = Srs.DEFAULT_EASE,
                     srsReps = 0
                 )
-                val id = dao.insertWord(fresh.toEntity())
+                val id = store.insertWord(fresh)
                 UpsertResult(id = id, lookupCount = 1, wasExisting = false, previous = null)
             }
         }
@@ -3232,7 +2500,7 @@ class WordRepository(
         targetEnrichState: String = WordEntry.ENRICH_DONE
     ): WordEntry? = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
-            val row = dao.getById(baseId)?.toDomain() ?: return@run null
+            val row = store.getById(baseId) ?: return@run null
             val nextState = if (row.enrichState == WordEntry.ENRICH_DONE) {
                 WordEntry.ENRICH_DONE
             } else {
@@ -3240,7 +2508,7 @@ class WordRepository(
             }
             if (SearchFold.normalizeKey(ai.word) != SearchFold.normalizeKey(row.word)) {
                 if (row.enrichState != nextState) {
-                    dao.updateWord(row.copy(enrichState = nextState).toEntity())
+                    store.updateWord(row.copy(enrichState = nextState))
                 }
                 return@run row.copy(enrichState = nextState)
             }
@@ -3257,7 +2525,7 @@ class WordRepository(
                 updatedAt = row.updatedAt,
                 enrichState = nextState
             )
-            dao.updateWord(merged.toEntity())
+            store.updateWord(merged)
             merged
         }
         if (updated != null) requestWidgetRefresh()
@@ -3275,7 +2543,7 @@ class WordRepository(
         targetEnrichState: String = WordEntry.ENRICH_DONE
     ): WordEntry? = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
-            val row = dao.getById(wordId)?.toDomain() ?: return@run null
+            val row = store.getById(wordId) ?: return@run null
             if (SearchFold.normalizeKey(fresh.word) != SearchFold.normalizeKey(row.word)) {
                 return@run row
             }
@@ -3302,7 +2570,7 @@ class WordRepository(
                 enrichState = nextState,
                 updatedAt = System.currentTimeMillis()
             )
-            dao.updateWord(merged.toEntity())
+            store.updateWord(merged)
             merged
         }
         if (updated != null) requestWidgetRefresh()
@@ -3312,7 +2580,7 @@ class WordRepository(
     suspend fun insertManualIfAbsent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
         val inserted = txRunner.run {
             val key = SearchFold.normalizeKey(entry.word)
-            if (dao.findByWordLower(key) != null) return@run false
+            if (store.findByWordLower(key) != null) return@run false
             val now = System.currentTimeMillis()
             val fresh = entry.copy(
                 id = 0L,
@@ -3327,7 +2595,7 @@ class WordRepository(
                 srsEase = Srs.DEFAULT_EASE,
                 srsReps = 0
             )
-            dao.insertWord(fresh.toEntity())
+            store.insertWord(fresh)
             true
         }
         if (inserted) requestWidgetRefresh()
@@ -3336,18 +2604,18 @@ class WordRepository(
 
     suspend fun markEnrichState(id: Long, state: String) = withContext(Dispatchers.IO) {
         txRunner.run {
-            val row = dao.getById(id)?.toDomain() ?: return@run
+            val row = store.getById(id) ?: return@run
             if (row.enrichState != state) {
-                dao.updateWord(row.copy(enrichState = state).toEntity())
+                store.updateWord(row.copy(enrichState = state))
             }
         }
     }
 
     suspend fun registerLookup(id: Long): UpsertResult? = withContext(Dispatchers.IO) {
         val result = txRunner.run {
-            val existing = dao.getById(id)?.toDomain() ?: return@run null
+            val existing = store.getById(id) ?: return@run null
             val updated = registerLookupOn(existing, System.currentTimeMillis())
-            dao.updateWord(updated.toEntity())
+            store.updateWord(updated)
             UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
         }
         if (result != null) requestWidgetRefresh()
@@ -3378,9 +2646,9 @@ class WordRepository(
 
     suspend fun updateWordContent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
         val ok = txRunner.run {
-            val other = dao.findByWordLower(SearchFold.normalizeKey(entry.word))
+            val other = store.findByWordLower(SearchFold.normalizeKey(entry.word))
             if (other != null && other.id != entry.id) return@run false
-            val current = dao.getById(entry.id)?.toDomain() ?: return@run false
+            val current = store.getById(entry.id) ?: return@run false
             val merged = current.copy(
                 word = entry.word.trim(),
                 phonetic = entry.phonetic.trim(),
@@ -3396,7 +2664,7 @@ class WordRepository(
                 contextSentence = entry.contextSentence.trim(),
                 updatedAt = System.currentTimeMillis()
             )
-            dao.updateWord(merged.toEntity())
+            store.updateWord(merged)
             true
         }
         if (ok) requestWidgetRefresh()
@@ -3405,7 +2673,7 @@ class WordRepository(
 
     suspend fun setLearned(id: Long, learned: Boolean) = withContext(Dispatchers.IO) {
         val changed = txRunner.run {
-            val e = dao.getById(id)?.toDomain() ?: return@run false
+            val e = store.getById(id) ?: return@run false
             val now = System.currentTimeMillis()
             val updated = if (learned) {
                 val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
@@ -3419,7 +2687,7 @@ class WordRepository(
             } else {
                 e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
             }
-            dao.updateWord(updated.toEntity())
+            store.updateWord(updated)
             true
         }
         if (changed) requestWidgetRefresh()
@@ -3427,8 +2695,8 @@ class WordRepository(
 
     suspend fun setSuspended(id: Long, suspended: Boolean) = withContext(Dispatchers.IO) {
         val changed = txRunner.run {
-            val e = dao.getById(id)?.toDomain() ?: return@run false
-            dao.updateWord(e.copy(suspended = suspended, updatedAt = System.currentTimeMillis()).toEntity())
+            val e = store.getById(id) ?: return@run false
+            store.updateWord(e.copy(suspended = suspended, updatedAt = System.currentTimeMillis()))
             true
         }
         if (changed) requestWidgetRefresh()
@@ -3438,7 +2706,7 @@ class WordRepository(
         val updated = txRunner.run {
             val now = System.currentTimeMillis()
             // Kelime bu arada silindiyse sahipsiz inceleme kaydı oluşturma
-            val current = dao.getById(entry.id)?.toDomain() ?: return@run entry
+            val current = store.getById(entry.id) ?: return@run entry
             val r = Srs.schedule(current, grade, now)
             val correct = grade != Srs.Grade.AGAIN
             val next = current.copy(
@@ -3451,9 +2719,9 @@ class WordRepository(
                 correctCount = current.correctCount + if (correct) 1 else 0,
                 wrongCount = current.wrongCount + if (correct) 0 else 1
             )
-            dao.updateWord(next.toEntity())
-            dao.insertReview(
-                ReviewLogEntity(
+            store.updateWord(next)
+            store.insertReview(
+                ReviewRecord(
                     wordId = entry.id,
                     reviewedAt = now,
                     correct = correct,
@@ -3472,8 +2740,8 @@ class WordRepository(
     suspend fun undoReview(previous: WordEntry) = withContext(Dispatchers.IO) {
         txRunner.run {
             // Yalnızca SRS alanlarını geri al; aradaki düzenleme ve AI içeriği korunur
-            val row = dao.getById(previous.id)?.toDomain() ?: return@run
-            dao.updateWord(
+            val row = store.getById(previous.id) ?: return@run
+            store.updateWord(
                 row.copy(
                     learned = previous.learned,
                     srsInterval = previous.srsInterval,
@@ -3483,19 +2751,19 @@ class WordRepository(
                     lastReviewedAt = previous.lastReviewedAt,
                     correctCount = previous.correctCount,
                     wrongCount = previous.wrongCount
-                ).toEntity()
+                )
             )
-            dao.deleteLatestReviewForWord(previous.id)
+            store.deleteLatestReviewForWord(previous.id)
         }
         requestWidgetRefresh()
     }
 
     suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(Dispatchers.IO) {
         txRunner.run {
-            if (dao.getById(wordId) == null) return@run
-            if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
-            dao.insertReview(
-                ReviewLogEntity(
+            if (store.getById(wordId) == null) return@run
+            if (correct) store.incrementCorrect(wordId) else store.incrementWrong(wordId)
+            store.insertReview(
+                ReviewRecord(
                     wordId = wordId,
                     reviewedAt = System.currentTimeMillis(),
                     correct = correct,
@@ -3507,21 +2775,21 @@ class WordRepository(
 
     suspend fun undoPracticeAnswer(wordId: Long, wasCorrect: Boolean) = withContext(Dispatchers.IO) {
         txRunner.run {
-            if (wasCorrect) dao.decrementCorrect(wordId) else dao.decrementWrong(wordId)
-            dao.deleteLatestReviewForWord(wordId)
+            if (wasCorrect) store.decrementCorrect(wordId) else store.decrementWrong(wordId)
+            store.deleteLatestReviewForWord(wordId)
         }
     }
 
     suspend fun deleteWord(id: Long) = withContext(Dispatchers.IO) {
         txRunner.run {
-            dao.deleteWordById(id)
+            store.deleteWordById(id)
         }
         requestWidgetRefresh()
     }
 
     suspend fun restoreWord(entry: WordEntry) = withContext(Dispatchers.IO) {
         txRunner.run {
-            dao.upsertRestore(entry.toEntity())
+            store.upsertRestore(entry)
         }
         requestWidgetRefresh()
     }
@@ -3531,8 +2799,8 @@ class WordRepository(
         var updated = 0
         var skipped = 0
         val now = System.currentTimeMillis()
-        val existingByKey = dao.getAllWordsOnce()
-            .associateByTo(HashMap()) { it.wordLower }
+        val existingByKey = store.getAllWordsOnce()
+            .associateByTo(HashMap()) { SearchFold.normalizeKey(it.word) }
 
         for (chunk in entries.chunked(200)) {
             txRunner.run {
@@ -3553,12 +2821,12 @@ class WordRepository(
                             createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
                             updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
                             dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
-                        ).toEntity()
-                        val id = dao.insertWord(freshEntity)
+                        )
+                        val id = store.insertWord(freshEntity)
                         existingByKey[key] = freshEntity.copy(id = id)
                         added++
                     } else {
-                        val existing = existingEntity.toDomain()
+                        val existing = existingEntity
                         val mergedEnrichState = if (
                             existing.enrichState == WordEntry.ENRICH_DONE ||
                             incoming.enrichState == WordEntry.ENRICH_DONE
@@ -3591,8 +2859,8 @@ class WordRepository(
                                 lookupCount = maxOf(existing.lookupCount, incoming.lookupCount)
                             )
                         }
-                        val mergedEntity = merged.toEntity()
-                        dao.updateWord(mergedEntity)
+                        val mergedEntity = merged
+                        store.updateWord(mergedEntity)
                         existingByKey[key] = mergedEntity
                         updated++
                     }
@@ -3604,8 +2872,8 @@ class WordRepository(
     }
 
     suspend fun getBackupReviewsOnce(): List<BackupReview> = withContext(Dispatchers.IO) {
-        val wordById = dao.getAllWordsOnce().associate { it.id to it.word }
-        dao.getAllReviewsOnce().mapNotNull { r ->
+        val wordById = store.getAllWordsOnce().associate { it.id to it.word }
+        store.getAllReviewsOnce().mapNotNull { r ->
             val word = wordById[r.wordId] ?: return@mapNotNull null
             BackupReview(
                 word = word,
@@ -3623,7 +2891,7 @@ class WordRepository(
         val wordStats = importWords(backup.words)
         if (backup.reviews.isEmpty()) return@withContext wordStats
 
-        val idByKey = dao.getAllWordsOnce().associate { it.wordLower to it.id }
+        val idByKey = store.getAllWordsOnce().associate { SearchFold.normalizeKey(it.word) to it.id }
         val seen = HashSet<Triple<Long, Long, String>>()
         var reviewsAdded = 0
 
@@ -3634,10 +2902,10 @@ class WordRepository(
                     if (rev.reviewedAt <= 0L) continue
                     val kind = rev.kind.ifBlank { "review" }
                     if (!seen.add(Triple(wordId, rev.reviewedAt, kind))) continue
-                    if (dao.countMatchingReview(wordId, rev.reviewedAt, kind) > 0) continue
+                    if (store.countMatchingReview(wordId, rev.reviewedAt, kind) > 0) continue
                     val ease = rev.ease.takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
-                    dao.insertReview(
-                        ReviewLogEntity(
+                    store.insertReview(
+                        ReviewRecord(
                             wordId = wordId,
                             reviewedAt = rev.reviewedAt,
                             correct = rev.correct,
@@ -3660,13 +2928,11 @@ class WordRepository(
 }
 ```
 
-## `app/src/main/java/com/snapword/app/data/repository/TranslationPipeline.kt`
+## `core/src/main/kotlin/com/snapword/app/data/repository/TranslationPipeline.kt`
 ```kotlin
 package com.snapword.app.data.repository
 
 import com.snapword.app.data.local.DictHit
-import com.snapword.app.data.local.OfflineDictionary
-import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
@@ -3760,22 +3026,6 @@ class TranslationPipeline(
     private val popupTimeoutMs: Long = 12_000L,
     private val turkishCandidates: suspend (String) -> List<DictHit> = { emptyList() }
 ) {
-    constructor(
-        repository: WordRepository,
-        offlineDictionary: OfflineDictionary,
-        prefs: PrefsStore,
-        onScheduleDeferredEnrich: (Long) -> Unit = {},
-        onScheduleDelayedSweep: () -> Unit = {}
-    ) : this(
-        repository = repository,
-        offlineLookup = { offlineDictionary.lookup(it) },
-        apiKeyProvider = { prefs.getApiKey() },
-        modelProvider = { prefs.getModel() },
-        onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
-        onScheduleDeferredEnrich = onScheduleDeferredEnrich,
-        onScheduleDelayedSweep = onScheduleDelayedSweep,
-        turkishCandidates = { offlineDictionary.turkishCandidates(it) }
-    )
 
     fun lookupAndEnrich(
         rawText: String,
@@ -4227,7 +3477,27 @@ class TranslationPipeline(
 }
 ```
 
-## `app/src/main/java/com/snapword/app/data/remote/HttpClientFactory.kt`
+## `core/src/main/kotlin/com/snapword/app/data/remote/ModelCatalog.kt`
+```kotlin
+package com.snapword.app.data.remote
+
+object ModelCatalog {
+    const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
+    val SUGGESTED_MODELS = listOf("gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-31b-it")
+    val FALLBACK_MODELS = listOf("gemini-3.5-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash")
+
+    val DEPRECATED_MODELS = setOf(
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite",
+        "gemini-3.5-flash"
+    )
+}
+```
+
+## `core/src/main/kotlin/com/snapword/app/data/remote/HttpClientFactory.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
@@ -4246,7 +3516,7 @@ object HttpClientFactory {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/data/remote/OkHttpExt.kt`
+## `core/src/main/kotlin/com/snapword/app/data/remote/OkHttpExt.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
@@ -4326,11 +3596,10 @@ fun Throwable.isNetworkOfflineError(): Boolean = when (this) {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/data/remote/GeminiTranslator.kt`
+## `core/src/main/kotlin/com/snapword/app/data/remote/GeminiTranslator.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
-import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.domain.optString
@@ -4407,7 +3676,7 @@ object GeminiTranslator {
         model.trim()
             .removePrefix("models/")
             .replace(Regex("[^a-zA-Z0-9._-]"), "")
-            .ifEmpty { PrefsStore.DEFAULT_MODEL }
+            .ifEmpty { ModelCatalog.DEFAULT_MODEL }
 
     /** Gemma / düşünen modellerin metne sızdırabileceği `<thought>...</thought>` bloklarını temizler. */
     fun stripThoughtTags(raw: String): String = raw
@@ -4578,7 +3847,7 @@ object GeminiTranslator {
         client: OkHttpClient,
         parse: (String) -> T
     ): Pair<T, String> {
-        val allModels = (listOf(preferredModel) + PrefsStore.FALLBACK_MODELS).distinct()
+        val allModels = (listOf(preferredModel) + ModelCatalog.FALLBACK_MODELS).distinct()
         val now = System.currentTimeMillis()
         val activeModels = allModels.filter { (rateLimitedUntil[it] ?: 0L) <= now }
         val modelsToTry = activeModels.ifEmpty { allModels }
@@ -4999,7 +4268,7 @@ object GeminiTranslator {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/data/remote/FreeTranslator.kt`
+## `core/src/main/kotlin/com/snapword/app/data/remote/FreeTranslator.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
@@ -5362,30 +4631,20 @@ object FreeTranslator {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/worker/EnrichWordWorker.kt`
+## `core/src/main/kotlin/com/snapword/app/worker/EnrichExecutor.kt`
 ```kotlin
 package com.snapword.app.worker
 
-import android.content.Context
-import androidx.work.Constraints
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.WorkerParameters
-import androidx.work.workDataOf
-import com.snapword.app.SnapWordApp
-import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.suspendRunCatching
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal enum class EnrichStepOutcome {
+enum class EnrichStepOutcome {
     DONE,
     PARTIAL_PENDING_RETRY,
     RETRYABLE_ERROR,
@@ -5393,27 +4652,16 @@ internal enum class EnrichStepOutcome {
     WORD_ERROR
 }
 
-internal enum class SweepOutcome {
+enum class SweepOutcome {
     DONE,
     RETRY,
     STOP
 }
 
-internal object EnrichExecutor {
+object EnrichExecutor {
     private const val AI_TIMEOUT_MS = 8_000L
     private const val FREE_FALLBACK_TIMEOUT_MS = 4_000L
     private const val FREE_ONLY_TIMEOUT_MS = 10_000L
-
-    suspend fun enrichRow(
-        row: WordEntry,
-        repo: WordRepository,
-        prefs: PrefsStore
-    ): EnrichStepOutcome = enrichRow(
-        row = row,
-        repo = repo,
-        apiKey = prefs.getApiKey(),
-        model = prefs.getModel()
-    )
 
     suspend fun enrichRow(
         row: WordEntry,
@@ -5444,7 +4692,6 @@ internal object EnrichExecutor {
                 }
             }
             if (aiEntry != null) {
-                // N4: Untouched offline rows (createdAt == updatedAt) get full AI enrichment; edited rows are preserved.
                 repo.applyEnrichment(
                     baseId = row.id,
                     expectedUpdatedAt = row.updatedAt,
@@ -5465,7 +4712,6 @@ internal object EnrichExecutor {
                 return EnrichStepOutcome.RETRYABLE_ERROR
             }
 
-            // S5: Distinguish transient/rate-limit/timeout service errors from per-word failures (filter/bad parse).
             val serviceIssue = aiErr == null || tx?.isRateLimit == true || tx?.isTransient == true
 
             var freeErr: Throwable? = null
@@ -5480,7 +4726,6 @@ internal object EnrichExecutor {
             }
             if (freeEntry != null) {
                 return if (!serviceIssue) {
-                    // Word rejected/filtered by Gemini, enriched via FreeTranslator -> finalize as DONE.
                     repo.applyEnrichment(
                         baseId = row.id,
                         expectedUpdatedAt = row.updatedAt,
@@ -5491,7 +4736,6 @@ internal object EnrichExecutor {
                     )
                     EnrichStepOutcome.DONE
                 } else {
-                    // Service issue (429/5xx/timeout): save FreeTranslator fallback but keep PENDING for later AI pass.
                     repo.applyEnrichment(
                         baseId = row.id,
                         expectedUpdatedAt = row.updatedAt,
@@ -5553,11 +4797,6 @@ internal object EnrichExecutor {
         }
     }
 
-    /**
-     * Runs sequential enrichment sweep over [ids].
-     * Returns `true` if caller should retry due to a service/network/quota error, `false` otherwise.
-     * S5: WORD_ERROR advances to the next word so one problematic entry never blocks the queue.
-     */
     suspend fun runSweep(
         ids: List<Long>,
         repo: WordRepository,
@@ -5571,12 +4810,10 @@ internal object EnrichExecutor {
             when (enrichOne(row)) {
                 EnrichStepOutcome.DONE -> {
                     if (index < ids.lastIndex && delayBetweenMs > 0L) {
-                        kotlinx.coroutines.delay(delayBetweenMs)
+                        delay(delayBetweenMs)
                     }
                 }
-                EnrichStepOutcome.WORD_ERROR -> {
-                    // Continue past this word so remaining queue items are still processed.
-                }
+                EnrichStepOutcome.WORD_ERROR -> Unit
                 EnrichStepOutcome.CONFIG_ERROR -> return SweepOutcome.STOP
                 EnrichStepOutcome.PARTIAL_PENDING_RETRY,
                 EnrichStepOutcome.RETRYABLE_ERROR -> return SweepOutcome.RETRY
@@ -5585,6 +4822,2166 @@ internal object EnrichExecutor {
         return SweepOutcome.DONE
     }
 }
+```
+
+## `core/src/main/kotlin/com/snapword/app/ui/screens/DailySessionController.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.AnswerChecker
+import com.snapword.app.domain.study.Question
+import com.snapword.app.domain.study.QuestionFactory
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.domain.study.SessionItem
+import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.Verdict
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.random.Random
+
+data class SessionConfig(
+    val size: Int = 12,
+    val newPerDay: Int = 5,
+    val typingEnabled: Boolean = true
+)
+
+data class DailySessionUiState(
+    val loading: Boolean = true,
+    val finished: Boolean = false,
+    val error: String? = null,
+    val question: Question? = null,
+    val isNew: Boolean = false,
+    /** Her soruda artar; aynı kelime tekrar gelse de arayüzün alanlarını sıfırlar. */
+    val questionSeq: Int = 0,
+    val completed: Int = 0,
+    val planned: Int = 0,
+    /** null iken cevap bekleniyor, doluyken sonuç gösteriliyor. */
+    val verdict: Verdict? = null,
+    val answer: String = "",
+    val hintShown: Boolean = false,
+    val revealed: Boolean = false,
+    val firstTryCorrect: Int = 0,
+    val newWords: Int = 0,
+    val struggled: List<WordEntry> = emptyList()
+)
+
+class DailySessionController(
+    private val scope: CoroutineScope,
+    private val repository: WordRepository,
+    private val config: () -> SessionConfig,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val random: Random = Random.Default,
+    autoStart: Boolean = true
+) {
+
+    private val _state = MutableStateFlow(DailySessionUiState())
+    val state: StateFlow<DailySessionUiState> = _state.asStateFlow()
+
+    private val queue = ArrayDeque<SessionItem>()
+    private var factory = QuestionFactory(emptyList())
+    private var current: SessionItem? = null
+    private var alreadyKnown = false
+    private var job: Job? = null
+
+    init {
+        if (autoStart) start()
+    }
+
+    fun start() {
+        job?.cancel()
+        job = scope.launch {
+            _state.value = DailySessionUiState(questionSeq = _state.value.questionSeq)
+            guarded {
+                val cfg = config()
+                val words = repository.getAllWordsOnce()
+                val newLeft = cfg.newPerDay - repository.countIntroducedToday(clock())
+                factory = QuestionFactory(words, cfg.typingEnabled, random)
+                queue.clear()
+                queue.addAll(SessionPlanner.plan(words, clock(), newLeft, cfg.size))
+                _state.update { it.copy(planned = queue.size) }
+                showNext()
+            }
+        }
+    }
+
+    fun choose(option: String) {
+        val q = askable() ?: return
+        if (!q.kind.isChoice) return
+        settle(if (option == q.correctOption) Verdict.CORRECT else Verdict.WRONG, option)
+    }
+
+    fun submitTyped(text: String) {
+        val q = askable() ?: return
+        if (!q.kind.isTyped || text.isBlank()) return
+        settle(AnswerChecker.check(text, q.accepted, factory.knownWords), text.trim())
+    }
+
+    fun showHint() {
+        if (askable()?.kind?.isTyped == true) _state.update { it.copy(hintShown = true) }
+    }
+
+    fun reveal() {
+        if (askable()?.kind == QuestionKind.SELF) _state.update { it.copy(revealed = true) }
+    }
+
+    fun selfGrade(knew: Boolean) {
+        val q = askable() ?: return
+        if (q.kind != QuestionKind.SELF || !_state.value.revealed) return
+        settle(if (knew) Verdict.CORRECT else Verdict.WRONG, "")
+        next()
+    }
+
+    fun dontKnow() {
+        if (askable() != null) settle(Verdict.WRONG, "")
+    }
+
+    /** Yeni kelimeyi zaten bilen kullanıcı onu 4 gün ileri atar. */
+    fun alreadyKnowIt() {
+        if (askable() == null || current?.isNew != true) return
+        alreadyKnown = true
+        settle(Verdict.CORRECT, "")
+        next()
+    }
+
+    /** Yazılan cevap geçerli bir eş anlamlıysa kullanıcı kararı düzeltir. */
+    fun acceptAnyway() {
+        val s = _state.value
+        if (s.verdict == Verdict.WRONG && s.question?.kind?.isTyped == true && s.answer.isNotBlank()) {
+            _state.update { it.copy(verdict = Verdict.CORRECT) }
+        }
+    }
+
+    fun next() {
+        if (job?.isActive == true) return
+        val s = _state.value
+        val verdict = s.verdict ?: return
+        val item = current ?: return
+        val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
+        job = scope.launch {
+            guarded {
+                val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
+                record(item, updated, grade)
+                showNext()
+            }
+        }
+    }
+
+    private fun record(item: SessionItem, updated: WordEntry, grade: Srs.Grade) {
+        val failed = grade == Srs.Grade.AGAIN
+        val failures = item.failures + if (failed) 1 else 0
+        val askAgain = failed && failures < MAX_FAILURES
+        if (askAgain) {
+            queue.add(minOf(REQUEUE_GAP, queue.size), item.copy(entry = updated, failures = failures))
+        }
+        _state.update { s ->
+            s.copy(
+                completed = s.completed + if (askAgain) 0 else 1,
+                firstTryCorrect = s.firstTryCorrect + if (!failed && item.failures == 0) 1 else 0,
+                newWords = s.newWords + if (item.isNew && item.failures == 0) 1 else 0,
+                struggled = if (failed && item.failures == 0) s.struggled + updated else s.struggled
+            )
+        }
+    }
+
+    private suspend fun showNext() {
+        alreadyKnown = false
+        while (true) {
+            val item = queue.removeFirstOrNull()
+            if (item == null) {
+                current = null
+                _state.update { it.copy(loading = false, finished = true, question = null, verdict = null) }
+                return
+            }
+            val row = repository.getById(item.entry.id)
+            if (row == null || row.suspended) {
+                _state.update { it.copy(planned = (it.planned - 1).coerceAtLeast(0)) }
+                continue
+            }
+            current = item.copy(entry = row)
+            _state.update {
+                it.copy(
+                    loading = false,
+                    error = null,
+                    question = factory.create(row),
+                    isNew = item.isNew && item.failures == 0,
+                    questionSeq = it.questionSeq + 1,
+                    verdict = null,
+                    answer = "",
+                    hintShown = false,
+                    revealed = false
+                )
+            }
+            return
+        }
+    }
+
+    private fun askable(): Question? {
+        val s = _state.value
+        return s.question?.takeIf { s.verdict == null && job?.isActive != true }
+    }
+
+    private fun settle(verdict: Verdict, answer: String) {
+        _state.update { it.copy(verdict = verdict, answer = answer) }
+    }
+
+    private suspend fun guarded(block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            _state.update { it.copy(loading = false, error = "Oturum kaydedilemedi. Tekrar dene.") }
+        }
+    }
+
+    companion object {
+        private const val MAX_FAILURES = 3
+        private const val REQUEUE_GAP = 3
+    }
+}
+```
+
+## `core/src/main/kotlin/com/snapword/app/ui/popup/LookupController.kt`
+```kotlin
+package com.snapword.app.ui.popup
+
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.TextTokenizer
+import com.snapword.app.domain.UpsertResult
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class LookupUiState(
+    val rawInput: String = "",
+    val pickableWords: List<String> = emptyList(),
+    val activeQuery: String = "",
+    val sentenceMode: Boolean = false,
+    val waitingForClipboard: Boolean = false,
+    val clipboardNote: String? = null,
+    val event: LookupEvent? = null,
+    val sentenceEvent: SentenceLookupEvent? = null,
+    val lastUpsert: UpsertResult? = null,
+    val savedManually: Boolean = false,
+    val undone: Boolean = false,
+    val requestSeq: Int = 0
+)
+
+class LookupController(
+    private val scope: CoroutineScope,
+    private val repository: WordRepository,
+    private val pipeline: TranslationPipeline,
+    private val autoSaveProvider: () -> Boolean,
+    private val onScheduleDeferredEnrich: (Long) -> Unit = {},
+    private val onScheduleDelayedSweep: () -> Unit = {}
+) {
+
+    private val _state = MutableStateFlow(LookupUiState())
+    val state: StateFlow<LookupUiState> = _state.asStateFlow()
+
+    var hasRequest: Boolean = false
+        private set
+
+    private var lookupJob: Job? = null
+    private var sentenceJob: Job? = null
+    private var manualSavedMeta: Triple<Long, Long, Boolean>? = null
+    private var refreshedUnsaved: Boolean = false
+
+    fun openManualSearch(note: String? = null) {
+        deferUnfinished()
+        hasRequest = true
+        cancelJobs()
+        manualSavedMeta = null
+        refreshedUnsaved = false
+        _state.update {
+            LookupUiState(
+                clipboardNote = note,
+                requestSeq = it.requestSeq + 1
+            )
+        }
+    }
+
+    fun startWithText(rawText: String) {
+        deferUnfinished()
+        hasRequest = true
+        val trimmed = rawText.trim()
+        val pickable = if (TextTokenizer.shouldOfferWordPicker(trimmed)) {
+            TextTokenizer.extractPickableWords(trimmed)
+        } else {
+            emptyList()
+        }
+        cancelJobs()
+        manualSavedMeta = null
+        refreshedUnsaved = false
+        _state.update {
+            LookupUiState(
+                rawInput = trimmed,
+                pickableWords = pickable,
+                activeQuery = if (pickable.isEmpty()) trimmed else "",
+                waitingForClipboard = false,
+                clipboardNote = null,
+                requestSeq = it.requestSeq + 1
+            )
+        }
+        if (pickable.isEmpty() && trimmed.isNotEmpty()) {
+            launchLookup(
+                query = trimmed,
+                contextSentence = "",
+                forceRefresh = false,
+                refreshWordId = null
+            )
+        }
+    }
+
+    fun startWaitingForClipboard() {
+        deferUnfinished()
+        hasRequest = true
+        cancelJobs()
+        manualSavedMeta = null
+        refreshedUnsaved = false
+        _state.update {
+            LookupUiState(
+                waitingForClipboard = true,
+                requestSeq = it.requestSeq + 1
+            )
+        }
+    }
+
+    fun onClipboardResolved(text: String) {
+        if (text.isNotBlank()) {
+            startWithText(text)
+        } else {
+            _state.update { it.copy(waitingForClipboard = false) }
+        }
+    }
+
+    fun selectWordFromMessage(token: String) {
+        val raw = _state.value.rawInput
+        val ctx = TextTokenizer.sentenceContaining(raw, token)
+        sentenceJob?.cancel()
+        _state.update {
+            it.copy(
+                activeQuery = token,
+                sentenceMode = false,
+                sentenceEvent = null
+            )
+        }
+        launchLookup(
+            query = token,
+            contextSentence = ctx,
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
+    /** Türkçe aramada gösterilen adaylardan biri seçildi. */
+    fun selectCandidate(word: String) {
+        if (_state.value.event !is LookupEvent.Choices) return
+        launchLookup(
+            query = word,
+            contextSentence = "",
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
+    fun submitManualQuery(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        startWithText(clean)
+    }
+
+    fun translateWholeMessage() {
+        val raw = _state.value.rawInput.trim()
+        if (raw.isEmpty()) return
+        deferUnfinished()
+        lookupJob?.cancel()
+        sentenceJob?.cancel()
+        manualSavedMeta = null
+        refreshedUnsaved = false
+        _state.update {
+            it.copy(
+                activeQuery = raw,
+                sentenceMode = true,
+                event = null,
+                lastUpsert = null,
+                savedManually = false,
+                undone = false,
+                sentenceEvent = SentenceLookupEvent.Loading(raw)
+            )
+        }
+        sentenceJob = scope.launch {
+            pipeline.translateSentence(raw).collect { ev ->
+                _state.update { it.copy(sentenceEvent = ev) }
+            }
+        }
+    }
+
+    fun refreshCurrent() {
+        val s = _state.value
+        if (s.undone) return
+        if (s.sentenceMode) {
+            translateWholeMessage()
+            return
+        }
+        val ready = s.event as? LookupEvent.Ready
+        val targetWord = ready?.entry?.word?.takeIf { it.isNotBlank() } ?: s.activeQuery
+        val candidateId = s.lastUpsert?.id?.takeIf { it > 0L } ?: ready?.entry?.id?.takeIf { it > 0L }
+        val refreshWordId = candidateId?.takeIf { autoSaveProvider() || s.savedManually }
+        if (targetWord.isBlank()) return
+        launchLookup(
+            query = targetWord,
+            contextSentence = ready?.entry?.contextSentence.orEmpty(),
+            forceRefresh = true,
+            refreshWordId = refreshWordId
+        )
+    }
+
+    fun retryCurrent() {
+        val s = _state.value
+        if (s.sentenceMode) {
+            translateWholeMessage()
+            return
+        }
+        val q = s.activeQuery.trim()
+        if (q.isEmpty()) return
+        val ctx = if (s.pickableWords.isNotEmpty()) TextTokenizer.sentenceContaining(s.rawInput, q) else ""
+        launchLookup(
+            query = q,
+            contextSentence = ctx,
+            forceRefresh = false,
+            refreshWordId = null
+        )
+    }
+
+    fun saveManual() {
+        val ready = _state.value.event as? LookupEvent.Ready ?: return
+        val entry = ready.entry
+        val overwrite = refreshedUnsaved
+        refreshedUnsaved = false
+        scope.launch {
+            val res = repository.upsertWord(
+                entry = entry,
+                overwriteContent = overwrite,
+                incrementLookup = !overwrite
+            )
+            val savedRow = repository.getById(res.id)
+            if (savedRow != null) {
+                manualSavedMeta = Triple(savedRow.id, savedRow.updatedAt, !res.wasExisting)
+                if (savedRow.enrichState != WordEntry.ENRICH_DONE && lookupJob?.isActive != true) {
+                    onScheduleDeferredEnrich(savedRow.id)
+                }
+            }
+            _state.update {
+                it.copy(
+                    lastUpsert = res,
+                    savedManually = true,
+                    undone = false,
+                    event = (it.event as? LookupEvent.Ready)?.copy(entry = savedRow ?: entry) ?: it.event
+                )
+            }
+        }
+    }
+
+    fun undo() {
+        val upsert = _state.value.lastUpsert ?: return
+        lookupJob?.cancel()
+        lookupJob = null
+        manualSavedMeta = null
+        refreshedUnsaved = false
+        _state.update {
+            it.copy(
+                undone = true,
+                savedManually = false,
+                event = (it.event as? LookupEvent.Ready)?.copy(isEnriching = false) ?: it.event
+            )
+        }
+        scope.launch {
+            if (upsert.previous != null) {
+                repository.restoreWord(upsert.previous)
+            } else {
+                repository.deleteWord(upsert.id)
+            }
+        }
+    }
+
+    fun dispose() {
+        deferUnfinished()
+        cancelJobs()
+    }
+
+    private fun deferUnfinished() {
+        val s = _state.value
+        val ready = s.event as? LookupEvent.Ready ?: return
+        val id = s.lastUpsert?.id ?: return
+        if (ready.isEnriching && !s.undone) {
+            onScheduleDeferredEnrich(id)
+        }
+    }
+
+    private fun launchLookup(
+        query: String,
+        contextSentence: String,
+        forceRefresh: Boolean,
+        refreshWordId: Long?
+    ) {
+        if (!forceRefresh) {
+            deferUnfinished()
+        }
+        val before = (_state.value.event as? LookupEvent.Ready)?.takeIf { forceRefresh }
+        lookupJob?.cancel()
+        manualSavedMeta = null
+        refreshedUnsaved = false
+        val autoSave = autoSaveProvider()
+        _state.update {
+            if (before != null) {
+                it.copy(
+                    event = before.copy(
+                        isEnriching = true,
+                        enrichmentNote = null,
+                        isConfigWarning = false
+                    )
+                )
+            } else {
+                it.copy(
+                    savedManually = false,
+                    undone = false,
+                    lastUpsert = null,
+                    event = LookupEvent.Loading(query)
+                )
+            }
+        }
+        lookupJob = scope.launch {
+            pipeline.lookupAndEnrich(
+                rawText = query,
+                forceRefresh = forceRefresh,
+                autoSave = autoSave,
+                contextSentence = contextSentence,
+                refreshWordId = refreshWordId
+            ).collect { incoming ->
+                if (_state.value.undone && incoming is LookupEvent.Ready) return@collect
+                if (before != null && incoming is LookupEvent.Loading) return@collect
+                if (before != null && incoming is LookupEvent.Error) {
+                    _state.update {
+                        it.copy(
+                            event = before.copy(
+                                isEnriching = false,
+                                enrichmentNote = incoming.message,
+                                isConfigWarning = incoming.isConfigError
+                            )
+                        )
+                    }
+                    return@collect
+                }
+                if (forceRefresh && refreshWordId == null && incoming is LookupEvent.Ready && !incoming.isEnriching) {
+                    refreshedUnsaved = true
+                }
+                if (!forceRefresh && incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
+                    val savedMeta = manualSavedMeta
+                    if (savedMeta != null && !_state.value.undone) {
+                        val (rowId, expectedUpdatedAt, wasNew) = savedMeta
+                        val online = incoming.source == LookupSource.AI || incoming.source == LookupSource.FREE_ONLINE
+                        if (online) {
+                            repository.applyEnrichment(
+                                baseId = rowId,
+                                expectedUpdatedAt = expectedUpdatedAt,
+                                ai = incoming.entry,
+                                isNewRow = wasNew,
+                                preferEnrichment = incoming.source == LookupSource.AI,
+                                targetEnrichState = incoming.entry.enrichState
+                            )
+                            if (incoming.entry.enrichState != WordEntry.ENRICH_DONE) {
+                                onScheduleDelayedSweep()
+                            }
+                        } else if (incoming.isConfigWarning) {
+                            repository.markEnrichState(rowId, WordEntry.ENRICH_FAILED)
+                        } else {
+                            onScheduleDeferredEnrich(rowId)
+                        }
+                    }
+                }
+                _state.update { curr ->
+                    val nextUpsert = when {
+                        forceRefresh -> curr.lastUpsert
+                        incoming is LookupEvent.Ready && incoming.upsertResult != null -> incoming.upsertResult
+                        else -> curr.lastUpsert
+                    }
+                    curr.copy(event = incoming, lastUpsert = nextUpsert)
+                }
+            }
+        }
+    }
+
+    private fun cancelJobs() {
+        lookupJob?.cancel()
+        lookupJob = null
+        sentenceJob?.cancel()
+        sentenceJob = null
+    }
+}
+```
+
+## `core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+abstract class WordStoreContractTest {
+
+    protected lateinit var store: WordStore
+
+    protected abstract fun createStore(): WordStore
+    protected open fun closeStore(store: WordStore) = Unit
+
+    @Before
+    fun setUpContract() {
+        store = createStore()
+    }
+
+    @After
+    fun tearDownContract() {
+        closeStore(store)
+    }
+
+    @Test
+    fun crudAndWordLowerNormalizationMatch() = runBlocking {
+        val now = 1_700_000_000_000L
+        val id = store.insertWord(
+            WordEntry(
+                word = "  Resilient  ",
+                turkish = "  dayanıklı, esnek  ",
+                phonetic = "/rɪˈzɪl.jənt/",
+                partOfSpeech = "sıfat",
+                level = "B2",
+                tags = "Kitap, B2",
+                note = "Önemli kelime",
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now
+            )
+        )
+        assertTrue(id > 0L)
+
+        val byId = store.getById(id)
+        assertNotNull(byId)
+        assertEquals("Resilient", byId!!.word)
+        assertEquals("dayanıklı, esnek", byId.turkish)
+
+        val byLower = store.findByWordLower(SearchFold.normalizeKey("resilient"))
+        assertNotNull(byLower)
+        assertEquals(id, byLower!!.id)
+
+        store.updateWord(byId.copy(turkish = "dirençli", learned = true, srsInterval = 21, srsReps = 2))
+        val updated = store.getById(id)!!
+        assertEquals("dirençli", updated.turkish)
+        assertTrue(updated.learned)
+        assertEquals(1, store.observeLearnedCount().first())
+        assertEquals(1, store.observeTotalCount().first())
+
+        store.deleteWordById(id)
+        assertNull(store.getById(id))
+        assertEquals(0, store.observeTotalCount().first())
+    }
+
+    @Test
+    fun fts4SearchAndTriggersStayInSyncOnInsertUpdateDelete() = runBlocking {
+        val now = 1_700_000_000_000L
+        val id = store.insertWord(
+            WordEntry(
+                word = "ephemeral",
+                turkish = "geçici, kısa ömürlü",
+                note = "Şiirsel kullanım",
+                tags = "Edebiyat",
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now
+            )
+        )
+        // Prefix English match
+        assertEquals(listOf(id), store.observeFtsSearch("ephem*").first().map { it.id })
+        // Turkish folded match
+        assertEquals(listOf(id), store.observeFtsSearch("gecici*").first().map { it.id })
+        // Update replaces FTS index entry
+        val cur = store.getById(id)!!
+        store.updateWord(cur.copy(turkish = "kalıcı olmayan"))
+        assertTrue(store.observeFtsSearch("gecici*").first().isEmpty())
+        assertEquals(listOf(id), store.observeFtsSearch("kalici*").first().map { it.id })
+        // Delete clears FTS index entry
+        store.deleteWordById(id)
+        assertTrue(store.observeFtsSearch("ephem*").first().isEmpty())
+        assertTrue(store.observeFtsSearch("kalici*").first().isEmpty())
+    }
+
+    @Test
+    fun dueUnseenIntroducedPendingAndRequeueWorkIdentically() = runBlocking {
+        val now = 1_700_000_000_000L
+        val failedId = store.insertWord(
+            WordEntry(
+                word = "resilient",
+                turkish = "dayanıklı",
+                enrichState = WordEntry.ENRICH_FAILED,
+                createdAt = now - 300_000L,
+                updatedAt = now - 300_000L,
+                dueAt = now
+            )
+        )
+        val recentPendingId = store.insertWord(
+            WordEntry(
+                word = "vivid",
+                turkish = "canlı",
+                enrichState = WordEntry.ENRICH_PENDING,
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now
+            )
+        )
+        val oldPendingId = store.insertWord(
+            WordEntry(
+                word = "anchor",
+                turkish = "çapa",
+                enrichState = WordEntry.ENRICH_PENDING,
+                createdAt = now - 240_000L,
+                updatedAt = now - 240_000L,
+                dueAt = now
+            )
+        )
+        val reviewedDueId = store.insertWord(
+            WordEntry(
+                word = "calm",
+                turkish = "sakin",
+                srsReps = 1,
+                srsInterval = 1,
+                lastReviewedAt = now - Srs.DAY_MS,
+                createdAt = now - Srs.DAY_MS,
+                updatedAt = now - Srs.DAY_MS,
+                dueAt = now - 1_000L
+            )
+        )
+        store.insertWord(
+            WordEntry(
+                word = "suspendedword",
+                turkish = "askıda",
+                suspended = true,
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now - 1_000L
+            )
+        )
+
+        val graceCutoff = now - 120_000L
+        assertEquals(listOf(oldPendingId), store.getPendingWordIds(graceCutoff, 10))
+        store.requeueFailed()
+        assertEquals(listOf(failedId, oldPendingId), store.getPendingWordIds(graceCutoff, 10))
+        assertTrue(store.getPendingWordIds(Long.MAX_VALUE, 10).contains(recentPendingId))
+
+        assertEquals(4, store.observeDueCount(now).first())
+        assertEquals(4, store.getDueCountOnce(now))
+        assertEquals(4, store.getDueWordsOnce(now).size)
+        assertEquals(1, store.observeDueReviewCount(now).first())
+        assertEquals(3, store.observeUnseenCount(now).first())
+
+        store.insertReview(
+            ReviewRecord(
+                wordId = reviewedDueId,
+                reviewedAt = now,
+                correct = true,
+                kind = "review",
+                grade = "GOOD",
+                prevInterval = 1,
+                ease = 2.5
+            )
+        )
+        assertEquals(1, store.observeIntroducedSince(now - 60_000L).first())
+        assertEquals(0, store.observeIntroducedSince(now + 60_000L).first())
+        assertEquals(1, store.countMatchingReview(reviewedDueId, now, "review"))
+        assertEquals(0, store.countMatchingReview(reviewedDueId, now + 1, "review"))
+
+        val daily = store.observeDailyReviewStats().first()
+        assertEquals(1, daily.size)
+        assertEquals(1, daily[0].total)
+        assertEquals(1, daily[0].correct)
+    }
+
+    @Test
+    fun upsertRestoreCountersAndLatestReviewDeleteWork() = runBlocking {
+        val now = 1_700_000_000_000L
+        val id = store.insertWord(
+            WordEntry(
+                word = "vivid",
+                turkish = "canlı",
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now
+            )
+        )
+        store.upsertRestore(
+            WordEntry(
+                id = id,
+                word = "vivid",
+                turkish = "çok canlı",
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now
+            )
+        )
+        assertEquals("çok canlı", store.getById(id)?.turkish)
+
+        // Delete then restore with explicit id
+        val snapshot = store.getById(id)!!
+        store.deleteWordById(id)
+        assertNull(store.getById(id))
+        store.upsertRestore(snapshot)
+        assertEquals("çok canlı", store.getById(id)?.turkish)
+
+        // Correct / wrong counters clamp at 0
+        store.incrementCorrect(id)
+        store.incrementCorrect(id)
+        store.decrementCorrect(id)
+        assertEquals(1, store.getById(id)?.correctCount)
+        store.decrementCorrect(id)
+        store.decrementCorrect(id)
+        assertEquals(0, store.getById(id)?.correctCount)
+
+        store.incrementWrong(id)
+        assertEquals(1, store.getById(id)?.wrongCount)
+        store.decrementWrong(id)
+        store.decrementWrong(id)
+        assertEquals(0, store.getById(id)?.wrongCount)
+
+        // Delete latest review
+        store.insertReview(ReviewRecord(wordId = id, reviewedAt = now, correct = true, grade = "GOOD"))
+        store.insertReview(ReviewRecord(wordId = id, reviewedAt = now + 1000, correct = false, grade = "AGAIN"))
+        assertEquals(2, store.getAllReviewsOnce().size)
+        store.deleteLatestReviewForWord(id)
+        val remaining = store.getAllReviewsOnce()
+        assertEquals(1, remaining.size)
+        assertEquals("GOOD", remaining.single().grade)
+    }
+
+    @Test
+    fun listsTagsRandomAndBackupRoundTripAreIdempotent() = runBlocking {
+        val now = 1_700_000_000_000L
+        val repo = WordRepository(store)
+        val w1 = store.insertWord(
+            WordEntry(
+                word = "anchor",
+                turkish = "çapa",
+                tags = "work, daily",
+                lookupCount = 5,
+                wrongCount = 3,
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now
+            )
+        )
+        val w2 = store.insertWord(
+            WordEntry(
+                word = "beacon",
+                turkish = "fener",
+                tags = "travel",
+                lookupCount = 2,
+                wrongCount = 1,
+                createdAt = now,
+                updatedAt = now + 1,
+                dueAt = now
+            )
+        )
+        store.insertReview(ReviewRecord(wordId = w1, reviewedAt = now - 10_000, correct = true, grade = "GOOD"))
+        store.insertReview(ReviewRecord(wordId = w2, reviewedAt = now, correct = false, grade = "AGAIN"))
+
+        assertEquals(w1, store.observeMostLooked().first().first().id)
+        assertEquals(w1, store.observeHardest().first().first().id)
+        assertEquals(2, store.observeNonEmptyTags().first().size)
+        assertEquals(w2, store.getRandomWordExcluding(w1)?.id)
+        assertNotNull(store.getAnyRandomWord())
+        assertTrue(store.observeWordCreationDays().first().isNotEmpty())
+
+        val json = BackupManager.exportJson(repo.getAllWordsOnce(), repo.getBackupReviewsOnce(), now)
+        val parsed = BackupManager.parseBackup(json, now)
+        val firstImport = repo.importBackup(parsed)
+        assertEquals(0, firstImport.added)
+        assertEquals(0, firstImport.reviewsAdded)
+        assertEquals(2, store.getAllWordsOnce().size)
+        assertEquals(2, store.getAllReviewsOnce().size)
+
+        // Importing into a fresh store restores words & reviews cleanly, repeating doesn't duplicate
+        val secondStore = createStore()
+        try {
+            val secondRepo = WordRepository(secondStore)
+            val imported = secondRepo.importBackup(parsed)
+            assertEquals(2, imported.added)
+            assertEquals(2, imported.reviewsAdded)
+            val reimport = secondRepo.importBackup(parsed)
+            assertEquals(0, reimport.added)
+            assertEquals(0, reimport.reviewsAdded)
+            assertEquals(2, secondStore.getAllWordsOnce().size)
+            assertEquals(2, secondStore.getAllReviewsOnce().size)
+        } finally {
+            closeStore(secondStore)
+        }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/SnapWordApp.kt`
+```kotlin
+package com.snapword.app
+
+import android.app.Application
+import android.util.Log
+import com.snapword.app.di.AppContainer
+import com.snapword.app.util.CrashLog
+import com.snapword.app.worker.EnrichSweepWorker
+import com.snapword.app.worker.ReminderScheduler
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+class SnapWordApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e("SnapWordApp", "Background startup error", throwable)
+    }
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
+
+    override fun onCreate() {
+        super.onCreate()
+        CrashLog.install(this)
+        container = AppContainer(this)
+        appScope.launch {
+            runCatching { container.offlineDictionary.warmUp() }
+                .onFailure { Log.e("SnapWordApp", "Dictionary warm-up failed", it) }
+            if (container.prefs.settings.value.onlineEnrichment) {
+                val hasPending = runCatching {
+                    container.repository.getPendingWordIds(
+                        before = System.currentTimeMillis() - EnrichSweepWorker.GRACE_PERIOD_MS,
+                        limit = 1
+                    ).isNotEmpty()
+                }.onFailure {
+                    Log.e("SnapWordApp", "Pending sweep lookup failed", it)
+                }.getOrDefault(false)
+                if (hasPending) {
+                    EnrichSweepWorker.enqueue(this@SnapWordApp, includeRecent = false)
+                }
+            }
+        }
+        val settings = container.prefs.settings.value
+        if (settings.reminderEnabled) {
+            ReminderScheduler.scheduleNext(this, settings.reminderHour)
+        }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/di/AppContainer.kt`
+```kotlin
+package com.snapword.app.di
+
+import android.content.Context
+import androidx.room.withTransaction
+import com.snapword.app.data.local.OfflineDictionary
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.local.RoomWordStore
+import com.snapword.app.data.local.SecretStore
+import com.snapword.app.data.local.SnapWordDatabase
+import com.snapword.app.data.repository.TransactionRunner
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.data.repository.createTranslationPipeline
+import com.snapword.app.widget.WordWidgetProvider
+import com.snapword.app.worker.EnrichSweepWorker
+import com.snapword.app.worker.EnrichWordWorker
+
+class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
+    val secretStore: SecretStore by lazy { SecretStore(appContext) }
+    val prefs: PrefsStore by lazy { PrefsStore(appContext, secretStore) }
+    val database: SnapWordDatabase by lazy { SnapWordDatabase.getInstance(appContext) }
+    val offlineDictionary: OfflineDictionary by lazy { OfflineDictionary(appContext) }
+    val repository: WordRepository by lazy {
+        WordRepository(
+            store = RoomWordStore(database.wordDao()),
+            txRunner = object : TransactionRunner {
+                override suspend fun <T> run(block: suspend () -> T): T =
+                    database.withTransaction { block() }
+            },
+            onWidgetRefresh = { WordWidgetProvider.requestUpdate(appContext) }
+        )
+    }
+    val translationPipeline: TranslationPipeline by lazy {
+        createTranslationPipeline(
+            repository = repository,
+            offlineDictionary = offlineDictionary,
+            prefs = prefs,
+            onScheduleDeferredEnrich = { wordId -> EnrichWordWorker.enqueue(appContext, wordId) },
+            onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(appContext) }
+        )
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/util/CrashLog.kt`
+```kotlin
+package com.snapword.app.util
+
+import android.content.Context
+import android.os.Build
+import com.snapword.app.BuildConfig
+import java.io.File
+import java.util.Date
+
+/** Son çökmeyi cihazda saklar. Hiçbir yere kendiliğinden göndermez ve yedeğe girmez. */
+object CrashLog {
+    private const val FILE_NAME = "last_crash.txt"
+    private const val MAX_CHARS = 20_000
+
+    fun install(context: Context) {
+        val file = file(context)
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching {
+                val header = "VocaBolt ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+                    "Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}\n${Date()}\n\n"
+                file.writeText((header + error.stackTraceToString()).take(MAX_CHARS))
+            }
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
+    fun read(context: Context): String? =
+        runCatching { file(context).takeIf { it.exists() }?.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    fun clear(context: Context) {
+        runCatching { file(context).delete() }
+    }
+
+    private fun file(context: Context) = File(context.applicationContext.noBackupFilesDir, FILE_NAME)
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/local/WordEntity.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+
+@Entity(
+    tableName = "words",
+    indices = [
+        Index(value = ["word_lower"], unique = true),
+        Index(value = ["due_at"]),
+        Index(value = ["search_norm"]),
+        Index(value = ["suspended", "due_at"])
+    ]
+)
+data class WordEntity(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "id") val id: Long = 0L,
+    @ColumnInfo(name = "word") val word: String,
+    @ColumnInfo(name = "word_lower") val wordLower: String,
+    @ColumnInfo(name = "phonetic") val phonetic: String = "",
+    @ColumnInfo(name = "part_of_speech") val partOfSpeech: String = "",
+    @ColumnInfo(name = "turkish") val turkish: String,
+    @ColumnInfo(name = "example_en") val exampleEn: String = "",
+    @ColumnInfo(name = "example_tr") val exampleTr: String = "",
+    @ColumnInfo(name = "synonyms") val synonyms: String = "",
+    @ColumnInfo(name = "antonyms") val antonyms: String = "",
+    @ColumnInfo(name = "level") val level: String = "",
+    @ColumnInfo(name = "note") val note: String = "",
+    @ColumnInfo(name = "tags") val tags: String = "",
+    @ColumnInfo(name = "search_norm") val searchNorm: String = "",
+    @ColumnInfo(name = "learned") val learned: Boolean = false,
+    @ColumnInfo(name = "lookup_count") val lookupCount: Int = 1,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "srs_interval") val srsInterval: Int = 0,
+    @ColumnInfo(name = "srs_ease") val srsEase: Double = Srs.DEFAULT_EASE,
+    @ColumnInfo(name = "srs_reps") val srsReps: Int = 0,
+    @ColumnInfo(name = "due_at") val dueAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "last_reviewed_at") val lastReviewedAt: Long = 0L,
+    @ColumnInfo(name = "correct_count") val correctCount: Int = 0,
+    @ColumnInfo(name = "wrong_count") val wrongCount: Int = 0,
+    @ColumnInfo(name = "enrich_state", defaultValue = "'DONE'") val enrichState: String = WordEntry.ENRICH_DONE,
+    @ColumnInfo(name = "suspended", defaultValue = "0") val suspended: Boolean = false,
+    @ColumnInfo(name = "context_sentence", defaultValue = "''") val contextSentence: String = ""
+) {
+    fun toDomain(): WordEntry = WordEntry(
+        id = id,
+        word = word,
+        phonetic = phonetic,
+        partOfSpeech = partOfSpeech,
+        turkish = turkish,
+        exampleEn = exampleEn,
+        exampleTr = exampleTr,
+        synonyms = synonyms,
+        antonyms = antonyms,
+        level = level,
+        note = note,
+        tags = tags,
+        learned = learned,
+        lookupCount = lookupCount,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        srsInterval = srsInterval,
+        srsEase = srsEase,
+        srsReps = srsReps,
+        dueAt = dueAt,
+        lastReviewedAt = lastReviewedAt,
+        correctCount = correctCount,
+        wrongCount = wrongCount,
+        contextSentence = contextSentence,
+        suspended = suspended,
+        enrichState = enrichState
+    )
+}
+
+fun WordEntry.toEntity(): WordEntity = WordEntity(
+    id = id,
+    word = word.trim(),
+    wordLower = SearchFold.normalizeKey(word),
+    phonetic = phonetic.trim(),
+    partOfSpeech = partOfSpeech.trim(),
+    turkish = turkish.trim(),
+    exampleEn = exampleEn.trim(),
+    exampleTr = exampleTr.trim(),
+    synonyms = synonyms.trim(),
+    antonyms = antonyms.trim(),
+    level = level.trim(),
+    note = note.trim(),
+    tags = tags.trim(),
+    searchNorm = SearchFold.buildSearchNorm(word, turkish, note, tags, synonyms),
+    learned = learned,
+    lookupCount = lookupCount,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    srsInterval = srsInterval,
+    srsEase = srsEase,
+    srsReps = srsReps,
+    dueAt = dueAt,
+    lastReviewedAt = lastReviewedAt,
+    correctCount = correctCount,
+    wrongCount = wrongCount,
+    enrichState = enrichState,
+    suspended = suspended,
+    contextSentence = contextSentence.trim()
+)
+```
+
+## `app/src/main/java/com/snapword/app/data/local/WordFtsEntity.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Fts4
+
+@Fts4(contentEntity = WordEntity::class)
+@Entity(tableName = "words_fts")
+data class WordFtsEntity(
+    @ColumnInfo(name = "search_norm") val searchNorm: String
+)
+```
+
+## `app/src/main/java/com/snapword/app/data/local/ReviewLogEntity.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.snapword.app.domain.Srs
+
+@Entity(
+    tableName = "reviews",
+    indices = [
+        Index(value = ["word_id"]),
+        Index(value = ["reviewed_at"]),
+        Index(value = ["word_id", "reviewed_at"])
+    ]
+)
+data class ReviewLogEntity(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "id") val id: Long = 0L,
+    @ColumnInfo(name = "word_id") val wordId: Long,
+    @ColumnInfo(name = "reviewed_at") val reviewedAt: Long,
+    @ColumnInfo(name = "correct") val correct: Boolean,
+    @ColumnInfo(name = "kind") val kind: String = "review",
+    @ColumnInfo(name = "grade", defaultValue = "''") val grade: String = "",
+    @ColumnInfo(name = "prev_interval", defaultValue = "0") val prevInterval: Int = 0,
+    @ColumnInfo(name = "ease", defaultValue = "2.5") val ease: Double = Srs.DEFAULT_EASE
+)
+```
+
+## `app/src/main/java/com/snapword/app/data/local/SnapWordDatabase.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+@Database(
+    entities = [WordEntity::class, WordFtsEntity::class, ReviewLogEntity::class],
+    version = 3,
+    exportSchema = true
+)
+abstract class SnapWordDatabase : RoomDatabase() {
+    abstract fun wordDao(): WordDao
+
+    companion object {
+        private const val DB_NAME = "snapword.db"
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE words ADD COLUMN enrich_state TEXT NOT NULL DEFAULT 'DONE'")
+                db.execSQL("ALTER TABLE words ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE words ADD COLUMN context_sentence TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_words_suspended_due_at ON words(suspended, due_at)")
+                db.execSQL("ALTER TABLE reviews ADD COLUMN grade TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE reviews ADD COLUMN prev_interval INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE reviews ADD COLUMN ease REAL NOT NULL DEFAULT 2.5")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_reviews_word_id_reviewed_at ON reviews(word_id, reviewed_at)")
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE words SET srs_reps = 2 WHERE learned = 1 AND srs_reps < 2")
+                db.execSQL(
+                    """
+                    UPDATE words
+                    SET due_at = CAST(strftime('%s','now') AS INTEGER) * 1000 + (id % 14) * 86400000
+                    WHERE learned = 1 AND due_at < CAST(strftime('%s','now') AS INTEGER) * 1000
+                    """.trimIndent()
+                )
+            }
+        }
+
+        @Volatile
+        private var instance: SnapWordDatabase? = null
+
+        fun getInstance(context: Context): SnapWordDatabase =
+            instance ?: synchronized(this) {
+                instance ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    SnapWordDatabase::class.java,
+                    DB_NAME
+                )
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .build()
+                    .also { instance = it }
+            }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/local/WordDao.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+data class DailyReviewStatRow(
+    val day: String,
+    val total: Int,
+    val correct: Int
+)
+
+@Dao
+interface WordDao {
+    @Query("SELECT * FROM words ORDER BY updated_at DESC")
+    fun observeAllWords(): Flow<List<WordEntity>>
+
+    @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
+    fun observeById(id: Long): Flow<WordEntity?>
+
+    @Query(
+        """
+        SELECT words.* FROM words
+        JOIN words_fts ON words.id = words_fts.rowid
+        WHERE words_fts MATCH :ftsQuery
+        ORDER BY words.updated_at DESC
+        """
+    )
+    fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntity>>
+
+    @Query("SELECT COUNT(*) FROM words")
+    fun observeTotalCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM words WHERE learned = 1")
+    fun observeLearnedCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
+    fun observeDueCount(now: Long): Flow<Int>
+
+    // Yeni kelime: hiç tekrar edilmemiş ve elle "öğrenildi" yapılmamış (bkz. WordEntry.isUnseen)
+    @Query(
+        """
+        SELECT COUNT(*) FROM words
+        WHERE suspended = 0 AND due_at <= :now
+          AND NOT (last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0)
+        """
+    )
+    fun observeDueReviewCount(now: Long): Flow<Int>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM words
+        WHERE suspended = 0 AND due_at <= :now
+          AND last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0
+        """
+    )
+    fun observeUnseenCount(now: Long): Flow<Int>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM (
+            SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
+        ) WHERE first_at >= :since
+        """
+    )
+    fun observeIntroducedSince(since: Long): Flow<Int>
+
+    @Query("SELECT * FROM words ORDER BY lookup_count DESC, updated_at DESC LIMIT 5")
+    fun observeMostLooked(): Flow<List<WordEntity>>
+
+    @Query("SELECT * FROM words WHERE wrong_count > 0 ORDER BY wrong_count DESC, correct_count ASC LIMIT 5")
+    fun observeHardest(): Flow<List<WordEntity>>
+
+    @Query("SELECT tags FROM words WHERE tags != ''")
+    fun observeNonEmptyTags(): Flow<List<String>>
+
+    @Query(
+        """
+        SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS day,
+               COUNT(*) AS total,
+               SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
+        FROM reviews
+        GROUP BY day
+        ORDER BY day DESC
+        """
+    )
+    fun observeDailyReviewStats(): Flow<List<DailyReviewStatRow>>
+
+    @Query("SELECT DISTINCT date(created_at / 1000, 'unixepoch', 'localtime') FROM words ORDER BY 1 DESC")
+    fun observeWordCreationDays(): Flow<List<String>>
+
+    @Query("SELECT * FROM words WHERE word_lower = :wordLower LIMIT 1")
+    suspend fun findByWordLower(wordLower: String): WordEntity?
+
+    @Query("SELECT * FROM words WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): WordEntity?
+
+    @Query(
+        """
+        SELECT id FROM words
+        WHERE enrich_state = 'PENDING' AND updated_at < :before
+        ORDER BY updated_at ASC
+        LIMIT :limit
+        """
+    )
+    suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long>
+
+    @Query("UPDATE words SET enrich_state = 'PENDING' WHERE enrich_state = 'FAILED'")
+    suspend fun requeueFailed()
+
+    @Query("SELECT * FROM words ORDER BY updated_at DESC")
+    suspend fun getAllWordsOnce(): List<WordEntity>
+
+    @Query("SELECT * FROM words WHERE suspended = 0 AND due_at <= :now ORDER BY due_at ASC")
+    suspend fun getDueWordsOnce(now: Long): List<WordEntity>
+
+    @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
+    suspend fun getDueCountOnce(now: Long): Int
+
+    @Query("SELECT * FROM words WHERE id != :excludeId ORDER BY RANDOM() LIMIT 1")
+    suspend fun getRandomWordExcluding(excludeId: Long): WordEntity?
+
+    @Query("SELECT * FROM words ORDER BY RANDOM() LIMIT 1")
+    suspend fun getAnyRandomWord(): WordEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertWord(entity: WordEntity): Long
+
+    @Upsert
+    suspend fun upsertRestore(entity: WordEntity): Long
+
+    @Update
+    suspend fun updateWord(entity: WordEntity)
+
+    @Query("DELETE FROM words WHERE id = :id")
+    suspend fun deleteWordById(id: Long)
+
+    @Query("SELECT * FROM reviews ORDER BY reviewed_at ASC")
+    suspend fun getAllReviewsOnce(): List<ReviewLogEntity>
+
+    @Query("SELECT COUNT(*) FROM reviews WHERE word_id = :wordId AND reviewed_at = :reviewedAt AND kind = :kind")
+    suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int
+
+    @Insert
+    suspend fun insertReview(review: ReviewLogEntity): Long
+
+    @Query(
+        """
+        DELETE FROM reviews WHERE id = (
+            SELECT id FROM reviews WHERE word_id = :wordId ORDER BY reviewed_at DESC, id DESC LIMIT 1
+        )
+        """
+    )
+    suspend fun deleteLatestReviewForWord(wordId: Long)
+
+    @Query("UPDATE words SET correct_count = correct_count + 1 WHERE id = :wordId")
+    suspend fun incrementCorrect(wordId: Long)
+
+    @Query("UPDATE words SET wrong_count = wrong_count + 1 WHERE id = :wordId")
+    suspend fun incrementWrong(wordId: Long)
+
+    @Query("UPDATE words SET correct_count = CASE WHEN correct_count > 0 THEN correct_count - 1 ELSE 0 END WHERE id = :wordId")
+    suspend fun decrementCorrect(wordId: Long)
+
+    @Query("UPDATE words SET wrong_count = CASE WHEN wrong_count > 0 THEN wrong_count - 1 ELSE 0 END WHERE id = :wordId")
+    suspend fun decrementWrong(wordId: Long)
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/local/RoomWordStore.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class RoomWordStore(private val dao: WordDao) : WordStore {
+
+    override fun observeAllWords(): Flow<List<WordEntry>> =
+        dao.observeAllWords().map { list -> list.map { it.toDomain() } }
+
+    override fun observeById(id: Long): Flow<WordEntry?> =
+        dao.observeById(id).map { it?.toDomain() }
+
+    override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntry>> =
+        dao.observeFtsSearch(ftsQuery).map { list -> list.map { it.toDomain() } }
+
+    override fun observeTotalCount(): Flow<Int> = dao.observeTotalCount()
+
+    override fun observeLearnedCount(): Flow<Int> = dao.observeLearnedCount()
+
+    override fun observeDueCount(now: Long): Flow<Int> = dao.observeDueCount(now)
+
+    override fun observeDueReviewCount(now: Long): Flow<Int> = dao.observeDueReviewCount(now)
+
+    override fun observeUnseenCount(now: Long): Flow<Int> = dao.observeUnseenCount(now)
+
+    override fun observeIntroducedSince(since: Long): Flow<Int> = dao.observeIntroducedSince(since)
+
+    override fun observeMostLooked(): Flow<List<WordEntry>> =
+        dao.observeMostLooked().map { list -> list.map { it.toDomain() } }
+
+    override fun observeHardest(): Flow<List<WordEntry>> =
+        dao.observeHardest().map { list -> list.map { it.toDomain() } }
+
+    override fun observeNonEmptyTags(): Flow<List<String>> = dao.observeNonEmptyTags()
+
+    override fun observeDailyReviewStats(): Flow<List<DailyReviewStat>> =
+        dao.observeDailyReviewStats().map { list ->
+            list.map { DailyReviewStat(day = it.day, total = it.total, correct = it.correct) }
+        }
+
+    override fun observeWordCreationDays(): Flow<List<String>> = dao.observeWordCreationDays()
+
+    override suspend fun findByWordLower(wordLower: String): WordEntry? =
+        dao.findByWordLower(wordLower)?.toDomain()
+
+    override suspend fun getById(id: Long): WordEntry? = dao.getById(id)?.toDomain()
+
+    override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> =
+        dao.getPendingWordIds(before, limit)
+
+    override suspend fun requeueFailed() = dao.requeueFailed()
+
+    override suspend fun getAllWordsOnce(): List<WordEntry> =
+        dao.getAllWordsOnce().map { it.toDomain() }
+
+    override suspend fun getDueWordsOnce(now: Long): List<WordEntry> =
+        dao.getDueWordsOnce(now).map { it.toDomain() }
+
+    override suspend fun getDueCountOnce(now: Long): Int = dao.getDueCountOnce(now)
+
+    override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? =
+        dao.getRandomWordExcluding(excludeId)?.toDomain()
+
+    override suspend fun getAnyRandomWord(): WordEntry? = dao.getAnyRandomWord()?.toDomain()
+
+    override suspend fun insertWord(entry: WordEntry): Long = dao.insertWord(entry.toEntity())
+
+    override suspend fun upsertRestore(entry: WordEntry): Long = dao.upsertRestore(entry.toEntity())
+
+    override suspend fun updateWord(entry: WordEntry) = dao.updateWord(entry.toEntity())
+
+    override suspend fun deleteWordById(id: Long) = dao.deleteWordById(id)
+
+    override suspend fun getAllReviewsOnce(): List<ReviewRecord> =
+        dao.getAllReviewsOnce().map { r ->
+            ReviewRecord(
+                id = r.id,
+                wordId = r.wordId,
+                reviewedAt = r.reviewedAt,
+                correct = r.correct,
+                kind = r.kind,
+                grade = r.grade,
+                prevInterval = r.prevInterval,
+                ease = r.ease
+            )
+        }
+
+    override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int =
+        dao.countMatchingReview(wordId, reviewedAt, kind)
+
+    override suspend fun insertReview(review: ReviewRecord): Long =
+        dao.insertReview(
+            ReviewLogEntity(
+                id = review.id,
+                wordId = review.wordId,
+                reviewedAt = review.reviewedAt,
+                correct = review.correct,
+                kind = review.kind,
+                grade = review.grade,
+                prevInterval = review.prevInterval,
+                ease = review.ease
+            )
+        )
+
+    override suspend fun deleteLatestReviewForWord(wordId: Long) = dao.deleteLatestReviewForWord(wordId)
+
+    override suspend fun incrementCorrect(wordId: Long) = dao.incrementCorrect(wordId)
+
+    override suspend fun incrementWrong(wordId: Long) = dao.incrementWrong(wordId)
+
+    override suspend fun decrementCorrect(wordId: Long) = dao.decrementCorrect(wordId)
+
+    override suspend fun decrementWrong(wordId: Long) = dao.decrementWrong(wordId)
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/local/OfflineDictionary.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.BufferedInputStream
+import java.io.File
+import java.util.zip.GZIPInputStream
+
+/**
+ * Ekim 2026 Kaikki.org Wiktionary + Tatoeba çevrimdışı SQLite sözlüğünü (.db.bin)
+ * tek sefer atomik olarak noBackupFilesDir'e açar ve salt-okunur <5 ms sorgular sunar.
+ * Gzip magic-byte (0x1f 0x8b) kontrolü sayesinde hem sıkıştırılmış hem ham SQLite'ı güvenle okur.
+ */
+class OfflineDictionary(context: Context) {
+
+    private val appContext = context.applicationContext
+    private val openMutex = Mutex()
+
+    @Volatile
+    private var db: SQLiteDatabase? = null
+
+    @Volatile
+    private var queries: DictionaryQueries? = null
+
+    @Volatile
+    private var lastError: String? = null
+
+    suspend fun warmUp() {
+        withContext(Dispatchers.IO) { ensureQueries() }
+    }
+
+    suspend fun getMeta(): DictMeta = withContext(Dispatchers.IO) {
+        val q = ensureQueries()
+            ?: return@withContext DictMeta(error = lastError ?: "Sözlük dosyası açılamadı.")
+        q.getMeta()
+    }
+
+    suspend fun lookup(rawQuery: String): DictHit? = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext null
+        q.lookup(rawQuery)
+    }
+
+    suspend fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.turkishCandidates(rawQuery, limit)
+    }
+
+    suspend fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.autocomplete(rawPrefix, limit)
+    }
+
+    private suspend fun ensureQueries(): DictionaryQueries? {
+        val existingDb = db
+        val existingQueries = queries
+        if (existingDb != null && existingDb.isOpen && existingQueries != null) return existingQueries
+
+        return openMutex.withLock {
+            val lockedDb = db
+            val lockedQueries = queries
+            if (lockedDb != null && lockedDb.isOpen && lockedQueries != null) return@withLock lockedQueries
+
+            runCatching {
+                val targetDir = appContext.noBackupFilesDir
+                val targetFile = File(targetDir, DB_FILE_NAME)
+                if (!targetFile.exists() || targetFile.length() < 10_000L) {
+                    targetDir.listFiles { f -> f.name.startsWith("snapword_dict_") && f.name != DB_FILE_NAME }
+                        ?.forEach { it.delete() }
+                    val tmpFile = File(targetDir, "$DB_FILE_NAME.tmp")
+                    BufferedInputStream(appContext.assets.open(ASSET_NAME), 32 * 1024).use { bis ->
+                        bis.mark(4)
+                        val b0 = bis.read()
+                        val b1 = bis.read()
+                        bis.reset()
+                        val isGzip = (b0 == 0x1F && b1 == 0x8B)
+                        val source = if (isGzip) GZIPInputStream(bis) else bis
+                        source.use { input ->
+                            tmpFile.outputStream().use { out ->
+                                input.copyTo(out, bufferSize = 32 * 1024)
+                            }
+                        }
+                    }
+                    if (!tmpFile.renameTo(targetFile)) {
+                        tmpFile.copyTo(targetFile, overwrite = true)
+                        tmpFile.delete()
+                    }
+                }
+                val opened = SQLiteDatabase.openDatabase(
+                    targetFile.absolutePath,
+                    null,
+                    SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS
+                )
+                val executor = object : DictionarySqlExecutor {
+                    override fun <T> query(
+                        sql: String,
+                        args: Array<String>,
+                        mapper: (DictionaryRow) -> T
+                    ): List<T> = opened.rawQuery(sql, if (args.isEmpty()) null else args).use { c ->
+                        val row = object : DictionaryRow {
+                            override fun getString(index: Int): String = c.getString(index).orEmpty()
+                        }
+                        buildList {
+                            while (c.moveToNext()) add(mapper(row))
+                        }
+                    }
+                }
+                DictionaryQueries(executor).also {
+                    db = opened
+                    queries = it
+                    lastError = null
+                }
+            }.onFailure { err ->
+                lastError = err.localizedMessage ?: "Sözlük yüklenemedi."
+            }.getOrNull()
+        }
+    }
+
+    companion object {
+        private const val ASSET_NAME = "snapword_dict.db.bin"
+        private const val DB_FILE_NAME = "snapword_dict_2026_10_v2.db"
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/local/SecretStore.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+/**
+ * Gemini API anahtarını Android Keystore AES-256-GCM ile şifreleyerek saklar.
+ * - Düz metin yedeği tutmaz; Keystore arızasında anahtarı yalnızca bellekte tutar ve kullanıcıyı uyarır.
+ * - decrypt() asla yeni anahtar üretmez.
+ * - hasStoredKey() Keystore IPC yapmadan anında yanıt verir.
+ */
+class SecretStore(context: Context) {
+
+    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    @Volatile
+    private var cachedKey: String? = null
+
+    @Volatile
+    private var decryptError: Boolean = false
+
+    @Volatile
+    private var memoryOnly: Boolean = false
+
+    fun hasStoredKey(): Boolean =
+        !cachedKey.isNullOrBlank() ||
+            !prefs.getString(KEY_API_ENCRYPTED, null).isNullOrBlank() ||
+            !prefs.getString(KEY_API_LEGACY_FALLBACK, null).isNullOrBlank()
+
+    fun hasDecryptError(): Boolean = decryptError
+
+    fun isMemoryOnly(): Boolean = memoryOnly
+
+    fun getApiKey(): String {
+        cachedKey?.let { return it }
+
+        // Eski sürümlerden kalan düz metin anahtarı varsa şifreleyip hemen sil
+        val legacy = prefs.getString(KEY_API_LEGACY_FALLBACK, null)?.trim().orEmpty()
+        if (legacy.isNotEmpty()) {
+            setApiKey(legacy)
+            return legacy
+        }
+
+        val raw = prefs.getString(KEY_API_ENCRYPTED, null)
+        if (raw.isNullOrBlank()) {
+            decryptError = false
+            return ""
+        }
+        return runCatching { decrypt(raw).trim() }
+            .onSuccess { decrypted ->
+                cachedKey = decrypted
+                decryptError = false
+            }
+            .getOrElse {
+                decryptError = true
+                ""
+            }
+    }
+
+    /**
+     * @return true if encrypted and persisted (or cleared); false if Keystore failed and key is kept memory-only.
+     */
+    fun setApiKey(apiKey: String): Boolean {
+        val clean = apiKey.trim()
+        if (clean.isEmpty()) {
+            cachedKey = ""
+            decryptError = false
+            memoryOnly = false
+            prefs.edit()
+                .remove(KEY_API_ENCRYPTED)
+                .remove(KEY_API_LEGACY_FALLBACK)
+                .apply()
+            return true
+        }
+        cachedKey = clean
+        decryptError = false
+        val encrypted = runCatching { encrypt(clean) }.getOrNull()
+        return if (encrypted != null) {
+            memoryOnly = false
+            prefs.edit()
+                .putString(KEY_API_ENCRYPTED, encrypted)
+                .remove(KEY_API_LEGACY_FALLBACK)
+                .apply()
+            true
+        } else {
+            // Düz metin olarak diske ASLA yazma: yalnızca bellekte tut ve UI'da uyar
+            memoryOnly = true
+            prefs.edit()
+                .remove(KEY_API_LEGACY_FALLBACK)
+                .remove(KEY_API_ENCRYPTED)
+                .apply()
+            false
+        }
+    }
+
+    private fun getExistingKey(): SecretKey? {
+        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+        return ks.getKey(KEY_ALIAS, null) as? SecretKey
+    }
+
+    private fun getOrCreateKey(): SecretKey {
+        getExistingKey()?.let { return it }
+        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+        val spec = KeyGenParameterSpec.Builder(
+            KEY_ALIAS,
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .build()
+        gen.init(spec)
+        return gen.generateKey()
+    }
+
+    private fun encrypt(plaintext: String): String {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        val iv = cipher.iv
+        val ciphertext = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
+        val packed = ByteArray(1 + iv.size + ciphertext.size)
+        packed[0] = iv.size.toByte()
+        System.arraycopy(iv, 0, packed, 1, iv.size)
+        System.arraycopy(ciphertext, 0, packed, 1 + iv.size, ciphertext.size)
+        return Base64.encodeToString(packed, Base64.NO_WRAP)
+    }
+
+    private fun decrypt(encoded: String): String {
+        val key = getExistingKey() ?: error("Keystore key missing")
+        val packed = Base64.decode(encoded, Base64.NO_WRAP)
+        require(packed.size > 2) { "Encrypted payload too short" }
+        val ivLen = packed[0].toInt() and 0xFF
+        require(1 + ivLen < packed.size) { "Invalid IV length" }
+        val iv = packed.copyOfRange(1, 1 + ivLen)
+        val ciphertext = packed.copyOfRange(1 + ivLen, packed.size)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
+        return String(cipher.doFinal(ciphertext), Charsets.UTF_8)
+    }
+
+    companion object {
+        const val PREFS_NAME = "snapword_secrets"
+        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
+        private const val KEY_ALIAS = "snapword_gemini_key_v1"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val KEY_API_ENCRYPTED = "gemini_api_key_enc"
+        private const val KEY_API_LEGACY_FALLBACK = "gemini_api_key_fb"
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/local/PrefsStore.kt`
+```kotlin
+package com.snapword.app.data.local
+
+import android.content.Context
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.ThemeMode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class AppSettings(
+    val hasApiKey: Boolean = false,
+    val apiKeyError: Boolean = false,
+    val apiKeyMemoryOnly: Boolean = false,
+    val model: String = PrefsStore.DEFAULT_MODEL,
+    val onlineEnrichment: Boolean = true,
+    val autoSave: Boolean = true,
+    val autoSpeak: Boolean = false,
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,
+    val sortMode: SortMode = SortMode.RECENT,
+    val flashReverse: Boolean = false,
+    val speechRate: Float = 0.9f,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dailyGoal: Int = 10,
+    val freeBannerDismissed: Boolean = false,
+    val sessionSize: Int = 12,
+    val newPerDay: Int = 5,
+    val typingQuestions: Boolean = true,
+    val backupFolder: String = "",
+    val lastBackupAt: Long = 0L,
+    val backupError: String = ""
+)
+
+class PrefsStore(
+    context: Context,
+    private val secretStore: SecretStore
+) {
+    private val sp = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+
+    private val _settings = MutableStateFlow(loadSettings())
+    val settings: StateFlow<AppSettings> = _settings.asStateFlow()
+
+    private fun loadSettings(): AppSettings {
+        val rawModel = sp.getString(KEY_MODEL, DEFAULT_MODEL)?.trim().orEmpty()
+        val model = if (rawModel.isEmpty() || rawModel in DEPRECATED_MODELS) {
+            sp.edit().putString(KEY_MODEL, DEFAULT_MODEL).apply()
+            DEFAULT_MODEL
+        } else rawModel
+
+        val sortMode = runCatching {
+            SortMode.valueOf(sp.getString(KEY_SORT, SortMode.RECENT.name) ?: SortMode.RECENT.name)
+        }.getOrDefault(SortMode.RECENT)
+
+        val themeMode = runCatching {
+            ThemeMode.valueOf(sp.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
+        }.getOrDefault(ThemeMode.SYSTEM)
+
+        return AppSettings(
+            hasApiKey = secretStore.hasStoredKey(),
+            apiKeyError = secretStore.hasDecryptError(),
+            apiKeyMemoryOnly = secretStore.isMemoryOnly(),
+            model = model,
+            onlineEnrichment = sp.getBoolean(KEY_ONLINE_ENRICHMENT, true),
+            autoSave = sp.getBoolean(KEY_AUTO_SAVE, true),
+            autoSpeak = sp.getBoolean(KEY_AUTO_SPEAK, false),
+            reminderEnabled = sp.getBoolean(KEY_REMINDER_ENABLED, false),
+            reminderHour = sp.getInt(KEY_REMINDER_HOUR, 20).coerceIn(0, 23),
+            sortMode = sortMode,
+            flashReverse = sp.getBoolean(KEY_FLASH_REVERSE, false),
+            speechRate = sp.getFloat(KEY_SPEECH_RATE, 0.9f).coerceIn(0.6f, 1.4f),
+            themeMode = themeMode,
+            dailyGoal = sp.getInt(KEY_DAILY_GOAL, 10).coerceIn(5, 50),
+            freeBannerDismissed = sp.getBoolean(KEY_FREE_BANNER_DISMISSED, false),
+            sessionSize = sp.getInt(KEY_SESSION_SIZE, 12).coerceIn(6, 30),
+            newPerDay = sp.getInt(KEY_NEW_PER_DAY, 5).coerceIn(0, 20),
+            typingQuestions = sp.getBoolean(KEY_TYPING_QUESTIONS, true),
+            backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
+            lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
+            backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty()
+        )
+    }
+
+    fun getApiKey(): String {
+        val key = secretStore.getApiKey()
+        if (secretStore.hasDecryptError()) {
+            _settings.update { it.copy(apiKeyError = true) }
+        }
+        return key
+    }
+
+    fun setApiKey(key: String): Boolean {
+        val persisted = secretStore.setApiKey(key)
+        _settings.update {
+            it.copy(
+                hasApiKey = key.isNotBlank(),
+                apiKeyError = false,
+                apiKeyMemoryOnly = secretStore.isMemoryOnly()
+            )
+        }
+        return persisted
+    }
+
+    fun getModel(): String = _settings.value.model
+    fun setModel(model: String) {
+        val clean = model.trim().ifEmpty { DEFAULT_MODEL }
+        sp.edit().putString(KEY_MODEL, clean).apply()
+        _settings.update { it.copy(model = clean) }
+    }
+
+    fun setOnlineEnrichment(v: Boolean) {
+        sp.edit().putBoolean(KEY_ONLINE_ENRICHMENT, v).apply()
+        _settings.update { it.copy(onlineEnrichment = v) }
+    }
+
+    fun setAutoSave(v: Boolean) {
+        sp.edit().putBoolean(KEY_AUTO_SAVE, v).apply()
+        _settings.update { it.copy(autoSave = v) }
+    }
+
+    fun setAutoSpeak(v: Boolean) {
+        sp.edit().putBoolean(KEY_AUTO_SPEAK, v).apply()
+        _settings.update { it.copy(autoSpeak = v) }
+    }
+
+    fun setReminderEnabled(v: Boolean) {
+        sp.edit().putBoolean(KEY_REMINDER_ENABLED, v).apply()
+        _settings.update { it.copy(reminderEnabled = v) }
+    }
+
+    fun setReminderHour(hour: Int) {
+        val clamped = hour.coerceIn(0, 23)
+        sp.edit().putInt(KEY_REMINDER_HOUR, clamped).apply()
+        _settings.update { it.copy(reminderHour = clamped) }
+    }
+
+    fun setSortMode(mode: SortMode) {
+        sp.edit().putString(KEY_SORT, mode.name).apply()
+        _settings.update { it.copy(sortMode = mode) }
+    }
+
+    fun setFlashReverse(v: Boolean) {
+        sp.edit().putBoolean(KEY_FLASH_REVERSE, v).apply()
+        _settings.update { it.copy(flashReverse = v) }
+    }
+
+    fun setSpeechRate(rate: Float) {
+        val clamped = rate.coerceIn(0.6f, 1.4f)
+        sp.edit().putFloat(KEY_SPEECH_RATE, clamped).apply()
+        _settings.update { it.copy(speechRate = clamped) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        sp.edit().putString(KEY_THEME_MODE, mode.name).apply()
+        _settings.update { it.copy(themeMode = mode) }
+    }
+
+    fun setDailyGoal(goal: Int) {
+        val clamped = goal.coerceIn(5, 50)
+        sp.edit().putInt(KEY_DAILY_GOAL, clamped).apply()
+        _settings.update { it.copy(dailyGoal = clamped) }
+    }
+
+    fun setFreeBannerDismissed(v: Boolean) {
+        sp.edit().putBoolean(KEY_FREE_BANNER_DISMISSED, v).apply()
+        _settings.update { it.copy(freeBannerDismissed = v) }
+    }
+
+    fun setSessionSize(size: Int) {
+        val clamped = size.coerceIn(6, 30)
+        sp.edit().putInt(KEY_SESSION_SIZE, clamped).apply()
+        _settings.update { it.copy(sessionSize = clamped) }
+    }
+
+    fun setNewPerDay(count: Int) {
+        val clamped = count.coerceIn(0, 20)
+        sp.edit().putInt(KEY_NEW_PER_DAY, clamped).apply()
+        _settings.update { it.copy(newPerDay = clamped) }
+    }
+
+    fun setTypingQuestions(v: Boolean) {
+        sp.edit().putBoolean(KEY_TYPING_QUESTIONS, v).apply()
+        _settings.update { it.copy(typingQuestions = v) }
+    }
+
+    /** Boş metin otomatik yedeği kapatır. */
+    fun setBackupFolder(uri: String) {
+        sp.edit().putString(KEY_BACKUP_FOLDER, uri).remove(KEY_BACKUP_ERROR).apply()
+        _settings.update { it.copy(backupFolder = uri, backupError = "") }
+    }
+
+    fun setBackupSuccess(at: Long) {
+        sp.edit().putLong(KEY_LAST_BACKUP_AT, at).remove(KEY_BACKUP_ERROR).apply()
+        _settings.update { it.copy(lastBackupAt = at, backupError = "") }
+    }
+
+    fun setBackupError(message: String) {
+        sp.edit().putString(KEY_BACKUP_ERROR, message).apply()
+        _settings.update { it.copy(backupError = message) }
+    }
+
+    companion object {
+        const val PREF_NAME = "snapword_prefs"
+        private const val KEY_MODEL = "gemini_model"
+        private const val KEY_ONLINE_ENRICHMENT = "online_enrichment"
+        private const val KEY_AUTO_SAVE = "auto_save"
+        private const val KEY_AUTO_SPEAK = "auto_speak"
+        private const val KEY_REMINDER_ENABLED = "reminder_enabled"
+        private const val KEY_REMINDER_HOUR = "reminder_hour"
+        private const val KEY_SORT = "sort_mode"
+        private const val KEY_FLASH_REVERSE = "flash_reverse"
+        private const val KEY_SPEECH_RATE = "speech_rate"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_DAILY_GOAL = "daily_goal"
+        private const val KEY_FREE_BANNER_DISMISSED = "free_banner_dismissed"
+        private const val KEY_SESSION_SIZE = "session_size"
+        private const val KEY_NEW_PER_DAY = "new_per_day"
+        private const val KEY_TYPING_QUESTIONS = "typing_questions"
+        private const val KEY_BACKUP_FOLDER = "backup_folder"
+        private const val KEY_LAST_BACKUP_AT = "last_backup_at"
+        private const val KEY_BACKUP_ERROR = "backup_error"
+
+        const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
+        val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS
+        val FALLBACK_MODELS = com.snapword.app.data.remote.ModelCatalog.FALLBACK_MODELS
+
+        private val DEPRECATED_MODELS = com.snapword.app.data.remote.ModelCatalog.DEPRECATED_MODELS
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/data/repository/AndroidTranslationPipeline.kt`
+```kotlin
+package com.snapword.app.data.repository
+
+import com.snapword.app.data.local.OfflineDictionary
+import com.snapword.app.data.local.PrefsStore
+
+fun createTranslationPipeline(
+    repository: WordRepository,
+    offlineDictionary: OfflineDictionary,
+    prefs: PrefsStore,
+    onScheduleDeferredEnrich: (Long) -> Unit = {},
+    onScheduleDelayedSweep: () -> Unit = {}
+): TranslationPipeline = TranslationPipeline(
+    repository = repository,
+    offlineLookup = { offlineDictionary.lookup(it) },
+    apiKeyProvider = { prefs.getApiKey() },
+    modelProvider = { prefs.getModel() },
+    onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+    onScheduleDeferredEnrich = onScheduleDeferredEnrich,
+    onScheduleDelayedSweep = onScheduleDelayedSweep,
+    turkishCandidates = { offlineDictionary.turkishCandidates(it) }
+)
+```
+
+## `app/src/main/java/com/snapword/app/worker/EnrichWordWorker.kt`
+```kotlin
+package com.snapword.app.worker
+
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.snapword.app.SnapWordApp
+import com.snapword.app.domain.WordEntry
 
 /**
  * Popup kapandığında veya ağ hatasında yarım kalan tek bir kelimenin zenginleştirmesini tamamlar.
@@ -5606,11 +7003,10 @@ class EnrichWordWorker(
         val row = repo.getById(wordId) ?: return Result.success()
         if (row.enrichState == WordEntry.ENRICH_DONE) return Result.success()
 
-        return when (EnrichExecutor.enrichRow(row, repo, prefs)) {
+        return when (EnrichExecutor.enrichRow(row, repo, prefs.getApiKey(), prefs.getModel())) {
             EnrichStepOutcome.DONE,
             EnrichStepOutcome.CONFIG_ERROR,
             EnrichStepOutcome.WORD_ERROR -> Result.success()
-            // S5: On transient outage keep row ENRICH_PENDING so future sweeps can pick it up.
             EnrichStepOutcome.PARTIAL_PENDING_RETRY,
             EnrichStepOutcome.RETRYABLE_ERROR ->
                 if (runAttemptCount < 2) Result.retry() else Result.success()
@@ -5676,7 +7072,7 @@ class EnrichSweepWorker(
 
         return when (
             EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
-                EnrichExecutor.enrichRow(row, repo, prefs)
+                EnrichExecutor.enrichRow(row, repo, prefs.getApiKey(), prefs.getModel())
             }
         ) {
             SweepOutcome.STOP -> Result.success()
@@ -5941,11 +7337,11 @@ class AutoBackupWorker(
     }
 
     companion object {
-        private const val PREFIX = "snapword-otomatik-"
+        private const val PREFIX = "vocabolt-otomatik-"
         private const val KEEP = 4
         private const val PERIODIC = "auto-backup"
         private const val ONCE = "auto-backup-now"
-        private val NAME = Regex("snapword-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}\\.json")
+        private val NAME = Regex("(?:vocabolt|snapword)-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}\\.json")
 
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(7, TimeUnit.DAYS)
@@ -6035,7 +7431,7 @@ class WordWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_WIDGET_NEXT = "com.snapword.app.ACTION_WIDGET_NEXT"
+        const val ACTION_WIDGET_NEXT = "com.vocabolt.app.ACTION_WIDGET_NEXT"
         private const val WIDGET_PREFS = "snapword_widget"
         private const val KEY_LAST_WORD_ID = "last_word_id"
         private const val WIDGET_TIMEOUT_MS = 8_000L
@@ -6118,7 +7514,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.tvWidgetDue, openFlashcardsIntent)
 
                 if (domain == null) {
-                    views.setTextViewText(R.id.tvWidgetWord, "SnapWord")
+                    views.setTextViewText(R.id.tvWidgetWord, "VocaBolt")
                     views.setViewVisibility(R.id.tvWidgetMeta, View.GONE)
                     views.setTextViewText(R.id.tvWidgetTurkish, "Henüz kelime yok")
                     views.setTextViewText(R.id.tvWidgetExample, "Uygulamayı açıp ilk kelimeni ekle.")
@@ -6151,2317 +7547,6 @@ class WordWidgetProvider : AppWidgetProvider() {
 }
 ```
 
-## `app/src/main/java/com/snapword/app/ui/theme/Theme.kt`
-```kotlin
-package com.snapword.app.ui.theme
-
-import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
-import com.snapword.app.domain.ThemeMode
-
-@Immutable
-data class SnapColors(
-    val isDark: Boolean,
-    val cardBorder: Color,
-    val buttonShadow: Color,
-    val streakOrange: Color,
-    val streakSoftBg: Color,
-    val successGreen: Color,
-    val successShadow: Color,
-    val successSoftBg: Color,
-    val dangerRed: Color,
-    val dangerShadow: Color,
-    val dangerSoftBg: Color,
-    val infoSky: Color,
-    val infoShadow: Color,
-    val infoSoftBg: Color,
-    val violetAccent: Color,
-    val violetSoftBg: Color,
-    val softAccentBg: Color,
-    val subtleText: Color
-)
-
-private val LightSnapColors = SnapColors(
-    isDark = false,
-    cardBorder = LightBorder,
-    buttonShadow = Color(0xFFD0D7E6),
-    streakOrange = Amber600,
-    streakSoftBg = AmberSoftLight,
-    successGreen = Emerald500,
-    successShadow = Emerald600,
-    successSoftBg = EmeraldSoftLight,
-    dangerRed = Coral500,
-    dangerShadow = Coral600,
-    dangerSoftBg = CoralSoftLight,
-    infoSky = Sky500,
-    infoShadow = Sky600,
-    infoSoftBg = SkySoftLight,
-    violetAccent = Violet500,
-    violetSoftBg = VioletSoftLight,
-    softAccentBg = IndigoSoftLight,
-    subtleText = LightTextSecondary
-)
-
-private val DarkSnapColors = SnapColors(
-    isDark = true,
-    cardBorder = DarkBorder,
-    buttonShadow = Color(0xFF141824),
-    streakOrange = Amber500,
-    streakSoftBg = AmberSoftDark,
-    successGreen = Emerald400,
-    successShadow = Emerald600,
-    successSoftBg = EmeraldSoftDark,
-    dangerRed = Coral500,
-    dangerShadow = Color(0xFFB91C1C),
-    dangerSoftBg = CoralSoftDark,
-    infoSky = Sky500,
-    infoShadow = Sky600,
-    infoSoftBg = SkySoftDark,
-    violetAccent = Violet500,
-    violetSoftBg = VioletSoftDark,
-    softAccentBg = IndigoSoftDark,
-    subtleText = DarkTextSecondary
-)
-
-private val AmoledSnapColors = DarkSnapColors.copy(
-    cardBorder = AmoledBorder,
-    buttonShadow = Color(0xFF0A0C12)
-)
-
-private val LightScheme = lightColorScheme(
-    primary = Indigo500,
-    onPrimary = Color.White,
-    primaryContainer = IndigoSoftLight,
-    onPrimaryContainer = Indigo600,
-    secondary = Indigo500,
-    onSecondary = Color.White,
-    secondaryContainer = IndigoSoftLight,
-    onSecondaryContainer = Indigo600,
-    tertiary = Amber500,
-    onTertiary = Color.White,
-    background = LightBg,
-    onBackground = LightTextPrimary,
-    surface = LightSurface,
-    onSurface = LightTextPrimary,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightTextSecondary,
-    outline = LightBorder,
-    error = Coral500,
-    onError = Color.White
-)
-
-private val DarkScheme = darkColorScheme(
-    primary = Indigo400,
-    onPrimary = Color(0xFF110C3A),
-    primaryContainer = IndigoSoftDark,
-    onPrimaryContainer = Indigo300,
-    secondary = Indigo400,
-    onSecondary = Color(0xFF110C3A),
-    secondaryContainer = IndigoSoftDark,
-    onSecondaryContainer = Indigo300,
-    tertiary = Amber500,
-    onTertiary = Color(0xFF281800),
-    background = DarkBg,
-    onBackground = DarkTextPrimary,
-    surface = DarkSurface,
-    onSurface = DarkTextPrimary,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkTextSecondary,
-    outline = DarkBorder,
-    error = Coral500,
-    onError = Color.White
-)
-
-private val AmoledScheme = DarkScheme.copy(
-    background = AmoledBg,
-    surface = AmoledSurface,
-    surfaceVariant = AmoledSurfaceVariant,
-    outline = AmoledBorder
-)
-
-val LocalSnapColors = staticCompositionLocalOf { LightSnapColors }
-
-object SnapTheme {
-    val colors: SnapColors
-        @Composable get() = LocalSnapColors.current
-}
-
-@Composable
-fun SnapWordTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
-    updateSystemBars: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val dark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK, ThemeMode.AMOLED -> true
-    }
-    val scheme = when {
-        !dark -> LightScheme
-        themeMode == ThemeMode.AMOLED -> AmoledScheme
-        else -> DarkScheme
-    }
-    val snapColors = when {
-        !dark -> LightSnapColors
-        themeMode == ThemeMode.AMOLED -> AmoledSnapColors
-        else -> DarkSnapColors
-    }
-
-    val view = LocalView.current
-    if (updateSystemBars && !view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as? Activity)?.window ?: return@SideEffect
-            val controller = WindowCompat.getInsetsController(window, view)
-            controller.isAppearanceLightStatusBars = !dark
-            controller.isAppearanceLightNavigationBars = !dark
-        }
-    }
-
-    CompositionLocalProvider(LocalSnapColors provides snapColors) {
-        MaterialTheme(
-            colorScheme = scheme,
-            typography = SnapTypography,
-            content = content
-        )
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/MainActivity.kt`
-```kotlin
-package com.snapword.app.ui
-
-import android.content.Intent
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Book
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
-import com.snapword.app.SnapWordApp
-import com.snapword.app.domain.Speaker
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.ui.components.AddEditWordSheet
-import com.snapword.app.ui.components.DailySessionCard
-import com.snapword.app.ui.popup.ClipboardReader
-import com.snapword.app.ui.popup.ProcessTextActivity
-import com.snapword.app.ui.screens.DailySessionScreen
-import com.snapword.app.ui.screens.DailySessionViewModel
-import com.snapword.app.ui.screens.FlashcardScreen
-import com.snapword.app.ui.screens.FlashcardViewModel
-import com.snapword.app.ui.screens.LibraryScreen
-import com.snapword.app.ui.screens.LibraryViewModel
-import com.snapword.app.ui.screens.QuizScreen
-import com.snapword.app.ui.screens.QuizViewModel
-import com.snapword.app.ui.screens.SettingsScreen
-import com.snapword.app.ui.screens.StatsScreen
-import com.snapword.app.ui.screens.StatsViewModel
-import com.snapword.app.ui.screens.StoryScreen
-import com.snapword.app.ui.screens.StoryViewModel
-import com.snapword.app.ui.screens.StudyHomeScreen
-import com.snapword.app.ui.theme.SnapWordTheme
-import com.snapword.app.worker.EnrichWordWorker
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-
-private data class BottomTab(val route: String, val label: String, val icon: ImageVector)
-
-private val BOTTOM_TABS = listOf(
-    BottomTab(MainActivity.ROUTE_STUDY, "Çalış", Icons.Rounded.PlayArrow),
-    BottomTab(MainActivity.ROUTE_LIBRARY, "Defterim", Icons.Rounded.Book),
-    BottomTab(MainActivity.ROUTE_STATS, "İstatistik", Icons.Rounded.BarChart),
-    BottomTab(MainActivity.ROUTE_SETTINGS, "Ayarlar", Icons.Rounded.Settings)
-)
-
-class MainActivity : ComponentActivity() {
-
-    private lateinit var speaker: Speaker
-    private var pendingStartRoute by mutableStateOf<String?>(null)
-    private var clipboardReady by mutableStateOf(false)
-    private var lastClipTimestamp by mutableStateOf(0L)
-    private var dismissedClipTimestamp by mutableStateOf(-1L)
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
-
-        val container = (application as SnapWordApp).container
-        speaker = Speaker(this) { container.prefs.settings.value.speechRate }
-        // P0-4 & P0-5: Only honor start_route on fresh launch and whitelist allowed routes
-        if (savedInstanceState == null) {
-            pendingStartRoute = sanitizeStartRoute(intent?.getStringExtra(EXTRA_START_ROUTE))
-        }
-
-        setContent {
-            val settings by container.prefs.settings.collectAsStateWithLifecycle()
-            SnapWordTheme(themeMode = settings.themeMode) {
-                SnapWordRoot(
-                    app = application as SnapWordApp,
-                    speaker = speaker,
-                    hasClipboardReady = clipboardReady,
-                    onUseClipboard = {
-                        // P1-9: Read actual clipboard text ONLY on explicit user tap
-                        dismissedClipTimestamp = lastClipTimestamp
-                        clipboardReady = false
-                        val text = ClipboardReader.readText(this)
-                        startActivity(
-                            Intent(this, ProcessTextActivity::class.java).apply {
-                                if (text.isNotBlank()) {
-                                    putExtra(ProcessTextActivity.EXTRA_INITIAL_TEXT, text)
-                                } else {
-                                    action = ProcessTextActivity.ACTION_CLIPBOARD_POPUP
-                                }
-                            }
-                        )
-                    },
-                    onDismissClipboard = {
-                        dismissedClipTimestamp = lastClipTimestamp
-                        clipboardReady = false
-                    },
-                    startRouteExtra = pendingStartRoute,
-                    onConsumeStartRoute = { pendingStartRoute = null }
-                )
-            }
-        }
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) return
-        // P1-9: Inspect metadata ONLY — never read clipboard contents unprompted
-        val meta = ClipboardReader.peekMeta(this)
-        if (meta.hasSafeText && meta.timestamp != dismissedClipTimestamp) {
-            lastClipTimestamp = meta.timestamp
-            clipboardReady = true
-        } else if (!meta.hasSafeText) {
-            clipboardReady = false
-        }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        sanitizeStartRoute(intent.getStringExtra(EXTRA_START_ROUTE))?.let { pendingStartRoute = it }
-    }
-
-    override fun onDestroy() {
-        speaker.shutdown()
-        super.onDestroy()
-    }
-
-    companion object {
-        const val EXTRA_START_ROUTE = "start_route"
-        const val ROUTE_STUDY = "study"
-        const val ROUTE_LIBRARY = "library"
-        const val ROUTE_STATS = "stats"
-        const val ROUTE_SETTINGS = "settings"
-        const val ROUTE_FLASHCARDS = "flashcards"
-        const val ROUTE_QUIZ = "quiz"
-        const val ROUTE_STORY = "story"
-        const val ROUTE_SESSION = "session"
-
-        private val VALID_START_ROUTES = setOf(
-            ROUTE_STUDY,
-            ROUTE_LIBRARY,
-            ROUTE_STATS,
-            ROUTE_SETTINGS,
-            ROUTE_FLASHCARDS,
-            ROUTE_QUIZ,
-            ROUTE_STORY,
-            ROUTE_SESSION
-        )
-
-        private fun sanitizeStartRoute(raw: String?): String? =
-            raw?.takeIf { it in VALID_START_ROUTES }
-    }
-}
-
-@Composable
-private fun SnapWordRoot(
-    app: SnapWordApp,
-    speaker: Speaker,
-    hasClipboardReady: Boolean,
-    onUseClipboard: () -> Unit,
-    onDismissClipboard: () -> Unit,
-    startRouteExtra: String?,
-    onConsumeStartRoute: () -> Unit
-) {
-    val container = app.container
-    val prefs = container.prefs
-    val repo = container.repository
-    val settings by prefs.settings.collectAsStateWithLifecycle()
-
-    val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
-    val libraryVm: LibraryViewModel = viewModel(factory = LibraryViewModel.factory(repo, prefs))
-    val stats by statsVm.stats.collectAsStateWithLifecycle()
-    val sessionCounts by statsVm.sessionCounts.collectAsStateWithLifecycle()
-    val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
-    val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
-    val filterMode by libraryVm.filter.collectAsStateWithLifecycle()
-    val selectedTag by libraryVm.selectedTag.collectAsStateWithLifecycle()
-    val isSpeaking by speaker.isSpeaking.collectAsStateWithLifecycle()
-
-    val navController = rememberNavController()
-    val navBackStack by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStack?.destination?.route
-    val showBottomBar = currentRoute in BOTTOM_TABS.map { it.route }
-
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-
-    var showAddSheet by rememberSaveable { mutableStateOf(false) }
-    var addInitialTab by rememberSaveable { mutableIntStateOf(0) }
-    var editingWordId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val editingWord by libraryVm.editingWord.collectAsStateWithLifecycle()
-
-    LaunchedEffect(showAddSheet, editingWordId) {
-        val id = editingWordId
-        if (showAddSheet && id != null && editingWord?.id != id) {
-            libraryVm.setEditingWord(repo.getById(id))
-        }
-    }
-
-    fun showToastMessage(msg: String) {
-        scope.launch {
-            snackbarHostState.showSnackbar(message = msg, duration = SnackbarDuration.Short)
-        }
-    }
-
-    fun navigateTab(route: String) {
-        navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
-    }
-
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            if (showBottomBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    BOTTOM_TABS.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = { navigateTab(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
-                        )
-                    }
-                }
-            }
-        }
-    ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            NavHost(
-                navController = navController,
-                startDestination = MainActivity.ROUTE_STUDY
-            ) {
-                composable(MainActivity.ROUTE_STUDY) {
-                    StudyHomeScreen(
-                        dailySession = {
-                            DailySessionCard(
-                                counts = sessionCounts,
-                                onStart = { navController.navigate(MainActivity.ROUTE_SESSION) }
-                            )
-                        },
-                        stats = stats,
-                        settings = settings,
-                        hasClipboardReady = hasClipboardReady,
-                        onUseClipboard = onUseClipboard,
-                        onDismissClipboard = onDismissClipboard,
-                        onOpenFlashcards = { navController.navigate(MainActivity.ROUTE_FLASHCARDS) },
-                        onOpenQuiz = { navController.navigate(MainActivity.ROUTE_QUIZ) },
-                        onOpenStory = { navController.navigate(MainActivity.ROUTE_STORY) },
-                        onOpenAdd = { tab ->
-                            libraryVm.setEditingWord(null)
-                            editingWordId = null
-                            addInitialTab = tab
-                            showAddSheet = true
-                        },
-                        onOpenLibrary = { navigateTab(MainActivity.ROUTE_LIBRARY) },
-                        onOpenSettings = { navigateTab(MainActivity.ROUTE_SETTINGS) },
-                        onDismissBanner = { prefs.setFreeBannerDismissed(true) }
-                    )
-                }
-
-                composable(MainActivity.ROUTE_LIBRARY) {
-                    LibraryScreen(
-                        words = libraryWords,
-                        allTags = stats.allTags,
-                        query = searchQuery,
-                        filter = filterMode,
-                        selectedTag = selectedTag,
-                        sortMode = settings.sortMode,
-                        onQueryChange = libraryVm::setQuery,
-                        onFilterChange = libraryVm::setFilter,
-                        onTagChange = libraryVm::setSelectedTag,
-                        onSortChange = { prefs.setSortMode(it) },
-                        onSpeak = { speaker.speak(it) },
-                        onToggleLearned = { item ->
-                            scope.launch { repo.setLearned(item.id, !item.learned) }
-                        },
-                        onDeleteWithUndo = { item ->
-                            scope.launch {
-                                repo.deleteWord(item.id)
-                                val res = snackbarHostState.showSnackbar(
-                                    message = "\"${item.word}\" silindi",
-                                    actionLabel = "Geri Al",
-                                    duration = SnackbarDuration.Short
-                                )
-                                if (res == SnackbarResult.ActionPerformed) {
-                                    repo.restoreWord(item)
-                                }
-                            }
-                        },
-                        onEditWord = { item ->
-                            libraryVm.setEditingWord(item)
-                            editingWordId = item.id
-                            showAddSheet = true
-                        },
-                        onOpenAdd = {
-                            libraryVm.setEditingWord(null)
-                            editingWordId = null
-                            addInitialTab = 0
-                            showAddSheet = true
-                        }
-                    )
-                }
-
-                composable(MainActivity.ROUTE_STATS) {
-                    StatsScreen(
-                        stats = stats,
-                        onSpeak = { speaker.speak(it) }
-                    )
-                }
-
-                composable(MainActivity.ROUTE_SETTINGS) {
-                    SettingsScreen(
-                        settings = settings,
-                        prefs = prefs,
-                        repository = repo,
-                        offlineDictionary = container.offlineDictionary,
-                        onSpeakSample = { speaker.speak(it) },
-                        onShowMessage = ::showToastMessage
-                    )
-                }
-
-                composable(MainActivity.ROUTE_SESSION) {
-                    val vm: DailySessionViewModel = viewModel(factory = DailySessionViewModel.factory(repo, prefs))
-                    DailySessionScreen(
-                        viewModel = vm,
-                        autoSpeak = settings.autoSpeak,
-                        onSpeak = { speaker.speak(it) },
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-
-                composable(MainActivity.ROUTE_FLASHCARDS) {
-                    val vm: FlashcardViewModel = viewModel(factory = FlashcardViewModel.factory(repo, prefs))
-                    FlashcardScreen(
-                        viewModel = vm,
-                        autoSpeak = settings.autoSpeak,
-                        onSpeak = { speaker.speak(it) },
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-
-                composable(MainActivity.ROUTE_QUIZ) {
-                    val vm: QuizViewModel = viewModel(factory = QuizViewModel.factory(repo))
-                    QuizScreen(
-                        viewModel = vm,
-                        onSpeak = { speaker.speak(it) },
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-
-                composable(MainActivity.ROUTE_STORY) {
-                    val vm: StoryViewModel = viewModel(factory = StoryViewModel.factory(repo, prefs))
-                    StoryScreen(
-                        viewModel = vm,
-                        isSpeaking = isSpeaking,
-                        onSpeak = { speaker.speak(it) },
-                        onStopSpeak = { speaker.stop() },
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-            }
-        }
-    }
-
-    // P0-5: Run AFTER NavHost is composed so navigation graph is guaranteed ready
-    LaunchedEffect(startRouteExtra) {
-        if (!startRouteExtra.isNullOrBlank()) {
-            if (startRouteExtra in BOTTOM_TABS.map { it.route }) {
-                navigateTab(startRouteExtra)
-            } else {
-                navController.navigate(startRouteExtra) { launchSingleTop = true }
-            }
-            onConsumeStartRoute()
-        }
-    }
-
-    if (showAddSheet && (editingWordId == null || editingWord != null)) {
-        AddEditWordSheet(
-            editingWord = editingWord,
-            initialTab = addInitialTab,
-            offlineDictionary = container.offlineDictionary,
-            pipeline = container.translationPipeline,
-            onSpeak = { speaker.speak(it) },
-            onUndoQuickSave = { upsert ->
-                withContext(NonCancellable) {
-                    if (upsert.previous != null) repo.restoreWord(upsert.previous)
-                    else repo.deleteWord(upsert.id)
-                }
-            },
-            onReSaveQuickWord = { entry ->
-                repo.upsertWord(entry, overwriteContent = false, incrementLookup = true)
-            },
-            onSaveManual = { entry ->
-                if (editingWord != null) {
-                    repo.updateWordContent(entry)
-                } else {
-                    val inserted = repo.insertManualIfAbsent(entry)
-                    if (inserted) {
-                        showToastMessage("\"${entry.word}\" eklendi.")
-                    }
-                    inserted
-                }
-            },
-            onDelete = if (editingWord != null) {
-                { item ->
-                    withContext(NonCancellable) {
-                        repo.deleteWord(item.id)
-                    }
-                    showToastMessage("\"${item.word}\" silindi.")
-                }
-            } else null,
-            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) },
-            onDismiss = {
-                showAddSheet = false
-                libraryVm.setEditingWord(null)
-                editingWordId = null
-            }
-        )
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/components/AddEditWordSheet.kt`
-```kotlin
-package com.snapword.app.ui.components
-
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import com.snapword.app.data.local.DictHit
-import com.snapword.app.data.local.OfflineDictionary
-import com.snapword.app.data.repository.LookupEvent
-import com.snapword.app.data.repository.LookupSource
-import com.snapword.app.data.repository.TranslationPipeline
-import com.snapword.app.domain.Srs
-import com.snapword.app.domain.UpsertResult
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.domain.WordFormat
-import com.snapword.app.ui.theme.SnapTheme
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-
-private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
-fun AddEditWordSheet(
-    editingWord: WordEntry? = null,
-    initialTab: Int = 0,
-    offlineDictionary: OfflineDictionary,
-    pipeline: TranslationPipeline,
-    onSpeak: (String) -> Unit,
-    onUndoQuickSave: suspend (UpsertResult) -> Unit,
-    onReSaveQuickWord: suspend (WordEntry) -> UpsertResult,
-    onSaveManual: suspend (WordEntry) -> Boolean,
-    onDelete: (suspend (WordEntry) -> Unit)? = null,
-    onScheduleDeferredEnrich: (Long) -> Unit = {},
-    onDismiss: () -> Unit
-) {
-    val isExisting = editingWord != null
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
-    val colors = SnapTheme.colors
-
-    // Existing word opens in Detail View first; tapping "Düzenle" flips to edit form
-    var showDetailMode by rememberSaveable(editingWord?.id) { mutableStateOf(isExisting) }
-    var selectedTab by rememberSaveable(editingWord?.id) { mutableIntStateOf(if (isExisting) 1 else initialTab.coerceIn(0, 1)) }
-
-    // Quick Add & inline Preview state
-    var quickQuery by rememberSaveable(editingWord?.id) { mutableStateOf("") }
-    var quickTags by rememberSaveable(editingWord?.id) { mutableStateOf("") }
-    var suggestions by remember { mutableStateOf<List<DictHit>>(emptyList()) }
-    var quickBusy by remember { mutableStateOf(false) }
-    var quickError by remember { mutableStateOf<String?>(null) }
-    var previewEntry by remember { mutableStateOf<WordEntry?>(null) }
-    var choices by remember { mutableStateOf<LookupEvent.Choices?>(null) }
-    var previewSource by remember { mutableStateOf<LookupSource?>(null) }
-    var previewEnriching by remember { mutableStateOf(false) }
-    var previewEnrichingWithAi by remember { mutableStateOf(false) }
-    var previewNote by remember { mutableStateOf<String?>(null) }
-    var previewIsConfigWarning by remember { mutableStateOf(false) }
-    var previewUpsert by remember { mutableStateOf<UpsertResult?>(null) }
-    var previewUndone by remember { mutableStateOf(false) }
-    var quickLookupJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-
-    // Manual / Edit state (preserved across configuration changes via rememberSaveable)
-    var word by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.word.orEmpty()) }
-    var turkish by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.turkish.orEmpty()) }
-    var partOfSpeech by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.partOfSpeech.orEmpty()) }
-    var phonetic by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.phonetic.orEmpty()) }
-    var level by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.level.orEmpty()) }
-    var exampleEn by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.exampleEn.orEmpty()) }
-    var exampleTr by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.exampleTr.orEmpty()) }
-    var synonyms by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.synonyms.orEmpty()) }
-    var antonyms by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.antonyms.orEmpty()) }
-    var tags by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.tags.orEmpty()) }
-    var note by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.note.orEmpty()) }
-    var contextSentence by rememberSaveable(editingWord?.id) { mutableStateOf(editingWord?.contextSentence.orEmpty()) }
-    var manualBusy by remember { mutableStateOf(false) }
-    var fillBusy by remember { mutableStateOf(false) }
-    var manualError by remember { mutableStateOf<String?>(null) }
-
-    fun deferUnfinished() {
-        val id = previewUpsert?.id ?: return
-        if (previewEnriching && !previewUndone) {
-            onScheduleDeferredEnrich(id)
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            deferUnfinished()
-            quickLookupJob?.cancel()
-        }
-    }
-
-    fun runQuickLookup(target: String) {
-        val clean = target.trim()
-        if (clean.isEmpty()) {
-            quickError = "Bir kelime yaz."
-            return
-        }
-        deferUnfinished()
-        quickLookupJob?.cancel()
-        quickBusy = true
-        quickError = null
-        previewUndone = false
-        previewNote = null
-        previewIsConfigWarning = false
-        previewUpsert = null
-        choices = null
-        quickLookupJob = scope.launch {
-            pipeline.lookupAndEnrich(
-                rawText = clean,
-                forceRefresh = false,
-                autoSave = true,
-                initialTags = quickTags.trim()
-            ).collect { event ->
-                if (previewUndone && event is LookupEvent.Ready) return@collect
-                when (event) {
-                    is LookupEvent.Loading -> {
-                        previewEnriching = true
-                    }
-                    is LookupEvent.Ready -> {
-                        previewEntry = event.entry
-                        previewSource = event.source
-                        previewEnriching = event.isEnriching
-                        previewEnrichingWithAi = event.enrichingWithAi
-                        previewNote = event.enrichmentNote
-                        previewIsConfigWarning = event.isConfigWarning
-                        event.upsertResult?.let { previewUpsert = it }
-                    }
-                    is LookupEvent.Choices -> {
-                        choices = event
-                        previewEnriching = false
-                    }
-                    is LookupEvent.Error -> {
-                        quickError = event.message
-                        previewEnriching = false
-                        previewIsConfigWarning = event.isConfigError
-                    }
-                }
-            }
-            quickBusy = false
-        }
-    }
-
-    LaunchedEffect(quickQuery, selectedTab, previewEntry) {
-        if (selectedTab != 0 || previewEntry != null || quickQuery.trim().length < 2) {
-            suggestions = emptyList()
-            return@LaunchedEffect
-        }
-        delay(80)
-        suggestions = offlineDictionary.autocomplete(quickQuery, limit = 5)
-    }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surface
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = when {
-                        showDetailMode -> "Kelime Detayı"
-                        isExisting -> "Kelimeyi Düzenle"
-                        else -> "Yeni Kelime Ekle"
-                    },
-                    style = MaterialTheme.typography.headlineSmall
-                )
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
-                }
-            }
-
-            if (showDetailMode && editingWord != null) {
-                WordPreviewCard(
-                    entry = editingWord,
-                    sourceLabel = Srs.dueLabel(editingWord),
-                    isAiSource = false,
-                    isEnriching = false,
-                    enrichingWithAi = false,
-                    noteText = if (editingWord.correctCount + editingWord.wrongCount > 0) {
-                        "${editingWord.correctCount} doğru • ${editingWord.wrongCount} yanlış"
-                    } else null,
-                    onSpeak = onSpeak
-                )
-                if (editingWord.tags.isNotBlank()) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        editingWord.tagList().forEach { t ->
-                            PillBadge(
-                                text = "#$t",
-                                backgroundColor = colors.softAccentBg,
-                                contentColor = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-                if (editingWord.note.isNotBlank()) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = "Not: ${editingWord.note}",
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    TactileSecondaryButton(
-                        onClick = { showDetailMode = false },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Düzenle")
-                    }
-                    TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                        Text("Tamam")
-                    }
-                }
-                if (onDelete != null) {
-                    TextButton(
-                        onClick = {
-                            scope.launch {
-                                onDelete(editingWord)
-                                onDismiss()
-                            }
-                        },
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    ) {
-                        Icon(
-                            Icons.Rounded.DeleteOutline,
-                            contentDescription = null,
-                            tint = colors.dangerRed,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text("Kelimeyi Sil", color = colors.dangerRed)
-                    }
-                }
-            } else {
-                // 2-Tab switcher for Add mode
-                if (!isExisting) {
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        SegmentedButton(
-                            selected = selectedTab == 0,
-                            onClick = { selectedTab = 0 },
-                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                            label = { Text("Hızlı Ekle") }
-                        )
-                        SegmentedButton(
-                            selected = selectedTab == 1,
-                            onClick = {
-                                if (selectedTab != 1) {
-                                    deferUnfinished()
-                                    quickLookupJob?.cancel()
-                                    quickLookupJob = null
-                                    previewEnriching = false
-                                    quickBusy = false
-                                    selectedTab = 1
-                                }
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                            label = { Text("Manuel Ekle") }
-                        )
-                    }
-                }
-
-                if (selectedTab == 0 && !isExisting) {
-                    val activePreview = previewEntry
-                    if (activePreview != null) {
-                        // In-app popup-style preview right inside the sheet!
-                        WordPreviewCard(
-                            entry = activePreview,
-                            sourceLabel = previewSource?.badge ?: "Kaydedildi",
-                            isAiSource = previewSource == LookupSource.AI,
-                            isEnriching = previewEnriching,
-                            enrichingWithAi = previewEnrichingWithAi,
-                            noteText = previewNote,
-                            isConfigWarning = previewIsConfigWarning,
-                            onSpeak = onSpeak
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            if (!previewUndone && previewUpsert != null) {
-                                TactileSecondaryButton(
-                                    onClick = {
-                                        val u = previewUpsert ?: return@TactileSecondaryButton
-                                        quickLookupJob?.cancel()
-                                        quickLookupJob = null
-                                        quickBusy = false
-                                        previewEnriching = false
-                                        previewUndone = true
-                                        scope.launch {
-                                            onUndoQuickSave(u)
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Text("Geri Al")
-                                }
-                            } else if (previewUndone) {
-                                TactileSecondaryButton(
-                                    onClick = {
-                                        scope.launch {
-                                            val res = onReSaveQuickWord(activePreview)
-                                            previewUpsert = res
-                                            previewUndone = false
-                                            if (activePreview.enrichState != WordEntry.ENRICH_DONE) {
-                                                onScheduleDeferredEnrich(res.id)
-                                            }
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Text("Tekrar Kaydet")
-                                }
-                            }
-                            TactileButton(
-                                onClick = {
-                                    deferUnfinished()
-                                    quickLookupJob?.cancel()
-                                    quickLookupJob = null
-                                    quickBusy = false
-                                    previewEntry = null
-                                    previewSource = null
-                                    previewEnriching = false
-                                    previewNote = null
-                                    previewIsConfigWarning = false
-                                    previewUpsert = null
-                                    previewUndone = false
-                                    quickQuery = ""
-                                    quickError = null
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Text("Yeni Kelime")
-                            }
-                        }
-                        TextButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        ) {
-                            Text(if (previewUndone) "Kapat" else "Tamam — Defterimde Gör")
-                        }
-                    } else {
-                        OutlinedTextField(
-                            value = quickQuery,
-                            onValueChange = {
-                                quickQuery = it
-                                quickError = null
-                                choices = null
-                            },
-                            label = { Text("İngilizce veya Türkçe kelime") },
-                            placeholder = { Text("Örn: resilient, give up, kitap...") },
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                            trailingIcon = {
-                                if (quickQuery.isNotEmpty()) {
-                                    IconButton(onClick = { quickQuery = ""; choices = null }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Temizle")
-                                    }
-                                }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-
-                        choices?.let { c ->
-                            TurkishChoices(query = c.query, candidates = c.candidates, onPick = { runQuickLookup(it) })
-                        }
-
-                        if (suggestions.isNotEmpty() && choices == null) {
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column {
-                                    suggestions.forEachIndexed { idx, hit ->
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable { runQuickLookup(hit.word) }
-                                                .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Text(
-                                                        text = hit.word,
-                                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                                                    )
-                                                    if (hit.pos.isNotBlank()) {
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(
-                                                            text = hit.pos,
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.primary
-                                                        )
-                                                    }
-                                                }
-                                                Text(
-                                                    text = hit.turkish,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
-                                            IconButton(
-                                                onClick = {
-                                                    word = hit.word
-                                                    turkish = hit.turkish
-                                                    partOfSpeech = hit.pos
-                                                    phonetic = hit.ipa
-                                                    exampleEn = hit.exampleEn
-                                                    exampleTr = hit.exampleTr
-                                                    synonyms = hit.synonyms
-                                                    antonyms = hit.antonyms
-                                                    tags = quickTags
-                                                    selectedTab = 1
-                                                }
-                                            ) {
-                                                Icon(
-                                                    Icons.Rounded.Edit,
-                                                    contentDescription = "Düzenleyerek ekle",
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
-                                        }
-                                        if (idx < suggestions.lastIndex) {
-                                            HorizontalDivider(color = colors.cardBorder.copy(alpha = 0.6f))
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        OutlinedTextField(
-                            value = quickTags,
-                            onValueChange = { quickTags = it },
-                            label = { Text("Etiketler (opsiyonel)") },
-                            placeholder = { Text("Örn: YDS, iş, dizi") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-
-                        quickError?.let {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.dangerRed
-                            )
-                        }
-
-                        TactileButton(
-                            onClick = { runQuickLookup(quickQuery) },
-                            enabled = !quickBusy && quickQuery.isNotBlank(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            if (quickBusy) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary
-                                )
-                            } else {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                            }
-                            Text(if (quickBusy) "Çevriliyor..." else "Çevir & Kaydet")
-                        }
-
-                        Text(
-                            text = "Öneriye dokunduğunda çeviri ve örnek cümleler burada anında açılır. Kalem simgesiyle Manuel Ekle formuna geçebilirsin.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                } else {
-                    // Manual / Edit Form
-                    TactileSecondaryButton(
-                        onClick = {
-                            fillBusy = true
-                            manualError = null
-                            scope.launch {
-                                runCatching {
-                                    pipeline.fillMissingFields(
-                                        WordEntry(
-                                            word = word,
-                                            turkish = turkish,
-                                            partOfSpeech = partOfSpeech,
-                                            phonetic = phonetic,
-                                            level = level,
-                                            exampleEn = exampleEn,
-                                            exampleTr = exampleTr,
-                                            synonyms = synonyms,
-                                            antonyms = antonyms,
-                                            tags = tags,
-                                            note = note,
-                                            contextSentence = contextSentence
-                                        )
-                                    )
-                                }.onSuccess { filled ->
-                                    // S6: Preserve edits made while fillMissingFields was in-flight; keep examples paired.
-                                    if (word.isBlank()) word = filled.word
-                                    if (turkish.isBlank()) turkish = filled.turkish
-                                    if (partOfSpeech.isBlank()) partOfSpeech = filled.partOfSpeech
-                                    if (phonetic.isBlank()) phonetic = filled.phonetic
-                                    if (level.isBlank()) level = filled.level
-                                    if (exampleEn.isBlank() && exampleTr.isBlank()) {
-                                        exampleEn = filled.exampleEn
-                                        exampleTr = filled.exampleTr
-                                    }
-                                    if (synonyms.isBlank()) synonyms = filled.synonyms
-                                    if (antonyms.isBlank()) antonyms = filled.antonyms
-                                }.onFailure {
-                                    manualError = it.message ?: "Boş alanlar doldurulamadı."
-                                }
-                                fillBusy = false
-                            }
-                        },
-                        enabled = !fillBusy && (word.isNotBlank() || turkish.isNotBlank()),
-                        modifier = Modifier.fillMaxWidth(),
-                        contentColor = MaterialTheme.colorScheme.primary
-                    ) {
-                        if (fillBusy) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                        }
-                        Text(if (fillBusy) "Dolduruluyor..." else "Boş alanları doldur")
-                    }
-
-                    OutlinedTextField(
-                        value = word,
-                        onValueChange = { word = it; manualError = null },
-                        label = { Text("İngilizce kelime *") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = turkish,
-                        onValueChange = { turkish = it; manualError = null },
-                        label = { Text("Türkçe anlam *") },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = partOfSpeech,
-                            onValueChange = { partOfSpeech = it },
-                            label = { Text("Tür") },
-                            placeholder = { Text("fiil, isim...") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = phonetic,
-                            onValueChange = { phonetic = it },
-                            label = { Text("Okunuş (IPA)") },
-                            placeholder = { Text("/ˈwɜːrd/") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = "CEFR Seviye",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            CEFR_LEVELS.forEach { lv ->
-                                FilterChip(
-                                    selected = level.equals(lv, ignoreCase = true),
-                                    onClick = { level = if (level.equals(lv, ignoreCase = true)) "" else lv },
-                                    label = { Text(lv) }
-                                )
-                            }
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = exampleEn,
-                        onValueChange = { exampleEn = it },
-                        label = { Text("Örnek cümle (EN, satır başına 1)") },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = exampleTr,
-                        onValueChange = { exampleTr = it },
-                        label = { Text("Örnek çevirisi (TR, satır başına 1)") },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = synonyms,
-                            onValueChange = { synonyms = it },
-                            label = { Text("Eş anlam") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = antonyms,
-                            onValueChange = { antonyms = it },
-                            label = { Text("Zıt anlam") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    OutlinedTextField(
-                        value = tags,
-                        onValueChange = { tags = it },
-                        label = { Text("Etiketler (virgülle)") },
-                        placeholder = { Text("YDS, iş, film") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = it },
-                        label = { Text("Kişisel not") },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = contextSentence,
-                        onValueChange = { contextSentence = it },
-                        label = { Text("Görüldüğü bağlam cümlesi (opsiyonel)") },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    manualError?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.dangerRed
-                        )
-                    }
-
-                    Spacer(Modifier.height(4.dp))
-                    TactileButton(
-                        onClick = {
-                            if (word.isBlank() || turkish.isBlank()) {
-                                manualError = "İngilizce kelime ve Türkçe anlam zorunludur."
-                                return@TactileButton
-                            }
-                            manualBusy = true
-                            manualError = null
-                            val entry = (editingWord ?: WordEntry(word = word, turkish = turkish)).copy(
-                                word = word.trim(),
-                                turkish = turkish.trim(),
-                                partOfSpeech = partOfSpeech.trim(),
-                                phonetic = phonetic.trim(),
-                                level = level.trim().uppercase(),
-                                exampleEn = exampleEn.trim(),
-                                exampleTr = exampleTr.trim(),
-                                synonyms = synonyms.trim(),
-                                antonyms = antonyms.trim(),
-                                tags = tags.trim(),
-                                note = note.trim(),
-                                contextSentence = contextSentence.trim()
-                            )
-                            scope.launch {
-                                val ok = onSaveManual(entry)
-                                manualBusy = false
-                                if (ok) onDismiss() else manualError = "Bu kelime zaten defterinde mevcut."
-                            }
-                        },
-                        enabled = !manualBusy,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(if (isExisting) "Değişiklikleri Kaydet" else "Defterime Kaydet")
-                    }
-
-                    if (editingWord != null && onDelete != null) {
-                        TextButton(
-                            onClick = {
-                                scope.launch {
-                                    onDelete(editingWord)
-                                    onDismiss()
-                                }
-                            },
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        ) {
-                            Icon(
-                                Icons.Rounded.DeleteOutline,
-                                contentDescription = null,
-                                tint = colors.dangerRed,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text("Kelimeyi Sil", color = colors.dangerRed)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WordPreviewCard(
-    entry: WordEntry,
-    sourceLabel: String,
-    isAiSource: Boolean,
-    isEnriching: Boolean,
-    enrichingWithAi: Boolean,
-    noteText: String?,
-    isConfigWarning: Boolean = false,
-    onSpeak: (String) -> Unit
-) {
-    val colors = SnapTheme.colors
-    val examples = remember(entry.exampleEn, entry.exampleTr) { WordFormat.examples(entry) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = entry.word,
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
-                    )
-                    if (entry.level.isNotBlank()) CefrBadge(entry.level)
-                }
-                val meta = WordFormat.meta(entry)
-                if (meta.isNotEmpty()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            IconButton(onClick = { onSpeak(entry.word) }) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.VolumeUp,
-                    contentDescription = "Seslendir",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            PillBadge(
-                text = sourceLabel,
-                backgroundColor = if (isAiSource) colors.violetSoftBg else colors.softAccentBg,
-                contentColor = if (isAiSource) colors.violetAccent else MaterialTheme.colorScheme.primary
-            )
-            if (isEnriching) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
-                    Text(
-                        text = if (enrichingWithAi) "AI ile zenginleştiriliyor..." else "Örnekler zenginleştiriliyor...",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            } else if (!noteText.isNullOrBlank()) {
-                Text(
-                    text = noteText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (isConfigWarning) colors.dangerRed else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        Text(
-            text = entry.turkish,
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        if (entry.contextSentence.isNotBlank()) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = colors.softAccentBg.copy(alpha = 0.45f),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Bağlam: \"${entry.contextSentence}\"",
-                    style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                )
-            }
-        }
-
-        if (examples.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                examples.forEach { ex ->
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = ex.en,
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
-                                )
-                                if (ex.tr.isNotBlank()) {
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        text = ex.tr,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            IconButton(onClick = { onSpeak(ex.en) }, modifier = Modifier.size(32.dp)) {
-                                Icon(
-                                    Icons.AutoMirrored.Rounded.VolumeUp,
-                                    contentDescription = "Örneği seslendir",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        val extra = WordFormat.extra(entry)
-        if (extra.isNotBlank()) {
-            Text(
-                text = extra,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/components/V5Cards.kt`
-```kotlin
-package com.snapword.app.ui.components
-
-import android.content.Intent
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import com.snapword.app.data.local.AppSettings
-import com.snapword.app.data.local.DictHit
-import com.snapword.app.data.local.PrefsStore
-import com.snapword.app.domain.study.SessionCounts
-import com.snapword.app.ui.theme.SnapTheme
-import com.snapword.app.util.CrashLog
-import com.snapword.app.worker.AutoBackupWorker
-import java.text.DateFormat
-import java.util.Date
-
-/** Ana sayfanın tek ana eylemi. */
-@Composable
-fun DailySessionCard(counts: SessionCounts, onStart: () -> Unit, modifier: Modifier = Modifier) {
-    SnapCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(20.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Bugünkü 5 dakikan", style = MaterialTheme.typography.headlineSmall)
-            Text(
-                text = when {
-                    counts.total == 0 -> "Bugünlük tamam. Yeni kelimeler çevirdikçe burada birikir."
-                    counts.fresh == 0 -> "${counts.reviews} tekrar hazır"
-                    counts.reviews == 0 -> "${counts.fresh} yeni kelime hazır"
-                    else -> "${counts.reviews} tekrar ve ${counts.fresh} yeni kelime hazır"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (counts.total > 0) {
-                TactileButton(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Başla") }
-            }
-        }
-    }
-}
-
-/** Türkçe aramada "hangi İngilizce kelime?" listesi. Popup ve Hızlı Ekle ortak kullanır. */
-@Composable
-fun TurkishChoices(query: String, candidates: List<DictHit>, onPick: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("\"$query\" için hangisini arıyorsun?", style = MaterialTheme.typography.titleMedium)
-        candidates.forEach { hit ->
-            Surface(
-                onClick = { onPick(hit.word) },
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Text(
-                        text = if (hit.pos.isBlank()) hit.word else "${hit.word} (${hit.pos})",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                    )
-                    Text(hit.turkish, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun SessionSettingsCard(settings: AppSettings, prefs: PrefsStore) {
-    SnapCard(contentPadding = PaddingValues(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Günlük Oturum", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-            Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(8, 12, 20, 30).forEach { n ->
-                    FilterChip(
-                        selected = settings.sessionSize == n,
-                        onClick = { prefs.setSessionSize(n) },
-                        label = { Text("$n") }
-                    )
-                }
-            }
-            Text("Günde en fazla yeni kelime", style = MaterialTheme.typography.labelMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0, 3, 5, 10, 20).forEach { n ->
-                    FilterChip(
-                        selected = settings.newPerDay == n,
-                        onClick = { prefs.setNewPerDay(n) },
-                        label = { Text("$n") }
-                    )
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Yazma soruları")
-                    Text(
-                        "Kapalıyken bütün sorular seçmeli olur",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(checked = settings.typingQuestions, onCheckedChange = prefs::setTypingQuestions)
-            }
-        }
-    }
-}
-
-@Composable
-fun AutoBackupCard(settings: AppSettings, prefs: PrefsStore, onShowMessage: (String) -> Unit) {
-    val context = LocalContext.current
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
-            .onSuccess {
-                prefs.setBackupFolder(uri.toString())
-                AutoBackupWorker.schedule(context)
-                AutoBackupWorker.runNow(context)
-                onShowMessage("Otomatik yedek açıldı, ilk yedek alınıyor.")
-            }
-            .onFailure { onShowMessage("Bu klasöre kalıcı erişim alınamadı, başka bir klasör seç.") }
-    }
-    SnapCard(contentPadding = PaddingValues(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Otomatik Yedek", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-            Text(
-                text = when {
-                    settings.backupFolder.isBlank() -> "Seçtiğin klasöre haftada bir tam yedek alınır, son 4 yedek saklanır."
-                    settings.lastBackupAt == 0L -> "Açık. Henüz yedek alınmadı."
-                    else -> "Son yedek: " +
-                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(settings.lastBackupAt))
-                },
-                style = MaterialTheme.typography.bodySmall
-            )
-            if (settings.backupError.isNotBlank()) {
-                Text(settings.backupError, style = MaterialTheme.typography.bodySmall, color = SnapTheme.colors.dangerRed)
-            }
-            TactileSecondaryButton(onClick = { picker.launch(null) }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (settings.backupFolder.isBlank()) "Klasör Seç" else "Klasörü Değiştir")
-            }
-            if (settings.backupFolder.isNotBlank()) {
-                Row {
-                    TextButton(onClick = { AutoBackupWorker.runNow(context) }) { Text("Şimdi yedekle") }
-                    TextButton(
-                        onClick = {
-                            AutoBackupWorker.cancel(context)
-                            prefs.setBackupFolder("")
-                        }
-                    ) { Text("Kapat") }
-                }
-            }
-        }
-    }
-}
-
-/** Yalnızca önceki bir çökme varsa görünür. Kayıt cihazda kalır, kullanıcı isterse paylaşır. */
-@Composable
-fun CrashLogCard() {
-    val context = LocalContext.current
-    var log by remember { mutableStateOf(CrashLog.read(context)) }
-    val text = log ?: return
-    SnapCard(contentPadding = PaddingValues(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Uygulama en son beklenmedik şekilde kapandı", style = MaterialTheme.typography.titleSmall)
-            Text(
-                "Teknik kayıt yalnızca telefonunda duruyor. Paylaşmadan önce içeriğini görebilirsin.",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Row {
-                TextButton(
-                    onClick = {
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                        context.startActivity(Intent.createChooser(send, "Hata kaydını paylaş"))
-                    }
-                ) { Text("Paylaş") }
-                TextButton(
-                    onClick = {
-                        CrashLog.clear(context)
-                        log = null
-                    }
-                ) { Text("Sil") }
-            }
-        }
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt`
-```kotlin
-package com.snapword.app.ui.screens
-
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.createSavedStateHandle
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.CreationExtras
-import com.snapword.app.data.local.PrefsStore
-import com.snapword.app.data.repository.WordRepository
-import com.snapword.app.domain.DashboardStats
-import com.snapword.app.domain.FilterMode
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.domain.study.SessionCounts
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-
-class StatsViewModel(
-    private val repository: WordRepository,
-    prefs: PrefsStore
-) : ViewModel() {
-    val stats: StateFlow<DashboardStats> = prefs.settings
-        .map { it.dailyGoal }
-        .distinctUntilChanged()
-        .let { goalFlow ->
-            @OptIn(ExperimentalCoroutinesApi::class)
-            goalFlow.flatMapLatest { goal -> repository.observeDashboardStats(goal) }
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = DashboardStats(dailyGoal = prefs.settings.value.dailyGoal)
-        )
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val sessionCounts: StateFlow<SessionCounts> = prefs.settings
-        .map { it.sessionSize to it.newPerDay }
-        .distinctUntilChanged()
-        .flatMapLatest { (size, newPerDay) -> repository.observeSessionCounts(size, newPerDay) }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = SessionCounts(0, 0)
-        )
-
-    companion object {
-        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    StatsViewModel(repository, prefs) as T
-            }
-    }
-}
-
-class LibraryViewModel(
-    private val savedStateHandle: SavedStateHandle,
-    private val repository: WordRepository,
-    prefs: PrefsStore
-) : ViewModel() {
-    val query: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
-
-    private val _filter = MutableStateFlow(FilterMode.ALL)
-    val filter: StateFlow<FilterMode> = _filter
-
-    private val _selectedTag = MutableStateFlow<String?>(null)
-    val selectedTag: StateFlow<String?> = _selectedTag
-
-    private val _editingWord = MutableStateFlow<WordEntry?>(null)
-    val editingWord: StateFlow<WordEntry?> = _editingWord
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val words: StateFlow<List<WordEntry>> = combine(
-        query,
-        _filter,
-        _selectedTag,
-        prefs.settings.map { it.sortMode }.distinctUntilChanged()
-    ) { q, f, tag, sort ->
-        LibraryParams(q, f, tag, sort)
-    }.flatMapLatest { p ->
-        repository.observeWords(p.query, p.filter, p.tag, p.sort)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = emptyList()
-    )
-
-    fun setQuery(value: String) {
-        savedStateHandle[KEY_QUERY] = value
-    }
-
-    fun setFilter(mode: FilterMode) {
-        _filter.value = mode
-    }
-
-    fun setSelectedTag(tag: String?) {
-        _selectedTag.value = tag
-    }
-
-    fun setEditingWord(word: WordEntry?) {
-        _editingWord.value = word
-    }
-
-    private data class LibraryParams(
-        val query: String,
-        val filter: FilterMode,
-        val tag: String?,
-        val sort: com.snapword.app.domain.SortMode
-    )
-
-    companion object {
-        private const val KEY_QUERY = "library_query"
-
-        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-                    val handle = extras.createSavedStateHandle()
-                    return LibraryViewModel(handle, repository, prefs) as T
-                }
-            }
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/screens/StudyHomeScreen.kt`
-```kotlin
-package com.snapword.app.ui.screens
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Book
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import com.snapword.app.data.local.AppSettings
-import com.snapword.app.domain.DashboardStats
-import com.snapword.app.ui.components.DailyGoalRing
-import com.snapword.app.ui.components.SnapCard
-import com.snapword.app.ui.theme.Indigo500
-import com.snapword.app.ui.theme.SnapTheme
-import com.snapword.app.ui.theme.Violet500
-
-@Composable
-fun StudyHomeScreen(
-    dailySession: @Composable () -> Unit,
-    stats: DashboardStats,
-    settings: AppSettings,
-    hasClipboardReady: Boolean = false,
-    onUseClipboard: () -> Unit = {},
-    onDismissClipboard: () -> Unit = {},
-    onOpenFlashcards: () -> Unit,
-    onOpenQuiz: () -> Unit,
-    onOpenStory: () -> Unit,
-    onOpenAdd: (initialTab: Int) -> Unit,
-    onOpenLibrary: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onDismissBanner: () -> Unit
-) {
-    val colors = SnapTheme.colors
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Header with brand logo + streak chip + quick add
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        Brush.linearGradient(listOf(Indigo500, Violet500)),
-                        RoundedCornerShape(12.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Bolt,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "SnapWord",
-                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
-                )
-                Text(
-                    text = "${stats.total} kelime • ${stats.learned} öğrenildi",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = colors.streakSoftBg
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = colors.streakOrange,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(3.dp))
-                    Text(
-                        text = "${stats.streak}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.streakOrange
-                    )
-                }
-            }
-            Spacer(Modifier.width(6.dp))
-            Surface(
-                onClick = { onOpenAdd(0) },
-                shape = CircleShape,
-                color = colors.softAccentBg
-            ) {
-                Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Kelime Ekle",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        }
-
-        // Privacy-safe in-app clipboard button (reads clipboard ONLY on user tap)
-        if (hasClipboardReady) {
-            SnapCard(
-                containerColor = colors.softAccentBg.copy(alpha = 0.8f),
-                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                onClick = onUseClipboard,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.ContentPaste,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Panodaki metni çevir",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Gizliliğin için içerik yalnızca dokununca okunur",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = onDismissClipboard, modifier = Modifier.size(28.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Gizle",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Single primary action: "Bugünkü 5 dakikan"
-        dailySession()
-
-        // Compact Daily Goal Progress Card (no competing primary CTA button)
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                DailyGoalRing(
-                    current = stats.todayCount,
-                    goal = stats.dailyGoal
-                )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val goalDone = stats.todayCount >= stats.dailyGoal
-                    Text(
-                        text = if (goalDone) "Günlük hedef tamam!" else "Günlük hedef",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (goalDone) colors.successGreen else MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = when {
-                            stats.total == 0 -> "İlk kelimeni ekleyerek öğrenmeye başla."
-                            stats.due > 0 -> "${stats.due} kelime tekrar bekliyor."
-                            else -> "Harika! Bekleyen tekrar yok."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        // Free Study Modes
-        Text(
-            text = "Serbest çalışma",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            CompactActionTile(
-                title = "Kartlar",
-                subtitle = if (stats.due > 0) "${stats.due} tekrar bekliyor" else "Serbest pratik",
-                icon = Icons.Rounded.Style,
-                iconBg = colors.softAccentBg,
-                iconTint = MaterialTheme.colorScheme.primary,
-                onClick = onOpenFlashcards,
-                modifier = Modifier.weight(1f)
-            )
-            CompactActionTile(
-                title = "Quiz",
-                subtitle = "Seçmeli & yazma",
-                icon = Icons.Rounded.Quiz,
-                iconBg = colors.infoSoftBg,
-                iconTint = colors.infoSky,
-                onClick = onOpenQuiz,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            CompactActionTile(
-                title = "AI Hikâye",
-                subtitle = "Kelimelerinle okuma",
-                icon = Icons.Rounded.AutoStories,
-                iconBg = colors.violetSoftBg,
-                iconTint = colors.violetAccent,
-                onClick = onOpenStory,
-                modifier = Modifier.weight(1f)
-            )
-            CompactActionTile(
-                title = "Manuel Ekle",
-                subtitle = "Otomatik tamamlamalı",
-                icon = Icons.Rounded.Add,
-                iconBg = colors.successSoftBg,
-                iconTint = colors.successGreen,
-                onClick = { onOpenAdd(1) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-        CompactActionTile(
-            title = "Defterim",
-            subtitle = "${stats.total} kayıtlı kelime • Ara, düzenle, etiketle",
-            icon = Icons.Rounded.Book,
-            iconBg = colors.streakSoftBg,
-            iconTint = colors.streakOrange,
-            onClick = onOpenLibrary,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // Free-mode / Offline dictionary banner (shown only when no Gemini key is set)
-        if (!settings.hasApiKey && !settings.freeBannerDismissed) {
-            SnapCard(
-                containerColor = colors.softAccentBg.copy(alpha = 0.7f),
-                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                onClick = onOpenSettings
-            ) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon(
-                        imageVector = Icons.Rounded.Bolt,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Çevrimdışı sözlük + ücretsiz mod aktif",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = "API anahtarı gerekmeden anında çeviri çalışıyor. Ayarlar'dan ücretsiz Gemini anahtarı eklersen AI örnek cümleler ve Mini Hikâyeler de açılır.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = onDismissBanner, modifier = Modifier.size(24.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Gizle",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CompactActionTile(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    iconBg: Color,
-    iconTint: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    SnapCard(
-        modifier = modifier,
-        onClick = onClick,
-        contentPadding = PaddingValues(14.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(iconBg, RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
-                )
-            }
-        }
-    }
-}
-```
-
 ## `app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt`
 ```kotlin
 package com.snapword.app.ui.screens
@@ -8471,230 +7556,41 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.repository.WordRepository
-import com.snapword.app.domain.Srs
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.domain.study.AnswerChecker
-import com.snapword.app.domain.study.Question
-import com.snapword.app.domain.study.QuestionFactory
-import com.snapword.app.domain.study.QuestionKind
-import com.snapword.app.domain.study.SessionItem
-import com.snapword.app.domain.study.SessionPlanner
-import com.snapword.app.domain.study.Verdict
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
-data class SessionConfig(
-    val size: Int = 12,
-    val newPerDay: Int = 5,
-    val typingEnabled: Boolean = true
-)
-
-data class DailySessionUiState(
-    val loading: Boolean = true,
-    val finished: Boolean = false,
-    val error: String? = null,
-    val question: Question? = null,
-    val isNew: Boolean = false,
-    /** Her soruda artar; aynı kelime tekrar gelse de arayüzün alanlarını sıfırlar. */
-    val questionSeq: Int = 0,
-    val completed: Int = 0,
-    val planned: Int = 0,
-    /** null iken cevap bekleniyor, doluyken sonuç gösteriliyor. */
-    val verdict: Verdict? = null,
-    val answer: String = "",
-    val hintShown: Boolean = false,
-    val revealed: Boolean = false,
-    val firstTryCorrect: Int = 0,
-    val newWords: Int = 0,
-    val struggled: List<WordEntry> = emptyList()
-)
-
 /**
- * "Bugünkü 5 dakikan". Cevap, kullanıcı sonucu görüp devam edince kaydedilir;
- * böylece "Doğru saymalıydı" düzeltmesi geri alma gerektirmez.
+ * "Bugünkü 5 dakikan". Android ViewModel ince sarmalayıcısı; asıl mantık `:core` içindeki [DailySessionController]'da.
  */
 class DailySessionViewModel(
-    private val repository: WordRepository,
-    private val config: () -> SessionConfig,
-    private val clock: () -> Long = System::currentTimeMillis,
-    private val random: Random = Random.Default
+    repository: WordRepository,
+    config: () -> SessionConfig,
+    clock: () -> Long = System::currentTimeMillis,
+    random: Random = Random.Default
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DailySessionUiState())
-    val state: StateFlow<DailySessionUiState> = _state.asStateFlow()
+    private val controller = DailySessionController(
+        scope = viewModelScope,
+        repository = repository,
+        config = config,
+        clock = clock,
+        random = random
+    )
 
-    private val queue = ArrayDeque<SessionItem>()
-    private var factory = QuestionFactory(emptyList())
-    private var current: SessionItem? = null
-    private var alreadyKnown = false
-    private var job: Job? = null
+    val state: StateFlow<DailySessionUiState> = controller.state
 
-    init {
-        start()
-    }
-
-    fun start() {
-        job?.cancel()
-        job = viewModelScope.launch {
-            _state.value = DailySessionUiState(questionSeq = _state.value.questionSeq)
-            guarded {
-                val cfg = config()
-                val words = repository.getAllWordsOnce()
-                val newLeft = cfg.newPerDay - repository.countIntroducedToday(clock())
-                factory = QuestionFactory(words, cfg.typingEnabled, random)
-                queue.clear()
-                queue.addAll(SessionPlanner.plan(words, clock(), newLeft, cfg.size))
-                _state.update { it.copy(planned = queue.size) }
-                showNext()
-            }
-        }
-    }
-
-    fun choose(option: String) {
-        val q = askable() ?: return
-        if (!q.kind.isChoice) return
-        settle(if (option == q.correctOption) Verdict.CORRECT else Verdict.WRONG, option)
-    }
-
-    fun submitTyped(text: String) {
-        val q = askable() ?: return
-        if (!q.kind.isTyped || text.isBlank()) return
-        settle(AnswerChecker.check(text, q.accepted, factory.knownWords), text.trim())
-    }
-
-    fun showHint() {
-        if (askable()?.kind?.isTyped == true) _state.update { it.copy(hintShown = true) }
-    }
-
-    fun reveal() {
-        if (askable()?.kind == QuestionKind.SELF) _state.update { it.copy(revealed = true) }
-    }
-
-    fun selfGrade(knew: Boolean) {
-        val q = askable() ?: return
-        if (q.kind != QuestionKind.SELF || !_state.value.revealed) return
-        settle(if (knew) Verdict.CORRECT else Verdict.WRONG, "")
-        next()
-    }
-
-    fun dontKnow() {
-        if (askable() != null) settle(Verdict.WRONG, "")
-    }
-
-    /** Yeni kelimeyi zaten bilen kullanıcı onu 4 gün ileri atar. */
-    fun alreadyKnowIt() {
-        if (askable() == null || current?.isNew != true) return
-        alreadyKnown = true
-        settle(Verdict.CORRECT, "")
-        next()
-    }
-
-    /** Yazılan cevap geçerli bir eş anlamlıysa kullanıcı kararı düzeltir. */
-    fun acceptAnyway() {
-        val s = _state.value
-        if (s.verdict == Verdict.WRONG && s.question?.kind?.isTyped == true && s.answer.isNotBlank()) {
-            _state.update { it.copy(verdict = Verdict.CORRECT) }
-        }
-    }
-
-    fun next() {
-        if (job?.isActive == true) return
-        val s = _state.value
-        val verdict = s.verdict ?: return
-        val item = current ?: return
-        val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
-        job = viewModelScope.launch {
-            guarded {
-                // Kullanıcı sonuç ekranından çıksa bile verilen cevap kaydedilsin
-                val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
-                record(item, updated, grade)
-                showNext()
-            }
-        }
-    }
-
-    private fun record(item: SessionItem, updated: WordEntry, grade: Srs.Grade) {
-        val failed = grade == Srs.Grade.AGAIN
-        val failures = item.failures + if (failed) 1 else 0
-        val askAgain = failed && failures < MAX_FAILURES
-        if (askAgain) {
-            queue.add(minOf(REQUEUE_GAP, queue.size), item.copy(entry = updated, failures = failures))
-        }
-        _state.update { s ->
-            s.copy(
-                completed = s.completed + if (askAgain) 0 else 1,
-                firstTryCorrect = s.firstTryCorrect + if (!failed && item.failures == 0) 1 else 0,
-                newWords = s.newWords + if (item.isNew && item.failures == 0) 1 else 0,
-                struggled = if (failed && item.failures == 0) s.struggled + updated else s.struggled
-            )
-        }
-    }
-
-    private suspend fun showNext() {
-        alreadyKnown = false
-        while (true) {
-            val item = queue.removeFirstOrNull()
-            if (item == null) {
-                current = null
-                _state.update { it.copy(loading = false, finished = true, question = null, verdict = null) }
-                return
-            }
-            // Oturum sırasında silinen kelimeyi atla, AI ile zenginleşeni güncel hâliyle sor.
-            val row = repository.getById(item.entry.id)
-            if (row == null || row.suspended) {
-                _state.update { it.copy(planned = (it.planned - 1).coerceAtLeast(0)) }
-                continue
-            }
-            current = item.copy(entry = row)
-            _state.update {
-                it.copy(
-                    loading = false,
-                    error = null,
-                    question = factory.create(row),
-                    isNew = item.isNew && item.failures == 0,
-                    questionSeq = it.questionSeq + 1,
-                    verdict = null,
-                    answer = "",
-                    hintShown = false,
-                    revealed = false
-                )
-            }
-            return
-        }
-    }
-
-    private fun askable(): Question? {
-        val s = _state.value
-        return s.question?.takeIf { s.verdict == null && job?.isActive != true }
-    }
-
-    private fun settle(verdict: Verdict, answer: String) {
-        _state.update { it.copy(verdict = verdict, answer = answer) }
-    }
-
-    private suspend fun guarded(block: suspend () -> Unit) {
-        try {
-            block()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            _state.update { it.copy(loading = false, error = "Oturum kaydedilemedi. Tekrar dene.") }
-        }
-    }
+    fun start() = controller.start()
+    fun choose(option: String) = controller.choose(option)
+    fun submitTyped(text: String) = controller.submitTyped(text)
+    fun showHint() = controller.showHint()
+    fun reveal() = controller.reveal()
+    fun selfGrade(knew: Boolean) = controller.selfGrade(knew)
+    fun dontKnow() = controller.dontKnow()
+    fun alreadyKnowIt() = controller.alreadyKnowIt()
+    fun acceptAnyway() = controller.acceptAnyway()
+    fun next() = controller.next()
 
     companion object {
-        /** Aynı kelime bir oturumda en fazla 3 kez sorulur; fazlası yorar, öğretmez. */
-        private const val MAX_FAILURES = 3
-        private const val REQUEUE_GAP = 3
-
         fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -8711,1847 +7607,6 @@ class DailySessionViewModel(
 }
 ```
 
-## `app/src/main/java/com/snapword/app/ui/screens/DailySessionScreen.kt`
-```kotlin
-package com.snapword.app.ui.screens
-
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.snapword.app.domain.study.Question
-import com.snapword.app.domain.study.QuestionFactory
-import com.snapword.app.domain.study.QuestionKind
-import com.snapword.app.domain.study.Verdict
-import com.snapword.app.ui.components.TactileButton
-import com.snapword.app.ui.components.TactileSecondaryButton
-import com.snapword.app.ui.theme.SnapTheme
-
-@Composable
-fun DailySessionScreen(
-    viewModel: DailySessionViewModel,
-    autoSpeak: Boolean,
-    onSpeak: (String) -> Unit,
-    onBack: () -> Unit
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val question = state.question
-    val haptic = LocalHapticFeedback.current
-
-    // Kelime cevabın kendisiyse sonuç görünene kadar seslendirilmez.
-    val mayHearWord = question?.kind == QuestionKind.MEANING_CHOICE || state.verdict != null
-    LaunchedEffect(state.questionSeq, mayHearWord) {
-        if (autoSpeak && question != null && mayHearWord) onSpeak(question.entry.word)
-    }
-    LaunchedEffect(state.questionSeq, state.verdict) {
-        if (state.verdict == Verdict.WRONG) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-    }
-
-    fun leave() {
-        viewModel.next() // Sonuç ekranındaysa cevabı kaydeder, değilse etkisizdir
-        onBack()
-    }
-    BackHandler { leave() }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .padding(horizontal = 20.dp)
-            .padding(top = 8.dp, bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { leave() }) {
-                Icon(Icons.Rounded.Close, contentDescription = "Oturumu kapat")
-            }
-            val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
-            LinearProgressIndicator(
-                progress = { progress.coerceIn(0f, 1f) },
-                modifier = Modifier.weight(1f).height(10.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-            Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelMedium)
-        }
-
-        when {
-            state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            state.finished -> SessionSummary(state, onAgain = viewModel::start, onBack = onBack)
-            question != null -> QuestionBody(state, question, viewModel, onSpeak)
-            else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TactileButton(onClick = viewModel::start) { Text("Tekrar Dene") }
-            }
-        }
-        state.error?.let {
-            Text(it, color = SnapTheme.colors.dangerRed, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.QuestionBody(
-    state: DailySessionUiState,
-    question: Question,
-    viewModel: DailySessionViewModel,
-    onSpeak: (String) -> Unit
-) {
-    val entry = question.entry
-    val answered = state.verdict != null
-    var typed by rememberSaveable(state.questionSeq) { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text(
-            text = when (question.kind) {
-                QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime: anlamı hangisi?" else "Anlamı hangisi?"
-                QuestionKind.WORD_CHOICE -> "Hangi kelime?"
-                QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
-                QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
-                QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
-                QuestionKind.SELF -> "Hatırlıyor musun?"
-            },
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        val cloze = question.cloze.takeIf {
-            question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE
-        }
-        val meaning = QuestionFactory.shortMeaning(entry.turkish)
-        val showsWord = question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF
-        if (cloze != null) {
-            if (cloze.fromUser) {
-                Text(
-                    text = "Senin karşılaştığın cümle",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            Text(cloze.masked, style = MaterialTheme.typography.headlineSmall)
-            Text(meaning, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = if (showsWord) entry.word else meaning,
-                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                    modifier = Modifier.weight(1f)
-                )
-                if (showsWord) {
-                    IconButton(onClick = { onSpeak(entry.word) }) {
-                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
-                    }
-                }
-            }
-        }
-        if (state.hintShown && !answered) {
-            Text("İpucu: ${entry.word.take(1)}… (${entry.word.length} harf)", style = MaterialTheme.typography.bodyMedium)
-        }
-
-        when {
-            question.kind.isChoice -> question.options.forEach { option ->
-                ChoiceRow(
-                    text = option,
-                    answered = answered,
-                    isCorrect = option == question.correctOption,
-                    isPicked = option == state.answer,
-                    onClick = { viewModel.choose(option) }
-                )
-            }
-            question.kind.isTyped && !answered -> {
-                OutlinedTextField(
-                    value = typed,
-                    onValueChange = { typed = it },
-                    label = { Text("Cevabın") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(onDone = { viewModel.submitTyped(typed) }),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            question.kind == QuestionKind.SELF && state.revealed -> {
-                Text(
-                    entry.turkish,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-
-        if (answered) Feedback(state, question, onSpeak)
-    }
-
-    QuestionActions(state, question, typed, viewModel)
-}
-
-@Composable
-private fun ChoiceRow(
-    text: String,
-    answered: Boolean,
-    isCorrect: Boolean,
-    isPicked: Boolean,
-    onClick: () -> Unit
-) {
-    val colors = SnapTheme.colors
-    val (bg, mark) = when {
-        answered && isCorrect -> colors.successSoftBg to " ✓"
-        answered && isPicked -> colors.dangerSoftBg to " ✗"
-        else -> MaterialTheme.colorScheme.surfaceVariant to ""
-    }
-    Surface(
-        onClick = onClick,
-        enabled = !answered,
-        shape = RoundedCornerShape(16.dp),
-        color = bg,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = text + mark,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
-        )
-    }
-}
-
-@Composable
-private fun Feedback(state: DailySessionUiState, question: Question, onSpeak: (String) -> Unit) {
-    val colors = SnapTheme.colors
-    val entry = question.entry
-    val (title, tint) = when (state.verdict) {
-        Verdict.CORRECT -> "Doğru" to colors.successGreen
-        Verdict.TYPO -> "Çok yakın, yazımına dikkat et" to colors.streakOrange
-        else -> "Doğrusu bu" to colors.dangerRed
-    }
-    Column(
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Text(title, color = tint, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-        if (question.kind.isTyped && state.verdict != Verdict.CORRECT && state.answer.isNotBlank()) {
-            Text("Yazdığın: ${state.answer}", style = MaterialTheme.typography.bodyMedium)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "${entry.word}: ${entry.turkish}",
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = { onSpeak(entry.word) }) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
-            }
-        }
-        val cloze = question.cloze
-        if (cloze != null && cloze.surface.lowercase() != entry.word.lowercase()) {
-            Text("Cümledeki biçimi: ${cloze.surface}", style = MaterialTheme.typography.bodyMedium)
-        }
-        if (cloze != null && cloze.translation.isNotBlank()) {
-            Text(cloze.translation, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-private fun QuestionActions(
-    state: DailySessionUiState,
-    question: Question,
-    typed: String,
-    viewModel: DailySessionViewModel
-) {
-    val wide = Modifier.fillMaxWidth()
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        when {
-            state.verdict != null -> {
-                if (state.verdict == Verdict.WRONG && question.kind.isTyped && state.answer.isNotBlank()) {
-                    TextButton(onClick = viewModel::acceptAnyway, modifier = wide) {
-                        Text("Cevabım da doğruydu")
-                    }
-                }
-                TactileButton(onClick = viewModel::next, modifier = wide) { Text("Devam") }
-            }
-            question.kind == QuestionKind.SELF && !state.revealed ->
-                TactileButton(onClick = viewModel::reveal, modifier = wide) { Text("Cevabı Göster") }
-            question.kind == QuestionKind.SELF -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TactileSecondaryButton(onClick = { viewModel.selfGrade(false) }, modifier = Modifier.weight(1f)) {
-                    Text("Bilemedim")
-                }
-                TactileButton(onClick = { viewModel.selfGrade(true) }, modifier = Modifier.weight(1f)) {
-                    Text("Bildim")
-                }
-            }
-            else -> {
-                if (question.kind.isTyped) {
-                    TactileButton(
-                        onClick = { viewModel.submitTyped(typed) },
-                        enabled = typed.isNotBlank(),
-                        modifier = wide
-                    ) { Text("Kontrol Et") }
-                }
-                Row(modifier = wide, horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = viewModel::dontKnow) { Text("Bilmiyorum") }
-                    if (question.kind.isTyped && !state.hintShown) {
-                        TextButton(onClick = viewModel::showHint) { Text("İpucu") }
-                    }
-                    if (state.isNew) {
-                        TextButton(onClick = viewModel::alreadyKnowIt) { Text("Zaten biliyorum") }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.SessionSummary(
-    state: DailySessionUiState,
-    onAgain: () -> Unit,
-    onBack: () -> Unit
-) {
-    val empty = state.completed == 0
-    Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
-    ) {
-        Text(
-            text = if (empty) "Bugün için hazır kelime yok" else "Bugünlük tamam",
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center
-        )
-        if (empty) {
-            Text(
-                "Okurken karşılaştığın kelimeleri SnapWord ile çevir, bir sonraki oturumunda karşına çıksınlar.",
-                textAlign = TextAlign.Center
-            )
-        } else {
-            Text(
-                text = "${state.completed} kelime çalıştın, ${state.firstTryCorrect} tanesini ilk seferde bildin." +
-                    if (state.newWords > 0) " ${state.newWords} yeni kelimeye başladın." else "",
-                textAlign = TextAlign.Center
-            )
-            if (state.struggled.isNotEmpty()) {
-                Text("Zorlayanlar", style = MaterialTheme.typography.titleMedium)
-                state.struggled.forEach {
-                    Text("${it.word}: ${QuestionFactory.shortMeaning(it.turkish)}", textAlign = TextAlign.Center)
-                }
-            }
-        }
-    }
-    if (!empty) {
-        TactileSecondaryButton(onClick = onAgain, modifier = Modifier.fillMaxWidth()) { Text("Bir Tur Daha") }
-    }
-    TactileButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Ana Sayfa") }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/screens/SettingsScreen.kt`
-```kotlin
-package com.snapword.app.ui.screens
-
-import android.Manifest
-import android.app.StatusBarManager
-import android.content.ComponentName
-import android.content.Context
-import android.content.pm.PackageManager
-import android.graphics.drawable.Icon as AndroidIcon
-import android.net.Uri
-import android.os.Build
-import java.io.IOException
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Book
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.TableView
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import com.snapword.app.data.local.AppSettings
-import com.snapword.app.data.local.DictMeta
-import com.snapword.app.data.local.OfflineDictionary
-import com.snapword.app.data.local.PrefsStore
-import com.snapword.app.data.remote.GeminiTranslator
-import com.snapword.app.data.repository.WordRepository
-import com.snapword.app.domain.BackupManager
-import com.snapword.app.domain.ThemeMode
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.ui.components.AutoBackupCard
-import com.snapword.app.ui.components.CrashLogCard
-import com.snapword.app.ui.components.SessionSettingsCard
-import com.snapword.app.ui.components.SnapCard
-import com.snapword.app.ui.components.TactileButton
-import com.snapword.app.ui.components.TactileSecondaryButton
-import com.snapword.app.ui.theme.SnapTheme
-import com.snapword.app.worker.EnrichSweepWorker
-import com.snapword.app.worker.ReminderScheduler
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.util.Locale
-
-private val DAILY_GOAL_OPTIONS = listOf(5, 10, 15, 20, 30)
-private val REMINDER_HOURS = listOf(8, 12, 18, 20, 21, 22)
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun SettingsScreen(
-    settings: AppSettings,
-    prefs: PrefsStore,
-    repository: WordRepository,
-    offlineDictionary: OfflineDictionary,
-    onSpeakSample: (String) -> Unit,
-    onShowMessage: (String) -> Unit
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val colors = SnapTheme.colors
-
-    var apiKeyText by remember { mutableStateOf("") }
-    var keyTouched by remember { mutableStateOf(false) }
-    var showKey by remember { mutableStateOf(false) }
-    var modelText by remember { mutableStateOf(settings.model) }
-    var testing by remember { mutableStateOf(false) }
-    var testMessage by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
-    var dictMeta by remember { mutableStateOf<DictMeta?>(null) }
-    var showPlainImport by remember { mutableStateOf(false) }
-    var plainInput by remember { mutableStateOf("") }
-
-    LaunchedEffect(Unit) {
-        // S3: Load stored key immediately (independent of dictionary meta) and never overwrite user typing.
-        val storedKey = withContext(Dispatchers.IO) { prefs.getApiKey() }
-        if (!keyTouched && storedKey.isNotEmpty()) {
-            apiKeyText = storedKey
-        }
-        dictMeta = offlineDictionary.getMeta()
-    }
-
-    // Android 13+ notification permission launcher
-    val notifLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            prefs.setReminderEnabled(true)
-            ReminderScheduler.scheduleNext(context, prefs.settings.value.reminderHour)
-            onShowMessage("Günlük hatırlatma açıldı.")
-        } else {
-            prefs.setReminderEnabled(false)
-            onShowMessage("Bildirim izni verilmediği için hatırlatma açılamadı.")
-        }
-    }
-
-    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization; T4: includes reviews)
-    val exportJsonLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching {
-                val words = repository.getAllWordsOnce()
-                val reviews = repository.getBackupReviewsOnce()
-                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews) }
-                words.size to reviews.size
-            }.onSuccess { (wordCount, reviewCount) ->
-                val msg = if (reviewCount > 0) {
-                    "$wordCount kelime ve $reviewCount tekrar kaydı JSON olarak yedeklendi."
-                } else {
-                    "$wordCount kelime JSON olarak yedeklendi."
-                }
-                onShowMessage(msg)
-            }.onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
-        }
-    }
-
-    // Import JSON (S4: read & parse on Dispatchers.IO; T4: restores reviews; P2: triggers sweep for PENDING)
-    val importJsonLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching {
-                val parsed = withContext(Dispatchers.IO) {
-                    val stream = context.contentResolver.openInputStream(uri)
-                        ?: throw IOException("Dosya okuma akışı açılamadı.")
-                    val raw = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    BackupManager.parseBackup(raw)
-                }
-                val stats = repository.importBackup(parsed)
-                if (parsed.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
-                    prefs.settings.value.onlineEnrichment
-                ) {
-                    EnrichSweepWorker.enqueue(context, includeRecent = true)
-                }
-                stats
-            }.onSuccess { stats ->
-                val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
-                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix.")
-            }.onFailure {
-                onShowMessage("JSON okunamadı: ${it.localizedMessage}")
-            }
-        }
-    }
-
-    // Export CSV
-    val exportCsvLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/csv")
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching {
-                val words = repository.getAllWordsOnce()
-                writeTextToUri(context, uri) { BackupManager.exportCsv(words) }
-                words.size
-            }.onSuccess { onShowMessage("$it kelime CSV olarak dışa aktarıldı.") }
-                .onFailure { onShowMessage("CSV hatası: ${it.localizedMessage}") }
-        }
-    }
-
-    // Export Anki TSV
-    val exportAnkiLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/tab-separated-values")
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching {
-                val words = repository.getAllWordsOnce()
-                writeTextToUri(context, uri) { BackupManager.exportAnkiTsv(words) }
-                words.size
-            }.onSuccess { onShowMessage("$it kelime Anki destesi olarak aktarıldı.") }
-                .onFailure { onShowMessage("Anki aktarma hatası: ${it.localizedMessage}") }
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text(
-            text = "Ayarlar",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        CrashLogCard()
-        SessionSettingsCard(settings = settings, prefs = prefs)
-
-        // Theme Picker
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Palette, title = "Tema Görünümü")
-            Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = settings.themeMode == mode,
-                        onClick = { prefs.setThemeMode(mode) },
-                        label = { Text(mode.label) }
-                    )
-                }
-            }
-        }
-
-        // Gemini AI Settings (Encrypted Keystore)
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Key, title = "Gemini AI (Ücretsiz)")
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = "API anahtarı olmadan da çevrimdışı sözlük + ücretsiz mod çalışır. Anahtarın cihazında Android Keystore ile şifrelenerek saklanır.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (settings.apiKeyError) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Kayıtlı API anahtarı okunamadı. Güvenlik için anahtarını yeniden girip kaydet.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.dangerRed
-                )
-            } else if (settings.apiKeyMemoryOnly) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Bu cihazda Keystore kullanılamadı; anahtar yalnızca uygulama açıkken bellekte tutuluyor.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.streakOrange
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            OutlinedTextField(
-                value = apiKeyText,
-                onValueChange = {
-                    apiKeyText = it
-                    keyTouched = true
-                    testMessage = null
-                },
-                label = { Text("Gemini API Anahtarı") },
-                placeholder = { Text("AIza...") },
-                singleLine = true,
-                visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = { showKey = !showKey }) {
-                        Icon(
-                            imageVector = if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = if (showKey) "Gizle" else "Göster"
-                        )
-                    }
-                },
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = "Ücretsiz Tier Modelleri (0 TL)",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrefsStore.SUGGESTED_MODELS.forEach { m ->
-                    FilterChip(
-                        selected = modelText == m,
-                        onClick = {
-                            modelText = m
-                            prefs.setModel(m)
-                            testMessage = null
-                            if (settings.onlineEnrichment) {
-                                scope.launch {
-                                    repository.requeueFailed()
-                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
-                                }
-                            }
-                        },
-                        label = { Text(m, style = MaterialTheme.typography.labelSmall) }
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = modelText,
-                onValueChange = { modelText = it; testMessage = null },
-                label = { Text("Model adı") },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TactileButton(
-                    onClick = {
-                        // S3: Only persist the API key if user actually touched the field and entered text.
-                        val updatingKey = keyTouched && apiKeyText.isNotBlank()
-                        val persisted = if (updatingKey) {
-                            keyTouched = false
-                            prefs.setApiKey(apiKeyText)
-                        } else {
-                            true
-                        }
-                        prefs.setModel(modelText)
-                        if (settings.onlineEnrichment) {
-                            scope.launch {
-                                repository.requeueFailed()
-                                EnrichSweepWorker.enqueue(context, includeRecent = true)
-                            }
-                        }
-                        onShowMessage(
-                            when {
-                                !updatingKey -> "Model ayarı kaydedildi."
-                                persisted -> "API ayarları şifrelenerek kaydedildi."
-                                else -> "Keystore hatası: anahtar yalnızca bellekte tutuldu."
-                            }
-                        )
-                    },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Kaydet")
-                }
-                TactileSecondaryButton(
-                    onClick = {
-                        testing = true
-                        testMessage = null
-                        scope.launch {
-                            runCatching {
-                                GeminiTranslator.testConnection(apiKeyText, modelText)
-                            }.onSuccess { displayName ->
-                                prefs.setApiKey(apiKeyText)
-                                keyTouched = false
-                                prefs.setModel(modelText)
-                                if (settings.onlineEnrichment) {
-                                    repository.requeueFailed()
-                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
-                                }
-                                testMessage = true to "Bağlantı başarılı: $displayName"
-                            }.onFailure { err ->
-                                testMessage = false to (err.message ?: "Bağlantı başarısız.")
-                            }
-                            testing = false
-                        }
-                    },
-                    enabled = !testing && apiKeyText.isNotBlank(),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    if (testing) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                    } else {
-                        Text("Bağlantıyı Test Et")
-                    }
-                }
-            }
-            if (settings.hasApiKey || settings.apiKeyError || settings.apiKeyMemoryOnly) {
-                TextButton(
-                    onClick = {
-                        prefs.setApiKey("")
-                        apiKeyText = ""
-                        keyTouched = false
-                        testMessage = null
-                        if (settings.onlineEnrichment) {
-                            scope.launch {
-                                repository.requeueFailed()
-                                EnrichSweepWorker.enqueue(context, includeRecent = true)
-                            }
-                        }
-                        onShowMessage("API anahtarı kaldırıldı.")
-                    },
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text("Kayıtlı anahtarı kaldır", color = colors.dangerRed)
-                }
-            }
-            testMessage?.let { (ok, msg) ->
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (ok) {
-                        Icon(
-                            Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = colors.successGreen,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                    }
-                    Text(
-                        text = msg,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (ok) colors.successGreen else colors.dangerRed
-                    )
-                }
-            }
-        }
-
-        // Offline Dictionary Info
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Book, title = "Çevrimdışı Sözlük")
-            Spacer(Modifier.height(8.dp))
-            val meta = dictMeta
-            val statusText = when {
-                meta == null -> "Çevrimdışı sözlük yükleniyor..."
-                meta.error != null -> "Sözlük hatası: ${meta.error}"
-                meta.entryCount > 0 -> buildString {
-                    append("Sürüm: ${meta.version} • ${meta.entryCount} İngilizce kelime")
-                    if (meta.lemmaCount > 0) append(" • ${meta.lemmaCount} kök")
-                    if (meta.bilingualExampleCount > 0) append("\n${meta.bilingualExampleCount} kelimede EN+TR örnek cümle")
-                    else if (meta.exampleCount > 0) append("\n${meta.exampleCount} kelimede örnek cümle")
-                }
-                else -> "Çevrimdışı sözlük boş görünüyor."
-            }
-            Text(
-                text = statusText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (meta?.error != null) colors.dangerRed else MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Kaynak: ${meta?.source ?: "Wiktionary (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        // WhatsApp & Instagram Quick Settings Tile guide
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Bolt, title = "WhatsApp & Instagram İpucu")
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"SnapWord Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                Spacer(Modifier.height(10.dp))
-                TactileSecondaryButton(
-                    onClick = {
-                        val sbm = context.getSystemService(StatusBarManager::class.java)
-                        if (sbm == null) {
-                            onShowMessage("Bildirim paneli yöneticisine ulaşılamadı.")
-                            return@TactileSecondaryButton
-                        }
-                        sbm.requestAddTileService(
-                            ComponentName(context, com.snapword.app.ui.popup.SnapWordTileService::class.java),
-                            "SnapWord Çevir",
-                            AndroidIcon.createWithResource(context, com.snapword.app.R.drawable.ic_stat_snapword),
-                            context.mainExecutor
-                        ) { result ->
-                            val msg = when (result) {
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "\"SnapWord Çevir\" bildirim paneline eklendi!"
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "\"SnapWord Çevir\" zaten panelde ekli."
-                                else -> "Bildirim panelini düzenle menüsünden elle ekleyebilirsin."
-                            }
-                            onShowMessage(msg)
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Bildirim Paneline Ekle")
-                }
-            }
-        }
-
-        // Study & Audio Settings
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.RecordVoiceOver, title = "Çalışma ve Ses")
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = "Günlük hedef (kelime/tekrar)",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DAILY_GOAL_OPTIONS.forEach { goal ->
-                    FilterChip(
-                        selected = settings.dailyGoal == goal,
-                        onClick = { prefs.setDailyGoal(goal) },
-                        label = { Text("$goal") }
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            SwitchRow(
-                title = "Çevrimiçi zenginleştirme",
-                subtitle = "Açıkken seçili kelime ile geçtiği tek cümle (link, e-posta ve uzun sayılar maskelenerek) — \"Tümünü çevir\" seçilirse mesajın ilk bölümü — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir",
-                checked = settings.onlineEnrichment,
-                onCheckedChange = { enabled ->
-                    prefs.setOnlineEnrichment(enabled)
-                    if (enabled) {
-                        EnrichSweepWorker.enqueue(context, includeRecent = false)
-                    }
-                }
-            )
-            SwitchRow(
-                title = "Popup'ta otomatik kaydet",
-                subtitle = "Kapalıysa çeviri sonrası Kaydet butonuna basarsın",
-                checked = settings.autoSave,
-                onCheckedChange = { prefs.setAutoSave(it) }
-            )
-            SwitchRow(
-                title = "Otomatik seslendir",
-                subtitle = "Kart ve popup açıldığında İngilizce kelimeyi oku",
-                checked = settings.autoSpeak,
-                onCheckedChange = { prefs.setAutoSpeak(it) }
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "Konuşma hızı: ${String.format(Locale.US, "%.1fx", settings.speechRate)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { onSpeakSample("resilient") }) {
-                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Sesi dene")
-                }
-            }
-            Slider(
-                value = settings.speechRate,
-                onValueChange = { prefs.setSpeechRate(it) },
-                valueRange = 0.6f..1.4f,
-                steps = 7
-            )
-        }
-
-        // Daily Reminder (WorkManager)
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.NotificationsActive, title = "Günlük Hatırlatma")
-            Spacer(Modifier.height(6.dp))
-            SwitchRow(
-                title = "Hatırlatma bildirimi",
-                subtitle = "Tekrar bekleyen kelime varsa günde 1 kez bildir",
-                checked = settings.reminderEnabled,
-                onCheckedChange = { enabled ->
-                    if (enabled) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            prefs.setReminderEnabled(true)
-                            ReminderScheduler.scheduleNext(context, settings.reminderHour)
-                            onShowMessage("Günlük hatırlatma ${settings.reminderHour}:00 olarak ayarlandı.")
-                        }
-                    } else {
-                        prefs.setReminderEnabled(false)
-                        ReminderScheduler.cancel(context)
-                        onShowMessage("Günlük hatırlatma kapatıldı.")
-                    }
-                }
-            )
-            if (settings.reminderEnabled) {
-                Spacer(Modifier.height(6.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    REMINDER_HOURS.forEach { h ->
-                        FilterChip(
-                            selected = settings.reminderHour == h,
-                            onClick = {
-                                prefs.setReminderHour(h)
-                                ReminderScheduler.scheduleNext(context, h)
-                            },
-                            label = { Text(String.format(Locale.US, "%02d:00", h)) }
-                        )
-                    }
-                }
-            }
-        }
-
-        AutoBackupCard(settings = settings, prefs = prefs, onShowMessage = onShowMessage)
-
-        // Backup & Import
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Backup, title = "Yedekle ve İçe Aktar")
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TactileSecondaryButton(
-                    onClick = { exportJsonLauncher.launch("snapword_backup.json") },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Rounded.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text("JSON Yedek")
-                }
-                TactileSecondaryButton(
-                    onClick = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text("JSON Yükle")
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TactileSecondaryButton(
-                    onClick = { exportAnkiLauncher.launch("snapword_anki.tsv") },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Anki TSV")
-                }
-                TactileSecondaryButton(
-                    onClick = { exportCsvLauncher.launch("snapword_export.csv") },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Rounded.TableView, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text("CSV")
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            TactileSecondaryButton(
-                onClick = { showPlainImport = true },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text("Düz Metin / Pano İçe Aktar")
-            }
-        }
-    }
-
-    if (showPlainImport) {
-        AlertDialog(
-            onDismissRequest = { showPlainImport = false },
-            title = { Text("Düz Metin İçe Aktar") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Her satıra bir kelime yaz:\nresilient = dayanıklı\nubiquitous: her yerde bulunan",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = plainInput,
-                        onValueChange = { plainInput = it },
-                        minLines = 5,
-                        maxLines = 8,
-                        placeholder = { Text("Metni buraya yapıştır...") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val raw = plainInput
-                        showPlainImport = false
-                        plainInput = ""
-                        scope.launch {
-                            val entries = BackupManager.parsePlainText(raw)
-                            if (entries.isEmpty()) {
-                                onShowMessage("Geçerli satır bulunamadı.")
-                            } else {
-                                val res = repository.importWords(entries)
-                                if (res.added > 0 && settings.onlineEnrichment) {
-                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
-                                }
-                                onShowMessage("Aktarıldı: ${res.added} yeni, ${res.updated} güncel.")
-                            }
-                        }
-                    }
-                ) { Text("İçe Aktar") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPlainImport = false }) { Text("Vazgeç") }
-            }
-        )
-    }
-}
-
-private suspend fun writeTextToUri(
-    context: Context,
-    uri: Uri,
-    build: () -> String
-) = withContext(Dispatchers.IO) {
-    val content = build()
-    val out = context.contentResolver.openOutputStream(uri, "wt")
-        ?: throw IOException("Dosya yazma akışı açılamadı.")
-    out.use { it.write(content.toByteArray(Charsets.UTF_8)) }
-}
-
-@Composable
-private fun SectionHeader(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(text = title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
-            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/screens/FlashcardScreen.kt`
-```kotlin
-package com.snapword.app.ui.screens
-
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import com.snapword.app.data.local.PrefsStore
-import com.snapword.app.data.repository.WordRepository
-import com.snapword.app.domain.SearchFold
-import com.snapword.app.domain.Srs
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.domain.WordFormat
-import com.snapword.app.ui.components.CefrBadge
-import com.snapword.app.ui.components.SnapCard
-import com.snapword.app.ui.components.TactileButton
-import com.snapword.app.ui.components.TactileSecondaryButton
-import com.snapword.app.ui.theme.SnapTheme
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-
-data class FlashcardUndo(
-    val previousEntry: WordEntry,
-    val wasPractice: Boolean,
-    val wasCorrect: Boolean,
-    val reInsertedIndex: Int
-)
-
-data class FlashcardUiState(
-    val loading: Boolean = true,
-    val deck: List<WordEntry> = emptyList(),
-    val index: Int = 0,
-    val totalInitial: Int = 0,
-    val flipped: Boolean = false,
-    val reverse: Boolean = false,
-    val requestedPractice: Boolean = false,
-    val practiceMode: Boolean = false,
-    val selectedTag: String? = null,
-    val allTags: List<String> = emptyList(),
-    val reviewedCount: Int = 0,
-    val correctCount: Int = 0,
-    val undoStack: List<FlashcardUndo> = emptyList()
-) {
-    val current: WordEntry? get() = deck.getOrNull(index)
-    val done: Boolean get() = !loading && (deck.isEmpty() || index >= deck.size)
-}
-
-class FlashcardViewModel(
-    private val repository: WordRepository,
-    initialReverse: Boolean = false,
-    private val onReverseChanged: (Boolean) -> Unit = {}
-) : ViewModel() {
-
-    constructor(repository: WordRepository, prefs: PrefsStore) : this(
-        repository = repository,
-        initialReverse = prefs.settings.value.flashReverse,
-        onReverseChanged = { prefs.setFlashReverse(it) }
-    )
-
-    private val _state = MutableStateFlow(FlashcardUiState(reverse = initialReverse))
-    val state: StateFlow<FlashcardUiState> = _state.asStateFlow()
-
-    private var loadJob: Job? = null
-    private var actionJob: Job? = null
-    @Volatile
-    private var actionBusy = false
-
-    init {
-        loadDeck(practice = false, tag = null)
-    }
-
-    fun loadDeck(practice: Boolean, tag: String?) {
-        loadJob?.cancel()
-        actionJob?.cancel()
-        actionBusy = false
-        loadJob = viewModelScope.launch {
-            _state.update { it.copy(loading = true, flipped = false) }
-            val all = repository.getAllWordsOnce()
-            val tags = all.flatMap { it.tagList() }
-                .distinctBy { SearchFold.fold(it) }
-                .sortedBy { SearchFold.fold(it) }
-            val tagFold = tag?.let { SearchFold.fold(it) }
-            val byTag = if (tagFold == null) all else all.filter { w ->
-                w.tagList().any { SearchFold.fold(it) == tagFold }
-            }
-            val activeByTag = byTag.filter { !it.suspended }
-            val now = System.currentTimeMillis()
-            val due = activeByTag.filter { it.dueAt <= now }.sortedBy { it.dueAt }
-            val finalPractice = practice || (due.isEmpty() && activeByTag.isNotEmpty())
-            val deck = if (finalPractice) activeByTag.shuffled() else due
-
-            _state.update {
-                it.copy(
-                    loading = false,
-                    deck = deck,
-                    index = 0,
-                    totalInitial = deck.size,
-                    flipped = false,
-                    requestedPractice = practice,
-                    practiceMode = finalPractice,
-                    selectedTag = tag,
-                    allTags = tags,
-                    reviewedCount = 0,
-                    correctCount = 0,
-                    undoStack = emptyList()
-                )
-            }
-        }
-    }
-
-    fun flip() {
-        _state.update { it.copy(flipped = !it.flipped) }
-    }
-
-    fun toggleReverse() {
-        val next = !_state.value.reverse
-        onReverseChanged(next)
-        _state.update { it.copy(reverse = next, flipped = false) }
-    }
-
-    fun togglePractice() {
-        loadDeck(practice = !_state.value.practiceMode, tag = _state.value.selectedTag)
-    }
-
-    fun selectTag(tag: String?) {
-        loadDeck(practice = _state.value.requestedPractice, tag = tag)
-    }
-
-    fun grade(grade: Srs.Grade) {
-        if (actionBusy) return
-        val s = _state.value
-        val card = s.current ?: return
-        val isCorrect = grade != Srs.Grade.AGAIN
-        actionBusy = true
-        actionJob = viewModelScope.launch {
-            try {
-                val updated = if (s.practiceMode) {
-                    repository.logAnswer(card.id, isCorrect, "practice")
-                    card.copy(
-                        correctCount = card.correctCount + if (isCorrect) 1 else 0,
-                        wrongCount = card.wrongCount + if (isCorrect) 0 else 1
-                    )
-                } else {
-                    repository.applyReview(card, grade)
-                }
-                val newDeck = s.deck.toMutableList()
-                var reInsertedAt = -1
-                if (grade == Srs.Grade.AGAIN && newDeck.size - s.index > 1) {
-                    val insertIdx = minOf(newDeck.size, s.index + 3)
-                    newDeck.add(insertIdx, updated)
-                    reInsertedAt = insertIdx
-                }
-                actionBusy = false
-                _state.update {
-                    it.copy(
-                        deck = newDeck,
-                        index = s.index + 1,
-                        flipped = false,
-                        reviewedCount = s.reviewedCount + 1,
-                        correctCount = s.correctCount + if (isCorrect) 1 else 0,
-                        undoStack = s.undoStack + FlashcardUndo(card, s.practiceMode, isCorrect, reInsertedAt)
-                    )
-                }
-            } finally {
-                actionBusy = false
-            }
-        }
-    }
-
-    fun undo() {
-        if (actionBusy) return
-        val s = _state.value
-        val last = s.undoStack.lastOrNull() ?: return
-        actionBusy = true
-        actionJob = viewModelScope.launch {
-            try {
-                if (last.wasPractice) {
-                    repository.undoPracticeAnswer(last.previousEntry.id, last.wasCorrect)
-                } else {
-                    repository.undoReview(last.previousEntry)
-                }
-                val restoredDeck = s.deck.toMutableList()
-                if (last.reInsertedIndex in restoredDeck.indices) {
-                    restoredDeck.removeAt(last.reInsertedIndex)
-                }
-                actionBusy = false
-                _state.update {
-                    it.copy(
-                        deck = restoredDeck,
-                        index = (s.index - 1).coerceAtLeast(0),
-                        flipped = true,
-                        reviewedCount = (s.reviewedCount - 1).coerceAtLeast(0),
-                        correctCount = (s.correctCount - if (last.wasCorrect) 1 else 0).coerceAtLeast(0),
-                        undoStack = s.undoStack.dropLast(1)
-                    )
-                }
-            } finally {
-                actionBusy = false
-            }
-        }
-    }
-
-    companion object {
-        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    FlashcardViewModel(repository, prefs) as T
-            }
-    }
-}
-
-@Composable
-fun FlashcardScreen(
-    viewModel: FlashcardViewModel,
-    autoSpeak: Boolean,
-    onSpeak: (String) -> Unit,
-    onBack: () -> Unit
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val colors = SnapTheme.colors
-    val card = state.current
-
-    LaunchedEffect(state.index, card?.id, state.reverse) {
-        if (autoSpeak && !state.reverse && card != null && !state.done) {
-            onSpeak(card.word)
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp)
-            .padding(top = 8.dp, bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // Top bar
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
-            }
-            val progress = if (state.deck.isEmpty()) 1f
-            else (state.index.toFloat() / state.deck.size.toFloat()).coerceIn(0f, 1f)
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(10.dp)
-                    .clip(RoundedCornerShape(999.dp))
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                text = "${minOf(state.index, state.deck.size)}/${state.deck.size}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            IconButton(
-                onClick = viewModel::undo,
-                enabled = state.undoStack.isNotEmpty()
-            ) {
-                Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Son kartı geri al")
-            }
-        }
-
-        // Control chips (Reverse / Practice / Tags)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FilterChip(
-                selected = state.reverse,
-                onClick = viewModel::toggleReverse,
-                leadingIcon = { Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text(if (state.reverse) "TR → EN" else "EN → TR") }
-            )
-            FilterChip(
-                selected = state.practiceMode,
-                onClick = viewModel::togglePractice,
-                label = { Text(if (state.practiceMode) "Pratik Modu" else "SRS Modu") }
-            )
-            state.allTags.forEach { tag ->
-                FilterChip(
-                    selected = state.selectedTag == tag,
-                    onClick = { viewModel.selectTag(if (state.selectedTag == tag) null else tag) },
-                    label = { Text("#$tag") }
-                )
-            }
-        }
-
-        if (state.loading) {
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text("Kartlar hazırlanıyor...", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        } else if (state.done || card == null) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                SnapCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(24.dp)
-                ) {
-                    Text(
-                        text = if (state.totalInitial == 0) "Henüz kelime yok" else "Oturum tamamlandı!",
-                        style = MaterialTheme.typography.headlineSmall,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    val acc = if (state.reviewedCount > 0) (state.correctCount * 100 / state.reviewedCount) else 0
-                    Text(
-                        text = if (state.reviewedCount > 0) {
-                            "${state.reviewedCount} kart çalıştın • %$acc doğruluk"
-                        } else {
-                            "Tekrar bekleyen kelime kalmadı. İstersen serbest pratik modunda devam edebilirsin."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    TactileButton(
-                        onClick = { viewModel.loadDeck(practice = true, tag = state.selectedTag) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Rounded.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Pratik Modunda Devam Et")
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                        Text("Ana Sayfaya Dön")
-                    }
-                }
-            }
-        } else {
-            // 3D Flip Card (S7: reset rotation animation cleanly per card)
-            key(state.index, card.id) {
-                val rotation by animateFloatAsState(
-                    targetValue = if (state.flipped) 180f else 0f,
-                    animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
-                    label = "cardFlip"
-                )
-                val density = LocalDensity.current.density
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .graphicsLayer {
-                            rotationY = rotation
-                            cameraDistance = 12f * density
-                        }
-                        .clickable { viewModel.flip() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (rotation <= 90f) {
-                        // Front face
-                        SnapCard(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(24.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
-                                if (!state.reverse) {
-                                    IconButton(onClick = { onSpeak(card.word) }) {
-                                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
-                                    }
-                                }
-                            }
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = if (state.reverse) card.turkish else card.word,
-                                    style = MaterialTheme.typography.displaySmall,
-                                    textAlign = TextAlign.Center
-                                )
-                                if (!state.reverse) {
-                                    val meta = WordFormat.meta(card)
-                                    if (meta.isNotEmpty()) {
-                                        Spacer(Modifier.height(8.dp))
-                                        Text(
-                                            text = meta,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                            Text(
-                                text = "Çevirmek için karta dokun",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    } else {
-                        // Back face (counter-rotated so text never mirrors)
-                        SnapCard(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer { rotationY = 180f },
-                            contentPadding = PaddingValues(24.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
-                                IconButton(onClick = { onSpeak(card.word) }) {
-                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
-                                }
-                            }
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState()),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = card.word,
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    textAlign = TextAlign.Center
-                                )
-                                val meta = WordFormat.meta(card)
-                                if (meta.isNotEmpty()) {
-                                    Text(
-                                        text = meta,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Spacer(Modifier.height(12.dp))
-                                Text(
-                                    text = card.turkish,
-                                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    textAlign = TextAlign.Center
-                                )
-                                if (card.contextSentence.isNotBlank()) {
-                                    Spacer(Modifier.height(10.dp))
-                                    Text(
-                                        text = "Bağlam: \"${card.contextSentence}\"",
-                                        style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                                val examples = WordFormat.examples(card)
-                                if (examples.isNotEmpty()) {
-                                    Spacer(Modifier.height(14.dp))
-                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        examples.forEach { ex ->
-                                            Surface(
-                                                shape = RoundedCornerShape(14.dp),
-                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                                modifier = Modifier.fillMaxWidth()
-                                            ) {
-                                                Column(modifier = Modifier.padding(12.dp)) {
-                                                    Text(
-                                                        text = ex.en,
-                                                        style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
-                                                    )
-                                                    if (ex.tr.isNotBlank()) {
-                                                        Spacer(Modifier.height(4.dp))
-                                                        Text(
-                                                            text = ex.tr,
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                val extra = WordFormat.extra(card)
-                                if (extra.isNotBlank()) {
-                                    Spacer(Modifier.height(10.dp))
-                                    Text(
-                                        text = extra,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Actions
-            if (!state.flipped) {
-                TactileButton(
-                    onClick = viewModel::flip,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Cevabı Göster")
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    GradeButton(
-                        label = "Bilemedim",
-                        preview = if (state.practiceMode) "Tekrar" else Srs.preview(card, Srs.Grade.AGAIN),
-                        bg = colors.dangerRed,
-                        shadow = colors.dangerShadow,
-                        onClick = { viewModel.grade(Srs.Grade.AGAIN) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    GradeButton(
-                        label = "Zor",
-                        preview = if (state.practiceMode) "Geç" else Srs.preview(card, Srs.Grade.HARD),
-                        bg = colors.streakOrange,
-                        shadow = Color(0xFFB45309),
-                        onClick = { viewModel.grade(Srs.Grade.HARD) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    GradeButton(
-                        label = "İyi",
-                        preview = if (state.practiceMode) "Biliyorum" else Srs.preview(card, Srs.Grade.GOOD),
-                        bg = MaterialTheme.colorScheme.primary,
-                        shadow = if (colors.isDark) Color(0xFF3E359E) else Color(0xFF4536E0),
-                        onClick = { viewModel.grade(Srs.Grade.GOOD) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    GradeButton(
-                        label = "Kolay",
-                        preview = if (state.practiceMode) "Çok iyi" else Srs.preview(card, Srs.Grade.EASY),
-                        bg = colors.successGreen,
-                        shadow = colors.successShadow,
-                        onClick = { viewModel.grade(Srs.Grade.EASY) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GradeButton(
-    label: String,
-    preview: String,
-    bg: Color,
-    shadow: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    TactileButton(
-        onClick = onClick,
-        modifier = modifier,
-        containerColor = bg,
-        shadowColor = shadow,
-        contentColor = Color.White,
-        cornerRadius = 14.dp,
-        depth = 4.dp,
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp)
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 1)
-            Text(text = preview, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
-        }
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/popup/ClipboardReader.kt`
-```kotlin
-package com.snapword.app.ui.popup
-
-import android.content.ClipDescription
-import android.content.ClipboardManager
-import android.content.Context
-import android.os.Build
-
-data class ClipboardMeta(
-    val hasSafeText: Boolean,
-    val timestamp: Long = 0L
-)
-
-/**
- * Gizlilik dostu pano okuyucu (P1-9, P1-12):
- * - peekMeta() yalnızca primaryClipDescription inceler; Android 12+ panodan yapıştırma uyarısını tetiklemez.
- * - readText() yalnızca kullanıcı dokunduğunda veya Quick Settings Tile açıldığında çalışır.
- */
-object ClipboardReader {
-    fun peekMeta(context: Context): ClipboardMeta = runCatching {
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            ?: return@runCatching ClipboardMeta(false)
-        val desc = cm.primaryClipDescription ?: return@runCatching ClipboardMeta(false)
-        val hasTextMime = desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) ||
-            desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)
-        if (!hasTextMime) return@runCatching ClipboardMeta(false)
-        val isSensitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            desc.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE, false) == true
-        } else {
-            false
-        }
-        val ts = desc.timestamp
-        ClipboardMeta(hasSafeText = !isSensitive, timestamp = ts)
-    }.getOrDefault(ClipboardMeta(false))
-
-    fun readText(context: Context): String = runCatching {
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            ?: return@runCatching ""
-        val clip = cm.primaryClip ?: return@runCatching ""
-        if (clip.itemCount <= 0) return@runCatching ""
-        val item = clip.getItemAt(0)
-        // Avoid blocking main thread on remote content:// URIs
-        val direct = item.text?.toString()?.trim()
-        if (!direct.isNullOrEmpty()) return@runCatching direct
-        if (item.uri != null) return@runCatching ""
-        item.coerceToText(context)?.toString()?.trim().orEmpty()
-    }.getOrDefault("")
-}
-```
-
 ## `app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt`
 ```kotlin
 package com.snapword.app.ui.popup
@@ -10559,375 +7614,44 @@ package com.snapword.app.ui.popup
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.snapword.app.data.repository.LookupEvent
-import com.snapword.app.data.repository.LookupSource
-import com.snapword.app.data.repository.SentenceLookupEvent
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
-import com.snapword.app.domain.TextTokenizer
-import com.snapword.app.domain.UpsertResult
-import com.snapword.app.domain.WordEntry
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-
-data class LookupUiState(
-    val rawInput: String = "",
-    val pickableWords: List<String> = emptyList(),
-    val activeQuery: String = "",
-    val sentenceMode: Boolean = false,
-    val waitingForClipboard: Boolean = false,
-    val event: LookupEvent? = null,
-    val sentenceEvent: SentenceLookupEvent? = null,
-    val lastUpsert: UpsertResult? = null,
-    val savedManually: Boolean = false,
-    val undone: Boolean = false,
-    val requestSeq: Int = 0
-)
 
 class LookupViewModel(
-    private val repository: WordRepository,
-    private val pipeline: TranslationPipeline,
-    private val autoSaveProvider: () -> Boolean,
-    private val onScheduleDeferredEnrich: (Long) -> Unit = {},
-    private val onScheduleDelayedSweep: () -> Unit = {}
+    repository: WordRepository,
+    pipeline: TranslationPipeline,
+    autoSaveProvider: () -> Boolean,
+    onScheduleDeferredEnrich: (Long) -> Unit = {},
+    onScheduleDelayedSweep: () -> Unit = {}
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(LookupUiState())
-    val state: StateFlow<LookupUiState> = _state.asStateFlow()
+    private val controller = LookupController(
+        scope = viewModelScope,
+        repository = repository,
+        pipeline = pipeline,
+        autoSaveProvider = autoSaveProvider,
+        onScheduleDeferredEnrich = onScheduleDeferredEnrich,
+        onScheduleDelayedSweep = onScheduleDelayedSweep
+    )
 
-    var hasRequest: Boolean = false
-        private set
+    val state: StateFlow<LookupUiState> = controller.state
+    val hasRequest: Boolean get() = controller.hasRequest
 
-    private var lookupJob: Job? = null
-    private var sentenceJob: Job? = null
-    private var manualSavedMeta: Triple<Long, Long, Boolean>? = null // (id, updatedAt, wasNew)
-    private var refreshedUnsaved: Boolean = false
-
-    fun startWithText(rawText: String) {
-        // N4: Defer any in-flight enrichment on the previous word BEFORE resetting state.
-        deferUnfinished()
-        hasRequest = true
-        val trimmed = rawText.trim()
-        val pickable = if (TextTokenizer.shouldOfferWordPicker(trimmed)) {
-            TextTokenizer.extractPickableWords(trimmed)
-        } else {
-            emptyList()
-        }
-        cancelJobs()
-        manualSavedMeta = null
-        refreshedUnsaved = false
-        _state.update {
-            LookupUiState(
-                rawInput = trimmed,
-                pickableWords = pickable,
-                activeQuery = if (pickable.isEmpty()) trimmed else "",
-                waitingForClipboard = false,
-                requestSeq = it.requestSeq + 1
-            )
-        }
-        if (pickable.isEmpty() && trimmed.isNotEmpty()) {
-            launchLookup(
-                query = trimmed,
-                contextSentence = "",
-                forceRefresh = false,
-                refreshWordId = null
-            )
-        }
-    }
-
-    fun startWaitingForClipboard() {
-        deferUnfinished()
-        hasRequest = true
-        cancelJobs()
-        manualSavedMeta = null
-        refreshedUnsaved = false
-        _state.update {
-            LookupUiState(
-                waitingForClipboard = true,
-                requestSeq = it.requestSeq + 1
-            )
-        }
-    }
-
-    fun onClipboardResolved(text: String) {
-        if (text.isNotBlank()) {
-            startWithText(text)
-        } else {
-            _state.update { it.copy(waitingForClipboard = false) }
-        }
-    }
-
-    fun selectWordFromMessage(token: String) {
-        val raw = _state.value.rawInput
-        // N5: Send ONLY the single sentence containing the token (URLs/emails/numbers masked).
-        val ctx = TextTokenizer.sentenceContaining(raw, token)
-        sentenceJob?.cancel()
-        _state.update {
-            it.copy(
-                activeQuery = token,
-                sentenceMode = false,
-                sentenceEvent = null
-            )
-        }
-        launchLookup(
-            query = token,
-            contextSentence = ctx,
-            forceRefresh = false,
-            refreshWordId = null
-        )
-    }
-
-    /** Türkçe aramada gösterilen adaylardan biri seçildi. */
-    fun selectCandidate(word: String) {
-        if (_state.value.event !is LookupEvent.Choices) return
-        launchLookup(
-            query = word,
-            contextSentence = "",
-            forceRefresh = false,
-            refreshWordId = null
-        )
-    }
-
-    fun submitManualQuery(text: String) {
-        val clean = text.trim()
-        if (clean.isEmpty()) return
-        startWithText(clean)
-    }
-
-    fun translateWholeMessage() {
-        val raw = _state.value.rawInput.trim()
-        if (raw.isEmpty()) return
-        deferUnfinished()
-        lookupJob?.cancel()
-        sentenceJob?.cancel()
-        manualSavedMeta = null
-        refreshedUnsaved = false
-        _state.update {
-            it.copy(
-                activeQuery = raw,
-                sentenceMode = true,
-                event = null,
-                lastUpsert = null,
-                savedManually = false,
-                undone = false,
-                sentenceEvent = SentenceLookupEvent.Loading(raw)
-            )
-        }
-        sentenceJob = viewModelScope.launch {
-            pipeline.translateSentence(raw).collect { ev ->
-                _state.update { it.copy(sentenceEvent = ev) }
-            }
-        }
-    }
-
-    fun refreshCurrent() {
-        val s = _state.value
-        // N1: Never refresh after Undo.
-        if (s.undone) return
-        if (s.sentenceMode) {
-            translateWholeMessage()
-            return
-        }
-        val ready = s.event as? LookupEvent.Ready
-        val targetWord = ready?.entry?.word?.takeIf { it.isNotBlank() } ?: s.activeQuery
-        val candidateId = s.lastUpsert?.id?.takeIf { it > 0L } ?: ready?.entry?.id?.takeIf { it > 0L }
-        // R1: Only persist refresh on a known row when autoSave is on or user manually saved in this session.
-        val refreshWordId = candidateId?.takeIf { autoSaveProvider() || s.savedManually }
-        if (targetWord.isBlank()) return
-        launchLookup(
-            query = targetWord,
-            contextSentence = ready?.entry?.contextSentence.orEmpty(),
-            forceRefresh = true,
-            refreshWordId = refreshWordId
-        )
-    }
-
-    fun retryCurrent() {
-        val s = _state.value
-        if (s.sentenceMode) {
-            translateWholeMessage()
-            return
-        }
-        val q = s.activeQuery.trim()
-        if (q.isEmpty()) return
-        val ctx = if (s.pickableWords.isNotEmpty()) TextTokenizer.sentenceContaining(s.rawInput, q) else ""
-        launchLookup(
-            query = q,
-            contextSentence = ctx,
-            forceRefresh = false,
-            refreshWordId = null
-        )
-    }
-
-    fun saveManual() {
-        val ready = _state.value.event as? LookupEvent.Ready ?: return
-        val entry = ready.entry
-        val overwrite = refreshedUnsaved
-        refreshedUnsaved = false
-        viewModelScope.launch {
-            // S8: Overwrite DB content when user explicitly refreshed an unsaved lookup before saving.
-            val res = repository.upsertWord(
-                entry = entry,
-                overwriteContent = overwrite,
-                incrementLookup = !overwrite
-            )
-            val savedRow = repository.getById(res.id)
-            if (savedRow != null) {
-                manualSavedMeta = Triple(savedRow.id, savedRow.updatedAt, !res.wasExisting)
-                if (savedRow.enrichState != WordEntry.ENRICH_DONE && lookupJob?.isActive != true) {
-                    onScheduleDeferredEnrich(savedRow.id)
-                }
-            }
-            _state.update {
-                it.copy(
-                    lastUpsert = res,
-                    savedManually = true,
-                    undone = false,
-                    event = (it.event as? LookupEvent.Ready)?.copy(entry = savedRow ?: entry) ?: it.event
-                )
-            }
-        }
-    }
-
-    fun undo() {
-        val upsert = _state.value.lastUpsert ?: return
-        // P0-1: Cancel active lookup job BEFORE deleting/restoring so in-flight AI never resurrects it.
-        lookupJob?.cancel()
-        lookupJob = null
-        manualSavedMeta = null
-        refreshedUnsaved = false
-        _state.update {
-            it.copy(
-                undone = true,
-                savedManually = false,
-                event = (it.event as? LookupEvent.Ready)?.copy(isEnriching = false) ?: it.event
-            )
-        }
-        viewModelScope.launch {
-            if (upsert.previous != null) {
-                repository.restoreWord(upsert.previous)
-            } else {
-                repository.deleteWord(upsert.id)
-            }
-        }
-    }
-
-    private fun deferUnfinished() {
-        val s = _state.value
-        val ready = s.event as? LookupEvent.Ready ?: return
-        val id = s.lastUpsert?.id ?: return
-        if (ready.isEnriching && !s.undone) {
-            onScheduleDeferredEnrich(id)
-        }
-    }
-
-    private fun launchLookup(
-        query: String,
-        contextSentence: String,
-        forceRefresh: Boolean,
-        refreshWordId: Long?
-    ) {
-        if (!forceRefresh) {
-            deferUnfinished()
-        }
-        val before = (_state.value.event as? LookupEvent.Ready)?.takeIf { forceRefresh }
-        lookupJob?.cancel()
-        manualSavedMeta = null
-        refreshedUnsaved = false
-        val autoSave = autoSaveProvider()
-        _state.update {
-            if (before != null) {
-                it.copy(
-                    event = before.copy(
-                        isEnriching = true,
-                        enrichmentNote = null,
-                        isConfigWarning = false
-                    )
-                )
-            } else {
-                it.copy(
-                    savedManually = false,
-                    undone = false,
-                    lastUpsert = null,
-                    event = LookupEvent.Loading(query)
-                )
-            }
-        }
-        lookupJob = viewModelScope.launch {
-            pipeline.lookupAndEnrich(
-                rawText = query,
-                forceRefresh = forceRefresh,
-                autoSave = autoSave,
-                contextSentence = contextSentence,
-                refreshWordId = refreshWordId
-            ).collect { incoming ->
-                if (_state.value.undone && incoming is LookupEvent.Ready) return@collect
-                if (before != null && incoming is LookupEvent.Loading) return@collect
-                if (before != null && incoming is LookupEvent.Error) {
-                    _state.update {
-                        it.copy(
-                            event = before.copy(
-                                isEnriching = false,
-                                enrichmentNote = incoming.message,
-                                isConfigWarning = incoming.isConfigError
-                            )
-                        )
-                    }
-                    return@collect
-                }
-                if (forceRefresh && refreshWordId == null && incoming is LookupEvent.Ready && !incoming.isEnriching) {
-                    refreshedUnsaved = true
-                }
-                if (!forceRefresh && incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
-                    val savedMeta = manualSavedMeta
-                    if (savedMeta != null && !_state.value.undone) {
-                        val (rowId, expectedUpdatedAt, wasNew) = savedMeta
-                        val online = incoming.source == LookupSource.AI || incoming.source == LookupSource.FREE_ONLINE
-                        if (online) {
-                            repository.applyEnrichment(
-                                baseId = rowId,
-                                expectedUpdatedAt = expectedUpdatedAt,
-                                ai = incoming.entry,
-                                isNewRow = wasNew,
-                                preferEnrichment = incoming.source == LookupSource.AI,
-                                targetEnrichState = incoming.entry.enrichState
-                            )
-                            if (incoming.entry.enrichState != WordEntry.ENRICH_DONE) {
-                                onScheduleDelayedSweep()
-                            }
-                        } else if (incoming.isConfigWarning) {
-                            repository.markEnrichState(rowId, WordEntry.ENRICH_FAILED)
-                        } else {
-                            onScheduleDeferredEnrich(rowId)
-                        }
-                    }
-                }
-                _state.update { curr ->
-                    val nextUpsert = when {
-                        forceRefresh -> curr.lastUpsert
-                        incoming is LookupEvent.Ready && incoming.upsertResult != null -> incoming.upsertResult
-                        else -> curr.lastUpsert
-                    }
-                    curr.copy(event = incoming, lastUpsert = nextUpsert)
-                }
-            }
-        }
-    }
-
-    private fun cancelJobs() {
-        lookupJob?.cancel()
-        lookupJob = null
-        sentenceJob?.cancel()
-        sentenceJob = null
-    }
+    fun startWithText(rawText: String) = controller.startWithText(rawText)
+    fun startWaitingForClipboard() = controller.startWaitingForClipboard()
+    fun onClipboardResolved(text: String) = controller.onClipboardResolved(text)
+    fun selectWordFromMessage(token: String) = controller.selectWordFromMessage(token)
+    fun selectCandidate(word: String) = controller.selectCandidate(word)
+    fun submitManualQuery(text: String) = controller.submitManualQuery(text)
+    fun translateWholeMessage() = controller.translateWholeMessage()
+    fun refreshCurrent() = controller.refreshCurrent()
+    fun retryCurrent() = controller.retryCurrent()
+    fun saveManual() = controller.saveManual()
+    fun undo() = controller.undo()
 
     override fun onCleared() {
-        deferUnfinished()
-        cancelJobs()
+        controller.dispose()
         super.onCleared()
     }
 
@@ -10949,868 +7673,6 @@ class LookupViewModel(
                     onScheduleDelayedSweep
                 ) as T
         }
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt`
-```kotlin
-package com.snapword.app.ui.popup
-
-import android.content.Intent
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.snapword.app.SnapWordApp
-import com.snapword.app.data.repository.LookupEvent
-import com.snapword.app.data.repository.LookupSource
-import com.snapword.app.data.repository.SentenceLookupEvent
-import com.snapword.app.domain.Speaker
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.domain.WordFormat
-import com.snapword.app.ui.MainActivity
-import com.snapword.app.ui.components.CefrBadge
-import com.snapword.app.ui.components.PillBadge
-import com.snapword.app.ui.components.TactileButton
-import com.snapword.app.ui.components.TactileSecondaryButton
-import com.snapword.app.ui.components.TurkishChoices
-import com.snapword.app.ui.theme.SnapTheme
-import com.snapword.app.ui.theme.SnapWordTheme
-import com.snapword.app.worker.EnrichSweepWorker
-import com.snapword.app.worker.EnrichWordWorker
-
-/**
- * Herhangi bir uygulamada kelime seçilince, paylaşıldığında veya Quick Settings Tile'a dokunulduğunda
- * açılan transparan Compose Bottom Sheet popup (v4.2).
- * - LookupViewModel ile ekran döndürme/tema değişiminde state korunur.
- * - Pano odak kontrolü onNewIntent dahil her durumda takılmadan çalışır.
- * - Uzun mesajlarda "Tümünü çevir" gerçek cümle çevirisi + öğrenmeye değer 3 kelime üretir.
- * - Alt eylem çubuğu sabit (sticky) durur; "Geri Al" asla ekran dışına kaymaz.
- */
-class ProcessTextActivity : ComponentActivity() {
-
-    private lateinit var speaker: Speaker
-
-    private val vm: LookupViewModel by viewModels {
-        val app = application as SnapWordApp
-        val c = app.container
-        LookupViewModel.factory(
-            repository = c.repository,
-            pipeline = c.translationPipeline,
-            autoSaveProvider = { c.prefs.settings.value.autoSave },
-            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) },
-            onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(app) }
-        )
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
-
-        val container = (application as SnapWordApp).container
-        speaker = Speaker(this) { container.prefs.settings.value.speechRate }
-        if (savedInstanceState == null || !vm.hasRequest) {
-            handleIncomingIntent(intent)
-        } else if (hasWindowFocus()) {
-            // N6: Handle configuration change while waitingForClipboard is still true in ViewModel.
-            consumeClipboard()
-        }
-
-        setContent {
-            val settings by container.prefs.settings.collectAsStateWithLifecycle()
-            val uiState by vm.state.collectAsStateWithLifecycle()
-            var spokenKey by rememberSaveable { mutableStateOf("") }
-
-            LaunchedEffect(uiState.event, settings.autoSpeak, uiState.requestSeq) {
-                val ready = uiState.event as? LookupEvent.Ready ?: return@LaunchedEffect
-                val key = "${uiState.requestSeq}:${uiState.activeQuery}"
-                if (settings.autoSpeak && spokenKey != key) {
-                    spokenKey = key
-                    speaker.speak(ready.entry.word)
-                }
-            }
-
-            SnapWordTheme(themeMode = settings.themeMode, updateSystemBars = false) {
-                PopupSheetContent(
-                    uiState = uiState,
-                    autoSave = settings.autoSave,
-                    onSpeak = { speaker.speak(it) },
-                    onSelectWord = vm::selectWordFromMessage,
-                    onSelectCandidate = vm::selectCandidate,
-                    onTranslateSentence = vm::translateWholeMessage,
-                    onSubmitManual = vm::submitManualQuery,
-                    onRefresh = vm::refreshCurrent,
-                    onRetry = vm::retryCurrent,
-                    onSaveManual = vm::saveManual,
-                    onUndo = vm::undo,
-                    onOpenSettings = {
-                        startActivity(
-                            Intent(this, MainActivity::class.java).apply {
-                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_SETTINGS)
-                            }
-                        )
-                        finish()
-                    },
-                    onDismiss = { finish() }
-                )
-            }
-        }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        handleIncomingIntent(intent)
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) consumeClipboard()
-    }
-
-    override fun onDestroy() {
-        speaker.shutdown()
-        super.onDestroy()
-    }
-
-    private fun handleIncomingIntent(intent: Intent?) {
-        if (intent == null) return
-        if (intent.action == ACTION_CLIPBOARD_POPUP) {
-            vm.startWaitingForClipboard()
-            // P0-7 & N6: Popup already focused onNewIntent won't emit onWindowFocusChanged again
-            if (hasWindowFocus()) consumeClipboard()
-            return
-        }
-        val text = when (intent.action) {
-            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-            else -> intent.getStringExtra(EXTRA_INITIAL_TEXT)
-                ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-        }.trim()
-        vm.startWithText(text)
-    }
-
-    private fun consumeClipboard() {
-        if (!vm.state.value.waitingForClipboard) return
-        vm.onClipboardResolved(ClipboardReader.readText(this))
-    }
-
-    companion object {
-        const val ACTION_CLIPBOARD_POPUP = "com.snapword.app.ACTION_CLIPBOARD_POPUP"
-        const val EXTRA_INITIAL_TEXT = "extra_initial_text"
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PopupSheetContent(
-    uiState: LookupUiState,
-    autoSave: Boolean,
-    onSpeak: (String) -> Unit,
-    onSelectWord: (String) -> Unit,
-    onSelectCandidate: (String) -> Unit,
-    onTranslateSentence: () -> Unit,
-    onSubmitManual: (String) -> Unit,
-    onRefresh: () -> Unit,
-    onRetry: () -> Unit,
-    onSaveManual: () -> Unit,
-    onUndo: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val colors = SnapTheme.colors
-    var manualBoxText by remember(uiState.requestSeq) { mutableStateOf("") }
-    var visible by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) { visible = true }
-
-    val readyEvent = uiState.event as? LookupEvent.Ready
-    val showStickyWordFooter = readyEvent != null
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.44f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onDismiss
-            ),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        AnimatedVisibility(
-            visible = visible,
-            enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn()
-        ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 640.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {}
-                    ),
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .imePadding()
-                ) {
-                    // Scrollable main content
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Drag handle indicator
-                        Box(
-                            modifier = Modifier
-                                .width(42.dp)
-                                .height(4.dp)
-                                .background(colors.cardBorder, RoundedCornerShape(999.dp))
-                                .align(Alignment.CenterHorizontally)
-                        )
-
-                        // Multi-word picker strip for copied WhatsApp / Instagram messages
-                        if (uiState.pickableWords.isNotEmpty()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Mesajdan kelime seç",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    modifier = Modifier.weight(1f)
-                                )
-                                IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
-                                }
-                            }
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                uiState.pickableWords.forEach { token ->
-                                    FilterChip(
-                                        selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
-                                        onClick = { onSelectWord(token) },
-                                        label = { Text(token) }
-                                    )
-                                }
-                                FilterChip(
-                                    selected = uiState.sentenceMode,
-                                    onClick = onTranslateSentence,
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Rounded.Translate,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    },
-                                    label = { Text("Tümünü çevir") }
-                                )
-                            }
-                        }
-
-                        // Empty clipboard / inline manual quick input
-                        if (uiState.waitingForClipboard) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 18.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                                Text("Pano kontrol ediliyor...", style = MaterialTheme.typography.bodyMedium)
-                            }
-                        } else if (uiState.pickableWords.isEmpty() && uiState.activeQuery.isBlank() && !uiState.sentenceMode) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "SnapWord Hızlı Çeviri",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                IconButton(onClick = onDismiss) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
-                                }
-                            }
-                            Text(
-                                text = "Panoda uygun metin bulunamadı. Çevirmek istediğin kelimeyi veya mesajı yaz:",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            OutlinedTextField(
-                                value = manualBoxText,
-                                onValueChange = { manualBoxText = it },
-                                placeholder = { Text("Örn: resilient, give up...") },
-                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                                singleLine = true,
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            TactileButton(
-                                onClick = { onSubmitManual(manualBoxText) },
-                                enabled = manualBoxText.isNotBlank(),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Text("Çevir & Kaydet")
-                            }
-                        }
-
-                        // Sentence translation mode (P2-2)
-                        if (uiState.sentenceMode) {
-                            when (val sev = uiState.sentenceEvent) {
-                                null, is SentenceLookupEvent.Loading -> {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 18.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
-                                        Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
-                                    }
-                                }
-                                is SentenceLookupEvent.Error -> {
-                                    Text(
-                                        text = sev.message,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = colors.dangerRed
-                                    )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (sev.isConfigError) {
-                                            TactileSecondaryButton(
-                                                onClick = onOpenSettings,
-                                                modifier = Modifier.weight(1f)
-                                            ) {
-                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Ayarlar")
-                                            }
-                                        }
-                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Text("Tekrar Dene")
-                                        }
-                                    }
-                                }
-                                is SentenceLookupEvent.Ready -> {
-                                    val res = sev.result
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        PillBadge(
-                                            text = sev.source.badge,
-                                            backgroundColor = if (sev.source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
-                                            contentColor = if (sev.source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
-                                        )
-                                        Text(
-                                            text = "Deftere otomatik kaydedilmez",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Surface(
-                                        shape = RoundedCornerShape(16.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Column(
-                                            modifier = Modifier.padding(14.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            Text(
-                                                text = res.translation,
-                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                            Text(
-                                                text = res.original,
-                                                style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            if (res.wasTruncated) {
-                                                Text(
-                                                    text = "Metin uzun olduğu için ilk bölümü çevrildi.",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = colors.streakOrange
-                                                )
-                                            }
-                                        }
-                                    }
-                                    if (res.keyWords.isNotEmpty()) {
-                                        Text(
-                                            text = "Öğrenmeye değer kelimeler (kaydetmek için dokun)",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        FlowRow(
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            res.keyWords.forEach { kw ->
-                                                AssistChip(
-                                                    onClick = { onSelectWord(kw.word) },
-                                                    label = {
-                                                        Text(
-                                                            if (kw.turkish.isNotBlank()) "${kw.word} · ${kw.turkish}" else kw.word
-                                                        )
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            // Single-word lookup state
-                            when (val state = uiState.event) {
-                                null -> Unit
-                                is LookupEvent.Loading -> {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 18.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                                    ) {
-                                        CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 3.dp)
-                                        Column {
-                                            Text(text = state.query, style = MaterialTheme.typography.titleLarge)
-                                            Text(
-                                                text = "Çevriliyor...",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-
-                                is LookupEvent.Choices -> TurkishChoices(
-                                    query = state.query,
-                                    candidates = state.candidates,
-                                    onPick = onSelectCandidate
-                                )
-
-                                is LookupEvent.Error -> {
-                                    Text(
-                                        text = state.message,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = colors.dangerRed
-                                    )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (state.isConfigError) {
-                                            TactileSecondaryButton(
-                                                onClick = onOpenSettings,
-                                                modifier = Modifier.weight(1f)
-                                            ) {
-                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Ayarlar")
-                                            }
-                                        }
-                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Text("Tekrar Dene")
-                                        }
-                                    }
-                                }
-
-                                is LookupEvent.Ready -> {
-                                    PopupWordDetails(
-                                        entry = state.entry,
-                                        source = state.source,
-                                        isEnriching = state.isEnriching,
-                                        enrichingWithAi = state.enrichingWithAi,
-                                        enrichmentNote = state.enrichmentNote,
-                                        isConfigWarning = state.isConfigWarning,
-                                        showCloseIcon = uiState.pickableWords.isEmpty(),
-                                        canRefresh = !uiState.undone,
-                                        onSpeak = onSpeak,
-                                        onRefresh = onRefresh,
-                                        onOpenSettings = onOpenSettings,
-                                        onDismiss = onDismiss
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Sticky bottom action bar (P2-4)
-                    if (showStickyWordFooter) {
-                        HorizontalDivider(color = colors.cardBorder.copy(alpha = 0.7f))
-                        PopupStickyFooter(
-                            autoSave = autoSave,
-                            savedManually = uiState.savedManually,
-                            undone = uiState.undone,
-                            onSaveManual = onSaveManual,
-                            onUndo = onUndo,
-                            onDismiss = onDismiss
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PopupWordDetails(
-    entry: WordEntry,
-    source: LookupSource,
-    isEnriching: Boolean,
-    enrichingWithAi: Boolean,
-    enrichmentNote: String?,
-    isConfigWarning: Boolean,
-    showCloseIcon: Boolean,
-    canRefresh: Boolean,
-    onSpeak: (String) -> Unit,
-    onRefresh: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val colors = SnapTheme.colors
-    val examples = remember(entry.exampleEn, entry.exampleTr) { WordFormat.examples(entry) }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = entry.word,
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
-                )
-                if (entry.level.isNotBlank()) CefrBadge(entry.level)
-            }
-            val meta = WordFormat.meta(entry)
-            if (meta.isNotEmpty()) {
-                Text(
-                    text = meta,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        IconButton(onClick = { onSpeak(entry.word) }) {
-            Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
-        }
-        if (canRefresh) {
-            IconButton(onClick = onRefresh) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
-            }
-        }
-        if (showCloseIcon) {
-            IconButton(onClick = onDismiss) {
-                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
-            }
-        }
-    }
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        PillBadge(
-            text = source.badge,
-            backgroundColor = if (source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
-            contentColor = if (source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
-        )
-        if (isEnriching) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
-                Text(
-                    text = if (enrichingWithAi) "AI ile zenginleştiriliyor..." else "Örnekler zenginleştiriliyor...",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else if (!enrichmentNote.isNullOrBlank()) {
-            Text(
-                text = enrichmentNote,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (isConfigWarning) colors.dangerRed else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (isConfigWarning) {
-                TextButton(onClick = onOpenSettings) {
-                    Text("Ayarlar", style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        }
-    }
-
-    Text(
-        text = entry.turkish,
-        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-        color = MaterialTheme.colorScheme.primary
-    )
-
-    if (entry.contextSentence.isNotBlank()) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = colors.softAccentBg.copy(alpha = 0.45f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Bağlam: \"${entry.contextSentence}\"",
-                style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-            )
-        }
-    }
-
-    if (examples.isNotEmpty()) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            examples.forEach { ex ->
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = ex.en,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
-                            )
-                            if (ex.tr.isNotBlank()) {
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = ex.tr,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        IconButton(onClick = { onSpeak(ex.en) }, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.VolumeUp,
-                                contentDescription = "Örneği seslendir",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    val extra = WordFormat.extra(entry)
-    if (extra.isNotBlank()) {
-        Text(
-            text = extra,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun PopupStickyFooter(
-    autoSave: Boolean,
-    savedManually: Boolean,
-    undone: Boolean,
-    onSaveManual: () -> Unit,
-    onUndo: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val colors = SnapTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        if (autoSave || savedManually) {
-            if (!undone) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.CheckCircle,
-                        contentDescription = null,
-                        tint = colors.successGreen,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = "Defterine kaydedildi",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.successGreen
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (!undone) {
-                    TactileSecondaryButton(onClick = onUndo, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Geri Al")
-                    }
-                } else {
-                    TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Tekrar Kaydet")
-                    }
-                }
-                TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text(if (undone) "Kapat" else "Tamam")
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                TactileSecondaryButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text("Kapat")
-                }
-                TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Defterime Kaydet")
-                }
-            }
-        }
-    }
-}
-```
-
-## `app/src/main/java/com/snapword/app/ui/popup/SnapWordTileService.kt`
-```kotlin
-package com.snapword.app.ui.popup
-
-import android.annotation.SuppressLint
-import android.app.PendingIntent
-import android.content.Intent
-import android.os.Build
-import android.service.quicksettings.Tile
-import android.service.quicksettings.TileService
-
-/**
- * WhatsApp, Instagram gibi metin seçilemeyen uygulamalarda:
- * mesajı kopyala → bildirim panelini indir → "SnapWord Çevir" karesine dokun!
- */
-class SnapWordTileService : TileService() {
-
-    override fun onStartListening() {
-        super.onStartListening()
-        qsTile?.apply {
-            state = Tile.STATE_INACTIVE
-            label = "SnapWord Çevir"
-            updateTile()
-        }
-    }
-
-    override fun onClick() {
-        super.onClick()
-        val intent = Intent(this, ProcessTextActivity::class.java).apply {
-            action = ProcessTextActivity.ACTION_CLIPBOARD_POPUP
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val pi = PendingIntent.getActivity(
-                this,
-                4301,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            startActivityAndCollapse(pi)
-        } else {
-            startActivityAndCollapseLegacy(intent)
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    @SuppressLint("StartActivityAndCollapseDeprecated")
-    private fun startActivityAndCollapseLegacy(intent: Intent) {
-        // Guarded strictly by SDK_INT < UPSIDE_DOWN_CAKE (API 34)
-        startActivityAndCollapse(intent)
     }
 }
 ```
@@ -12222,6 +8084,5371 @@ class SnapWordDatabaseMigrationTest {
         val penHit = dict.lookup("pen")
         assertEquals("pen", penHit?.word)
         assertFalse(penHit!!.viaTurkish)
+    }
+}
+```
+
+## `app/src/test/java/com/snapword/app/RoomWordStoreContractTest.kt`
+```kotlin
+package com.snapword.app
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.snapword.app.data.local.RoomWordStore
+import com.snapword.app.data.local.SnapWordDatabase
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.local.WordStoreContractTest
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class RoomWordStoreContractTest : WordStoreContractTest() {
+
+    private val openDbs = mutableMapOf<WordStore, SnapWordDatabase>()
+
+    override fun createStore(): WordStore {
+        val db = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            SnapWordDatabase::class.java
+        )
+            .allowMainThreadQueries()
+            .build()
+        return RoomWordStore(db.wordDao()).also { openDbs[it] = db }
+    }
+
+    override fun closeStore(store: WordStore) {
+        openDbs.remove(store)?.close()
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/Main.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.window.application
+import com.snapword.app.domain.WordEntry
+import com.sun.jna.Native
+import com.vocabolt.desktop.data.DesktopOfflineDictionary
+import com.vocabolt.desktop.data.DesktopPaths
+import com.vocabolt.desktop.data.SqliteWordStore
+import com.vocabolt.desktop.platform.SingleInstanceGuard
+import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.VocaBoltMainWindowAndTray
+import com.vocabolt.desktop.ui.popup.LookupPopupWindow
+import com.vocabolt.desktop.ui.theme.VocaBoltTheme
+import com.vocabolt.desktop.util.DesktopCrashLog
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.nio.file.Files
+import kotlin.system.exitProcess
+
+fun main(args: Array<String>) {
+    if ("--smoke-test" in args) {
+        val outIdx = args.indexOf("--smoke-test-out")
+        val outFile = if (outIdx >= 0 && outIdx + 1 < args.size) File(args[outIdx + 1]) else null
+        runSmokeTest(outFile)
+        return
+    }
+
+    val paths = DesktopPaths()
+    paths.ensureDirectories()
+    val crashLog = DesktopCrashLog(paths.crashLogFile)
+    crashLog.install()
+
+    val guard = SingleInstanceGuard(paths.lockFile, paths.portFile)
+    var appStateRef: DesktopAppState? = null
+    val acquired = guard.acquireOrSignalExisting {
+        appStateRef?.showMainWindow()
+    }
+    if (!acquired) {
+        exitProcess(0)
+    }
+
+    val appState = DesktopAppState(paths, crashLog, guard)
+    appStateRef = appState
+    appState.startServices()
+
+    application(exitProcessOnExit = true) {
+        val settings by appState.prefs.settings.collectAsState()
+        VocaBoltTheme(themeMode = settings.themeMode) {
+            VocaBoltMainWindowAndTray(
+                appState = appState,
+                onExitCompletely = { appState.close() }
+            )
+            LookupPopupWindow(appState = appState)
+        }
+    }
+}
+
+/**
+ * Kurulmuş jlink/jpackage paketi içinde `java.sql`, `sqlite-jdbc`, FTS4, gömülü sözlük
+ * ve JNA çalışma zamanı bağımlılıklarının eksik olmadığını GUI açmadan doğrular.
+ */
+private fun runSmokeTest(outFile: File?) {
+    val tmpDir: File = Files.createTempDirectory("vocabolt-smoke-").toFile()
+    try {
+        // 1) SQLite + FTS4 + tetikleyiciler
+        SqliteWordStore(File(tmpDir, "smoke.db")).use { store ->
+            runBlocking {
+                val id = store.insertWord(WordEntry(word = "resilient", turkish = "dayanıklı"))
+                check(id > 0L) { "Insert failed" }
+                val fts = store.observeFtsSearch("resil*").first()
+                check(fts.size == 1 && fts.first().word == "resilient") { "FTS4 failed" }
+            }
+        }
+        // 2) Gömülü sözlük (.db.bin -> açma + İngilizce + Türkçe sorgu)
+        DesktopOfflineDictionary(File(tmpDir, "dict")).use { dict ->
+            runBlocking {
+                dict.warmUp()
+                val pen = dict.lookup("pen")
+                check(pen != null && pen.word == "pen") { "Dictionary lookup 'pen' failed" }
+                val kalem = dict.turkishCandidates("kalem")
+                check(kalem.size >= 2) { "Dictionary turkishCandidates 'kalem' failed" }
+            }
+        }
+        // 3) JNA native erişilebilirlik kontrolü
+        check(Native.VERSION.isNotBlank()) { "JNA unavailable" }
+        outFile?.apply {
+            parentFile?.mkdirs()
+            writeText("SMOKE_TEST_OK\n", Charsets.UTF_8)
+        }
+        println("SMOKE_TEST_OK")
+    } catch (t: Throwable) {
+        val msg = "SMOKE_TEST_FAILED\n${t.stackTraceToString()}\n"
+        runCatching {
+            outFile?.apply {
+                parentFile?.mkdirs()
+                writeText(msg, Charsets.UTF_8)
+            }
+        }
+        System.err.println(msg)
+        exitProcess(1)
+    } finally {
+        runCatching { tmpDir.deleteRecursively() }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPaths.kt`
+```kotlin
+package com.vocabolt.desktop.data
+
+import java.io.File
+
+class DesktopPaths(val rootDir: File = defaultRootDir()) {
+    val dbFile: File get() = File(rootDir, "vocabolt.db")
+    val dictDir: File get() = File(rootDir, "dict")
+    val settingsFile: File get() = File(rootDir, "settings.json")
+    val secretFile: File get() = File(rootDir, "secret.bin")
+    val crashLogFile: File get() = File(rootDir, "last_crash.txt")
+    val safetyBackupDir: File get() = File(rootDir, "safety-backups")
+    val lockFile: File get() = File(rootDir, "instance.lock")
+    val portFile: File get() = File(rootDir, "instance.port")
+
+    fun ensureDirectories() {
+        rootDir.mkdirs()
+        dictDir.mkdirs()
+        safetyBackupDir.mkdirs()
+    }
+
+    companion object {
+        fun isWindows(): Boolean =
+            System.getProperty("os.name").orEmpty().lowercase().contains("win")
+
+        fun defaultRootDir(): File {
+            val localAppData = System.getenv("LOCALAPPDATA")
+            return if (isWindows() && !localAppData.isNullOrBlank()) {
+                File(localAppData, "VocaBolt")
+            } else {
+                File(System.getProperty("user.home"), ".local/share/VocaBolt")
+            }
+        }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/data/SqliteWordStore.kt`
+```kotlin
+package com.vocabolt.desktop.data
+
+import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.repository.TransactionRunner
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.Closeable
+import java.io.File
+import java.sql.Connection
+import java.sql.DriverManager
+import java.sql.PreparedStatement
+import java.sql.ResultSet
+import java.sql.Statement
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.coroutineContext
+
+/**
+ * Room v3 şemasının (`3.json`) SQLite JDBC karşılığı.
+ * Tek bağlantı + re-entrant `TxContext` + `Mutex` ile güvenli eşzamanlı yazma,
+ * `dataVersion` sayacı ile reaktif Flow güncellemeleri sağlar.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SqliteWordStore(
+    private val dbFile: File?
+) : WordStore, TransactionRunner, Closeable {
+
+    private class TxContext : CoroutineContext.Element {
+        override val key: CoroutineContext.Key<TxContext> get() = Key
+        var dirty: Boolean = false
+
+        companion object Key : CoroutineContext.Key<TxContext>
+    }
+
+    private val mutex = Mutex()
+    private val dataVersion = MutableStateFlow(0L)
+    private val connection: Connection
+
+    init {
+        Class.forName("org.sqlite.JDBC")
+        val url = if (dbFile != null) {
+            dbFile.parentFile?.mkdirs()
+            "jdbc:sqlite:${dbFile.absolutePath}"
+        } else {
+            "jdbc:sqlite::memory:"
+        }
+        connection = DriverManager.getConnection(url)
+        connection.autoCommit = true
+        initSchema(connection)
+    }
+
+    private fun initSchema(conn: Connection) {
+        conn.createStatement().use { st ->
+            if (dbFile != null) {
+                st.execute("PRAGMA journal_mode = WAL")
+            }
+            st.execute("PRAGMA busy_timeout = 5000")
+            SCHEMA_STATEMENTS.forEach { st.execute(it) }
+            st.execute("PRAGMA user_version = 3")
+        }
+    }
+
+    override suspend fun <T> run(block: suspend () -> T): T {
+        if (coroutineContext[TxContext] != null) {
+            return block()
+        }
+        return mutex.withLock {
+            val tx = TxContext()
+            connection.createStatement().use { it.execute("BEGIN IMMEDIATE") }
+            try {
+                val result = withContext(tx) { block() }
+                connection.createStatement().use { it.execute("COMMIT") }
+                if (tx.dirty) bumpVersion()
+                result
+            } catch (e: Throwable) {
+                runCatching { connection.createStatement().use { it.execute("ROLLBACK") } }
+                throw e
+            }
+        }
+    }
+
+    private suspend fun <T> withDb(isWrite: Boolean = false, block: (Connection) -> T): T =
+        withContext(Dispatchers.IO) {
+            val activeTx = coroutineContext[TxContext]
+            if (activeTx != null) {
+                val result = block(connection)
+                if (isWrite) activeTx.dirty = true
+                result
+            } else {
+                mutex.withLock {
+                    val result = block(connection)
+                    if (isWrite) bumpVersion()
+                    result
+                }
+            }
+        }
+
+    private fun bumpVersion() {
+        dataVersion.value = dataVersion.value + 1L
+    }
+
+    private fun <T> observeQuery(query: (Connection) -> T): Flow<T> =
+        dataVersion.mapLatest {
+            withDb(isWrite = false, block = query)
+        }.flowOn(Dispatchers.IO)
+
+    override fun observeAllWords(): Flow<List<WordEntry>> = observeQuery { conn ->
+        conn.queryList("SELECT * FROM words ORDER BY updated_at DESC") { it.toWordEntry() }
+    }
+
+    override fun observeById(id: Long): Flow<WordEntry?> = observeQuery { conn ->
+        conn.queryOne("SELECT * FROM words WHERE id = ? LIMIT 1", id) { it.toWordEntry() }
+    }
+
+    override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntry>> = observeQuery { conn ->
+        conn.queryList(
+            """
+            SELECT words.* FROM words
+            JOIN words_fts ON words.id = words_fts.rowid
+            WHERE words_fts MATCH ?
+            ORDER BY words.updated_at DESC
+            """.trimIndent(),
+            ftsQuery
+        ) { it.toWordEntry() }
+    }
+
+    override fun observeTotalCount(): Flow<Int> = observeQuery { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words")
+    }
+
+    override fun observeLearnedCount(): Flow<Int> = observeQuery { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words WHERE learned = 1")
+    }
+
+    override fun observeDueCount(now: Long): Flow<Int> = observeQuery { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= ?", now)
+    }
+
+    override fun observeDueReviewCount(now: Long): Flow<Int> = observeQuery { conn ->
+        conn.queryInt(
+            """
+            SELECT COUNT(*) FROM words
+            WHERE suspended = 0 AND due_at <= ?
+              AND NOT (last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0)
+            """.trimIndent(),
+            now
+        )
+    }
+
+    override fun observeUnseenCount(now: Long): Flow<Int> = observeQuery { conn ->
+        conn.queryInt(
+            """
+            SELECT COUNT(*) FROM words
+            WHERE suspended = 0 AND due_at <= ?
+              AND last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0
+            """.trimIndent(),
+            now
+        )
+    }
+
+    override fun observeIntroducedSince(since: Long): Flow<Int> = observeQuery { conn ->
+        conn.queryInt(
+            """
+            SELECT COUNT(*) FROM (
+                SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
+            ) WHERE first_at >= ?
+            """.trimIndent(),
+            since
+        )
+    }
+
+    override fun observeMostLooked(): Flow<List<WordEntry>> = observeQuery { conn ->
+        conn.queryList("SELECT * FROM words ORDER BY lookup_count DESC, updated_at DESC LIMIT 5") { it.toWordEntry() }
+    }
+
+    override fun observeHardest(): Flow<List<WordEntry>> = observeQuery { conn ->
+        conn.queryList("SELECT * FROM words WHERE wrong_count > 0 ORDER BY wrong_count DESC, correct_count ASC LIMIT 5") { it.toWordEntry() }
+    }
+
+    override fun observeNonEmptyTags(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList("SELECT tags FROM words WHERE tags != ''") { it.getString(1).orEmpty() }
+    }
+
+    override fun observeDailyReviewStats(): Flow<List<DailyReviewStat>> = observeQuery { conn ->
+        conn.queryList(
+            """
+            SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS day,
+                   COUNT(*) AS total,
+                   SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
+            FROM reviews
+            GROUP BY day
+            ORDER BY day DESC
+            """.trimIndent()
+        ) { rs ->
+            DailyReviewStat(
+                day = rs.getString(1).orEmpty(),
+                total = rs.getInt(2),
+                correct = rs.getInt(3)
+            )
+        }
+    }
+
+    override fun observeWordCreationDays(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList("SELECT DISTINCT date(created_at / 1000, 'unixepoch', 'localtime') FROM words ORDER BY 1 DESC") {
+            it.getString(1).orEmpty()
+        }
+    }
+
+    override suspend fun findByWordLower(wordLower: String): WordEntry? = withDb { conn ->
+        conn.queryOne("SELECT * FROM words WHERE word_lower = ? LIMIT 1", wordLower) { it.toWordEntry() }
+    }
+
+    override suspend fun getById(id: Long): WordEntry? = withDb { conn ->
+        conn.queryOne("SELECT * FROM words WHERE id = ? LIMIT 1", id) { it.toWordEntry() }
+    }
+
+    override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> = withDb { conn ->
+        conn.queryList(
+            """
+            SELECT id FROM words
+            WHERE enrich_state = 'PENDING' AND updated_at < ?
+            ORDER BY updated_at ASC
+            LIMIT ?
+            """.trimIndent(),
+            before,
+            limit
+        ) { it.getLong(1) }
+    }
+
+    override suspend fun requeueFailed() {
+        withDb(isWrite = true) { conn ->
+            conn.createStatement().use {
+                it.executeUpdate("UPDATE words SET enrich_state = 'PENDING' WHERE enrich_state = 'FAILED'")
+            }
+        }
+    }
+
+    override suspend fun getAllWordsOnce(): List<WordEntry> = withDb { conn ->
+        conn.queryList("SELECT * FROM words ORDER BY updated_at DESC") { it.toWordEntry() }
+    }
+
+    override suspend fun getDueWordsOnce(now: Long): List<WordEntry> = withDb { conn ->
+        conn.queryList(
+            "SELECT * FROM words WHERE suspended = 0 AND due_at <= ? ORDER BY due_at ASC",
+            now
+        ) { it.toWordEntry() }
+    }
+
+    override suspend fun getDueCountOnce(now: Long): Int = withDb { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= ?", now)
+    }
+
+    override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = withDb { conn ->
+        conn.queryOne("SELECT * FROM words WHERE id != ? ORDER BY RANDOM() LIMIT 1", excludeId) { it.toWordEntry() }
+    }
+
+    override suspend fun getAnyRandomWord(): WordEntry? = withDb { conn ->
+        conn.queryOne("SELECT * FROM words ORDER BY RANDOM() LIMIT 1") { it.toWordEntry() }
+    }
+
+    override suspend fun insertWord(entry: WordEntry): Long = withDb(isWrite = true) { conn ->
+        val normalized = normalizeForWrite(entry)
+        val hasExplicitId = normalized.id > 0L
+        val sql = if (hasExplicitId) {
+            """
+            INSERT INTO words (
+                id, word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
+                synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
+                created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """.trimIndent()
+        } else {
+            """
+            INSERT INTO words (
+                word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
+                synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
+                created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """.trimIndent()
+        }
+        conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS).use { ps ->
+            var idx = 1
+            if (hasExplicitId) ps.setLong(idx++, normalized.id)
+            bindWordFields(ps, idx, normalized)
+            ps.executeUpdate()
+            if (hasExplicitId) {
+                normalized.id
+            } else {
+                ps.generatedKeys.use { gk -> if (gk.next()) gk.getLong(1) else conn.lastInsertRowId() }
+            }
+        }
+    }
+
+    override suspend fun upsertRestore(entry: WordEntry): Long = withDb(isWrite = true) { conn ->
+        val normalized = normalizeForWrite(entry)
+        if (normalized.id <= 0L) {
+            return@withDb insertWordInternal(conn, normalized)
+        }
+        val sql = """
+            INSERT INTO words (
+                id, word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
+                synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
+                created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET
+                word = excluded.word,
+                word_lower = excluded.word_lower,
+                phonetic = excluded.phonetic,
+                part_of_speech = excluded.part_of_speech,
+                turkish = excluded.turkish,
+                example_en = excluded.example_en,
+                example_tr = excluded.example_tr,
+                synonyms = excluded.synonyms,
+                antonyms = excluded.antonyms,
+                level = excluded.level,
+                note = excluded.note,
+                tags = excluded.tags,
+                search_norm = excluded.search_norm,
+                learned = excluded.learned,
+                lookup_count = excluded.lookup_count,
+                created_at = excluded.created_at,
+                updated_at = excluded.updated_at,
+                srs_interval = excluded.srs_interval,
+                srs_ease = excluded.srs_ease,
+                srs_reps = excluded.srs_reps,
+                due_at = excluded.due_at,
+                last_reviewed_at = excluded.last_reviewed_at,
+                correct_count = excluded.correct_count,
+                wrong_count = excluded.wrong_count,
+                enrich_state = excluded.enrich_state,
+                suspended = excluded.suspended,
+                context_sentence = excluded.context_sentence
+        """.trimIndent()
+        conn.prepareStatement(sql).use { ps ->
+            ps.setLong(1, normalized.id)
+            bindWordFields(ps, 2, normalized)
+            ps.executeUpdate()
+            normalized.id
+        }
+    }
+
+    private fun insertWordInternal(conn: Connection, normalized: NormalizedWord): Long {
+        val sql = """
+            INSERT INTO words (
+                word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
+                synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
+                created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        """.trimIndent()
+        return conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS).use { ps ->
+            bindWordFields(ps, 1, normalized)
+            ps.executeUpdate()
+            ps.generatedKeys.use { gk -> if (gk.next()) gk.getLong(1) else conn.lastInsertRowId() }
+        }
+    }
+
+    override suspend fun updateWord(entry: WordEntry) {
+        withDb(isWrite = true) { conn ->
+            val n = normalizeForWrite(entry)
+            val sql = """
+                UPDATE words SET
+                    word = ?, word_lower = ?, phonetic = ?, part_of_speech = ?, turkish = ?,
+                    example_en = ?, example_tr = ?, synonyms = ?, antonyms = ?, level = ?,
+                    note = ?, tags = ?, search_norm = ?, learned = ?, lookup_count = ?,
+                    created_at = ?, updated_at = ?, srs_interval = ?, srs_ease = ?, srs_reps = ?,
+                    due_at = ?, last_reviewed_at = ?, correct_count = ?, wrong_count = ?,
+                    enrich_state = ?, suspended = ?, context_sentence = ?
+                WHERE id = ?
+            """.trimIndent()
+            conn.prepareStatement(sql).use { ps ->
+                val next = bindWordFields(ps, 1, n)
+                ps.setLong(next, n.id)
+                ps.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun deleteWordById(id: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.prepareStatement("DELETE FROM words WHERE id = ?").use { ps ->
+                ps.setLong(1, id)
+                ps.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun getAllReviewsOnce(): List<ReviewRecord> = withDb { conn ->
+        conn.queryList("SELECT id, word_id, reviewed_at, correct, kind, grade, prev_interval, ease FROM reviews ORDER BY reviewed_at ASC") { rs ->
+            ReviewRecord(
+                id = rs.getLong(1),
+                wordId = rs.getLong(2),
+                reviewedAt = rs.getLong(3),
+                correct = rs.getInt(4) != 0,
+                kind = rs.getString(5).orEmpty(),
+                grade = rs.getString(6).orEmpty(),
+                prevInterval = rs.getInt(7),
+                ease = rs.getDouble(8)
+            )
+        }
+    }
+
+    override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int = withDb { conn ->
+        conn.queryInt(
+            "SELECT COUNT(*) FROM reviews WHERE word_id = ? AND reviewed_at = ? AND kind = ?",
+            wordId,
+            reviewedAt,
+            kind
+        )
+    }
+
+    override suspend fun insertReview(review: ReviewRecord): Long = withDb(isWrite = true) { conn ->
+        val sql = """
+            INSERT INTO reviews (word_id, reviewed_at, correct, kind, grade, prev_interval, ease)
+            VALUES (?,?,?,?,?,?,?)
+        """.trimIndent()
+        conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS).use { ps ->
+            ps.setLong(1, review.wordId)
+            ps.setLong(2, review.reviewedAt)
+            ps.setInt(3, if (review.correct) 1 else 0)
+            ps.setString(4, review.kind)
+            ps.setString(5, review.grade)
+            ps.setInt(6, review.prevInterval)
+            ps.setDouble(7, review.ease)
+            ps.executeUpdate()
+            ps.generatedKeys.use { gk -> if (gk.next()) gk.getLong(1) else conn.lastInsertRowId() }
+        }
+    }
+
+    override suspend fun deleteLatestReviewForWord(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.prepareStatement(
+                """
+                DELETE FROM reviews WHERE id = (
+                    SELECT id FROM reviews WHERE word_id = ? ORDER BY reviewed_at DESC, id DESC LIMIT 1
+                )
+                """.trimIndent()
+            ).use { ps ->
+                ps.setLong(1, wordId)
+                ps.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun incrementCorrect(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate("UPDATE words SET correct_count = correct_count + 1 WHERE id = ?", wordId)
+        }
+    }
+
+    override suspend fun incrementWrong(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate("UPDATE words SET wrong_count = wrong_count + 1 WHERE id = ?", wordId)
+        }
+    }
+
+    override suspend fun decrementCorrect(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate(
+                "UPDATE words SET correct_count = CASE WHEN correct_count > 0 THEN correct_count - 1 ELSE 0 END WHERE id = ?",
+                wordId
+            )
+        }
+    }
+
+    override suspend fun decrementWrong(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate(
+                "UPDATE words SET wrong_count = CASE WHEN wrong_count > 0 THEN wrong_count - 1 ELSE 0 END WHERE id = ?",
+                wordId
+            )
+        }
+    }
+
+    override fun close() {
+        runCatching { connection.close() }
+    }
+
+    private data class NormalizedWord(
+        val id: Long,
+        val word: String,
+        val wordLower: String,
+        val phonetic: String,
+        val partOfSpeech: String,
+        val turkish: String,
+        val exampleEn: String,
+        val exampleTr: String,
+        val synonyms: String,
+        val antonyms: String,
+        val level: String,
+        val note: String,
+        val tags: String,
+        val searchNorm: String,
+        val learned: Boolean,
+        val lookupCount: Int,
+        val createdAt: Long,
+        val updatedAt: Long,
+        val srsInterval: Int,
+        val srsEase: Double,
+        val srsReps: Int,
+        val dueAt: Long,
+        val lastReviewedAt: Long,
+        val correctCount: Int,
+        val wrongCount: Int,
+        val enrichState: String,
+        val suspended: Boolean,
+        val contextSentence: String
+    )
+
+    private fun normalizeForWrite(entry: WordEntry): NormalizedWord = NormalizedWord(
+        id = entry.id,
+        word = entry.word.trim(),
+        wordLower = SearchFold.normalizeKey(entry.word),
+        phonetic = entry.phonetic.trim(),
+        partOfSpeech = entry.partOfSpeech.trim(),
+        turkish = entry.turkish.trim(),
+        exampleEn = entry.exampleEn.trim(),
+        exampleTr = entry.exampleTr.trim(),
+        synonyms = entry.synonyms.trim(),
+        antonyms = entry.antonyms.trim(),
+        level = entry.level.trim(),
+        note = entry.note.trim(),
+        tags = entry.tags.trim(),
+        searchNorm = SearchFold.buildSearchNorm(entry.word, entry.turkish, entry.note, entry.tags, entry.synonyms),
+        learned = entry.learned,
+        lookupCount = entry.lookupCount,
+        createdAt = entry.createdAt,
+        updatedAt = entry.updatedAt,
+        srsInterval = entry.srsInterval,
+        srsEase = entry.srsEase,
+        srsReps = entry.srsReps,
+        dueAt = entry.dueAt,
+        lastReviewedAt = entry.lastReviewedAt,
+        correctCount = entry.correctCount,
+        wrongCount = entry.wrongCount,
+        enrichState = entry.enrichState,
+        suspended = entry.suspended,
+        contextSentence = entry.contextSentence.trim()
+    )
+
+    private fun bindWordFields(ps: PreparedStatement, startIndex: Int, n: NormalizedWord): Int {
+        var i = startIndex
+        ps.setString(i++, n.word)
+        ps.setString(i++, n.wordLower)
+        ps.setString(i++, n.phonetic)
+        ps.setString(i++, n.partOfSpeech)
+        ps.setString(i++, n.turkish)
+        ps.setString(i++, n.exampleEn)
+        ps.setString(i++, n.exampleTr)
+        ps.setString(i++, n.synonyms)
+        ps.setString(i++, n.antonyms)
+        ps.setString(i++, n.level)
+        ps.setString(i++, n.note)
+        ps.setString(i++, n.tags)
+        ps.setString(i++, n.searchNorm)
+        ps.setInt(i++, if (n.learned) 1 else 0)
+        ps.setInt(i++, n.lookupCount)
+        ps.setLong(i++, n.createdAt)
+        ps.setLong(i++, n.updatedAt)
+        ps.setInt(i++, n.srsInterval)
+        ps.setDouble(i++, n.srsEase)
+        ps.setInt(i++, n.srsReps)
+        ps.setLong(i++, n.dueAt)
+        ps.setLong(i++, n.lastReviewedAt)
+        ps.setInt(i++, n.correctCount)
+        ps.setInt(i++, n.wrongCount)
+        ps.setString(i++, n.enrichState)
+        ps.setInt(i++, if (n.suspended) 1 else 0)
+        ps.setString(i++, n.contextSentence)
+        return i
+    }
+
+    private fun ResultSet.toWordEntry(): WordEntry = WordEntry(
+        id = getLong("id"),
+        word = getString("word").orEmpty(),
+        phonetic = getString("phonetic").orEmpty(),
+        partOfSpeech = getString("part_of_speech").orEmpty(),
+        turkish = getString("turkish").orEmpty(),
+        exampleEn = getString("example_en").orEmpty(),
+        exampleTr = getString("example_tr").orEmpty(),
+        synonyms = getString("synonyms").orEmpty(),
+        antonyms = getString("antonyms").orEmpty(),
+        level = getString("level").orEmpty(),
+        note = getString("note").orEmpty(),
+        tags = getString("tags").orEmpty(),
+        learned = getInt("learned") != 0,
+        lookupCount = getInt("lookup_count"),
+        createdAt = getLong("created_at"),
+        updatedAt = getLong("updated_at"),
+        srsInterval = getInt("srs_interval"),
+        srsEase = getDouble("srs_ease"),
+        srsReps = getInt("srs_reps"),
+        dueAt = getLong("due_at"),
+        lastReviewedAt = getLong("last_reviewed_at"),
+        correctCount = getInt("correct_count"),
+        wrongCount = getInt("wrong_count"),
+        contextSentence = getString("context_sentence").orEmpty(),
+        suspended = getInt("suspended") != 0,
+        enrichState = getString("enrich_state").orEmpty().ifBlank { WordEntry.ENRICH_DONE }
+    )
+
+    private fun PreparedStatement.bindArgs(args: Array<out Any>) {
+        args.forEachIndexed { idx, arg ->
+            when (arg) {
+                is Long -> setLong(idx + 1, arg)
+                is Int -> setInt(idx + 1, arg)
+                is Double -> setDouble(idx + 1, arg)
+                is String -> setString(idx + 1, arg)
+                else -> setObject(idx + 1, arg)
+            }
+        }
+    }
+
+    private fun <T> Connection.queryList(sql: String, vararg args: Any, mapper: (ResultSet) -> T): List<T> =
+        prepareStatement(sql).use { ps ->
+            ps.bindArgs(args)
+            ps.executeQuery().use { rs ->
+                buildList { while (rs.next()) add(mapper(rs)) }
+            }
+        }
+
+    private fun <T> Connection.queryOne(sql: String, vararg args: Any, mapper: (ResultSet) -> T): T? =
+        queryList(sql, *args, mapper = mapper).firstOrNull()
+
+    private fun Connection.queryInt(sql: String, vararg args: Any): Int =
+        prepareStatement(sql).use { ps ->
+            ps.bindArgs(args)
+            ps.executeQuery().use { rs -> if (rs.next()) rs.getInt(1) else 0 }
+        }
+
+    private fun Connection.executeUpdate(sql: String, vararg args: Any): Int =
+        prepareStatement(sql).use { ps ->
+            ps.bindArgs(args)
+            ps.executeUpdate()
+        }
+
+    private fun Connection.lastInsertRowId(): Long =
+        createStatement().use { st ->
+            st.executeQuery("SELECT last_insert_rowid()").use { rs -> if (rs.next()) rs.getLong(1) else 0L }
+        }
+
+    companion object {
+        // Room 3.json şemasından birebir alındı (FTS4 + içerik senkronizasyon tetikleyicileri dahil).
+        private val SCHEMA_STATEMENTS = listOf(
+            "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')",
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_words_word_lower` ON `words` (`word_lower`)",
+            "CREATE INDEX IF NOT EXISTS `index_words_due_at` ON `words` (`due_at`)",
+            "CREATE INDEX IF NOT EXISTS `index_words_search_norm` ON `words` (`search_norm`)",
+            "CREATE INDEX IF NOT EXISTS `index_words_suspended_due_at` ON `words` (`suspended`, `due_at`)",
+            "CREATE VIRTUAL TABLE IF NOT EXISTS `words_fts` USING FTS4(`search_norm` TEXT NOT NULL, content=`words`)",
+            "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_BEFORE_UPDATE BEFORE UPDATE ON `words` BEGIN DELETE FROM `words_fts` WHERE `docid`=OLD.`rowid`; END",
+            "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_BEFORE_DELETE BEFORE DELETE ON `words` BEGIN DELETE FROM `words_fts` WHERE `docid`=OLD.`rowid`; END",
+            "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_AFTER_UPDATE AFTER UPDATE ON `words` BEGIN INSERT INTO `words_fts`(`docid`, `search_norm`) VALUES (NEW.`rowid`, NEW.`search_norm`); END",
+            "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_AFTER_INSERT AFTER INSERT ON `words` BEGIN INSERT INTO `words_fts`(`docid`, `search_norm`) VALUES (NEW.`rowid`, NEW.`search_norm`); END",
+            "CREATE TABLE IF NOT EXISTS `reviews` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word_id` INTEGER NOT NULL, `reviewed_at` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `kind` TEXT NOT NULL, `grade` TEXT NOT NULL DEFAULT '', `prev_interval` INTEGER NOT NULL DEFAULT 0, `ease` REAL NOT NULL DEFAULT 2.5)",
+            "CREATE INDEX IF NOT EXISTS `index_reviews_word_id` ON `reviews` (`word_id`)",
+            "CREATE INDEX IF NOT EXISTS `index_reviews_reviewed_at` ON `reviews` (`reviewed_at`)",
+            "CREATE INDEX IF NOT EXISTS `index_reviews_word_id_reviewed_at` ON `reviews` (`word_id`, `reviewed_at`)",
+            "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4c079d98a8d03fa6ee340d7d7c038b63')"
+        )
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopOfflineDictionary.kt`
+```kotlin
+package com.vocabolt.desktop.data
+
+import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.local.DictionaryQueries
+import com.snapword.app.data.local.DictionaryRow
+import com.snapword.app.data.local.DictionarySqlExecutor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.BufferedInputStream
+import java.io.Closeable
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.sql.Connection
+import java.sql.DriverManager
+import java.util.Properties
+import java.util.zip.GZIPInputStream
+
+class DesktopOfflineDictionary(
+    private val targetDir: File
+) : Closeable {
+
+    private val openMutex = Mutex()
+
+    @Volatile
+    private var connection: Connection? = null
+
+    @Volatile
+    private var queries: DictionaryQueries? = null
+
+    @Volatile
+    private var lastError: String? = null
+
+    suspend fun warmUp() {
+        withContext(Dispatchers.IO) { ensureQueries() }
+    }
+
+    suspend fun getMeta(): DictMeta = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext DictMeta(error = lastError ?: "Sözlük dosyası açılamadı.")
+        q.getMeta()
+    }
+
+    suspend fun lookup(rawQuery: String): DictHit? = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext null
+        q.lookup(rawQuery)
+    }
+
+    suspend fun lookupWithHyphenFallback(cleanedQuery: String, hyphenatedFallback: String?): DictHit? =
+        withContext(Dispatchers.IO) {
+            val q = ensureQueries() ?: return@withContext null
+            q.lookup(cleanedQuery)
+                ?: hyphenatedFallback?.takeIf { it.isNotBlank() && it != cleanedQuery }?.let { q.lookup(it) }
+        }
+
+    suspend fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.turkishCandidates(rawQuery, limit)
+    }
+
+    suspend fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.autocomplete(rawPrefix, limit)
+    }
+
+    private suspend fun ensureQueries(): DictionaryQueries? {
+        val existingConn = connection
+        val existingQueries = queries
+        if (existingConn != null && !existingConn.isClosed && existingQueries != null) {
+            return existingQueries
+        }
+        return openMutex.withLock {
+            val lockedConn = connection
+            val lockedQueries = queries
+            if (lockedConn != null && !lockedConn.isClosed && lockedQueries != null) {
+                return@withLock lockedQueries
+            }
+            runCatching {
+                Class.forName("org.sqlite.JDBC")
+                targetDir.mkdirs()
+                val targetFile = File(targetDir, DB_FILE_NAME)
+                if (!targetFile.exists() || targetFile.length() < 10_000L) {
+                    targetDir.listFiles { f -> f.name.startsWith("snapword_dict_") && f.name != DB_FILE_NAME }
+                        ?.forEach { it.delete() }
+                    val resourceStream = DesktopOfflineDictionary::class.java.getResourceAsStream(RESOURCE_PATH)
+                        ?: error("Sözlük kaynağı bulunamadı: $RESOURCE_PATH")
+                    val tmpFile = File(targetDir, "$DB_FILE_NAME.tmp")
+                    BufferedInputStream(resourceStream, 32 * 1024).use { bis ->
+                        bis.mark(4)
+                        val b0 = bis.read()
+                        val b1 = bis.read()
+                        bis.reset()
+                        val source = if (b0 == 0x1F && b1 == 0x8B) GZIPInputStream(bis) else bis
+                        source.use { input ->
+                            tmpFile.outputStream().use { out ->
+                                input.copyTo(out, bufferSize = 32 * 1024)
+                            }
+                        }
+                    }
+                    try {
+                        Files.move(
+                            tmpFile.toPath(),
+                            targetFile.toPath(),
+                            StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING
+                        )
+                    } catch (_: Exception) {
+                        Files.move(
+                            tmpFile.toPath(),
+                            targetFile.toPath(),
+                            StandardCopyOption.REPLACE_EXISTING
+                        )
+                    }
+                }
+                val props = Properties().apply {
+                    setProperty("open_mode", "1") // SQLITE_OPEN_READONLY
+                }
+                val conn = DriverManager.getConnection("jdbc:sqlite:${targetFile.absolutePath}", props)
+                val execLock = Any()
+                val executor = object : DictionarySqlExecutor {
+                    override fun <T> query(
+                        sql: String,
+                        args: Array<String>,
+                        mapper: (DictionaryRow) -> T
+                    ): List<T> = synchronized(execLock) {
+                        conn.prepareStatement(sql).use { ps ->
+                            args.forEachIndexed { idx, value -> ps.setString(idx + 1, value) }
+                            ps.executeQuery().use { rs ->
+                                val row = object : DictionaryRow {
+                                    override fun getString(index: Int): String = rs.getString(index + 1).orEmpty()
+                                }
+                                buildList {
+                                    while (rs.next()) add(mapper(row))
+                                }
+                            }
+                        }
+                    }
+                }
+                DictionaryQueries(executor).also {
+                    connection = conn
+                    queries = it
+                    lastError = null
+                }
+            }.onFailure { err ->
+                lastError = err.localizedMessage ?: "Sözlük yüklenemedi."
+            }.getOrNull()
+        }
+    }
+
+    override fun close() {
+        runCatching { connection?.close() }
+        connection = null
+        queries = null
+    }
+
+    companion object {
+        private const val RESOURCE_PATH = "/dict/snapword_dict.db.bin"
+        private const val DB_FILE_NAME = "snapword_dict_2026_10_v2.db"
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopSecretStore.kt`
+```kotlin
+package com.vocabolt.desktop.data
+
+import com.sun.jna.platform.win32.Crypt32Util
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+interface SecretCipher {
+    val persistent: Boolean
+    fun protect(plain: ByteArray): ByteArray
+    fun unprotect(cipher: ByteArray): ByteArray
+}
+
+object WindowsDpapiCipher : SecretCipher {
+    override val persistent: Boolean = true
+
+    override fun protect(plain: ByteArray): ByteArray =
+        Crypt32Util.cryptProtectData(plain)
+
+    override fun unprotect(cipher: ByteArray): ByteArray =
+        Crypt32Util.cryptUnprotectData(cipher)
+}
+
+object MemoryOnlyCipher : SecretCipher {
+    override val persistent: Boolean = false
+    override fun protect(plain: ByteArray): ByteArray = error("Persistent storage unavailable")
+    override fun unprotect(cipher: ByteArray): ByteArray = error("Persistent storage unavailable")
+}
+
+/**
+ * Windows'ta API anahtarını JNA `Crypt32Util` (DPAPI) ile şifreleyerek saklar.
+ * DPAPI kullanılamayan platformlarda (Linux/CI) diske ASLA düz metin yazmaz; yalnızca bellekte tutar.
+ */
+class DesktopSecretStore(
+    private val secretFile: File,
+    private val cipher: SecretCipher = defaultCipher()
+) {
+    @Volatile
+    private var memoryKey: String = ""
+
+    @Volatile
+    private var decryptError: Boolean = false
+
+    fun isMemoryOnly(): Boolean = !cipher.persistent
+
+    fun hasDecryptError(): Boolean = decryptError
+
+    fun hasStoredKey(): Boolean {
+        if (memoryKey.isNotBlank()) return true
+        return cipher.persistent && secretFile.exists() && secretFile.length() > 0L && !decryptError
+    }
+
+    fun getApiKey(): String {
+        if (memoryKey.isNotBlank()) return memoryKey
+        if (!cipher.persistent || !secretFile.exists() || secretFile.length() == 0L) return ""
+        return runCatching {
+            val raw = secretFile.readBytes()
+            val plain = cipher.unprotect(raw).toString(Charsets.UTF_8)
+            decryptError = false
+            memoryKey = plain
+            plain
+        }.getOrElse {
+            decryptError = true
+            ""
+        }
+    }
+
+    /** Diskte şifreli saklandıysa `true`, yalnızca bellek modundaysa `false` döner. */
+    fun setApiKey(key: String): Boolean {
+        val clean = key.trim()
+        memoryKey = clean
+        decryptError = false
+        if (clean.isEmpty()) {
+            runCatching { secretFile.delete() }
+            return cipher.persistent
+        }
+        if (!cipher.persistent) return false
+        return runCatching {
+            secretFile.parentFile?.mkdirs()
+            val encrypted = cipher.protect(clean.toByteArray(Charsets.UTF_8))
+            val tmp = File(secretFile.parentFile, "${secretFile.name}.tmp")
+            tmp.writeBytes(encrypted)
+            try {
+                Files.move(
+                    tmp.toPath(),
+                    secretFile.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+                )
+            } catch (_: Exception) {
+                Files.move(tmp.toPath(), secretFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    companion object {
+        fun defaultCipher(): SecretCipher =
+            if (DesktopPaths.isWindows()) WindowsDpapiCipher else MemoryOnlyCipher
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPrefsStore.kt`
+```kotlin
+package com.vocabolt.desktop.data
+
+import com.snapword.app.data.remote.ModelCatalog
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.ThemeMode
+import com.vocabolt.desktop.platform.HotkeySpec
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+@Serializable
+private data class DesktopPrefsDto(
+    val model: String = ModelCatalog.DEFAULT_MODEL,
+    val onlineEnrichment: Boolean = true,
+    val autoSave: Boolean = true,
+    val autoSpeak: Boolean = false,
+    val sortMode: String = SortMode.RECENT.name,
+    val speechRate: Float = 0.9f,
+    val themeMode: String = ThemeMode.SYSTEM.name,
+    val dailyGoal: Int = 10,
+    val sessionSize: Int = 12,
+    val newPerDay: Int = 5,
+    val typingQuestions: Boolean = true,
+    val backupFolder: String = "",
+    val lastBackupAt: Long = 0L,
+    val backupError: String = "",
+    val hotkeySpec: String = HotkeySpec.DEFAULT,
+    val launchOnStartup: Boolean = false,
+    val trayNoticeShown: Boolean = false
+)
+
+data class DesktopSettings(
+    val hasApiKey: Boolean = false,
+    val apiKeyError: Boolean = false,
+    val apiKeyMemoryOnly: Boolean = false,
+    val model: String = ModelCatalog.DEFAULT_MODEL,
+    val onlineEnrichment: Boolean = true,
+    val autoSave: Boolean = true,
+    val autoSpeak: Boolean = false,
+    val sortMode: SortMode = SortMode.RECENT,
+    val speechRate: Float = 0.9f,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dailyGoal: Int = 10,
+    val sessionSize: Int = 12,
+    val newPerDay: Int = 5,
+    val typingQuestions: Boolean = true,
+    val backupFolder: String = "",
+    val lastBackupAt: Long = 0L,
+    val backupError: String = "",
+    val hotkeySpec: String = HotkeySpec.DEFAULT,
+    val launchOnStartup: Boolean = false,
+    val trayNoticeShown: Boolean = false
+)
+
+class DesktopPrefsStore(
+    private val settingsFile: File,
+    private val secretStore: DesktopSecretStore
+) {
+    private val json = Json {
+        prettyPrint = true
+        encodeDefaults = true
+        ignoreUnknownKeys = true
+    }
+    private val lock = Any()
+
+    private val _settings = MutableStateFlow(loadSettings())
+    val settings: StateFlow<DesktopSettings> = _settings.asStateFlow()
+
+    private fun loadSettings(): DesktopSettings {
+        val dto = runCatching {
+            if (settingsFile.exists()) {
+                json.decodeFromString<DesktopPrefsDto>(settingsFile.readText(Charsets.UTF_8))
+            } else {
+                DesktopPrefsDto()
+            }
+        }.getOrDefault(DesktopPrefsDto())
+
+        val rawModel = dto.model.trim()
+        val migratedModel = if (rawModel.isEmpty() || rawModel in ModelCatalog.DEPRECATED_MODELS) {
+            ModelCatalog.DEFAULT_MODEL
+        } else {
+            rawModel
+        }
+        val sortMode = runCatching { SortMode.valueOf(dto.sortMode) }.getOrDefault(SortMode.RECENT)
+        val themeMode = runCatching { ThemeMode.valueOf(dto.themeMode) }.getOrDefault(ThemeMode.SYSTEM)
+        val parsedHotkey = HotkeySpec.parse(dto.hotkeySpec)?.takeIf { !it.isBlocked() }?.format()
+            ?: HotkeySpec.DEFAULT
+
+        val loaded = DesktopSettings(
+            hasApiKey = secretStore.hasStoredKey(),
+            apiKeyError = secretStore.hasDecryptError(),
+            apiKeyMemoryOnly = secretStore.isMemoryOnly(),
+            model = migratedModel,
+            onlineEnrichment = dto.onlineEnrichment,
+            autoSave = dto.autoSave,
+            autoSpeak = dto.autoSpeak,
+            sortMode = sortMode,
+            speechRate = dto.speechRate.coerceIn(0.6f, 1.4f),
+            themeMode = themeMode,
+            dailyGoal = dto.dailyGoal.coerceIn(5, 50),
+            sessionSize = dto.sessionSize.coerceIn(6, 30),
+            newPerDay = dto.newPerDay.coerceIn(0, 20),
+            typingQuestions = dto.typingQuestions,
+            backupFolder = dto.backupFolder,
+            lastBackupAt = dto.lastBackupAt,
+            backupError = dto.backupError,
+            hotkeySpec = parsedHotkey,
+            launchOnStartup = dto.launchOnStartup,
+            trayNoticeShown = dto.trayNoticeShown
+        )
+
+        if (migratedModel != rawModel && settingsFile.exists()) {
+            persist(loaded)
+        }
+        return loaded
+    }
+
+    private fun updateAndPersist(transform: (DesktopSettings) -> DesktopSettings) {
+        synchronized(lock) {
+            val next = transform(_settings.value)
+            _settings.value = next
+            persist(next)
+        }
+    }
+
+    private fun persist(s: DesktopSettings) {
+        val dto = DesktopPrefsDto(
+            model = s.model,
+            onlineEnrichment = s.onlineEnrichment,
+            autoSave = s.autoSave,
+            autoSpeak = s.autoSpeak,
+            sortMode = s.sortMode.name,
+            speechRate = s.speechRate,
+            themeMode = s.themeMode.name,
+            dailyGoal = s.dailyGoal,
+            sessionSize = s.sessionSize,
+            newPerDay = s.newPerDay,
+            typingQuestions = s.typingQuestions,
+            backupFolder = s.backupFolder,
+            lastBackupAt = s.lastBackupAt,
+            backupError = s.backupError,
+            hotkeySpec = s.hotkeySpec,
+            launchOnStartup = s.launchOnStartup,
+            trayNoticeShown = s.trayNoticeShown
+        )
+        runCatching {
+            settingsFile.parentFile?.mkdirs()
+            val tmp = File(settingsFile.parentFile, "${settingsFile.name}.tmp")
+            tmp.writeText(json.encodeToString(dto), Charsets.UTF_8)
+            try {
+                Files.move(
+                    tmp.toPath(),
+                    settingsFile.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+                )
+            } catch (_: Exception) {
+                Files.move(tmp.toPath(), settingsFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+    }
+
+    fun getApiKey(): String {
+        val key = secretStore.getApiKey()
+        if (secretStore.hasDecryptError()) {
+            _settings.update { it.copy(apiKeyError = true) }
+        }
+        return key
+    }
+
+    fun setApiKey(key: String): Boolean {
+        val persisted = secretStore.setApiKey(key)
+        _settings.update {
+            it.copy(
+                hasApiKey = key.isNotBlank(),
+                apiKeyError = false,
+                apiKeyMemoryOnly = secretStore.isMemoryOnly()
+            )
+        }
+        return persisted
+    }
+
+    fun getModel(): String = _settings.value.model
+    fun setModel(model: String) = updateAndPersist {
+        it.copy(model = model.trim().ifEmpty { ModelCatalog.DEFAULT_MODEL })
+    }
+    fun setOnlineEnrichment(v: Boolean) = updateAndPersist { it.copy(onlineEnrichment = v) }
+    fun setAutoSave(v: Boolean) = updateAndPersist { it.copy(autoSave = v) }
+    fun setAutoSpeak(v: Boolean) = updateAndPersist { it.copy(autoSpeak = v) }
+    fun setSortMode(mode: SortMode) = updateAndPersist { it.copy(sortMode = mode) }
+    fun setSpeechRate(rate: Float) = updateAndPersist { it.copy(speechRate = rate.coerceIn(0.6f, 1.4f)) }
+    fun setThemeMode(mode: ThemeMode) = updateAndPersist { it.copy(themeMode = mode) }
+    fun setDailyGoal(goal: Int) = updateAndPersist { it.copy(dailyGoal = goal.coerceIn(5, 50)) }
+    fun setSessionSize(size: Int) = updateAndPersist { it.copy(sessionSize = size.coerceIn(6, 30)) }
+    fun setNewPerDay(count: Int) = updateAndPersist { it.copy(newPerDay = count.coerceIn(0, 20)) }
+    fun setTypingQuestions(v: Boolean) = updateAndPersist { it.copy(typingQuestions = v) }
+    fun setBackupFolder(path: String) = updateAndPersist { it.copy(backupFolder = path, backupError = "") }
+    fun setBackupSuccess(at: Long) = updateAndPersist { it.copy(lastBackupAt = at, backupError = "") }
+    fun setBackupError(message: String) = updateAndPersist { it.copy(backupError = message) }
+    fun setHotkeySpec(spec: String) = updateAndPersist { it.copy(hotkeySpec = spec) }
+    fun setLaunchOnStartup(v: Boolean) = updateAndPersist { it.copy(launchOnStartup = v) }
+    fun setTrayNoticeShown(v: Boolean) = updateAndPersist { it.copy(trayNoticeShown = v) }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/HotkeySpec.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import com.sun.jna.platform.win32.WinUser
+import java.awt.event.KeyEvent
+
+data class HotkeySpec(
+    val ctrl: Boolean = true,
+    val shift: Boolean = true,
+    val alt: Boolean = false,
+    val win: Boolean = false,
+    val keyCode: Int = VK_SPACE,
+    val keyLabel: String = "Space"
+) {
+    fun format(): String = buildList {
+        if (ctrl) add("Ctrl")
+        if (shift) add("Shift")
+        if (alt) add("Alt")
+        if (win) add("Win")
+        add(keyLabel)
+    }.joinToString("+")
+
+    fun winModifiers(): Int {
+        var mod = MOD_NOREPEAT
+        if (ctrl) mod = mod or WinUser.MOD_CONTROL
+        if (shift) mod = mod or WinUser.MOD_SHIFT
+        if (alt) mod = mod or WinUser.MOD_ALT
+        if (win) mod = mod or WinUser.MOD_WIN
+        return mod
+    }
+
+    fun validationWarning(): String? {
+        if (!ctrl && !alt && !win) {
+            return "En az bir değiştirici tuş (Ctrl, Alt veya Win) seçmelisin."
+        }
+        // Türkçe klavyede Ctrl+Alt+harf AltGr ile çakışır!
+        if (ctrl && alt && isLetterKey(keyCode)) {
+            return "Ctrl+Alt+harf Türkçe klavyede AltGr ile çakışır; Ctrl+Shift kombinasyonu seç."
+        }
+        if (ctrl && shift && !alt && !win && keyCode == 'S'.code) {
+            return "Ctrl+Shift+S, Edge'de ekran görüntüsü aracını açar; önerilen kısayol Ctrl+Shift+Space."
+        }
+        return null
+    }
+
+    fun isBlocked(): Boolean {
+        if (!ctrl && !alt && !win) return true
+        return ctrl && alt && isLetterKey(keyCode)
+    }
+
+    companion object {
+        const val DEFAULT = "Ctrl+Shift+Space"
+        const val MOD_NOREPEAT = 0x4000
+        const val VK_SPACE = 0x20
+
+        val PRESETS = listOf(
+            "Ctrl+Shift+Space",
+            "Ctrl+Shift+Q",
+            "Ctrl+Shift+D",
+            "Alt+Shift+Space"
+        )
+
+        private fun isLetterKey(vk: Int): Boolean = vk in 'A'.code..'Z'.code
+
+        fun parse(raw: String): HotkeySpec? {
+            val parts = raw.split('+').map { it.trim() }.filter { it.isNotEmpty() }
+            if (parts.isEmpty()) return null
+            var ctrl = false
+            var shift = false
+            var alt = false
+            var win = false
+            var keyToken: String? = null
+            for (part in parts) {
+                when (part.lowercase()) {
+                    "ctrl", "control" -> ctrl = true
+                    "shift" -> shift = true
+                    "alt" -> alt = true
+                    "win", "meta", "super" -> win = true
+                    else -> keyToken = part
+                }
+            }
+            val token = keyToken ?: return null
+            val (vk, label) = parseKey(token) ?: return null
+            return HotkeySpec(ctrl, shift, alt, win, vk, label)
+        }
+
+        fun fromAwtKeyCode(awtCode: Int, ctrl: Boolean, shift: Boolean, alt: Boolean, win: Boolean): HotkeySpec? {
+            val (vk, label) = when {
+                awtCode == KeyEvent.VK_SPACE -> VK_SPACE to "Space"
+                awtCode in KeyEvent.VK_A..KeyEvent.VK_Z -> {
+                    val ch = ('A'.code + (awtCode - KeyEvent.VK_A))
+                    ch to ch.toChar().toString()
+                }
+                awtCode in KeyEvent.VK_0..KeyEvent.VK_9 -> {
+                    val ch = ('0'.code + (awtCode - KeyEvent.VK_0))
+                    ch to ch.toChar().toString()
+                }
+                awtCode in KeyEvent.VK_F1..KeyEvent.VK_F12 -> {
+                    val idx = awtCode - KeyEvent.VK_F1 + 1
+                    (0x70 + idx - 1) to "F$idx"
+                }
+                else -> return null
+            }
+            return HotkeySpec(ctrl, shift, alt, win, vk, label)
+        }
+
+        private fun parseKey(token: String): Pair<Int, String>? {
+            val upper = token.uppercase()
+            if (upper == "SPACE") return VK_SPACE to "Space"
+            if (upper.length == 1 && upper[0] in 'A'..'Z') return upper[0].code to upper
+            if (upper.length == 1 && upper[0] in '0'..'9') return upper[0].code to upper
+            if (upper.startsWith("F")) {
+                val n = upper.drop(1).toIntOrNull()
+                if (n != null && n in 1..12) return (0x70 + n - 1) to "F$n"
+            }
+            return null
+        }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsHotkeyManager.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import com.sun.jna.Native
+import com.sun.jna.Pointer
+import com.sun.jna.platform.win32.Kernel32
+import com.sun.jna.platform.win32.User32
+import com.sun.jna.platform.win32.WinDef.HWND
+import com.sun.jna.platform.win32.WinDef.LPARAM
+import com.sun.jna.platform.win32.WinDef.LRESULT
+import com.sun.jna.platform.win32.WinDef.WPARAM
+import com.sun.jna.platform.win32.WinUser
+import com.sun.jna.platform.win32.WinUser.MSG
+import com.sun.jna.platform.win32.WinUser.WNDCLASSEX
+import com.sun.jna.platform.win32.WinUser.WindowProc
+import com.sun.jna.win32.StdCallLibrary
+import com.sun.jna.win32.W32APIOptions
+import com.vocabolt.desktop.data.DesktopPaths
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+
+data class HotkeyRegistrationState(
+    val activeSpec: String = HotkeySpec.DEFAULT,
+    val registered: Boolean = false,
+    val errorMessage: String? = null
+)
+
+/**
+ * JNA `RegisterHotKey` tabanlı global kısayol yöneticisi.
+ * Global klavye kancası (`SetWindowsHookEx`) KULLANMAZ.
+ * `WM_POWERBROADCAST` ile uyku/uyanma sonrası kısayolu otomatik yeniden kaydeder.
+ */
+class WindowsHotkeyManager(
+    initialSpec: HotkeySpec,
+    private val onHotkeyPressed: () -> Unit
+) {
+    private val _state = MutableStateFlow(HotkeyRegistrationState(activeSpec = initialSpec.format()))
+    val state: StateFlow<HotkeyRegistrationState> = _state.asStateFlow()
+
+    private val running = AtomicBoolean(false)
+    private val currentSpec = AtomicReference(initialSpec)
+    private val readyLatch = CountDownLatch(1)
+
+    @Volatile
+    private var hwnd: HWND? = null
+
+    @Volatile
+    private var thread: Thread? = null
+
+    @Volatile
+    private var windowProcRef: WindowProc? = null // GC'ye karşı referansı canlı tut
+
+    fun start() {
+        if (!DesktopPaths.isWindows()) {
+            _state.value = HotkeyRegistrationState(
+                activeSpec = currentSpec.get().format(),
+                registered = false,
+                errorMessage = "Global kısayol yalnızca Windows'ta etkinleşir."
+            )
+            return
+        }
+        if (!running.compareAndSet(false, true)) return
+        thread = Thread({ runMessageLoop() }, "vocabolt-hotkey").apply {
+            isDaemon = true
+            start()
+        }
+        readyLatch.await(3, TimeUnit.SECONDS)
+    }
+
+    fun updateHotkey(spec: HotkeySpec): Boolean {
+        currentSpec.set(spec)
+        if (!DesktopPaths.isWindows()) {
+            _state.value = HotkeyRegistrationState(spec.format(), false, "Global kısayol yalnızca Windows'ta etkinleşir.")
+            return false
+        }
+        val window = hwnd ?: return false
+        User32.INSTANCE.PostMessage(window, WM_REBIND_HOTKEY, WPARAM(0), LPARAM(0))
+        return true
+    }
+
+    fun stop() {
+        if (!running.compareAndSet(true, false)) return
+        val window = hwnd
+        if (window != null && DesktopPaths.isWindows()) {
+            runCatching { User32.INSTANCE.PostMessage(window, WinUser.WM_CLOSE, WPARAM(0), LPARAM(0)) }
+        }
+        runCatching { thread?.join(1_500) }
+        thread = null
+        hwnd = null
+        windowProcRef = null
+    }
+
+    private fun runMessageLoop() {
+        val user32 = User32.INSTANCE
+        val hInst = Kernel32.INSTANCE.GetModuleHandle(null)
+        val className = "VocaBoltHotkeyWindow_${System.nanoTime()}"
+
+        val proc = WindowProc { window, uMsg, wParam, lParam ->
+            when (uMsg) {
+                WinUser.WM_HOTKEY -> {
+                    if (wParam.toInt() == HOTKEY_ID) {
+                        onHotkeyPressed()
+                    }
+                    LRESULT(0)
+                }
+                WM_POWERBROADCAST -> {
+                    val event = wParam.toInt()
+                    if (event == PBT_APMRESUMEAUTOMATIC || event == PBT_APMRESUMESUSPEND) {
+                        registerCurrent(window)
+                    }
+                    LRESULT(1)
+                }
+                WM_REBIND_HOTKEY -> {
+                    registerCurrent(window)
+                    LRESULT(0)
+                }
+                WinUser.WM_CLOSE -> {
+                    runCatching { user32.UnregisterHotKey(window.pointer, HOTKEY_ID) }
+                    user32.DestroyWindow(window)
+                    LRESULT(0)
+                }
+                WinUser.WM_DESTROY -> {
+                    user32.PostQuitMessage(0)
+                    LRESULT(0)
+                }
+                else -> user32.DefWindowProc(window, uMsg, wParam, lParam)
+            }
+        }
+        windowProcRef = proc
+
+        val wc = WNDCLASSEX().apply {
+            cbSize = size()
+            lpfnWndProc = proc
+            hInstance = hInst
+            lpszClassName = className
+        }
+        user32.RegisterClassEx(wc)
+
+        // HWND_MESSAGE değil gerçek gizli üst pencere: WM_POWERBROADCAST mesajlarını alabilmesi için gerekir.
+        val window = user32.CreateWindowEx(
+            0,
+            className,
+            "VocaBoltHotkeySink",
+            0,
+            0, 0, 0, 0,
+            null,
+            null,
+            hInst,
+            null
+        )
+        if (window == null) {
+            _state.value = HotkeyRegistrationState(
+                activeSpec = currentSpec.get().format(),
+                registered = false,
+                errorMessage = "Kısayol penceresi oluşturulamadı."
+            )
+            readyLatch.countDown()
+            return
+        }
+        hwnd = window
+        registerCurrent(window)
+        readyLatch.countDown()
+
+        val msg = MSG()
+        while (running.get() && user32.GetMessage(msg, null, 0, 0) != 0) {
+            user32.TranslateMessage(msg)
+            user32.DispatchMessage(msg)
+        }
+        runCatching { user32.UnregisterHotKey(window.pointer, HOTKEY_ID) }
+        runCatching { user32.UnregisterClass(className, hInst) }
+    }
+
+    private fun registerCurrent(window: HWND) {
+        val spec = currentSpec.get()
+        val user32 = User32.INSTANCE
+        runCatching { user32.UnregisterHotKey(window.pointer, HOTKEY_ID) }
+        if (spec.isBlocked()) {
+            _state.value = HotkeyRegistrationState(
+                activeSpec = spec.format(),
+                registered = false,
+                errorMessage = spec.validationWarning() ?: "Geçersiz kısayol."
+            )
+            return
+        }
+        val ok = user32.RegisterHotKey(window, HOTKEY_ID, spec.winModifiers(), spec.keyCode)
+        _state.value = if (ok) {
+            HotkeyRegistrationState(
+                activeSpec = spec.format(),
+                registered = true,
+                errorMessage = spec.validationWarning()
+            )
+        } else {
+            val err = Kernel32.INSTANCE.GetLastError()
+            HotkeyRegistrationState(
+                activeSpec = spec.format(),
+                registered = false,
+                errorMessage = "${spec.format()} başka bir uygulama tarafından kullanılıyor (kod $err). Ayarlar'dan farklı bir kısayol seç."
+            )
+        }
+    }
+
+    companion object {
+        private const val HOTKEY_ID = 0x5642
+        private const val WM_POWERBROADCAST = 0x0218
+        private const val PBT_APMRESUMESUSPEND = 0x0007
+        private const val PBT_APMRESUMEAUTOMATIC = 0x0012
+        private const val WM_REBIND_HOTKEY = WinUser.WM_USER + 42
+    }
+}
+
+internal interface ExtendedUser32 : StdCallLibrary {
+    fun GetClipboardSequenceNumber(): Int
+    fun OpenClipboard(hWndNewOwner: HWND?): Boolean
+    fun CloseClipboard(): Boolean
+    fun EmptyClipboard(): Boolean
+    fun IsClipboardFormatAvailable(format: Int): Boolean
+    fun GetClipboardData(uFormat: Int): Pointer?
+    fun SetClipboardData(uFormat: Int, hMem: Pointer?): Pointer?
+    fun GetAsyncKeyState(vKey: Int): Short
+
+    companion object {
+        val INSTANCE: ExtendedUser32 by lazy {
+            Native.load("user32", ExtendedUser32::class.java, W32APIOptions.DEFAULT_OPTIONS)
+        }
+    }
+}
+
+internal interface ExtendedKernel32 : StdCallLibrary {
+    fun GlobalLock(hMem: Pointer): Pointer?
+    fun GlobalUnlock(hMem: Pointer): Boolean
+    fun GlobalAlloc(uFlags: Int, dwBytes: com.sun.jna.platform.win32.BaseTSD.SIZE_T): Pointer?
+
+    companion object {
+        const val GMEM_MOVEABLE = 0x0002
+        val INSTANCE: ExtendedKernel32 by lazy {
+            Native.load("kernel32", ExtendedKernel32::class.java, W32APIOptions.DEFAULT_OPTIONS)
+        }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsSelectionCapturer.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import com.snapword.app.domain.CopiedText
+import com.sun.jna.Native
+import com.sun.jna.Pointer
+import com.sun.jna.platform.win32.BaseTSD
+import com.sun.jna.platform.win32.User32
+import com.sun.jna.platform.win32.WinDef.DWORD
+import com.sun.jna.platform.win32.WinDef.WORD
+import com.sun.jna.platform.win32.WinUser
+import com.sun.jna.platform.win32.WinUser.INPUT
+import com.vocabolt.desktop.data.DesktopPaths
+
+sealed interface CaptureResult {
+    data class SelectedText(
+        val cleaned: String,
+        val hyphenatedFallback: String?
+    ) : CaptureResult
+
+    data object NoSelection : CaptureResult
+
+    data class NonTextClipboardPreserved(val message: String) : CaptureResult
+}
+
+interface ClipboardNativeBridge {
+    fun openClipboardWithRetry(retries: Int = 5, delayMs: Long = 20L): Boolean
+    fun closeClipboard()
+    fun hasNonTextPayload(): Boolean
+    fun readUnicodeText(): String?
+    fun writeUnicodeText(text: String?): Boolean
+    fun getSequenceNumber(): Int
+    fun areTriggerKeysDown(hotkeyVk: Int): Boolean
+    fun sendCtrlC()
+    fun sleepMs(ms: Long)
+}
+
+/**
+ * Seçili metni güvenli sırayla alır (Aşama 3):
+ * 1) Panoda resim/dosya varsa otomatik kopyalama yapmaz, kullanıcıya not döner.
+ * 2) Mevcut pano metnini yalnızca bellekte saklar.
+ * 3) Tetikleyici tuşların bırakılmasını bekler (≤500 ms).
+ * 4) `GetClipboardSequenceNumber` oku → `SendInput` `Ctrl+C` gönder.
+ * 5) Numara değişene kadar bekle (≤400 ms); değişmediyse eski pano metnini ASLA çevirme.
+ * 6) Yeni metni oku, PDF satır sonu tire/bitişik harflerini temizle.
+ * 7) Bu arada kullanıcı yeni bir şey kopyalamadıysa eski pano metnini geri koy.
+ */
+class WindowsSelectionCapturer(
+    private val bridge: ClipboardNativeBridge = defaultBridge()
+) {
+    fun capture(hotkeySpec: HotkeySpec): CaptureResult {
+        if (!bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
+            return CaptureResult.NoSelection
+        }
+        val previousText: String?
+        val hasNonText: Boolean
+        try {
+            hasNonText = bridge.hasNonTextPayload()
+            previousText = if (!hasNonText) bridge.readUnicodeText() else null
+        } finally {
+            bridge.closeClipboard()
+        }
+
+        if (hasNonText) {
+            return CaptureResult.NonTextClipboardPreserved(NON_TEXT_NOTE)
+        }
+
+        // Kullanıcı Ctrl/Shift/Space vb. tuşları bırakana kadar bekle (≤500 ms)
+        var waitedRelease = 0L
+        while (waitedRelease < RELEASE_TIMEOUT_MS && bridge.areTriggerKeysDown(hotkeySpec.keyCode)) {
+            bridge.sleepMs(POLL_STEP_MS)
+            waitedRelease += POLL_STEP_MS
+        }
+
+        val beforeSeq = bridge.getSequenceNumber()
+        bridge.sendCtrlC()
+
+        // Pano numarası değişene kadar bekle (≤400 ms)
+        var waitedCopy = 0L
+        var afterCopySeq = beforeSeq
+        while (waitedCopy < COPY_TIMEOUT_MS) {
+            afterCopySeq = bridge.getSequenceNumber()
+            if (afterCopySeq != beforeSeq) break
+            bridge.sleepMs(POLL_STEP_MS)
+            waitedCopy += POLL_STEP_MS
+        }
+        if (afterCopySeq == beforeSeq) {
+            return CaptureResult.NoSelection
+        }
+
+        if (!bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
+            return CaptureResult.NoSelection
+        }
+        val rawSelected = try {
+            bridge.readUnicodeText()
+        } finally {
+            bridge.closeClipboard()
+        }
+
+        // Kullanıcı arada yeni bir şey kopyalamadıysa eski pano metnini geri yükle
+        if (bridge.getSequenceNumber() == afterCopySeq) {
+            if (bridge.openClipboardWithRetry(LOCK_RETRIES, LOCK_RETRY_DELAY_MS)) {
+                try {
+                    bridge.writeUnicodeText(previousText)
+                } finally {
+                    bridge.closeClipboard()
+                }
+            }
+        }
+
+        val raw = rawSelected ?: return CaptureResult.NoSelection
+        val cleaned = CopiedText.clean(raw).trim()
+        if (cleaned.isEmpty()) return CaptureResult.NoSelection
+        return CaptureResult.SelectedText(
+            cleaned = cleaned,
+            hyphenatedFallback = CopiedText.hyphenatedFallback(raw)?.trim()
+        )
+    }
+
+    companion object {
+        const val NON_TEXT_NOTE = "Panonda resim veya dosya var; bozulmaması için otomatik kopyalama yapılmadı. Metni kendin kopyalayıp yapıştır."
+        const val LOCK_RETRIES = 5
+        const val LOCK_RETRY_DELAY_MS = 20L
+        const val POLL_STEP_MS = 10L
+        const val RELEASE_TIMEOUT_MS = 500L
+        const val COPY_TIMEOUT_MS = 400L
+
+        fun defaultBridge(): ClipboardNativeBridge =
+            if (DesktopPaths.isWindows()) Win32ClipboardBridge() else NoOpClipboardBridge
+    }
+}
+
+private object NoOpClipboardBridge : ClipboardNativeBridge {
+    override fun openClipboardWithRetry(retries: Int, delayMs: Long): Boolean = false
+    override fun closeClipboard() = Unit
+    override fun hasNonTextPayload(): Boolean = false
+    override fun readUnicodeText(): String? = null
+    override fun writeUnicodeText(text: String?): Boolean = false
+    override fun getSequenceNumber(): Int = 0
+    override fun areTriggerKeysDown(hotkeyVk: Int): Boolean = false
+    override fun sendCtrlC() = Unit
+    override fun sleepMs(ms: Long) = Unit
+}
+
+private class Win32ClipboardBridge : ClipboardNativeBridge {
+    private val user32Ext = ExtendedUser32.INSTANCE
+    private val kernel32Ext = ExtendedKernel32.INSTANCE
+    private val user32 = User32.INSTANCE
+
+    override fun openClipboardWithRetry(retries: Int, delayMs: Long): Boolean {
+        repeat(retries) { attempt ->
+            if (user32Ext.OpenClipboard(null)) return true
+            if (attempt < retries - 1) sleepMs(delayMs)
+        }
+        return false
+    }
+
+    override fun closeClipboard() {
+        runCatching { user32Ext.CloseClipboard() }
+    }
+
+    override fun hasNonTextPayload(): Boolean =
+        user32Ext.IsClipboardFormatAvailable(CF_BITMAP) ||
+            user32Ext.IsClipboardFormatAvailable(CF_DIB) ||
+            user32Ext.IsClipboardFormatAvailable(CF_HDROP) ||
+            user32Ext.IsClipboardFormatAvailable(CF_DIBV5)
+
+    override fun readUnicodeText(): String? {
+        if (!user32Ext.IsClipboardFormatAvailable(CF_UNICODETEXT)) return null
+        val handle = user32Ext.GetClipboardData(CF_UNICODETEXT) ?: return null
+        val ptr = kernel32Ext.GlobalLock(handle) ?: return null
+        return try {
+            ptr.getWideString(0L)
+        } finally {
+            kernel32Ext.GlobalUnlock(handle)
+        }
+    }
+
+    override fun writeUnicodeText(text: String?): Boolean {
+        if (!user32Ext.EmptyClipboard()) return false
+        if (text == null) return true
+        val utf16Chars = text.toCharArray()
+        val byteLen = (utf16Chars.size + 1) * 2L
+        val hMem = kernel32Ext.GlobalAlloc(ExtendedKernel32.GMEM_MOVEABLE, BaseTSD.SIZE_T(byteLen))
+            ?: return false
+        val ptr: Pointer = kernel32Ext.GlobalLock(hMem) ?: return false
+        try {
+            ptr.setWideString(0L, text)
+        } finally {
+            kernel32Ext.GlobalUnlock(hMem)
+        }
+        return user32Ext.SetClipboardData(CF_UNICODETEXT, hMem) != null
+    }
+
+    override fun getSequenceNumber(): Int = user32Ext.GetClipboardSequenceNumber()
+
+    override fun areTriggerKeysDown(hotkeyVk: Int): Boolean {
+        val keys = intArrayOf(VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN, VK_SPACE, hotkeyVk)
+        return keys.any { vk -> (user32Ext.GetAsyncKeyState(vk).toInt() and 0x8000) != 0 }
+    }
+
+    override fun sendCtrlC() {
+        val inputs = INPUT().toArray(4) as Array<INPUT>
+        setKeyInput(inputs[0], VK_CONTROL, keyUp = false)
+        setKeyInput(inputs[1], 'C'.code, keyUp = false)
+        setKeyInput(inputs[2], 'C'.code, keyUp = true)
+        setKeyInput(inputs[3], VK_CONTROL, keyUp = true)
+        user32.SendInput(DWORD(4), inputs, inputs[0].size())
+    }
+
+    private fun setKeyInput(input: INPUT, vk: Int, keyUp: Boolean) {
+        input.type = DWORD(INPUT.INPUT_KEYBOARD.toLong())
+        input.input.setType("ki")
+        input.input.ki.wVk = WORD(vk.toLong())
+        input.input.ki.wScan = WORD(0)
+        input.input.ki.dwFlags = DWORD(if (keyUp) KEYEVENTF_KEYUP else 0L)
+        input.input.ki.time = DWORD(0)
+        input.input.ki.dwExtraInfo = BaseTSD.ULONG_PTR(0)
+    }
+
+    override fun sleepMs(ms: Long) {
+        runCatching { Thread.sleep(ms) }
+    }
+
+    companion object {
+        private const val KEYEVENTF_KEYUP = 0x0002L
+        private const val CF_BITMAP = 2
+        private const val CF_DIB = 8
+        private const val CF_UNICODETEXT = 13
+        private const val CF_HDROP = 15
+        private const val CF_DIBV5 = 17
+        private const val VK_SHIFT = 0x10
+        private const val VK_CONTROL = 0x11
+        private const val VK_MENU = 0x12
+        private const val VK_SPACE = 0x20
+        private const val VK_LWIN = 0x5B
+        private const val VK_RWIN = 0x5C
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/PopupPositioner.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import com.sun.jna.platform.win32.User32
+import com.sun.jna.platform.win32.WinDef.POINT
+import com.sun.jna.platform.win32.WinUser
+import com.sun.jna.platform.win32.WinUser.MONITORINFO
+import com.vocabolt.desktop.data.DesktopPaths
+import java.awt.GraphicsEnvironment
+import java.awt.MouseInfo
+import kotlin.math.roundToInt
+
+data class WorkArea(
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int
+)
+
+object PopupPositioner {
+
+    /**
+     * İmlecin hemen yanında (tercihen sağ-alt) ama çalışma alanı (`rcWork`) dışına taşmadan konum hesaplar.
+     * Tüm değerler dp / mantıksal piksel birimindedir.
+     */
+    fun computePopupOrigin(
+        cursorX: Int,
+        cursorY: Int,
+        width: Int,
+        height: Int,
+        area: WorkArea,
+        offset: Int = 14
+    ): Pair<Int, Int> {
+        val preferX = cursorX + offset
+        val preferY = cursorY + offset
+        val rawX = if (preferX + width <= area.right) preferX else cursorX - width - offset
+        val rawY = if (preferY + height <= area.bottom) preferY else cursorY - height - offset
+        val maxX = (area.right - width).coerceAtLeast(area.left)
+        val maxY = (area.bottom - height).coerceAtLeast(area.top)
+        return rawX.coerceIn(area.left, maxX) to rawY.coerceIn(area.top, maxY)
+    }
+
+    /** İmlecin bulunduğu monitörün DPI ölçeklemesi hesaba katılmış konumunu ve çalışma alanını döner. */
+    fun currentOrigin(widthDp: Int, heightDp: Int): Pair<Int, Int> {
+        val (cursorX, cursorY, area) = if (DesktopPaths.isWindows()) {
+            queryWin32Metrics() ?: queryAwtMetrics()
+        } else {
+            queryAwtMetrics()
+        }
+        return computePopupOrigin(cursorX, cursorY, widthDp, heightDp, area)
+    }
+
+    private data class ScreenMetrics(val cursorX: Int, val cursorY: Int, val area: WorkArea)
+
+    private fun queryWin32Metrics(): ScreenMetrics? = runCatching {
+        val user32 = User32.INSTANCE
+        val pt = POINT()
+        if (!user32.GetCursorPos(pt)) return null
+        val hMon = user32.MonitorFromPoint(POINT.ByValue(pt.x, pt.y), WinUser.MONITOR_DEFAULTTONEAREST)
+        val info = MONITORINFO()
+        if (!user32.GetMonitorInfo(hMon, info).booleanValue()) return null
+
+        // AWT'nin mantıksal DP ölçeğini eşleştir (%125-%150 DPI ölçekleme için)
+        val screens = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
+        val scale = screens.firstOrNull { dev ->
+            val b = dev.defaultConfiguration.bounds
+            val t = dev.defaultConfiguration.defaultTransform
+            val physLeft = (b.x * t.scaleX).roundToInt()
+            val physTop = (b.y * t.scaleY).roundToInt()
+            val physRight = ((b.x + b.width) * t.scaleX).roundToInt()
+            val physBottom = ((b.y + b.height) * t.scaleY).roundToInt()
+            pt.x in physLeft..physRight && pt.y in physTop..physBottom
+        }?.defaultConfiguration?.defaultTransform?.let { it.scaleX to it.scaleY }
+            ?: (1.0 to 1.0)
+
+        val sx = scale.first.coerceAtLeast(1.0)
+        val sy = scale.second.coerceAtLeast(1.0)
+        ScreenMetrics(
+            cursorX = (pt.x / sx).roundToInt(),
+            cursorY = (pt.y / sy).roundToInt(),
+            area = WorkArea(
+                left = (info.rcWork.left / sx).roundToInt(),
+                top = (info.rcWork.top / sy).roundToInt(),
+                right = (info.rcWork.right / sx).roundToInt(),
+                bottom = (info.rcWork.bottom / sy).roundToInt()
+            )
+        )
+    }.getOrNull()
+
+    private fun queryAwtMetrics(): ScreenMetrics = runCatching {
+        val pointer = MouseInfo.getPointerInfo()?.location
+        val ge = GraphicsEnvironment.getLocalGraphicsEnvironment()
+        val dev = if (pointer != null) {
+            ge.screenDevices.firstOrNull { it.defaultConfiguration.bounds.contains(pointer) }
+        } else null
+        val target = dev ?: ge.defaultScreenDevice
+        val bounds = target.defaultConfiguration.bounds
+        val insets = java.awt.Toolkit.getDefaultToolkit().getScreenInsets(target.defaultConfiguration)
+        ScreenMetrics(
+            cursorX = pointer?.x ?: (bounds.x + bounds.width / 2),
+            cursorY = pointer?.y ?: (bounds.y + bounds.height / 2),
+            area = WorkArea(
+                left = bounds.x + insets.left,
+                top = bounds.y + insets.top,
+                right = bounds.x + bounds.width - insets.right,
+                bottom = bounds.y + bounds.height - insets.bottom
+            )
+        )
+    }.getOrDefault(ScreenMetrics(200, 200, WorkArea(0, 0, 1280, 720)))
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/DesktopSpeaker.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import com.vocabolt.desktop.data.DesktopPaths
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.io.OutputStreamWriter
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.roundToInt
+
+/**
+ * Windows yerleşik ses sentezini (System.Speech) çalıştırır.
+ * Güvenlik: Metin ASLA komut satırına eklenmez; yalnızca UTF-8 stdin üzerinden veri olarak iletilir.
+ */
+class DesktopSpeaker(
+    private val speechRateProvider: () -> Float
+) {
+    private val _isSpeaking = MutableStateFlow(false)
+    val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
+    private val activeProcess = AtomicReference<Process?>(null)
+
+    fun speak(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty() || !DesktopPaths.isWindows()) return
+        stop()
+
+        val rate = ((speechRateProvider().coerceIn(0.6f, 1.4f) - 1.0f) * 8f).roundToInt().coerceIn(-5, 5)
+        val script = CONSTANT_PS_SCRIPT.replace("__RATE__", rate.toString())
+
+        Thread({
+            var proc: Process? = null
+            try {
+                val pb = ProcessBuilder(
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-WindowStyle", "Hidden",
+                    "-Command", script
+                )
+                pb.redirectErrorStream(true)
+                proc = pb.start()
+                activeProcess.set(proc)
+                _isSpeaking.value = true
+                OutputStreamWriter(proc.outputStream, Charsets.UTF_8).use { writer ->
+                    writer.write(clean)
+                    writer.flush()
+                }
+                proc.waitFor()
+            } catch (_: Exception) {
+                // Ses paketi yoksa veya süreç iptal edildiyse sessizce çık.
+            } finally {
+                if (activeProcess.compareAndSet(proc, null)) {
+                    _isSpeaking.value = false
+                }
+            }
+        }, "vocabolt-tts").apply { isDaemon = true }.start()
+    }
+
+    fun stop() {
+        val prev = activeProcess.getAndSet(null)
+        if (prev != null) {
+            runCatching { prev.destroyForcibly() }
+        }
+        _isSpeaking.value = false
+    }
+
+    fun shutdown() = stop()
+
+    companion object {
+        // Kullanıcı metni yalnızca stdin'den okunur; komut enjeksiyonu riski yoktur.
+        private val CONSTANT_PS_SCRIPT = """
+            [Console]::InputEncoding = [System.Text.Encoding]::UTF8
+            ${'$'}t = [Console]::In.ReadToEnd()
+            if ([string]::IsNullOrWhiteSpace(${'$'}t)) { exit 0 }
+            Add-Type -AssemblyName System.Speech
+            ${'$'}s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+            ${'$'}v = ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.Name -like 'en-*' } | Select-Object -First 1
+            if (${'$'}v) { ${'$'}s.SelectVoice(${'$'}v.VoiceInfo.Name) }
+            ${'$'}s.Rate = __RATE__
+            ${'$'}s.Speak(${'$'}t)
+        """.trimIndent()
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsAutostart.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import com.sun.jna.platform.win32.Advapi32Util
+import com.sun.jna.platform.win32.WinReg
+import com.vocabolt.desktop.data.DesktopPaths
+
+object WindowsAutostart {
+    private const val RUN_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+    private const val VALUE_NAME = "VocaBolt"
+
+    fun isSupported(): Boolean = DesktopPaths.isWindows() && resolveExecutablePath() != null
+
+    fun setEnabled(enabled: Boolean): Boolean {
+        if (!DesktopPaths.isWindows()) return false
+        return runCatching {
+            if (enabled) {
+                val exe = resolveExecutablePath() ?: return false
+                Advapi32Util.registrySetStringValue(
+                    WinReg.HKEY_CURRENT_USER,
+                    RUN_KEY,
+                    VALUE_NAME,
+                    "\"$exe\""
+                )
+            } else {
+                if (Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)) {
+                    Advapi32Util.registryDeleteValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)
+                }
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    fun isEnabled(): Boolean {
+        if (!DesktopPaths.isWindows()) return false
+        return runCatching {
+            Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME)
+        }.getOrDefault(false)
+    }
+
+    private fun resolveExecutablePath(): String? {
+        val cmd = ProcessHandle.current().info().command().orElse(null) ?: return null
+        return cmd.takeIf { it.lowercase().endsWith("vocabolt.exe") }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/SingleInstanceGuard.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import java.io.BufferedReader
+import java.io.Closeable
+import java.io.File
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
+import java.io.RandomAccessFile
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.channels.FileChannel
+import java.nio.channels.FileLock
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Aynı veritabanını iki kopyanın birden açmasını önler.
+ * İkinci kopya açılırsa ilk kopyaya loopback soketten SHOW sinyali gönderir.
+ */
+class SingleInstanceGuard(
+    private val lockFile: File,
+    private val portFile: File
+) : Closeable {
+
+    private var raf: RandomAccessFile? = null
+    private var channel: FileChannel? = null
+    private var lock: FileLock? = null
+    private var server: ServerSocket? = null
+    private val running = AtomicBoolean(false)
+    private var acceptThread: Thread? = null
+    private var token: String = ""
+
+    fun acquireOrSignalExisting(onShowRequested: () -> Unit): Boolean {
+        lockFile.parentFile?.mkdirs()
+        val openedRaf = RandomAccessFile(lockFile, "rw")
+        val openedChannel = openedRaf.channel
+        val acquired = runCatching { openedChannel.tryLock() }.getOrNull()
+        if (acquired == null) {
+            runCatching { openedChannel.close() }
+            runCatching { openedRaf.close() }
+            signalExisting()
+            return false
+        }
+        raf = openedRaf
+        channel = openedChannel
+        lock = acquired
+        token = UUID.randomUUID().toString()
+
+        val ss = ServerSocket(0, 4, InetAddress.getLoopbackAddress())
+        server = ss
+        portFile.writeText("${ss.localPort}:$token", Charsets.UTF_8)
+        running.set(true)
+        acceptThread = Thread({
+            while (running.get()) {
+                val client = runCatching { ss.accept() }.getOrNull() ?: break
+                runCatching {
+                    client.soTimeout = 1_000
+                    client.use { s ->
+                        val line = BufferedReader(InputStreamReader(s.getInputStream(), Charsets.UTF_8)).readLine()
+                        if (line == "$token:SHOW") {
+                            onShowRequested()
+                        }
+                    }
+                }
+            }
+        }, "vocabolt-single-instance").apply {
+            isDaemon = true
+            start()
+        }
+        return true
+    }
+
+    private fun signalExisting() {
+        runCatching {
+            if (!portFile.exists()) return
+            val parts = portFile.readText(Charsets.UTF_8).trim().split(":", limit = 2)
+            if (parts.size != 2) return
+            val port = parts[0].toIntOrNull() ?: return
+            val existingToken = parts[1]
+            Socket(InetAddress.getLoopbackAddress(), port).use { s ->
+                s.soTimeout = 1_000
+                OutputStreamWriter(s.getOutputStream(), Charsets.UTF_8).use { w ->
+                    w.write("$existingToken:SHOW\n")
+                    w.flush()
+                }
+            }
+        }
+    }
+
+    override fun close() {
+        running.set(false)
+        runCatching { server?.close() }
+        runCatching { acceptThread?.join(500) }
+        runCatching { portFile.delete() }
+        runCatching { lock?.release() }
+        runCatching { channel?.close() }
+        runCatching { raf?.close() }
+        server = null
+        lock = null
+        channel = null
+        raf = null
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopEnrichScheduler.kt`
+```kotlin
+package com.vocabolt.desktop.service
+
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.worker.EnrichExecutor
+import com.snapword.app.worker.SweepOutcome
+import com.vocabolt.desktop.data.DesktopPrefsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+class DesktopEnrichScheduler(
+    private val scope: CoroutineScope,
+    private val repository: WordRepository,
+    private val prefs: DesktopPrefsStore
+) {
+    private val wake = Channel<Boolean>(Channel.CONFLATED) // includeRecent
+    private val singleWordQueue = Channel<Long>(Channel.UNLIMITED)
+    private var workerJob: Job? = null
+
+    fun start() {
+        if (workerJob?.isActive == true) return
+        workerJob = scope.launch(Dispatchers.IO) {
+            var retryBackoffMs = 30_000L
+            var includeRecent = false
+            // İlk açılışta kısa bekleme; aktif aramalarla çakışmasın.
+            delay(15_000L)
+            while (isActive) {
+                // Öncelik ertelenmiş tekil kelimelerde
+                while (true) {
+                    val wordId = singleWordQueue.tryReceive().getOrNull() ?: break
+                    if (!prefs.settings.value.onlineEnrichment) continue
+                    val row = repository.getById(wordId) ?: continue
+                    if (row.enrichState == WordEntry.ENRICH_DONE) continue
+                    EnrichExecutor.enrichRow(row, repository, prefs.getApiKey(), prefs.getModel())
+                }
+
+                if (prefs.settings.value.onlineEnrichment) {
+                    val before = if (includeRecent) Long.MAX_VALUE else System.currentTimeMillis() - GRACE_PERIOD_MS
+                    includeRecent = false
+                    val ids = repository.getPendingWordIds(before = before, limit = BATCH_LIMIT)
+                    if (ids.isNotEmpty()) {
+                        when (
+                            EnrichExecutor.runSweep(ids = ids, repo = repository) { row ->
+                                EnrichExecutor.enrichRow(row, repository, prefs.getApiKey(), prefs.getModel())
+                            }
+                        ) {
+                            SweepOutcome.STOP -> retryBackoffMs = 5 * 60_000L
+                            SweepOutcome.RETRY -> {
+                                delay(retryBackoffMs)
+                                retryBackoffMs = (retryBackoffMs * 2).coerceAtMost(10 * 60_000L)
+                                continue
+                            }
+                            SweepOutcome.DONE -> {
+                                retryBackoffMs = 30_000L
+                                if (ids.size == BATCH_LIMIT) {
+                                    delay(5_000L)
+                                    continue
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val woken = withTimeoutOrNull(SWEEP_INTERVAL_MS) { wake.receive() }
+                if (woken != null) {
+                    includeRecent = woken
+                    delay(2_000L)
+                }
+            }
+        }
+    }
+
+    fun enqueueDeferred(wordId: Long) {
+        if (wordId > 0L) singleWordQueue.trySend(wordId)
+        wake.trySend(false)
+    }
+
+    fun triggerSweep(includeRecent: Boolean = false) {
+        wake.trySend(includeRecent)
+    }
+
+    fun stop() {
+        workerJob?.cancel()
+        workerJob = null
+    }
+
+    companion object {
+        private const val GRACE_PERIOD_MS = 2 * 60_000L
+        private const val BATCH_LIMIT = 10
+        private const val SWEEP_INTERVAL_MS = 3 * 60_000L
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopBackupService.kt`
+```kotlin
+package com.vocabolt.desktop.service
+
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.ImportStats
+import com.vocabolt.desktop.data.DesktopPrefsStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+class DesktopBackupService(
+    private val repository: WordRepository,
+    private val prefs: DesktopPrefsStore,
+    private val safetyBackupDir: File,
+    private val clock: () -> Long = System::currentTimeMillis
+) {
+    private var periodicJob: Job? = null
+
+    fun startPeriodicScheduler(scope: CoroutineScope) {
+        if (periodicJob?.isActive == true) return
+        periodicJob = scope.launch(Dispatchers.IO) {
+            delay(30_000L)
+            while (isActive) {
+                runCatching { runAutoBackupIfDue() }
+                delay(CHECK_INTERVAL_MS)
+            }
+        }
+    }
+
+    fun stop() {
+        periodicJob?.cancel()
+        periodicJob = null
+    }
+
+    suspend fun exportJsonToFile(target: File): Int = withContext(Dispatchers.IO) {
+        val words = repository.getAllWordsOnce()
+        val reviews = repository.getBackupReviewsOnce()
+        val content = BackupManager.exportJson(words, reviews, now = clock())
+        writeAtomic(target, content)
+        words.size
+    }
+
+    suspend fun exportCsvToFile(target: File): Int = withContext(Dispatchers.IO) {
+        val words = repository.getAllWordsOnce()
+        writeAtomic(target, BackupManager.exportCsv(words))
+        words.size
+    }
+
+    suspend fun exportAnkiToFile(target: File): Int = withContext(Dispatchers.IO) {
+        val words = repository.getAllWordsOnce()
+        writeAtomic(target, BackupManager.exportAnkiTsv(words))
+        words.size
+    }
+
+    /** İçe aktarmadan önce mevcut defterin doğrulanmış güvenlik yedeğini alır. */
+    suspend fun importBackupFromFile(source: File): Pair<ImportStats, File?> = withContext(Dispatchers.IO) {
+        val raw = source.readText(Charsets.UTF_8)
+        val parsed = BackupManager.parseBackup(raw, now = clock())
+        val safetyFile = createSafetyBackupIfNonEmpty()
+        val stats = repository.importBackup(parsed)
+        stats to safetyFile
+    }
+
+    suspend fun runAutoBackupIfDue(): Boolean {
+        val s = prefs.settings.value
+        val folderPath = s.backupFolder.trim()
+        if (folderPath.isEmpty()) return false
+        val due = s.lastBackupAt == 0L || (clock() - s.lastBackupAt) >= WEEK_MS
+        if (!due) return false
+        return runAutoBackupNow()
+    }
+
+    suspend fun runAutoBackupNow(): Boolean = withContext(Dispatchers.IO) {
+        val folderPath = prefs.settings.value.backupFolder.trim()
+        if (folderPath.isEmpty()) return@withContext false
+        val folder = File(folderPath)
+        if (!folder.exists() && !folder.mkdirs()) {
+            prefs.setBackupError("Yedek klasörüne erişilemiyor. Klasörü yeniden seç.")
+            return@withContext false
+        }
+        try {
+            val words = repository.getAllWordsOnce()
+            if (words.isEmpty()) return@withContext false
+            val reviews = repository.getBackupReviewsOnce()
+            val payload = BackupManager.exportJson(words, reviews, now = clock())
+            writeVerifiedBackup(folder, AUTO_PREFIX, AUTO_NAME_REGEX, payload, words.size)
+            prefs.setBackupSuccess(clock())
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            prefs.setBackupError("Son yedek alınamadı. Klasörü ve boş alanı kontrol et.")
+            false
+        }
+    }
+
+    private suspend fun createSafetyBackupIfNonEmpty(): File? {
+        val words = repository.getAllWordsOnce()
+        if (words.isEmpty()) return null
+        safetyBackupDir.mkdirs()
+        val reviews = repository.getBackupReviewsOnce()
+        val payload = BackupManager.exportJson(words, reviews, now = clock())
+        return writeVerifiedBackup(safetyBackupDir, SAFETY_PREFIX, SAFETY_NAME_REGEX, payload, words.size)
+    }
+
+    private fun writeVerifiedBackup(
+        folder: File,
+        prefix: String,
+        nameRegex: Regex,
+        json: String,
+        expectedWords: Int
+    ): File {
+        val stamp = LocalDateTime.now().format(STAMP_FORMAT)
+        var target = File(folder, "$prefix$stamp.json")
+        var suffix = 1
+        while (target.exists()) {
+            target = File(folder, "$prefix$stamp-${"%02d".format(suffix)}.json")
+            suffix++
+        }
+        val tmp = File(folder, "${target.name}.tmp")
+        try {
+            tmp.writeText(json, Charsets.UTF_8)
+            val verified = BackupManager.parseBackup(tmp.readText(Charsets.UTF_8)).words.size
+            if (verified != expectedWords) {
+                throw IOException("Yedek doğrulanamadı.")
+            }
+            moveReplace(tmp, target)
+        } catch (e: Exception) {
+            runCatching { tmp.delete() }
+            runCatching { target.delete() }
+            throw e
+        }
+        runCatching {
+            folder.listFiles { f -> f.isFile && nameRegex.matches(f.name) }
+                ?.sortedByDescending { it.name.removeSuffix(".json") }
+                ?.drop(KEEP_COUNT)
+                ?.forEach { it.delete() }
+        }
+        return target
+    }
+
+    private fun writeAtomic(target: File, content: String) {
+        target.parentFile?.mkdirs()
+        val tmp = File(target.parentFile, "${target.name}.tmp")
+        tmp.writeText(content, Charsets.UTF_8)
+        moveReplace(tmp, target)
+    }
+
+    private fun moveReplace(src: File, dst: File) {
+        try {
+            Files.move(src.toPath(), dst.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: Exception) {
+            Files.move(src.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+
+    companion object {
+        const val AUTO_PREFIX = "vocabolt-otomatik-"
+        private const val SAFETY_PREFIX = "vocabolt-onceki-"
+        private const val KEEP_COUNT = 4
+        private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
+        private const val CHECK_INTERVAL_MS = 60L * 60 * 1000
+        private val STAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss", Locale.US)
+        private val AUTO_NAME_REGEX = Regex("(?:vocabolt|snapword)-otomatik-\\d{4}-\\d{2}-\\d{2}-\\d{6}(?:-\\d+)?\\.json")
+        private val SAFETY_NAME_REGEX = Regex("vocabolt-onceki-\\d{4}-\\d{2}-\\d{2}-\\d{6}(?:-\\d+)?\\.json")
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/DesktopAppState.kt`
+```kotlin
+package com.vocabolt.desktop.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.ui.popup.LookupController
+import com.snapword.app.ui.screens.DailySessionController
+import com.snapword.app.ui.screens.SessionConfig
+import com.vocabolt.desktop.data.DesktopOfflineDictionary
+import com.vocabolt.desktop.data.DesktopPaths
+import com.vocabolt.desktop.data.DesktopPrefsStore
+import com.vocabolt.desktop.data.DesktopSecretStore
+import com.vocabolt.desktop.data.SqliteWordStore
+import com.vocabolt.desktop.platform.CaptureResult
+import com.vocabolt.desktop.platform.DesktopSpeaker
+import com.vocabolt.desktop.platform.HotkeySpec
+import com.vocabolt.desktop.platform.PopupPositioner
+import com.vocabolt.desktop.platform.SingleInstanceGuard
+import com.vocabolt.desktop.platform.WindowsAutostart
+import com.vocabolt.desktop.platform.WindowsHotkeyManager
+import com.vocabolt.desktop.platform.WindowsSelectionCapturer
+import com.vocabolt.desktop.service.DesktopBackupService
+import com.vocabolt.desktop.service.DesktopEnrichScheduler
+import com.vocabolt.desktop.util.DesktopCrashLog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.swing.Swing
+import java.io.Closeable
+import java.util.concurrent.atomic.AtomicReference
+
+enum class DesktopTab(val label: String) {
+    TODAY("Bugün"),
+    LIBRARY("Defter"),
+    STATS("İstatistik"),
+    SETTINGS("Ayarlar")
+}
+
+class DesktopAppState(
+    val paths: DesktopPaths,
+    val crashLog: DesktopCrashLog,
+    private val singleInstanceGuard: SingleInstanceGuard
+) : Closeable {
+
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
+
+    val secretStore = DesktopSecretStore(paths.secretFile)
+    val prefs = DesktopPrefsStore(paths.settingsFile, secretStore)
+    val store = SqliteWordStore(paths.dbFile)
+    val dictionary = DesktopOfflineDictionary(paths.dictDir)
+    val repository = WordRepository(store = store, txRunner = store)
+    val speaker = DesktopSpeaker { prefs.settings.value.speechRate }
+    val enrichScheduler = DesktopEnrichScheduler(scope, repository, prefs)
+    val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir)
+    val selectionCapturer = WindowsSelectionCapturer()
+
+    // PDF satır sonunda bölünen tireli kelimeleri (örn. well-\nknown) bellek içinde yedek olarak dene
+    private val lastHyphenFallback = AtomicReference<String?>(null)
+
+    val pipeline = TranslationPipeline(
+        repository = repository,
+        offlineLookup = { query ->
+            val fallback = lastHyphenFallback.get()
+            dictionary.lookupWithHyphenFallback(query, fallback)
+        },
+        apiKeyProvider = { prefs.getApiKey() },
+        modelProvider = { prefs.getModel() },
+        onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+        onScheduleDeferredEnrich = { id -> enrichScheduler.enqueueDeferred(id) },
+        onScheduleDelayedSweep = { enrichScheduler.triggerSweep(includeRecent = false) },
+        turkishCandidates = { q -> dictionary.turkishCandidates(q) }
+    )
+
+    val lookupController = LookupController(
+        scope = scope,
+        repository = repository,
+        pipeline = pipeline,
+        autoSaveProvider = { prefs.settings.value.autoSave },
+        onScheduleDeferredEnrich = { id -> enrichScheduler.enqueueDeferred(id) },
+        onScheduleDelayedSweep = { enrichScheduler.triggerSweep(includeRecent = false) }
+    )
+
+    val sessionController = DailySessionController(
+        scope = scope,
+        repository = repository,
+        config = {
+            val s = prefs.settings.value
+            SessionConfig(s.sessionSize, s.newPerDay, s.typingQuestions)
+        },
+        autoStart = false
+    )
+
+    val hotkeyManager = WindowsHotkeyManager(
+        initialSpec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec(),
+        onHotkeyPressed = { handleHotkeyTrigger() }
+    )
+
+    var selectedTab by mutableStateOf(DesktopTab.TODAY)
+    var sessionActive by mutableStateOf(false)
+    var mainWindowVisible by mutableStateOf(true)
+    var popupVisible by mutableStateOf(false)
+    var popupOrigin by mutableStateOf(160 to 160)
+    var popupOpenedAtMs by mutableStateOf(0L)
+    var libraryFocusRequest by mutableStateOf(0)
+    var selectedLibraryWordId by mutableStateOf<Long?>(null)
+    var statusMessage by mutableStateOf<String?>(null)
+    var trayNotificationPending by mutableStateOf<Pair<String, String>?>(null)
+
+    val popupSize = DpSize(440.dp, 500.dp)
+
+    fun startServices() {
+        scope.launch(Dispatchers.IO) { dictionary.warmUp() }
+        enrichScheduler.start()
+        backupService.startPeriodicScheduler(scope)
+        hotkeyManager.start()
+    }
+
+    fun showMainWindow(tab: DesktopTab? = null) {
+        if (tab != null) selectedTab = tab
+        mainWindowVisible = true
+    }
+
+    fun hideMainWindowToTray() {
+        mainWindowVisible = false
+        if (!prefs.settings.value.trayNoticeShown) {
+            prefs.setTrayNoticeShown(true)
+            trayNotificationPending = "VocaBolt arka planda çalışıyor" to
+                "${prefs.settings.value.hotkeySpec} kısayolu hazır. Tam çıkış için sağ alttaki tepsi simgesini kullan."
+        }
+    }
+
+    fun handleHotkeyTrigger() {
+        val spec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec()
+        scope.launch(Dispatchers.IO) {
+            val capture = selectionCapturer.capture(spec)
+            val origin = PopupPositioner.currentOrigin(
+                widthDp = popupSize.width.value.toInt(),
+                heightDp = popupSize.height.value.toInt()
+            )
+            scope.launch(Dispatchers.Swing) {
+                popupOrigin = origin
+                popupOpenedAtMs = System.currentTimeMillis()
+                when (capture) {
+                    is CaptureResult.SelectedText -> {
+                        lastHyphenFallback.set(capture.hyphenatedFallback)
+                        lookupController.startWithText(capture.cleaned)
+                    }
+                    is CaptureResult.NonTextClipboardPreserved -> {
+                        lastHyphenFallback.set(null)
+                        lookupController.openManualSearch(capture.message)
+                    }
+                    CaptureResult.NoSelection -> {
+                        lastHyphenFallback.set(null)
+                        lookupController.openManualSearch(null)
+                    }
+                }
+                popupVisible = true
+            }
+        }
+    }
+
+    fun openQuickLookupManual() {
+        val origin = PopupPositioner.currentOrigin(
+            widthDp = popupSize.width.value.toInt(),
+            heightDp = popupSize.height.value.toInt()
+        )
+        popupOrigin = origin
+        popupOpenedAtMs = System.currentTimeMillis()
+        lastHyphenFallback.set(null)
+        lookupController.openManualSearch(null)
+        popupVisible = true
+    }
+
+    fun dismissPopup() {
+        if (!popupVisible) return
+        popupVisible = false
+        lastHyphenFallback.set(null)
+    }
+
+    fun openWordInLibrary(wordId: Long?) {
+        dismissPopup()
+        selectedLibraryWordId = wordId
+        selectedTab = DesktopTab.LIBRARY
+        mainWindowVisible = true
+    }
+
+    fun startDailySession() {
+        sessionActive = true
+        sessionController.start()
+    }
+
+    fun exitDailySession() {
+        sessionController.next()
+        sessionActive = false
+    }
+
+    fun applyHotkey(spec: HotkeySpec): String? {
+        val warning = spec.validationWarning()
+        if (spec.isBlocked()) return warning
+        prefs.setHotkeySpec(spec.format())
+        hotkeyManager.updateHotkey(spec)
+        return warning
+    }
+
+    fun setLaunchOnStartup(enabled: Boolean) {
+        val ok = WindowsAutostart.setEnabled(enabled)
+        prefs.setLaunchOnStartup(if (DesktopPaths.isWindows()) ok && enabled else enabled)
+        if (DesktopPaths.isWindows() && !ok) {
+            showToast("Windows başlangıç ayarı güncellenemedi.")
+        }
+    }
+
+    fun showToast(message: String) {
+        statusMessage = message
+    }
+
+    override fun close() {
+        lookupController.dispose()
+        hotkeyManager.stop()
+        enrichScheduler.stop()
+        backupService.stop()
+        speaker.shutdown()
+        dictionary.close()
+        store.close()
+        singleInstanceGuard.close()
+        scope.cancel()
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/MainWindow.kt`
+```kotlin
+package com.vocabolt.desktop.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.ApplicationScope
+import androidx.compose.ui.window.Notification
+import androidx.compose.ui.window.Tray
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.rememberTrayState
+import androidx.compose.ui.window.rememberWindowState
+import com.vocabolt.desktop.ui.screens.LibraryDesktopScreen
+import com.vocabolt.desktop.ui.screens.SettingsDesktopScreen
+import com.vocabolt.desktop.ui.screens.StatsDesktopScreen
+import com.vocabolt.desktop.ui.screens.TodayDesktopScreen
+import com.vocabolt.desktop.ui.theme.VocaTheme
+import java.awt.Dimension
+import javax.imageio.ImageIO
+
+@Composable
+fun ApplicationScope.VocaBoltMainWindowAndTray(
+    appState: DesktopAppState,
+    onExitCompletely: () -> Unit
+) {
+    val mainIcon = remember { loadIconPainter("/icons/vocabolt.png") }
+    val trayIcon = remember { loadIconPainter("/icons/vocabolt_tray.png") ?: mainIcon }
+    val trayState = rememberTrayState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(appState.trayNotificationPending) {
+        val pending = appState.trayNotificationPending ?: return@LaunchedEffect
+        runCatching {
+            trayState.sendNotification(Notification(pending.first, pending.second, Notification.Type.Info))
+        }
+        appState.trayNotificationPending = null
+    }
+
+    LaunchedEffect(appState.statusMessage) {
+        val msg = appState.statusMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        appState.statusMessage = null
+    }
+
+    if (trayIcon != null) {
+        Tray(
+            state = trayState,
+            icon = trayIcon,
+            tooltip = "VocaBolt",
+            onAction = { appState.showMainWindow() },
+            menu = {
+                Item("VocaBolt'u Aç", onClick = { appState.showMainWindow() })
+                Item("Hızlı Çeviri", onClick = { appState.openQuickLookupManual() })
+                Separator()
+                Item("Tam Çıkış", onClick = {
+                    onExitCompletely()
+                    exitApplication()
+                })
+            }
+        )
+    }
+
+    val windowState = rememberWindowState(size = DpSize(1120.dp, 740.dp))
+    Window(
+        onCloseRequest = { appState.hideMainWindowToTray() },
+        visible = appState.mainWindowVisible,
+        state = windowState,
+        title = "VocaBolt",
+        icon = mainIcon,
+        onPreviewKeyEvent = { ev ->
+            if (ev.type == KeyEventType.KeyDown && ev.isCtrlPressed && ev.key == Key.F) {
+                appState.selectedTab = DesktopTab.LIBRARY
+                appState.libraryFocusRequest++
+                true
+            } else false
+        }
+    ) {
+        LaunchedEffect(window) {
+            window.minimumSize = Dimension(860, 580)
+        }
+        LaunchedEffect(appState.mainWindowVisible) {
+            if (appState.mainWindowVisible) {
+                window.toFront()
+                window.requestFocus()
+            }
+        }
+
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    NavigationRail(
+                        modifier = Modifier.fillMaxHeight().padding(vertical = 12.dp),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        header = {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            ) {
+                                if (mainIcon != null) {
+                                    Image(
+                                        painter = mainIcon,
+                                        contentDescription = "VocaBolt",
+                                        modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp))
+                                    )
+                                } else {
+                                    Icon(Icons.Rounded.Bolt, contentDescription = "VocaBolt", tint = VocaTheme.colors.streakOrange)
+                                }
+                                Text("VocaBolt", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    ) {
+                        RailItem(DesktopTab.TODAY, Icons.Rounded.Home, appState)
+                        RailItem(DesktopTab.LIBRARY, Icons.Rounded.AutoStories, appState)
+                        RailItem(DesktopTab.STATS, Icons.Rounded.BarChart, appState)
+                        RailItem(DesktopTab.SETTINGS, Icons.Rounded.Settings, appState)
+                        Spacer(Modifier.weight(1f))
+                        NavigationRailItem(
+                            selected = false,
+                            onClick = { appState.openQuickLookupManual() },
+                            icon = { Icon(Icons.Rounded.Bolt, contentDescription = "Hızlı Çeviri", tint = VocaTheme.colors.streakOrange) },
+                            label = { Text("Çevir") }
+                        )
+                    }
+
+                    VerticalDivider(color = VocaTheme.colors.cardBorder)
+
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                        when (appState.selectedTab) {
+                            DesktopTab.TODAY -> TodayDesktopScreen(appState)
+                            DesktopTab.LIBRARY -> LibraryDesktopScreen(appState)
+                            DesktopTab.STATS -> StatsDesktopScreen(appState)
+                            DesktopTab.SETTINGS -> SettingsDesktopScreen(appState)
+                        }
+                    }
+                }
+
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RailItem(
+    tab: DesktopTab,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    appState: DesktopAppState
+) {
+    NavigationRailItem(
+        selected = appState.selectedTab == tab,
+        onClick = {
+            if (tab != DesktopTab.TODAY && appState.sessionActive) {
+                appState.exitDailySession()
+            }
+            appState.selectedTab = tab
+        },
+        icon = { Icon(icon, contentDescription = tab.label) },
+        label = { Text(tab.label) }
+    )
+}
+
+private fun loadIconPainter(resourcePath: String): BitmapPainter? = runCatching {
+    val stream = DesktopAppState::class.java.getResourceAsStream(resourcePath) ?: return null
+    stream.use { BitmapPainter(ImageIO.read(it).toComposeImageBitmap()) }
+}.getOrNull()
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/popup/LookupPopupWindow.kt`
+```kotlin
+package com.vocabolt.desktop.ui.popup
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.rememberWindowState
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.ui.popup.LookupUiState
+import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.theme.VocaTheme
+import java.awt.event.WindowEvent
+import java.awt.event.WindowFocusListener
+
+@Composable
+fun LookupPopupWindow(appState: DesktopAppState) {
+    val settings by appState.prefs.settings.collectAsState()
+    val uiState by appState.lookupController.state.collectAsState()
+    val windowState = rememberWindowState(
+        size = appState.popupSize,
+        position = WindowPosition(appState.popupOrigin.first.dp, appState.popupOrigin.second.dp)
+    )
+
+    LaunchedEffect(appState.popupOrigin, appState.popupVisible) {
+        if (appState.popupVisible) {
+            windowState.position = WindowPosition(appState.popupOrigin.first.dp, appState.popupOrigin.second.dp)
+        }
+    }
+
+    var spokenKey by remember { mutableStateOf("") }
+    LaunchedEffect(uiState.event, settings.autoSpeak, uiState.requestSeq) {
+        val ready = uiState.event as? LookupEvent.Ready ?: return@LaunchedEffect
+        val key = "${uiState.requestSeq}:${ready.entry.word}"
+        if (settings.autoSpeak && spokenKey != key) {
+            spokenKey = key
+            appState.speaker.speak(ready.entry.word)
+        }
+    }
+
+    Window(
+        onCloseRequest = { appState.dismissPopup() },
+        visible = appState.popupVisible,
+        state = windowState,
+        title = "VocaBolt Hızlı Çeviri",
+        undecorated = true,
+        transparent = false,
+        alwaysOnTop = true,
+        resizable = false,
+        focusable = true,
+        onPreviewKeyEvent = { ev ->
+            if (ev.type == KeyEventType.KeyDown) {
+                when (ev.key) {
+                    Key.Escape -> {
+                        appState.dismissPopup()
+                        true
+                    }
+                    Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six -> {
+                        val choices = uiState.event as? LookupEvent.Choices
+                        if (choices != null) {
+                            val idx = when (ev.key) {
+                                Key.One -> 0
+                                Key.Two -> 1
+                                Key.Three -> 2
+                                Key.Four -> 3
+                                Key.Five -> 4
+                                else -> 5
+                            }
+                            choices.candidates.getOrNull(idx)?.let {
+                                appState.lookupController.selectCandidate(it.word)
+                                true
+                            } ?: false
+                        } else false
+                    }
+                    else -> false
+                }
+            } else false
+        }
+    ) {
+        LaunchedEffect(appState.popupVisible) {
+            if (appState.popupVisible) {
+                window.toFront()
+                window.requestFocus()
+            }
+        }
+
+        // Pencere dışına tıklanınca kapan (açılışta odak geçişi için 180 ms tolerans)
+        DisposableEffect(window) {
+            val listener = object : WindowFocusListener {
+                override fun windowGainedFocus(e: WindowEvent?) = Unit
+                override fun windowLostFocus(e: WindowEvent?) {
+                    val elapsed = System.currentTimeMillis() - appState.popupOpenedAtMs
+                    if (appState.popupVisible && elapsed > 180L) {
+                        appState.dismissPopup()
+                    }
+                }
+            }
+            window.addWindowFocusListener(listener)
+            onDispose { window.removeWindowFocusListener(listener) }
+        }
+
+        PopupContent(
+            uiState = uiState,
+            autoSave = settings.autoSave,
+            onSubmit = { appState.lookupController.submitManualQuery(it) },
+            onSelectWord = { appState.lookupController.selectWordFromMessage(it) },
+            onSelectCandidate = { appState.lookupController.selectCandidate(it) },
+            onTranslateSentence = { appState.lookupController.translateWholeMessage() },
+            onSpeak = { appState.speaker.speak(it) },
+            onRefresh = { appState.lookupController.refreshCurrent() },
+            onRetry = { appState.lookupController.retryCurrent() },
+            onSaveManual = { appState.lookupController.saveManual() },
+            onUndo = { appState.lookupController.undo() },
+            onOpenInMain = { wordId -> appState.openWordInLibrary(wordId) },
+            onDismiss = { appState.dismissPopup() }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PopupContent(
+    uiState: LookupUiState,
+    autoSave: Boolean,
+    onSubmit: (String) -> Unit,
+    onSelectWord: (String) -> Unit,
+    onSelectCandidate: (String) -> Unit,
+    onTranslateSentence: () -> Unit,
+    onSpeak: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    onSaveManual: () -> Unit,
+    onUndo: () -> Unit,
+    onOpenInMain: (Long?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var queryText by remember(uiState.requestSeq) { mutableStateOf(uiState.activeQuery) }
+    val searchFocus = remember { FocusRequester() }
+
+    LaunchedEffect(uiState.requestSeq, uiState.event == null && uiState.pickableWords.isEmpty()) {
+        if (uiState.event == null && uiState.pickableWords.isEmpty() && !uiState.sentenceMode) {
+            runCatching { searchFocus.requestFocus() }
+        }
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder)
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Başlık satırı
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Rounded.Bolt,
+                    contentDescription = null,
+                    tint = VocaTheme.colors.streakOrange,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "VocaBolt Hızlı Çeviri",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "Esc",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = VocaTheme.colors.subtleText
+                )
+                IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Kapat", modifier = Modifier.size(16.dp))
+                }
+            }
+
+            // Arama kutusu
+            OutlinedTextField(
+                value = queryText,
+                onValueChange = { queryText = it },
+                placeholder = { Text("Kelime yaz veya yapıştır...") },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                trailingIcon = {
+                    if (queryText.isNotBlank()) {
+                        TextButton(onClick = { onSubmit(queryText) }) { Text("Ara") }
+                    }
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onSubmit(queryText) }),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .focusRequester(searchFocus)
+                    .onPreviewKeyEvent {
+                        if (it.type == KeyEventType.KeyDown && it.key == Key.Enter) {
+                            onSubmit(queryText)
+                            true
+                        } else false
+                    }
+            )
+
+            // İçerik
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                uiState.clipboardNote?.let { note ->
+                    Surface(
+                        color = VocaTheme.colors.streakSoftBg,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            note,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
+
+                // 3+ kelime seçildiyse chip listesi ve Tümünü Çevir
+                if (uiState.pickableWords.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "Bir kelime seç veya tümünü çevir",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = VocaTheme.colors.subtleText
+                        )
+                        TextButton(onClick = onTranslateSentence) {
+                            Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Tümünü çevir")
+                        }
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        uiState.pickableWords.forEach { token ->
+                            SuggestionChip(
+                                onClick = {
+                                    queryText = token
+                                    onSelectWord(token)
+                                },
+                                label = { Text(token, style = MaterialTheme.typography.bodySmall) }
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                }
+
+                if (uiState.sentenceMode) {
+                    when (val sev = uiState.sentenceEvent) {
+                        is SentenceLookupEvent.Loading, null -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(vertical = 12.dp)
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        is SentenceLookupEvent.Ready -> {
+                            Text(sev.source.badge, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(sev.result.translation, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            if (sev.result.keyWords.isNotEmpty()) {
+                                Spacer(Modifier.height(4.dp))
+                                Text("Önemli kelimeler", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
+                                sev.result.keyWords.forEach { kw ->
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
+                                        modifier = Modifier.fillMaxWidth().clickable {
+                                            queryText = kw.word
+                                            onSelectWord(kw.word)
+                                        }
+                                    ) {
+                                        Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(kw.word, fontWeight = FontWeight.SemiBold)
+                                            Text(kw.turkish, color = VocaTheme.colors.subtleText)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        is SentenceLookupEvent.Error -> {
+                            Text(sev.message, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = onRetry) { Text("Tekrar Dene") }
+                        }
+                    }
+                } else {
+                    when (val ev = uiState.event) {
+                        null -> {
+                            if (uiState.pickableWords.isEmpty() && uiState.clipboardNote == null) {
+                                Text(
+                                    "İngilizce veya Türkçe bir kelime yazıp Enter'a bas.\nİpucu: Bir metin seçip kısayola bastığında anında burada görünür.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = VocaTheme.colors.subtleText,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+                            }
+                        }
+                        is LookupEvent.Loading -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(vertical = 12.dp)
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                Text("\"${ev.query}\" aranıyor...", style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        is LookupEvent.Choices -> {
+                            Text("\"${ev.query}\" için hangisini arıyorsun?", style = MaterialTheme.typography.titleSmall)
+                            ev.candidates.forEachIndexed { idx, hit ->
+                                Surface(
+                                    onClick = { onSelectCandidate(hit.word) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            "${idx + 1}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.width(20.dp)
+                                        )
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                if (hit.pos.isBlank()) hit.word else "${hit.word} (${hit.pos})",
+                                                fontWeight = FontWeight.Bold,
+                                                style = MaterialTheme.typography.titleSmall
+                                            )
+                                            Text(hit.turkish, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        is LookupEvent.Error -> {
+                            Text(ev.message, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodyMedium)
+                            OutlinedButton(onClick = onRetry) { Text("Tekrar Dene") }
+                        }
+                        is LookupEvent.Ready -> {
+                            val entry = ev.entry
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(entry.word, style = MaterialTheme.typography.headlineSmall)
+                                    val meta = WordFormat.meta(entry)
+                                    if (meta.isNotEmpty()) {
+                                        Text(meta, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+                                    }
+                                }
+                                IconButton(onClick = { onSpeak(entry.word) }) {
+                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+                                }
+                                IconButton(onClick = onRefresh) {
+                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+                                }
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Surface(color = VocaTheme.colors.softAccentBg, shape = RoundedCornerShape(6.dp)) {
+                                    Text(
+                                        ev.source.badge,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                                if (ev.isEnriching) {
+                                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                                    Text("Zenginleştiriliyor...", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+                                }
+                            }
+
+                            ev.enrichmentNote?.let { note ->
+                                Text(
+                                    note,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (ev.isConfigWarning) VocaTheme.colors.dangerRed else VocaTheme.colors.streakOrange
+                                )
+                            }
+
+                            Text(
+                                entry.turkish,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            val examples = WordFormat.examples(entry)
+                            if (examples.isNotEmpty()) {
+                                HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                                examples.forEach { ex ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(ex.en, style = MaterialTheme.typography.bodyMedium)
+                                        if (ex.tr.isNotBlank()) {
+                                            Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = VocaTheme.colors.subtleText)
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (entry.synonyms.isNotBlank() || entry.antonyms.isNotBlank()) {
+                                HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                                if (entry.synonyms.isNotBlank()) {
+                                    Text("Eş anlam: ${entry.synonyms}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+                                }
+                                if (entry.antonyms.isNotBlank()) {
+                                    Text("Zıt anlam: ${entry.antonyms}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Sabit alt eylem çubuğu
+            val ready = uiState.event as? LookupEvent.Ready
+            if (ready != null && !uiState.sentenceMode) {
+                HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val savedInSession = (autoSave && uiState.lastUpsert != null && !uiState.undone) || uiState.savedManually
+                    if (savedInSession) {
+                        OutlinedButton(onClick = onUndo) {
+                            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Geri Al")
+                        }
+                    } else if (!autoSave && !uiState.undone) {
+                        Button(onClick = onSaveManual) {
+                            Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Kaydet")
+                        }
+                    } else if (uiState.undone) {
+                        Text("Geri alındı", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { onOpenInMain(uiState.lastUpsert?.id ?: ready.entry.id.takeIf { it > 0L }) }) {
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Defterde Aç")
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/TodayDesktopScreen.kt`
+```kotlin
+package com.vocabolt.desktop.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.study.Question
+import com.snapword.app.domain.study.QuestionFactory
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.domain.study.Verdict
+import com.snapword.app.ui.screens.DailySessionUiState
+import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.theme.VocaTheme
+
+@Composable
+fun TodayDesktopScreen(appState: DesktopAppState) {
+    val settings by appState.prefs.settings.collectAsState()
+    val statsFlow = remember(settings.dailyGoal) { appState.repository.observeDashboardStats(settings.dailyGoal) }
+    val countsFlow = remember(settings.sessionSize, settings.newPerDay) {
+        appState.repository.observeSessionCounts(settings.sessionSize, settings.newPerDay)
+    }
+    val stats by statsFlow.collectAsState(initial = DashboardStats(dailyGoal = settings.dailyGoal))
+    val counts by countsFlow.collectAsState(initial = SessionCounts(0, 0))
+
+    if (appState.sessionActive) {
+        DesktopSessionPane(appState, autoSpeak = settings.autoSpeak)
+    } else {
+        DesktopHomePane(
+            stats = stats,
+            counts = counts,
+            hotkey = settings.hotkeySpec,
+            onStartSession = { appState.startDailySession() },
+            onQuickLookup = { appState.openQuickLookupManual() }
+        )
+    }
+}
+
+@Composable
+private fun DesktopHomePane(
+    stats: DashboardStats,
+    counts: SessionCounts,
+    hotkey: String,
+    onStartSession: () -> Unit,
+    onQuickLookup: () -> Unit
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .focusRequester(focus)
+            .onPreviewKeyEvent { ev ->
+                if (ev.type == KeyEventType.KeyDown && ev.key == Key.Enter && counts.total > 0) {
+                    onStartSession()
+                    true
+                } else false
+            }
+            .padding(32.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            modifier = Modifier.widthIn(max = 820.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Bugün", style = MaterialTheme.typography.headlineLarge)
+                Spacer(Modifier.weight(1f))
+                Surface(color = VocaTheme.colors.streakSoftBg, shape = RoundedCornerShape(10.dp)) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = VocaTheme.colors.streakOrange, modifier = Modifier.size(18.dp))
+                        Text("${stats.streak} gün seri", style = MaterialTheme.typography.labelLarge, color = VocaTheme.colors.streakOrange)
+                    }
+                }
+            }
+
+            // Ana kahraman kartı
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(28.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Bugünkü 5 dakikan", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            when {
+                                counts.total == 0 -> "Bugünlük tamam. Edge veya PDF okurken yeni kelimeler ekledikçe burada birikir."
+                                counts.fresh == 0 -> "${counts.reviews} tekrar hazır. Yalnızca klavyeyle tamamlayabilirsin."
+                                counts.reviews == 0 -> "${counts.fresh} yeni kelime hazır. Hemen başla!"
+                                else -> "${counts.reviews} tekrar ve ${counts.fresh} yeni kelime hazır."
+                            },
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = VocaTheme.colors.subtleText
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (counts.total > 0) {
+                                Button(onClick = onStartSession, shape = RoundedCornerShape(12.dp)) {
+                                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Başla (Enter)")
+                                }
+                            }
+                            OutlinedButton(onClick = onQuickLookup, shape = RoundedCornerShape(12.dp)) {
+                                Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Hızlı Çeviri")
+                            }
+                        }
+                    }
+
+                    // Mini hedef halkası yerine net sayı kartı
+                    Surface(
+                        color = VocaTheme.colors.softAccentBg,
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("${stats.todayCount}/${stats.dailyGoal}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                            Text("Bugünkü tekrar", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+                        }
+                    }
+                }
+            }
+
+            // Özet metrik şeridi
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                QuickStatTile("Toplam Kelime", "${stats.total}", Modifier.weight(1f))
+                QuickStatTile("Öğrenilen", "${stats.learned}", Modifier.weight(1f))
+                QuickStatTile("Bekleyen Tekrar", "${stats.due}", Modifier.weight(1f))
+                QuickStatTile("Doğruluk", "%${stats.accuracyPct}", Modifier.weight(1f))
+            }
+
+            // Kısayol ipucu kartı
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Masaüstü Kısayolları", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "• Herhangi bir uygulamada metin seç → $hotkey ile anında çevir\n" +
+                            "• Oturum sırasında: 1–4 şık seç, Enter onayla/ilerle, H ipucu, Esc çık\n" +
+                            "• Defterde: Ctrl+F ile anında ara",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = VocaTheme.colors.subtleText
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickStatTile(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(value, style = MaterialTheme.typography.headlineSmall)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+        }
+    }
+}
+
+@Composable
+private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
+    val controller = appState.sessionController
+    val state by controller.state.collectAsState()
+    val question = state.question
+    var typed by remember(state.questionSeq) { mutableStateOf("") }
+    val rootFocus = remember { FocusRequester() }
+    val textFocus = remember { FocusRequester() }
+
+    val mayHearWord = question?.kind == QuestionKind.MEANING_CHOICE || state.verdict != null
+    LaunchedEffect(state.questionSeq, mayHearWord) {
+        if (autoSpeak && question != null && mayHearWord) {
+            appState.speaker.speak(question.entry.word)
+        }
+    }
+    LaunchedEffect(state.questionSeq, state.verdict) {
+        if (question?.kind?.isTyped == true && state.verdict == null) {
+            runCatching { textFocus.requestFocus() }
+        } else {
+            runCatching { rootFocus.requestFocus() }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .focusRequester(rootFocus)
+            .onPreviewKeyEvent { ev ->
+                if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (ev.key) {
+                    Key.Escape -> {
+                        appState.exitDailySession()
+                        true
+                    }
+                    Key.Enter -> {
+                        when {
+                            state.finished -> {
+                                appState.exitDailySession()
+                                true
+                            }
+                            state.verdict != null -> {
+                                controller.next()
+                                true
+                            }
+                            question?.kind == QuestionKind.SELF && !state.revealed -> {
+                                controller.reveal()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+                    Key.Spacebar -> {
+                        if (question?.kind == QuestionKind.SELF && !state.revealed && state.verdict == null) {
+                            controller.reveal()
+                            true
+                        } else false
+                    }
+                    Key.H -> {
+                        if (question?.kind?.isTyped == true && state.verdict == null && typed.isEmpty()) {
+                            controller.showHint()
+                            true
+                        } else false
+                    }
+                    Key.One, Key.Two, Key.Three, Key.Four -> {
+                        if (state.verdict != null || question == null) return@onPreviewKeyEvent false
+                        val idx = when (ev.key) {
+                            Key.One -> 0
+                            Key.Two -> 1
+                            Key.Three -> 2
+                            else -> 3
+                        }
+                        when {
+                            question.kind.isChoice -> {
+                                question.options.getOrNull(idx)?.let {
+                                    controller.choose(it)
+                                    true
+                                } ?: false
+                            }
+                            question.kind == QuestionKind.SELF && state.revealed -> {
+                                if (idx == 0) {
+                                    controller.selfGrade(false)
+                                    true
+                                } else if (idx == 1) {
+                                    controller.selfGrade(true)
+                                    true
+                                } else false
+                            }
+                            else -> false
+                        }
+                    }
+                    else -> false
+                }
+            }
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                IconButton(onClick = { appState.exitDailySession() }) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Çık")
+                }
+                val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.weight(1f).height(10.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelLarge)
+            }
+
+            when {
+                state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                state.finished -> DesktopSessionSummary(
+                    state = state,
+                    onRestart = { controller.start() },
+                    onDone = { appState.exitDailySession() }
+                )
+                question != null -> {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        DesktopQuestionCard(
+                            state = state,
+                            question = question,
+                            typed = typed,
+                            onTypedChange = { typed = it },
+                            textFocus = textFocus,
+                            onChoose = { controller.choose(it) },
+                            onSubmitTyped = { controller.submitTyped(typed) },
+                            onShowHint = { controller.showHint() },
+                            onReveal = { controller.reveal() },
+                            onSelfGrade = { controller.selfGrade(it) },
+                            onDontKnow = { controller.dontKnow() },
+                            onAlreadyKnow = { controller.alreadyKnowIt() },
+                            onAcceptAnyway = { controller.acceptAnyway() },
+                            onNext = { controller.next() },
+                            onSpeak = { appState.speaker.speak(it) }
+                        )
+                    }
+                }
+                else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Button(onClick = { controller.start() }) { Text("Tekrar Dene") }
+                }
+            }
+            state.error?.let {
+                Text(it, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DesktopQuestionCard(
+    state: DailySessionUiState,
+    question: Question,
+    typed: String,
+    onTypedChange: (String) -> Unit,
+    textFocus: FocusRequester,
+    onChoose: (String) -> Unit,
+    onSubmitTyped: () -> Unit,
+    onShowHint: () -> Unit,
+    onReveal: () -> Unit,
+    onSelfGrade: (Boolean) -> Unit,
+    onDontKnow: () -> Unit,
+    onAlreadyKnow: () -> Unit,
+    onAcceptAnyway: () -> Unit,
+    onNext: () -> Unit,
+    onSpeak: (String) -> Unit
+) {
+    val entry = question.entry
+    val answered = state.verdict != null
+    val cloze = question.cloze.takeIf { question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE }
+    val meaning = QuestionFactory.shortMeaning(entry.turkish)
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = when (question.kind) {
+                    QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime: anlamı hangisi?" else "Anlamı hangisi?"
+                    QuestionKind.WORD_CHOICE -> "Hangi kelime?"
+                    QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
+                    QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
+                    QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
+                    QuestionKind.SELF -> "Hatırlıyor musun?"
+                },
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = when {
+                        cloze != null -> cloze.masked
+                        question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF -> entry.word
+                        else -> meaning
+                    },
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                if (question.kind == QuestionKind.MEANING_CHOICE || answered) {
+                    IconButton(onClick = { onSpeak(entry.word) }) {
+                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+                    }
+                }
+            }
+
+            if (cloze != null && meaning.isNotBlank()) {
+                Text("İpucu anlam: $meaning", style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.subtleText)
+            }
+            if (state.hintShown && question.kind.isTyped) {
+                val hint = entry.word.take(2) + "…" + " (${entry.word.length} harf)"
+                Text("İpucu: $hint", style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.streakOrange)
+            }
+        }
+    }
+
+    // Şıklar / yazma / kendini değerlendirme
+    when {
+        question.kind.isChoice -> {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                question.options.forEachIndexed { idx, opt ->
+                    val isCorrect = opt == question.correctOption
+                    val isPicked = opt == state.answer
+                    val bg = when {
+                        answered && isCorrect -> VocaTheme.colors.successSoftBg
+                        answered && isPicked && !isCorrect -> VocaTheme.colors.dangerSoftBg
+                        else -> MaterialTheme.colorScheme.surface
+                    }
+                    val border = when {
+                        answered && isCorrect -> VocaTheme.colors.successGreen
+                        answered && isPicked && !isCorrect -> VocaTheme.colors.dangerRed
+                        else -> VocaTheme.colors.cardBorder
+                    }
+                    Surface(
+                        onClick = { if (!answered) onChoose(opt) },
+                        shape = RoundedCornerShape(14.dp),
+                        color = bg,
+                        border = BorderStroke(1.dp, border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "${idx + 1}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.width(28.dp)
+                            )
+                            Text(opt, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                }
+            }
+        }
+        question.kind.isTyped -> {
+            OutlinedTextField(
+                value = typed,
+                onValueChange = onTypedChange,
+                enabled = !answered,
+                singleLine = true,
+                placeholder = { Text("İngilizce karşılığını yaz ve Enter'a bas...") },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(textFocus)
+                    .onPreviewKeyEvent { ev ->
+                        if (ev.type == KeyEventType.KeyDown && ev.key == Key.Enter) {
+                            if (answered) onNext() else if (typed.isNotBlank()) onSubmitTyped()
+                            true
+                        } else false
+                    }
+            )
+            if (!answered) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = onSubmitTyped, enabled = typed.isNotBlank()) { Text("Kontrol Et (Enter)") }
+                    if (!state.hintShown) {
+                        OutlinedButton(onClick = onShowHint) { Text("İpucu (H)") }
+                    }
+                }
+            }
+        }
+        question.kind == QuestionKind.SELF -> {
+            if (!state.revealed) {
+                Button(onClick = onReveal, modifier = Modifier.fillMaxWidth()) { Text("Anlamı Göster (Space)") }
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(entry.turkish, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { onSelfGrade(false) }, modifier = Modifier.weight(1f)) { Text("1 · Hatırlamadım") }
+                    Button(onClick = { onSelfGrade(true) }, modifier = Modifier.weight(1f)) { Text("2 · Hatırladım") }
+                }
+            }
+        }
+    }
+
+    if (!answered && question.kind != QuestionKind.SELF) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = onDontKnow) { Text("Bilmiyorum") }
+            if (state.isNew) {
+                TextButton(onClick = onAlreadyKnow) { Text("Zaten biliyorum (+4 gün)") }
+            }
+        }
+    }
+
+    // Sonuç bandı
+    if (answered) {
+        val ok = state.verdict == Verdict.CORRECT
+        val almost = state.verdict == Verdict.TYPO
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = if (ok || almost) VocaTheme.colors.successSoftBg else VocaTheme.colors.dangerSoftBg,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    when {
+                        ok -> "Doğru!"
+                        almost -> "Neredeyse doğru — yazım: ${entry.word}"
+                        else -> "Doğrusu: ${entry.word} — ${entry.turkish}"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (ok || almost) VocaTheme.colors.successGreen else VocaTheme.colors.dangerRed
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = onNext) { Text("Devam (Enter)") }
+                    if (!ok && !almost && question.kind.isTyped && state.answer.isNotBlank()) {
+                        OutlinedButton(onClick = onAcceptAnyway) { Text("Doğru saymalıydı") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DesktopSessionSummary(
+    state: DailySessionUiState,
+    onRestart: () -> Unit,
+    onDone: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = VocaTheme.colors.successGreen, modifier = Modifier.size(32.dp))
+                Text(
+                    if (state.planned == 0) "Bugünlük çalışılacak kelime yok" else "Oturum tamamlandı!",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+            }
+            if (state.planned > 0) {
+                Text(
+                    "Tamamlanan: ${state.completed} · İlk seferde doğru: ${state.firstTryCorrect} · Yeni kelime: ${state.newWords}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = VocaTheme.colors.subtleText
+                )
+                if (state.struggled.isNotEmpty()) {
+                    Text(
+                        "Tekrar gerekenler: " + state.struggled.joinToString(", ") { it.word },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            } else {
+                Text(
+                    "Okurken karşılaştığın kelimeleri VocaBolt ile çevir, bir sonraki oturumunda karşına çıksınlar.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VocaTheme.colors.subtleText
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = onDone) { Text("Bugün'e Dön (Enter)") }
+                OutlinedButton(onClick = onRestart) { Text("Yeni Oturum") }
+            }
+        }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/LibraryDesktopScreen.kt`
+```kotlin
+package com.vocabolt.desktop.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PauseCircle
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.domain.FilterMode
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
+import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.theme.VocaTheme
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LibraryDesktopScreen(appState: DesktopAppState) {
+    val settings by appState.prefs.settings.collectAsState()
+    val scope = rememberCoroutineScope()
+    var query by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf(FilterMode.ALL) }
+    var sortMenuOpen by remember { mutableStateOf(false) }
+    var selectedTag by remember { mutableStateOf<String?>(null) }
+    var editorMode by remember { mutableStateOf<EditorState?>(null) }
+    var lastDeleted by remember { mutableStateOf<WordEntry?>(null) }
+    val searchFocus = remember { FocusRequester() }
+
+    LaunchedEffect(appState.libraryFocusRequest) {
+        if (appState.libraryFocusRequest > 0) {
+            runCatching { searchFocus.requestFocus() }
+        }
+    }
+
+    val wordsFlow = remember(query, filter, selectedTag, settings.sortMode) {
+        appState.repository.observeWords(query, filter, selectedTag, settings.sortMode)
+    }
+    val words by wordsFlow.collectAsState(initial = emptyList())
+    val selectedWord = words.firstOrNull { it.id == appState.selectedLibraryWordId }
+        ?: words.firstOrNull()
+
+    Row(modifier = Modifier.fillMaxSize()) {
+        // Sol panel: arama, filtre ve liste
+        Column(
+            modifier = Modifier.width(380.dp).fillMaxHeight().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text("Defter (${words.size})", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                Button(onClick = {
+                    editorMode = EditorState(
+                        editingId = null,
+                        word = "",
+                        turkish = "",
+                        phonetic = "",
+                        pos = "",
+                        level = "",
+                        exampleEn = "",
+                        exampleTr = "",
+                        synonyms = "",
+                        antonyms = "",
+                        tags = "",
+                        note = ""
+                    )
+                }) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Ekle")
+                }
+            }
+
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text("Kelime, anlam, not ara (Ctrl+F)") },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Temizle", modifier = Modifier.size(16.dp))
+                        }
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(searchFocus)
+                    .onPreviewKeyEvent {
+                        if (it.type == KeyEventType.KeyDown && it.key == Key.Escape && query.isNotEmpty()) {
+                            query = ""
+                            true
+                        } else false
+                    }
+            )
+
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterMode.entries.forEach { m ->
+                    FilterChip(
+                        selected = filter == m,
+                        onClick = { filter = m },
+                        label = { Text(m.label, style = MaterialTheme.typography.labelMedium) }
+                    )
+                }
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text("Sırala: ${settings.sortMode.label}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText, modifier = Modifier.weight(1f))
+                Box {
+                    TextButton(onClick = { sortMenuOpen = true }) { Text("Değiştir") }
+                    DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                        SortMode.entries.forEach { mode ->
+                            DropdownMenuItem(
+                                text = { Text(mode.label) },
+                                onClick = {
+                                    appState.prefs.setSortMode(mode)
+                                    sortMenuOpen = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            lastDeleted?.let { deleted ->
+                Surface(color = VocaTheme.colors.streakSoftBg, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("\"${deleted.word}\" silindi", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                        TextButton(onClick = {
+                            scope.launch {
+                                appState.repository.restoreWord(deleted)
+                                lastDeleted = null
+                            }
+                        }) { Text("Geri Al") }
+                    }
+                }
+            }
+
+            if (words.isEmpty()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(
+                        if (query.isBlank()) "Henüz kelime yok. Hızlı Çeviri ile ekle." else "Aramana uygun kelime bulunamadı.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = VocaTheme.colors.subtleText
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(words, key = { it.id }) { entry ->
+                        val isSelected = selectedWord?.id == entry.id && editorMode == null
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) VocaTheme.colors.softAccentBg else MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) MaterialTheme.colorScheme.primary else VocaTheme.colors.cardBorder
+                            ),
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                editorMode = null
+                                appState.selectedLibraryWordId = entry.id
+                            }
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(entry.word, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (entry.level.isNotBlank()) {
+                                        Text(entry.level, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                                Text(entry.turkish, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        VerticalDivider(color = VocaTheme.colors.cardBorder)
+
+        // Sağ panel: seçili kelimenin detayı veya ekle/düzenle formu
+        Box(modifier = Modifier.weight(1f).fillMaxHeight().padding(28.dp)) {
+            val activeEditor = editorMode
+            when {
+                activeEditor != null -> WordEditorPane(
+                    state = activeEditor,
+                    onChange = { editorMode = it },
+                    onFillMissing = {
+                        scope.launch {
+                            runCatching {
+                                val filled = appState.pipeline.fillMissingFields(activeEditor.toWordEntry())
+                                editorMode = EditorState.fromEntry(filled, activeEditor.editingId)
+                                appState.showToast("Boş alanlar dolduruldu.")
+                            }.onFailure { err ->
+                                appState.showToast(err.message ?: "Alanlar doldurulamadı.")
+                            }
+                        }
+                    },
+                    onSave = {
+                        val entry = activeEditor.toWordEntry()
+                        if (entry.word.isBlank() || entry.turkish.isBlank()) {
+                            appState.showToast("Kelime ve Türkçe anlam gerekli.")
+                        } else {
+                            scope.launch {
+                                val ok = if (activeEditor.editingId != null) {
+                                    appState.repository.updateWordContent(entry)
+                                } else {
+                                    appState.repository.insertManualIfAbsent(entry)
+                                }
+                                if (ok) {
+                                    editorMode = null
+                                    appState.showToast("Kelime kaydedildi.")
+                                } else {
+                                    appState.showToast("Bu kelime zaten defterde mevcut.")
+                                }
+                            }
+                        }
+                    },
+                    onCancel = { editorMode = null }
+                )
+                selectedWord != null -> WordDetailPane(
+                    entry = selectedWord,
+                    onSpeak = { appState.speaker.speak(selectedWord.word) },
+                    onEdit = { editorMode = EditorState.fromEntry(selectedWord, selectedWord.id) },
+                    onRefreshOnline = {
+                        scope.launch {
+                            appState.showToast("\"${selectedWord.word}\" güncelleniyor...")
+                            val events = appState.pipeline.lookupAndEnrich(
+                                rawText = selectedWord.word,
+                                forceRefresh = true,
+                                autoSave = true,
+                                contextSentence = selectedWord.contextSentence,
+                                refreshWordId = selectedWord.id
+                            ).toList()
+                            val last = events.filterIsInstance<LookupEvent.Ready>().lastOrNull()
+                            appState.showToast(last?.enrichmentNote ?: "Kelime güncellendi.")
+                        }
+                    },
+                    onToggleLearned = {
+                        scope.launch { appState.repository.setLearned(selectedWord.id, !selectedWord.learned) }
+                    },
+                    onToggleSuspended = {
+                        scope.launch { appState.repository.setSuspended(selectedWord.id, !selectedWord.suspended) }
+                    },
+                    onDelete = {
+                        scope.launch {
+                            lastDeleted = selectedWord
+                            appState.repository.deleteWord(selectedWord.id)
+                            appState.selectedLibraryWordId = null
+                        }
+                    }
+                )
+                else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Ayrıntısını görmek için soldan bir kelime seç.", color = VocaTheme.colors.subtleText)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WordDetailPane(
+    entry: WordEntry,
+    onSpeak: () -> Unit,
+    onEdit: () -> Unit,
+    onRefreshOnline: () -> Unit,
+    onToggleLearned: () -> Unit,
+    onToggleSuspended: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f)) {
+                Text(entry.word, style = MaterialTheme.typography.headlineLarge)
+                val meta = WordFormat.meta(entry)
+                if (meta.isNotEmpty()) {
+                    Text(meta, style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.subtleText)
+                }
+            }
+            IconButton(onClick = onSpeak) { Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir") }
+            IconButton(onClick = onRefreshOnline) { Icon(Icons.Rounded.Refresh, contentDescription = "Çevrimiçi Yenile") }
+            IconButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, contentDescription = "Düzenle") }
+            IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, contentDescription = "Sil", tint = VocaTheme.colors.dangerRed) }
+        }
+
+        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, VocaTheme.colors.cardBorder), modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(entry.turkish, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                val examples = WordFormat.examples(entry)
+                if (examples.isNotEmpty()) {
+                    HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                    examples.forEach { ex ->
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(ex.en, style = MaterialTheme.typography.bodyLarge)
+                            if (ex.tr.isNotBlank()) {
+                                Text(ex.tr, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = VocaTheme.colors.subtleText)
+                            }
+                        }
+                    }
+                }
+                if (entry.contextSentence.isNotBlank()) {
+                    HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                    Text("Karşılaştığın cümle", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
+                    Text(entry.contextSentence, style = MaterialTheme.typography.bodyMedium)
+                }
+                if (entry.synonyms.isNotBlank()) {
+                    Text("Eş anlamlılar: ${entry.synonyms}", style = MaterialTheme.typography.bodyMedium)
+                }
+                if (entry.antonyms.isNotBlank()) {
+                    Text("Zıt anlamlılar: ${entry.antonyms}", style = MaterialTheme.typography.bodyMedium)
+                }
+                if (entry.note.isNotBlank()) {
+                    Text("Not: ${entry.note}", style = MaterialTheme.typography.bodyMedium)
+                }
+                if (entry.tags.isNotBlank()) {
+                    Text("Etiketler: ${entry.tags}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+                }
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onClick = onToggleLearned) {
+                Text(if (entry.learned) "Tekrara Al" else "Öğrenildi İşaretle")
+            }
+            OutlinedButton(onClick = onToggleSuspended) {
+                Icon(Icons.Rounded.PauseCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(if (entry.suspended) "Askıdan Çıkar" else "Askıya Al")
+            }
+        }
+
+        Text(
+            "Tekrar: ${entry.correctCount} doğru / ${entry.wrongCount} yanlış · Aralık: ${entry.srsInterval} gün · Bakılma: ${entry.lookupCount}",
+            style = MaterialTheme.typography.bodySmall,
+            color = VocaTheme.colors.subtleText
+        )
+    }
+}
+
+private data class EditorState(
+    val editingId: Long?,
+    val word: String,
+    val turkish: String,
+    val phonetic: String,
+    val pos: String,
+    val level: String,
+    val exampleEn: String,
+    val exampleTr: String,
+    val synonyms: String,
+    val antonyms: String,
+    val tags: String,
+    val note: String
+) {
+    fun toWordEntry(): WordEntry = WordEntry(
+        id = editingId ?: 0L,
+        word = word,
+        turkish = turkish,
+        phonetic = phonetic,
+        partOfSpeech = pos,
+        level = level,
+        exampleEn = exampleEn,
+        exampleTr = exampleTr,
+        synonyms = synonyms,
+        antonyms = antonyms,
+        tags = tags,
+        note = note
+    )
+
+    companion object {
+        fun fromEntry(e: WordEntry, id: Long?) = EditorState(
+            editingId = id,
+            word = e.word,
+            turkish = e.turkish,
+            phonetic = e.phonetic,
+            pos = e.partOfSpeech,
+            level = e.level,
+            exampleEn = e.exampleEn,
+            exampleTr = e.exampleTr,
+            synonyms = e.synonyms,
+            antonyms = e.antonyms,
+            tags = e.tags,
+            note = e.note
+        )
+    }
+}
+
+@Composable
+private fun WordEditorPane(
+    state: EditorState,
+    onChange: (EditorState) -> Unit,
+    onFillMissing: () -> Unit,
+    onSave: () -> Unit,
+    onCancel: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                if (state.editingId == null) "Yeni Kelime Ekle" else "Kelimeyi Düzenle",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f)
+            )
+            OutlinedButton(onClick = onFillMissing) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Boş alanları doldur")
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedTextField(state.word, { onChange(state.copy(word = it)) }, label = { Text("İngilizce Kelime") }, singleLine = true, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.level, { onChange(state.copy(level = it)) }, label = { Text("Seviye (B2)") }, singleLine = true, modifier = Modifier.width(120.dp))
+        }
+        OutlinedTextField(state.turkish, { onChange(state.copy(turkish = it)) }, label = { Text("Türkçe Anlam") }, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedTextField(state.phonetic, { onChange(state.copy(phonetic = it)) }, label = { Text("Telaffuz (IPA)") }, singleLine = true, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.pos, { onChange(state.copy(pos = it)) }, label = { Text("Tür (sıfat/fiil)") }, singleLine = true, modifier = Modifier.weight(1f))
+        }
+        OutlinedTextField(state.exampleEn, { onChange(state.copy(exampleEn = it)) }, label = { Text("İngilizce Örnek") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.exampleTr, { onChange(state.copy(exampleTr = it)) }, label = { Text("Türkçe Örnek") }, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedTextField(state.synonyms, { onChange(state.copy(synonyms = it)) }, label = { Text("Eş anlamlılar") }, singleLine = true, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.antonyms, { onChange(state.copy(antonyms = it)) }, label = { Text("Zıt anlamlılar") }, singleLine = true, modifier = Modifier.weight(1f))
+        }
+        OutlinedTextField(state.tags, { onChange(state.copy(tags = it)) }, label = { Text("Etiketler (virgülle)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.note, { onChange(state.copy(note = it)) }, label = { Text("Not") }, modifier = Modifier.fillMaxWidth())
+
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = onSave) { Text("Kaydet") }
+            OutlinedButton(onClick = onCancel) { Text("Vazgeç") }
+        }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/StatsDesktopScreen.kt`
+```kotlin
+package com.vocabolt.desktop.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.WordEntry
+import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.theme.VocaTheme
+import java.time.format.TextStyle
+import java.util.Locale
+
+@Composable
+fun StatsDesktopScreen(appState: DesktopAppState) {
+    val settings by appState.prefs.settings.collectAsState()
+    val statsFlow = remember(settings.dailyGoal) { appState.repository.observeDashboardStats(settings.dailyGoal) }
+    val stats by statsFlow.collectAsState(initial = DashboardStats(dailyGoal = settings.dailyGoal))
+
+    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.TopCenter) {
+        Column(
+            modifier = Modifier.widthIn(max = 920.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Text("İstatistik", style = MaterialTheme.typography.headlineLarge)
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                MetricCard("Seri", "${stats.streak} gün", Modifier.weight(1f))
+                MetricCard("Toplam Tekrar", "${stats.totalReviews}", Modifier.weight(1f))
+                MetricCard("Doğruluk", "%${stats.accuracyPct}", Modifier.weight(1f))
+                MetricCard("Öğrenilen", "${stats.learned}/${stats.total}", Modifier.weight(1f))
+            }
+
+            // Son 7 gün çubuk grafiği
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("Son 7 Gün", style = MaterialTheme.typography.titleLarge)
+                    val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
+                    val trLocale = Locale.forLanguageTag("tr-TR")
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(150.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        stats.last7Days.forEach { day ->
+                            val frac = (day.count.toFloat() / maxCount).coerceIn(0f, 1f)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Bottom
+                            ) {
+                                Text("${day.count}", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
+                                Spacer(Modifier.height(4.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.55f)
+                                        .height((10 + 96 * frac).dp)
+                                        .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+                                        .background(
+                                            if (day.count > 0) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.surfaceVariant
+                                        )
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = VocaTheme.colors.subtleText
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                WordRankList(
+                    title = "Zorlanılan Kelimeler",
+                    entries = stats.hardest,
+                    badge = { "${it.wrongCount} yanlış" },
+                    onPick = { appState.openWordInLibrary(it.id) },
+                    modifier = Modifier.weight(1f)
+                )
+                WordRankList(
+                    title = "En Çok Bakılanlar",
+                    entries = stats.mostLooked,
+                    badge = { "${it.lookupCount}×" },
+                    onPick = { appState.openWordInLibrary(it.id) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(value, style = MaterialTheme.typography.headlineMedium)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+        }
+    }
+}
+
+@Composable
+private fun WordRankList(
+    title: String,
+    entries: List<WordEntry>,
+    badge: (WordEntry) -> String,
+    onPick: (WordEntry) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (entries.isEmpty()) {
+                Text("Henüz veri yok.", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+            } else {
+                entries.forEach { w ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onPick(w) }
+                            .padding(vertical = 6.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(w.word, fontWeight = FontWeight.SemiBold)
+                            Text(w.turkish, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText, maxLines = 1)
+                        }
+                        Text(badge(w), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/screens/SettingsDesktopScreen.kt`
+```kotlin
+package com.vocabolt.desktop.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.ModelCatalog
+import com.snapword.app.domain.ThemeMode
+import com.vocabolt.desktop.platform.HotkeySpec
+import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.theme.VocaTheme
+import kotlinx.coroutines.launch
+import java.io.File
+import java.text.DateFormat
+import java.util.Date
+import javax.swing.JFileChooser
+import javax.swing.filechooser.FileNameExtensionFilter
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsDesktopScreen(appState: DesktopAppState) {
+    val settings by appState.prefs.settings.collectAsState()
+    val hotkeyState by appState.hotkeyManager.state.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    var apiKeyInput by remember { mutableStateOf("") }
+    var testResult by remember { mutableStateOf<String?>(null) }
+    var recordingHotkey by remember { mutableStateOf(false) }
+    var hotkeyWarning by remember { mutableStateOf<String?>(null) }
+    var dictMeta by remember { mutableStateOf<DictMeta?>(null) }
+    var crashText by remember { mutableStateOf(appState.crashLog.read()) }
+
+    LaunchedEffect(Unit) {
+        dictMeta = appState.dictionary.getMeta()
+    }
+
+    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.TopCenter) {
+        Column(
+            modifier = Modifier.widthIn(max = 820.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            Text("Ayarlar", style = MaterialTheme.typography.headlineLarge)
+
+            // 1. Kısayol & Çeviri
+            SectionCard("Kısayol ve Çeviri") {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Global kısayol: ${settings.hotkeySpec}", style = MaterialTheme.typography.titleMedium)
+                        val statusText = when {
+                            hotkeyState.registered -> "Etkin ve hazır"
+                            else -> hotkeyState.errorMessage ?: "Kaydedilmedi"
+                        }
+                        Text(
+                            statusText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (hotkeyState.registered) VocaTheme.colors.successGreen else VocaTheme.colors.streakOrange
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { recordingHotkey = !recordingHotkey },
+                        modifier = Modifier.onPreviewKeyEvent { ev ->
+                            if (recordingHotkey && ev.type == KeyEventType.KeyDown) {
+                                val spec = HotkeySpec.fromAwtKeyCode(
+                                    awtCode = ev.key.nativeKeyCode,
+                                    ctrl = ev.isCtrlPressed,
+                                    shift = ev.isShiftPressed,
+                                    alt = ev.isAltPressed,
+                                    win = ev.isMetaPressed
+                                )
+                                if (spec != null) {
+                                    recordingHotkey = false
+                                    hotkeyWarning = appState.applyHotkey(spec)
+                                    true
+                                } else false
+                            } else false
+                        }
+                    ) {
+                        Text(if (recordingHotkey) "Tuşlara bas..." else "Kısayol Değiştir")
+                    }
+                }
+                hotkeyWarning?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.dangerRed)
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HotkeySpec.PRESETS.forEach { preset ->
+                        FilterChip(
+                            selected = settings.hotkeySpec == preset,
+                            onClick = {
+                                HotkeySpec.parse(preset)?.let {
+                                    hotkeyWarning = appState.applyHotkey(it)
+                                }
+                            },
+                            label = { Text(preset) }
+                        )
+                    }
+                }
+                ToggleRow("Otomatik kaydet", "Çevirdiğin kelimeler doğrudan deftere eklenir", settings.autoSave, appState.prefs::setAutoSave)
+                ToggleRow("Çevrimiçi zenginleştirme", "Örnek cümle ve Gemini AI ile detayları tamamla", settings.onlineEnrichment, appState.prefs::setOnlineEnrichment)
+                ToggleRow("Otomatik seslendirme", "Kelime açıldığında İngilizce telaffuzu çal", settings.autoSpeak, appState.prefs::setAutoSpeak)
+                Text("Konuşma hızı: ${"%.1f".format(settings.speechRate)}×", style = MaterialTheme.typography.labelMedium)
+                Slider(
+                    value = settings.speechRate,
+                    onValueChange = appState.prefs::setSpeechRate,
+                    valueRange = 0.6f..1.4f
+                )
+            }
+
+            // 2. Gemini AI (İsteğe bağlı)
+            SectionCard("Gemini AI (İsteğe Bağlı)") {
+                Text(
+                    when {
+                        settings.apiKeyError -> "Anahtar çözülemedi; yeniden gir."
+                        settings.apiKeyMemoryOnly -> "Linux/test ortamı: anahtar yalnızca bellekte tutulur, diske yazılmaz."
+                        settings.hasApiKey -> "Anahtar Windows DPAPI ile şifrelenerek saklanıyor."
+                        else -> "Ücretsiz Gemini API anahtarı eklersen bağlama duyarlı anlam ve örnekler üretilir."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (settings.apiKeyError) VocaTheme.colors.dangerRed else VocaTheme.colors.subtleText
+                )
+                OutlinedTextField(
+                    value = apiKeyInput,
+                    onValueChange = { apiKeyInput = it },
+                    label = { Text("Gemini API Anahtarı") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        val saved = appState.prefs.setApiKey(apiKeyInput)
+                        apiKeyInput = ""
+                        testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
+                        scope.launch {
+                            appState.repository.requeueFailed()
+                            appState.enrichScheduler.triggerSweep(includeRecent = true)
+                        }
+                    }, enabled = apiKeyInput.isNotBlank()) { Text("Kaydet") }
+                    OutlinedButton(onClick = {
+                        val key = appState.prefs.getApiKey()
+                        scope.launch {
+                            testResult = "Test ediliyor..."
+                            runCatching {
+                                GeminiTranslator.testConnection(key, appState.prefs.getModel())
+                            }.onSuccess {
+                                testResult = "Bağlantı başarılı: $it"
+                            }.onFailure {
+                                testResult = it.message ?: "Bağlantı başarısız."
+                            }
+                        }
+                    }, enabled = settings.hasApiKey) { Text("Bağlantıyı Test Et") }
+                    if (settings.hasApiKey) {
+                        TextButton(onClick = {
+                            appState.prefs.setApiKey("")
+                            testResult = "API anahtarı silindi."
+                        }) { Text("Sil") }
+                    }
+                }
+                testResult?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText) }
+                Text("Model", style = MaterialTheme.typography.labelMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ModelCatalog.SUGGESTED_MODELS.forEach { model ->
+                        FilterChip(
+                            selected = settings.model == model,
+                            onClick = {
+                                appState.prefs.setModel(model)
+                                scope.launch {
+                                    appState.repository.requeueFailed()
+                                    appState.enrichScheduler.triggerSweep(includeRecent = true)
+                                }
+                            },
+                            label = { Text(model) }
+                        )
+                    }
+                }
+            }
+
+            // 3. Günlük Oturum
+            SectionCard("Günlük Oturum") {
+                Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(8, 12, 20, 30).forEach { n ->
+                        FilterChip(selected = settings.sessionSize == n, onClick = { appState.prefs.setSessionSize(n) }, label = { Text("$n") })
+                    }
+                }
+                Text("Günde en fazla yeni kelime", style = MaterialTheme.typography.labelMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0, 3, 5, 10, 20).forEach { n ->
+                        FilterChip(selected = settings.newPerDay == n, onClick = { appState.prefs.setNewPerDay(n) }, label = { Text("$n") })
+                    }
+                }
+                ToggleRow("Yazma soruları", "Kapalıyken tüm sorular seçmeli olur", settings.typingQuestions, appState.prefs::setTypingQuestions)
+                Text("Günlük hedef: ${settings.dailyGoal} tekrar", style = MaterialTheme.typography.labelMedium)
+                Slider(
+                    value = settings.dailyGoal.toFloat(),
+                    onValueChange = { appState.prefs.setDailyGoal(it.toInt()) },
+                    valueRange = 5f..50f
+                )
+            }
+
+            // 4. Telefonla Aktarma ve Yedekleme
+            SectionCard("Telefonla Elle Aktarma ve Yedekleme") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
+                            scope.launch {
+                                val count = appState.backupService.exportJsonToFile(file)
+                                appState.showToast("$count kelime JSON olarak dışa aktarıldı.")
+                            }
+                        }
+                    }) { Text("JSON Dışa Aktar") }
+                    OutlinedButton(onClick = {
+                        chooseOpenFile("json", "JSON Yedek (*.json)")?.let { file ->
+                            scope.launch {
+                                runCatching { appState.backupService.importBackupFromFile(file) }
+                                    .onSuccess { (stats, safety) ->
+                                        val safetyNote = if (safety != null) " (Önce güvenlik yedeği alındı)" else ""
+                                        appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar eklendi$safetyNote.")
+                                    }
+                                    .onFailure { appState.showToast(it.message ?: "Yedek okunamadı.") }
+                            }
+                        }
+                    }) { Text("JSON İçe Aktar") }
+                    OutlinedButton(onClick = {
+                        chooseSaveFile("vocabolt_anki.tsv", "tsv", "Anki TSV (*.tsv)")?.let { file ->
+                            scope.launch {
+                                val c = appState.backupService.exportAnkiToFile(file)
+                                appState.showToast("$c kelime Anki TSV olarak kaydedildi.")
+                            }
+                        }
+                    }) { Text("Anki TSV") }
+                    OutlinedButton(onClick = {
+                        chooseSaveFile("vocabolt_export.csv", "csv", "CSV (*.csv)")?.let { file ->
+                            scope.launch {
+                                val c = appState.backupService.exportCsvToFile(file)
+                                appState.showToast("$c kelime CSV olarak kaydedildi.")
+                            }
+                        }
+                    }) { Text("CSV") }
+                }
+
+                // Haftalık otomatik yedek
+                Text(
+                    when {
+                        settings.backupFolder.isBlank() -> "Haftalık otomatik yedek kapalı (son 4 kopya saklanır)."
+                        settings.lastBackupAt == 0L -> "Otomatik yedek açık: ${settings.backupFolder}"
+                        else -> "Son otomatik yedek: ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(settings.lastBackupAt))}"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VocaTheme.colors.subtleText
+                )
+                if (settings.backupError.isNotBlank()) {
+                    Text(settings.backupError, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.dangerRed)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        chooseFolder()?.let { dir ->
+                            appState.prefs.setBackupFolder(dir.absolutePath)
+                            scope.launch {
+                                if (appState.backupService.runAutoBackupNow()) {
+                                    appState.showToast("Otomatik yedek açıldı ve ilk kopya alındı.")
+                                }
+                            }
+                        }
+                    }) { Text(if (settings.backupFolder.isBlank()) "Otomatik Yedek Klasörü Seç" else "Klasörü Değiştir") }
+                    if (settings.backupFolder.isNotBlank()) {
+                        TextButton(onClick = {
+                            scope.launch {
+                                val ok = appState.backupService.runAutoBackupNow()
+                                appState.showToast(if (ok) "Otomatik yedek alındı." else "Yedek alınamadı.")
+                            }
+                        }) { Text("Şimdi yedekle") }
+                        TextButton(onClick = { appState.prefs.setBackupFolder("") }) { Text("Kapat") }
+                    }
+                }
+
+                // Plan §6'daki açık sınırlamalar
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Elle aktarma sınırları", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            "• Yeni kelimeler ve daha yeni tekrar ilerlemesi karşıya geçer.\n" +
+                                "• Silinen kelime karşı cihazda silinmez, sonraki aktarımda geri gelebilir.\n" +
+                                "• İki cihazda da olan kelimenin anlamını düzenlersen değişiklik karşı tarafa geçmez.\n" +
+                                "• Aynı gün aynı kelimeyi iki cihazda çalışma. Yalnızca son tekrarın ilerlemesi kalır.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = VocaTheme.colors.subtleText
+                        )
+                    }
+                }
+            }
+
+            // 5. Sistem ve Görünüm
+            SectionCard("Sistem ve Görünüm") {
+                ToggleRow("Windows ile başlat", "Oturum açınca tepside sessizce hazır bekler", settings.launchOnStartup, appState::setLaunchOnStartup)
+                Text("Tema", style = MaterialTheme.typography.labelMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = settings.themeMode == mode,
+                            onClick = { appState.prefs.setThemeMode(mode) },
+                            label = { Text(mode.label) }
+                        )
+                    }
+                }
+                dictMeta?.let { meta ->
+                    Text(
+                        if (meta.error != null) "Sözlük hatası: ${meta.error}"
+                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · Sürüm ${meta.version} · Veri klasörü: ${appState.paths.rootDir.absolutePath}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VocaTheme.colors.subtleText
+                    )
+                }
+            }
+
+            crashText?.let { log ->
+                SectionCard("Son Çökme Kaydı") {
+                    Text(
+                        "Kayıt yalnızca bilgisayarında duruyor, hiçbir yere gönderilmez.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VocaTheme.colors.subtleText
+                    )
+                    Text(log.take(1200), style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = {
+                        appState.crashLog.clear()
+                        crashText = null
+                    }) { Text("Kaydı Sil") }
+                }
+            }
+            Spacer(Modifier.padding(bottom = 12.dp))
+        }
+    }
+}
+
+@Composable
+private fun SectionCard(title: String, content: @Composable () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            content()
+        }
+    }
+}
+
+@Composable
+private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+private fun chooseSaveFile(defaultName: String, ext: String, description: String): File? {
+    val chooser = JFileChooser().apply {
+        selectedFile = File(defaultName)
+        fileFilter = FileNameExtensionFilter(description, ext)
+    }
+    return if (chooser.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) {
+        val f = chooser.selectedFile
+        if (f.name.endsWith(".$ext", ignoreCase = true)) f else File(f.parentFile, "${f.name}.$ext")
+    } else null
+}
+
+private fun chooseOpenFile(ext: String, description: String): File? {
+    val chooser = JFileChooser().apply {
+        fileFilter = FileNameExtensionFilter(description, ext)
+    }
+    return if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
+}
+
+private fun chooseFolder(): File? {
+    val chooser = JFileChooser().apply {
+        fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+    }
+    return if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/SqliteWordStoreContractTest.kt`
+```kotlin
+package com.vocabolt.desktop
+
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.local.WordStoreContractTest
+import com.vocabolt.desktop.data.SqliteWordStore
+import java.io.Closeable
+
+class SqliteWordStoreContractTest : WordStoreContractTest() {
+    override fun createStore(): WordStore = SqliteWordStore(dbFile = null)
+
+    override fun closeStore(store: WordStore) {
+        (store as? Closeable)?.close()
     }
 }
 ```

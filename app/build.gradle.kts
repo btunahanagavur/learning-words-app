@@ -13,11 +13,11 @@ android {
     val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
 
     defaultConfig {
-        applicationId = "com.snapword.app"
+        applicationId = "com.vocabolt.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 700 + runNumber
-        versionName = if (runNumber > 0) "5.0.$runNumber" else "5.0"
+        versionCode = 800 + runNumber
+        versionName = if (runNumber > 0) "5.1.$runNumber" else "5.1"
     }
 
     androidResources {
@@ -98,6 +98,8 @@ ksp {
 }
 
 dependencies {
+    implementation(project(":core"))
+
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
@@ -125,6 +127,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation(testFixtures(project(":core")))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("androidx.room:room-testing:2.6.1")
     testImplementation("androidx.test:core-ktx:1.6.1")

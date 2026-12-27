@@ -345,7 +345,7 @@ private fun PopupSheetContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "SnapWord Hızlı Çeviri",
+                                    text = "VocaBolt Hızlı Çeviri",
                                     style = MaterialTheme.typography.titleLarge,
                                     modifier = Modifier.weight(1f)
                                 )

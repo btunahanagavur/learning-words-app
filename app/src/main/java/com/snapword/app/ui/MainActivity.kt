@@ -415,7 +415,8 @@ private fun SnapWordRoot(
             onSpeak = { speaker.speak(it) },
             onUndoQuickSave = { upsert ->
                 withContext(NonCancellable) {
-                    if (upsert.previous != null) repo.restoreWord(upsert.previous)
+                    val prev = upsert.previous
+                    if (prev != null) repo.restoreWord(prev)
                     else repo.deleteWord(upsert.id)
                 }
             },

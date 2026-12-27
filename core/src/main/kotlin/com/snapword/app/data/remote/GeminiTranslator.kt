@@ -1,6 +1,5 @@
 package com.snapword.app.data.remote
 
-import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.domain.optString
@@ -77,7 +76,7 @@ object GeminiTranslator {
         model.trim()
             .removePrefix("models/")
             .replace(Regex("[^a-zA-Z0-9._-]"), "")
-            .ifEmpty { PrefsStore.DEFAULT_MODEL }
+            .ifEmpty { ModelCatalog.DEFAULT_MODEL }
 
     /** Gemma / düşünen modellerin metne sızdırabileceği `<thought>...</thought>` bloklarını temizler. */
     fun stripThoughtTags(raw: String): String = raw
@@ -248,7 +247,7 @@ object GeminiTranslator {
         client: OkHttpClient,
         parse: (String) -> T
     ): Pair<T, String> {
-        val allModels = (listOf(preferredModel) + PrefsStore.FALLBACK_MODELS).distinct()
+        val allModels = (listOf(preferredModel) + ModelCatalog.FALLBACK_MODELS).distinct()
         val now = System.currentTimeMillis()
         val activeModels = allModels.filter { (rateLimitedUntil[it] ?: 0L) <= now }
         val modelsToTry = activeModels.ifEmpty { allModels }

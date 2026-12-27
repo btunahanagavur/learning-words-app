@@ -13,6 +13,7 @@ import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.SentenceLookupEvent
 import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.BackupReview
@@ -224,7 +225,7 @@ class TranslationPipelineTest {
     @Test
     fun undoDuringInFlightEnrichmentDoesNotResurrectWord() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val baselineShown = CompletableDeferred<Long>()
         val releaseAi = CompletableDeferred<Unit>()
 
@@ -276,7 +277,7 @@ class TranslationPipelineTest {
     @Test
     fun existingPenSurvivesWhenKalemMapsToPencilOfflineAndPenInAi() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val originalPenId = dao.insertWord(
             WordEntry(
                 word = "pen",
@@ -336,7 +337,7 @@ class TranslationPipelineTest {
     @Test
     fun manuallyEditedRunPreservedWhenLookingUpRunning() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         dao.insertWord(
             WordEntry(
                 word = "run",
@@ -384,7 +385,7 @@ class TranslationPipelineTest {
     @Test
     fun forceRefreshDoesNotWipeCefrOrResetLearnedOrIncrementLookup() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val id = dao.insertWord(
             WordEntry(
                 word = "ephemeral",
@@ -421,7 +422,7 @@ class TranslationPipelineTest {
     @Test
     fun freeTranslatorDoesNotOverwriteOfflineWiktionaryMeaning() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = {
@@ -449,7 +450,7 @@ class TranslationPipelineTest {
     @Test
     fun geminiRateLimitFallsBackToFreeTranslatorAndConfigErrorShowsWarning() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val fallbackPipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = { null },
@@ -480,7 +481,7 @@ class TranslationPipelineTest {
     @Test
     fun translateSentenceDoesNotInsertIntoDatabase() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = { null },
@@ -505,7 +506,7 @@ class TranslationPipelineTest {
 
     @Test
     fun dbExceptionEmitsErrorInsteadOfCrashing() = runTest {
-        val repo = WordRepository(FakeWordDao(throwOnFind = true))
+        val repo = WordRepository(RoomWordStore(FakeWordDao(throwOnFind = true)))
         val pipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = { null },
@@ -520,7 +521,7 @@ class TranslationPipelineTest {
     @Test
     fun applyRefreshIgnoresMismatchedWordFromAi() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val binId = dao.insertWord(
             WordEntry(
                 word = "bin",
@@ -554,7 +555,7 @@ class TranslationPipelineTest {
     @Test
     fun manuallyLearnedWordExtendsOnGoodReview() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val id = dao.insertWord(WordEntry(word = "anchor", turkish = "çapa", srsInterval = 0, srsReps = 0).toEntity())
 
         repo.setLearned(id, true)
@@ -570,7 +571,7 @@ class TranslationPipelineTest {
     @Test
     fun threeLookupsSameDayPenalizeSrsOnlyOnce() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val futureDue = System.currentTimeMillis() + 10 * com.snapword.app.domain.Srs.DAY_MS
         val id = dao.insertWord(
             WordEntry(
@@ -597,7 +598,7 @@ class TranslationPipelineTest {
     @Test
     fun enrichFailedWordResumesOnNextLookup() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         dao.insertWord(
             WordEntry(
                 word = "vivid",
@@ -625,7 +626,7 @@ class TranslationPipelineTest {
     @Test
     fun lemmaMatchToAlreadyDoneWordSkipsOnlineEnrichment() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         dao.insertWord(
             WordEntry(
                 word = "run",
@@ -654,7 +655,7 @@ class TranslationPipelineTest {
     @Test
     fun slowGeminiTimeoutFallsBackToFreeTranslator() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = { null },
@@ -678,7 +679,7 @@ class TranslationPipelineTest {
     @Test
     fun pendingWordIdsSkipsRecentAndFailedUntilRequeued() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val now = 1_000_000L
         val oldFailedId = dao.insertWord(
             WordEntry(word = "fail", turkish = "hata", enrichState = WordEntry.ENRICH_FAILED, updatedAt = now - 300_000L).toEntity()
@@ -700,7 +701,7 @@ class TranslationPipelineTest {
     @Test
     fun pipelinePassesLockWordTrueForBaselineAndRefreshOnly() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val lockFlags = mutableListOf<Boolean>()
         val pipeline = TranslationPipeline(
             repository = repo,
@@ -725,7 +726,7 @@ class TranslationPipelineTest {
     @Test
     fun geminiQuotaFallbackToFreeKeepsEnrichPendingAndSchedulesDelayedSweep() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         var sweepScheduled = 0
         val pipeline = TranslationPipeline(
             repository = repo,
@@ -750,7 +751,7 @@ class TranslationPipelineTest {
     @Test
     fun slowGeminiSentenceTimeoutFallsBackToFreeTranslator() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = { null },
@@ -776,7 +777,7 @@ class TranslationPipelineTest {
     @Test
     fun forceRefreshWithoutRowIdStillPassesLockWordTrue() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         var capturedLock: Boolean? = null
         val pipeline = TranslationPipeline(
             repository = repo,
@@ -797,7 +798,7 @@ class TranslationPipelineTest {
     @Test
     fun fillMissingFieldsReturnsOfflineResultOnOnlineTimeout() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pipeline = TranslationPipeline(
             repository = repo,
             offlineLookup = { DictHit(word = "resilient", turkish = "dayanıklı", ipa = "/rɪˈzɪl.jənt/") },
@@ -823,7 +824,7 @@ class TranslationPipelineTest {
     @Test
     fun importWordsAdoptsMoreAdvancedProgressForExistingWord() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val existingId = dao.insertWord(
             WordEntry(
                 word = "resilient",
@@ -880,7 +881,7 @@ class TranslationPipelineTest {
     @Test
     fun importWordsKeepsLocalProgressWhenLocalIsNewer() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val existingId = dao.insertWord(
             WordEntry(
                 word = "anchor",
@@ -952,7 +953,7 @@ class TranslationPipelineTest {
         val parsed = BackupManager.parseBackup(json, now = 3_000L)
 
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
 
         val firstImport = repo.importBackup(parsed)
         assertEquals(1, firstImport.added)
@@ -975,7 +976,7 @@ class TranslationPipelineTest {
     @Test
     fun turkishQueryWithMultipleCandidatesEmitsChoicesWithoutWritingToDb() = runTest {
         val dao = FakeWordDao()
-        val repo = WordRepository(dao)
+        val repo = WordRepository(RoomWordStore(dao))
         val pen = DictHit(word = "pen", turkish = "kalem", pos = "isim", viaTurkish = true)
         val pencil = DictHit(word = "pencil", turkish = "kurşun kalem, kalem", pos = "isim")
         val pipeline = TranslationPipeline(

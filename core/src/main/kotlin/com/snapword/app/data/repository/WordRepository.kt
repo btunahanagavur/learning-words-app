@@ -1,9 +1,8 @@
 package com.snapword.app.data.repository
 
-import com.snapword.app.data.local.DailyReviewStatRow
-import com.snapword.app.data.local.ReviewLogEntity
-import com.snapword.app.data.local.WordDao
-import com.snapword.app.data.local.toEntity
+import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.local.WordStore
 import com.snapword.app.domain.BackupReview
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.DayActivity
@@ -54,20 +53,18 @@ private data class StatsLists(
 )
 
 private data class StatsReviews(
-    val daily: List<DailyReviewStatRow>,
+    val daily: List<DailyReviewStat>,
     val creationDays: List<String>
 )
 
 class WordRepository(
-    private val dao: WordDao,
+    private val store: WordStore,
     private val txRunner: TransactionRunner = DirectTransactionRunner,
     private val onWidgetRefresh: () -> Unit = {}
 ) {
-    fun observeAllWords(): Flow<List<WordEntry>> =
-        dao.observeAllWords().map { list -> list.map { it.toDomain() } }
+    fun observeAllWords(): Flow<List<WordEntry>> = store.observeAllWords()
 
-    fun observeById(id: Long): Flow<WordEntry?> =
-        dao.observeById(id).map { it?.toDomain() }
+    fun observeById(id: Long): Flow<WordEntry?> = store.observeById(id)
 
     fun observeWords(
         query: String,
@@ -79,9 +76,9 @@ class WordRepository(
         val ftsQuery = if (trimmed.isNotEmpty()) SearchFold.toFtsQuery(trimmed) else ""
         val useFts = ftsQuery.isNotEmpty()
         val sourceFlow = if (useFts) {
-            dao.observeFtsSearch(ftsQuery).map { it.map { e -> e.toDomain() } }
+            store.observeFtsSearch(ftsQuery)
         } else {
-            dao.observeAllWords().map { it.map { e -> e.toDomain() } }
+            store.observeAllWords()
         }
 
         val foldQuery = if (!useFts) SearchFold.fold(trimmed) else ""
@@ -129,31 +126,31 @@ class WordRepository(
             }
         }
         val countsFlow = combine(
-            dao.observeTotalCount(),
-            dao.observeLearnedCount(),
-            minuteTicker.flatMapLatest { now -> dao.observeDueCount(now) }
+            store.observeTotalCount(),
+            store.observeLearnedCount(),
+            minuteTicker.flatMapLatest { now -> store.observeDueCount(now) }
         ) { total, learned, due ->
             StatsCounts(total = total, learned = learned, due = due)
         }
 
         val listsFlow = combine(
-            dao.observeMostLooked(),
-            dao.observeHardest(),
-            dao.observeNonEmptyTags()
+            store.observeMostLooked(),
+            store.observeHardest(),
+            store.observeNonEmptyTags()
         ) { mostLooked, hardest, rawTags ->
             val tags = rawTags.flatMap { WordFormat.tagList(it) }
                 .distinctBy { SearchFold.fold(it) }
                 .sortedBy { SearchFold.fold(it) }
             StatsLists(
-                mostLooked = mostLooked.map { it.toDomain() },
-                hardest = hardest.map { it.toDomain() },
+                mostLooked = mostLooked,
+                hardest = hardest,
                 allTags = tags
             )
         }
 
         val reviewsFlow = combine(
-            dao.observeDailyReviewStats(),
-            dao.observeWordCreationDays()
+            store.observeDailyReviewStats(),
+            store.observeWordCreationDays()
         ) { daily, creationDays ->
             StatsReviews(daily = daily, creationDays = creationDays)
         }
@@ -209,7 +206,7 @@ class WordRepository(
 
     /** Bugün ilk kez çalışılan kelime sayısı; günlük yeni kelime sınırı buna göre işler. */
     suspend fun countIntroducedToday(now: Long = System.currentTimeMillis()): Int =
-        dao.observeIntroducedSince(startOfDay(now)).first()
+        store.observeIntroducedSince(startOfDay(now)).first()
 
     /** Ana sayfa ve widget için oturum özeti. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -222,9 +219,9 @@ class WordRepository(
         }
         return ticker.flatMapLatest { now ->
             combine(
-                dao.observeDueReviewCount(now),
-                dao.observeUnseenCount(now),
-                dao.observeIntroducedSince(startOfDay(now))
+                store.observeDueReviewCount(now),
+                store.observeUnseenCount(now),
+                store.observeIntroducedSince(startOfDay(now))
             ) { due, unseen, introduced ->
                 SessionPlanner.counts(due, unseen, newPerDay - introduced, size)
             }
@@ -237,26 +234,26 @@ class WordRepository(
     }
 
     suspend fun findByWord(word: String): WordEntry? =
-        dao.findByWordLower(SearchFold.normalizeKey(word))?.toDomain()
+        store.findByWordLower(SearchFold.normalizeKey(word))
 
-    suspend fun getById(id: Long): WordEntry? = dao.getById(id)?.toDomain()
+    suspend fun getById(id: Long): WordEntry? = store.getById(id)
 
     suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long> =
-        dao.getPendingWordIds(before, limit)
+        store.getPendingWordIds(before, limit)
 
     suspend fun requeueFailed() = withContext(Dispatchers.IO) {
-        txRunner.run { dao.requeueFailed() }
+        txRunner.run { store.requeueFailed() }
     }
 
     suspend fun getAllWordsOnce(): List<WordEntry> =
-        dao.getAllWordsOnce().map { it.toDomain() }
+        store.getAllWordsOnce()
 
     suspend fun getDueWordsOnce(now: Long = System.currentTimeMillis()): List<WordEntry> =
-        dao.getDueWordsOnce(now).map { it.toDomain() }
+        store.getDueWordsOnce(now)
 
     suspend fun getRandomWord(excludeId: Long = -1L): WordEntry? =
-        (if (excludeId > 0) dao.getRandomWordExcluding(excludeId) else null)?.toDomain()
-            ?: dao.getAnyRandomWord()?.toDomain()
+        (if (excludeId > 0) store.getRandomWordExcluding(excludeId) else null)
+            ?: store.getAnyRandomWord()
 
     suspend fun upsertWord(
         entry: WordEntry,
@@ -265,7 +262,7 @@ class WordRepository(
     ): UpsertResult = withContext(Dispatchers.IO) {
         val result = txRunner.run {
             val now = System.currentTimeMillis()
-            val existing = dao.findByWordLower(SearchFold.normalizeKey(entry.word))?.toDomain()
+            val existing = store.findByWordLower(SearchFold.normalizeKey(entry.word))
             if (existing != null) {
                 val merged = if (overwriteContent) {
                     WordFormat.mergeWordFields(existing, entry, preferEnrichment = true).copy(
@@ -284,7 +281,7 @@ class WordRepository(
                     )
                 }
                 val finalEntry = if (incrementLookup) registerLookupOn(merged, now) else merged
-                dao.updateWord(finalEntry.toEntity())
+                store.updateWord(finalEntry)
                 UpsertResult(
                     id = existing.id,
                     lookupCount = finalEntry.lookupCount,
@@ -305,7 +302,7 @@ class WordRepository(
                     srsEase = Srs.DEFAULT_EASE,
                     srsReps = 0
                 )
-                val id = dao.insertWord(fresh.toEntity())
+                val id = store.insertWord(fresh)
                 UpsertResult(id = id, lookupCount = 1, wasExisting = false, previous = null)
             }
         }
@@ -328,7 +325,7 @@ class WordRepository(
         targetEnrichState: String = WordEntry.ENRICH_DONE
     ): WordEntry? = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
-            val row = dao.getById(baseId)?.toDomain() ?: return@run null
+            val row = store.getById(baseId) ?: return@run null
             val nextState = if (row.enrichState == WordEntry.ENRICH_DONE) {
                 WordEntry.ENRICH_DONE
             } else {
@@ -336,7 +333,7 @@ class WordRepository(
             }
             if (SearchFold.normalizeKey(ai.word) != SearchFold.normalizeKey(row.word)) {
                 if (row.enrichState != nextState) {
-                    dao.updateWord(row.copy(enrichState = nextState).toEntity())
+                    store.updateWord(row.copy(enrichState = nextState))
                 }
                 return@run row.copy(enrichState = nextState)
             }
@@ -353,7 +350,7 @@ class WordRepository(
                 updatedAt = row.updatedAt,
                 enrichState = nextState
             )
-            dao.updateWord(merged.toEntity())
+            store.updateWord(merged)
             merged
         }
         if (updated != null) requestWidgetRefresh()
@@ -371,7 +368,7 @@ class WordRepository(
         targetEnrichState: String = WordEntry.ENRICH_DONE
     ): WordEntry? = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
-            val row = dao.getById(wordId)?.toDomain() ?: return@run null
+            val row = store.getById(wordId) ?: return@run null
             if (SearchFold.normalizeKey(fresh.word) != SearchFold.normalizeKey(row.word)) {
                 return@run row
             }
@@ -398,7 +395,7 @@ class WordRepository(
                 enrichState = nextState,
                 updatedAt = System.currentTimeMillis()
             )
-            dao.updateWord(merged.toEntity())
+            store.updateWord(merged)
             merged
         }
         if (updated != null) requestWidgetRefresh()
@@ -408,7 +405,7 @@ class WordRepository(
     suspend fun insertManualIfAbsent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
         val inserted = txRunner.run {
             val key = SearchFold.normalizeKey(entry.word)
-            if (dao.findByWordLower(key) != null) return@run false
+            if (store.findByWordLower(key) != null) return@run false
             val now = System.currentTimeMillis()
             val fresh = entry.copy(
                 id = 0L,
@@ -423,7 +420,7 @@ class WordRepository(
                 srsEase = Srs.DEFAULT_EASE,
                 srsReps = 0
             )
-            dao.insertWord(fresh.toEntity())
+            store.insertWord(fresh)
             true
         }
         if (inserted) requestWidgetRefresh()
@@ -432,18 +429,18 @@ class WordRepository(
 
     suspend fun markEnrichState(id: Long, state: String) = withContext(Dispatchers.IO) {
         txRunner.run {
-            val row = dao.getById(id)?.toDomain() ?: return@run
+            val row = store.getById(id) ?: return@run
             if (row.enrichState != state) {
-                dao.updateWord(row.copy(enrichState = state).toEntity())
+                store.updateWord(row.copy(enrichState = state))
             }
         }
     }
 
     suspend fun registerLookup(id: Long): UpsertResult? = withContext(Dispatchers.IO) {
         val result = txRunner.run {
-            val existing = dao.getById(id)?.toDomain() ?: return@run null
+            val existing = store.getById(id) ?: return@run null
             val updated = registerLookupOn(existing, System.currentTimeMillis())
-            dao.updateWord(updated.toEntity())
+            store.updateWord(updated)
             UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
         }
         if (result != null) requestWidgetRefresh()
@@ -474,9 +471,9 @@ class WordRepository(
 
     suspend fun updateWordContent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
         val ok = txRunner.run {
-            val other = dao.findByWordLower(SearchFold.normalizeKey(entry.word))
+            val other = store.findByWordLower(SearchFold.normalizeKey(entry.word))
             if (other != null && other.id != entry.id) return@run false
-            val current = dao.getById(entry.id)?.toDomain() ?: return@run false
+            val current = store.getById(entry.id) ?: return@run false
             val merged = current.copy(
                 word = entry.word.trim(),
                 phonetic = entry.phonetic.trim(),
@@ -492,7 +489,7 @@ class WordRepository(
                 contextSentence = entry.contextSentence.trim(),
                 updatedAt = System.currentTimeMillis()
             )
-            dao.updateWord(merged.toEntity())
+            store.updateWord(merged)
             true
         }
         if (ok) requestWidgetRefresh()
@@ -501,7 +498,7 @@ class WordRepository(
 
     suspend fun setLearned(id: Long, learned: Boolean) = withContext(Dispatchers.IO) {
         val changed = txRunner.run {
-            val e = dao.getById(id)?.toDomain() ?: return@run false
+            val e = store.getById(id) ?: return@run false
             val now = System.currentTimeMillis()
             val updated = if (learned) {
                 val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
@@ -515,7 +512,7 @@ class WordRepository(
             } else {
                 e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
             }
-            dao.updateWord(updated.toEntity())
+            store.updateWord(updated)
             true
         }
         if (changed) requestWidgetRefresh()
@@ -523,8 +520,8 @@ class WordRepository(
 
     suspend fun setSuspended(id: Long, suspended: Boolean) = withContext(Dispatchers.IO) {
         val changed = txRunner.run {
-            val e = dao.getById(id)?.toDomain() ?: return@run false
-            dao.updateWord(e.copy(suspended = suspended, updatedAt = System.currentTimeMillis()).toEntity())
+            val e = store.getById(id) ?: return@run false
+            store.updateWord(e.copy(suspended = suspended, updatedAt = System.currentTimeMillis()))
             true
         }
         if (changed) requestWidgetRefresh()
@@ -534,7 +531,7 @@ class WordRepository(
         val updated = txRunner.run {
             val now = System.currentTimeMillis()
             // Kelime bu arada silindiyse sahipsiz inceleme kaydı oluşturma
-            val current = dao.getById(entry.id)?.toDomain() ?: return@run entry
+            val current = store.getById(entry.id) ?: return@run entry
             val r = Srs.schedule(current, grade, now)
             val correct = grade != Srs.Grade.AGAIN
             val next = current.copy(
@@ -547,9 +544,9 @@ class WordRepository(
                 correctCount = current.correctCount + if (correct) 1 else 0,
                 wrongCount = current.wrongCount + if (correct) 0 else 1
             )
-            dao.updateWord(next.toEntity())
-            dao.insertReview(
-                ReviewLogEntity(
+            store.updateWord(next)
+            store.insertReview(
+                ReviewRecord(
                     wordId = entry.id,
                     reviewedAt = now,
                     correct = correct,
@@ -568,8 +565,8 @@ class WordRepository(
     suspend fun undoReview(previous: WordEntry) = withContext(Dispatchers.IO) {
         txRunner.run {
             // Yalnızca SRS alanlarını geri al; aradaki düzenleme ve AI içeriği korunur
-            val row = dao.getById(previous.id)?.toDomain() ?: return@run
-            dao.updateWord(
+            val row = store.getById(previous.id) ?: return@run
+            store.updateWord(
                 row.copy(
                     learned = previous.learned,
                     srsInterval = previous.srsInterval,
@@ -579,19 +576,19 @@ class WordRepository(
                     lastReviewedAt = previous.lastReviewedAt,
                     correctCount = previous.correctCount,
                     wrongCount = previous.wrongCount
-                ).toEntity()
+                )
             )
-            dao.deleteLatestReviewForWord(previous.id)
+            store.deleteLatestReviewForWord(previous.id)
         }
         requestWidgetRefresh()
     }
 
     suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(Dispatchers.IO) {
         txRunner.run {
-            if (dao.getById(wordId) == null) return@run
-            if (correct) dao.incrementCorrect(wordId) else dao.incrementWrong(wordId)
-            dao.insertReview(
-                ReviewLogEntity(
+            if (store.getById(wordId) == null) return@run
+            if (correct) store.incrementCorrect(wordId) else store.incrementWrong(wordId)
+            store.insertReview(
+                ReviewRecord(
                     wordId = wordId,
                     reviewedAt = System.currentTimeMillis(),
                     correct = correct,
@@ -603,21 +600,21 @@ class WordRepository(
 
     suspend fun undoPracticeAnswer(wordId: Long, wasCorrect: Boolean) = withContext(Dispatchers.IO) {
         txRunner.run {
-            if (wasCorrect) dao.decrementCorrect(wordId) else dao.decrementWrong(wordId)
-            dao.deleteLatestReviewForWord(wordId)
+            if (wasCorrect) store.decrementCorrect(wordId) else store.decrementWrong(wordId)
+            store.deleteLatestReviewForWord(wordId)
         }
     }
 
     suspend fun deleteWord(id: Long) = withContext(Dispatchers.IO) {
         txRunner.run {
-            dao.deleteWordById(id)
+            store.deleteWordById(id)
         }
         requestWidgetRefresh()
     }
 
     suspend fun restoreWord(entry: WordEntry) = withContext(Dispatchers.IO) {
         txRunner.run {
-            dao.upsertRestore(entry.toEntity())
+            store.upsertRestore(entry)
         }
         requestWidgetRefresh()
     }
@@ -627,8 +624,8 @@ class WordRepository(
         var updated = 0
         var skipped = 0
         val now = System.currentTimeMillis()
-        val existingByKey = dao.getAllWordsOnce()
-            .associateByTo(HashMap()) { it.wordLower }
+        val existingByKey = store.getAllWordsOnce()
+            .associateByTo(HashMap()) { SearchFold.normalizeKey(it.word) }
 
         for (chunk in entries.chunked(200)) {
             txRunner.run {
@@ -649,12 +646,12 @@ class WordRepository(
                             createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
                             updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
                             dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
-                        ).toEntity()
-                        val id = dao.insertWord(freshEntity)
+                        )
+                        val id = store.insertWord(freshEntity)
                         existingByKey[key] = freshEntity.copy(id = id)
                         added++
                     } else {
-                        val existing = existingEntity.toDomain()
+                        val existing = existingEntity
                         val mergedEnrichState = if (
                             existing.enrichState == WordEntry.ENRICH_DONE ||
                             incoming.enrichState == WordEntry.ENRICH_DONE
@@ -687,8 +684,8 @@ class WordRepository(
                                 lookupCount = maxOf(existing.lookupCount, incoming.lookupCount)
                             )
                         }
-                        val mergedEntity = merged.toEntity()
-                        dao.updateWord(mergedEntity)
+                        val mergedEntity = merged
+                        store.updateWord(mergedEntity)
                         existingByKey[key] = mergedEntity
                         updated++
                     }
@@ -700,8 +697,8 @@ class WordRepository(
     }
 
     suspend fun getBackupReviewsOnce(): List<BackupReview> = withContext(Dispatchers.IO) {
-        val wordById = dao.getAllWordsOnce().associate { it.id to it.word }
-        dao.getAllReviewsOnce().mapNotNull { r ->
+        val wordById = store.getAllWordsOnce().associate { it.id to it.word }
+        store.getAllReviewsOnce().mapNotNull { r ->
             val word = wordById[r.wordId] ?: return@mapNotNull null
             BackupReview(
                 word = word,
@@ -719,7 +716,7 @@ class WordRepository(
         val wordStats = importWords(backup.words)
         if (backup.reviews.isEmpty()) return@withContext wordStats
 
-        val idByKey = dao.getAllWordsOnce().associate { it.wordLower to it.id }
+        val idByKey = store.getAllWordsOnce().associate { SearchFold.normalizeKey(it.word) to it.id }
         val seen = HashSet<Triple<Long, Long, String>>()
         var reviewsAdded = 0
 
@@ -730,10 +727,10 @@ class WordRepository(
                     if (rev.reviewedAt <= 0L) continue
                     val kind = rev.kind.ifBlank { "review" }
                     if (!seen.add(Triple(wordId, rev.reviewedAt, kind))) continue
-                    if (dao.countMatchingReview(wordId, rev.reviewedAt, kind) > 0) continue
+                    if (store.countMatchingReview(wordId, rev.reviewedAt, kind) > 0) continue
                     val ease = rev.ease.takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
-                    dao.insertReview(
-                        ReviewLogEntity(
+                    store.insertReview(
+                        ReviewRecord(
                             wordId = wordId,
                             reviewedAt = rev.reviewedAt,
                             correct = rev.correct,

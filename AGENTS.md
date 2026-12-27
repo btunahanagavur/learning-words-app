@@ -1,25 +1,25 @@
-# SnapWord — Workspace Rules (AG)
+# VocaBolt (formerly SnapWord) — Workspace Rules (AG)
 
-- **State:** SnapWord **v5.0.15** on `main` (`dcf1ddb`, `com.snapword.app`, `minSdk 26`, `compileSdk/targetSdk 35`). Direct APK releases published via `.github/workflows/main.yml` (`CN=SnapWord Debug`).
+- **State:** VocaBolt multi-module monorepo on `main`:
+  - `:core` — Pure Kotlin/JVM shared engine (zero `android.`/`androidx.` imports).
+  - `:app` — Android **v5.1** (`applicationId = "com.vocabolt.app"`, `namespace = "com.snapword.app"` preserved for Room v1–v3 schemas/migrations, `minSdk 26`, `compileSdk/targetSdk 35`, Icon #3 tabbed vocabulary notebook + faceted golden lightning bolt).
+  - `:desktop` — Windows PC **v1.0** (Compose Multiplatform Desktop `1.7.3`, `sqlite-jdbc 3.54.1.0`, `jna 5.19.1`, `%LOCALAPPDATA%\VocaBolt\`, MSI + EXE per-user installer).
+  - Separate GitHub Releases published via `.github/workflows/main.yml` (`android-v5.1.*`, `CN=SnapWord Debug`) and `.github/workflows/desktop-windows.yml` (`pc-v1.0.*`, packaged `VocaBolt.exe --smoke-test`).
 - **User & Language:** Reply concisely in **Turkish**. Escape literal `$` as `\$` in prose. Keep explanations practical and short.
-- **Token-Saving Rule:** **Do NOT read `docs/snapword_review_bundle.md`** (500+ KB, only for external AI reviewers like Claude without repo access). Search/read only the exact source files needed for the task.
-- **Sacred UX Rule:** Never add network calls or delays to the instant English lookup path (`OfflineDictionary.lookup` <5 ms) or the Quick Settings lightning tile (`SnapWordTileService` → `ProcessTextActivity`).
+- **Token-Saving Rule:** **Do NOT read `docs/snapword_review_bundle.md`** (large file only for external AI reviewers without repo access). Search/read only the exact source files needed for the task.
+- **Sacred UX Rule:** Never add network calls or delays to the instant English lookup path (`OfflineDictionary.lookup` / `DictionaryQueries.lookup` <5 ms) or the Quick Settings lightning tile (`SnapWordTileService` → `ProcessTextActivity`) or Windows `Ctrl+Shift+Space` offline popup.
 - **Architecture:**
-  - UI: Jetpack Compose + M3 (`ui/screens/`, `ui/components/`, `ui/popup/`). 4 tabs + `StudyHomeScreen` (`Bugünkü 5 dakikan` hero), `DailySessionScreen`, `FlashcardScreen`, `QuizScreen`, `StoryScreen`, `LibraryScreen`, `StatsScreen`, `SettingsScreen`.
-  - Study engine (pure Kotlin): `domain/study/` (`SessionPlanner`, `QuestionFactory`, `ClozeBuilder`, `AnswerChecker`, `StudyModels`).
-  - Data: Room **v3** (`schemas/1.json..3.json`, FTS4, `MIGRATION_1_2`, `MIGRATION_2_3`), `WordRepository` (`TransactionRunner`), `TranslationPipeline`, `BackupManager` JSON **v4** (words + `reviews` history).
-  - Dictionary: `assets/snapword_dict.db.bin` (Wiktionary + Tatoeba SQLite, gzip). Note: `tr_index.tr_fold` is `PRIMARY KEY` (returns 1 row), so `turkishCandidates()` searches `entries.turkish` boundaries + `TurkishRanker`.
-  - Network & Security: Cancellable OkHttp `await()`, `GeminiTranslator` (BYOK optional, `lockWord`, HTTP `500..599` retry), `FreeTranslator`, Keystore AES-256-GCM (`SecretStore`), privacy-safe `ClipboardReader`, local-only `CrashLog`.
-  - Background: `DailyReminderWorker` (`ROUTE_SESSION`), `EnrichWordWorker`, chained `EnrichSweepWorker`, weekly verified SAF `AutoBackupWorker` (keeps last 4), `WordWidgetProvider`.
+  - `:core` (`com.snapword.app.*`): `domain/` (`Srs`, `BackupManager`, `CopiedText`, `SearchFold`, `TurkishRanker`, `TextTokenizer`, `WordEntry`, `WordFormat`, `study/`), `data/remote/` (`ModelCatalog`, `GeminiTranslator`, `FreeTranslator`, `OkHttpExt`, `HttpClientFactory`), `data/local/` (`DictModels`, `DictionaryQueries`, `WordStore`), `data/repository/` (`WordRepository`, `TranslationPipeline`), `worker/EnrichExecutor`, `ui/screens/DailySessionController`, `ui/popup/LookupController`. Shared `WordStoreContractTest` in `core/src/testFixtures/`.
+  - `:app`: Jetpack Compose + M3, `RoomWordStore`, `AndroidTranslationPipeline`, Room **v3** (`schemas/1.json..3.json`, FTS4, `MIGRATION_1_2`, `MIGRATION_2_3`), `SecretStore` (Keystore AES-256-GCM), `DailyReminderWorker`, `EnrichWordWorker`, `EnrichSweepWorker`, `AutoBackupWorker`, `WordWidgetProvider`, thin ViewModel wrappers.
+  - `:desktop` (`com.vocabolt.desktop.*`): `SqliteWordStore` (Room v3 SQL + FTS4 + 4 triggers + WAL + Mutex + re-entrant `TxContext` + `dataVersion` Flow), `DesktopOfflineDictionary` (GZIP extract + hyphen fallback), `DesktopSecretStore` (Win32 DPAPI via `Crypt32Util`, memory-only fallback on non-Windows), `DesktopPrefsStore` (atomic JSON), `DesktopSpeaker` (stdin-only PowerShell SAPI TTS), `DesktopEnrichScheduler`, `DesktopBackupService` (pre-import safety backup + weekly verified last-4 rotation), `WindowsHotkeyManager` (`RegisterHotKey` + `WM_POWERBROADCAST`), `WindowsSelectionCapturer` (safe `Ctrl+C` + non-text preserve + restore), `PopupPositioner`, `WindowsAutostart`, `SingleInstanceGuard`, Compose Desktop UI (`Today`, `Library`, `Stats`, `Settings`, `LookupPopupWindow`, `Tray`).
 - **Hard Guardrails:**
-  - Never modify/upload `app/debug.keystore` or `assets/snapword_dict.db.bin`, never change Gemini model names, and never bump Room schema version without a tested `Migration`.
+  - Never modify/upload `app/debug.keystore` or `app/src/main/assets/snapword_dict.db.bin`, never change Gemini model names (`ModelCatalog`), and never bump Room schema version without a tested `Migration`.
+  - Keep `namespace = "com.snapword.app"` in `:app` and `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"` in `:desktop`.
   - Do not bump `compileSdk`/`targetSdk` to 36 unless the user explicitly asks to prepare for Google Play.
   - Keep unsigned `assembleRelease` blocked by the signing guard in `app/build.gradle.kts`.
-  - Use `[skip ci]` in commit messages for docs/rules-only changes so GitHub Actions does not build an unnecessary APK.
-- **Planned Brand Note:** User loves the lightning (`Bolt`) tile icon and plans to rename `SnapWord` to a lightning-themed name later (e.g., `LexiBolt`, `WordJolt`, `ZapLex`) — confirm final name before renaming.
+  - Use `[skip ci]` in commit messages for docs/rules-only changes so GitHub Actions does not build unnecessary releases.
 - **Build & Verify (Maven Central 429 workaround):**
-  - Write a temporary `/tmp/gradle-mirror.gradle` using `settingsEvaluated` (not `allprojects`, repo uses `FAIL_ON_PROJECT_REPOS`) rewriting `https://repo.maven.apache.org/maven2` to `https://maven-central.storage-download.googleapis.com/maven2/`.
-  - Run `gradle -I /tmp/gradle-mirror.gradle -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 test lintDebug assembleDebug --stacktrace`.
+  - Write a temporary `/tmp/gradle-mirror.gradle` using `settingsEvaluated` (rewriting both `pluginManagement` and `dependencyResolutionManagement`) and `projectsEvaluated` (forwarding `robolectric.dependency.repo.url` to `Test` tasks).
+  - Run `gradle -I /tmp/gradle-mirror.gradle :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :desktop:test :desktop:run --args="--smoke-test" --stacktrace`.
   - Delete `/tmp/gradle-mirror.gradle` before committing. Update `docs/snapword_review_bundle.md` via `scripts/export_review_bundle.py` only when source code changes.
   - In JVM coroutine unit tests without `Looper`, always pass an explicit `TestCoroutineScheduler()` to `StandardTestDispatcher`/`UnconfinedTestDispatcher`.
-- **Known Minor Backlog:** `güzel` ranks `fair` #1 before `pretty`/`beautiful`/`nice` (dict pos+length); `"on"`/`"at"` EN-TR toggle deferred to v5.1; `targetSdk = 36` + release keystore deferred to Play release.

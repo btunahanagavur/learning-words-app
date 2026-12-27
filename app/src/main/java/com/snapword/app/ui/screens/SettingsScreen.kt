@@ -473,7 +473,7 @@ fun SettingsScreen(
             SectionHeader(icon = Icons.Rounded.Bolt, title = "WhatsApp & Instagram İpucu")
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"SnapWord Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
+                text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"VocaBolt Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -488,13 +488,13 @@ fun SettingsScreen(
                         }
                         sbm.requestAddTileService(
                             ComponentName(context, com.snapword.app.ui.popup.SnapWordTileService::class.java),
-                            "SnapWord Çevir",
+                            "VocaBolt Çevir",
                             AndroidIcon.createWithResource(context, com.snapword.app.R.drawable.ic_stat_snapword),
                             context.mainExecutor
                         ) { result ->
                             val msg = when (result) {
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "\"SnapWord Çevir\" bildirim paneline eklendi!"
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "\"SnapWord Çevir\" zaten panelde ekli."
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "\"VocaBolt Çevir\" bildirim paneline eklendi!"
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "\"VocaBolt Çevir\" zaten panelde ekli."
                                 else -> "Bildirim panelini düzenle menüsünden elle ekleyebilirsin."
                             }
                             onShowMessage(msg)
@@ -621,7 +621,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileSecondaryButton(
-                    onClick = { exportJsonLauncher.launch("snapword_backup.json") },
+                    onClick = { exportJsonLauncher.launch("vocabolt_backup.json") },
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Rounded.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -638,13 +638,13 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileSecondaryButton(
-                    onClick = { exportAnkiLauncher.launch("snapword_anki.tsv") },
+                    onClick = { exportAnkiLauncher.launch("vocabolt_anki.tsv") },
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("Anki TSV")
                 }
                 TactileSecondaryButton(
-                    onClick = { exportCsvLauncher.launch("snapword_export.csv") },
+                    onClick = { exportCsvLauncher.launch("vocabolt_export.csv") },
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Rounded.TableView, contentDescription = null, modifier = Modifier.size(16.dp))

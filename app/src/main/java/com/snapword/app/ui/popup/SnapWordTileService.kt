@@ -17,7 +17,7 @@ class SnapWordTileService : TileService() {
         super.onStartListening()
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
-            label = "SnapWord Çevir"
+            label = "VocaBolt Çevir"
             updateTile()
         }
     }

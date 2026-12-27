@@ -34,7 +34,7 @@ class EnrichSweepWorker(
 
         return when (
             EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
-                EnrichExecutor.enrichRow(row, repo, prefs)
+                EnrichExecutor.enrichRow(row, repo, prefs.getApiKey(), prefs.getModel())
             }
         ) {
             SweepOutcome.STOP -> Result.success()

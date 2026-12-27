@@ -220,17 +220,10 @@ class PrefsStore(
         private const val KEY_LAST_BACKUP_AT = "last_backup_at"
         private const val KEY_BACKUP_ERROR = "backup_error"
 
-        const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
-        val SUGGESTED_MODELS = listOf("gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-31b-it")
-        val FALLBACK_MODELS = listOf("gemini-3.5-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash")
+        const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
+        val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS
+        val FALLBACK_MODELS = com.snapword.app.data.remote.ModelCatalog.FALLBACK_MODELS
 
-        private val DEPRECATED_MODELS = setOf(
-            "gemini-2.5-flash",
-            "gemini-2.5-pro",
-            "gemini-2.5-flash-lite",
-            "gemini-2.0-flash",
-            "gemini-2.0-flash-lite",
-            "gemini-3.5-flash"
-        )
+        private val DEPRECATED_MODELS = com.snapword.app.data.remote.ModelCatalog.DEPRECATED_MODELS
     }
 }

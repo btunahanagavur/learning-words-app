@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SnapWord"
-include(":app")
+rootProject.name = "VocaBolt"
+include(":core", ":app", ":desktop")

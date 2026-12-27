@@ -99,7 +99,7 @@ fun StudyHomeScreen(
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "SnapWord",
+                    text = "VocaBolt",
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
                 )
                 Text(
