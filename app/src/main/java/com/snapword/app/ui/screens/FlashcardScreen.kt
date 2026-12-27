@@ -26,9 +26,9 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import com.snapword.app.ui.components.VbChoicePill
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -322,22 +322,21 @@ fun FlashcardScreen(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(
+            VbChoicePill(
+                text = if (state.reverse) "TR → EN" else "EN → TR",
                 selected = state.reverse,
-                onClick = viewModel::toggleReverse,
-                leadingIcon = { Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text(if (state.reverse) "TR → EN" else "EN → TR") }
+                onClick = viewModel::toggleReverse
             )
-            FilterChip(
+            VbChoicePill(
+                text = if (state.practiceMode) "Pratik modu" else "SRS modu",
                 selected = state.practiceMode,
-                onClick = viewModel::togglePractice,
-                label = { Text(if (state.practiceMode) "Pratik Modu" else "SRS Modu") }
+                onClick = viewModel::togglePractice
             )
             state.allTags.forEach { tag ->
-                FilterChip(
+                VbChoicePill(
+                    text = "#$tag",
                     selected = state.selectedTag == tag,
-                    onClick = { viewModel.selectTag(if (state.selectedTag == tag) null else tag) },
-                    label = { Text("#$tag") }
+                    onClick = { viewModel.selectTag(if (state.selectedTag == tag) null else tag) }
                 )
             }
         }

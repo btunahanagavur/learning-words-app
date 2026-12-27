@@ -74,4 +74,21 @@ class DesktopPrefsAndSecretStoreTest {
         assertEquals("Ctrl+Shift+Q", reloaded.settings.value.hotkeySpec)
         assertTrue(reloaded.settings.value.launchOnStartup)
     }
+
+    @Test
+    fun prefsIgnoresLegacyNewPerDayAndDefaultsToUnlimited() {
+        val settingsFile = File(temp.root, "legacy.json")
+        settingsFile.writeText("""{"newPerDay":5,"themeMode":"LIGHT"}""", Charsets.UTF_8)
+        val secretStore = DesktopSecretStore(File(temp.root, "legacy_secret.bin"), MemoryOnlyCipher)
+        val prefs = DesktopPrefsStore(settingsFile, secretStore)
+
+        assertEquals(0, prefs.settings.value.dailyNewLimit)
+        assertFalse(prefs.settings.value.pausedPromptHandled)
+
+        prefs.setDailyNewLimit(10)
+        prefs.setPausedPromptHandled(true)
+        val reloaded = DesktopPrefsStore(settingsFile, secretStore)
+        assertEquals(10, reloaded.settings.value.dailyNewLimit)
+        assertTrue(reloaded.settings.value.pausedPromptHandled)
+    }
 }

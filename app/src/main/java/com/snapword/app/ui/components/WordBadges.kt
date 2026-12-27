@@ -25,7 +25,7 @@ fun PillBadge(
         color = contentColor,
         maxLines = 1,
         modifier = modifier
-            .background(backgroundColor, RoundedCornerShape(999.dp))
+            .background(backgroundColor, RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp)
     )
 }
@@ -36,9 +36,9 @@ fun CefrBadge(level: String, modifier: Modifier = Modifier) {
     if (clean.isEmpty()) return
     val colors = SnapTheme.colors
     val (bg, fg) = when {
-        clean.startsWith("A") -> colors.successSoftBg to colors.successGreen
-        clean.startsWith("B") -> colors.softAccentBg to MaterialTheme.colorScheme.primary
-        else -> colors.violetSoftBg to colors.violetAccent
+        clean.startsWith("A") -> colors.okSoft to colors.ok
+        clean.startsWith("B") -> colors.raised to colors.accentText
+        else -> colors.raised to colors.text
     }
     PillBadge(text = clean, backgroundColor = bg, contentColor = fg, modifier = modifier)
 }

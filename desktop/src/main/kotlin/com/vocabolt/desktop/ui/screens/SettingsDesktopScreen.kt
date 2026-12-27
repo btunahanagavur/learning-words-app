@@ -1,6 +1,5 @@
 package com.vocabolt.desktop.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,21 +9,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -49,10 +48,15 @@ import androidx.compose.ui.unit.dp
 import com.snapword.app.data.local.DictMeta
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.ModelCatalog
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.ThemeMode
 import com.vocabolt.desktop.platform.HotkeySpec
 import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.components.VbButton
+import com.vocabolt.desktop.ui.components.VbChoicePill
+import com.vocabolt.desktop.ui.components.VbTextButton
 import com.vocabolt.desktop.ui.theme.VocaTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.DateFormat
@@ -63,6 +67,7 @@ import javax.swing.filechooser.FileNameExtensionFilter
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsDesktopScreen(appState: DesktopAppState) {
+    val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
     val hotkeyState by appState.hotkeyManager.state.collectAsState()
     val captureDiag by appState.selectionCapturer.lastDiagnostic.collectAsState()
@@ -79,36 +84,29 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
         dictMeta = appState.dictionary.getMeta()
     }
 
-    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.TopCenter) {
+    Box(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 24.dp), contentAlignment = Alignment.TopStart) {
         Column(
-            modifier = Modifier.widthIn(max = 820.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Text("Ayarlar", style = MaterialTheme.typography.headlineLarge)
+            Text("Ayarlar", style = MaterialTheme.typography.headlineLarge, color = c.text)
 
-            // 1. Kısayol & Çeviri
-            SectionCard("Kısayol ve Çeviri") {
+            SettingsSection("Kısayol ve çeviri") {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Global kısayol: ${settings.hotkeySpec}", style = MaterialTheme.typography.titleMedium)
-                        val statusText = when {
-                            hotkeyState.registered -> "Etkin ve hazır"
-                            else -> hotkeyState.errorMessage ?: "Kaydedilmedi"
-                        }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Global kısayol: ${settings.hotkeySpec}", style = MaterialTheme.typography.titleMedium, color = c.text)
                         Text(
-                            statusText,
+                            if (hotkeyState.registered) "Etkin ve hazır" else hotkeyState.errorMessage ?: "Kaydedilmedi",
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (hotkeyState.registered) VocaTheme.colors.successGreen else VocaTheme.colors.streakOrange
+                            color = if (hotkeyState.registered) c.ok else c.accentText
                         )
                         captureDiag?.let { diag ->
-                            Text(
-                                "Son deneme: $diag",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = VocaTheme.colors.subtleText
-                            )
+                            Text("Son deneme: $diag", style = MaterialTheme.typography.bodySmall, color = c.dim)
                         }
                     }
-                    OutlinedButton(
+                    VbButton(
+                        text = if (recordingHotkey) "Tuşlara bas…" else "Kısayol değiştir",
+                        primary = recordingHotkey,
                         onClick = { recordingHotkey = !recordingHotkey },
                         modifier = Modifier.onPreviewKeyEvent { ev ->
                             if (recordingHotkey && ev.type == KeyEventType.KeyDown) {
@@ -126,94 +124,133 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                                 } else false
                             } else false
                         }
-                    ) {
-                        Text(if (recordingHotkey) "Tuşlara bas..." else "Kısayol Değiştir")
-                    }
+                    )
                 }
-                hotkeyWarning?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.dangerRed)
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                hotkeyWarning?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.bad) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     HotkeySpec.PRESETS.forEach { preset ->
-                        FilterChip(
+                        VbChoicePill(
+                            text = preset,
                             selected = settings.hotkeySpec == preset,
                             onClick = {
-                                HotkeySpec.parse(preset)?.let {
-                                    hotkeyWarning = appState.applyHotkey(it)
-                                }
-                            },
-                            label = { Text(preset) }
+                                HotkeySpec.parse(preset)?.let { hotkeyWarning = appState.applyHotkey(it) }
+                            }
                         )
                     }
                 }
-                ToggleRow("Otomatik kaydet", "Çevirdiğin kelimeler doğrudan deftere eklenir", settings.autoSave, appState.prefs::setAutoSave)
+                ToggleRow("Otomatik kaydet", "Çevirdiğin kelimeler doğrudan sıraya eklenir (sık işlev sözcükleri hariç)", settings.autoSave, appState.prefs::setAutoSave)
                 ToggleRow("Çevrimiçi zenginleştirme", "Örnek cümle ve Gemini AI ile detayları tamamla", settings.onlineEnrichment, appState.prefs::setOnlineEnrichment)
                 ToggleRow("Otomatik seslendirme", "Kelime açıldığında İngilizce telaffuzu çal", settings.autoSpeak, appState.prefs::setAutoSpeak)
-                Text("Konuşma hızı: ${"%.1f".format(settings.speechRate)}×", style = MaterialTheme.typography.labelMedium)
+                Text("Konuşma hızı: ${"%.1f".format(settings.speechRate)}×", style = MaterialTheme.typography.labelMedium, color = c.dim)
                 Slider(
                     value = settings.speechRate,
                     onValueChange = appState.prefs::setSpeechRate,
-                    valueRange = 0.6f..1.4f
+                    valueRange = 0.6f..1.4f,
+                    colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.raised)
                 )
             }
 
-            // 2. Gemini AI (İsteğe bağlı)
-            SectionCard("Gemini AI (İsteğe Bağlı)") {
+            SettingsSection("Günlük oturum") {
+                Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(8, 12, 20, 30).forEach { n ->
+                        VbChoicePill("$n", selected = settings.sessionSize == n, onClick = { appState.prefs.setSessionSize(n) })
+                    }
+                }
+                Text("Günlük yeni kelime sınırı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0, 5, 10, 20).forEach { n ->
+                        VbChoicePill(
+                            text = if (n == 0) "Sınırsız" else "$n",
+                            selected = settings.dailyNewLimit == n,
+                            onClick = { appState.prefs.setDailyNewLimit(n) }
+                        )
+                    }
+                }
+                ToggleRow("Yazma soruları", "Kapalıyken tüm sorular seçmeli olur", settings.typingQuestions, appState.prefs::setTypingQuestions)
+                Text("Günlük hedef: ${settings.dailyGoal} tekrar", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                Slider(
+                    value = settings.dailyGoal.toFloat(),
+                    onValueChange = { appState.prefs.setDailyGoal(it.toInt()) },
+                    valueRange = 5f..50f,
+                    colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.raised)
+                )
+            }
+
+            SettingsSection("Gemini AI (isteğe bağlı)") {
                 Text(
                     when {
                         settings.apiKeyError -> "Anahtar çözülemedi; yeniden gir."
-                        settings.apiKeyMemoryOnly -> "Linux/test ortamı: anahtar yalnızca bellekte tutulur, diske yazılmaz."
+                        settings.apiKeyMemoryOnly -> "Test/Linux ortamı: anahtar yalnızca bellekte tutulur."
                         settings.hasApiKey -> "Anahtar Windows DPAPI ile şifrelenerek saklanıyor."
                         else -> "Ücretsiz Gemini API anahtarı eklersen bağlama duyarlı anlam ve örnekler üretilir."
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (settings.apiKeyError) VocaTheme.colors.dangerRed else VocaTheme.colors.subtleText
+                    color = if (settings.apiKeyError) c.bad else c.dim
                 )
                 OutlinedTextField(
                     value = apiKeyInput,
                     onValueChange = { apiKeyInput = it },
-                    label = { Text("Gemini API Anahtarı") },
+                    label = { Text("Gemini API anahtarı") },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
+                    shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.accent,
+                        unfocusedBorderColor = c.line,
+                        focusedTextColor = c.text,
+                        unfocusedTextColor = c.text,
+                        cursorColor = c.accent
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        val saved = appState.prefs.setApiKey(apiKeyInput)
-                        apiKeyInput = ""
-                        testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
-                        appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
-                            appState.repository.requeueFailed()
-                            appState.enrichScheduler.clearRateLimitCooldown()
-                            appState.enrichScheduler.triggerSweep(includeRecent = true)
-                        }
-                    }, enabled = apiKeyInput.isNotBlank()) { Text("Kaydet") }
-                    OutlinedButton(onClick = {
-                        val key = appState.prefs.getApiKey()
-                        scope.launch {
-                            testResult = "Test ediliyor..."
-                            runCatching {
-                                GeminiTranslator.testConnection(key, appState.prefs.getModel())
-                            }.onSuccess {
-                                testResult = "Bağlantı başarılı: $it"
-                            }.onFailure {
-                                if (it is kotlinx.coroutines.CancellationException) throw it
-                                testResult = it.message ?: "Bağlantı başarısız."
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    VbButton(
+                        text = "Kaydet",
+                        enabled = apiKeyInput.isNotBlank(),
+                        onClick = {
+                            val saved = appState.prefs.setApiKey(apiKeyInput)
+                            apiKeyInput = ""
+                            testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
+                            appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
+                                appState.repository.requeueFailed()
+                                appState.enrichScheduler.clearRateLimitCooldown()
+                                appState.enrichScheduler.triggerSweep(includeRecent = true)
                             }
                         }
-                    }, enabled = settings.hasApiKey) { Text("Bağlantıyı Test Et") }
+                    )
+                    VbButton(
+                        text = "Bağlantıyı test et",
+                        primary = false,
+                        enabled = settings.hasApiKey,
+                        onClick = {
+                            val key = appState.prefs.getApiKey()
+                            scope.launch {
+                                testResult = "Test ediliyor…"
+                                runCatching {
+                                    GeminiTranslator.testConnection(key, appState.prefs.getModel())
+                                }.onSuccess {
+                                    testResult = "Bağlantı başarılı: $it"
+                                }.onFailure {
+                                    if (it is CancellationException) throw it
+                                    testResult = it.message ?: "Bağlantı başarısız."
+                                }
+                            }
+                        }
+                    )
                     if (settings.hasApiKey) {
-                        TextButton(onClick = {
+                        VbTextButton("Sil", destructive = true, onClick = {
                             appState.prefs.setApiKey("")
                             testResult = "API anahtarı silindi."
-                        }) { Text("Sil") }
+                        })
                     }
                 }
-                testResult?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText) }
-                Text("Model", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                testResult?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.dim) }
+                Text("Model", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ModelCatalog.SUGGESTED_MODELS.forEach { model ->
-                        FilterChip(
+                        VbChoicePill(
+                            text = model,
                             selected = settings.model == model,
                             onClick = {
                                 appState.prefs.setModel(model)
@@ -222,81 +259,54 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                                     appState.enrichScheduler.clearRateLimitCooldown()
                                     appState.enrichScheduler.triggerSweep(includeRecent = true)
                                 }
-                            },
-                            label = { Text(model) }
+                            }
                         )
                     }
                 }
             }
 
-            // 3. Günlük Oturum
-            SectionCard("Günlük Oturum") {
-                Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(8, 12, 20, 30).forEach { n ->
-                        FilterChip(selected = settings.sessionSize == n, onClick = { appState.prefs.setSessionSize(n) }, label = { Text("$n") })
-                    }
-                }
-                Text("Günde en fazla yeni kelime", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0, 3, 5, 10, 20).forEach { n ->
-                        FilterChip(selected = settings.newPerDay == n, onClick = { appState.prefs.setNewPerDay(n) }, label = { Text("$n") })
-                    }
-                }
-                ToggleRow("Yazma soruları", "Kapalıyken tüm sorular seçmeli olur", settings.typingQuestions, appState.prefs::setTypingQuestions)
-                Text("Günlük hedef: ${settings.dailyGoal} tekrar", style = MaterialTheme.typography.labelMedium)
-                Slider(
-                    value = settings.dailyGoal.toFloat(),
-                    onValueChange = { appState.prefs.setDailyGoal(it.toInt()) },
-                    valueRange = 5f..50f
-                )
-            }
-
-            // 4. Telefonla Aktarma ve Yedekleme
-            SectionCard("Telefonla Elle Aktarma ve Yedekleme") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
+            SettingsSection("Aktarma ve yedekleme") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VbButton("JSON dışa aktar", primary = true, onClick = {
                         chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
+                            appState.launchAction("Dosya yazılamadı.") {
                                 val count = appState.backupService.exportJsonToFile(file)
                                 appState.showToast("$count kelime JSON olarak dışa aktarıldı.")
                             }
                         }
-                    }) { Text("JSON Dışa Aktar") }
-                    OutlinedButton(onClick = {
+                    })
+                    VbButton("JSON içe aktar", primary = false, onClick = {
                         chooseOpenFile("json", "JSON Yedek (*.json)")?.let { file ->
                             appState.launchAction("Yedek okunamadı.") {
                                 runCatching { appState.backupService.importBackupFromFile(file) }
                                     .onSuccess { (stats, safety) ->
-                                        val safetyNote = if (safety != null) " (Önce güvenlik yedeği alındı)" else ""
-                                        appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar eklendi$safetyNote.")
+                                        val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
+                                        appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar$note.")
                                     }
                                     .onFailure {
-                                        if (it is kotlinx.coroutines.CancellationException) throw it
+                                        if (it is CancellationException) throw it
                                         appState.showToast(it.message ?: "Yedek okunamadı.")
                                     }
                             }
                         }
-                    }) { Text("JSON İçe Aktar") }
-                    OutlinedButton(onClick = {
+                    })
+                    VbButton("Anki TSV", primary = false, onClick = {
                         chooseSaveFile("vocabolt_anki.tsv", "tsv", "Anki TSV (*.tsv)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
-                                val c = appState.backupService.exportAnkiToFile(file)
-                                appState.showToast("$c kelime Anki TSV olarak kaydedildi.")
+                            appState.launchAction("Dosya yazılamadı.") {
+                                val count = appState.backupService.exportAnkiToFile(file)
+                                appState.showToast("$count kelime Anki TSV olarak kaydedildi.")
                             }
                         }
-                    }) { Text("Anki TSV") }
-                    OutlinedButton(onClick = {
+                    })
+                    VbButton("CSV", primary = false, onClick = {
                         chooseSaveFile("vocabolt_export.csv", "csv", "CSV (*.csv)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
-                                val c = appState.backupService.exportCsvToFile(file)
-                                appState.showToast("$c kelime CSV olarak kaydedildi.")
+                            appState.launchAction("Dosya yazılamadı.") {
+                                val count = appState.backupService.exportCsvToFile(file)
+                                appState.showToast("$count kelime CSV olarak kaydedildi.")
                             }
                         }
-                    }) { Text("CSV") }
+                    })
                 }
-
-                // Haftalık otomatik yedek
                 Text(
                     when {
                         settings.backupFolder.isBlank() -> "Haftalık otomatik yedek kapalı (son 4 kopya saklanır)."
@@ -304,114 +314,101 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         else -> "Son otomatik yedek: ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(settings.lastBackupAt))}"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = VocaTheme.colors.subtleText
+                    color = c.dim
                 )
                 if (settings.backupError.isNotBlank()) {
-                    Text(settings.backupError, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.dangerRed)
+                    Text(settings.backupError, style = MaterialTheme.typography.bodySmall, color = c.bad)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
-                        chooseFolder()?.let { dir ->
-                            appState.prefs.setBackupFolder(dir.absolutePath)
-                            appState.launchAction("Yedek alınamadı.") {
-                                if (appState.backupService.runAutoBackupNow()) {
-                                    appState.showToast("Otomatik yedek açıldı ve ilk kopya alındı.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    VbButton(
+                        text = if (settings.backupFolder.isBlank()) "Otomatik yedek klasörü seç" else "Klasörü değiştir",
+                        primary = false,
+                        onClick = {
+                            chooseFolder()?.let { dir ->
+                                appState.prefs.setBackupFolder(dir.absolutePath)
+                                appState.launchAction("Yedek alınamadı.") {
+                                    if (appState.backupService.runAutoBackupNow()) {
+                                        appState.showToast("Otomatik yedek açıldı ve ilk kopya alındı.")
+                                    }
                                 }
                             }
                         }
-                    }) { Text(if (settings.backupFolder.isBlank()) "Otomatik Yedek Klasörü Seç" else "Klasörü Değiştir") }
+                    )
                     if (settings.backupFolder.isNotBlank()) {
-                        TextButton(onClick = {
+                        VbTextButton("Şimdi yedekle", onClick = {
                             appState.launchAction("Yedek alınamadı.") {
                                 val ok = appState.backupService.runAutoBackupNow()
                                 appState.showToast(if (ok) "Otomatik yedek alındı." else "Yedek alınamadı.")
                             }
-                        }) { Text("Şimdi yedekle") }
-                        TextButton(onClick = { appState.prefs.setBackupFolder("") }) { Text("Kapat") }
-                    }
-                }
-
-                // Plan §6'daki açık sınırlamalar
-                Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Elle aktarma sınırları", style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            "• Yeni kelimeler ve daha yeni tekrar ilerlemesi karşıya geçer.\n" +
-                                "• Silinen kelime karşı cihazda silinmez, sonraki aktarımda geri gelebilir.\n" +
-                                "• İki cihazda da olan kelimenin anlamını düzenlersen değişiklik karşı tarafa geçmez.\n" +
-                                "• Aynı gün aynı kelimeyi iki cihazda çalışma. Yalnızca son tekrarın ilerlemesi kalır.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VocaTheme.colors.subtleText
-                        )
+                        })
+                        VbTextButton("Kapat", destructive = true, onClick = { appState.prefs.setBackupFolder("") })
                     }
                 }
             }
 
-            // 5. Sistem ve Görünüm
-            SectionCard("Sistem ve Görünüm") {
+            SettingsSection("Sistem ve görünüm") {
                 ToggleRow("Windows ile başlat", "Oturum açınca tepside sessizce hazır bekler", settings.launchOnStartup, appState::setLaunchOnStartup)
-                Text("Tema", style = MaterialTheme.typography.labelMedium)
+                Text("Tema", style = MaterialTheme.typography.labelMedium, color = c.dim)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemeMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = settings.themeMode == mode,
-                            onClick = { appState.prefs.setThemeMode(mode) },
-                            label = { Text(mode.label) }
-                        )
+                        VbChoicePill(mode.label, selected = settings.themeMode == mode, onClick = { appState.prefs.setThemeMode(mode) })
                     }
                 }
                 dictMeta?.let { meta ->
                     Text(
                         if (meta.error != null) "Sözlük hatası: ${meta.error}"
-                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · Sürüm ${meta.version} · Veri klasörü: ${appState.paths.rootDir.absolutePath}",
+                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · sürüm ${meta.version}\nVeri klasörü: ${appState.paths.rootDir.absolutePath}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = VocaTheme.colors.subtleText
+                        color = c.dim
                     )
                 }
             }
 
             crashText?.let { log ->
-                SectionCard("Son Çökme Kaydı") {
-                    Text(
-                        "Kayıt yalnızca bilgisayarında duruyor, hiçbir yere gönderilmez.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = VocaTheme.colors.subtleText
-                    )
-                    Text(log.take(1200), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = {
+                SettingsSection("Son çökme kaydı") {
+                    Text("Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez.", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                    Text(log.take(1200), style = MaterialTheme.typography.bodySmall, color = c.text)
+                    VbTextButton("Kaydı sil", destructive = true, onClick = {
                         appState.crashLog.clear()
                         crashText = null
-                    }) { Text("Kaydı Sil") }
+                    })
                 }
             }
-            Spacer(Modifier.padding(bottom = 12.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            content()
-        }
+private fun SettingsSection(title: String, content: @Composable () -> Unit) {
+    val c = VocaTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = c.text)
+        content()
+        Spacer(Modifier.height(4.dp))
+        HorizontalDivider(color = c.line, thickness = 1.dp)
     }
 }
 
 @Composable
 private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val c = VocaTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.text)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.dim)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.onAccent,
+                checkedTrackColor = c.accent,
+                uncheckedThumbColor = c.dim,
+                uncheckedTrackColor = c.raised,
+                uncheckedBorderColor = c.line
+            )
+        )
     }
 }
 

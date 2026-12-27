@@ -13,167 +13,143 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.sp
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.ThemeMode
 
-val Indigo500 = Color(0xFF5B4DF7)
-val Indigo600 = Color(0xFF4536E0)
-val Indigo400 = Color(0xFF8175FF)
-val Indigo300 = Color(0xFFA69CFF)
-val IndigoSoftLight = Color(0xFFEEECFF)
-val IndigoSoftDark = Color(0xFF232048)
+val FigtreeFontFamily = FontFamily(
+    Font("fonts/figtree_regular.ttf", FontWeight.Normal),
+    Font("fonts/figtree_medium.ttf", FontWeight.Medium),
+    Font("fonts/figtree_semibold.ttf", FontWeight.SemiBold),
+    Font("fonts/figtree_bold.ttf", FontWeight.Bold),
+    Font("fonts/figtree_extrabold.ttf", FontWeight.ExtraBold)
+)
 
-val Emerald500 = Color(0xFF16A34A)
-val Emerald400 = Color(0xFF22C55E)
-val EmeraldSoftLight = Color(0xFFDCFCE7)
-val EmeraldSoftDark = Color(0xFF102E1C)
-
-val Amber500 = Color(0xFFF59E0B)
-val Amber600 = Color(0xFFD97706)
-val AmberSoftLight = Color(0xFFFEF3C7)
-val AmberSoftDark = Color(0xFF36270B)
-
-val Coral500 = Color(0xFFEF4444)
-val CoralSoftLight = Color(0xFFFEE2E2)
-val CoralSoftDark = Color(0xFF381616)
-
-val Sky500 = Color(0xFF0EA5E9)
-val SkySoftLight = Color(0xFFE0F2FE)
-val SkySoftDark = Color(0xFF0F2A3A)
-
-val LightBg = Color(0xFFF7F8FC)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFEEF1F7)
-val LightBorder = Color(0xFFE1E6F0)
-val LightTextPrimary = Color(0xFF111827)
-val LightTextSecondary = Color(0xFF5A6577)
-
-val DarkBg = Color(0xFF0F121A)
-val DarkSurface = Color(0xFF171B26)
-val DarkSurfaceVariant = Color(0xFF222838)
-val DarkBorder = Color(0xFF2D354A)
-val DarkTextPrimary = Color(0xFFF3F4F6)
-val DarkTextSecondary = Color(0xFF9BA5B8)
-
-val AmoledBg = Color(0xFF000000)
-val AmoledSurface = Color(0xFF101218)
-val AmoledSurfaceVariant = Color(0xFF1A1D26)
-val AmoledBorder = Color(0xFF252A38)
+/** Fonetik/IPA satırı tüm glifleri doğru çizmek için sistem fontunu kullanır. */
+val IpaFontFamily = FontFamily.SansSerif
 
 @Immutable
 data class VocaColors(
     val isDark: Boolean,
-    val cardBorder: Color,
-    val streakOrange: Color,
-    val streakSoftBg: Color,
-    val successGreen: Color,
-    val successSoftBg: Color,
-    val dangerRed: Color,
-    val dangerSoftBg: Color,
-    val infoSky: Color,
-    val infoSoftBg: Color,
-    val softAccentBg: Color,
-    val subtleText: Color
+    val bg: Color,
+    val panel: Color,
+    val raised: Color,
+    val line: Color,
+    val text: Color,
+    val dim: Color,
+    val accent: Color,
+    val accentHover: Color,
+    val accentText: Color,
+    val onAccent: Color,
+    val ok: Color,
+    val okSoft: Color,
+    val bad: Color,
+    val badSoft: Color,
+    val bgArgb: Long,
+    val lineArgb: Long,
+    val panelArgb: Long
 )
 
-private val LightVocaColors = VocaColors(
-    isDark = false,
-    cardBorder = LightBorder,
-    streakOrange = Amber600,
-    streakSoftBg = AmberSoftLight,
-    successGreen = Emerald500,
-    successSoftBg = EmeraldSoftLight,
-    dangerRed = Coral500,
-    dangerSoftBg = CoralSoftLight,
-    infoSky = Sky500,
-    infoSoftBg = SkySoftLight,
-    softAccentBg = IndigoSoftLight,
-    subtleText = LightTextSecondary
+private fun paletteToColors(p: DesignTokens.Palette, isDark: Boolean) = VocaColors(
+    isDark = isDark,
+    bg = Color(p.bg),
+    panel = Color(p.panel),
+    raised = Color(p.raised),
+    line = Color(p.line),
+    text = Color(p.text),
+    dim = Color(p.dim),
+    accent = Color(p.accent),
+    accentHover = Color(p.accentHover),
+    accentText = Color(p.accentText),
+    onAccent = Color(p.onAccent),
+    ok = Color(p.ok),
+    okSoft = Color(p.okSoft),
+    bad = Color(p.bad),
+    badSoft = Color(p.badSoft),
+    bgArgb = p.bg,
+    lineArgb = p.line,
+    panelArgb = p.panel
 )
 
-private val DarkVocaColors = VocaColors(
-    isDark = true,
-    cardBorder = DarkBorder,
-    streakOrange = Amber500,
-    streakSoftBg = AmberSoftDark,
-    successGreen = Emerald400,
-    successSoftBg = EmeraldSoftDark,
-    dangerRed = Coral500,
-    dangerSoftBg = CoralSoftDark,
-    infoSky = Sky500,
-    infoSoftBg = SkySoftDark,
-    softAccentBg = IndigoSoftDark,
-    subtleText = DarkTextSecondary
-)
+private val LightVocaColors = paletteToColors(DesignTokens.Light, isDark = false)
+private val DarkVocaColors = paletteToColors(DesignTokens.Dark, isDark = true)
+private val AmoledVocaColors = paletteToColors(DesignTokens.Amoled, isDark = true)
 
-private val AmoledVocaColors = DarkVocaColors.copy(cardBorder = AmoledBorder)
-
-private val LightScheme = lightColorScheme(
-    primary = Indigo500,
-    onPrimary = Color.White,
-    primaryContainer = IndigoSoftLight,
-    onPrimaryContainer = Indigo600,
-    secondary = Indigo500,
-    onSecondary = Color.White,
-    tertiary = Amber500,
+private fun buildLightScheme(c: VocaColors) = lightColorScheme(
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    primaryContainer = c.raised,
+    onPrimaryContainer = c.accentText,
+    secondary = c.text,
+    onSecondary = c.panel,
+    tertiary = c.ok,
     onTertiary = Color.White,
-    background = LightBg,
-    onBackground = LightTextPrimary,
-    surface = LightSurface,
-    onSurface = LightTextPrimary,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightTextSecondary,
-    outline = LightBorder,
-    error = Coral500,
+    background = c.bg,
+    onBackground = c.text,
+    surface = c.panel,
+    onSurface = c.text,
+    surfaceVariant = c.raised,
+    onSurfaceVariant = c.dim,
+    outline = c.line,
+    outlineVariant = c.line,
+    error = c.bad,
     onError = Color.White
 )
 
-private val DarkScheme = darkColorScheme(
-    primary = Indigo400,
-    onPrimary = Color(0xFF110C3A),
-    primaryContainer = IndigoSoftDark,
-    onPrimaryContainer = Indigo300,
-    secondary = Indigo400,
-    onSecondary = Color(0xFF110C3A),
-    tertiary = Amber500,
-    onTertiary = Color(0xFF281800),
-    background = DarkBg,
-    onBackground = DarkTextPrimary,
-    surface = DarkSurface,
-    onSurface = DarkTextPrimary,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkTextSecondary,
-    outline = DarkBorder,
-    error = Coral500,
+private fun buildDarkScheme(c: VocaColors) = darkColorScheme(
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    primaryContainer = c.raised,
+    onPrimaryContainer = c.accentText,
+    secondary = c.text,
+    onSecondary = c.bg,
+    tertiary = c.ok,
+    onTertiary = Color(0xFF0A1F10),
+    background = c.bg,
+    onBackground = c.text,
+    surface = c.panel,
+    onSurface = c.text,
+    surfaceVariant = c.raised,
+    onSurfaceVariant = c.dim,
+    outline = c.line,
+    outlineVariant = c.line,
+    error = c.bad,
     onError = Color.White
 )
 
-private val AmoledScheme = DarkScheme.copy(
-    background = AmoledBg,
-    surface = AmoledSurface,
-    surfaceVariant = AmoledSurfaceVariant,
-    outline = AmoledBorder
-)
+private val LightScheme = buildLightScheme(LightVocaColors)
+private val DarkScheme = buildDarkScheme(DarkVocaColors)
+private val AmoledScheme = buildDarkScheme(AmoledVocaColors)
 
 private val VocaTypography = Typography(
-    headlineLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp),
-    headlineMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp),
-    headlineSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 24.sp),
-    titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
-    titleMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
-    titleSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
-    bodyLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
-    bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
-    bodySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
-    labelLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp),
-    labelMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp)
+    displayLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = 72.sp, lineHeight = 72.sp, letterSpacing = (-2.5).sp),
+    displaySmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.6).sp),
+    headlineLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.5).sp),
+    headlineMedium = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.3).sp),
+    headlineSmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
+    titleLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
+    titleMedium = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
+    titleSmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
+    bodyLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
+    bodyMedium = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
+    labelLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+    labelSmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp)
 )
 
-val LocalVocaColors = staticCompositionLocalOf { LightVocaColors }
+val LocalVocaColors = staticCompositionLocalOf { DarkVocaColors }
 
 object VocaTheme {
     val colors: VocaColors
         @Composable get() = LocalVocaColors.current
+}
+
+fun resolveIsDark(themeMode: ThemeMode, systemDark: Boolean): Boolean = when (themeMode) {
+    ThemeMode.SYSTEM -> systemDark
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK, ThemeMode.AMOLED -> true
 }
 
 @Composable
@@ -181,11 +157,7 @@ fun VocaBoltTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
-    val dark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK, ThemeMode.AMOLED -> true
-    }
+    val dark = resolveIsDark(themeMode, isSystemInDarkTheme())
     val scheme = when {
         !dark -> LightScheme
         themeMode == ThemeMode.AMOLED -> AmoledScheme

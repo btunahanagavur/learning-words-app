@@ -87,14 +87,14 @@ object Srs {
     }
 
     fun dueLabel(entry: WordEntry, now: Long = System.currentTimeMillis()): String {
-        if (entry.suspended) return "Askıda"
+        if (entry.suspended) return "Tekrarda yok"
         val diff = entry.dueAt - now
-        if (diff <= 0) return "Tekrar zamanı"
+        if (diff <= 0) return "Sırada"
         if (entry.learned) return "Öğrenildi"
         val days = (diff / DAY_MS).toInt()
         return when {
-            days == 0 -> "Bugün tekrar"
-            days == 1 -> "Yarın tekrar"
+            days == 0 -> "Bugün"
+            days == 1 -> "Yarın"
             else -> "$days gün sonra"
         }
     }

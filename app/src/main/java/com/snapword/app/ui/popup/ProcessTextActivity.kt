@@ -34,7 +34,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -44,7 +43,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,6 +78,8 @@ import com.snapword.app.ui.components.PillBadge
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
 import com.snapword.app.ui.components.TurkishChoices
+import com.snapword.app.ui.components.VbChoicePill
+import com.snapword.app.ui.theme.IpaFontFamily
 import com.snapword.app.ui.theme.SnapTheme
 import com.snapword.app.ui.theme.SnapWordTheme
 import com.snapword.app.worker.EnrichSweepWorker
@@ -303,26 +303,19 @@ private fun PopupSheetContent(
                             }
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 uiState.pickableWords.forEach { token ->
-                                    FilterChip(
+                                    VbChoicePill(
+                                        text = token,
                                         selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
-                                        onClick = { onSelectWord(token) },
-                                        label = { Text(token) }
+                                        onClick = { onSelectWord(token) }
                                     )
                                 }
-                                FilterChip(
+                                VbChoicePill(
+                                    text = "Tümünü çevir",
                                     selected = uiState.sentenceMode,
-                                    onClick = onTranslateSentence,
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Rounded.Translate,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    },
-                                    label = { Text("Tümünü çevir") }
+                                    onClick = onTranslateSentence
                                 )
                             }
                         }
@@ -364,7 +357,7 @@ private fun PopupSheetContent(
                                 placeholder = { Text("Örn: resilient, give up...") },
                                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                                 singleLine = true,
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(6.dp),
                                 modifier = Modifier.fillMaxWidth()
                             )
                             TactileButton(
@@ -372,8 +365,7 @@ private fun PopupSheetContent(
                                 enabled = manualBoxText.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Text("Çevir & Kaydet")
+                                Text("Çevir ve kaydet")
                             }
                         }
 
@@ -555,9 +547,11 @@ private fun PopupSheetContent(
 
                     // Sticky bottom action bar (P2-4)
                     if (showStickyWordFooter) {
+                        val readyEvent = uiState.event as? LookupEvent.Ready
                         HorizontalDivider(color = colors.cardBorder.copy(alpha = 0.7f))
                         PopupStickyFooter(
                             autoSave = autoSave,
+                            skippedAutoSave = readyEvent?.skippedAutoSave == true,
                             savedManually = uiState.savedManually,
                             undone = uiState.undone,
                             onSaveManual = onSaveManual,
@@ -608,7 +602,7 @@ private fun PopupWordDetails(
             if (meta.isNotEmpty()) {
                 Text(
                     text = meta,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = IpaFontFamily),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -734,6 +728,7 @@ private fun PopupWordDetails(
 @Composable
 private fun PopupStickyFooter(
     autoSave: Boolean,
+    skippedAutoSave: Boolean,
     savedManually: Boolean,
     undone: Boolean,
     onSaveManual: () -> Unit,
@@ -741,6 +736,7 @@ private fun PopupStickyFooter(
     onDismiss: () -> Unit
 ) {
     val colors = SnapTheme.colors
+    val effectivelySaved = (autoSave && !skippedAutoSave) || savedManually
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -748,7 +744,7 @@ private fun PopupStickyFooter(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (autoSave || savedManually) {
+        if (effectivelySaved) {
             if (!undone) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -761,7 +757,7 @@ private fun PopupStickyFooter(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "Defterine kaydedildi",
+                        text = "Sıraya eklendi",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.successGreen
                     )
@@ -774,12 +770,12 @@ private fun PopupStickyFooter(
                 if (!undone) {
                     TactileSecondaryButton(onClick = onUndo, modifier = Modifier.weight(1f)) {
                         Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Geri Al")
+                        Text("Geri al")
                     }
                 } else {
                     TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Tekrar Kaydet")
+                        Text("Tekrar kaydet")
                     }
                 }
                 TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
@@ -787,6 +783,13 @@ private fun PopupStickyFooter(
                 }
             }
         } else {
+            if (skippedAutoSave) {
+                Text(
+                    text = "Sık kullanılan sözcük · otomatik kaydedilmedi",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.dim
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -795,8 +798,7 @@ private fun PopupStickyFooter(
                     Text("Kapat")
                 }
                 TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Defterime Kaydet")
+                    Text("Kaydet")
                 }
             }
         }

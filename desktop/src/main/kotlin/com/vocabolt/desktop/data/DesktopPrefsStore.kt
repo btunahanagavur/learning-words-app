@@ -26,7 +26,8 @@ private data class DesktopPrefsDto(
     val themeMode: String = ThemeMode.SYSTEM.name,
     val dailyGoal: Int = 10,
     val sessionSize: Int = 12,
-    val newPerDay: Int = 5,
+    val dailyNewLimit: Int = 0,
+    val pausedPromptHandled: Boolean = false,
     val typingQuestions: Boolean = true,
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
@@ -49,7 +50,8 @@ data class DesktopSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dailyGoal: Int = 10,
     val sessionSize: Int = 12,
-    val newPerDay: Int = 5,
+    val dailyNewLimit: Int = 0,
+    val pausedPromptHandled: Boolean = false,
     val typingQuestions: Boolean = true,
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
@@ -106,7 +108,8 @@ class DesktopPrefsStore(
             themeMode = themeMode,
             dailyGoal = dto.dailyGoal.coerceIn(5, 50),
             sessionSize = dto.sessionSize.coerceIn(6, 30),
-            newPerDay = dto.newPerDay.coerceIn(0, 20),
+            dailyNewLimit = dto.dailyNewLimit.coerceIn(0, 50),
+            pausedPromptHandled = dto.pausedPromptHandled,
             typingQuestions = dto.typingQuestions,
             backupFolder = dto.backupFolder,
             lastBackupAt = dto.lastBackupAt,
@@ -141,7 +144,8 @@ class DesktopPrefsStore(
             themeMode = s.themeMode.name,
             dailyGoal = s.dailyGoal,
             sessionSize = s.sessionSize,
-            newPerDay = s.newPerDay,
+            dailyNewLimit = s.dailyNewLimit,
+            pausedPromptHandled = s.pausedPromptHandled,
             typingQuestions = s.typingQuestions,
             backupFolder = s.backupFolder,
             lastBackupAt = s.lastBackupAt,
@@ -199,7 +203,8 @@ class DesktopPrefsStore(
     fun setThemeMode(mode: ThemeMode) = updateAndPersist { it.copy(themeMode = mode) }
     fun setDailyGoal(goal: Int) = updateAndPersist { it.copy(dailyGoal = goal.coerceIn(5, 50)) }
     fun setSessionSize(size: Int) = updateAndPersist { it.copy(sessionSize = size.coerceIn(6, 30)) }
-    fun setNewPerDay(count: Int) = updateAndPersist { it.copy(newPerDay = count.coerceIn(0, 20)) }
+    fun setDailyNewLimit(count: Int) = updateAndPersist { it.copy(dailyNewLimit = count.coerceIn(0, 50)) }
+    fun setPausedPromptHandled(handled: Boolean) = updateAndPersist { it.copy(pausedPromptHandled = handled) }
     fun setTypingQuestions(v: Boolean) = updateAndPersist { it.copy(typingQuestions = v) }
     fun setBackupFolder(path: String) = updateAndPersist { it.copy(backupFolder = path, backupError = "") }
     fun setBackupSuccess(at: Long) = updateAndPersist { it.copy(lastBackupAt = at, backupError = "") }

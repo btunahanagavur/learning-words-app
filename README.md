@@ -4,16 +4,16 @@
 
 ## Modüller
 
-- **`:core`** — Saf Kotlin/JVM ortak motor (`domain/`, `domain/study/`, `data/remote/`, `DictionaryQueries`, `WordStore`, `WordRepository`, `TranslationPipeline`, `EnrichExecutor`, `DailySessionController`, `LookupController`). Sıfır Android bağımlılığı.
-- **`:app`** — Android **v5.1** (`com.vocabolt.app`), Jetpack Compose + Material 3, Room v3 + FTS4, Keystore AES-256-GCM, Quick Settings karesi, ana ekran widget'ı ve haftalık doğrulanmış SAF yedekleme.
-- **`:desktop`** — Windows PC **v1.0** (`%LOCALAPPDATA%\VocaBoltData\`), Compose Multiplatform Desktop, `sqlite-jdbc` (Room v3 şeması ve FTS4 tetikleyicileriyle birebir uyumlu), JNA `RegisterHotKey`, güvenli çok biçimli pano yakalama, PDF tire/satır sonu/ligatür temizleyici (`CopiedText`), çevrimdışı yazım önerileri (`SpellSuggester`), Windows DPAPI API anahtarı şifreleme ve Windows yerleşik seslendirme (kalıcı PowerShell stdin SAPI).
+- **`:core`** — Saf Kotlin/JVM ortak motor (`design/DesignTokens`, `domain/` — `WordStatus`, `FunctionWords`, `Srs`, `BackupManager`, `CopiedText`, `SpellSuggester`, `domain/study/`, `data/remote/`, `DictionaryQueries`, `WordStore`, `WordRepository` toplu işlem & geri alma, `TranslationPipeline`, `EnrichExecutor`, `DailySessionController`, `LookupController`). Sıfır Android bağımlılığı.
+- **`:app`** — Android **v5.1** (`com.vocabolt.app`), Jetpack Compose + Figtree + nötr kömür/`#FFC531` tasarım sistemi, Room v3 + FTS4, Keystore AES-256-GCM, Quick Settings karesi, ana ekran widget'ı, durum sekmeleri, uzun basma toplu seçim ve haftalık doğrulanmış SAF yedekleme.
+- **`:desktop`** — Windows PC **v1.0** (`%LOCALAPPDATA%\VocaBoltData\`), Logi Options+ tarzı birleşik çerçevesiz pencere (doğal Aero Snap, DWM gölge ve canlı koyu/açık tema), Figtree + kömür/`#FFC531` arayüz, 200dp metin kenar çubuğu, `sqlite-jdbc` (Room v3 + FTS4 uyumlu), JNA `RegisterHotKey`, çoklu seçim & toplu işlem çubuğu, güvenli pano yakalama, PDF metin temizleyici, çevrimdışı yazım önerileri, Windows DPAPI ve SAPI TTS.
 
 ## Windows PC 1.0 Kısayolları
 
 - **Global kısayol:** `Ctrl+Shift+Space` (Edge, PDF, Word vb. seç → imlecin yanında çevir; Ayarlar'dan değiştirilebilir)
-- **Oturum (`Bugünkü 5 dakikan`):** `1`–`4` şık seç, `Enter` onayla/ilerle, `F1` ipucu, `Space` anlamı göster, `Esc` çık
-- **Defter:** `Ctrl+F` arama kutusuna odaklan, `Esc` aramayı temizle
-- **Hızlı Çeviri penceresi:** `1`–`6` Türkçe aday veya yazım önerisi seç, `Esc` veya dışarı tıklama ile kapat
+- **Oturum:** `1`–`4` şık seç, `Enter` onayla/ilerle, `F1` ipucu, `Space` anlamı göster, `Esc` çık
+- **Defter:** `Ctrl+F` arama kutusuna odaklan, `Ctrl+tık` çoklu seç, `Shift+tık` aralık seç, `Ctrl+A` tümünü seç, `Esc` seçimi/aramayı temizle
+- **Hızlı Çeviri penceresi (`440×470`):** `1`–`6` Türkçe aday veya yazım önerisi seç, `Esc` veya dışarı tıklama ile kapat
 
 ## Sürüm ve Kurulumlar (GitHub Releases)
 

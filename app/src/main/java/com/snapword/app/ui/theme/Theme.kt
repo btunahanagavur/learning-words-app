@@ -18,82 +18,96 @@ import com.snapword.app.domain.ThemeMode
 @Immutable
 data class SnapColors(
     val isDark: Boolean,
-    val cardBorder: Color,
-    val buttonShadow: Color,
-    val streakOrange: Color,
-    val streakSoftBg: Color,
-    val successGreen: Color,
-    val successShadow: Color,
-    val successSoftBg: Color,
-    val dangerRed: Color,
-    val dangerShadow: Color,
-    val dangerSoftBg: Color,
-    val infoSky: Color,
-    val infoShadow: Color,
-    val infoSoftBg: Color,
-    val violetAccent: Color,
-    val violetSoftBg: Color,
-    val softAccentBg: Color,
-    val subtleText: Color
+    val bg: Color,
+    val panel: Color,
+    val raised: Color,
+    val line: Color,
+    val text: Color,
+    val dim: Color,
+    val accent: Color,
+    val accentText: Color,
+    val onAccent: Color,
+    val ok: Color,
+    val okSoft: Color,
+    val bad: Color,
+    val badSoft: Color,
+    // Semantic compatibility aliases pointing strictly to the new neutral + yellow palette
+    val cardBorder: Color = line,
+    val buttonShadow: Color = line,
+    val streakOrange: Color = accentText,
+    val streakSoftBg: Color = raised,
+    val successGreen: Color = ok,
+    val successShadow: Color = ok,
+    val successSoftBg: Color = okSoft,
+    val dangerRed: Color = bad,
+    val dangerShadow: Color = bad,
+    val dangerSoftBg: Color = badSoft,
+    val infoSky: Color = accentText,
+    val infoShadow: Color = line,
+    val infoSoftBg: Color = raised,
+    val violetAccent: Color = accentText,
+    val violetSoftBg: Color = raised,
+    val softAccentBg: Color = raised,
+    val subtleText: Color = dim
 )
 
 private val LightSnapColors = SnapColors(
     isDark = false,
-    cardBorder = LightBorder,
-    buttonShadow = Color(0xFFD0D7E6),
-    streakOrange = Amber600,
-    streakSoftBg = AmberSoftLight,
-    successGreen = Emerald500,
-    successShadow = Emerald600,
-    successSoftBg = EmeraldSoftLight,
-    dangerRed = Coral500,
-    dangerShadow = Coral600,
-    dangerSoftBg = CoralSoftLight,
-    infoSky = Sky500,
-    infoShadow = Sky600,
-    infoSoftBg = SkySoftLight,
-    violetAccent = Violet500,
-    violetSoftBg = VioletSoftLight,
-    softAccentBg = IndigoSoftLight,
-    subtleText = LightTextSecondary
+    bg = LightBg,
+    panel = LightSurface,
+    raised = LightSurfaceVariant,
+    line = LightBorder,
+    text = LightTextPrimary,
+    dim = LightTextSecondary,
+    accent = AccentYellow,
+    accentText = AccentTextLight,
+    onAccent = OnAccentDark,
+    ok = OkLight,
+    okSoft = OkLightSoft,
+    bad = BadLight,
+    badSoft = BadLightSoft
 )
 
 private val DarkSnapColors = SnapColors(
     isDark = true,
-    cardBorder = DarkBorder,
-    buttonShadow = Color(0xFF141824),
-    streakOrange = Amber500,
-    streakSoftBg = AmberSoftDark,
-    successGreen = Emerald400,
-    successShadow = Emerald600,
-    successSoftBg = EmeraldSoftDark,
-    dangerRed = Coral500,
-    dangerShadow = Color(0xFFB91C1C),
-    dangerSoftBg = CoralSoftDark,
-    infoSky = Sky500,
-    infoShadow = Sky600,
-    infoSoftBg = SkySoftDark,
-    violetAccent = Violet500,
-    violetSoftBg = VioletSoftDark,
-    softAccentBg = IndigoSoftDark,
-    subtleText = DarkTextSecondary
+    bg = DarkBg,
+    panel = DarkSurface,
+    raised = DarkSurfaceVariant,
+    line = DarkBorder,
+    text = DarkTextPrimary,
+    dim = DarkTextSecondary,
+    accent = AccentYellow,
+    accentText = AccentYellow,
+    onAccent = OnAccentDark,
+    ok = OkDark,
+    okSoft = OkDarkSoft,
+    bad = BadDark,
+    badSoft = BadDarkSoft
 )
 
 private val AmoledSnapColors = DarkSnapColors.copy(
+    bg = AmoledBg,
+    panel = AmoledSurface,
+    raised = AmoledSurfaceVariant,
+    line = AmoledBorder,
     cardBorder = AmoledBorder,
-    buttonShadow = Color(0xFF0A0C12)
+    buttonShadow = AmoledBorder,
+    streakSoftBg = AmoledSurfaceVariant,
+    infoSoftBg = AmoledSurfaceVariant,
+    violetSoftBg = AmoledSurfaceVariant,
+    softAccentBg = AmoledSurfaceVariant
 )
 
 private val LightScheme = lightColorScheme(
-    primary = Indigo500,
-    onPrimary = Color.White,
-    primaryContainer = IndigoSoftLight,
-    onPrimaryContainer = Indigo600,
-    secondary = Indigo500,
-    onSecondary = Color.White,
-    secondaryContainer = IndigoSoftLight,
-    onSecondaryContainer = Indigo600,
-    tertiary = Amber500,
+    primary = AccentYellow,
+    onPrimary = OnAccentDark,
+    primaryContainer = LightSurfaceVariant,
+    onPrimaryContainer = AccentTextLight,
+    secondary = LightTextPrimary,
+    onSecondary = LightSurface,
+    secondaryContainer = LightSurfaceVariant,
+    onSecondaryContainer = LightTextPrimary,
+    tertiary = OkLight,
     onTertiary = Color.White,
     background = LightBg,
     onBackground = LightTextPrimary,
@@ -102,21 +116,22 @@ private val LightScheme = lightColorScheme(
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightTextSecondary,
     outline = LightBorder,
-    error = Coral500,
+    outlineVariant = LightBorder,
+    error = BadLight,
     onError = Color.White
 )
 
 private val DarkScheme = darkColorScheme(
-    primary = Indigo400,
-    onPrimary = Color(0xFF110C3A),
-    primaryContainer = IndigoSoftDark,
-    onPrimaryContainer = Indigo300,
-    secondary = Indigo400,
-    onSecondary = Color(0xFF110C3A),
-    secondaryContainer = IndigoSoftDark,
-    onSecondaryContainer = Indigo300,
-    tertiary = Amber500,
-    onTertiary = Color(0xFF281800),
+    primary = AccentYellow,
+    onPrimary = OnAccentDark,
+    primaryContainer = DarkSurfaceVariant,
+    onPrimaryContainer = AccentYellow,
+    secondary = DarkTextPrimary,
+    onSecondary = DarkBg,
+    secondaryContainer = DarkSurfaceVariant,
+    onSecondaryContainer = DarkTextPrimary,
+    tertiary = OkDark,
+    onTertiary = Color(0xFF0A1F10),
     background = DarkBg,
     onBackground = DarkTextPrimary,
     surface = DarkSurface,
@@ -124,7 +139,8 @@ private val DarkScheme = darkColorScheme(
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkTextSecondary,
     outline = DarkBorder,
-    error = Coral500,
+    outlineVariant = DarkBorder,
+    error = BadDark,
     onError = Color.White
 )
 
@@ -132,10 +148,11 @@ private val AmoledScheme = DarkScheme.copy(
     background = AmoledBg,
     surface = AmoledSurface,
     surfaceVariant = AmoledSurfaceVariant,
-    outline = AmoledBorder
+    outline = AmoledBorder,
+    outlineVariant = AmoledBorder
 )
 
-val LocalSnapColors = staticCompositionLocalOf { LightSnapColors }
+val LocalSnapColors = staticCompositionLocalOf { DarkSnapColors }
 
 object SnapTheme {
     val colors: SnapColors

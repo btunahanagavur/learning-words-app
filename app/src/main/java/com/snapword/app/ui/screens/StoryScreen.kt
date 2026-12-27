@@ -19,14 +19,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import com.snapword.app.ui.components.VbChoicePill
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -193,22 +192,22 @@ fun StoryScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 StorySource.entries.forEach { src ->
-                    FilterChip(
+                    VbChoicePill(
+                        text = src.label,
                         selected = state.source == src,
-                        onClick = { viewModel.setSource(src) },
-                        label = { Text(src.label) }
+                        onClick = { viewModel.setSource(src) }
                     )
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text(text = "CEFR Seviyesi", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = "CEFR seviyesi", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 STORY_LEVELS.forEach { lv ->
-                    FilterChip(
+                    VbChoicePill(
+                        text = lv,
                         selected = state.level == lv,
-                        onClick = { viewModel.setLevel(lv) },
-                        label = { Text(lv) }
+                        onClick = { viewModel.setLevel(lv) }
                     )
                 }
             }
@@ -223,10 +222,8 @@ fun StoryScreen(
             ) {
                 if (state.loading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                } else {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
-                Text(if (state.loading) "Hikâye Yazılıyor..." else "Hikâye Üret")
+                Text(if (state.loading) "Hikâye yazılıyor…" else "Hikâye üret")
             }
         }
 

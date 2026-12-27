@@ -41,8 +41,14 @@ data class SessionItem(
     val failures: Int = 0
 )
 
-data class SessionCounts(val reviews: Int, val fresh: Int) {
+data class SessionCounts(
+    val reviews: Int = 0,
+    val fresh: Int = 0,
+    val totalQueued: Int = reviews + fresh
+) {
     val total: Int get() = reviews + fresh
+    val minutes: Int get() = maxOf(1, (total * 25 + 59) / 60)
+    val remainingAfterRound: Int get() = (totalQueued - total).coerceAtLeast(0)
 }
 
 val WordEntry.isUnseen: Boolean

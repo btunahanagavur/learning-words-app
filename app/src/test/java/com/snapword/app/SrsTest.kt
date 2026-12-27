@@ -71,16 +71,16 @@ class SrsTest {
         assertEquals("Öğrenildi", Srs.dueLabel(learnedFuture, now))
 
         val learnedDue = baseWord().copy(learned = true, dueAt = now - 1000L)
-        assertEquals("Tekrar zamanı", Srs.dueLabel(learnedDue, now))
+        assertEquals("Sırada", Srs.dueLabel(learnedDue, now))
 
         val suspended = baseWord().copy(suspended = true, dueAt = now - 1000L)
-        assertEquals("Askıda", Srs.dueLabel(suspended, now))
+        assertEquals("Tekrarda yok", Srs.dueLabel(suspended, now))
 
         val due = baseWord().copy(dueAt = now - 1000L)
-        assertEquals("Tekrar zamanı", Srs.dueLabel(due, now))
+        assertEquals("Sırada", Srs.dueLabel(due, now))
 
         val tomorrow = baseWord().copy(dueAt = now + dayMs + 1000L)
-        assertEquals("Yarın tekrar", Srs.dueLabel(tomorrow, now))
+        assertEquals("Yarın", Srs.dueLabel(tomorrow, now))
 
         assertEquals("10 dk", Srs.preview(baseWord(), Srs.Grade.AGAIN, now))
         assertEquals("1 gün", Srs.preview(baseWord(), Srs.Grade.GOOD, now))

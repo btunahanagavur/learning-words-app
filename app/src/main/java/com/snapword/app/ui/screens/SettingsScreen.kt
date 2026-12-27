@@ -44,8 +44,8 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import com.snapword.app.ui.components.VbChoicePill
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -242,12 +242,12 @@ fun SettingsScreen(
         SnapCard(contentPadding = PaddingValues(16.dp)) {
             SectionHeader(icon = Icons.Rounded.Palette, title = "Tema Görünümü")
             Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
-                    FilterChip(
+                    VbChoicePill(
+                        text = mode.label,
                         selected = settings.themeMode == mode,
-                        onClick = { prefs.setThemeMode(mode) },
-                        label = { Text(mode.label) }
+                        onClick = { prefs.setThemeMode(mode) }
                     )
                 }
             }
@@ -307,9 +307,10 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrefsStore.SUGGESTED_MODELS.forEach { m ->
-                    FilterChip(
+                    VbChoicePill(
+                        text = m,
                         selected = modelText == m,
                         onClick = {
                             modelText = m
@@ -321,8 +322,7 @@ fun SettingsScreen(
                                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                                 }
                             }
-                        },
-                        label = { Text(m, style = MaterialTheme.typography.labelSmall) }
+                        }
                     )
                 }
             }
@@ -518,12 +518,12 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DAILY_GOAL_OPTIONS.forEach { goal ->
-                    FilterChip(
+                    VbChoicePill(
+                        text = "$goal",
                         selected = settings.dailyGoal == goal,
-                        onClick = { prefs.setDailyGoal(goal) },
-                        label = { Text("$goal") }
+                        onClick = { prefs.setDailyGoal(goal) }
                     )
                 }
             }
@@ -598,15 +598,15 @@ fun SettingsScreen(
             )
             if (settings.reminderEnabled) {
                 Spacer(Modifier.height(6.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     REMINDER_HOURS.forEach { h ->
-                        FilterChip(
+                        VbChoicePill(
+                            text = String.format(Locale.US, "%02d:00", h),
                             selected = settings.reminderHour == h,
                             onClick = {
                                 prefs.setReminderHour(h)
                                 ReminderScheduler.scheduleNext(context, h)
-                            },
-                            label = { Text(String.format(Locale.US, "%02d:00", h)) }
+                            }
                         )
                     }
                 }

@@ -25,7 +25,8 @@ data class AppSettings(
     val dailyGoal: Int = 10,
     val freeBannerDismissed: Boolean = false,
     val sessionSize: Int = 12,
-    val newPerDay: Int = 5,
+    val dailyNewLimit: Int = 0,
+    val pausedPromptHandled: Boolean = false,
     val typingQuestions: Boolean = true,
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
@@ -73,7 +74,8 @@ class PrefsStore(
             dailyGoal = sp.getInt(KEY_DAILY_GOAL, 10).coerceIn(5, 50),
             freeBannerDismissed = sp.getBoolean(KEY_FREE_BANNER_DISMISSED, false),
             sessionSize = sp.getInt(KEY_SESSION_SIZE, 12).coerceIn(6, 30),
-            newPerDay = sp.getInt(KEY_NEW_PER_DAY, 5).coerceIn(0, 20),
+            dailyNewLimit = sp.getInt(KEY_DAILY_NEW_LIMIT, 0).coerceIn(0, 50),
+            pausedPromptHandled = sp.getBoolean(KEY_PAUSED_PROMPT_HANDLED, false),
             typingQuestions = sp.getBoolean(KEY_TYPING_QUESTIONS, true),
             backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
             lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
@@ -172,10 +174,15 @@ class PrefsStore(
         _settings.update { it.copy(sessionSize = clamped) }
     }
 
-    fun setNewPerDay(count: Int) {
-        val clamped = count.coerceIn(0, 20)
-        sp.edit().putInt(KEY_NEW_PER_DAY, clamped).apply()
-        _settings.update { it.copy(newPerDay = clamped) }
+    fun setDailyNewLimit(count: Int) {
+        val clamped = count.coerceIn(0, 50)
+        sp.edit().putInt(KEY_DAILY_NEW_LIMIT, clamped).apply()
+        _settings.update { it.copy(dailyNewLimit = clamped) }
+    }
+
+    fun setPausedPromptHandled(handled: Boolean) {
+        sp.edit().putBoolean(KEY_PAUSED_PROMPT_HANDLED, handled).apply()
+        _settings.update { it.copy(pausedPromptHandled = handled) }
     }
 
     fun setTypingQuestions(v: Boolean) {
@@ -214,7 +221,8 @@ class PrefsStore(
         private const val KEY_DAILY_GOAL = "daily_goal"
         private const val KEY_FREE_BANNER_DISMISSED = "free_banner_dismissed"
         private const val KEY_SESSION_SIZE = "session_size"
-        private const val KEY_NEW_PER_DAY = "new_per_day"
+        private const val KEY_DAILY_NEW_LIMIT = "daily_new_limit"
+        private const val KEY_PAUSED_PROMPT_HANDLED = "paused_prompt_handled"
         private const val KEY_TYPING_QUESTIONS = "typing_questions"
         private const val KEY_BACKUP_FOLDER = "backup_folder"
         private const val KEY_LAST_BACKUP_AT = "last_backup_at"

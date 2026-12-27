@@ -4,9 +4,10 @@ import java.time.LocalDate
 
 enum class FilterMode(val label: String) {
     ALL("Tümü"),
-    DUE("Tekrar"),
+    QUEUED("Sırada"),
     LEARNING("Öğreniliyor"),
-    LEARNED("Öğrenildi")
+    LEARNED("Öğrenildi"),
+    PAUSED("Tekrarda yok")
 }
 
 enum class SortMode(val label: String) {

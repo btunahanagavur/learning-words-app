@@ -9,11 +9,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.random.Random
 
 /**
- * "Bugünkü 5 dakikan". Android ViewModel ince sarmalayıcısı; asıl mantık `:core` içindeki [DailySessionController]'da.
+ * Günlük tekrar oturumu ve seçili kelimelerle oturum.
+ * Asıl mantık `:core` içindeki [DailySessionController]'da.
  */
 class DailySessionViewModel(
     repository: WordRepository,
     config: () -> SessionConfig,
+    initialSelectedIds: Set<Long> = emptySet(),
     clock: () -> Long = System::currentTimeMillis,
     random: Random = Random.Default
 ) : ViewModel() {
@@ -23,12 +25,20 @@ class DailySessionViewModel(
         repository = repository,
         config = config,
         clock = clock,
-        random = random
+        random = random,
+        autoStart = initialSelectedIds.isEmpty()
     )
+
+    init {
+        if (initialSelectedIds.isNotEmpty()) {
+            controller.startSelected(initialSelectedIds)
+        }
+    }
 
     val state: StateFlow<DailySessionUiState> = controller.state
 
     fun start() = controller.start()
+    fun startSelected(ids: Set<Long>) = controller.startSelected(ids)
     fun choose(option: String) = controller.choose(option)
     fun submitTyped(text: String) = controller.submitTyped(text)
     fun showHint() = controller.showHint()
@@ -40,7 +50,11 @@ class DailySessionViewModel(
     fun next() = controller.next()
 
     companion object {
-        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+        fun factory(
+            repository: WordRepository,
+            prefs: PrefsStore,
+            initialSelectedIds: Set<Long> = emptySet()
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -48,8 +62,9 @@ class DailySessionViewModel(
                         repository = repository,
                         config = {
                             val s = prefs.settings.value
-                            SessionConfig(s.sessionSize, s.newPerDay, s.typingQuestions)
-                        }
+                            SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
+                        },
+                        initialSelectedIds = initialSelectedIds
                     ) as T
             }
     }

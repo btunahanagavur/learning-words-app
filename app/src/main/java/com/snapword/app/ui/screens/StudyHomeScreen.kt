@@ -1,10 +1,8 @@
 package com.snapword.app.ui.screens
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,49 +12,44 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.snapword.app.data.local.AppSettings
 import com.snapword.app.domain.DashboardStats
-import com.snapword.app.ui.components.DailyGoalRing
-import com.snapword.app.ui.components.SnapCard
-import com.snapword.app.ui.theme.Indigo500
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.ui.components.VbBanner
+import com.snapword.app.ui.components.VbButton
+import com.snapword.app.ui.components.VbTextButton
 import com.snapword.app.ui.theme.SnapTheme
-import com.snapword.app.ui.theme.Violet500
 
 @Composable
 fun StudyHomeScreen(
-    dailySession: @Composable () -> Unit,
     stats: DashboardStats,
+    statusCounts: WordStatusCounts,
+    sessionCounts: SessionCounts,
     settings: AppSettings,
+    pausedUnseenCount: Int,
     hasClipboardReady: Boolean = false,
     onUseClipboard: () -> Unit = {},
     onDismissClipboard: () -> Unit = {},
+    onStartSession: () -> Unit,
+    onPickWords: () -> Unit,
+    onRequeuePausedUnseen: () -> Unit,
+    onDismissPausedPrompt: () -> Unit,
     onOpenFlashcards: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenStory: () -> Unit,
@@ -65,260 +58,125 @@ fun StudyHomeScreen(
     onOpenSettings: () -> Unit,
     onDismissBanner: () -> Unit
 ) {
-    val colors = SnapTheme.colors
+    val c = SnapTheme.colors
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = 24.dp)
+            .padding(top = 18.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // Header with brand logo + streak chip + quick add
+        // Minimal brand header
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        Brush.linearGradient(listOf(Indigo500, Violet500)),
-                        RoundedCornerShape(12.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Bolt,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "VocaBolt",
-                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
-                )
-                Text(
-                    text = "${stats.total} kelime • ${stats.learned} öğrenildi",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = colors.streakSoftBg
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = colors.streakOrange,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(3.dp))
-                    Text(
-                        text = "${stats.streak}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.streakOrange
-                    )
-                }
-            }
+            Icon(
+                imageVector = Icons.Rounded.Bolt,
+                contentDescription = null,
+                tint = c.accent,
+                modifier = Modifier.size(18.dp)
+            )
             Spacer(Modifier.width(6.dp))
-            Surface(
-                onClick = { onOpenAdd(0) },
-                shape = CircleShape,
-                color = colors.softAccentBg
-            ) {
-                Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Kelime Ekle",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            Text(
+                text = "VocaBolt",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = c.text,
+                modifier = Modifier.weight(1f)
+            )
+            VbTextButton("+ Ekle", onClick = { onOpenAdd(0) }, accent = true)
         }
 
-        // Privacy-safe in-app clipboard button (reads clipboard ONLY on user tap)
         if (hasClipboardReady) {
-            SnapCard(
-                containerColor = colors.softAccentBg.copy(alpha = 0.8f),
-                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                onClick = onUseClipboard,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.ContentPaste,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Panodaki metni çevir",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Gizliliğin için içerik yalnızca dokununca okunur",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = onDismissClipboard, modifier = Modifier.size(28.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Gizle",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+            VbBanner("Panodaki metni çevirmek için dokun", dotColor = c.accent) {
+                VbTextButton("Çevir", onClick = onUseClipboard, accent = true)
+                IconButton(onClick = onDismissClipboard, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
         }
 
-        // Single primary action: "Bugünkü 5 dakikan"
-        dailySession()
-
-        // Compact Daily Goal Progress Card (no competing primary CTA button)
-        SnapCard(contentPadding = PaddingValues(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+        if (!settings.pausedPromptHandled && pausedUnseenCount > 0) {
+            VbBanner(
+                text = "$pausedUnseenCount kelime tekrarda sorulmuyor. Hepsi sıraya alınsın mı?",
+                dotColor = c.accent
             ) {
-                DailyGoalRing(
-                    current = stats.todayCount,
-                    goal = stats.dailyGoal
-                )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val goalDone = stats.todayCount >= stats.dailyGoal
-                    Text(
-                        text = if (goalDone) "Günlük hedef tamam!" else "Günlük hedef",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (goalDone) colors.successGreen else MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = when {
-                            stats.total == 0 -> "İlk kelimeni ekleyerek öğrenmeye başla."
-                            stats.due > 0 -> "${stats.due} kelime tekrar bekliyor."
-                            else -> "Harika! Bekleyen tekrar yok."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                VbTextButton("Hayır", onClick = onDismissPausedPrompt)
+                VbTextButton("Sıraya al", onClick = onRequeuePausedUnseen, accent = true)
             }
         }
 
-        // Free Study Modes
-        Text(
-            text = "Serbest çalışma",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Spacer(Modifier.height(4.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            CompactActionTile(
-                title = "Kartlar",
-                subtitle = if (stats.due > 0) "${stats.due} tekrar bekliyor" else "Serbest pratik",
-                icon = Icons.Rounded.Style,
-                iconBg = colors.softAccentBg,
-                iconTint = MaterialTheme.colorScheme.primary,
-                onClick = onOpenFlashcards,
-                modifier = Modifier.weight(1f)
+        // Hero queued count
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "${sessionCounts.totalQueued}",
+                style = MaterialTheme.typography.displayLarge,
+                color = c.text
             )
-            CompactActionTile(
-                title = "Quiz",
-                subtitle = "Seçmeli & yazma",
-                icon = Icons.Rounded.Quiz,
-                iconBg = colors.infoSoftBg,
-                iconTint = colors.infoSky,
-                onClick = onOpenQuiz,
-                modifier = Modifier.weight(1f)
+            Text(
+                text = "kelime sırada",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
+                color = c.dim
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = when {
+                    sessionCounts.totalQueued == 0 && statusCounts.total == 0 ->
+                        "Henüz kelime yok. Metin seçip çevirdikçe burada birikir."
+                    sessionCounts.totalQueued == 0 ->
+                        "Sırada kelime yok. Tüm tekrarlar tamamlandı."
+                    sessionCounts.total < sessionCounts.totalQueued ->
+                        "İlk tur ${sessionCounts.total} kelime · yaklaşık ${sessionCounts.minutes} dakika"
+                    else ->
+                        "Yaklaşık ${sessionCounts.minutes} dakika sürer"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.dim
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            CompactActionTile(
-                title = "AI Hikâye",
-                subtitle = "Kelimelerinle okuma",
-                icon = Icons.Rounded.AutoStories,
-                iconBg = colors.violetSoftBg,
-                iconTint = colors.violetAccent,
-                onClick = onOpenStory,
-                modifier = Modifier.weight(1f)
-            )
-            CompactActionTile(
-                title = "Manuel Ekle",
-                subtitle = "Otomatik tamamlamalı",
-                icon = Icons.Rounded.Add,
-                iconBg = colors.successSoftBg,
-                iconTint = colors.successGreen,
-                onClick = { onOpenAdd(1) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-        CompactActionTile(
-            title = "Defterim",
-            subtitle = "${stats.total} kayıtlı kelime • Ara, düzenle, etiketle",
-            icon = Icons.Rounded.Book,
-            iconBg = colors.streakSoftBg,
-            iconTint = colors.streakOrange,
-            onClick = onOpenLibrary,
-            modifier = Modifier.fillMaxWidth()
-        )
 
-        // Free-mode / Offline dictionary banner (shown only when no Gemini key is set)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (sessionCounts.totalQueued > 0) {
+                VbButton("Çalışmaya başla", onClick = onStartSession, modifier = Modifier.fillMaxWidth())
+                VbTextButton("Kelime seçerek çalış", onClick = onPickWords, modifier = Modifier.align(Alignment.CenterHorizontally))
+            } else if (statusCounts.total > 0) {
+                VbButton("Kelime seçerek çalış", onClick = onPickWords, modifier = Modifier.fillMaxWidth())
+            } else {
+                VbButton("İlk kelimeni ekle", onClick = { onOpenAdd(0) }, modifier = Modifier.fillMaxWidth())
+            }
+        }
+
+        // 3-column hairline summary
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            HomeMetric("${statusCounts.total}", "kelime", Modifier.weight(1f))
+            HomeMetric("${statusCounts.learned}", "öğrenildi", Modifier.weight(1f))
+            HomeMetric("${stats.streak}", "gün seri", Modifier.weight(1f))
+        }
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+
+        // Simple hairline-separated rows for secondary practice modes
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HomeLinkRow("Kartlar", if (statusCounts.queued > 0) "${statusCounts.queued} sırada" else "Serbest pratik", onOpenFlashcards)
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Quiz", "Seçmeli ve yazma", onOpenQuiz)
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Okuma hikâyesi", "Kelimelerinle kısa metin", onOpenStory)
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Manuel ekle", "Otomatik tamamlamalı", { onOpenAdd(1) })
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Defter", "${statusCounts.total} kayıtlı kelime", onOpenLibrary)
+        }
+
         if (!settings.hasApiKey && !settings.freeBannerDismissed) {
-            SnapCard(
-                containerColor = colors.softAccentBg.copy(alpha = 0.7f),
-                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                onClick = onOpenSettings
-            ) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon(
-                        imageVector = Icons.Rounded.Bolt,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Çevrimdışı sözlük + ücretsiz mod aktif",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = "API anahtarı gerekmeden anında çeviri çalışıyor. Ayarlar'dan ücretsiz Gemini anahtarı eklersen AI örnek cümleler ve Mini Hikâyeler de açılır.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = onDismissBanner, modifier = Modifier.size(24.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Gizle",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+            VbBanner("Çevrimdışı sözlük aktif. Gemini anahtarı isteğe bağlıdır.") {
+                VbTextButton("Ayarlar", onClick = onOpenSettings, accent = true)
+                IconButton(onClick = onDismissBanner, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -326,49 +184,30 @@ fun StudyHomeScreen(
 }
 
 @Composable
-private fun CompactActionTile(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    iconBg: Color,
-    iconTint: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    SnapCard(
-        modifier = modifier,
-        onClick = onClick,
-        contentPadding = PaddingValues(14.dp)
+private fun HomeMetric(value: String, label: String, modifier: Modifier = Modifier) {
+    val c = SnapTheme.colors
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(value, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = c.text)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = c.dim)
+    }
+}
+
+@Composable
+private fun HomeLinkRow(title: String, subtitle: String, onClick: () -> Unit) {
+    val c = SnapTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(iconBg, RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
-                )
-            }
-        }
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
+            color = c.text,
+            modifier = Modifier.weight(1f)
+        )
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.dim)
     }
 }

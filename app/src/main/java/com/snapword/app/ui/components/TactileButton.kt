@@ -32,38 +32,37 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.snapword.app.ui.theme.Indigo600
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.ui.theme.SnapTheme
 
 /**
- * Duolingo esintili 3D alt gölgeli, dokunsal geri bildirimli (haptic) buton.
+ * VocaBolt düz ve hızlı tepkili birincil/ikincil buton (DesignTokens uyumlu).
  */
 @Composable
 fun TactileButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
-    shadowColor: Color = if (SnapTheme.colors.isDark) Color(0xFF3E359E) else Indigo600,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    containerColor: Color = SnapTheme.colors.accent,
+    shadowColor: Color = Color.Transparent,
+    contentColor: Color = SnapTheme.colors.onAccent,
     border: BorderStroke? = null,
-    cornerRadius: Dp = 16.dp,
-    depth: Dp = 4.dp,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+    cornerRadius: Dp = DesignTokens.CONTROL_RADIUS_DP.dp,
+    depth: Dp = 0.dp,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
     content: @Composable RowScope.() -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val offsetY by animateDpAsState(
-        targetValue = if (pressed && enabled) depth - 1.dp else 0.dp,
+        targetValue = if (pressed && enabled && depth > 0.dp) depth - 1.dp else 0.dp,
         animationSpec = tween(durationMillis = 60),
         label = "tactileOffset"
     )
 
-    val effectiveContainer = if (enabled) containerColor else MaterialTheme.colorScheme.surfaceVariant
-    val effectiveShadow = if (enabled) shadowColor else SnapTheme.colors.cardBorder
-    val effectiveContent = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+    val effectiveContainer = if (enabled) containerColor else SnapTheme.colors.raised
+    val effectiveContent = if (enabled) contentColor else SnapTheme.colors.dim
     val shape = RoundedCornerShape(cornerRadius)
 
     Box(
@@ -71,14 +70,14 @@ fun TactileButton(
             .padding(bottom = depth)
             .clip(shape)
     ) {
-        // Bottom 3D lip
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(y = depth)
-                .background(effectiveShadow, shape)
-        )
-        // Top pressable face
+        if (depth > 0.dp && shadowColor != Color.Transparent) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .offset(y = depth)
+                    .background(if (enabled) shadowColor else SnapTheme.colors.line, shape)
+            )
+        }
         Box(
             modifier = Modifier
                 .offset(y = offsetY)
@@ -115,19 +114,19 @@ fun TactileSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    contentColor: Color = SnapTheme.colors.text,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
     content: @Composable RowScope.() -> Unit
 ) {
     TactileButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        containerColor = MaterialTheme.colorScheme.surface,
-        shadowColor = SnapTheme.colors.cardBorder,
+        containerColor = SnapTheme.colors.panel,
+        shadowColor = Color.Transparent,
         contentColor = contentColor,
-        border = BorderStroke(1.5.dp, SnapTheme.colors.cardBorder),
-        depth = 3.dp,
+        border = BorderStroke(1.dp, SnapTheme.colors.line),
+        depth = 0.dp,
         contentPadding = contentPadding,
         content = content
     )

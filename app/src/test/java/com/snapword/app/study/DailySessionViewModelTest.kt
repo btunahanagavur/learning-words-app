@@ -57,7 +57,7 @@ class DailySessionViewModelTest {
     private suspend fun DailySessionViewModel.await(what: (DailySessionUiState) -> Boolean): DailySessionUiState =
         withTimeout(5_000) { state.first(what) }.also { ui { } }
 
-    private suspend fun start(dao: InMemoryWordDao, cfg: SessionConfig = SessionConfig()): DailySessionViewModel {
+    private suspend fun start(dao: InMemoryWordDao, cfg: SessionConfig = SessionConfig(dailyNewLimit = 5)): DailySessionViewModel {
         val vm = ui { DailySessionViewModel(WordRepository(RoomWordStore(dao)), { cfg }, random = Random(3)) }
         vm.await { !it.loading }
         return vm
@@ -148,7 +148,7 @@ class DailySessionViewModelTest {
 
     @Test fun alreadyKnownNewWordSkipsAhead() = runBlocking {
         val dao = InMemoryWordDao((1L..9L).map { fresh(it).toEntity() })
-        val vm = start(dao, SessionConfig(newPerDay = 1))
+        val vm = start(dao, SessionConfig(dailyNewLimit = 1))
         val id = vm.state.value.question!!.entry.id
         ui { vm.alreadyKnowIt() }
         vm.await { it.finished }
@@ -158,7 +158,7 @@ class DailySessionViewModelTest {
 
     @Test fun wordDeletedDuringSessionIsSkipped() = runBlocking {
         val dao = InMemoryWordDao((1L..9L).map { fresh(it).toEntity() })
-        val vm = start(dao, SessionConfig(newPerDay = 2))
+        val vm = start(dao, SessionConfig(dailyNewLimit = 2))
         val first = vm.state.value.question!!
         dao.words.keys.filter { it != first.entry.id }.toList().forEach { dao.deleteWordById(it) }
         ui { vm.dontKnow() }

@@ -14,7 +14,10 @@
 - `app/src/main/res/xml/backup_rules.xml`
 - `app/src/main/res/xml/data_extraction_rules.xml`
 - `app/proguard-rules.pro`
+- `core/src/main/kotlin/com/snapword/app/design/DesignTokens.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/WordEntry.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/WordStatus.kt`
+- `core/src/main/kotlin/com/snapword/app/domain/FunctionWords.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/Srs.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/SearchFold.kt`
 - `core/src/main/kotlin/com/snapword/app/domain/TurkishRanker.kt`
@@ -45,6 +48,9 @@
 - `core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
 - `core/src/test/kotlin/com/snapword/app/CopiedTextTest.kt`
 - `core/src/test/kotlin/com/snapword/app/SpellSuggesterTest.kt`
+- `core/src/test/kotlin/com/snapword/app/WordStatusTest.kt`
+- `core/src/test/kotlin/com/snapword/app/FunctionWordsAndBulkTest.kt`
+- `core/src/test/kotlin/com/snapword/app/DesignTokensTest.kt`
 - `app/src/main/java/com/snapword/app/SnapWordApp.kt`
 - `app/src/main/java/com/snapword/app/di/AppContainer.kt`
 - `app/src/main/java/com/snapword/app/util/CrashLog.kt`
@@ -63,6 +69,10 @@
 - `app/src/main/java/com/snapword/app/worker/DailyReminderWorker.kt`
 - `app/src/main/java/com/snapword/app/worker/AutoBackupWorker.kt`
 - `app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt`
+- `app/src/main/java/com/snapword/app/ui/theme/Color.kt`
+- `app/src/main/java/com/snapword/app/ui/theme/Type.kt`
+- `app/src/main/java/com/snapword/app/ui/theme/Theme.kt`
+- `app/src/main/java/com/snapword/app/ui/components/VbComponents.kt`
 - `app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt`
 - `app/src/test/java/com/snapword/app/SnapWordDatabaseMigrationTest.kt`
@@ -75,6 +85,8 @@
 - `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopSecretStore.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPrefsStore.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/platform/HotkeySpec.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/FrameHitTest.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsFrameStyler.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsHotkeyManager.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsSelectionCapturer.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/platform/PopupPositioner.kt`
@@ -84,6 +96,7 @@
 - `desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopEnrichScheduler.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopBackupService.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/theme/DesktopTheme.kt`
+- `desktop/src/main/kotlin/com/vocabolt/desktop/ui/components/VbComponents.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/DesktopAppState.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/MainWindow.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/ui/popup/LookupPopupWindow.kt`
@@ -101,6 +114,7 @@
 - `desktop/src/test/kotlin/com/vocabolt/desktop/DesktopEnrichSchedulerTest.kt`
 - `desktop/src/test/kotlin/com/vocabolt/desktop/HotkeySpecTest.kt`
 - `desktop/src/test/kotlin/com/vocabolt/desktop/SingleInstanceGuardTest.kt`
+- `desktop/src/test/kotlin/com/vocabolt/desktop/platform/FrameHitTestTest.kt`
 
 ## `settings.gradle.kts`
 ```gradle
@@ -377,7 +391,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "VocaBolt"
             packageVersion = project.findProperty("desktopVersion")?.toString() ?: "1.0.0"
-            description = "VocaBolt — Anında Çeviri ve Kelime Defteri"
+            description = "VocaBolt - Instant Translation and Vocabulary Notebook"
             vendor = "VocaBolt"
             modules("java.sql", "java.desktop", "java.naming", "java.logging", "jdk.unsupported", "jdk.crypto.ec")
 
@@ -570,6 +584,116 @@ compose.desktop {
 -keep class com.snapword.app.ui.popup.SnapWordTileService { *; }
 ```
 
+## `core/src/main/kotlin/com/snapword/app/design/DesignTokens.kt`
+```kotlin
+package com.snapword.app.design
+
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+
+/**
+ * Platform-bağımsız VocaBolt tasarım sabitleri (Android ve Windows Desktop ortak kaynağı).
+ * Nötr kömür (koyu) / sıcak açık (açık) yüzeyler + tek vurgu rengi olarak #FFC531 sarısı kullanılır.
+ */
+object DesignTokens {
+
+    data class Palette(
+        val bg: Long,
+        val panel: Long,
+        val raised: Long,
+        val line: Long,
+        val text: Long,
+        val dim: Long,
+        val accent: Long,
+        val accentHover: Long,
+        val accentText: Long,
+        val onAccent: Long,
+        val ok: Long,
+        val okSoft: Long,
+        val bad: Long,
+        val badSoft: Long
+    )
+
+    val Dark = Palette(
+        bg = 0xFF141414L,
+        panel = 0xFF1D1D1DL,
+        raised = 0xFF292929L,
+        line = 0xFF333333L,
+        text = 0xFFF5F5F3L,
+        dim = 0xFFA3A3A0L,
+        accent = 0xFFFFC531L,
+        accentHover = 0xFFFFD054L,
+        accentText = 0xFFFFC531L,
+        onAccent = 0xFF1A1400L,
+        ok = 0xFF5CCB7FL,
+        okSoft = 0x265CCB7FL,
+        bad = 0xFFFF6B5EL,
+        badSoft = 0x26FF6B5EL
+    )
+
+    val Amoled = Palette(
+        bg = 0xFF000000L,
+        panel = 0xFF121212L,
+        raised = 0xFF1E1E1EL,
+        line = 0xFF2A2A2AL,
+        text = 0xFFF5F5F3L,
+        dim = 0xFFA3A3A0L,
+        accent = 0xFFFFC531L,
+        accentHover = 0xFFFFD054L,
+        accentText = 0xFFFFC531L,
+        onAccent = 0xFF1A1400L,
+        ok = 0xFF5CCB7FL,
+        okSoft = 0x265CCB7FL,
+        bad = 0xFFFF6B5EL,
+        badSoft = 0x26FF6B5EL
+    )
+
+    val Light = Palette(
+        bg = 0xFFFAFAF8L,
+        panel = 0xFFFFFFFFL,
+        raised = 0xFFEFEFECL,
+        line = 0xFFDEDEDAL,
+        text = 0xFF171717L,
+        dim = 0xFF5F5F5BL,
+        accent = 0xFFFFC531L,
+        accentHover = 0xFFF0B41FL,
+        accentText = 0xFF7A5600L,
+        onAccent = 0xFF1A1400L,
+        ok = 0xFF1E7A3EL,
+        okSoft = 0x1A1E7A3EL,
+        bad = 0xFFC0362CL,
+        badSoft = 0x1AC0362CL
+    )
+
+    const val CONTROL_RADIUS_DP = 6
+    const val PANEL_RADIUS_DP = 8
+    const val DIALOG_RADIUS_DP = 10
+
+    const val MOTION_FAST_MS = 120
+    const val MOTION_NORMAL_MS = 160
+
+    /** WCAG 2.1 göreli parlaklık ve kontrast oranı (opak ARGB renkler için). */
+    fun contrastRatio(fgArgb: Long, bgArgb: Long): Double {
+        val l1 = relativeLuminance(fgArgb)
+        val l2 = relativeLuminance(bgArgb)
+        val lighter = max(l1, l2)
+        val darker = min(l1, l2)
+        return (lighter + 0.05) / (darker + 0.05)
+    }
+
+    private fun relativeLuminance(argb: Long): Double {
+        val r = channelToLinear(((argb shr 16) and 0xFFL) / 255.0)
+        val g = channelToLinear(((argb shr 8) and 0xFFL) / 255.0)
+        val b = channelToLinear((argb and 0xFFL) / 255.0)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+
+    private fun channelToLinear(v: Double): Double =
+        if (v <= 0.03928) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+}
+```
+
 ## `core/src/main/kotlin/com/snapword/app/domain/WordEntry.kt`
 ```kotlin
 package com.snapword.app.domain
@@ -578,9 +702,10 @@ import java.time.LocalDate
 
 enum class FilterMode(val label: String) {
     ALL("Tümü"),
-    DUE("Tekrar"),
+    QUEUED("Sırada"),
     LEARNING("Öğreniliyor"),
-    LEARNED("Öğrenildi")
+    LEARNED("Öğrenildi"),
+    PAUSED("Tekrarda yok")
 }
 
 enum class SortMode(val label: String) {
@@ -675,6 +800,133 @@ data class DashboardStats(
 }
 ```
 
+## `core/src/main/kotlin/com/snapword/app/domain/WordStatus.kt`
+```kotlin
+package com.snapword.app.domain
+
+/**
+ * Kelimenin tek doğru durum kaynağı. Filtreler, sayaçlar, Bugün ekranı,
+ * liste satırları ve widget aynı [WordEntry.status] kuralını kullanır.
+ */
+enum class WordStatus(val label: String) {
+    QUEUED("Sırada"),
+    LEARNING("Öğreniliyor"),
+    LEARNED("Öğrenildi"),
+    PAUSED("Tekrarda yok")
+}
+
+data class WordStatusCounts(
+    val total: Int = 0,
+    val queued: Int = 0,
+    val learning: Int = 0,
+    val learned: Int = 0,
+    val paused: Int = 0
+)
+
+fun WordEntry.status(now: Long = System.currentTimeMillis()): WordStatus = when {
+    suspended -> WordStatus.PAUSED
+    learned && dueAt > now -> WordStatus.LEARNED
+    dueAt <= now -> WordStatus.QUEUED
+    else -> WordStatus.LEARNING
+}
+
+fun WordEntry.requeued(now: Long = System.currentTimeMillis()): WordEntry = copy(
+    suspended = false,
+    learned = false,
+    dueAt = now,
+    updatedAt = now
+)
+
+fun WordEntry.markedLearned(now: Long = System.currentTimeMillis()): WordEntry {
+    val interval = maxOf(srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
+    return copy(
+        suspended = false,
+        learned = true,
+        srsInterval = interval,
+        srsReps = maxOf(srsReps, 2),
+        dueAt = now + interval * Srs.DAY_MS,
+        updatedAt = now
+    )
+}
+
+fun List<WordEntry>.statusCounts(now: Long = System.currentTimeMillis()): WordStatusCounts {
+    var queued = 0
+    var learning = 0
+    var learned = 0
+    var paused = 0
+    for (word in this) {
+        when (word.status(now)) {
+            WordStatus.QUEUED -> queued++
+            WordStatus.LEARNING -> learning++
+            WordStatus.LEARNED -> learned++
+            WordStatus.PAUSED -> paused++
+        }
+    }
+    return WordStatusCounts(
+        total = size,
+        queued = queued,
+        learning = learning,
+        learned = learned,
+        paused = paused
+    )
+}
+```
+
+## `core/src/main/kotlin/com/snapword/app/domain/FunctionWords.kt`
+```kotlin
+package com.snapword.app.domain
+
+import java.util.Locale
+
+/**
+ * Sık geçen İngilizce işlev sözcükleri (artikeller, zamirler, edatlar, bağlaçlar, yardımcı fiiller).
+ * Popup'ta çevrilir fakat defteri kirletmemek için otomatik kaydedilmez; kullanıcı isterse "Kaydet"e basar.
+ */
+object FunctionWords {
+
+    private val WORDS: Set<String> = setOf(
+        // Articles & determiners
+        "the", "a", "an", "this", "that", "these", "those",
+        "all", "any", "both", "each", "either", "neither", "every",
+        "few", "many", "more", "most", "much", "other", "another",
+        "some", "such", "only", "own", "same", "no", "none",
+        // Pronouns
+        "i", "you", "he", "she", "it", "we", "they",
+        "me", "him", "her", "us", "them",
+        "my", "your", "his", "its", "our", "their",
+        "mine", "yours", "hers", "ours", "theirs",
+        "myself", "yourself", "himself", "herself", "itself", "ourselves", "themselves",
+        "who", "whom", "whose", "which", "what",
+        // Auxiliaries & copula
+        "be", "am", "is", "are", "was", "were", "been", "being",
+        "have", "has", "had", "do", "does", "did",
+        "will", "would", "shall", "should", "can", "could", "may", "might", "must",
+        // Conjunctions & polarity
+        "and", "or", "but", "nor", "yet", "so", "for",
+        "if", "then", "else", "than", "not", "yes",
+        "because", "although", "though", "since", "unless", "until", "while", "whether",
+        // Prepositions & particles
+        "in", "on", "at", "to", "of", "with", "by", "from", "as",
+        "into", "onto", "out", "up", "down", "off", "over", "under",
+        "about", "above", "after", "before", "between", "during", "through",
+        "against", "around", "near", "per", "via", "within", "without",
+        // Common adverbs & short function words
+        "where", "when", "why", "how", "here", "there",
+        "again", "further", "once", "too", "very", "just", "also", "now", "still", "even", "etc"
+    )
+
+    fun contains(word: String): Boolean = word.trim().lowercase(Locale.ROOT) in WORDS
+
+    fun shouldSkipAutoSave(raw: String): Boolean {
+        val clean = raw.trim()
+        if (clean.isEmpty() || clean.contains(' ')) return false
+        return clean.lowercase(Locale.ROOT) in WORDS
+    }
+
+    val count: Int get() = WORDS.size
+}
+```
+
 ## `core/src/main/kotlin/com/snapword/app/domain/Srs.kt`
 ```kotlin
 package com.snapword.app.domain
@@ -766,14 +1018,14 @@ object Srs {
     }
 
     fun dueLabel(entry: WordEntry, now: Long = System.currentTimeMillis()): String {
-        if (entry.suspended) return "Askıda"
+        if (entry.suspended) return "Tekrarda yok"
         val diff = entry.dueAt - now
-        if (diff <= 0) return "Tekrar zamanı"
+        if (diff <= 0) return "Sırada"
         if (entry.learned) return "Öğrenildi"
         val days = (diff / DAY_MS).toInt()
         return when {
-            days == 0 -> "Bugün tekrar"
-            days == 1 -> "Yarın tekrar"
+            days == 0 -> "Bugün"
+            days == 1 -> "Yarın"
             else -> "$days gün sonra"
         }
     }
@@ -1547,8 +1799,14 @@ data class SessionItem(
     val failures: Int = 0
 )
 
-data class SessionCounts(val reviews: Int, val fresh: Int) {
+data class SessionCounts(
+    val reviews: Int = 0,
+    val fresh: Int = 0,
+    val totalQueued: Int = reviews + fresh
+) {
     val total: Int get() = reviews + fresh
+    val minutes: Int get() = maxOf(1, (total * 25 + 59) / 60)
+    val remainingAfterRound: Int get() = (totalQueued - total).coerceAtLeast(0)
 }
 
 val WordEntry.isUnseen: Boolean
@@ -1565,14 +1823,23 @@ import com.snapword.app.domain.WordEntry
 /** Günlük oturumu kurar: önce unutulmak üzere olanlar, araya az sayıda yeni kelime. */
 object SessionPlanner {
 
-    /** Ana sayfa, widget ve oturum aynı sayıyı göstersin diye tek hesap burada yapılır. */
+    /** Günlük yeni kelime sınırı: 0 sınırsız demektir. */
+    fun newLeftToday(dailyNewLimit: Int, introducedToday: Int): Int =
+        if (dailyNewLimit <= 0) Int.MAX_VALUE else (dailyNewLimit - introducedToday).coerceAtLeast(0)
+
+    /** Ana sayfa ve widget aynı sayıyı göstersin diye tek hesap burada yapılır. */
     fun counts(dueReviews: Int, unseen: Int, newLeftToday: Int, size: Int): SessionCounts {
-        val newBudget = minOf(unseen, newLeftToday).coerceAtLeast(0)
+        val newBudget = minOf(unseen, newLeftToday.coerceAtLeast(0)).coerceAtLeast(0)
+        val totalQueued = dueReviews + newBudget
         val fresh = when {
             dueReviews >= size * 2 -> 0 // Birikme varken yeni kelime ekleme
             else -> minOf(newBudget, maxOf(size / 3, size - dueReviews))
         }
-        return SessionCounts(reviews = minOf(dueReviews, size - fresh), fresh = fresh)
+        return SessionCounts(
+            reviews = minOf(dueReviews, size - fresh),
+            fresh = fresh,
+            totalQueued = totalQueued
+        )
     }
 
     fun plan(words: List<WordEntry>, now: Long, newLeftToday: Int, size: Int): List<SessionItem> {
@@ -1586,6 +1853,17 @@ object SessionPlanner {
             .take(c.fresh)
             .map { SessionItem(it, isNew = true) }
         return interleave(reviews, fresh)
+    }
+
+    /** Kullanıcının seçtiği kelimelerle özel oturum planı oluşturur. */
+    fun planForSelected(words: List<WordEntry>, selectedIds: Set<Long>): List<SessionItem> {
+        if (selectedIds.isEmpty()) return emptyList()
+        return words
+            .asSequence()
+            .filter { it.id in selectedIds }
+            .sortedBy { it.dueAt }
+            .map { SessionItem(it, isNew = it.isUnseen) }
+            .toList()
     }
 
     private fun interleave(reviews: List<SessionItem>, fresh: List<SessionItem>): List<SessionItem> {
@@ -2269,6 +2547,12 @@ import com.snapword.app.domain.Srs
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.markedLearned
+import com.snapword.app.domain.requeued
+import com.snapword.app.domain.status
+import com.snapword.app.domain.statusCounts
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.domain.study.SessionPlanner
 import kotlinx.coroutines.Dispatchers
@@ -2293,12 +2577,6 @@ interface TransactionRunner {
 object DirectTransactionRunner : TransactionRunner {
     override suspend fun <T> run(block: suspend () -> T): T = block()
 }
-
-private data class StatsCounts(
-    val total: Int,
-    val learned: Int,
-    val due: Int
-)
 
 private data class StatsLists(
     val mostLooked: List<WordEntry>,
@@ -2344,11 +2622,13 @@ class WordRepository(
                 val matchesQuery = useFts || trimmed.isEmpty() ||
                     SearchFold.buildSearchNorm(w.word, w.turkish, w.note, w.tags, w.synonyms)
                         .contains(foldQuery)
+                val status = w.status(now)
                 val matchesFilter = when (filter) {
                     FilterMode.ALL -> true
-                    FilterMode.DUE -> !w.suspended && w.dueAt <= now
-                    FilterMode.LEARNING -> !w.learned
-                    FilterMode.LEARNED -> w.learned
+                    FilterMode.QUEUED -> status == WordStatus.QUEUED
+                    FilterMode.LEARNING -> status == WordStatus.LEARNING
+                    FilterMode.LEARNED -> status == WordStatus.LEARNED
+                    FilterMode.PAUSED -> status == WordStatus.PAUSED
                 }
                 val matchesTag = foldTag == null ||
                     w.tagList().any { SearchFold.fold(it) == foldTag }
@@ -2372,20 +2652,19 @@ class WordRepository(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeStatusCounts(): Flow<WordStatusCounts> = minuteTicker()
+        .flatMapLatest { now ->
+            store.observeAllWords().map { words -> words.statusCounts(now) }
+        }
+        .flowOn(Dispatchers.Default)
+
+    fun observePausedUnseenCount(): Flow<Int> =
+        store.observeAllWords()
+            .map { words -> words.count { it.suspended && it.lastReviewedAt == 0L } }
+            .flowOn(Dispatchers.Default)
+
     fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> {
-        val minuteTicker = flow {
-            while (true) {
-                emit(System.currentTimeMillis())
-                delay(60_000L)
-            }
-        }
-        val countsFlow = combine(
-            store.observeTotalCount(),
-            store.observeLearnedCount(),
-            minuteTicker.flatMapLatest { now -> store.observeDueCount(now) }
-        ) { total, learned, due ->
-            StatsCounts(total = total, learned = learned, due = due)
-        }
+        val countsFlow = observeStatusCounts()
 
         val listsFlow = combine(
             store.observeMostLooked(),
@@ -2444,7 +2723,7 @@ class WordRepository(
             DashboardStats(
                 total = counts.total,
                 learned = counts.learned,
-                due = counts.due,
+                due = counts.queued,
                 streak = streak,
                 todayCount = countsByDay[today] ?: 0,
                 dailyGoal = dailyGoal,
@@ -2462,23 +2741,24 @@ class WordRepository(
     suspend fun countIntroducedToday(now: Long = System.currentTimeMillis()): Int =
         store.observeIntroducedSince(startOfDay(now)).first()
 
-    /** Ana sayfa ve widget için oturum özeti. */
+    /** Ana sayfa ve widget için oturum özeti (`dailyNewLimit == 0` sınırsız). */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun observeSessionCounts(size: Int, newPerDay: Int): Flow<SessionCounts> {
-        val ticker = flow {
-            while (true) {
-                emit(System.currentTimeMillis())
-                delay(60_000L)
-            }
-        }
-        return ticker.flatMapLatest { now ->
+    fun observeSessionCounts(size: Int, dailyNewLimit: Int): Flow<SessionCounts> =
+        minuteTicker().flatMapLatest { now ->
             combine(
                 store.observeDueReviewCount(now),
                 store.observeUnseenCount(now),
                 store.observeIntroducedSince(startOfDay(now))
             ) { due, unseen, introduced ->
-                SessionPlanner.counts(due, unseen, newPerDay - introduced, size)
+                val newLeft = SessionPlanner.newLeftToday(dailyNewLimit, introduced)
+                SessionPlanner.counts(due, unseen, newLeft, size)
             }
+        }
+
+    private fun minuteTicker(): Flow<Long> = flow {
+        while (true) {
+            emit(System.currentTimeMillis())
+            delay(60_000L)
         }
     }
 
@@ -2754,18 +3034,7 @@ class WordRepository(
         val changed = txRunner.run {
             val e = store.getById(id) ?: return@run false
             val now = System.currentTimeMillis()
-            val updated = if (learned) {
-                val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
-                e.copy(
-                    learned = true,
-                    srsInterval = interval,
-                    srsReps = maxOf(e.srsReps, 2),
-                    dueAt = now + interval * Srs.DAY_MS,
-                    updatedAt = now
-                )
-            } else {
-                e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
-            }
+            val updated = if (learned) e.markedLearned(now) else e.requeued(now)
             store.updateWord(updated)
             true
         }
@@ -2779,6 +3048,146 @@ class WordRepository(
             true
         }
         if (changed) requestWidgetRefresh()
+    }
+
+    suspend fun requeueWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.requeued(now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun markWordsLearned(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.markedLearned(now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun pauseWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.copy(suspended = true, updatedAt = now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun requeuePausedUnseen(): List<WordEntry> = withContext(Dispatchers.IO) {
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val targets = store.getAllWordsOnce().filter { it.suspended && it.lastReviewedAt == 0L }
+            for (e in targets) {
+                store.updateWord(e.requeued(now))
+            }
+            targets
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun addTagToWords(ids: Collection<Long>, tag: String): List<Pair<Long, String>> = withContext(Dispatchers.IO) {
+        val cleanTag = tag.trim()
+        if (ids.isEmpty() || cleanTag.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val prev = ArrayList<Pair<Long, String>>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                val mergedTags = WordFormat.mergeTags(e.tags, cleanTag)
+                if (mergedTags != e.tags) {
+                    prev.add(e.id to e.tags)
+                    store.updateWord(e.copy(tags = mergedTags, updatedAt = now))
+                }
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun deleteWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val deleted = txRunner.run {
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.deleteWordById(id)
+            }
+            prev
+        }
+        if (deleted.isNotEmpty()) requestWidgetRefresh()
+        deleted
+    }
+
+    /** Yalnızca SRS/tekrar/durum alanlarını geri yükler; aradaki metin/not/zenginleştirme düzenlemelerini ezmez. */
+    suspend fun restoreReviewStates(snapshots: List<WordEntry>) = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext
+        txRunner.run {
+            for (prev in snapshots) {
+                val row = store.getById(prev.id) ?: continue
+                store.updateWord(
+                    row.copy(
+                        suspended = prev.suspended,
+                        learned = prev.learned,
+                        srsInterval = prev.srsInterval,
+                        srsEase = prev.srsEase,
+                        srsReps = prev.srsReps,
+                        dueAt = prev.dueAt,
+                        lastReviewedAt = prev.lastReviewedAt,
+                        updatedAt = prev.updatedAt
+                    )
+                )
+            }
+        }
+        requestWidgetRefresh()
+    }
+
+    suspend fun restoreTags(snapshots: List<Pair<Long, String>>) = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext
+        txRunner.run {
+            for ((id, prevTags) in snapshots) {
+                val row = store.getById(id) ?: continue
+                store.updateWord(row.copy(tags = prevTags))
+            }
+        }
+        requestWidgetRefresh()
+    }
+
+    suspend fun restoreDeletedWords(snapshots: List<WordEntry>) = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext
+        txRunner.run {
+            for (prev in snapshots) {
+                store.upsertRestore(prev)
+            }
+        }
+        requestWidgetRefresh()
     }
 
     suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
@@ -3017,6 +3426,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.remote.suspendRunCatching
+import com.snapword.app.domain.FunctionWords
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
@@ -3045,7 +3455,8 @@ sealed interface LookupEvent {
         val upsertResult: UpsertResult? = null,
         val enrichmentNote: String? = null,
         val isConfigWarning: Boolean = false,
-        val enrichingWithAi: Boolean = false
+        val enrichingWithAi: Boolean = false,
+        val skippedAutoSave: Boolean = false
     ) : LookupEvent
 
     /** Türkçe sözcüğün birden çok karşılığı var; kullanıcı seçene kadar hiçbir şey kaydedilmez. */
@@ -3165,6 +3576,9 @@ class TranslationPipeline(
         }
 
         // 2. Instant offline dictionary hit (<30 ms)
+        val skipAutoSave = autoSave && baselineEntry == null && FunctionWords.shouldSkipAutoSave(clean)
+        val effectiveAutoSave = autoSave && !skipAutoSave
+
         if (baselineEntry == null) {
             val offlineHit = if (!forceRefresh) offlineLookup(clean) else null
             if (offlineHit?.viaTurkish == true) {
@@ -3184,7 +3598,7 @@ class TranslationPipeline(
                     enrichState = if (needsOnline) WordEntry.ENRICH_PENDING else WordEntry.ENRICH_DONE
                 )
                 val alreadyDone: Boolean
-                if (autoSave) {
+                if (effectiveAutoSave) {
                     initialUpsert = repository.upsertWord(toSave, overwriteContent = false, incrementLookup = true)
                     baselineEntry = repository.getById(initialUpsert.id) ?: toSave.copy(id = initialUpsert.id)
                     // N7: If existing row (e.g. "run" matched from "running") is already ENRICH_DONE, skip online call.
@@ -3200,7 +3614,8 @@ class TranslationPipeline(
                         source = if (initialUpsert?.wasExisting == true) LookupSource.SAVED else LookupSource.OFFLINE_DICT,
                         isEnriching = willEnrich,
                         upsertResult = initialUpsert,
-                        enrichingWithAi = useAi
+                        enrichingWithAi = useAi,
+                        skippedAutoSave = skipAutoSave
                     )
                 )
                 if (!willEnrich) return@flow
@@ -3250,7 +3665,7 @@ class TranslationPipeline(
             var refreshMismatchNote: String? = null
 
             val shown: WordEntry = when {
-                autoSave && initialUpsert != null && baselineEntry != null -> {
+                effectiveAutoSave && initialUpsert != null && baselineEntry != null -> {
                     // P0-1: Always update by ID, never re-lookup by AI-returned word.
                     // Never resurrect if user already undid the row.
                     val updated = repository.applyEnrichment(
@@ -3276,7 +3691,7 @@ class TranslationPipeline(
                     }
                     refreshed
                 }
-                autoSave -> {
+                effectiveAutoSave -> {
                     val merged = if (baselineEntry != null) {
                         WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = prefer)
                     } else tagged
@@ -3297,7 +3712,7 @@ class TranslationPipeline(
                 }
             }
 
-            if (targetEnrichState == WordEntry.ENRICH_PENDING && (autoSave || refreshWordId != null)) {
+            if (targetEnrichState == WordEntry.ENRICH_PENDING && (effectiveAutoSave || refreshWordId != null)) {
                 onScheduleDelayedSweep()
             }
 
@@ -3314,7 +3729,8 @@ class TranslationPipeline(
                     else if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
                     isEnriching = false,
                     upsertResult = initialUpsert,
-                    enrichmentNote = note
+                    enrichmentNote = note,
+                    skippedAutoSave = skipAutoSave
                 )
             )
         } else {
@@ -3324,7 +3740,7 @@ class TranslationPipeline(
             }
             if (baselineEntry != null) {
                 if (tx?.isConfigError == true) {
-                    if (autoSave && initialUpsert != null) {
+                    if (effectiveAutoSave && initialUpsert != null) {
                         repository.markEnrichState(initialUpsert.id, WordEntry.ENRICH_FAILED)
                     }
                     emit(
@@ -3334,11 +3750,12 @@ class TranslationPipeline(
                             isEnriching = false,
                             upsertResult = initialUpsert,
                             enrichmentNote = "API anahtarı geçersiz — Ayarlar'dan düzelt",
-                            isConfigWarning = true
+                            isConfigWarning = true,
+                            skippedAutoSave = skipAutoSave
                         )
                     )
                 } else {
-                    if (autoSave && initialUpsert != null) {
+                    if (effectiveAutoSave && initialUpsert != null) {
                         onScheduleDeferredEnrich(initialUpsert.id)
                     }
                     val note = when {
@@ -3352,7 +3769,8 @@ class TranslationPipeline(
                             source = baselineSource,
                             isEnriching = false,
                             upsertResult = initialUpsert,
-                            enrichmentNote = note
+                            enrichmentNote = note,
+                            skippedAutoSave = skipAutoSave
                         )
                     )
                 }
@@ -4967,7 +5385,7 @@ import kotlin.random.Random
 
 data class SessionConfig(
     val size: Int = 12,
-    val newPerDay: Int = 5,
+    val dailyNewLimit: Int = 0,
     val typingEnabled: Boolean = true
 )
 
@@ -4988,7 +5406,8 @@ data class DailySessionUiState(
     val revealed: Boolean = false,
     val firstTryCorrect: Int = 0,
     val newWords: Int = 0,
-    val struggled: List<WordEntry> = emptyList()
+    val struggled: List<WordEntry> = emptyList(),
+    val customSelection: Boolean = false
 )
 
 class DailySessionController(
@@ -5013,17 +5432,39 @@ class DailySessionController(
         if (autoStart) start()
     }
 
-    fun start() {
+    fun start() = begin(customSelection = false) { words, cfg ->
+        val now = clock()
+        val newLeft = SessionPlanner.newLeftToday(cfg.dailyNewLimit, repository.countIntroducedToday(now))
+        SessionPlanner.plan(words, now, newLeft, cfg.size)
+    }
+
+    fun startSelected(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        begin(customSelection = true) { _, _ ->
+            repository.requeueWords(ids)
+            val refreshed = repository.getAllWordsOnce()
+            SessionPlanner.planForSelected(refreshed, ids)
+        }
+    }
+
+    private fun begin(
+        customSelection: Boolean,
+        buildPlan: suspend (List<WordEntry>, SessionConfig) -> List<SessionItem>
+    ) {
         job?.cancel()
         job = scope.launch {
-            _state.value = DailySessionUiState(questionSeq = _state.value.questionSeq)
+            _state.value = DailySessionUiState(
+                questionSeq = _state.value.questionSeq,
+                customSelection = customSelection
+            )
             guarded {
                 val cfg = config()
                 val words = repository.getAllWordsOnce()
-                val newLeft = cfg.newPerDay - repository.countIntroducedToday(clock())
-                factory = QuestionFactory(words, cfg.typingEnabled, random)
+                val items = buildPlan(words, cfg)
+                val latestWords = if (customSelection) repository.getAllWordsOnce() else words
+                factory = QuestionFactory(latestWords, cfg.typingEnabled, random)
                 queue.clear()
-                queue.addAll(SessionPlanner.plan(words, clock(), newLeft, cfg.size))
+                queue.addAll(items)
                 _state.update { it.copy(planned = queue.size) }
                 showNext()
             }
@@ -5536,7 +5977,7 @@ class LookupController(
                 if (forceRefresh && refreshWordId == null && incoming is LookupEvent.Ready && !incoming.isEnriching) {
                     refreshedUnsaved = true
                 }
-                if (!forceRefresh && incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
+                if (!forceRefresh && incoming is LookupEvent.Ready && (!autoSave || incoming.skippedAutoSave) && !incoming.isEnriching) {
                     val savedMeta = manualSavedMeta
                     if (savedMeta != null && !_state.value.undone) {
                         val (rowId, expectedUpdatedAt, wasNew) = savedMeta
@@ -5984,6 +6425,305 @@ class SpellSuggesterTest {
         // Short queries (<3) return no suggestions
         assertTrue(SpellSuggester.suggest("ab", listOf("ac", "ad")).isEmpty())
     }
+}
+```
+
+## `core/src/test/kotlin/com/snapword/app/WordStatusTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.markedLearned
+import com.snapword.app.domain.requeued
+import com.snapword.app.domain.status
+import com.snapword.app.domain.statusCounts
+import com.snapword.app.domain.study.SessionPlanner
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WordStatusTest {
+    private val now = 1_800_000_000_000L
+
+    @Test fun statusFollowsSingleSourceOfTruthRule() {
+        val paused = WordEntry(id = 1, word = "a", turkish = "a", suspended = true, learned = true, dueAt = now - 10)
+        val learned = WordEntry(id = 2, word = "b", turkish = "b", learned = true, dueAt = now + Srs.DAY_MS)
+        val learnedButDue = WordEntry(id = 3, word = "c", turkish = "c", learned = true, dueAt = now - 1)
+        val queued = WordEntry(id = 4, word = "d", turkish = "d", dueAt = now)
+        val learning = WordEntry(id = 5, word = "e", turkish = "e", learned = false, dueAt = now + Srs.DAY_MS)
+
+        assertEquals(WordStatus.PAUSED, paused.status(now))
+        assertEquals(WordStatus.LEARNED, learned.status(now))
+        assertEquals(WordStatus.QUEUED, learnedButDue.status(now))
+        assertEquals(WordStatus.QUEUED, queued.status(now))
+        assertEquals(WordStatus.LEARNING, learning.status(now))
+
+        val counts = listOf(paused, learned, learnedButDue, queued, learning).statusCounts(now)
+        assertEquals(5, counts.total)
+        assertEquals(2, counts.queued)
+        assertEquals(1, counts.learning)
+        assertEquals(1, counts.learned)
+        assertEquals(1, counts.paused)
+        assertEquals(counts.total, counts.queued + counts.learning + counts.learned + counts.paused)
+    }
+
+    @Test fun requeuedAndMarkedLearnedTransitionsWork() {
+        val paused = WordEntry(id = 1, word = "resilient", turkish = "dayanıklı", suspended = true, learned = true, dueAt = now + 10_000L)
+        val rq = paused.requeued(now)
+        assertFalse(rq.suspended)
+        assertFalse(rq.learned)
+        assertEquals(now, rq.dueAt)
+        assertEquals(WordStatus.QUEUED, rq.status(now))
+
+        val ml = rq.markedLearned(now)
+        assertFalse(ml.suspended)
+        assertTrue(ml.learned)
+        assertTrue(ml.srsInterval >= Srs.LEARNED_THRESHOLD_DAYS)
+        assertEquals(WordStatus.LEARNED, ml.status(now))
+    }
+
+    @Test fun dailyNewLimitZeroMeansUnlimitedAndTotalQueuedReported() {
+        assertEquals(Int.MAX_VALUE, SessionPlanner.newLeftToday(dailyNewLimit = 0, introducedToday = 99))
+        assertEquals(2, SessionPlanner.newLeftToday(dailyNewLimit = 5, introducedToday = 3))
+        assertEquals(0, SessionPlanner.newLeftToday(dailyNewLimit = 5, introducedToday = 8))
+
+        val unlimited = SessionPlanner.counts(dueReviews = 4, unseen = 10, newLeftToday = SessionPlanner.newLeftToday(0, 5), size = 12)
+        assertEquals(14, unlimited.totalQueued)
+        assertEquals(12, unlimited.total)
+        assertEquals(2, unlimited.remainingAfterRound)
+        assertTrue(unlimited.minutes >= 1)
+    }
+
+    @Test fun dueLabelMatchesStatusTerminology() {
+        val paused = WordEntry(word = "a", turkish = "a", suspended = true, dueAt = now)
+        val queued = WordEntry(word = "b", turkish = "b", dueAt = now - 5)
+        val learned = WordEntry(word = "c", turkish = "c", learned = true, dueAt = now + Srs.DAY_MS * 10)
+        assertEquals("Tekrarda yok", Srs.dueLabel(paused, now))
+        assertEquals("Sırada", Srs.dueLabel(queued, now))
+        assertEquals("Öğrenildi", Srs.dueLabel(learned, now))
+    }
+}
+```
+
+## `core/src/test/kotlin/com/snapword/app/FunctionWordsAndBulkTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.FunctionWords
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.screens.DailySessionController
+import com.snapword.app.ui.screens.SessionConfig
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FunctionWordsAndBulkTest {
+
+    @Test fun functionWordsDetectedCorrectly() {
+        assertTrue(FunctionWords.count >= 100)
+        listOf("the", "THE", "of", "or", "and", "in", "to", "with", "is", "that").forEach {
+            assertTrue("Expected function word: $it", FunctionWords.shouldSkipAutoSave(it))
+        }
+        listOf("resilient", "run", "give up", "quality", "in order to").forEach {
+            assertFalse("Expected non-function query: $it", FunctionWords.shouldSkipAutoSave(it))
+        }
+    }
+
+    @Test fun unseenFunctionWordSkipsAutoSaveButSavedOneStaysSaved() = runBlocking {
+        val store = FakeWordStore()
+        val repo = WordRepository(store)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q -> DictHit(word = q, turkish = "tanımlık", pos = "art") },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-2.5-flash" },
+            onlineEnrichmentEnabled = { false }
+        )
+
+        val events1 = pipeline.lookupAndEnrich("the", autoSave = true).toList()
+        val ready1 = events1.filterIsInstance<LookupEvent.Ready>().last()
+        assertTrue(ready1.skippedAutoSave)
+        assertNull(ready1.upsertResult)
+        assertNull(repo.findByWord("the"))
+
+        // If user manually saves it later, subsequent lookups return SAVED normally.
+        repo.upsertWord(ready1.entry)
+        val events2 = pipeline.lookupAndEnrich("the", autoSave = true).toList()
+        val ready2 = events2.filterIsInstance<LookupEvent.Ready>().last()
+        assertEquals(LookupSource.SAVED, ready2.source)
+        assertFalse(ready2.skippedAutoSave)
+    }
+
+    @Test fun bulkOperationsAndUndoPreserveConcurrentTextEdits() = runBlocking {
+        val store = FakeWordStore()
+        val repo = WordRepository(store)
+        val id1 = store.insertWord(WordEntry(word = "vivid", turkish = "canlı", note = "eski not", dueAt = 100L))
+        val id2 = store.insertWord(WordEntry(word = "sturdy", turkish = "sağlam", suspended = true, lastReviewedAt = 0L))
+
+        val prevLearned = repo.markWordsLearned(listOf(id1))
+        assertTrue(repo.getById(id1)!!.learned)
+
+        // Simulate concurrent text edit before undo
+        val edited = repo.getById(id1)!!.copy(note = "yeni not", turkish = "çok canlı")
+        repo.updateWordContent(edited)
+
+        repo.restoreReviewStates(prevLearned)
+        val restored = repo.getById(id1)!!
+        assertFalse(restored.learned)
+        assertEquals("yeni not", restored.note)
+        assertEquals("çok canlı", restored.turkish)
+
+        val prevPaused = repo.requeuePausedUnseen()
+        assertEquals(listOf(id2), prevPaused.map { it.id })
+        assertFalse(repo.getById(id2)!!.suspended)
+
+        val prevTags = repo.addTagToWords(listOf(id1, id2), "B2")
+        assertEquals(2, prevTags.size)
+        repo.restoreTags(prevTags)
+        assertEquals("", repo.getById(id1)!!.tags)
+
+        val deleted = repo.deleteWords(listOf(id2))
+        assertEquals(1, deleted.size)
+        assertNull(repo.getById(id2))
+        repo.restoreDeletedWords(deleted)
+        assertNotNull(repo.getById(id2))
+    }
+
+    @Test fun dailySessionControllerStartSelectedRequeuesAndRunsOnlySelected() = runBlocking {
+        val store = FakeWordStore()
+        val repo = WordRepository(store)
+        val id1 = store.insertWord(WordEntry(word = "alpha", turkish = "alfa", suspended = true, dueAt = Long.MAX_VALUE))
+        store.insertWord(WordEntry(word = "beta", turkish = "beta", dueAt = 100L))
+        store.insertWord(WordEntry(word = "gamma", turkish = "gama", dueAt = 100L))
+        store.insertWord(WordEntry(word = "delta", turkish = "delta", dueAt = 100L))
+
+        val controller = DailySessionController(
+            scope = this,
+            repository = repo,
+            config = { SessionConfig(size = 12, dailyNewLimit = 0, typingEnabled = false) },
+            autoStart = false
+        )
+        controller.startSelected(setOf(id1))
+        val settled = kotlinx.coroutines.withTimeout(5_000L) {
+            controller.state.first { !it.loading }
+        }
+
+        assertTrue(settled.customSelection)
+        assertEquals(1, settled.planned)
+        assertEquals("alpha", settled.question?.entry?.word)
+        assertFalse(repo.getById(id1)!!.suspended)
+    }
+
+    private class FakeWordStore : WordStore {
+        private val items = MutableStateFlow<List<WordEntry>>(emptyList())
+        private val reviews = mutableListOf<ReviewRecord>()
+        private var nextId = 1L
+
+        override fun observeAllWords(): Flow<List<WordEntry>> = items
+        override fun observeById(id: Long): Flow<WordEntry?> = items.map { list -> list.firstOrNull { it.id == id } }
+        override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntry>> = items
+        override fun observeTotalCount(): Flow<Int> = items.map { it.size }
+        override fun observeLearnedCount(): Flow<Int> = items.map { list -> list.count { it.learned } }
+        override fun observeDueCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now } }
+        override fun observeDueReviewCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now && it.lastReviewedAt > 0L } }
+        override fun observeUnseenCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now && it.lastReviewedAt == 0L } }
+        override fun observeIntroducedSince(since: Long): Flow<Int> = MutableStateFlow(0)
+        override fun observeMostLooked(): Flow<List<WordEntry>> = items
+        override fun observeHardest(): Flow<List<WordEntry>> = items
+        override fun observeNonEmptyTags(): Flow<List<String>> = items.map { list -> list.map { it.tags }.filter { it.isNotBlank() } }
+        override fun observeDailyReviewStats(): Flow<List<DailyReviewStat>> = MutableStateFlow(emptyList())
+        override fun observeWordCreationDays(): Flow<List<String>> = MutableStateFlow(emptyList())
+        override suspend fun findByWordLower(wordLower: String): WordEntry? = items.value.firstOrNull { it.word.lowercase() == wordLower }
+        override suspend fun getById(id: Long): WordEntry? = items.value.firstOrNull { it.id == id }
+        override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> = emptyList()
+        override suspend fun requeueFailed() = Unit
+        override suspend fun getAllWordsOnce(): List<WordEntry> = items.value
+        override suspend fun getDueWordsOnce(now: Long): List<WordEntry> = items.value.filter { !it.suspended && it.dueAt <= now }
+        override suspend fun getDueCountOnce(now: Long): Int = items.value.count { !it.suspended && it.dueAt <= now }
+        override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = items.value.firstOrNull { it.id != excludeId }
+        override suspend fun getAnyRandomWord(): WordEntry? = items.value.firstOrNull()
+        override suspend fun insertWord(entry: WordEntry): Long {
+            val id = nextId++
+            items.value = items.value + entry.copy(id = id)
+            return id
+        }
+        override suspend fun upsertRestore(entry: WordEntry): Long {
+            val id = if (entry.id > 0L) entry.id else nextId++
+            items.value = items.value.filterNot { it.id == id } + entry.copy(id = id)
+            return id
+        }
+        override suspend fun updateWord(entry: WordEntry) {
+            items.value = items.value.map { if (it.id == entry.id) entry else it }
+        }
+        override suspend fun deleteWordById(id: Long) {
+            items.value = items.value.filterNot { it.id == id }
+        }
+        override suspend fun getAllReviewsOnce(): List<ReviewRecord> = reviews.toList()
+        override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int = 0
+        override suspend fun insertReview(review: ReviewRecord): Long {
+            reviews.add(review)
+            return reviews.size.toLong()
+        }
+        override suspend fun deleteLatestReviewForWord(wordId: Long) = Unit
+        override suspend fun incrementCorrect(wordId: Long) = Unit
+        override suspend fun incrementWrong(wordId: Long) = Unit
+        override suspend fun decrementCorrect(wordId: Long) = Unit
+        override suspend fun decrementWrong(wordId: Long) = Unit
+    }
+}
+```
+
+## `core/src/test/kotlin/com/snapword/app/DesignTokensTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.design.DesignTokens
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DesignTokensTest {
+
+    private fun checkPalette(name: String, p: DesignTokens.Palette) {
+        val pairs = listOf(
+            "text/bg" to (p.text to p.bg),
+            "text/panel" to (p.text to p.panel),
+            "dim/bg" to (p.dim to p.bg),
+            "dim/panel" to (p.dim to p.panel),
+            "onAccent/accent" to (p.onAccent to p.accent),
+            "accentText/bg" to (p.accentText to p.bg),
+            "accentText/panel" to (p.accentText to p.panel),
+            "ok/bg" to (p.ok to p.bg),
+            "bad/bg" to (p.bad to p.bg)
+        )
+        for ((label, pair) in pairs) {
+            val ratio = DesignTokens.contrastRatio(pair.first, pair.second)
+            assertTrue("$name $label contrast ratio $ratio < 4.5", ratio >= 4.5)
+        }
+    }
+
+    @Test fun darkPaletteMeetsWcagAa() = checkPalette("Dark", DesignTokens.Dark)
+    @Test fun amoledPaletteMeetsWcagAa() = checkPalette("Amoled", DesignTokens.Amoled)
+    @Test fun lightPaletteMeetsWcagAa() = checkPalette("Light", DesignTokens.Light)
 }
 ```
 
@@ -6973,7 +7713,8 @@ data class AppSettings(
     val dailyGoal: Int = 10,
     val freeBannerDismissed: Boolean = false,
     val sessionSize: Int = 12,
-    val newPerDay: Int = 5,
+    val dailyNewLimit: Int = 0,
+    val pausedPromptHandled: Boolean = false,
     val typingQuestions: Boolean = true,
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
@@ -7021,7 +7762,8 @@ class PrefsStore(
             dailyGoal = sp.getInt(KEY_DAILY_GOAL, 10).coerceIn(5, 50),
             freeBannerDismissed = sp.getBoolean(KEY_FREE_BANNER_DISMISSED, false),
             sessionSize = sp.getInt(KEY_SESSION_SIZE, 12).coerceIn(6, 30),
-            newPerDay = sp.getInt(KEY_NEW_PER_DAY, 5).coerceIn(0, 20),
+            dailyNewLimit = sp.getInt(KEY_DAILY_NEW_LIMIT, 0).coerceIn(0, 50),
+            pausedPromptHandled = sp.getBoolean(KEY_PAUSED_PROMPT_HANDLED, false),
             typingQuestions = sp.getBoolean(KEY_TYPING_QUESTIONS, true),
             backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
             lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
@@ -7120,10 +7862,15 @@ class PrefsStore(
         _settings.update { it.copy(sessionSize = clamped) }
     }
 
-    fun setNewPerDay(count: Int) {
-        val clamped = count.coerceIn(0, 20)
-        sp.edit().putInt(KEY_NEW_PER_DAY, clamped).apply()
-        _settings.update { it.copy(newPerDay = clamped) }
+    fun setDailyNewLimit(count: Int) {
+        val clamped = count.coerceIn(0, 50)
+        sp.edit().putInt(KEY_DAILY_NEW_LIMIT, clamped).apply()
+        _settings.update { it.copy(dailyNewLimit = clamped) }
+    }
+
+    fun setPausedPromptHandled(handled: Boolean) {
+        sp.edit().putBoolean(KEY_PAUSED_PROMPT_HANDLED, handled).apply()
+        _settings.update { it.copy(pausedPromptHandled = handled) }
     }
 
     fun setTypingQuestions(v: Boolean) {
@@ -7162,7 +7909,8 @@ class PrefsStore(
         private const val KEY_DAILY_GOAL = "daily_goal"
         private const val KEY_FREE_BANNER_DISMISSED = "free_banner_dismissed"
         private const val KEY_SESSION_SIZE = "session_size"
-        private const val KEY_NEW_PER_DAY = "new_per_day"
+        private const val KEY_DAILY_NEW_LIMIT = "daily_new_limit"
+        private const val KEY_PAUSED_PROMPT_HANDLED = "paused_prompt_handled"
         private const val KEY_TYPING_QUESTIONS = "typing_questions"
         private const val KEY_BACKUP_FOLDER = "backup_folder"
         private const val KEY_LAST_BACKUP_AT = "last_backup_at"
@@ -7416,9 +8164,9 @@ class DailyReminderWorker(
         runCatching { WordWidgetProvider.requestUpdate(applicationContext) }
 
         val session = container.repository
-            .observeSessionCounts(settings.sessionSize, settings.newPerDay)
+            .observeSessionCounts(settings.sessionSize, settings.dailyNewLimit)
             .first()
-        if (session.total <= 0) return Result.success()
+        if (session.totalQueued <= 0) return Result.success()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
@@ -7719,7 +8467,7 @@ class WordWidgetProvider : AppWidgetProvider() {
             // Ana sayfadaki "Bugünkü 5 dakikan" kartıyla aynı hesap
             val container = (context.applicationContext as SnapWordApp).container
             val settings = container.prefs.settings.value
-            val session = container.repository.observeSessionCounts(settings.sessionSize, settings.newPerDay).first()
+            val session = container.repository.observeSessionCounts(settings.sessionSize, settings.dailyNewLimit).first()
 
             val openAppIntent = PendingIntent.getActivity(
                 context,
@@ -7774,11 +8522,770 @@ class WordWidgetProvider : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.tvWidgetExample, View.GONE)
                     }
-                    val dueText = if (session.total > 0) "Bugünkü oturum: ${session.total} kelime →" else "Bugünlük tamam ✓"
+                    val dueText = if (session.totalQueued > 0) "${session.totalQueued} kelime sırada →" else "Sırada kelime yok ✓"
                     views.setTextViewText(R.id.tvWidgetDue, dueText)
                     views.setViewVisibility(R.id.tvWidgetDue, View.VISIBLE)
                 }
                 manager.updateAppWidget(widgetId, views)
+            }
+        }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/theme/Color.kt`
+```kotlin
+package com.snapword.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+import com.snapword.app.design.DesignTokens
+
+// Single neutral charcoal + #FFC531 yellow brand tokens (sourced from :core DesignTokens)
+val AccentYellow = Color(DesignTokens.Dark.accent)
+val AccentYellowHover = Color(DesignTokens.Dark.accentHover)
+val AccentTextLight = Color(DesignTokens.Light.accentText)
+val OnAccentDark = Color(DesignTokens.Dark.onAccent)
+
+val OkLight = Color(DesignTokens.Light.ok)
+val OkLightSoft = Color(DesignTokens.Light.okSoft)
+val OkDark = Color(DesignTokens.Dark.ok)
+val OkDarkSoft = Color(DesignTokens.Dark.okSoft)
+
+val BadLight = Color(DesignTokens.Light.bad)
+val BadLightSoft = Color(DesignTokens.Light.badSoft)
+val BadDark = Color(DesignTokens.Dark.bad)
+val BadDarkSoft = Color(DesignTokens.Dark.badSoft)
+
+// Warm light neutrals
+val LightBg = Color(DesignTokens.Light.bg)
+val LightSurface = Color(DesignTokens.Light.panel)
+val LightSurfaceVariant = Color(DesignTokens.Light.raised)
+val LightBorder = Color(DesignTokens.Light.line)
+val LightTextPrimary = Color(DesignTokens.Light.text)
+val LightTextSecondary = Color(DesignTokens.Light.dim)
+
+// Neutral charcoal dark neutrals
+val DarkBg = Color(DesignTokens.Dark.bg)
+val DarkSurface = Color(DesignTokens.Dark.panel)
+val DarkSurfaceVariant = Color(DesignTokens.Dark.raised)
+val DarkBorder = Color(DesignTokens.Dark.line)
+val DarkTextPrimary = Color(DesignTokens.Dark.text)
+val DarkTextSecondary = Color(DesignTokens.Dark.dim)
+
+// AMOLED true black neutrals
+val AmoledBg = Color(DesignTokens.Amoled.bg)
+val AmoledSurface = Color(DesignTokens.Amoled.panel)
+val AmoledSurfaceVariant = Color(DesignTokens.Amoled.raised)
+val AmoledBorder = Color(DesignTokens.Amoled.line)
+```
+
+## `app/src/main/java/com/snapword/app/ui/theme/Type.kt`
+```kotlin
+package com.snapword.app.ui.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.snapword.app.R
+
+val FigtreeFontFamily = FontFamily(
+    Font(R.font.figtree_regular, FontWeight.Normal),
+    Font(R.font.figtree_medium, FontWeight.Medium),
+    Font(R.font.figtree_semibold, FontWeight.SemiBold),
+    Font(R.font.figtree_bold, FontWeight.Bold),
+    Font(R.font.figtree_extrabold, FontWeight.ExtraBold)
+)
+
+/** Fonetik/IPA satırı tüm glifleri doğru çizmek için sistem fontunu kullanır. */
+val IpaFontFamily = FontFamily.SansSerif
+
+val SnapTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 64.sp,
+        lineHeight = 66.sp,
+        letterSpacing = (-2.2).sp
+    ),
+    displaySmall = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.5).sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.3).sp
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 24.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    ),
+    titleSmall = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 22.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 16.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 18.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp
+    )
+)
+```
+
+## `app/src/main/java/com/snapword/app/ui/theme/Theme.kt`
+```kotlin
+package com.snapword.app.ui.theme
+
+import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.snapword.app.domain.ThemeMode
+
+@Immutable
+data class SnapColors(
+    val isDark: Boolean,
+    val bg: Color,
+    val panel: Color,
+    val raised: Color,
+    val line: Color,
+    val text: Color,
+    val dim: Color,
+    val accent: Color,
+    val accentText: Color,
+    val onAccent: Color,
+    val ok: Color,
+    val okSoft: Color,
+    val bad: Color,
+    val badSoft: Color,
+    // Semantic compatibility aliases pointing strictly to the new neutral + yellow palette
+    val cardBorder: Color = line,
+    val buttonShadow: Color = line,
+    val streakOrange: Color = accentText,
+    val streakSoftBg: Color = raised,
+    val successGreen: Color = ok,
+    val successShadow: Color = ok,
+    val successSoftBg: Color = okSoft,
+    val dangerRed: Color = bad,
+    val dangerShadow: Color = bad,
+    val dangerSoftBg: Color = badSoft,
+    val infoSky: Color = accentText,
+    val infoShadow: Color = line,
+    val infoSoftBg: Color = raised,
+    val violetAccent: Color = accentText,
+    val violetSoftBg: Color = raised,
+    val softAccentBg: Color = raised,
+    val subtleText: Color = dim
+)
+
+private val LightSnapColors = SnapColors(
+    isDark = false,
+    bg = LightBg,
+    panel = LightSurface,
+    raised = LightSurfaceVariant,
+    line = LightBorder,
+    text = LightTextPrimary,
+    dim = LightTextSecondary,
+    accent = AccentYellow,
+    accentText = AccentTextLight,
+    onAccent = OnAccentDark,
+    ok = OkLight,
+    okSoft = OkLightSoft,
+    bad = BadLight,
+    badSoft = BadLightSoft
+)
+
+private val DarkSnapColors = SnapColors(
+    isDark = true,
+    bg = DarkBg,
+    panel = DarkSurface,
+    raised = DarkSurfaceVariant,
+    line = DarkBorder,
+    text = DarkTextPrimary,
+    dim = DarkTextSecondary,
+    accent = AccentYellow,
+    accentText = AccentYellow,
+    onAccent = OnAccentDark,
+    ok = OkDark,
+    okSoft = OkDarkSoft,
+    bad = BadDark,
+    badSoft = BadDarkSoft
+)
+
+private val AmoledSnapColors = DarkSnapColors.copy(
+    bg = AmoledBg,
+    panel = AmoledSurface,
+    raised = AmoledSurfaceVariant,
+    line = AmoledBorder,
+    cardBorder = AmoledBorder,
+    buttonShadow = AmoledBorder,
+    streakSoftBg = AmoledSurfaceVariant,
+    infoSoftBg = AmoledSurfaceVariant,
+    violetSoftBg = AmoledSurfaceVariant,
+    softAccentBg = AmoledSurfaceVariant
+)
+
+private val LightScheme = lightColorScheme(
+    primary = AccentYellow,
+    onPrimary = OnAccentDark,
+    primaryContainer = LightSurfaceVariant,
+    onPrimaryContainer = AccentTextLight,
+    secondary = LightTextPrimary,
+    onSecondary = LightSurface,
+    secondaryContainer = LightSurfaceVariant,
+    onSecondaryContainer = LightTextPrimary,
+    tertiary = OkLight,
+    onTertiary = Color.White,
+    background = LightBg,
+    onBackground = LightTextPrimary,
+    surface = LightSurface,
+    onSurface = LightTextPrimary,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightTextSecondary,
+    outline = LightBorder,
+    outlineVariant = LightBorder,
+    error = BadLight,
+    onError = Color.White
+)
+
+private val DarkScheme = darkColorScheme(
+    primary = AccentYellow,
+    onPrimary = OnAccentDark,
+    primaryContainer = DarkSurfaceVariant,
+    onPrimaryContainer = AccentYellow,
+    secondary = DarkTextPrimary,
+    onSecondary = DarkBg,
+    secondaryContainer = DarkSurfaceVariant,
+    onSecondaryContainer = DarkTextPrimary,
+    tertiary = OkDark,
+    onTertiary = Color(0xFF0A1F10),
+    background = DarkBg,
+    onBackground = DarkTextPrimary,
+    surface = DarkSurface,
+    onSurface = DarkTextPrimary,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkTextSecondary,
+    outline = DarkBorder,
+    outlineVariant = DarkBorder,
+    error = BadDark,
+    onError = Color.White
+)
+
+private val AmoledScheme = DarkScheme.copy(
+    background = AmoledBg,
+    surface = AmoledSurface,
+    surfaceVariant = AmoledSurfaceVariant,
+    outline = AmoledBorder,
+    outlineVariant = AmoledBorder
+)
+
+val LocalSnapColors = staticCompositionLocalOf { DarkSnapColors }
+
+object SnapTheme {
+    val colors: SnapColors
+        @Composable get() = LocalSnapColors.current
+}
+
+@Composable
+fun SnapWordTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    updateSystemBars: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    val dark = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK, ThemeMode.AMOLED -> true
+    }
+    val scheme = when {
+        !dark -> LightScheme
+        themeMode == ThemeMode.AMOLED -> AmoledScheme
+        else -> DarkScheme
+    }
+    val snapColors = when {
+        !dark -> LightSnapColors
+        themeMode == ThemeMode.AMOLED -> AmoledSnapColors
+        else -> DarkSnapColors
+    }
+
+    val view = LocalView.current
+    if (updateSystemBars && !view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !dark
+            controller.isAppearanceLightNavigationBars = !dark
+        }
+    }
+
+    CompositionLocalProvider(LocalSnapColors provides snapColors) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = SnapTypography,
+            content = content
+        )
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/components/VbComponents.kt`
+```kotlin
+package com.snapword.app.ui.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.ui.theme.SnapTheme
+
+@Immutable
+data class VbTabItem(val label: String, val count: Int? = null)
+
+@Composable
+fun VbButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = true,
+    destructive: Boolean = false,
+    enabled: Boolean = true
+) {
+    val c = SnapTheme.colors
+    val targetBg = when {
+        !enabled -> c.raised.copy(alpha = 0.55f)
+        destructive -> c.bad
+        primary -> c.accent
+        else -> c.panel
+    }
+    val bg by animateColorAsState(targetBg, tween(DesignTokens.MOTION_FAST_MS), label = "vbBtnBg")
+    val fg = when {
+        !enabled -> c.dim
+        destructive -> Color.White
+        primary -> c.onAccent
+        else -> c.text
+    }
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+    val border = if (!primary && !destructive) BorderStroke(1.dp, c.line) else null
+
+    Surface(
+        modifier = modifier
+            .height(42.dp)
+            .clip(shape)
+            .clickable(enabled = enabled, onClick = onClick),
+        shape = shape,
+        color = bg,
+        border = border
+    ) {
+        Box(modifier = Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = if (primary) FontWeight.Bold else FontWeight.SemiBold,
+                    fontSize = 14.sp
+                ),
+                color = fg,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+fun VbTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false,
+    destructive: Boolean = false,
+    enabled: Boolean = true
+) {
+    val c = SnapTheme.colors
+    val color = when {
+        !enabled -> c.dim.copy(alpha = 0.5f)
+        destructive -> c.bad
+        accent -> c.accentText
+        else -> c.dim
+    }
+    Box(
+        modifier = modifier
+            .height(36.dp)
+            .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
+            color = color,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+fun VbStatus(status: WordStatus, modifier: Modifier = Modifier) {
+    val c = SnapTheme.colors
+    val dotColor = when (status) {
+        WordStatus.QUEUED -> c.accent
+        WordStatus.LEARNING -> c.dim
+        WordStatus.LEARNED -> c.ok
+        WordStatus.PAUSED -> c.dim.copy(alpha = 0.45f)
+    }
+    val labelColor = when (status) {
+        WordStatus.QUEUED -> c.accentText
+        WordStatus.LEARNING -> c.dim
+        WordStatus.LEARNED -> c.ok
+        WordStatus.PAUSED -> c.dim.copy(alpha = 0.65f)
+    }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(dotColor))
+        Text(
+            text = status.label,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+            color = labelColor,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+fun VbTabs(
+    items: List<VbTabItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = SnapTheme.colors
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            items.forEachIndexed { idx, item ->
+                val selected = idx == selectedIndex
+                Column(
+                    modifier = Modifier.clickable { onSelect(idx) },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontSize = 13.5.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = if (selected) c.text else c.dim,
+                            maxLines = 1
+                        )
+                        if (item.count != null) {
+                            Text(
+                                text = item.count.toString(),
+                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                                color = if (selected) c.accentText else c.dim.copy(alpha = 0.8f),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .width(if (selected) 36.dp else 0.dp)
+                            .height(2.dp)
+                            .background(if (selected) c.accent else Color.Transparent)
+                    )
+                }
+            }
+        }
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+    }
+}
+
+@Composable
+fun VbSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    onSubmit: (() -> Unit)? = null
+) {
+    val c = SnapTheme.colors
+    var focused by remember { mutableStateOf(false) }
+    val borderColor by animateColorAsState(if (focused) c.accent else c.line, tween(DesignTokens.MOTION_FAST_MS), label = "vbSearchBorder")
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+
+    Row(
+        modifier = modifier
+            .height(42.dp)
+            .clip(shape)
+            .background(c.panel)
+            .border(1.dp, borderColor, shape)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            Icons.Rounded.Search,
+            contentDescription = null,
+            tint = if (focused) c.accentText else c.dim,
+            modifier = Modifier.size(18.dp)
+        )
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.isEmpty()) {
+                Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.dim, maxLines = 1)
+            }
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.text),
+                cursorBrush = SolidColor(c.accent),
+                keyboardOptions = KeyboardOptions(imeAction = if (onSubmit != null) ImeAction.Search else ImeAction.Default),
+                keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke() }, onDone = { onSubmit?.invoke() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { focused = it.isFocused }
+            )
+        }
+        if (value.isNotEmpty()) {
+            IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(28.dp)) {
+                Icon(Icons.Rounded.Close, contentDescription = "Temizle", tint = c.dim, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun VbChoicePill(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = SnapTheme.colors
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+    val bg by animateColorAsState(if (selected) c.accent else c.panel, tween(DesignTokens.MOTION_FAST_MS), label = "vbPillBg")
+    val border = if (selected) null else BorderStroke(1.dp, c.line)
+    Surface(
+        modifier = modifier
+            .height(34.dp)
+            .clip(shape)
+            .clickable(onClick = onClick),
+        shape = shape,
+        color = bg,
+        border = border
+    ) {
+        Box(modifier = Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 13.sp
+                ),
+                color = if (selected) c.onAccent else c.text,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+fun VbBanner(
+    text: String,
+    modifier: Modifier = Modifier,
+    dotColor: Color? = null,
+    actions: @Composable RowScope.() -> Unit
+) {
+    val c = SnapTheme.colors
+    val shape = RoundedCornerShape(DesignTokens.PANEL_RADIUS_DP.dp)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        color = c.panel,
+        border = BorderStroke(1.dp, c.line)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (dotColor != null) {
+                Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(dotColor))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = c.text,
+                modifier = Modifier.weight(1f)
+            )
+            actions()
+        }
+    }
+}
+
+@Composable
+fun VbDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    confirmText: String? = null,
+    onConfirm: (() -> Unit)? = null,
+    dismissText: String = "İptal",
+    destructive: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    val c = SnapTheme.colors
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(DesignTokens.DIALOG_RADIUS_DP.dp),
+            color = c.panel,
+            border = BorderStroke(1.dp, c.line)
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(title, style = MaterialTheme.typography.titleLarge, color = c.text)
+                content()
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    VbTextButton(text = dismissText, onClick = onDismiss)
+                    if (confirmText != null && onConfirm != null) {
+                        Spacer(Modifier.width(8.dp))
+                        VbButton(
+                            text = confirmText,
+                            onClick = onConfirm,
+                            primary = !destructive,
+                            destructive = destructive
+                        )
+                    }
+                }
             }
         }
     }
@@ -7798,11 +9305,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.random.Random
 
 /**
- * "Bugünkü 5 dakikan". Android ViewModel ince sarmalayıcısı; asıl mantık `:core` içindeki [DailySessionController]'da.
+ * Günlük tekrar oturumu ve seçili kelimelerle oturum.
+ * Asıl mantık `:core` içindeki [DailySessionController]'da.
  */
 class DailySessionViewModel(
     repository: WordRepository,
     config: () -> SessionConfig,
+    initialSelectedIds: Set<Long> = emptySet(),
     clock: () -> Long = System::currentTimeMillis,
     random: Random = Random.Default
 ) : ViewModel() {
@@ -7812,12 +9321,20 @@ class DailySessionViewModel(
         repository = repository,
         config = config,
         clock = clock,
-        random = random
+        random = random,
+        autoStart = initialSelectedIds.isEmpty()
     )
+
+    init {
+        if (initialSelectedIds.isNotEmpty()) {
+            controller.startSelected(initialSelectedIds)
+        }
+    }
 
     val state: StateFlow<DailySessionUiState> = controller.state
 
     fun start() = controller.start()
+    fun startSelected(ids: Set<Long>) = controller.startSelected(ids)
     fun choose(option: String) = controller.choose(option)
     fun submitTyped(text: String) = controller.submitTyped(text)
     fun showHint() = controller.showHint()
@@ -7829,7 +9346,11 @@ class DailySessionViewModel(
     fun next() = controller.next()
 
     companion object {
-        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+        fun factory(
+            repository: WordRepository,
+            prefs: PrefsStore,
+            initialSelectedIds: Set<Long> = emptySet()
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -7837,8 +9358,9 @@ class DailySessionViewModel(
                         repository = repository,
                         config = {
                             val s = prefs.settings.value
-                            SessionConfig(s.sessionSize, s.newPerDay, s.typingQuestions)
-                        }
+                            SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
+                        },
+                        initialSelectedIds = initialSelectedIds
                     ) as T
             }
     }
@@ -8376,9 +9898,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
@@ -8398,6 +9918,7 @@ import com.vocabolt.desktop.data.SqliteWordStore
 import com.vocabolt.desktop.platform.SingleInstanceGuard
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.VocaBoltMainWindowAndTray
+import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.popup.LookupPopupWindow
 import com.vocabolt.desktop.ui.theme.VocaBoltTheme
 import com.vocabolt.desktop.util.DesktopCrashLog
@@ -8500,16 +10021,10 @@ private fun showStartupErrorWindow(error: Throwable, paths: DesktopPaths) {
                             )
                             Spacer(Modifier.height(4.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                OutlinedButton(onClick = { openFolder(paths.rootDir) }) {
-                                    Text("Veri Klasörünü Aç")
-                                }
-                                OutlinedButton(onClick = { openFolder(paths.safetyBackupDir) }) {
-                                    Text("Yedekleri Aç")
-                                }
+                                VbButton("Veri klasörünü aç", primary = false, onClick = { openFolder(paths.rootDir) })
+                                VbButton("Yedekleri aç", primary = false, onClick = { openFolder(paths.safetyBackupDir) })
                                 Spacer(Modifier.weight(1f))
-                                Button(onClick = ::exitApplication) {
-                                    Text("Kapat")
-                                }
+                                VbButton("Kapat", primary = true, onClick = ::exitApplication)
                             }
                         }
                     }
@@ -9717,7 +11232,8 @@ private data class DesktopPrefsDto(
     val themeMode: String = ThemeMode.SYSTEM.name,
     val dailyGoal: Int = 10,
     val sessionSize: Int = 12,
-    val newPerDay: Int = 5,
+    val dailyNewLimit: Int = 0,
+    val pausedPromptHandled: Boolean = false,
     val typingQuestions: Boolean = true,
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
@@ -9740,7 +11256,8 @@ data class DesktopSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dailyGoal: Int = 10,
     val sessionSize: Int = 12,
-    val newPerDay: Int = 5,
+    val dailyNewLimit: Int = 0,
+    val pausedPromptHandled: Boolean = false,
     val typingQuestions: Boolean = true,
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
@@ -9797,7 +11314,8 @@ class DesktopPrefsStore(
             themeMode = themeMode,
             dailyGoal = dto.dailyGoal.coerceIn(5, 50),
             sessionSize = dto.sessionSize.coerceIn(6, 30),
-            newPerDay = dto.newPerDay.coerceIn(0, 20),
+            dailyNewLimit = dto.dailyNewLimit.coerceIn(0, 50),
+            pausedPromptHandled = dto.pausedPromptHandled,
             typingQuestions = dto.typingQuestions,
             backupFolder = dto.backupFolder,
             lastBackupAt = dto.lastBackupAt,
@@ -9832,7 +11350,8 @@ class DesktopPrefsStore(
             themeMode = s.themeMode.name,
             dailyGoal = s.dailyGoal,
             sessionSize = s.sessionSize,
-            newPerDay = s.newPerDay,
+            dailyNewLimit = s.dailyNewLimit,
+            pausedPromptHandled = s.pausedPromptHandled,
             typingQuestions = s.typingQuestions,
             backupFolder = s.backupFolder,
             lastBackupAt = s.lastBackupAt,
@@ -9890,7 +11409,8 @@ class DesktopPrefsStore(
     fun setThemeMode(mode: ThemeMode) = updateAndPersist { it.copy(themeMode = mode) }
     fun setDailyGoal(goal: Int) = updateAndPersist { it.copy(dailyGoal = goal.coerceIn(5, 50)) }
     fun setSessionSize(size: Int) = updateAndPersist { it.copy(sessionSize = size.coerceIn(6, 30)) }
-    fun setNewPerDay(count: Int) = updateAndPersist { it.copy(newPerDay = count.coerceIn(0, 20)) }
+    fun setDailyNewLimit(count: Int) = updateAndPersist { it.copy(dailyNewLimit = count.coerceIn(0, 50)) }
+    fun setPausedPromptHandled(handled: Boolean) = updateAndPersist { it.copy(pausedPromptHandled = handled) }
     fun setTypingQuestions(v: Boolean) = updateAndPersist { it.copy(typingQuestions = v) }
     fun setBackupFolder(path: String) = updateAndPersist { it.copy(backupFolder = path, backupError = "") }
     fun setBackupSuccess(at: Long) = updateAndPersist { it.copy(lastBackupAt = at, backupError = "") }
@@ -10020,6 +11540,499 @@ data class HotkeySpec(
             return null
         }
     }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/FrameHitTest.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import kotlin.math.roundToInt
+
+/**
+ * Windows özel çerçevesiz pencere (WM_NCHITTEST) geometri sınıflandırması ve COLORREF dönüşümü.
+ * Saf Kotlin olduğu için Linux ortamında JUnit ile doğrudan test edilir.
+ */
+object FrameHitTest {
+    const val HTTRANSPARENT = -1
+    const val HTCLIENT = 1
+    const val HTCAPTION = 2
+    const val HTLEFT = 10
+    const val HTRIGHT = 11
+    const val HTTOP = 12
+    const val HTTOPLEFT = 13
+    const val HTTOPRIGHT = 14
+    const val HTBOTTOM = 15
+    const val HTBOTTOMLEFT = 16
+    const val HTBOTTOMRIGHT = 17
+
+    fun classify(
+        x: Int,
+        y: Int,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+        isMaximized: Boolean,
+        dpiScale: Double,
+        titleBarHeightDp: Int = 36,
+        controlsWidthDp: Int = 138,
+        borderDp: Int = 6
+    ): Int {
+        val safeScale = if (dpiScale.isFinite() && dpiScale > 0.0) dpiScale else 1.0
+        val borderPx = (borderDp * safeScale).roundToInt().coerceAtLeast(5)
+        val titleHeightPx = (titleBarHeightDp * safeScale).roundToInt().coerceAtLeast(24)
+        val controlsWidthPx = (controlsWidthDp * safeScale).roundToInt().coerceAtLeast(0)
+
+        if (!isMaximized) {
+            val onLeft = x in left until (left + borderPx)
+            val onRight = x in (right - borderPx) until right
+            val onTop = y in top until (top + borderPx)
+            val onBottom = y in (bottom - borderPx) until bottom
+
+            when {
+                onTop && onLeft -> return HTTOPLEFT
+                onTop && onRight -> return HTTOPRIGHT
+                onBottom && onLeft -> return HTBOTTOMLEFT
+                onBottom && onRight -> return HTBOTTOMRIGHT
+                onTop -> return HTTOP
+                onBottom -> return HTBOTTOM
+                onLeft -> return HTLEFT
+                onRight -> return HTRIGHT
+            }
+        }
+
+        val inTitleBand = y in top until (top + titleHeightPx)
+        val inDragWidth = x in left until (right - controlsWidthPx)
+        return if (inTitleBand && inDragWidth) HTCAPTION else HTCLIENT
+    }
+
+    fun decodeScreenCoords(lParam: Long): Pair<Int, Int> {
+        val x = (lParam and 0xFFFFL).toShort().toInt()
+        val y = ((lParam ushr 16) and 0xFFFFL).toShort().toInt()
+        return x to y
+    }
+
+    /** ARGB (0xAARRGGBB) -> Win32 COLORREF (0x00BBGGRR). */
+    fun toColorRef(argb: Long): Int {
+        val r = ((argb ushr 16) and 0xFFL).toInt()
+        val g = ((argb ushr 8) and 0xFFL).toInt()
+        val b = (argb and 0xFFL).toInt()
+        return (b shl 16) or (g shl 8) or r
+    }
+}
+```
+
+## `desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsFrameStyler.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import com.sun.jna.Native
+import com.sun.jna.Pointer
+import com.sun.jna.Structure
+import com.sun.jna.platform.win32.BaseTSD.LONG_PTR
+import com.sun.jna.platform.win32.WinDef.HWND
+import com.sun.jna.platform.win32.WinDef.LPARAM
+import com.sun.jna.platform.win32.WinDef.LRESULT
+import com.sun.jna.platform.win32.WinDef.RECT
+import com.sun.jna.platform.win32.WinDef.WPARAM
+import com.sun.jna.platform.win32.WinUser
+import com.sun.jna.ptr.IntByReference
+import com.sun.jna.win32.StdCallLibrary
+import com.sun.jna.win32.W32APIOptions
+import com.vocabolt.desktop.data.DesktopPaths
+import java.awt.Frame
+import java.awt.Window
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Windows 10/11 üzerinde Logi Options+ tarzı birleşik çerçevesiz pencere kurulumu:
+ * - Compose `undecorated = true` ile başlar (OpenJDK insets=0 olduğu için fare kayması olmaz).
+ * - `WS_THICKFRAME | WS_CAPTION | WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_SYSMENU` eklenir:
+ *   Aero Snap, Win+Ok kısayolları, görev çubuğu önizlemesi ve doğal 8 yönlü boyutlandırma korunur.
+ * - `WM_NCCALCSIZE` içinde tam ekranda (`IsZoomed`) çalışma alanı (`rcWork`) görev çubuğu üstünde tutulur.
+ * - Child SkiaLayer pencereleri `WM_NCHITTEST`te `HTTRANSPARENT (-1)` döndürerek parent'a geçirir.
+ * - `DwmExtendFrameIntoClientArea` + `DwmSetWindowAttribute` ile gölge, yuvarlak köşe ve canlı koyu/açık tema rengi verilir.
+ */
+object WindowsFrameStyler {
+
+    private const val GWLP_WNDPROC = -4
+    private const val WM_SIZE = 0x0005
+    private const val WM_NCCALCSIZE = 0x0083
+    private const val WM_NCHITTEST = 0x0084
+
+    private const val WS_POPUP = 0x80000000.toInt()
+    private const val WS_CAPTION = 0x00C00000
+    private const val WS_THICKFRAME = 0x00040000
+    private const val WS_SYSMENU = 0x00080000
+    private const val WS_MINIMIZEBOX = 0x00020000
+    private const val WS_MAXIMIZEBOX = 0x00010000
+
+    private const val SWP_NOSIZE = 0x0001
+    private const val SWP_NOMOVE = 0x0002
+    private const val SWP_NOZORDER = 0x0004
+    private const val SWP_NOACTIVATE = 0x0010
+    private const val SWP_FRAMECHANGED = 0x0020
+
+    private const val SW_MINIMIZE = 6
+    private const val SW_MAXIMIZE = 3
+    private const val SW_RESTORE = 9
+
+    private const val MONITOR_DEFAULTTONEAREST = 2
+
+    private const val DWMWA_USE_IMMERSIVE_DARK_MODE_OLD = 19
+    private const val DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+    private const val DWMWA_WINDOW_CORNER_PREFERENCE = 33
+    private const val DWMWA_BORDER_COLOR = 34
+    private const val DWMWA_CAPTION_COLOR = 35
+    private const val DWMWCP_ROUND = 2
+
+    private const val SM_CXSIZEFRAME = 32
+    private const val SM_CYSIZEFRAME = 33
+    private const val SM_CXPADDEDBORDER = 92
+
+    private interface WindowProcCallback : StdCallLibrary.StdCallCallback {
+        fun callback(hwnd: HWND, uMsg: Int, wParam: WPARAM, lParam: LPARAM): LRESULT
+    }
+
+    private interface FrameUser32 : StdCallLibrary {
+        fun GetWindowLongPtrW(hWnd: HWND, nIndex: Int): LONG_PTR
+        fun SetWindowLongPtrW(hWnd: HWND, nIndex: Int, dwNewLong: WindowProcCallback): LONG_PTR
+        fun SetWindowLongPtrW(hWnd: HWND, nIndex: Int, dwNewLong: LONG_PTR): LONG_PTR
+        fun GetWindowLongW(hWnd: HWND, nIndex: Int): Int
+        fun SetWindowLongW(hWnd: HWND, nIndex: Int, dwNewLong: Int): Int
+        fun CallWindowProcW(lpPrevWndFunc: Pointer, hWnd: HWND, msg: Int, wParam: WPARAM, lParam: LPARAM): LRESULT
+        fun SetWindowPos(hWnd: HWND, hWndInsertAfter: HWND?, x: Int, y: Int, cx: Int, cy: Int, uFlags: Int): Boolean
+        fun GetWindowRect(hWnd: HWND, rect: RECT): Boolean
+        fun IsZoomed(hWnd: HWND): Boolean
+        fun ShowWindow(hWnd: HWND, nCmdShow: Int): Boolean
+        fun EnumChildWindows(hWndParent: HWND, lpEnumFunc: WinUser.WNDENUMPROC, data: Pointer?): Boolean
+        fun GetDpiForWindow(hWnd: HWND): Int
+        fun MonitorFromWindow(hWnd: HWND, dwFlags: Int): Pointer?
+        fun GetMonitorInfoW(hMonitor: Pointer, lpmi: MonitorInfo): Boolean
+        fun GetSystemMetrics(nIndex: Int): Int
+    }
+
+    private interface FrameDwmapi : StdCallLibrary {
+        fun DwmExtendFrameIntoClientArea(hWnd: HWND, pMarInset: Margins): Int
+        fun DwmSetWindowAttribute(hWnd: HWND, dwAttribute: Int, pvAttribute: IntByReference, cbAttribute: Int): Int
+    }
+
+    @Structure.FieldOrder("cxLeftWidth", "cxRightWidth", "cyTopHeight", "cyBottomHeight")
+    class Margins(
+        @JvmField var cxLeftWidth: Int = 0,
+        @JvmField var cxRightWidth: Int = 0,
+        @JvmField var cyTopHeight: Int = 0,
+        @JvmField var cyBottomHeight: Int = 0
+    ) : Structure()
+
+    @Structure.FieldOrder("cbSize", "rcMonitor", "rcWork", "dwFlags")
+    class MonitorInfo : Structure() {
+        @JvmField var cbSize: Int = 0
+        @JvmField var rcMonitor: RECT = RECT()
+        @JvmField var rcWork: RECT = RECT()
+        @JvmField var dwFlags: Int = 0
+
+        init {
+            cbSize = size()
+        }
+    }
+
+    private class SubclassEntry(
+        val hwnd: HWND,
+        val originalProc: LONG_PTR,
+        val callback: WindowProcCallback
+    )
+
+    private class InstalledFrame(
+        val parentHwnd: HWND,
+        val titleBarHeightDp: Int,
+        val controlsWidthDp: Int
+    ) {
+        val entries = ConcurrentHashMap<Long, SubclassEntry>()
+        @Volatile var closed = false
+    }
+
+    private val user32: FrameUser32? by lazy {
+        if (!DesktopPaths.isWindows()) null
+        else runCatching { Native.load("user32", FrameUser32::class.java, W32APIOptions.DEFAULT_OPTIONS) }.getOrNull()
+    }
+
+    private val dwmapi: FrameDwmapi? by lazy {
+        if (!DesktopPaths.isWindows()) null
+        else runCatching { Native.load("dwmapi", FrameDwmapi::class.java, W32APIOptions.DEFAULT_OPTIONS) }.getOrNull()
+    }
+
+    private val activeFrames = ConcurrentHashMap<Long, InstalledFrame>()
+
+    fun installMainFrame(
+        window: Window,
+        isDark: Boolean,
+        bgArgb: Long,
+        borderArgb: Long,
+        controlsWidthDp: Int = 138,
+        titleBarHeightDp: Int = 36
+    ): AutoCloseable? {
+        if (!DesktopPaths.isWindows()) return AutoCloseable {}
+        val u32 = user32 ?: return AutoCloseable {}
+        val hwnd = resolveHwnd(window) ?: return null
+        val key = Pointer.nativeValue(hwnd.pointer)
+
+        activeFrames[key]?.let { restoreFrame(u32, it) }
+
+        runCatching {
+            val oldStyle = u32.GetWindowLongW(hwnd, WinUser.GWL_STYLE)
+            val newStyle = (oldStyle and WS_POPUP.inv()) or
+                WS_THICKFRAME or WS_CAPTION or WS_MAXIMIZEBOX or WS_MINIMIZEBOX or WS_SYSMENU
+            u32.SetWindowLongW(hwnd, WinUser.GWL_STYLE, newStyle)
+            u32.SetWindowPos(
+                hwnd,
+                null,
+                0,
+                0,
+                0,
+                0,
+                SWP_FRAMECHANGED or SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE
+            )
+        }
+
+        val frame = InstalledFrame(hwnd, titleBarHeightDp, controlsWidthDp)
+        activeFrames[key] = frame
+
+        attachParentProc(u32, frame)
+        attachChildHitTestPassThrough(u32, frame)
+        applyTheme(window, isDark, bgArgb, borderArgb)
+
+        return AutoCloseable {
+            frame.closed = true
+            activeFrames.remove(key, frame)
+            restoreFrame(u32, frame)
+        }
+    }
+
+    fun isInstalled(window: Window): Boolean {
+        if (!DesktopPaths.isWindows()) return true
+        val hwnd = resolveHwnd(window) ?: return false
+        return activeFrames.containsKey(Pointer.nativeValue(hwnd.pointer))
+    }
+
+    fun refreshChildren(window: Window) {
+        if (!DesktopPaths.isWindows()) return
+        val u32 = user32 ?: return
+        val hwnd = resolveHwnd(window) ?: return
+        val frame = activeFrames[Pointer.nativeValue(hwnd.pointer)] ?: return
+        attachChildHitTestPassThrough(u32, frame)
+    }
+
+    fun applyTheme(window: Window, isDark: Boolean, bgArgb: Long, borderArgb: Long) {
+        if (!DesktopPaths.isWindows()) return
+        val dwm = dwmapi ?: return
+        val hwnd = resolveHwnd(window) ?: return
+
+        runCatching {
+            dwm.DwmExtendFrameIntoClientArea(hwnd, Margins(0, 0, 0, 1))
+        }
+        runCatching {
+            val darkRef = IntByReference(if (isDark) 1 else 0)
+            val hr = dwm.DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, darkRef, 4)
+            if (hr != 0) {
+                dwm.DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, darkRef, 4)
+            }
+        }
+        runCatching {
+            dwm.DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, IntByReference(DWMWCP_ROUND), 4)
+        }
+        runCatching {
+            dwm.DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_CAPTION_COLOR,
+                IntByReference(FrameHitTest.toColorRef(bgArgb)),
+                4
+            )
+        }
+        runCatching {
+            dwm.DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_BORDER_COLOR,
+                IntByReference(FrameHitTest.toColorRef(borderArgb)),
+                4
+            )
+        }
+    }
+
+    fun stylePopupWindow(window: Window, isDark: Boolean, bgArgb: Long, borderArgb: Long) {
+        applyTheme(window, isDark, bgArgb, borderArgb)
+    }
+
+    fun minimize(window: Window) {
+        val hwnd = if (DesktopPaths.isWindows()) resolveHwnd(window) else null
+        val u32 = user32
+        if (hwnd != null && u32 != null) {
+            runCatching {
+                u32.ShowWindow(hwnd, SW_MINIMIZE)
+                return
+            }
+        }
+        if (window is Frame) {
+            window.extendedState = window.extendedState or Frame.ICONIFIED
+        }
+    }
+
+    fun toggleMaximize(window: Window) {
+        val hwnd = if (DesktopPaths.isWindows()) resolveHwnd(window) else null
+        val u32 = user32
+        if (hwnd != null && u32 != null) {
+            runCatching {
+                val cmd = if (u32.IsZoomed(hwnd)) SW_RESTORE else SW_MAXIMIZE
+                u32.ShowWindow(hwnd, cmd)
+                return
+            }
+        }
+        if (window is Frame) {
+            window.extendedState = if ((window.extendedState and Frame.MAXIMIZED_BOTH) != 0) {
+                Frame.NORMAL
+            } else {
+                Frame.MAXIMIZED_BOTH
+            }
+        }
+    }
+
+    fun isMaximized(window: Window): Boolean {
+        val hwnd = if (DesktopPaths.isWindows()) resolveHwnd(window) else null
+        val u32 = user32
+        if (hwnd != null && u32 != null) {
+            return runCatching { u32.IsZoomed(hwnd) }.getOrDefault(false)
+        }
+        return window is Frame && (window.extendedState and Frame.MAXIMIZED_BOTH) != 0
+    }
+
+    private fun attachParentProc(u32: FrameUser32, frame: InstalledFrame) {
+        val key = Pointer.nativeValue(frame.parentHwnd.pointer)
+        if (frame.entries.containsKey(key)) return
+        val origProc = runCatching { u32.GetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC) }.getOrNull() ?: return
+        if (origProc.toLong() == 0L) return
+        val origPtr = Pointer.createConstant(origProc.toLong())
+
+        val proc = object : WindowProcCallback {
+            override fun callback(hwnd: HWND, uMsg: Int, wParam: WPARAM, lParam: LPARAM): LRESULT {
+                if (!frame.closed) {
+                    when (uMsg) {
+                        WM_NCCALCSIZE -> {
+                            if (wParam.toLong() != 0L) {
+                                runCatching {
+                                    if (u32.IsZoomed(hwnd)) {
+                                        adjustMaximizedRect(u32, hwnd, Pointer.createConstant(lParam.toLong()))
+                                    }
+                                }
+                                return LRESULT(0)
+                            }
+                        }
+                        WM_NCHITTEST -> {
+                            val hit = computeHitTest(u32, frame, lParam.toLong())
+                            if (hit != null) return LRESULT(hit.toLong())
+                        }
+                        WM_SIZE -> {
+                            attachChildHitTestPassThrough(u32, frame)
+                        }
+                    }
+                }
+                return u32.CallWindowProcW(origPtr, hwnd, uMsg, wParam, lParam)
+            }
+        }
+
+        val entry = SubclassEntry(frame.parentHwnd, origProc, proc)
+        frame.entries[key] = entry
+        runCatching { u32.SetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC, proc) }
+            .onFailure { frame.entries.remove(key, entry) }
+    }
+
+    private fun attachChildHitTestPassThrough(u32: FrameUser32, frame: InstalledFrame) {
+        if (frame.closed) return
+        runCatching {
+            val enumProc = WinUser.WNDENUMPROC { childHwnd, _ ->
+                val childKey = Pointer.nativeValue(childHwnd.pointer)
+                if (!frame.entries.containsKey(childKey)) {
+                    val origProc = runCatching { u32.GetWindowLongPtrW(childHwnd, GWLP_WNDPROC) }.getOrNull()
+                    if (origProc != null && origProc.toLong() != 0L) {
+                        val origPtr = Pointer.createConstant(origProc.toLong())
+                        val proc = object : WindowProcCallback {
+                            override fun callback(hwnd: HWND, uMsg: Int, wParam: WPARAM, lParam: LPARAM): LRESULT {
+                                if (!frame.closed && uMsg == WM_NCHITTEST) {
+                                    val hit = computeHitTest(u32, frame, lParam.toLong())
+                                    if (hit != null && hit != FrameHitTest.HTCLIENT) {
+                                        return LRESULT(FrameHitTest.HTTRANSPARENT.toLong())
+                                    }
+                                }
+                                return u32.CallWindowProcW(origPtr, hwnd, uMsg, wParam, lParam)
+                            }
+                        }
+                        val entry = SubclassEntry(childHwnd, origProc, proc)
+                        frame.entries[childKey] = entry
+                        runCatching { u32.SetWindowLongPtrW(childHwnd, GWLP_WNDPROC, proc) }
+                            .onFailure { frame.entries.remove(childKey, entry) }
+                    }
+                }
+                true
+            }
+            u32.EnumChildWindows(frame.parentHwnd, enumProc, null)
+        }
+    }
+
+    private fun adjustMaximizedRect(u32: FrameUser32, hwnd: HWND, paramsPtr: Pointer) {
+        val monitor = u32.MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST)
+        if (monitor != null) {
+            val info = MonitorInfo()
+            if (u32.GetMonitorInfoW(monitor, info)) {
+                paramsPtr.setInt(0L, info.rcWork.left)
+                paramsPtr.setInt(4L, info.rcWork.top)
+                paramsPtr.setInt(8L, info.rcWork.right)
+                paramsPtr.setInt(12L, info.rcWork.bottom)
+                return
+            }
+        }
+        val pad = u32.GetSystemMetrics(SM_CXPADDEDBORDER)
+        val fx = u32.GetSystemMetrics(SM_CXSIZEFRAME) + pad
+        val fy = u32.GetSystemMetrics(SM_CYSIZEFRAME) + pad
+        paramsPtr.setInt(0L, paramsPtr.getInt(0L) + fx)
+        paramsPtr.setInt(4L, paramsPtr.getInt(4L) + fy)
+        paramsPtr.setInt(8L, paramsPtr.getInt(8L) - fx)
+        paramsPtr.setInt(12L, paramsPtr.getInt(12L) - fy)
+    }
+
+    private fun computeHitTest(u32: FrameUser32, frame: InstalledFrame, lParam: Long): Int? {
+        return runCatching {
+            val rect = RECT()
+            if (!u32.GetWindowRect(frame.parentHwnd, rect)) return null
+            val (x, y) = FrameHitTest.decodeScreenCoords(lParam)
+            val dpi = runCatching { u32.GetDpiForWindow(frame.parentHwnd) }.getOrDefault(96)
+            val scale = if (dpi > 0) dpi / 96.0 else 1.0
+            val zoomed = runCatching { u32.IsZoomed(frame.parentHwnd) }.getOrDefault(false)
+            FrameHitTest.classify(
+                x = x,
+                y = y,
+                left = rect.left,
+                top = rect.top,
+                right = rect.right,
+                bottom = rect.bottom,
+                isMaximized = zoomed,
+                dpiScale = scale,
+                titleBarHeightDp = frame.titleBarHeightDp,
+                controlsWidthDp = frame.controlsWidthDp
+            )
+        }.getOrNull()
+    }
+
+    private fun restoreFrame(u32: FrameUser32, frame: InstalledFrame) {
+        frame.entries.values.forEach { entry ->
+            runCatching { u32.SetWindowLongPtrW(entry.hwnd, GWLP_WNDPROC, entry.originalProc) }
+        }
+        frame.entries.clear()
+    }
+
+    private fun resolveHwnd(window: Window): HWND? = runCatching {
+        val ptr = Native.getWindowPointer(window) ?: return null
+        if (Pointer.nativeValue(ptr) == 0L) null else HWND(ptr)
+    }.getOrNull()
 }
 ```
 
@@ -11379,167 +13392,143 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.sp
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.ThemeMode
 
-val Indigo500 = Color(0xFF5B4DF7)
-val Indigo600 = Color(0xFF4536E0)
-val Indigo400 = Color(0xFF8175FF)
-val Indigo300 = Color(0xFFA69CFF)
-val IndigoSoftLight = Color(0xFFEEECFF)
-val IndigoSoftDark = Color(0xFF232048)
+val FigtreeFontFamily = FontFamily(
+    Font("fonts/figtree_regular.ttf", FontWeight.Normal),
+    Font("fonts/figtree_medium.ttf", FontWeight.Medium),
+    Font("fonts/figtree_semibold.ttf", FontWeight.SemiBold),
+    Font("fonts/figtree_bold.ttf", FontWeight.Bold),
+    Font("fonts/figtree_extrabold.ttf", FontWeight.ExtraBold)
+)
 
-val Emerald500 = Color(0xFF16A34A)
-val Emerald400 = Color(0xFF22C55E)
-val EmeraldSoftLight = Color(0xFFDCFCE7)
-val EmeraldSoftDark = Color(0xFF102E1C)
-
-val Amber500 = Color(0xFFF59E0B)
-val Amber600 = Color(0xFFD97706)
-val AmberSoftLight = Color(0xFFFEF3C7)
-val AmberSoftDark = Color(0xFF36270B)
-
-val Coral500 = Color(0xFFEF4444)
-val CoralSoftLight = Color(0xFFFEE2E2)
-val CoralSoftDark = Color(0xFF381616)
-
-val Sky500 = Color(0xFF0EA5E9)
-val SkySoftLight = Color(0xFFE0F2FE)
-val SkySoftDark = Color(0xFF0F2A3A)
-
-val LightBg = Color(0xFFF7F8FC)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFEEF1F7)
-val LightBorder = Color(0xFFE1E6F0)
-val LightTextPrimary = Color(0xFF111827)
-val LightTextSecondary = Color(0xFF5A6577)
-
-val DarkBg = Color(0xFF0F121A)
-val DarkSurface = Color(0xFF171B26)
-val DarkSurfaceVariant = Color(0xFF222838)
-val DarkBorder = Color(0xFF2D354A)
-val DarkTextPrimary = Color(0xFFF3F4F6)
-val DarkTextSecondary = Color(0xFF9BA5B8)
-
-val AmoledBg = Color(0xFF000000)
-val AmoledSurface = Color(0xFF101218)
-val AmoledSurfaceVariant = Color(0xFF1A1D26)
-val AmoledBorder = Color(0xFF252A38)
+/** Fonetik/IPA satırı tüm glifleri doğru çizmek için sistem fontunu kullanır. */
+val IpaFontFamily = FontFamily.SansSerif
 
 @Immutable
 data class VocaColors(
     val isDark: Boolean,
-    val cardBorder: Color,
-    val streakOrange: Color,
-    val streakSoftBg: Color,
-    val successGreen: Color,
-    val successSoftBg: Color,
-    val dangerRed: Color,
-    val dangerSoftBg: Color,
-    val infoSky: Color,
-    val infoSoftBg: Color,
-    val softAccentBg: Color,
-    val subtleText: Color
+    val bg: Color,
+    val panel: Color,
+    val raised: Color,
+    val line: Color,
+    val text: Color,
+    val dim: Color,
+    val accent: Color,
+    val accentHover: Color,
+    val accentText: Color,
+    val onAccent: Color,
+    val ok: Color,
+    val okSoft: Color,
+    val bad: Color,
+    val badSoft: Color,
+    val bgArgb: Long,
+    val lineArgb: Long,
+    val panelArgb: Long
 )
 
-private val LightVocaColors = VocaColors(
-    isDark = false,
-    cardBorder = LightBorder,
-    streakOrange = Amber600,
-    streakSoftBg = AmberSoftLight,
-    successGreen = Emerald500,
-    successSoftBg = EmeraldSoftLight,
-    dangerRed = Coral500,
-    dangerSoftBg = CoralSoftLight,
-    infoSky = Sky500,
-    infoSoftBg = SkySoftLight,
-    softAccentBg = IndigoSoftLight,
-    subtleText = LightTextSecondary
+private fun paletteToColors(p: DesignTokens.Palette, isDark: Boolean) = VocaColors(
+    isDark = isDark,
+    bg = Color(p.bg),
+    panel = Color(p.panel),
+    raised = Color(p.raised),
+    line = Color(p.line),
+    text = Color(p.text),
+    dim = Color(p.dim),
+    accent = Color(p.accent),
+    accentHover = Color(p.accentHover),
+    accentText = Color(p.accentText),
+    onAccent = Color(p.onAccent),
+    ok = Color(p.ok),
+    okSoft = Color(p.okSoft),
+    bad = Color(p.bad),
+    badSoft = Color(p.badSoft),
+    bgArgb = p.bg,
+    lineArgb = p.line,
+    panelArgb = p.panel
 )
 
-private val DarkVocaColors = VocaColors(
-    isDark = true,
-    cardBorder = DarkBorder,
-    streakOrange = Amber500,
-    streakSoftBg = AmberSoftDark,
-    successGreen = Emerald400,
-    successSoftBg = EmeraldSoftDark,
-    dangerRed = Coral500,
-    dangerSoftBg = CoralSoftDark,
-    infoSky = Sky500,
-    infoSoftBg = SkySoftDark,
-    softAccentBg = IndigoSoftDark,
-    subtleText = DarkTextSecondary
-)
+private val LightVocaColors = paletteToColors(DesignTokens.Light, isDark = false)
+private val DarkVocaColors = paletteToColors(DesignTokens.Dark, isDark = true)
+private val AmoledVocaColors = paletteToColors(DesignTokens.Amoled, isDark = true)
 
-private val AmoledVocaColors = DarkVocaColors.copy(cardBorder = AmoledBorder)
-
-private val LightScheme = lightColorScheme(
-    primary = Indigo500,
-    onPrimary = Color.White,
-    primaryContainer = IndigoSoftLight,
-    onPrimaryContainer = Indigo600,
-    secondary = Indigo500,
-    onSecondary = Color.White,
-    tertiary = Amber500,
+private fun buildLightScheme(c: VocaColors) = lightColorScheme(
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    primaryContainer = c.raised,
+    onPrimaryContainer = c.accentText,
+    secondary = c.text,
+    onSecondary = c.panel,
+    tertiary = c.ok,
     onTertiary = Color.White,
-    background = LightBg,
-    onBackground = LightTextPrimary,
-    surface = LightSurface,
-    onSurface = LightTextPrimary,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightTextSecondary,
-    outline = LightBorder,
-    error = Coral500,
+    background = c.bg,
+    onBackground = c.text,
+    surface = c.panel,
+    onSurface = c.text,
+    surfaceVariant = c.raised,
+    onSurfaceVariant = c.dim,
+    outline = c.line,
+    outlineVariant = c.line,
+    error = c.bad,
     onError = Color.White
 )
 
-private val DarkScheme = darkColorScheme(
-    primary = Indigo400,
-    onPrimary = Color(0xFF110C3A),
-    primaryContainer = IndigoSoftDark,
-    onPrimaryContainer = Indigo300,
-    secondary = Indigo400,
-    onSecondary = Color(0xFF110C3A),
-    tertiary = Amber500,
-    onTertiary = Color(0xFF281800),
-    background = DarkBg,
-    onBackground = DarkTextPrimary,
-    surface = DarkSurface,
-    onSurface = DarkTextPrimary,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkTextSecondary,
-    outline = DarkBorder,
-    error = Coral500,
+private fun buildDarkScheme(c: VocaColors) = darkColorScheme(
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    primaryContainer = c.raised,
+    onPrimaryContainer = c.accentText,
+    secondary = c.text,
+    onSecondary = c.bg,
+    tertiary = c.ok,
+    onTertiary = Color(0xFF0A1F10),
+    background = c.bg,
+    onBackground = c.text,
+    surface = c.panel,
+    onSurface = c.text,
+    surfaceVariant = c.raised,
+    onSurfaceVariant = c.dim,
+    outline = c.line,
+    outlineVariant = c.line,
+    error = c.bad,
     onError = Color.White
 )
 
-private val AmoledScheme = DarkScheme.copy(
-    background = AmoledBg,
-    surface = AmoledSurface,
-    surfaceVariant = AmoledSurfaceVariant,
-    outline = AmoledBorder
-)
+private val LightScheme = buildLightScheme(LightVocaColors)
+private val DarkScheme = buildDarkScheme(DarkVocaColors)
+private val AmoledScheme = buildDarkScheme(AmoledVocaColors)
 
 private val VocaTypography = Typography(
-    headlineLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp),
-    headlineMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp),
-    headlineSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 24.sp),
-    titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
-    titleMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
-    titleSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
-    bodyLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
-    bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
-    bodySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
-    labelLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp),
-    labelMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp)
+    displayLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = 72.sp, lineHeight = 72.sp, letterSpacing = (-2.5).sp),
+    displaySmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.6).sp),
+    headlineLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.5).sp),
+    headlineMedium = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.3).sp),
+    headlineSmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
+    titleLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
+    titleMedium = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
+    titleSmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
+    bodyLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
+    bodyMedium = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
+    labelLarge = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+    labelSmall = TextStyle(fontFamily = FigtreeFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp)
 )
 
-val LocalVocaColors = staticCompositionLocalOf { LightVocaColors }
+val LocalVocaColors = staticCompositionLocalOf { DarkVocaColors }
 
 object VocaTheme {
     val colors: VocaColors
         @Composable get() = LocalVocaColors.current
+}
+
+fun resolveIsDark(themeMode: ThemeMode, systemDark: Boolean): Boolean = when (themeMode) {
+    ThemeMode.SYSTEM -> systemDark
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK, ThemeMode.AMOLED -> true
 }
 
 @Composable
@@ -11547,11 +13536,7 @@ fun VocaBoltTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
-    val dark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK, ThemeMode.AMOLED -> true
-    }
+    val dark = resolveIsDark(themeMode, isSystemInDarkTheme())
     val scheme = when {
         !dark -> LightScheme
         themeMode == ThemeMode.AMOLED -> AmoledScheme
@@ -11572,6 +13557,436 @@ fun VocaBoltTheme(
 }
 ```
 
+## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/components/VbComponents.kt`
+```kotlin
+package com.vocabolt.desktop.ui.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.WordStatus
+import com.vocabolt.desktop.ui.theme.VocaTheme
+
+@Immutable
+data class VbTabItem(val label: String, val count: Int? = null)
+
+@Composable
+fun VbButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = true,
+    destructive: Boolean = false,
+    enabled: Boolean = true
+) {
+    val c = VocaTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+
+    val targetBg = when {
+        !enabled -> c.raised.copy(alpha = 0.55f)
+        destructive -> if (hovered) c.bad.copy(alpha = 0.88f) else c.bad
+        primary -> if (hovered) c.accentHover else c.accent
+        else -> if (hovered) c.raised.copy(alpha = 0.9f) else c.panel
+    }
+    val bg by animateColorAsState(targetBg, tween(DesignTokens.MOTION_FAST_MS))
+    val contentColor = when {
+        !enabled -> c.dim
+        destructive -> Color.White
+        primary -> c.onAccent
+        else -> c.text
+    }
+    val border = if (!primary && !destructive) BorderStroke(1.dp, if (hovered && enabled) c.dim.copy(alpha = 0.6f) else c.line) else null
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+
+    Surface(
+        modifier = modifier
+            .height(36.dp)
+            .hoverable(interaction)
+            .clip(shape)
+            .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick),
+        shape = shape,
+        color = bg,
+        border = border
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = if (primary) FontWeight.Bold else FontWeight.SemiBold,
+                    fontSize = 13.5.sp
+                ),
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+fun VbTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false,
+    destructive: Boolean = false,
+    enabled: Boolean = true
+) {
+    val c = VocaTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val color = when {
+        !enabled -> c.dim.copy(alpha = 0.5f)
+        destructive -> c.bad
+        accent -> c.accentText
+        hovered -> c.text
+        else -> c.dim
+    }
+    Box(
+        modifier = modifier
+            .height(32.dp)
+            .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+            .hoverable(interaction)
+            .background(if (hovered && enabled) c.raised.copy(alpha = 0.6f) else Color.Transparent)
+            .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
+            color = color,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+fun VbStatus(status: WordStatus, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    val dotColor = when (status) {
+        WordStatus.QUEUED -> c.accent
+        WordStatus.LEARNING -> c.dim
+        WordStatus.LEARNED -> c.ok
+        WordStatus.PAUSED -> c.dim.copy(alpha = 0.45f)
+    }
+    val labelColor = when (status) {
+        WordStatus.QUEUED -> c.accentText
+        WordStatus.LEARNING -> c.dim
+        WordStatus.LEARNED -> c.ok
+        WordStatus.PAUSED -> c.dim.copy(alpha = 0.65f)
+    }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(dotColor))
+        Text(
+            text = status.label,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+            color = labelColor,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+fun VbTabs(
+    items: List<VbTabItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            items.forEachIndexed { idx, item ->
+                val selected = idx == selectedIndex
+                val interaction = remember { MutableInteractionSource() }
+                val hovered by interaction.collectIsHoveredAsState()
+                Column(
+                    modifier = Modifier
+                        .hoverable(interaction)
+                        .clickable(interactionSource = interaction, indication = null) { onSelect(idx) },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontSize = 13.5.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = when {
+                                selected -> c.text
+                                hovered -> c.text.copy(alpha = 0.85f)
+                                else -> c.dim
+                            },
+                            maxLines = 1
+                        )
+                        if (item.count != null) {
+                            Text(
+                                text = item.count.toString(),
+                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                                color = if (selected) c.accentText else c.dim.copy(alpha = 0.8f),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(if (selected) 1f else 0f)
+                            .height(2.dp)
+                            .background(if (selected) c.accent else Color.Transparent)
+                    )
+                }
+            }
+        }
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+    }
+}
+
+@Composable
+fun VbSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
+    backgroundColor: Color = VocaTheme.colors.panel,
+    onSubmit: (() -> Unit)? = null
+) {
+    val c = VocaTheme.colors
+    var focused by remember { mutableStateOf(false) }
+    val borderColor by animateColorAsState(if (focused) c.accent else c.line, tween(DesignTokens.MOTION_FAST_MS))
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+
+    Row(
+        modifier = modifier
+            .height(38.dp)
+            .clip(shape)
+            .background(backgroundColor)
+            .border(1.dp, borderColor, shape)
+            .padding(horizontal = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            Icons.Rounded.Search,
+            contentDescription = null,
+            tint = if (focused) c.accentText else c.dim,
+            modifier = Modifier.size(16.dp)
+        )
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.isEmpty()) {
+                Text(
+                    text = placeholder,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
+                    color = c.dim.copy(alpha = 0.78f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.text, fontSize = 13.5.sp),
+                cursorBrush = SolidColor(c.accent),
+                keyboardOptions = KeyboardOptions(imeAction = if (onSubmit != null) ImeAction.Search else ImeAction.Default),
+                keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke() }, onDone = { onSubmit?.invoke() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                    .onFocusChanged { focused = it.isFocused }
+            )
+        }
+        if (value.isNotEmpty()) {
+            IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(22.dp)) {
+                Icon(Icons.Rounded.Close, contentDescription = "Temizle", tint = c.dim, modifier = Modifier.size(14.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun VbChoicePill(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+    val bg by animateColorAsState(if (selected) c.accent else c.panel, tween(DesignTokens.MOTION_FAST_MS))
+    val border = if (selected) null else BorderStroke(1.dp, c.line)
+    Surface(
+        modifier = modifier
+            .height(32.dp)
+            .clip(shape)
+            .clickable(onClick = onClick),
+        shape = shape,
+        color = bg,
+        border = border
+    ) {
+        Box(modifier = Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 12.5.sp
+                ),
+                color = if (selected) c.onAccent else c.text,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+fun VbBanner(
+    text: String,
+    modifier: Modifier = Modifier,
+    dotColor: Color? = null,
+    actions: @Composable RowScope.() -> Unit
+) {
+    val c = VocaTheme.colors
+    val shape = RoundedCornerShape(DesignTokens.PANEL_RADIUS_DP.dp)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        color = c.panel,
+        border = BorderStroke(1.dp, c.line)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (dotColor != null) {
+                Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(dotColor))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
+                color = c.text,
+                modifier = Modifier.weight(1f)
+            )
+            actions()
+        }
+    }
+}
+
+@Composable
+fun VbDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    confirmText: String? = null,
+    onConfirm: (() -> Unit)? = null,
+    dismissText: String = "İptal",
+    destructive: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    val c = VocaTheme.colors
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(DesignTokens.DIALOG_RADIUS_DP.dp),
+            color = c.panel,
+            border = BorderStroke(1.dp, c.line)
+        ) {
+            Column(
+                modifier = Modifier.padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(title, style = MaterialTheme.typography.titleLarge, color = c.text)
+                content()
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    VbTextButton(text = dismissText, onClick = onDismiss)
+                    if (confirmText != null && onConfirm != null) {
+                        Spacer(Modifier.width(8.dp))
+                        VbButton(
+                            text = confirmText,
+                            onClick = onConfirm,
+                            primary = !destructive,
+                            destructive = destructive
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
 ## `desktop/src/main/kotlin/com/vocabolt/desktop/ui/DesktopAppState.kt`
 ```kotlin
 package com.vocabolt.desktop.ui
@@ -11583,6 +13998,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.popup.LookupController
 import com.snapword.app.ui.screens.DailySessionController
 import com.snapword.app.ui.screens.SessionConfig
@@ -11616,6 +14032,14 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import javax.swing.SwingUtilities
+
+sealed interface BulkUndoAction {
+    val label: String
+
+    data class ReviewStates(override val label: String, val snapshots: List<WordEntry>) : BulkUndoAction
+    data class Tags(override val label: String, val snapshots: List<Pair<Long, String>>) : BulkUndoAction
+    data class Deleted(override val label: String, val snapshots: List<WordEntry>) : BulkUndoAction
+}
 
 enum class DesktopTab(val label: String) {
     TODAY("Bugün"),
@@ -11691,7 +14115,7 @@ class DesktopAppState(
         repository = repository,
         config = {
             val s = prefs.settings.value
-            SessionConfig(s.sessionSize, s.newPerDay, s.typingQuestions)
+            SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
         },
         autoStart = false
     )
@@ -11705,11 +14129,13 @@ class DesktopAppState(
     var popupOpenedAtMs by mutableStateOf(0L)
     var popupToast by mutableStateOf<String?>(null)
     var libraryFocusRequest by mutableStateOf(0)
+    var librarySelectionModeRequest by mutableStateOf(false)
     var selectedLibraryWordId by mutableStateOf<Long?>(null)
     var statusMessage by mutableStateOf<String?>(null)
+    var pendingUndo by mutableStateOf<BulkUndoAction?>(null)
     var trayNotificationPending by mutableStateOf<Pair<String, String>?>(null)
 
-    val popupSize = DpSize(440.dp, 500.dp)
+    val popupSize = DpSize(440.dp, 470.dp)
 
     fun startServices() {
         WindowsAutostart.refreshIfEnabled()
@@ -11808,14 +14234,39 @@ class DesktopAppState(
         showMainWindow(DesktopTab.LIBRARY)
     }
 
+    fun openLibraryForSelection() {
+        librarySelectionModeRequest = true
+        selectedTab = DesktopTab.LIBRARY
+    }
+
     fun startDailySession() {
         sessionActive = true
         sessionController.start()
     }
 
+    fun startSelectedSession(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        selectedTab = DesktopTab.TODAY
+        sessionActive = true
+        sessionController.startSelected(ids)
+    }
+
     fun exitDailySession() {
         sessionController.next()
         sessionActive = false
+    }
+
+    fun performUndo() {
+        val action = pendingUndo ?: return
+        pendingUndo = null
+        launchAction("Geri alma başarısız.") {
+            when (action) {
+                is BulkUndoAction.ReviewStates -> repository.restoreReviewStates(action.snapshots)
+                is BulkUndoAction.Tags -> repository.restoreTags(action.snapshots)
+                is BulkUndoAction.Deleted -> repository.restoreDeletedWords(action.snapshots)
+            }
+            showToast("Geri alındı.")
+        }
     }
 
     fun applyHotkey(spec: HotkeySpec): String? {
@@ -11893,7 +14344,13 @@ class DesktopAppState(
 ```kotlin
 package com.vocabolt.desktop.ui
 
-import androidx.compose.foundation.Image
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11901,32 +14358,40 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CropSquare
+import androidx.compose.material.icons.rounded.FilterNone
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -11936,21 +14401,25 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
+import com.snapword.app.design.DesignTokens
+import com.vocabolt.desktop.platform.WindowsFrameStyler
 import com.vocabolt.desktop.ui.screens.LibraryDesktopScreen
 import com.vocabolt.desktop.ui.screens.SettingsDesktopScreen
 import com.vocabolt.desktop.ui.screens.StatsDesktopScreen
 import com.vocabolt.desktop.ui.screens.TodayDesktopScreen
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import java.awt.Dimension
-import javax.imageio.ImageIO
-
 import kotlinx.coroutines.launch
+import java.awt.Dimension
+import java.awt.event.WindowStateListener
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.imageio.ImageIO
 
 @Composable
 fun ApplicationScope.VocaBoltMainWindowAndTray(
@@ -11961,7 +14430,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
     val trayIcon = remember { loadIconPainter("/icons/vocabolt_tray.png") ?: mainIcon }
     val trayState = rememberTrayState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val exiting = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    val exiting = remember { AtomicBoolean(false) }
 
     LaunchedEffect(appState.trayNotificationPending) {
         val pending = appState.trayNotificationPending ?: return@LaunchedEffect
@@ -12007,6 +14476,8 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
         state = windowState,
         title = "VocaBolt",
         icon = mainIcon,
+        undecorated = true,
+        resizable = true,
         onPreviewKeyEvent = { ev ->
             if (ev.type == KeyEventType.KeyDown && ev.isCtrlPressed && ev.key == Key.F) {
                 appState.selectedTab = DesktopTab.LIBRARY
@@ -12015,63 +14486,200 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
             } else false
         }
     ) {
-        LaunchedEffect(window) {
-            window.minimumSize = Dimension(860, 580)
+        val c = VocaTheme.colors
+        var maximized by remember { mutableStateOf(false) }
+        var frameHandle by remember { mutableStateOf<AutoCloseable?>(null) }
+
+        LaunchedEffect(window, c.bgArgb) {
+            window.background = java.awt.Color(c.bgArgb.toInt())
         }
+
+        DisposableEffect(window) {
+            window.minimumSize = Dimension(860, 580)
+            maximized = WindowsFrameStyler.isMaximized(window)
+            val listener = WindowStateListener {
+                maximized = WindowsFrameStyler.isMaximized(window)
+            }
+            window.addWindowStateListener(listener)
+            onDispose {
+                window.removeWindowStateListener(listener)
+                frameHandle?.close()
+                frameHandle = null
+            }
+        }
+
+        LaunchedEffect(window, appState.mainWindowVisible) {
+            if (appState.mainWindowVisible) {
+                if (frameHandle == null || !WindowsFrameStyler.isInstalled(window)) {
+                    frameHandle?.close()
+                    var installed = WindowsFrameStyler.installMainFrame(
+                        window = window,
+                        isDark = c.isDark,
+                        bgArgb = c.bgArgb,
+                        borderArgb = c.lineArgb,
+                        controlsWidthDp = 138,
+                        titleBarHeightDp = 36
+                    )
+                    if (installed == null) {
+                        kotlinx.coroutines.delay(30L)
+                        installed = WindowsFrameStyler.installMainFrame(
+                            window = window,
+                            isDark = c.isDark,
+                            bgArgb = c.bgArgb,
+                            borderArgb = c.lineArgb,
+                            controlsWidthDp = 138,
+                            titleBarHeightDp = 36
+                        )
+                    }
+                    frameHandle = installed
+                }
+                WindowsFrameStyler.applyTheme(window, c.isDark, c.bgArgb, c.lineArgb)
+                WindowsFrameStyler.refreshChildren(window)
+                maximized = WindowsFrameStyler.isMaximized(window)
+                kotlinx.coroutines.delay(150L)
+                WindowsFrameStyler.refreshChildren(window)
+            }
+        }
+
+        LaunchedEffect(window, c.isDark, c.bgArgb, c.lineArgb) {
+            WindowsFrameStyler.applyTheme(window, c.isDark, c.bgArgb, c.lineArgb)
+        }
+
         LaunchedEffect(appState.mainWindowVisible, appState.mainWindowFocusRequest) {
             if (appState.mainWindowVisible) {
                 windowState.isMinimized = false
                 window.toFront()
                 window.requestFocus()
+                maximized = WindowsFrameStyler.isMaximized(window)
             }
         }
 
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Surface(modifier = Modifier.fillMaxSize(), color = c.bg) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Row(modifier = Modifier.fillMaxSize()) {
-                    NavigationRail(
-                        modifier = Modifier.fillMaxHeight().padding(vertical = 12.dp),
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        header = {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier.padding(bottom = 12.dp)
-                            ) {
-                                if (mainIcon != null) {
-                                    Image(
-                                        painter = mainIcon,
-                                        contentDescription = "VocaBolt",
-                                        modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp))
-                                    )
-                                } else {
-                                    Icon(Icons.Rounded.Bolt, contentDescription = "VocaBolt", tint = VocaTheme.colors.streakOrange)
-                                }
-                                Text("VocaBolt", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            }
-                        }
+                    // Logi Options+ tarzı sade 200dp sol kenar çubuğu
+                    Column(
+                        modifier = Modifier
+                            .width(200.dp)
+                            .fillMaxHeight()
+                            .background(c.bg)
                     ) {
-                        RailItem(DesktopTab.TODAY, Icons.Rounded.Home, appState)
-                        RailItem(DesktopTab.LIBRARY, Icons.Rounded.AutoStories, appState)
-                        RailItem(DesktopTab.STATS, Icons.Rounded.BarChart, appState)
-                        RailItem(DesktopTab.SETTINGS, Icons.Rounded.Settings, appState)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .padding(horizontal = 20.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Bolt,
+                                contentDescription = null,
+                                tint = c.accent,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                "VocaBolt",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = (-0.2).sp
+                                ),
+                                color = c.text
+                            )
+                        }
+
+                        Spacer(Modifier.height(10.dp))
+
+                        DesktopTab.entries.forEach { tab ->
+                            SidebarTabItem(
+                                label = tab.label,
+                                selected = appState.selectedTab == tab,
+                                onClick = {
+                                    if (tab != DesktopTab.TODAY && appState.sessionActive) {
+                                        appState.exitDailySession()
+                                    }
+                                    appState.selectedTab = tab
+                                }
+                            )
+                        }
+
                         Spacer(Modifier.weight(1f))
-                        NavigationRailItem(
-                            selected = false,
-                            onClick = { appState.openQuickLookupManual() },
-                            icon = { Icon(Icons.Rounded.Bolt, contentDescription = "Hızlı Çeviri", tint = VocaTheme.colors.streakOrange) },
-                            label = { Text("Çevir") }
+
+                        HorizontalDivider(
+                            color = c.line.copy(alpha = 0.6f),
+                            modifier = Modifier.padding(horizontal = 20.dp)
                         )
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { appState.openQuickLookupManual() }
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                "Hızlı çeviri",
+                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                                color = c.accentText
+                            )
+                            Text(
+                                "İngilizce → Türkçe",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                                color = c.dim
+                            )
+                        }
                     }
 
-                    VerticalDivider(color = VocaTheme.colors.cardBorder)
+                    VerticalDivider(color = c.line, thickness = 1.dp)
 
+                    // Sağ ana içerik (üstte 36dp kesintisiz sürükleme şeridi)
                     Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                        when (appState.selectedTab) {
-                            DesktopTab.TODAY -> TodayDesktopScreen(appState)
-                            DesktopTab.LIBRARY -> LibraryDesktopScreen(appState)
-                            DesktopTab.STATS -> StatsDesktopScreen(appState)
-                            DesktopTab.SETTINGS -> SettingsDesktopScreen(appState)
+                        Box(modifier = Modifier.fillMaxSize().padding(top = 36.dp)) {
+                            Crossfade(
+                                targetState = appState.selectedTab,
+                                animationSpec = tween(DesignTokens.MOTION_FAST_MS)
+                            ) { tab ->
+                                when (tab) {
+                                    DesktopTab.TODAY -> TodayDesktopScreen(appState)
+                                    DesktopTab.LIBRARY -> LibraryDesktopScreen(appState)
+                                    DesktopTab.STATS -> StatsDesktopScreen(appState)
+                                    DesktopTab.SETTINGS -> SettingsDesktopScreen(appState)
+                                }
+                            }
+                        }
+
+                        // Sağ üst native pencere kontrolleri (3 x 46dp = 138dp)
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .height(36.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            WindowControlButton(
+                                icon = Icons.Rounded.Remove,
+                                description = "Küçült",
+                                hoverBg = c.raised,
+                                hoverIcon = c.text,
+                                onClick = { WindowsFrameStyler.minimize(window) }
+                            )
+                            WindowControlButton(
+                                icon = if (maximized) Icons.Rounded.FilterNone else Icons.Rounded.CropSquare,
+                                description = if (maximized) "Geri al" else "Ekranı kapla",
+                                hoverBg = c.raised,
+                                hoverIcon = c.text,
+                                iconSize = if (maximized) 12 else 13,
+                                onClick = {
+                                    WindowsFrameStyler.toggleMaximize(window)
+                                    maximized = WindowsFrameStyler.isMaximized(window)
+                                }
+                            )
+                            WindowControlButton(
+                                icon = Icons.Rounded.Close,
+                                description = "Tepsiye gizle",
+                                hoverBg = Color(0xFFC42B1C),
+                                hoverIcon = Color.White,
+                                onClick = { appState.hideMainWindowToTray() }
+                            )
                         }
                     }
                 }
@@ -12086,22 +14694,76 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
 }
 
 @Composable
-private fun RailItem(
-    tab: DesktopTab,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    appState: DesktopAppState
+private fun SidebarTabItem(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
 ) {
-    NavigationRailItem(
-        selected = appState.selectedTab == tab,
-        onClick = {
-            if (tab != DesktopTab.TODAY && appState.sessionActive) {
-                appState.exitDailySession()
-            }
-            appState.selectedTab = tab
-        },
-        icon = { Icon(icon, contentDescription = tab.label) },
-        label = { Text(tab.label) }
-    )
+    val c = VocaTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .background(
+                when {
+                    selected -> c.panel
+                    hovered -> c.panel.copy(alpha = 0.5f)
+                    else -> Color.Transparent
+                }
+            )
+            .hoverable(interaction)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .fillMaxHeight()
+                .background(if (selected) c.accent else Color.Transparent)
+        )
+        Spacer(Modifier.width(17.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                fontSize = 14.sp
+            ),
+            color = if (selected) c.text else if (hovered) c.text.copy(alpha = 0.9f) else c.dim
+        )
+    }
+}
+
+@Composable
+private fun WindowControlButton(
+    icon: ImageVector,
+    description: String,
+    hoverBg: Color,
+    hoverIcon: Color,
+    iconSize: Int = 15,
+    onClick: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    Box(
+        modifier = Modifier
+            .width(46.dp)
+            .height(36.dp)
+            .background(if (hovered) hoverBg else Color.Transparent)
+            .hoverable(interaction)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            icon,
+            contentDescription = description,
+            tint = if (hovered) hoverIcon else c.dim,
+            modifier = Modifier.size(iconSize.dp)
+        )
+    }
 }
 
 private fun loadIconPainter(resourcePath: String): BitmapPainter? = runCatching {
@@ -12131,32 +14793,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -12167,8 +14817,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -12176,22 +14826,30 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.popup.LookupUiState
+import com.vocabolt.desktop.platform.WindowsFrameStyler
 import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.components.VbButton
+import com.vocabolt.desktop.ui.components.VbChoicePill
+import com.vocabolt.desktop.ui.components.VbSearchField
+import com.vocabolt.desktop.ui.components.VbTextButton
+import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
 
 @Composable
 fun LookupPopupWindow(appState: DesktopAppState) {
+    val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
     val uiState by appState.lookupController.state.collectAsState()
     val windowState = rememberWindowState(
@@ -12255,6 +14913,10 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             } else false
         }
     ) {
+        LaunchedEffect(window, c.isDark, c.panelArgb, c.lineArgb, appState.popupVisible) {
+            WindowsFrameStyler.stylePopupWindow(window, c.isDark, c.panelArgb, c.lineArgb)
+        }
+
         LaunchedEffect(appState.popupVisible, appState.popupOpenedAtMs) {
             if (appState.popupVisible) {
                 window.toFront()
@@ -12274,7 +14936,6 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             }
         }
 
-        // Pencere dışına tıklanınca kapan (açılışta odak geçişi için 180 ms tolerans)
         DisposableEffect(window) {
             val listener = object : WindowFocusListener {
                 override fun windowGainedFocus(e: WindowEvent?) = Unit
@@ -12326,6 +14987,7 @@ private fun PopupContent(
     onOpenInMain: (Long?) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val c = VocaTheme.colors
     var queryText by remember(uiState.requestSeq) { mutableStateOf(uiState.activeQuery) }
     val searchFocus = remember { FocusRequester() }
 
@@ -12337,66 +14999,33 @@ private fun PopupContent(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder)
+        color = c.panel,
+        border = BorderStroke(1.dp, c.line)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Başlık satırı
+            // Üst arama satırı
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    Icons.Rounded.Bolt,
-                    contentDescription = null,
-                    tint = VocaTheme.colors.streakOrange,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "VocaBolt Hızlı Çeviri",
-                    style = MaterialTheme.typography.labelLarge,
+                VbSearchField(
+                    value = queryText,
+                    onValueChange = { queryText = it },
+                    placeholder = "Kelime ara…",
+                    focusRequester = searchFocus,
+                    backgroundColor = c.bg,
+                    onSubmit = { onSubmit(queryText) },
                     modifier = Modifier.weight(1f)
                 )
-                Text(
-                    "Esc",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = VocaTheme.colors.subtleText
-                )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Kapat", modifier = Modifier.size(16.dp))
+                IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Kapat", tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
 
-            // Arama kutusu
-            OutlinedTextField(
-                value = queryText,
-                onValueChange = { queryText = it },
-                placeholder = { Text("Kelime yaz veya yapıştır...") },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                trailingIcon = {
-                    if (queryText.isNotBlank()) {
-                        TextButton(onClick = { onSubmit(queryText) }) { Text("Ara") }
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSubmit(queryText) }),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .focusRequester(searchFocus)
-                    .onPreviewKeyEvent {
-                        if (it.type == KeyEventType.KeyDown && (it.key == Key.Enter || it.key == Key.NumPadEnter)) {
-                            onSubmit(queryText)
-                            true
-                        } else false
-                    }
-            )
+            HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
 
             // İçerik
             Column(
@@ -12404,71 +15033,41 @@ private fun PopupContent(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                popupToast?.let { toast ->
-                    Surface(
-                        color = VocaTheme.colors.streakSoftBg,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            toast,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
+                popupToast?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = c.accentText)
                 }
-                uiState.clipboardNote?.let { note ->
-                    Surface(
-                        color = VocaTheme.colors.streakSoftBg,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
+                uiState.clipboardNote?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = c.accentText)
                 }
 
-                // 3+ kelime seçildiyse chip listesi ve Tümünü Çevir
                 if (uiState.pickableWords.isNotEmpty()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            "Bir kelime seç veya tümünü çevir",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = VocaTheme.colors.subtleText
-                        )
-                        TextButton(onClick = onTranslateSentence) {
-                            Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Tümünü çevir")
-                        }
+                        Text("Bir kelime seç", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                        VbTextButton("Tümünü çevir", onClick = onTranslateSentence, accent = true)
                     }
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         uiState.pickableWords.forEach { token ->
-                            SuggestionChip(
+                            VbChoicePill(
+                                text = token,
+                                selected = uiState.activeQuery.equals(token, ignoreCase = true),
                                 onClick = {
                                     queryText = token
                                     onSelectWord(token)
-                                },
-                                label = { Text(token, style = MaterialTheme.typography.bodySmall) }
+                                }
                             )
                         }
                     }
-                    HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                    HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
                 }
 
                 if (uiState.sentenceMode) {
@@ -12476,39 +15075,38 @@ private fun PopupContent(
                         is SentenceLookupEvent.Loading, null -> {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(vertical = 12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.padding(vertical = 8.dp)
                             ) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = c.accent)
+                                Text("Cümle çevriliyor…", style = MaterialTheme.typography.bodyMedium, color = c.dim)
                             }
                         }
                         is SentenceLookupEvent.Ready -> {
-                            Text(sev.source.badge, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                            Text(sev.result.translation, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(sev.source.badge, style = MaterialTheme.typography.labelMedium, color = c.dim)
+                            Text(sev.result.translation, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.text)
                             if (sev.result.keyWords.isNotEmpty()) {
-                                Spacer(Modifier.height(4.dp))
-                                Text("Önemli kelimeler", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
+                                HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
                                 sev.result.keyWords.forEach { kw ->
-                                    Surface(
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        modifier = Modifier.fillMaxWidth().clickable {
-                                            queryText = kw.word
-                                            onSelectWord(kw.word)
-                                        }
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                queryText = kw.word
+                                                onSelectWord(kw.word)
+                                            }
+                                            .padding(vertical = 6.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                            Text(kw.word, fontWeight = FontWeight.SemiBold)
-                                            Text(kw.turkish, color = VocaTheme.colors.subtleText)
-                                        }
+                                        Text(kw.word, fontWeight = FontWeight.SemiBold, color = c.text)
+                                        Text(kw.turkish, color = c.dim)
                                     }
                                 }
                             }
                         }
                         is SentenceLookupEvent.Error -> {
-                            Text(sev.message, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = onRetry) { Text("Tekrar Dene") }
+                            Text(sev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
+                            VbButton("Tekrar dene", primary = false, onClick = onRetry)
                         }
                     }
                 } else {
@@ -12516,125 +15114,104 @@ private fun PopupContent(
                         null -> {
                             if (uiState.pickableWords.isEmpty() && uiState.clipboardNote == null) {
                                 Text(
-                                    "İngilizce veya Türkçe bir kelime yazıp Enter'a bas.\nİpucu: Bir metin seçip kısayola bastığında anında burada görünür.",
+                                    "İngilizce veya Türkçe bir kelime yazıp Enter'a bas.\nMetin seçip kısayola bastığında anında burada açılır.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = VocaTheme.colors.subtleText,
-                                    modifier = Modifier.padding(top = 8.dp)
+                                    color = c.dim
                                 )
                             }
                         }
                         is LookupEvent.Loading -> {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(vertical = 12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.padding(vertical = 8.dp)
                             ) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Text("\"${ev.query}\" aranıyor...", style = MaterialTheme.typography.bodyMedium)
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = c.accent)
+                                Text("\"${ev.query}\" aranıyor…", style = MaterialTheme.typography.bodyMedium, color = c.dim)
                             }
                         }
                         is LookupEvent.Choices -> {
-                            Text("\"${ev.query}\" için hangisini arıyorsun?", style = MaterialTheme.typography.titleSmall)
+                            Text("\"${ev.query}\" için hangisini arıyorsun?", style = MaterialTheme.typography.titleSmall, color = c.text)
                             ev.candidates.forEachIndexed { idx, hit ->
-                                Surface(
-                                    onClick = { onSelectCandidate(hit.word) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    modifier = Modifier.fillMaxWidth()
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+                                        .background(c.bg)
+                                        .clickable { onSelectCandidate(hit.word) }
+                                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
+                                    Text("${idx + 1}", style = MaterialTheme.typography.labelMedium, color = c.accentText, modifier = Modifier.width(20.dp))
+                                    Column(Modifier.weight(1f)) {
                                         Text(
-                                            "${idx + 1}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.width(20.dp)
+                                            if (hit.pos.isBlank()) hit.word else "${hit.word} (${hit.pos})",
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = c.text
                                         )
-                                        Column(Modifier.weight(1f)) {
-                                            Text(
-                                                if (hit.pos.isBlank()) hit.word else "${hit.word} (${hit.pos})",
-                                                fontWeight = FontWeight.Bold,
-                                                style = MaterialTheme.typography.titleSmall
-                                            )
-                                            Text(hit.turkish, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                                        }
+                                        Text(hit.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 2)
                                     }
                                 }
                             }
                         }
                         is LookupEvent.Error -> {
-                            Text(ev.message, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodyMedium)
-                            OutlinedButton(onClick = onRetry) { Text("Tekrar Dene") }
+                            Text(ev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
+                            VbButton("Tekrar dene", primary = false, onClick = onRetry)
                         }
                         is LookupEvent.Ready -> {
                             val entry = ev.entry
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(entry.word, style = MaterialTheme.typography.headlineSmall)
-                                    val meta = WordFormat.meta(entry)
+                            Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        entry.word,
+                                        style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp),
+                                        color = c.text
+                                    )
+                                    if (entry.phonetic.isNotBlank()) {
+                                        Text(entry.phonetic, fontFamily = IpaFontFamily, fontSize = 13.5.sp, color = c.dim)
+                                    }
+                                    val meta = listOfNotNull(
+                                        entry.partOfSpeech.takeIf { it.isNotBlank() },
+                                        entry.level.takeIf { it.isNotBlank() }
+                                    ).joinToString(" · ")
                                     if (meta.isNotEmpty()) {
-                                        Text(meta, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+                                        Text(meta, style = MaterialTheme.typography.bodySmall, color = c.dim)
                                     }
                                 }
-                                IconButton(onClick = { onSpeak(entry.word) }) {
-                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+                                IconButton(onClick = { onSpeak(entry.word) }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim, modifier = Modifier.size(18.dp))
                                 }
-                                IconButton(onClick = onRefresh) {
-                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+                                IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile", tint = c.dim, modifier = Modifier.size(18.dp))
                                 }
-                            }
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(color = VocaTheme.colors.softAccentBg, shape = RoundedCornerShape(6.dp)) {
-                                    Text(
-                                        ev.source.badge,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                    )
-                                }
-                                if (ev.isEnriching) {
-                                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                                    Text("Zenginleştiriliyor...", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-                                }
-                            }
-
-                            ev.enrichmentNote?.let { note ->
-                                Text(
-                                    note,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (ev.isConfigWarning) VocaTheme.colors.dangerRed else VocaTheme.colors.streakOrange
-                                )
                             }
 
                             Text(
                                 entry.turkish,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primary
+                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
+                                color = c.text
                             )
+
+                            if (ev.isEnriching) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.8.dp, color = c.accent)
+                                    Text("Detaylar tamamlanıyor…", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                }
+                            }
+                            ev.enrichmentNote?.let { note ->
+                                Text(note, style = MaterialTheme.typography.bodySmall, color = if (ev.isConfigWarning) c.bad else c.accentText)
+                            }
 
                             val examples = WordFormat.examples(entry)
                             if (examples.isNotEmpty()) {
-                                HorizontalDivider(color = VocaTheme.colors.cardBorder)
-                                examples.forEach { ex ->
+                                HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
+                                examples.take(2).forEach { ex ->
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(ex.en, style = MaterialTheme.typography.bodyMedium)
+                                        Text(ex.en, style = MaterialTheme.typography.bodyMedium, color = c.text)
                                         if (ex.tr.isNotBlank()) {
-                                            Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = VocaTheme.colors.subtleText)
+                                            Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = c.dim)
                                         }
                                     }
-                                }
-                            }
-
-                            if (entry.synonyms.isNotBlank() || entry.antonyms.isNotBlank()) {
-                                HorizontalDivider(color = VocaTheme.colors.cardBorder)
-                                if (entry.synonyms.isNotBlank()) {
-                                    Text("Eş anlam: ${entry.synonyms}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-                                }
-                                if (entry.antonyms.isNotBlank()) {
-                                    Text("Zıt anlam: ${entry.antonyms}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
                                 }
                             }
                         }
@@ -12642,37 +15219,45 @@ private fun PopupContent(
                 }
             }
 
-            // Sabit alt eylem çubuğu
+            // Sabit alt çubuk: ● Sıraya eklendi / Geri al / Kaydet / Defterde aç
             val ready = uiState.event as? LookupEvent.Ready
             if (ready != null && !uiState.sentenceMode) {
-                HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                HorizontalDivider(color = c.line, thickness = 1.dp)
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(c.bg.copy(alpha = 0.6f))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val savedInSession = (autoSave && uiState.lastUpsert != null && !uiState.undone) || uiState.savedManually
-                    if (savedInSession) {
-                        OutlinedButton(onClick = onUndo) {
-                            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Geri Al")
+                    val savedInSession = (autoSave && !ready.skippedAutoSave && uiState.lastUpsert != null && !uiState.undone) || uiState.savedManually
+                    when {
+                        savedInSession -> {
+                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(c.ok))
+                            Text(
+                                if (uiState.lastUpsert?.wasExisting == true) "Defterde" else "Sıraya eklendi",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = c.dim
+                            )
+                            VbTextButton("Geri al", onClick = onUndo)
                         }
-                    } else if (!autoSave && !uiState.undone) {
-                        Button(onClick = onSaveManual) {
-                            Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Kaydet")
+                        !uiState.undone && (!autoSave || ready.skippedAutoSave) -> {
+                            if (ready.skippedAutoSave) {
+                                Text("Sık kullanılan sözcük", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            }
+                            VbButton("Kaydet", primary = true, onClick = onSaveManual)
                         }
-                    } else if (uiState.undone) {
-                        Text("Geri alındı", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
+                        else -> {
+                            Text("Geri alındı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                        }
                     }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { onOpenInMain(uiState.lastUpsert?.id ?: ready.entry.id.takeIf { it > 0L }) }) {
-                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Defterde Aç")
-                    }
+                    VbTextButton(
+                        text = "Defterde aç",
+                        accent = true,
+                        onClick = { onOpenInMain(uiState.lastUpsert?.id ?: ready.entry.id.takeIf { it > 0L }) }
+                    )
                 }
             }
         }
@@ -12685,6 +15270,9 @@ private fun PopupContent(
 package com.vocabolt.desktop.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12700,25 +15288,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -12728,8 +15310,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -12737,36 +15321,70 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.WordStatusCounts
 import com.snapword.app.domain.study.Question
 import com.snapword.app.domain.study.QuestionFactory
 import com.snapword.app.domain.study.QuestionKind
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.domain.study.Verdict
 import com.snapword.app.ui.screens.DailySessionUiState
+import com.vocabolt.desktop.ui.BulkUndoAction
 import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.DesktopTab
+import com.vocabolt.desktop.ui.components.VbBanner
+import com.vocabolt.desktop.ui.components.VbButton
+import com.vocabolt.desktop.ui.components.VbTextButton
+import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Composable
 fun TodayDesktopScreen(appState: DesktopAppState) {
     val settings by appState.prefs.settings.collectAsState()
     val statsFlow = remember(settings.dailyGoal) { appState.repository.observeDashboardStats(settings.dailyGoal) }
-    val countsFlow = remember(settings.sessionSize, settings.newPerDay) {
-        appState.repository.observeSessionCounts(settings.sessionSize, settings.newPerDay)
+    val statusCountsFlow = remember { appState.repository.observeStatusCounts() }
+    val countsFlow = remember(settings.sessionSize, settings.dailyNewLimit) {
+        appState.repository.observeSessionCounts(settings.sessionSize, settings.dailyNewLimit)
     }
+    val pausedUnseenFlow = remember { appState.repository.observePausedUnseenCount() }
+
     val stats by statsFlow.collectAsState(initial = DashboardStats(dailyGoal = settings.dailyGoal))
-    val counts by countsFlow.collectAsState(initial = SessionCounts(0, 0))
+    val statusCounts by statusCountsFlow.collectAsState(initial = WordStatusCounts())
+    val counts by countsFlow.collectAsState(initial = SessionCounts())
+    val pausedUnseen by pausedUnseenFlow.collectAsState(initial = 0)
 
     if (appState.sessionActive) {
-        DesktopSessionPane(appState, autoSpeak = settings.autoSpeak)
+        DesktopSessionPane(appState, autoSpeak = settings.autoSpeak, counts = counts)
     } else {
         DesktopHomePane(
             stats = stats,
+            statusCounts = statusCounts,
             counts = counts,
             hotkey = settings.hotkeySpec,
             popupVisible = appState.popupVisible,
+            showPausedPrompt = !settings.pausedPromptHandled && pausedUnseen > 0,
+            pausedUnseenCount = pausedUnseen,
+            onRequeuePaused = {
+                appState.prefs.setPausedPromptHandled(true)
+                appState.launchAction("Kelimeler sıraya alınamadı.") {
+                    val prev = appState.repository.requeuePausedUnseen()
+                    if (prev.isNotEmpty()) {
+                        appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev)
+                        appState.showToast("${prev.size} kelime sıraya alındı.")
+                    }
+                }
+            },
+            onDismissPausedPrompt = { appState.prefs.setPausedPromptHandled(true) },
             onStartSession = { appState.startDailySession() },
-            onQuickLookup = { appState.openQuickLookupManual() }
+            onPickWords = { appState.openLibraryForSelection() },
+            onOpenLibrary = { appState.selectedTab = DesktopTab.LIBRARY },
+            undoAction = appState.pendingUndo,
+            onUndo = { appState.performUndo() }
         )
     }
 }
@@ -12774,12 +15392,21 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
 @Composable
 private fun DesktopHomePane(
     stats: DashboardStats,
+    statusCounts: WordStatusCounts,
     counts: SessionCounts,
     hotkey: String,
     popupVisible: Boolean,
+    showPausedPrompt: Boolean,
+    pausedUnseenCount: Int,
+    onRequeuePaused: () -> Unit,
+    onDismissPausedPrompt: () -> Unit,
     onStartSession: () -> Unit,
-    onQuickLookup: () -> Unit
+    onPickWords: () -> Unit,
+    onOpenLibrary: () -> Unit,
+    undoAction: BulkUndoAction?,
+    onUndo: () -> Unit
 ) {
+    val c = VocaTheme.colors
     val focus = remember { FocusRequester() }
     LaunchedEffect(popupVisible) {
         if (!popupVisible) runCatching { focus.requestFocus() }
@@ -12790,113 +15417,163 @@ private fun DesktopHomePane(
             .fillMaxSize()
             .focusRequester(focus)
             .onPreviewKeyEvent { ev ->
-                if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter) && counts.total > 0) {
+                if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter) && counts.totalQueued > 0) {
                     onStartSession()
                     true
                 } else false
             }
             .focusable()
-            .padding(32.dp),
-        contentAlignment = Alignment.TopCenter
+            .padding(horizontal = 48.dp, vertical = 28.dp),
+        contentAlignment = Alignment.TopStart
     ) {
         Column(
-            modifier = Modifier.widthIn(max = 820.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            modifier = Modifier
+                .widthIn(max = 880.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Bugün", style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.weight(1f))
-                Surface(color = VocaTheme.colors.streakSoftBg, shape = RoundedCornerShape(10.dp)) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = VocaTheme.colors.streakOrange, modifier = Modifier.size(18.dp))
-                        Text("${stats.streak} gün seri", style = MaterialTheme.typography.labelLarge, color = VocaTheme.colors.streakOrange)
-                    }
+            if (showPausedPrompt) {
+                VbBanner(
+                    text = "$pausedUnseenCount kelime tekrarda sorulmuyor. Hepsi sıraya alınsın mı?",
+                    dotColor = c.accent
+                ) {
+                    VbTextButton("Hayır", onClick = onDismissPausedPrompt)
+                    VbButton("Sıraya al", onClick = onRequeuePaused, primary = false)
                 }
             }
 
-            // Ana kahraman kartı
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-                modifier = Modifier.fillMaxWidth()
+            undoAction?.let { undo ->
+                VbBanner(text = undo.label, dotColor = c.ok) {
+                    VbTextButton("Geri al", onClick = onUndo, accent = true)
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // Ana odak satırı: sol dev sayı + sağ 7 günlük grafik
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(48.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(28.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "${counts.totalQueued}",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = c.text
+                    )
+                    Text(
+                        text = "kelime sırada",
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+                        color = c.dim
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = when {
+                            counts.totalQueued == 0 && statusCounts.total == 0 ->
+                                "Defter boş. $hotkey ile kelime çevirdikçe burada görünür."
+                            counts.totalQueued == 0 ->
+                                "Sırada kelime yok. Tüm tekrarlar tamamlandı."
+                            counts.total < counts.totalQueued ->
+                                "İlk tur ${counts.total} kelime · yaklaşık ${counts.minutes} dakika"
+                            else ->
+                                "Yaklaşık ${counts.minutes} dakika sürer"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (counts.totalQueued > 0) {
+                            VbButton("Çalışmaya başla", onClick = onStartSession, primary = true)
+                            VbTextButton("Kelime seçerek çalış", onClick = onPickWords)
+                        } else if (statusCounts.total > 0) {
+                            VbButton("Kelime seçerek çalış", onClick = onPickWords, primary = true)
+                        } else {
+                            VbButton("Deftere kelime ekle", onClick = onOpenLibrary, primary = true)
+                        }
+                    }
+                }
+
+                // Sağ: Son 7 gün çubuk grafiği
+                MiniWeekChart(
+                    stats = stats,
+                    modifier = Modifier.width(280.dp)
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            // Sade 3 sütunlu alt sayaç (çerçevesiz, sadece üst hairline)
+            HorizontalDivider(color = c.line, thickness = 1.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(32.dp)
+            ) {
+                FooterMetric("${statusCounts.total}", "kelime", Modifier.weight(1f))
+                FooterMetric("${statusCounts.learned}", "öğrenildi", Modifier.weight(1f))
+                FooterMetric("${stats.streak}", "gün seri", Modifier.weight(1f))
+            }
+
+            Text(
+                text = "Kısayol: metin seç → $hotkey · Ctrl+F defterde ara · oturumda 1–4 şık, Enter ilerle, F1 ipucu",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.dim.copy(alpha = 0.72f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    val today = LocalDate.now()
+    val trLocale = Locale.forLanguageTag("tr-TR")
+    val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            "Son 7 gün",
+            style = MaterialTheme.typography.labelMedium,
+            color = c.dim
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().height(110.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            stats.last7Days.forEach { day ->
+                val isToday = day.date == today
+                val frac = if (day.count == 0) 0f else (day.count.toFloat() / maxCount).coerceIn(0f, 1f)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Bottom
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Bugünkü 5 dakikan", style = MaterialTheme.typography.headlineMedium)
+                    if (day.count > 0) {
                         Text(
-                            when {
-                                counts.total == 0 -> "Bugünlük tamam. Edge veya PDF okurken yeni kelimeler ekledikçe burada birikir."
-                                counts.fresh == 0 -> "${counts.reviews} tekrar hazır. Yalnızca klavyeyle tamamlayabilirsin."
-                                counts.reviews == 0 -> "${counts.fresh} yeni kelime hazır. Hemen başla!"
-                                else -> "${counts.reviews} tekrar ve ${counts.fresh} yeni kelime hazır."
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = VocaTheme.colors.subtleText
+                            "${day.count}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isToday) c.accentText else c.dim
                         )
                         Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (counts.total > 0) {
-                                Button(onClick = onStartSession, shape = RoundedCornerShape(12.dp)) {
-                                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Başla (Enter)")
-                                }
-                            }
-                            OutlinedButton(onClick = onQuickLookup, shape = RoundedCornerShape(12.dp)) {
-                                Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Hızlı Çeviri")
-                            }
-                        }
                     }
-
-                    // Mini hedef halkası yerine net sayı kartı
-                    Surface(
-                        color = VocaTheme.colors.softAccentBg,
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text("${stats.todayCount}/${stats.dailyGoal}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                            Text("Bugünkü tekrar", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-                        }
-                    }
-                }
-            }
-
-            // Özet metrik şeridi
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                QuickStatTile("Toplam Kelime", "${stats.total}", Modifier.weight(1f))
-                QuickStatTile("Öğrenilen", "${stats.learned}", Modifier.weight(1f))
-                QuickStatTile("Bekleyen Tekrar", "${stats.due}", Modifier.weight(1f))
-                QuickStatTile("Doğruluk", "%${stats.accuracyPct}", Modifier.weight(1f))
-            }
-
-            // Kısayol ipucu kartı
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Masaüstü Kısayolları", style = MaterialTheme.typography.titleMedium)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.72f)
+                            .height(if (day.count == 0) 4.dp else (14 + 58 * frac).dp)
+                            .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                            .background(if (isToday) c.accent else c.raised)
+                    )
+                    Spacer(Modifier.height(6.dp))
                     Text(
-                        "• Herhangi bir uygulamada metin seç → $hotkey ile anında çevir\n" +
-                            "• Oturum sırasında: 1–4 şık seç, Enter onayla/ilerle, F1 ipucu, Esc çık\n" +
-                            "• Defterde: Ctrl+F ile anında ara",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VocaTheme.colors.subtleText
+                        day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale).take(3),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isToday) c.text else c.dim
                     )
                 }
             }
@@ -12905,22 +15582,25 @@ private fun DesktopHomePane(
 }
 
 @Composable
-private fun QuickStatTile(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = modifier
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineSmall)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-        }
+private fun FooterMetric(value: String, label: String, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            color = c.text
+        )
+        Text(label, style = MaterialTheme.typography.bodySmall, color = c.dim)
     }
 }
 
 @Composable
-private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
+private fun DesktopSessionPane(
+    appState: DesktopAppState,
+    autoSpeak: Boolean,
+    counts: SessionCounts
+) {
+    val c = VocaTheme.colors
     val controller = appState.sessionController
     val state by controller.state.collectAsState()
     val question = state.question
@@ -12957,7 +15637,11 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                     Key.Enter, Key.NumPadEnter -> {
                         when {
                             state.finished -> {
-                                appState.exitDailySession()
+                                if (!state.customSelection && counts.totalQueued > 0) {
+                                    controller.start()
+                                } else {
+                                    appState.exitDailySession()
+                                }
                                 true
                             }
                             state.verdict != null -> {
@@ -13015,41 +15699,44 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                 }
             }
             .focusable()
-            .padding(32.dp),
+            .padding(horizontal = 48.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
-            modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            modifier = Modifier.widthIn(max = 680.dp).fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 IconButton(onClick = { appState.exitDailySession() }) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Çık")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Çık", tint = c.dim)
                 }
                 val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
                 LinearProgressIndicator(
                     progress = { progress.coerceIn(0f, 1f) },
-                    modifier = Modifier.weight(1f).height(10.dp)
+                    color = c.accent,
+                    trackColor = c.raised,
+                    modifier = Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp))
                 )
                 Spacer(Modifier.width(12.dp))
-                Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelLarge)
+                Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelMedium, color = c.dim)
             }
 
             when {
                 state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = c.accent)
                 }
                 state.finished -> DesktopSessionSummary(
                     state = state,
-                    onRestart = { controller.start() },
+                    remainingQueued = counts.totalQueued,
+                    onContinue = { controller.start() },
                     onDone = { appState.exitDailySession() }
                 )
                 question != null -> {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(18.dp)
                     ) {
-                        DesktopQuestionCard(
+                        DesktopQuestionBody(
                             state = state,
                             question = question,
                             typed = typed,
@@ -13069,18 +15756,18 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                     }
                 }
                 else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Button(onClick = { controller.start() }) { Text("Tekrar Dene") }
+                    VbButton("Tekrar dene", onClick = { controller.start() })
                 }
             }
             state.error?.let {
-                Text(it, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodySmall)
+                Text(it, color = c.bad, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
 
 @Composable
-private fun DesktopQuestionCard(
+private fun DesktopQuestionBody(
     state: DailySessionUiState,
     question: Question,
     typed: String,
@@ -13097,81 +15784,85 @@ private fun DesktopQuestionCard(
     onNext: () -> Unit,
     onSpeak: (String) -> Unit
 ) {
+    val c = VocaTheme.colors
     val entry = question.entry
     val answered = state.verdict != null
     val cloze = question.cloze.takeIf { question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE }
     val meaning = QuestionFactory.shortMeaning(entry.turkish)
 
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = when (question.kind) {
-                    QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime: anlamı hangisi?" else "Anlamı hangisi?"
-                    QuestionKind.WORD_CHOICE -> "Hangi kelime?"
-                    QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
-                    QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
-                    QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
-                    QuestionKind.SELF -> "Hatırlıyor musun?"
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+        Text(
+            text = when (question.kind) {
+                QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime · anlamı hangisi?" else "Anlamı hangisi?"
+                QuestionKind.WORD_CHOICE -> "Hangi kelime?"
+                QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
+                QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
+                QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
+                QuestionKind.SELF -> "Hatırlıyor musun?"
+            },
+            style = MaterialTheme.typography.labelLarge,
+            color = c.accentText
+        )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = when {
-                        cloze != null -> cloze.masked
-                        question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF -> entry.word
-                        else -> meaning
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                if (question.kind == QuestionKind.MEANING_CHOICE || answered) {
-                    IconButton(onClick = { onSpeak(entry.word) }) {
-                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
-                    }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = when {
+                    cloze != null -> cloze.masked
+                    question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF -> entry.word
+                    else -> meaning
+                },
+                style = MaterialTheme.typography.displaySmall,
+                color = c.text,
+                modifier = Modifier.weight(1f)
+            )
+            if (question.kind == QuestionKind.MEANING_CHOICE || answered) {
+                IconButton(onClick = { onSpeak(entry.word) }) {
+                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
                 }
             }
-
-            if (cloze != null && meaning.isNotBlank()) {
-                Text("İpucu anlam: $meaning", style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.subtleText)
-            }
-            if (state.hintShown && question.kind.isTyped) {
-                val hint = entry.word.take(2) + "…" + " (${entry.word.length} harf)"
-                Text("İpucu: $hint", style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.streakOrange)
-            }
+        }
+        if ((question.kind == QuestionKind.MEANING_CHOICE || answered) && entry.phonetic.isNotBlank()) {
+            Text(entry.phonetic, fontFamily = IpaFontFamily, fontSize = 14.sp, color = c.dim)
+        }
+        if (cloze != null && meaning.isNotBlank()) {
+            Text("Anlam ipucu: $meaning", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+        }
+        if (state.hintShown && question.kind.isTyped) {
+            Text(
+                "İpucu: ${entry.word.take(2)}… (${entry.word.length} harf)",
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.accentText
+            )
         }
     }
 
-    // Şıklar / yazma / kendini değerlendirme
+    HorizontalDivider(color = c.line, thickness = 1.dp)
+
     when {
         question.kind.isChoice -> {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 question.options.forEachIndexed { idx, opt ->
                     val isCorrect = opt == question.correctOption
                     val isPicked = opt == state.answer
                     val bg = when {
-                        answered && isCorrect -> VocaTheme.colors.successSoftBg
-                        answered && isPicked && !isCorrect -> VocaTheme.colors.dangerSoftBg
-                        else -> MaterialTheme.colorScheme.surface
+                        answered && isCorrect -> c.okSoft
+                        answered && isPicked && !isCorrect -> c.badSoft
+                        else -> c.panel
                     }
                     val border = when {
-                        answered && isCorrect -> VocaTheme.colors.successGreen
-                        answered && isPicked && !isCorrect -> VocaTheme.colors.dangerRed
-                        else -> VocaTheme.colors.cardBorder
+                        answered && isCorrect -> c.ok
+                        answered && isPicked && !isCorrect -> c.bad
+                        else -> c.line
                     }
+                    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
                     Surface(
-                        onClick = { if (!answered) onChoose(opt) },
-                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shape)
+                            .clickable(enabled = !answered) { onChoose(opt) },
+                        shape = shape,
                         color = bg,
-                        border = BorderStroke(1.dp, border),
-                        modifier = Modifier.fillMaxWidth()
+                        border = BorderStroke(1.dp, border)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -13180,96 +15871,94 @@ private fun DesktopQuestionCard(
                             Text(
                                 "${idx + 1}",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = if (answered && isCorrect) c.ok else if (answered && isPicked) c.bad else c.dim,
                                 modifier = Modifier.width(28.dp)
                             )
-                            Text(opt, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(opt, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.text)
                         }
                     }
                 }
             }
         }
         question.kind.isTyped -> {
-            OutlinedTextField(
-                value = typed,
-                onValueChange = onTypedChange,
-                enabled = !answered,
-                singleLine = true,
-                placeholder = { Text("İngilizce karşılığını yaz ve Enter'a bas...") },
-                shape = RoundedCornerShape(14.dp),
+            val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(textFocus)
-                    .onPreviewKeyEvent { ev ->
-                        if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter)) {
-                            if (answered) onNext() else if (typed.isNotBlank()) onSubmitTyped()
-                            true
-                        } else false
-                    }
-            )
+                    .height(46.dp)
+                    .clip(shape)
+                    .background(c.panel)
+                    .border(1.dp, if (!answered) c.line else c.line.copy(alpha = 0.5f), shape)
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (typed.isEmpty()) {
+                    Text("İngilizce karşılığını yaz ve Enter'a bas", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                }
+                BasicTextField(
+                    value = typed,
+                    onValueChange = onTypedChange,
+                    enabled = !answered,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
+                    cursorBrush = SolidColor(c.accent),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(textFocus)
+                        .onPreviewKeyEvent { ev ->
+                            if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter)) {
+                                if (answered) onNext() else if (typed.isNotBlank()) onSubmitTyped()
+                                true
+                            } else false
+                        }
+                )
+            }
             if (!answered) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = onSubmitTyped, enabled = typed.isNotBlank()) { Text("Kontrol Et (Enter)") }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    VbButton("Kontrol et", onClick = onSubmitTyped, enabled = typed.isNotBlank())
                     if (!state.hintShown) {
-                        OutlinedButton(onClick = onShowHint) { Text("İpucu (F1)") }
+                        VbTextButton("İpucu (F1)", onClick = onShowHint)
                     }
                 }
             }
         }
         question.kind == QuestionKind.SELF -> {
             if (!state.revealed) {
-                Button(onClick = onReveal, modifier = Modifier.fillMaxWidth()) { Text("Anlamı Göster (Space)") }
+                VbButton("Anlamı göster (Space)", onClick = onReveal, modifier = Modifier.fillMaxWidth())
             } else {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(entry.turkish, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = { onSelfGrade(false) }, modifier = Modifier.weight(1f)) { Text("1 · Hatırlamadım") }
-                    Button(onClick = { onSelfGrade(true) }, modifier = Modifier.weight(1f)) { Text("2 · Hatırladım") }
+                Text(entry.turkish, style = MaterialTheme.typography.headlineSmall, color = c.accentText)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    VbButton("1 · Hatırlamadım", onClick = { onSelfGrade(false) }, primary = false, modifier = Modifier.weight(1f))
+                    VbButton("2 · Hatırladım", onClick = { onSelfGrade(true) }, primary = true, modifier = Modifier.weight(1f))
                 }
             }
         }
     }
 
     if (!answered && question.kind != QuestionKind.SELF) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = onDontKnow) { Text("Bilmiyorum") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            VbTextButton("Bilmiyorum", onClick = onDontKnow)
             if (state.isNew) {
-                TextButton(onClick = onAlreadyKnow) { Text("Zaten biliyorum (+4 gün)") }
+                VbTextButton("Zaten biliyorum (+4 gün)", onClick = onAlreadyKnow)
             }
         }
     }
 
-    // Sonuç bandı
     if (answered) {
         val ok = state.verdict == Verdict.CORRECT
         val almost = state.verdict == Verdict.TYPO
-        Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = if (ok || almost) VocaTheme.colors.successSoftBg else VocaTheme.colors.dangerSoftBg,
-            modifier = Modifier.fillMaxWidth()
+        VbBanner(
+            text = when {
+                ok -> "Doğru · ${entry.word} — ${entry.turkish}"
+                almost -> "Neredeyse doğru · yazım: ${entry.word}"
+                else -> "Doğrusu: ${entry.word} — ${entry.turkish}"
+            },
+            dotColor = if (ok || almost) c.ok else c.bad
         ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    when {
-                        ok -> "Doğru!"
-                        almost -> "Neredeyse doğru — yazım: ${entry.word}"
-                        else -> "Doğrusu: ${entry.word} — ${entry.turkish}"
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (ok || almost) VocaTheme.colors.successGreen else VocaTheme.colors.dangerRed
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = onNext) { Text("Devam (Enter)") }
-                    if (!ok && !almost && question.kind.isTyped && state.answer.isNotBlank()) {
-                        OutlinedButton(onClick = onAcceptAnyway) { Text("Doğru saymalıydı") }
-                    }
-                }
+            if (!ok && !almost && question.kind.isTyped && state.answer.isNotBlank()) {
+                VbTextButton("Doğru say", onClick = onAcceptAnyway)
             }
+            VbButton("Devam (Enter)", onClick = onNext)
         }
     }
 }
@@ -13277,45 +15966,42 @@ private fun DesktopQuestionCard(
 @Composable
 private fun DesktopSessionSummary(
     state: DailySessionUiState,
-    onRestart: () -> Unit,
+    remainingQueued: Int,
+    onContinue: () -> Unit,
     onDone: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = Modifier.fillMaxWidth()
+    val c = VocaTheme.colors
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(modifier = Modifier.padding(32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = VocaTheme.colors.successGreen, modifier = Modifier.size(32.dp))
+        Text(
+            if (state.planned == 0) "Sırada çalışılacak kelime yok" else "Tur tamamlandı",
+            style = MaterialTheme.typography.headlineLarge,
+            color = c.text
+        )
+        if (state.planned > 0) {
+            Text(
+                "${state.completed} kelime tamamlandı · ${state.firstTryCorrect} ilk seferde doğru · ${state.newWords} yeni",
+                style = MaterialTheme.typography.bodyLarge,
+                color = c.dim
+            )
+            if (state.struggled.isNotEmpty()) {
+                HorizontalDivider(color = c.line, thickness = 1.dp)
                 Text(
-                    if (state.planned == 0) "Bugünlük çalışılacak kelime yok" else "Oturum tamamlandı!",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-            }
-            if (state.planned > 0) {
-                Text(
-                    "Tamamlanan: ${state.completed} · İlk seferde doğru: ${state.firstTryCorrect} · Yeni kelime: ${state.newWords}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = VocaTheme.colors.subtleText
-                )
-                if (state.struggled.isNotEmpty()) {
-                    Text(
-                        "Tekrar gerekenler: " + state.struggled.joinToString(", ") { it.word },
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            } else {
-                Text(
-                    "Okurken karşılaştığın kelimeleri VocaBolt ile çevir, bir sonraki oturumunda karşına çıksınlar.",
+                    "Zorlandıkların: " + state.struggled.joinToString(", ") { it.word },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = VocaTheme.colors.subtleText
+                    color = c.text
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onDone) { Text("Bugün'e Dön (Enter)") }
-                OutlinedButton(onClick = onRestart) { Text("Yeni Oturum") }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (remainingQueued > 0) {
+                VbButton("Devam et ($remainingQueued kelime)", onClick = onContinue, primary = true)
+                VbTextButton("Bugün'e dön", onClick = onDone)
+            } else {
+                VbButton("Bugün'e dön", onClick = onDone, primary = true)
             }
         }
     }
@@ -13327,12 +16013,15 @@ private fun DesktopSessionSummary(
 package com.vocabolt.desktop.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13343,33 +16032,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.PauseCircle
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13377,361 +16058,713 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.status
+import com.vocabolt.desktop.ui.BulkUndoAction
 import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.components.VbBanner
+import com.vocabolt.desktop.ui.components.VbButton
+import com.vocabolt.desktop.ui.components.VbDialog
+import com.vocabolt.desktop.ui.components.VbSearchField
+import com.vocabolt.desktop.ui.components.VbStatus
+import com.vocabolt.desktop.ui.components.VbTabItem
+import com.vocabolt.desktop.ui.components.VbTabs
+import com.vocabolt.desktop.ui.components.VbTextButton
+import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryDesktopScreen(appState: DesktopAppState) {
+    val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
-    val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(FilterMode.ALL) }
     var sortMenuOpen by remember { mutableStateOf(false) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var editorMode by remember { mutableStateOf<EditorState?>(null) }
-    var lastDeleted by remember { mutableStateOf<WordEntry?>(null) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var lastClickedIndex by remember { mutableStateOf<Int?>(null) }
+    var selectionBannerVisible by remember { mutableStateOf(false) }
+    var bulkMenuOpen by remember { mutableStateOf(false) }
+    var tagDialogOpen by remember { mutableStateOf(false) }
+    var tagInput by remember { mutableStateOf("") }
+    var deleteConfirmIds by remember { mutableStateOf<Set<Long>?>(null) }
+
     val searchFocus = remember { FocusRequester() }
+    val statusCountsFlow = remember { appState.repository.observeStatusCounts() }
+    val statusCounts by statusCountsFlow.collectAsState(initial = WordStatusCounts())
 
     LaunchedEffect(appState.libraryFocusRequest) {
         if (appState.libraryFocusRequest > 0) {
             runCatching { searchFocus.requestFocus() }
         }
     }
+    LaunchedEffect(appState.librarySelectionModeRequest) {
+        if (appState.librarySelectionModeRequest) {
+            selectionBannerVisible = true
+            appState.librarySelectionModeRequest = false
+        }
+    }
+
+    val visibleFilters = remember(statusCounts.paused) {
+        buildList {
+            add(FilterMode.ALL)
+            add(FilterMode.QUEUED)
+            add(FilterMode.LEARNING)
+            add(FilterMode.LEARNED)
+            if (statusCounts.paused > 0 || filter == FilterMode.PAUSED) {
+                add(FilterMode.PAUSED)
+            }
+        }
+    }
+    LaunchedEffect(visibleFilters) {
+        if (filter !in visibleFilters) filter = FilterMode.ALL
+    }
 
     val wordsFlow = remember(query, filter, selectedTag, settings.sortMode) {
         appState.repository.observeWords(query, filter, selectedTag, settings.sortMode)
     }
     val words by wordsFlow.collectAsState(initial = emptyList())
-    val selectedWord = words.firstOrNull { it.id == appState.selectedLibraryWordId }
-        ?: words.firstOrNull()
+    val selectedWord = words.firstOrNull { it.id == appState.selectedLibraryWordId } ?: words.firstOrNull()
+    val now = remember(words, statusCounts) { System.currentTimeMillis() }
 
-    Row(modifier = Modifier.fillMaxSize()) {
-        // Sol panel: arama, filtre ve liste
-        Column(
-            modifier = Modifier.width(380.dp).fillMaxHeight().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Defter (${words.size})", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                Button(onClick = {
-                    editorMode = EditorState(
-                        editingId = null,
-                        word = "",
-                        turkish = "",
-                        phonetic = "",
-                        pos = "",
-                        level = "",
-                        exampleEn = "",
-                        exampleTr = "",
-                        synonyms = "",
-                        antonyms = "",
-                        tags = "",
-                        note = ""
-                    )
-                }) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Ekle")
+    LaunchedEffect(words) {
+        val validIds = words.map { it.id }.toSet()
+        if (selectedIds.any { it !in validIds }) {
+            selectedIds = selectedIds.intersect(validIds)
+        }
+    }
+
+    fun applyRequeue(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        appState.launchAction("Kelimeler sıraya alınamadı.") {
+            val prev = appState.repository.requeueWords(ids)
+            if (prev.isNotEmpty()) {
+                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev)
+            }
+            selectedIds = emptySet()
+            selectionBannerVisible = false
+        }
+    }
+
+    fun applyLearned(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        appState.launchAction("Kelimeler güncellenemedi.") {
+            val prev = appState.repository.markWordsLearned(ids)
+            if (prev.isNotEmpty()) {
+                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime öğrenildi sayıldı", prev)
+            }
+            selectedIds = emptySet()
+            selectionBannerVisible = false
+        }
+    }
+
+    fun applyPause(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        appState.launchAction("Kelimeler güncellenemedi.") {
+            val prev = appState.repository.pauseWords(ids)
+            if (prev.isNotEmpty()) {
+                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime tekrardan çıkarıldı", prev)
+            }
+            selectedIds = emptySet()
+            selectionBannerVisible = false
+        }
+    }
+
+    fun applyDelete(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        appState.launchAction("Kelimeler silinemedi.") {
+            val deleted = appState.repository.deleteWords(ids)
+            if (deleted.isNotEmpty()) {
+                appState.pendingUndo = BulkUndoAction.Deleted("${deleted.size} kelime silindi", deleted)
+            }
+            if (appState.selectedLibraryWordId in ids) appState.selectedLibraryWordId = null
+            selectedIds = emptySet()
+            selectionBannerVisible = false
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onPreviewKeyEvent { ev ->
+                if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when {
+                    ev.isCtrlPressed && ev.key == Key.A && editorMode == null && words.isNotEmpty() -> {
+                        selectedIds = words.map { it.id }.toSet()
+                        selectionBannerVisible = true
+                        true
+                    }
+                    ev.key == Key.Escape && (selectedIds.isNotEmpty() || selectionBannerVisible) -> {
+                        selectedIds = emptySet()
+                        selectionBannerVisible = false
+                        true
+                    }
+                    ev.key == Key.Escape && query.isNotEmpty() -> {
+                        query = ""
+                        true
+                    }
+                    else -> false
                 }
             }
+            .focusable()
+    ) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            // Sol panel: arama, sekmeler, liste
+            Column(
+                modifier = Modifier
+                    .weight(1.15f)
+                    .fillMaxHeight()
+                    .padding(start = 32.dp, end = 24.dp, top = 16.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    VbSearchField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = "Kelime, anlam veya not ara (Ctrl+F)",
+                        focusRequester = searchFocus,
+                        modifier = Modifier.weight(1f)
+                    )
+                    VbButton(
+                        text = "+ Ekle",
+                        primary = false,
+                        onClick = { editorMode = EditorState.empty() }
+                    )
+                }
 
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = { Text("Kelime, anlam, not ara (Ctrl+F)") },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Temizle", modifier = Modifier.size(16.dp))
+                if (selectionBannerVisible && selectedIds.isEmpty()) {
+                    VbBanner("Çalışmak istediğin kelimeleri işaretle (Ctrl+A tümü, Shift aralık)") {
+                        VbTextButton("Kapat", onClick = { selectionBannerVisible = false })
+                    }
+                }
+
+                val tabItems = visibleFilters.map { mode ->
+                    val count = when (mode) {
+                        FilterMode.ALL -> statusCounts.total
+                        FilterMode.QUEUED -> statusCounts.queued
+                        FilterMode.LEARNING -> statusCounts.learning
+                        FilterMode.LEARNED -> statusCounts.learned
+                        FilterMode.PAUSED -> statusCounts.paused
+                    }
+                    VbTabItem(mode.label, count)
+                }
+                VbTabs(
+                    items = tabItems,
+                    selectedIndex = visibleFilters.indexOf(filter).coerceAtLeast(0),
+                    onSelect = { filter = visibleFilters[it] }
+                )
+
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "${words.size} gösteriliyor",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (selectedTag != null) {
+                        VbTextButton("Etiket: $selectedTag ×", onClick = { selectedTag = null }, accent = true)
+                    }
+                    Box {
+                        VbTextButton("Sırala: ${settings.sortMode.label}", onClick = { sortMenuOpen = true })
+                        DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                            SortMode.entries.forEach { mode ->
+                                DropdownMenuItem(
+                                    text = { Text(mode.label) },
+                                    onClick = {
+                                        appState.prefs.setSortMode(mode)
+                                        sortMenuOpen = false
+                                    }
+                                )
+                            }
                         }
                     }
-                },
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(searchFocus)
-                    .onPreviewKeyEvent {
-                        if (it.type == KeyEventType.KeyDown && it.key == Key.Escape && query.isNotEmpty()) {
-                            query = ""
-                            true
-                        } else false
-                    }
-            )
+                }
 
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterMode.entries.forEach { m ->
-                    FilterChip(
-                        selected = filter == m,
-                        onClick = { filter = m },
-                        label = { Text(m.label, style = MaterialTheme.typography.labelMedium) }
-                    )
+                appState.pendingUndo?.let { undo ->
+                    VbBanner(text = undo.label, dotColor = c.accent) {
+                        VbTextButton("Geri al", onClick = { appState.performUndo() }, accent = true)
+                    }
+                }
+
+                if (words.isEmpty()) {
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text(
+                            if (query.isBlank()) "Bu görünümde kelime yok." else "Aramana uygun kelime bulunamadı.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.dim
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f).fillMaxWidth()
+                    ) {
+                        itemsIndexed(words, key = { _, w -> w.id }) { idx, entry ->
+                            val isChecked = entry.id in selectedIds
+                            val isActive = selectedWord?.id == entry.id && editorMode == null
+                            LibraryWordRow(
+                                entry = entry,
+                                status = entry.status(now),
+                                checked = isChecked,
+                                active = isActive,
+                                onToggleCheck = {
+                                    selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
+                                    lastClickedIndex = idx
+                                },
+                                onRowClick = { ctrl, shift ->
+                                    when {
+                                        shift && lastClickedIndex != null -> {
+                                            val start = minOf(lastClickedIndex!!, idx)
+                                            val end = maxOf(lastClickedIndex!!, idx)
+                                            val rangeIds = words.subList(start, end + 1).map { it.id }.toSet()
+                                            selectedIds = selectedIds + rangeIds
+                                        }
+                                        ctrl -> {
+                                            selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
+                                            lastClickedIndex = idx
+                                        }
+                                        else -> {
+                                            editorMode = null
+                                            appState.selectedLibraryWordId = entry.id
+                                            lastClickedIndex = idx
+                                        }
+                                    }
+                                }
+                            )
+                            HorizontalDivider(color = c.line.copy(alpha = 0.55f), thickness = 1.dp)
+                        }
+                        if (selectedIds.isNotEmpty()) {
+                            item { Spacer(Modifier.height(76.dp)) }
+                        }
+                    }
                 }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Sırala: ${settings.sortMode.label}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText, modifier = Modifier.weight(1f))
-                Box {
-                    TextButton(onClick = { sortMenuOpen = true }) { Text("Değiştir") }
-                    DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
-                        SortMode.entries.forEach { mode ->
-                            DropdownMenuItem(
-                                text = { Text(mode.label) },
-                                onClick = {
-                                    appState.prefs.setSortMode(mode)
-                                    sortMenuOpen = false
+            VerticalDivider(color = c.line, thickness = 1.dp)
+
+            // Sağ panel: kelime detayı veya ekle/düzenle formu
+            Box(
+                modifier = Modifier
+                    .weight(0.95f)
+                    .fillMaxHeight()
+                    .padding(horizontal = 32.dp, vertical = 20.dp)
+            ) {
+                val activeEditor = editorMode
+                when {
+                    activeEditor != null -> WordEditorPane(
+                        state = activeEditor,
+                        onChange = { editorMode = it },
+                        onFillMissing = {
+                            appState.launchAction("Alanlar doldurulamadı.") {
+                                runCatching {
+                                    val filled = appState.pipeline.fillMissingFields(activeEditor.toWordEntry())
+                                    editorMode = EditorState.fromEntry(filled, activeEditor.editingId)
+                                    appState.showToast("Boş alanlar dolduruldu.")
+                                }.onFailure { err ->
+                                    if (err is CancellationException) throw err
+                                    appState.showToast(err.message ?: "Alanlar doldurulamadı.")
                                 }
+                            }
+                        },
+                        onSave = {
+                            val entry = activeEditor.toWordEntry()
+                            if (entry.word.isBlank() || entry.turkish.isBlank()) {
+                                appState.showToast("Kelime ve Türkçe anlam gerekli.")
+                            } else {
+                                appState.launchAction("Kelime kaydedilemedi.") {
+                                    val ok = if (activeEditor.editingId != null) {
+                                        appState.repository.updateWordContent(entry)
+                                    } else {
+                                        appState.repository.insertManualIfAbsent(entry)
+                                    }
+                                    if (ok) {
+                                        editorMode = null
+                                        appState.showToast("Kelime kaydedildi.")
+                                    } else {
+                                        appState.showToast("Bu kelime zaten defterde mevcut.")
+                                    }
+                                }
+                            }
+                        },
+                        onCancel = { editorMode = null }
+                    )
+                    selectedWord != null -> WordDetailPane(
+                        entry = selectedWord,
+                        status = selectedWord.status(now),
+                        onSpeak = { appState.speaker.speak(selectedWord.word) },
+                        onRequeue = { applyRequeue(setOf(selectedWord.id)) },
+                        onMarkLearned = { applyLearned(setOf(selectedWord.id)) },
+                        onPause = { applyPause(setOf(selectedWord.id)) },
+                        onEdit = { editorMode = EditorState.fromEntry(selectedWord, selectedWord.id) },
+                        onRefreshOnline = {
+                            appState.launchAction("Kelime güncellenemedi.") {
+                                appState.showToast("\"${selectedWord.word}\" güncelleniyor…")
+                                val events = appState.pipeline.lookupAndEnrich(
+                                    rawText = selectedWord.word,
+                                    forceRefresh = true,
+                                    autoSave = true,
+                                    contextSentence = selectedWord.contextSentence,
+                                    refreshWordId = selectedWord.id
+                                ).toList()
+                                val last = events.filterIsInstance<LookupEvent.Ready>().lastOrNull()
+                                appState.showToast(last?.enrichmentNote ?: "Kelime güncellendi.")
+                            }
+                        },
+                        onDelete = { applyDelete(setOf(selectedWord.id)) }
+                    )
+                    else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Ayrıntısını görmek için listeden bir kelime seç.", color = c.dim)
+                    }
+                }
+            }
+        }
+
+        // Yüzen toplu işlem çubuğu
+        if (selectedIds.isNotEmpty()) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 20.dp),
+                shape = RoundedCornerShape(DesignTokens.PANEL_RADIUS_DP.dp),
+                color = c.panel,
+                border = BorderStroke(1.dp, c.line),
+                shadowElevation = 6.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        "${selectedIds.size} kelime seçildi",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = c.text,
+                        modifier = Modifier.padding(end = 6.dp)
+                    )
+                    VbButton("Öğrendim", primary = false, onClick = { applyLearned(selectedIds) })
+                    VbButton("Sıraya al", primary = false, onClick = { applyRequeue(selectedIds) })
+                    VbButton("Şimdi çalış", primary = true, onClick = {
+                        val ids = selectedIds
+                        selectedIds = emptySet()
+                        selectionBannerVisible = false
+                        appState.startSelectedSession(ids)
+                    })
+                    Box {
+                        IconButton(onClick = { bulkMenuOpen = true }, modifier = Modifier.size(34.dp)) {
+                            Icon(Icons.Rounded.MoreHoriz, contentDescription = "Diğer işlemler", tint = c.text)
+                        }
+                        DropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Etiket ekle") },
+                                onClick = {
+                                    bulkMenuOpen = false
+                                    tagInput = ""
+                                    tagDialogOpen = true
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Tekrarda sorma") },
+                                onClick = {
+                                    bulkMenuOpen = false
+                                    applyPause(selectedIds)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Sil", color = c.bad) },
+                                onClick = {
+                                    bulkMenuOpen = false
+                                    deleteConfirmIds = selectedIds
+                                }
+                            )
+                        }
+                    }
+                    VbTextButton("Temizle", onClick = {
+                        selectedIds = emptySet()
+                        selectionBannerVisible = false
+                    })
+                }
+            }
+        }
+    }
+
+    if (tagDialogOpen) {
+        VbDialog(
+            title = "Etiket ekle (${selectedIds.size} kelime)",
+            onDismiss = { tagDialogOpen = false },
+            confirmText = "Ekle",
+            onConfirm = {
+                val clean = tagInput.trim()
+                val ids = selectedIds
+                tagDialogOpen = false
+                if (clean.isNotEmpty() && ids.isNotEmpty()) {
+                    appState.launchAction("Etiket eklenemedi.") {
+                        val prev = appState.repository.addTagToWords(ids, clean)
+                        if (prev.isNotEmpty()) {
+                            appState.pendingUndo = BulkUndoAction.Tags("${prev.size} kelimeye '$clean' eklendi", prev)
+                        }
+                        selectedIds = emptySet()
+                        selectionBannerVisible = false
+                    }
+                }
+            }
+        ) {
+            OutlinedTextField(
+                value = tagInput,
+                onValueChange = { tagInput = it },
+                label = { Text("Etiket") },
+                singleLine = true,
+                shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = c.accent,
+                    unfocusedBorderColor = c.line,
+                    focusedTextColor = c.text,
+                    unfocusedTextColor = c.text
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+
+    deleteConfirmIds?.let { ids ->
+        VbDialog(
+            title = "${ids.size} kelime silinsin mi?",
+            onDismiss = { deleteConfirmIds = null },
+            confirmText = "Sil",
+            destructive = true,
+            onConfirm = {
+                deleteConfirmIds = null
+                applyDelete(ids)
+            }
+        ) {
+            Text(
+                "Silme işlemi sonrasında Geri al ile geri yükleyebilirsin.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.dim
+            )
+        }
+    }
+}
+
+@Composable
+private fun LibraryWordRow(
+    entry: WordEntry,
+    status: WordStatus,
+    checked: Boolean,
+    active: Boolean,
+    onToggleCheck: () -> Unit,
+    onRowClick: (ctrl: Boolean, shift: Boolean) -> Unit
+) {
+    val c = VocaTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+
+    val bg = when {
+        checked -> c.raised.copy(alpha = 0.72f)
+        active -> c.panel
+        hovered -> c.panel.copy(alpha = 0.55f)
+        else -> Color.Transparent
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(bg)
+            .hoverable(interaction)
+            .pointerInput(entry.id) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        if (event.type == PointerEventType.Press && event.changes.none { it.isConsumed }) {
+                            onRowClick(
+                                event.keyboardModifiers.isCtrlPressed,
+                                event.keyboardModifiers.isShiftPressed
                             )
                         }
                     }
                 }
             }
-
-            lastDeleted?.let { deleted ->
-                Surface(color = VocaTheme.colors.streakSoftBg, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("\"${deleted.word}\" silindi", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                        TextButton(onClick = {
-                            appState.launchAction("Kelime geri yüklenemedi.") {
-                                appState.repository.restoreWord(deleted)
-                                lastDeleted = null
-                            }
-                        }) { Text("Geri Al") }
-                    }
-                }
-            }
-
-            if (words.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(
-                        if (query.isBlank()) "Henüz kelime yok. Hızlı Çeviri ile ekle." else "Aramana uygun kelime bulunamadı.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VocaTheme.colors.subtleText
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    items(words, key = { it.id }) { entry ->
-                        val isSelected = selectedWord?.id == entry.id && editorMode == null
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) VocaTheme.colors.softAccentBg else MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(
-                                1.dp,
-                                if (isSelected) MaterialTheme.colorScheme.primary else VocaTheme.colors.cardBorder
-                            ),
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                editorMode = null
-                                appState.selectedLibraryWordId = entry.id
-                            }
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(entry.word, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    if (entry.level.isNotBlank()) {
-                                        Text(entry.level, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                    }
-                                }
-                                Text(entry.turkish, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
-            }
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = { onToggleCheck() },
+            colors = CheckboxDefaults.colors(
+                checkedColor = c.accent,
+                checkmarkColor = c.onAccent,
+                uncheckedColor = c.dim.copy(alpha = 0.6f)
+            ),
+            modifier = Modifier.size(20.dp)
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                text = entry.word,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = entry.turkish,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = c.dim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-
-        VerticalDivider(color = VocaTheme.colors.cardBorder)
-
-        // Sağ panel: seçili kelimenin detayı veya ekle/düzenle formu
-        Box(modifier = Modifier.weight(1f).fillMaxHeight().padding(28.dp)) {
-            val activeEditor = editorMode
-            when {
-                activeEditor != null -> WordEditorPane(
-                    state = activeEditor,
-                    onChange = { editorMode = it },
-                    onFillMissing = {
-                        appState.launchAction("Alanlar doldurulamadı.") {
-                            runCatching {
-                                val filled = appState.pipeline.fillMissingFields(activeEditor.toWordEntry())
-                                editorMode = EditorState.fromEntry(filled, activeEditor.editingId)
-                                appState.showToast("Boş alanlar dolduruldu.")
-                            }.onFailure { err ->
-                                if (err is kotlinx.coroutines.CancellationException) throw err
-                                appState.showToast(err.message ?: "Alanlar doldurulamadı.")
-                            }
-                        }
-                    },
-                    onSave = {
-                        val entry = activeEditor.toWordEntry()
-                        if (entry.word.isBlank() || entry.turkish.isBlank()) {
-                            appState.showToast("Kelime ve Türkçe anlam gerekli.")
-                        } else {
-                            appState.launchAction("Kelime kaydedilemedi.") {
-                                val ok = if (activeEditor.editingId != null) {
-                                    appState.repository.updateWordContent(entry)
-                                } else {
-                                    appState.repository.insertManualIfAbsent(entry)
-                                }
-                                if (ok) {
-                                    editorMode = null
-                                    appState.showToast("Kelime kaydedildi.")
-                                } else {
-                                    appState.showToast("Bu kelime zaten defterde mevcut.")
-                                }
-                            }
-                        }
-                    },
-                    onCancel = { editorMode = null }
-                )
-                selectedWord != null -> WordDetailPane(
-                    entry = selectedWord,
-                    onSpeak = { appState.speaker.speak(selectedWord.word) },
-                    onEdit = { editorMode = EditorState.fromEntry(selectedWord, selectedWord.id) },
-                    onRefreshOnline = {
-                        appState.launchAction("Kelime güncellenemedi.") {
-                            appState.showToast("\"${selectedWord.word}\" güncelleniyor...")
-                            val events = appState.pipeline.lookupAndEnrich(
-                                rawText = selectedWord.word,
-                                forceRefresh = true,
-                                autoSave = true,
-                                contextSentence = selectedWord.contextSentence,
-                                refreshWordId = selectedWord.id
-                            ).toList()
-                            val last = events.filterIsInstance<LookupEvent.Ready>().lastOrNull()
-                            appState.showToast(last?.enrichmentNote ?: "Kelime güncellendi.")
-                        }
-                    },
-                    onToggleLearned = {
-                        appState.launchAction("Kelime durumu güncellenemedi.") {
-                            appState.repository.setLearned(selectedWord.id, !selectedWord.learned)
-                        }
-                    },
-                    onToggleSuspended = {
-                        appState.launchAction("Kelime durumu güncellenemedi.") {
-                            appState.repository.setSuspended(selectedWord.id, !selectedWord.suspended)
-                        }
-                    },
-                    onDelete = {
-                        appState.launchAction("Kelime silinemedi.") {
-                            lastDeleted = selectedWord
-                            appState.repository.deleteWord(selectedWord.id)
-                            appState.selectedLibraryWordId = null
-                        }
-                    }
-                )
-                else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Ayrıntısını görmek için soldan bir kelime seç.", color = VocaTheme.colors.subtleText)
-                }
-            }
-        }
+        VbStatus(status = status)
     }
 }
 
 @Composable
 private fun WordDetailPane(
     entry: WordEntry,
+    status: WordStatus,
     onSpeak: () -> Unit,
+    onRequeue: () -> Unit,
+    onMarkLearned: () -> Unit,
+    onPause: () -> Unit,
     onEdit: () -> Unit,
     onRefreshOnline: () -> Unit,
-    onToggleLearned: () -> Unit,
-    onToggleSuspended: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val c = VocaTheme.colors
+    var menuOpen by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) {
-                Text(entry.word, style = MaterialTheme.typography.headlineLarge)
-                val meta = WordFormat.meta(entry)
+        Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                VbStatus(status = status)
+                Text(entry.word, style = MaterialTheme.typography.displaySmall, color = c.text)
+                if (entry.phonetic.isNotBlank()) {
+                    Text(entry.phonetic, fontFamily = IpaFontFamily, fontSize = 14.sp, color = c.dim)
+                }
+                val meta = listOfNotNull(
+                    entry.partOfSpeech.takeIf { it.isNotBlank() },
+                    entry.level.takeIf { it.isNotBlank() }
+                ).joinToString(" · ")
                 if (meta.isNotEmpty()) {
-                    Text(meta, style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.subtleText)
+                    Text(meta, style = MaterialTheme.typography.bodySmall, color = c.dim)
                 }
             }
-            IconButton(onClick = onSpeak) { Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir") }
-            IconButton(onClick = onRefreshOnline) { Icon(Icons.Rounded.Refresh, contentDescription = "Çevrimiçi Yenile") }
-            IconButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, contentDescription = "Düzenle") }
-            IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, contentDescription = "Sil", tint = VocaTheme.colors.dangerRed) }
+            IconButton(onClick = onSpeak) {
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
+            }
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Rounded.MoreHoriz, contentDescription = "Diğer", tint = c.dim)
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(if (status == WordStatus.PAUSED) "Sıraya al" else "Tekrarda sorma") },
+                        onClick = {
+                            menuOpen = false
+                            if (status == WordStatus.PAUSED) onRequeue() else onPause()
+                        }
+                    )
+                    DropdownMenuItem(text = { Text("Düzenle") }, onClick = { menuOpen = false; onEdit() })
+                    DropdownMenuItem(text = { Text("Çevrimiçi yenile") }, onClick = { menuOpen = false; onRefreshOnline() })
+                    DropdownMenuItem(text = { Text("Sil", color = c.bad) }, onClick = { menuOpen = false; onDelete() })
+                }
+            }
         }
 
-        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, VocaTheme.colors.cardBorder), modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(entry.turkish, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-                val examples = WordFormat.examples(entry)
-                if (examples.isNotEmpty()) {
-                    HorizontalDivider(color = VocaTheme.colors.cardBorder)
-                    examples.forEach { ex ->
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(ex.en, style = MaterialTheme.typography.bodyLarge)
-                            if (ex.tr.isNotBlank()) {
-                                Text(ex.tr, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = VocaTheme.colors.subtleText)
-                            }
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+
+        Text(entry.turkish, style = MaterialTheme.typography.titleLarge, color = c.text)
+
+        val examples = WordFormat.examples(entry)
+        if (examples.isNotEmpty()) {
+            HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                examples.forEach { ex ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(ex.en, style = MaterialTheme.typography.bodyLarge, color = c.text)
+                        if (ex.tr.isNotBlank()) {
+                            Text(ex.tr, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = c.dim)
                         }
                     }
                 }
-                if (entry.contextSentence.isNotBlank()) {
-                    HorizontalDivider(color = VocaTheme.colors.cardBorder)
-                    Text("Karşılaştığın cümle", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
-                    Text(entry.contextSentence, style = MaterialTheme.typography.bodyMedium)
-                }
-                if (entry.synonyms.isNotBlank()) {
-                    Text("Eş anlamlılar: ${entry.synonyms}", style = MaterialTheme.typography.bodyMedium)
-                }
-                if (entry.antonyms.isNotBlank()) {
-                    Text("Zıt anlamlılar: ${entry.antonyms}", style = MaterialTheme.typography.bodyMedium)
-                }
-                if (entry.note.isNotBlank()) {
-                    Text("Not: ${entry.note}", style = MaterialTheme.typography.bodyMedium)
-                }
-                if (entry.tags.isNotBlank()) {
-                    Text("Etiketler: ${entry.tags}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-                }
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = onToggleLearned) {
-                Text(if (entry.learned) "Tekrara Al" else "Öğrenildi İşaretle")
+        if (entry.contextSentence.isNotBlank()) {
+            HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Karşılaştığın cümle", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                Text(entry.contextSentence, style = MaterialTheme.typography.bodyMedium, color = c.text)
             }
-            OutlinedButton(onClick = onToggleSuspended) {
-                Icon(Icons.Rounded.PauseCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(if (entry.suspended) "Askıdan Çıkar" else "Askıya Al")
+        }
+
+        if (entry.synonyms.isNotBlank() || entry.antonyms.isNotBlank() || entry.note.isNotBlank() || entry.tags.isNotBlank()) {
+            HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (entry.synonyms.isNotBlank()) Text("Eş anlamlılar: ${entry.synonyms}", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                if (entry.antonyms.isNotBlank()) Text("Zıt anlamlılar: ${entry.antonyms}", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                if (entry.note.isNotBlank()) Text("Not: ${entry.note}", style = MaterialTheme.typography.bodyMedium, color = c.text)
+                if (entry.tags.isNotBlank()) Text("Etiketler: ${entry.tags}", style = MaterialTheme.typography.bodySmall, color = c.dim)
+            }
+        }
+
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+
+        // Birincil eylemler: Sıraya al (veya "Sırada") + Öğrendim; Tekrarda sorma ⋯ menüsünde
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (status != WordStatus.QUEUED) {
+                VbButton("Sıraya al", primary = false, onClick = onRequeue)
+            } else {
+                Text("Sırada", style = MaterialTheme.typography.labelLarge, color = c.dim, modifier = Modifier.padding(horizontal = 4.dp))
+            }
+            if (status != WordStatus.LEARNED) {
+                VbButton("Öğrendim", primary = false, onClick = onMarkLearned)
             }
         }
 
         Text(
-            "Tekrar: ${entry.correctCount} doğru / ${entry.wrongCount} yanlış · Aralık: ${entry.srsInterval} gün · Bakılma: ${entry.lookupCount}",
+            "${Srs.dueLabel(entry)} · ${entry.correctCount} doğru / ${entry.wrongCount} yanlış · ${entry.lookupCount} bakılma",
             style = MaterialTheme.typography.bodySmall,
-            color = VocaTheme.colors.subtleText
+            color = c.dim
         )
     }
 }
@@ -13766,6 +16799,8 @@ private data class EditorState(
     )
 
     companion object {
+        fun empty() = EditorState(null, "", "", "", "", "", "", "", "", "", "", "")
+
         fun fromEntry(e: WordEntry, id: Long?) = EditorState(
             editingId = id,
             word = e.word,
@@ -13791,44 +16826,51 @@ private fun WordEditorPane(
     onSave: () -> Unit,
     onCancel: () -> Unit
 ) {
+    val c = VocaTheme.colors
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = c.accent,
+        unfocusedBorderColor = c.line,
+        focusedTextColor = c.text,
+        unfocusedTextColor = c.text,
+        cursorColor = c.accent
+    )
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
-                if (state.editingId == null) "Yeni Kelime Ekle" else "Kelimeyi Düzenle",
+                if (state.editingId == null) "Yeni kelime" else "Düzenle",
                 style = MaterialTheme.typography.headlineSmall,
+                color = c.text,
                 modifier = Modifier.weight(1f)
             )
-            OutlinedButton(onClick = onFillMissing) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Boş alanları doldur")
-            }
+            VbButton("Boş alanları doldur", primary = false, onClick = onFillMissing)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(state.word, { onChange(state.copy(word = it)) }, label = { Text("İngilizce Kelime") }, singleLine = true, modifier = Modifier.weight(1f))
-            OutlinedTextField(state.level, { onChange(state.copy(level = it)) }, label = { Text("Seviye (B2)") }, singleLine = true, modifier = Modifier.width(120.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(state.word, { onChange(state.copy(word = it)) }, label = { Text("İngilizce") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.level, { onChange(state.copy(level = it)) }, label = { Text("Seviye") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.width(100.dp))
         }
-        OutlinedTextField(state.turkish, { onChange(state.copy(turkish = it)) }, label = { Text("Türkçe Anlam") }, modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(state.phonetic, { onChange(state.copy(phonetic = it)) }, label = { Text("Telaffuz (IPA)") }, singleLine = true, modifier = Modifier.weight(1f))
-            OutlinedTextField(state.pos, { onChange(state.copy(pos = it)) }, label = { Text("Tür (sıfat/fiil)") }, singleLine = true, modifier = Modifier.weight(1f))
+        OutlinedTextField(state.turkish, { onChange(state.copy(turkish = it)) }, label = { Text("Türkçe anlam") }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(state.phonetic, { onChange(state.copy(phonetic = it)) }, label = { Text("Telaffuz (IPA)") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.pos, { onChange(state.copy(pos = it)) }, label = { Text("Tür") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
         }
-        OutlinedTextField(state.exampleEn, { onChange(state.copy(exampleEn = it)) }, label = { Text("İngilizce Örnek") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(state.exampleTr, { onChange(state.copy(exampleTr = it)) }, label = { Text("Türkçe Örnek") }, modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(state.synonyms, { onChange(state.copy(synonyms = it)) }, label = { Text("Eş anlamlılar") }, singleLine = true, modifier = Modifier.weight(1f))
-            OutlinedTextField(state.antonyms, { onChange(state.copy(antonyms = it)) }, label = { Text("Zıt anlamlılar") }, singleLine = true, modifier = Modifier.weight(1f))
+        OutlinedTextField(state.exampleEn, { onChange(state.copy(exampleEn = it)) }, label = { Text("İngilizce örnek") }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.exampleTr, { onChange(state.copy(exampleTr = it)) }, label = { Text("Türkçe örnek") }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(state.synonyms, { onChange(state.copy(synonyms = it)) }, label = { Text("Eş anlamlılar") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.antonyms, { onChange(state.copy(antonyms = it)) }, label = { Text("Zıt anlamlılar") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
         }
-        OutlinedTextField(state.tags, { onChange(state.copy(tags = it)) }, label = { Text("Etiketler (virgülle)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(state.note, { onChange(state.copy(note = it)) }, label = { Text("Not") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.tags, { onChange(state.copy(tags = it)) }, label = { Text("Etiketler (virgülle)") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.note, { onChange(state.copy(note = it)) }, label = { Text("Not") }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
 
         Spacer(Modifier.height(4.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = onSave) { Text("Kaydet") }
-            OutlinedButton(onClick = onCancel) { Text("Vazgeç") }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            VbButton("Kaydet", primary = true, onClick = onSave)
+            VbButton("Vazgeç", primary = false, onClick = onCancel)
         }
     }
 }
@@ -13838,7 +16880,6 @@ private fun WordEditorPane(
 ```kotlin
 package com.vocabolt.desktop.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13854,8 +16895,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -13865,150 +16906,148 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatusCounts
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.theme.VocaTheme
+import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
 fun StatsDesktopScreen(appState: DesktopAppState) {
+    val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
     val statsFlow = remember(settings.dailyGoal) { appState.repository.observeDashboardStats(settings.dailyGoal) }
+    val statusFlow = remember { appState.repository.observeStatusCounts() }
     val stats by statsFlow.collectAsState(initial = DashboardStats(dailyGoal = settings.dailyGoal))
+    val statusCounts by statusFlow.collectAsState(initial = WordStatusCounts())
 
-    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.TopCenter) {
+    Box(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 24.dp), contentAlignment = Alignment.TopStart) {
         Column(
-            modifier = Modifier.widthIn(max = 920.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            modifier = Modifier.widthIn(max = 880.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
-            Text("İstatistik", style = MaterialTheme.typography.headlineLarge)
+            Text("İstatistik", style = MaterialTheme.typography.headlineLarge, color = c.text)
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                MetricCard("Seri", "${stats.streak} gün", Modifier.weight(1f))
-                MetricCard("Toplam Tekrar", "${stats.totalReviews}", Modifier.weight(1f))
-                MetricCard("Doğruluk", "%${stats.accuracyPct}", Modifier.weight(1f))
-                MetricCard("Öğrenilen", "${stats.learned}/${stats.total}", Modifier.weight(1f))
+            // Üst özet şeridi (çerçevesiz, alt hairline)
+            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                    StatColumn("${stats.streak}", "gün seri", Modifier.weight(1f))
+                    StatColumn("${stats.totalReviews}", "toplam tekrar", Modifier.weight(1f))
+                    StatColumn("%${stats.accuracyPct}", "doğruluk", Modifier.weight(1f))
+                    StatColumn("${statusCounts.learned}/${statusCounts.total}", "öğrenildi", Modifier.weight(1f))
+                }
+                HorizontalDivider(color = c.line, thickness = 1.dp)
             }
 
-            // Son 7 gün çubuk grafiği
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("Son 7 Gün", style = MaterialTheme.typography.titleLarge)
-                    val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
-                    val trLocale = Locale.forLanguageTag("tr-TR")
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(150.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.Bottom
-                    ) {
-                        stats.last7Days.forEach { day ->
-                            val frac = (day.count.toFloat() / maxCount).coerceIn(0f, 1f)
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Bottom
-                            ) {
-                                Text("${day.count}", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
-                                Spacer(Modifier.height(4.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(0.55f)
-                                        .height((10 + 96 * frac).dp)
-                                        .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
-                                        .background(
-                                            if (day.count > 0) MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.surfaceVariant
-                                        )
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = VocaTheme.colors.subtleText
-                                )
-                            }
+            // Son 7 gün
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("Son 7 gün", style = MaterialTheme.typography.titleMedium, color = c.text)
+                val today = LocalDate.now()
+                val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
+                val trLocale = Locale.forLanguageTag("tr-TR")
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(150.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    stats.last7Days.forEach { day ->
+                        val isToday = day.date == today
+                        val frac = if (day.count == 0) 0f else (day.count.toFloat() / maxCount).coerceIn(0f, 1f)
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Bottom
+                        ) {
+                            Text(
+                                "${day.count}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (isToday) c.accentText else c.dim
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.55f)
+                                    .height(if (day.count == 0) 6.dp else (14 + 92 * frac).dp)
+                                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                                    .background(if (isToday) c.accent else c.raised)
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isToday) c.text else c.dim
+                            )
                         }
                     }
                 }
+                HorizontalDivider(color = c.line, thickness = 1.dp)
             }
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                WordRankList(
-                    title = "Zorlanılan Kelimeler",
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+                RankColumn(
+                    title = "Zorlanılan kelimeler",
                     entries = stats.hardest,
                     badge = { "${it.wrongCount} yanlış" },
                     onPick = { appState.openWordInLibrary(it.id) },
                     modifier = Modifier.weight(1f)
                 )
-                WordRankList(
-                    title = "En Çok Bakılanlar",
+                RankColumn(
+                    title = "En çok bakılanlar",
                     entries = stats.mostLooked,
                     badge = { "${it.lookupCount}×" },
                     onPick = { appState.openWordInLibrary(it.id) },
                     modifier = Modifier.weight(1f)
                 )
             }
+            Spacer(Modifier.height(12.dp))
         }
     }
 }
 
 @Composable
-private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = modifier
-    ) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineMedium)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-        }
+private fun StatColumn(value: String, label: String, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(value, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold), color = c.text)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = c.dim)
     }
 }
 
 @Composable
-private fun WordRankList(
+private fun RankColumn(
     title: String,
     entries: List<WordEntry>,
     badge: (WordEntry) -> String,
     onPick: (WordEntry) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = modifier
-    ) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            if (entries.isEmpty()) {
-                Text("Henüz veri yok.", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-            } else {
-                entries.forEach { w ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { onPick(w) }
-                            .padding(vertical = 6.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(w.word, fontWeight = FontWeight.SemiBold)
-                            Text(w.turkish, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText, maxLines = 1)
-                        }
-                        Text(badge(w), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    val c = VocaTheme.colors
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = c.text)
+        if (entries.isEmpty()) {
+            Text("Henüz veri yok.", style = MaterialTheme.typography.bodySmall, color = c.dim)
+        } else {
+            entries.forEachIndexed { idx, w ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onPick(w) }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(w.word, fontWeight = FontWeight.SemiBold, color = c.text)
+                        Text(w.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                    Text(badge(w), style = MaterialTheme.typography.labelMedium, color = c.accentText)
+                }
+                if (idx < entries.lastIndex) {
+                    HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
                 }
             }
         }
@@ -14020,7 +17059,6 @@ private fun WordRankList(
 ```kotlin
 package com.vocabolt.desktop.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14030,21 +17068,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -14069,10 +17107,15 @@ import androidx.compose.ui.unit.dp
 import com.snapword.app.data.local.DictMeta
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.ModelCatalog
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.ThemeMode
 import com.vocabolt.desktop.platform.HotkeySpec
 import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.components.VbButton
+import com.vocabolt.desktop.ui.components.VbChoicePill
+import com.vocabolt.desktop.ui.components.VbTextButton
 import com.vocabolt.desktop.ui.theme.VocaTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.DateFormat
@@ -14083,6 +17126,7 @@ import javax.swing.filechooser.FileNameExtensionFilter
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsDesktopScreen(appState: DesktopAppState) {
+    val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
     val hotkeyState by appState.hotkeyManager.state.collectAsState()
     val captureDiag by appState.selectionCapturer.lastDiagnostic.collectAsState()
@@ -14099,36 +17143,29 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
         dictMeta = appState.dictionary.getMeta()
     }
 
-    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.TopCenter) {
+    Box(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 24.dp), contentAlignment = Alignment.TopStart) {
         Column(
-            modifier = Modifier.widthIn(max = 820.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Text("Ayarlar", style = MaterialTheme.typography.headlineLarge)
+            Text("Ayarlar", style = MaterialTheme.typography.headlineLarge, color = c.text)
 
-            // 1. Kısayol & Çeviri
-            SectionCard("Kısayol ve Çeviri") {
+            SettingsSection("Kısayol ve çeviri") {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Global kısayol: ${settings.hotkeySpec}", style = MaterialTheme.typography.titleMedium)
-                        val statusText = when {
-                            hotkeyState.registered -> "Etkin ve hazır"
-                            else -> hotkeyState.errorMessage ?: "Kaydedilmedi"
-                        }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Global kısayol: ${settings.hotkeySpec}", style = MaterialTheme.typography.titleMedium, color = c.text)
                         Text(
-                            statusText,
+                            if (hotkeyState.registered) "Etkin ve hazır" else hotkeyState.errorMessage ?: "Kaydedilmedi",
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (hotkeyState.registered) VocaTheme.colors.successGreen else VocaTheme.colors.streakOrange
+                            color = if (hotkeyState.registered) c.ok else c.accentText
                         )
                         captureDiag?.let { diag ->
-                            Text(
-                                "Son deneme: $diag",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = VocaTheme.colors.subtleText
-                            )
+                            Text("Son deneme: $diag", style = MaterialTheme.typography.bodySmall, color = c.dim)
                         }
                     }
-                    OutlinedButton(
+                    VbButton(
+                        text = if (recordingHotkey) "Tuşlara bas…" else "Kısayol değiştir",
+                        primary = recordingHotkey,
                         onClick = { recordingHotkey = !recordingHotkey },
                         modifier = Modifier.onPreviewKeyEvent { ev ->
                             if (recordingHotkey && ev.type == KeyEventType.KeyDown) {
@@ -14146,94 +17183,133 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                                 } else false
                             } else false
                         }
-                    ) {
-                        Text(if (recordingHotkey) "Tuşlara bas..." else "Kısayol Değiştir")
-                    }
+                    )
                 }
-                hotkeyWarning?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.dangerRed)
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                hotkeyWarning?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.bad) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     HotkeySpec.PRESETS.forEach { preset ->
-                        FilterChip(
+                        VbChoicePill(
+                            text = preset,
                             selected = settings.hotkeySpec == preset,
                             onClick = {
-                                HotkeySpec.parse(preset)?.let {
-                                    hotkeyWarning = appState.applyHotkey(it)
-                                }
-                            },
-                            label = { Text(preset) }
+                                HotkeySpec.parse(preset)?.let { hotkeyWarning = appState.applyHotkey(it) }
+                            }
                         )
                     }
                 }
-                ToggleRow("Otomatik kaydet", "Çevirdiğin kelimeler doğrudan deftere eklenir", settings.autoSave, appState.prefs::setAutoSave)
+                ToggleRow("Otomatik kaydet", "Çevirdiğin kelimeler doğrudan sıraya eklenir (sık işlev sözcükleri hariç)", settings.autoSave, appState.prefs::setAutoSave)
                 ToggleRow("Çevrimiçi zenginleştirme", "Örnek cümle ve Gemini AI ile detayları tamamla", settings.onlineEnrichment, appState.prefs::setOnlineEnrichment)
                 ToggleRow("Otomatik seslendirme", "Kelime açıldığında İngilizce telaffuzu çal", settings.autoSpeak, appState.prefs::setAutoSpeak)
-                Text("Konuşma hızı: ${"%.1f".format(settings.speechRate)}×", style = MaterialTheme.typography.labelMedium)
+                Text("Konuşma hızı: ${"%.1f".format(settings.speechRate)}×", style = MaterialTheme.typography.labelMedium, color = c.dim)
                 Slider(
                     value = settings.speechRate,
                     onValueChange = appState.prefs::setSpeechRate,
-                    valueRange = 0.6f..1.4f
+                    valueRange = 0.6f..1.4f,
+                    colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.raised)
                 )
             }
 
-            // 2. Gemini AI (İsteğe bağlı)
-            SectionCard("Gemini AI (İsteğe Bağlı)") {
+            SettingsSection("Günlük oturum") {
+                Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(8, 12, 20, 30).forEach { n ->
+                        VbChoicePill("$n", selected = settings.sessionSize == n, onClick = { appState.prefs.setSessionSize(n) })
+                    }
+                }
+                Text("Günlük yeni kelime sınırı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0, 5, 10, 20).forEach { n ->
+                        VbChoicePill(
+                            text = if (n == 0) "Sınırsız" else "$n",
+                            selected = settings.dailyNewLimit == n,
+                            onClick = { appState.prefs.setDailyNewLimit(n) }
+                        )
+                    }
+                }
+                ToggleRow("Yazma soruları", "Kapalıyken tüm sorular seçmeli olur", settings.typingQuestions, appState.prefs::setTypingQuestions)
+                Text("Günlük hedef: ${settings.dailyGoal} tekrar", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                Slider(
+                    value = settings.dailyGoal.toFloat(),
+                    onValueChange = { appState.prefs.setDailyGoal(it.toInt()) },
+                    valueRange = 5f..50f,
+                    colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.raised)
+                )
+            }
+
+            SettingsSection("Gemini AI (isteğe bağlı)") {
                 Text(
                     when {
                         settings.apiKeyError -> "Anahtar çözülemedi; yeniden gir."
-                        settings.apiKeyMemoryOnly -> "Linux/test ortamı: anahtar yalnızca bellekte tutulur, diske yazılmaz."
+                        settings.apiKeyMemoryOnly -> "Test/Linux ortamı: anahtar yalnızca bellekte tutulur."
                         settings.hasApiKey -> "Anahtar Windows DPAPI ile şifrelenerek saklanıyor."
                         else -> "Ücretsiz Gemini API anahtarı eklersen bağlama duyarlı anlam ve örnekler üretilir."
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (settings.apiKeyError) VocaTheme.colors.dangerRed else VocaTheme.colors.subtleText
+                    color = if (settings.apiKeyError) c.bad else c.dim
                 )
                 OutlinedTextField(
                     value = apiKeyInput,
                     onValueChange = { apiKeyInput = it },
-                    label = { Text("Gemini API Anahtarı") },
+                    label = { Text("Gemini API anahtarı") },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
+                    shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.accent,
+                        unfocusedBorderColor = c.line,
+                        focusedTextColor = c.text,
+                        unfocusedTextColor = c.text,
+                        cursorColor = c.accent
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        val saved = appState.prefs.setApiKey(apiKeyInput)
-                        apiKeyInput = ""
-                        testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
-                        appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
-                            appState.repository.requeueFailed()
-                            appState.enrichScheduler.clearRateLimitCooldown()
-                            appState.enrichScheduler.triggerSweep(includeRecent = true)
-                        }
-                    }, enabled = apiKeyInput.isNotBlank()) { Text("Kaydet") }
-                    OutlinedButton(onClick = {
-                        val key = appState.prefs.getApiKey()
-                        scope.launch {
-                            testResult = "Test ediliyor..."
-                            runCatching {
-                                GeminiTranslator.testConnection(key, appState.prefs.getModel())
-                            }.onSuccess {
-                                testResult = "Bağlantı başarılı: $it"
-                            }.onFailure {
-                                if (it is kotlinx.coroutines.CancellationException) throw it
-                                testResult = it.message ?: "Bağlantı başarısız."
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    VbButton(
+                        text = "Kaydet",
+                        enabled = apiKeyInput.isNotBlank(),
+                        onClick = {
+                            val saved = appState.prefs.setApiKey(apiKeyInput)
+                            apiKeyInput = ""
+                            testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
+                            appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
+                                appState.repository.requeueFailed()
+                                appState.enrichScheduler.clearRateLimitCooldown()
+                                appState.enrichScheduler.triggerSweep(includeRecent = true)
                             }
                         }
-                    }, enabled = settings.hasApiKey) { Text("Bağlantıyı Test Et") }
+                    )
+                    VbButton(
+                        text = "Bağlantıyı test et",
+                        primary = false,
+                        enabled = settings.hasApiKey,
+                        onClick = {
+                            val key = appState.prefs.getApiKey()
+                            scope.launch {
+                                testResult = "Test ediliyor…"
+                                runCatching {
+                                    GeminiTranslator.testConnection(key, appState.prefs.getModel())
+                                }.onSuccess {
+                                    testResult = "Bağlantı başarılı: $it"
+                                }.onFailure {
+                                    if (it is CancellationException) throw it
+                                    testResult = it.message ?: "Bağlantı başarısız."
+                                }
+                            }
+                        }
+                    )
                     if (settings.hasApiKey) {
-                        TextButton(onClick = {
+                        VbTextButton("Sil", destructive = true, onClick = {
                             appState.prefs.setApiKey("")
                             testResult = "API anahtarı silindi."
-                        }) { Text("Sil") }
+                        })
                     }
                 }
-                testResult?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText) }
-                Text("Model", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                testResult?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.dim) }
+                Text("Model", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ModelCatalog.SUGGESTED_MODELS.forEach { model ->
-                        FilterChip(
+                        VbChoicePill(
+                            text = model,
                             selected = settings.model == model,
                             onClick = {
                                 appState.prefs.setModel(model)
@@ -14242,81 +17318,54 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                                     appState.enrichScheduler.clearRateLimitCooldown()
                                     appState.enrichScheduler.triggerSweep(includeRecent = true)
                                 }
-                            },
-                            label = { Text(model) }
+                            }
                         )
                     }
                 }
             }
 
-            // 3. Günlük Oturum
-            SectionCard("Günlük Oturum") {
-                Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(8, 12, 20, 30).forEach { n ->
-                        FilterChip(selected = settings.sessionSize == n, onClick = { appState.prefs.setSessionSize(n) }, label = { Text("$n") })
-                    }
-                }
-                Text("Günde en fazla yeni kelime", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0, 3, 5, 10, 20).forEach { n ->
-                        FilterChip(selected = settings.newPerDay == n, onClick = { appState.prefs.setNewPerDay(n) }, label = { Text("$n") })
-                    }
-                }
-                ToggleRow("Yazma soruları", "Kapalıyken tüm sorular seçmeli olur", settings.typingQuestions, appState.prefs::setTypingQuestions)
-                Text("Günlük hedef: ${settings.dailyGoal} tekrar", style = MaterialTheme.typography.labelMedium)
-                Slider(
-                    value = settings.dailyGoal.toFloat(),
-                    onValueChange = { appState.prefs.setDailyGoal(it.toInt()) },
-                    valueRange = 5f..50f
-                )
-            }
-
-            // 4. Telefonla Aktarma ve Yedekleme
-            SectionCard("Telefonla Elle Aktarma ve Yedekleme") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
+            SettingsSection("Aktarma ve yedekleme") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VbButton("JSON dışa aktar", primary = true, onClick = {
                         chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
+                            appState.launchAction("Dosya yazılamadı.") {
                                 val count = appState.backupService.exportJsonToFile(file)
                                 appState.showToast("$count kelime JSON olarak dışa aktarıldı.")
                             }
                         }
-                    }) { Text("JSON Dışa Aktar") }
-                    OutlinedButton(onClick = {
+                    })
+                    VbButton("JSON içe aktar", primary = false, onClick = {
                         chooseOpenFile("json", "JSON Yedek (*.json)")?.let { file ->
                             appState.launchAction("Yedek okunamadı.") {
                                 runCatching { appState.backupService.importBackupFromFile(file) }
                                     .onSuccess { (stats, safety) ->
-                                        val safetyNote = if (safety != null) " (Önce güvenlik yedeği alındı)" else ""
-                                        appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar eklendi$safetyNote.")
+                                        val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
+                                        appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar$note.")
                                     }
                                     .onFailure {
-                                        if (it is kotlinx.coroutines.CancellationException) throw it
+                                        if (it is CancellationException) throw it
                                         appState.showToast(it.message ?: "Yedek okunamadı.")
                                     }
                             }
                         }
-                    }) { Text("JSON İçe Aktar") }
-                    OutlinedButton(onClick = {
+                    })
+                    VbButton("Anki TSV", primary = false, onClick = {
                         chooseSaveFile("vocabolt_anki.tsv", "tsv", "Anki TSV (*.tsv)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
-                                val c = appState.backupService.exportAnkiToFile(file)
-                                appState.showToast("$c kelime Anki TSV olarak kaydedildi.")
+                            appState.launchAction("Dosya yazılamadı.") {
+                                val count = appState.backupService.exportAnkiToFile(file)
+                                appState.showToast("$count kelime Anki TSV olarak kaydedildi.")
                             }
                         }
-                    }) { Text("Anki TSV") }
-                    OutlinedButton(onClick = {
+                    })
+                    VbButton("CSV", primary = false, onClick = {
                         chooseSaveFile("vocabolt_export.csv", "csv", "CSV (*.csv)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı. Başka bir programda açıksa kapatıp tekrar dene.") {
-                                val c = appState.backupService.exportCsvToFile(file)
-                                appState.showToast("$c kelime CSV olarak kaydedildi.")
+                            appState.launchAction("Dosya yazılamadı.") {
+                                val count = appState.backupService.exportCsvToFile(file)
+                                appState.showToast("$count kelime CSV olarak kaydedildi.")
                             }
                         }
-                    }) { Text("CSV") }
+                    })
                 }
-
-                // Haftalık otomatik yedek
                 Text(
                     when {
                         settings.backupFolder.isBlank() -> "Haftalık otomatik yedek kapalı (son 4 kopya saklanır)."
@@ -14324,114 +17373,101 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         else -> "Son otomatik yedek: ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(settings.lastBackupAt))}"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = VocaTheme.colors.subtleText
+                    color = c.dim
                 )
                 if (settings.backupError.isNotBlank()) {
-                    Text(settings.backupError, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.dangerRed)
+                    Text(settings.backupError, style = MaterialTheme.typography.bodySmall, color = c.bad)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
-                        chooseFolder()?.let { dir ->
-                            appState.prefs.setBackupFolder(dir.absolutePath)
-                            appState.launchAction("Yedek alınamadı.") {
-                                if (appState.backupService.runAutoBackupNow()) {
-                                    appState.showToast("Otomatik yedek açıldı ve ilk kopya alındı.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    VbButton(
+                        text = if (settings.backupFolder.isBlank()) "Otomatik yedek klasörü seç" else "Klasörü değiştir",
+                        primary = false,
+                        onClick = {
+                            chooseFolder()?.let { dir ->
+                                appState.prefs.setBackupFolder(dir.absolutePath)
+                                appState.launchAction("Yedek alınamadı.") {
+                                    if (appState.backupService.runAutoBackupNow()) {
+                                        appState.showToast("Otomatik yedek açıldı ve ilk kopya alındı.")
+                                    }
                                 }
                             }
                         }
-                    }) { Text(if (settings.backupFolder.isBlank()) "Otomatik Yedek Klasörü Seç" else "Klasörü Değiştir") }
+                    )
                     if (settings.backupFolder.isNotBlank()) {
-                        TextButton(onClick = {
+                        VbTextButton("Şimdi yedekle", onClick = {
                             appState.launchAction("Yedek alınamadı.") {
                                 val ok = appState.backupService.runAutoBackupNow()
                                 appState.showToast(if (ok) "Otomatik yedek alındı." else "Yedek alınamadı.")
                             }
-                        }) { Text("Şimdi yedekle") }
-                        TextButton(onClick = { appState.prefs.setBackupFolder("") }) { Text("Kapat") }
-                    }
-                }
-
-                // Plan §6'daki açık sınırlamalar
-                Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Elle aktarma sınırları", style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            "• Yeni kelimeler ve daha yeni tekrar ilerlemesi karşıya geçer.\n" +
-                                "• Silinen kelime karşı cihazda silinmez, sonraki aktarımda geri gelebilir.\n" +
-                                "• İki cihazda da olan kelimenin anlamını düzenlersen değişiklik karşı tarafa geçmez.\n" +
-                                "• Aynı gün aynı kelimeyi iki cihazda çalışma. Yalnızca son tekrarın ilerlemesi kalır.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VocaTheme.colors.subtleText
-                        )
+                        })
+                        VbTextButton("Kapat", destructive = true, onClick = { appState.prefs.setBackupFolder("") })
                     }
                 }
             }
 
-            // 5. Sistem ve Görünüm
-            SectionCard("Sistem ve Görünüm") {
+            SettingsSection("Sistem ve görünüm") {
                 ToggleRow("Windows ile başlat", "Oturum açınca tepside sessizce hazır bekler", settings.launchOnStartup, appState::setLaunchOnStartup)
-                Text("Tema", style = MaterialTheme.typography.labelMedium)
+                Text("Tema", style = MaterialTheme.typography.labelMedium, color = c.dim)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemeMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = settings.themeMode == mode,
-                            onClick = { appState.prefs.setThemeMode(mode) },
-                            label = { Text(mode.label) }
-                        )
+                        VbChoicePill(mode.label, selected = settings.themeMode == mode, onClick = { appState.prefs.setThemeMode(mode) })
                     }
                 }
                 dictMeta?.let { meta ->
                     Text(
                         if (meta.error != null) "Sözlük hatası: ${meta.error}"
-                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · Sürüm ${meta.version} · Veri klasörü: ${appState.paths.rootDir.absolutePath}",
+                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · sürüm ${meta.version}\nVeri klasörü: ${appState.paths.rootDir.absolutePath}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = VocaTheme.colors.subtleText
+                        color = c.dim
                     )
                 }
             }
 
             crashText?.let { log ->
-                SectionCard("Son Çökme Kaydı") {
-                    Text(
-                        "Kayıt yalnızca bilgisayarında duruyor, hiçbir yere gönderilmez.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = VocaTheme.colors.subtleText
-                    )
-                    Text(log.take(1200), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = {
+                SettingsSection("Son çökme kaydı") {
+                    Text("Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez.", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                    Text(log.take(1200), style = MaterialTheme.typography.bodySmall, color = c.text)
+                    VbTextButton("Kaydı sil", destructive = true, onClick = {
                         appState.crashLog.clear()
                         crashText = null
-                    }) { Text("Kaydı Sil") }
+                    })
                 }
             }
-            Spacer(Modifier.padding(bottom = 12.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            content()
-        }
+private fun SettingsSection(title: String, content: @Composable () -> Unit) {
+    val c = VocaTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = c.text)
+        content()
+        Spacer(Modifier.height(4.dp))
+        HorizontalDivider(color = c.line, thickness = 1.dp)
     }
 }
 
 @Composable
 private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val c = VocaTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.text)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.dim)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.onAccent,
+                checkedTrackColor = c.accent,
+                uncheckedThumbColor = c.dim,
+                uncheckedTrackColor = c.raised,
+                uncheckedBorderColor = c.line
+            )
+        )
     }
 }
 
@@ -15197,6 +18233,23 @@ class DesktopPrefsAndSecretStoreTest {
         assertEquals("Ctrl+Shift+Q", reloaded.settings.value.hotkeySpec)
         assertTrue(reloaded.settings.value.launchOnStartup)
     }
+
+    @Test
+    fun prefsIgnoresLegacyNewPerDayAndDefaultsToUnlimited() {
+        val settingsFile = File(temp.root, "legacy.json")
+        settingsFile.writeText("""{"newPerDay":5,"themeMode":"LIGHT"}""", Charsets.UTF_8)
+        val secretStore = DesktopSecretStore(File(temp.root, "legacy_secret.bin"), MemoryOnlyCipher)
+        val prefs = DesktopPrefsStore(settingsFile, secretStore)
+
+        assertEquals(0, prefs.settings.value.dailyNewLimit)
+        assertFalse(prefs.settings.value.pausedPromptHandled)
+
+        prefs.setDailyNewLimit(10)
+        prefs.setPausedPromptHandled(true)
+        val reloaded = DesktopPrefsStore(settingsFile, secretStore)
+        assertEquals(10, reloaded.settings.value.dailyNewLimit)
+        assertTrue(reloaded.settings.value.pausedPromptHandled)
+    }
 }
 ```
 
@@ -15375,6 +18428,73 @@ class SingleInstanceGuardTest {
             secondary.close()
             primary.close()
         }
+    }
+}
+```
+
+## `desktop/src/test/kotlin/com/vocabolt/desktop/platform/FrameHitTestTest.kt`
+```kotlin
+package com.vocabolt.desktop.platform
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class FrameHitTestTest {
+
+    @Test fun classifiesAllEightEdgesAndCorners() {
+        val l = 100
+        val t = 100
+        val r = 1100
+        val b = 800
+        val s = 1.0
+
+        assertEquals(FrameHitTest.HTTOPLEFT, FrameHitTest.classify(101, 101, l, t, r, b, false, s))
+        assertEquals(FrameHitTest.HTTOPRIGHT, FrameHitTest.classify(1098, 101, l, t, r, b, false, s))
+        assertEquals(FrameHitTest.HTBOTTOMLEFT, FrameHitTest.classify(101, 798, l, t, r, b, false, s))
+        assertEquals(FrameHitTest.HTBOTTOMRIGHT, FrameHitTest.classify(1098, 798, l, t, r, b, false, s))
+        assertEquals(FrameHitTest.HTTOP, FrameHitTest.classify(500, 102, l, t, r, b, false, s))
+        assertEquals(FrameHitTest.HTBOTTOM, FrameHitTest.classify(500, 797, l, t, r, b, false, s))
+        assertEquals(FrameHitTest.HTLEFT, FrameHitTest.classify(102, 400, l, t, r, b, false, s))
+        assertEquals(FrameHitTest.HTRIGHT, FrameHitTest.classify(1097, 400, l, t, r, b, false, s))
+    }
+
+    @Test fun captionStripAndWindowControlsBehaveCorrectly() {
+        val l = 0
+        val t = 0
+        val r = 1000
+        val b = 700
+        // Left of controls (1000 - 138 = 862) inside 36dp strip
+        assertEquals(FrameHitTest.HTCAPTION, FrameHitTest.classify(300, 18, l, t, r, b, false, 1.0))
+        // Inside top-right window controls
+        assertEquals(FrameHitTest.HTCLIENT, FrameHitTest.classify(920, 18, l, t, r, b, false, 1.0))
+        // Below title bar
+        assertEquals(FrameHitTest.HTCLIENT, FrameHitTest.classify(300, 80, l, t, r, b, false, 1.0))
+    }
+
+    @Test fun maximizedDisablesEdgeResizing() {
+        assertEquals(FrameHitTest.HTCAPTION, FrameHitTest.classify(2, 2, 0, 0, 1920, 1040, true, 1.0))
+        assertEquals(FrameHitTest.HTCLIENT, FrameHitTest.classify(2, 500, 0, 0, 1920, 1040, true, 1.0))
+        assertEquals(FrameHitTest.HTCLIENT, FrameHitTest.classify(1900, 10, 0, 0, 1920, 1040, true, 1.0))
+    }
+
+    @Test fun supports150PercentDpiAndNegativeMultiMonitorCoords() {
+        // 150% DPI: border=9px, title=54px, controls=207px
+        assertEquals(FrameHitTest.HTCAPTION, FrameHitTest.classify(-1000, 40, -1920, 0, 0, 1080, false, 1.5))
+        assertEquals(FrameHitTest.HTCLIENT, FrameHitTest.classify(-100, 40, -1920, 0, 0, 1080, false, 1.5))
+        assertEquals(FrameHitTest.HTLEFT, FrameHitTest.classify(-1915, 400, -1920, 0, 0, 1080, false, 1.5))
+
+        // Signed 16-bit screen coords decode for (-120, -45)
+        val x = (-120 and 0xFFFF).toLong()
+        val y = (-45 and 0xFFFF).toLong()
+        val lParam = x or (y shl 16)
+        assertEquals(-120 to -45, FrameHitTest.decodeScreenCoords(lParam))
+    }
+
+    @Test fun convertsArgbToWin32ColorRef() {
+        // #141414 -> 0x00141414
+        assertEquals(0x00141414, FrameHitTest.toColorRef(0xFF141414L))
+        // #FFC531 (R=FF, G=C5, B=31) -> COLORREF 0x0031C5FF
+        assertEquals(0x0031C5FF, FrameHitTest.toColorRef(0xFFFFC531L))
     }
 }
 ```

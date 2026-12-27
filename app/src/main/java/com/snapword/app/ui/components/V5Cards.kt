@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -44,19 +43,18 @@ import java.util.Date
 fun DailySessionCard(counts: SessionCounts, onStart: () -> Unit, modifier: Modifier = Modifier) {
     SnapCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Bugünkü 5 dakikan", style = MaterialTheme.typography.headlineSmall)
+            Text("${counts.totalQueued} kelime sırada", style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = when {
-                    counts.total == 0 -> "Bugünlük tamam. Yeni kelimeler çevirdikçe burada birikir."
-                    counts.fresh == 0 -> "${counts.reviews} tekrar hazır"
-                    counts.reviews == 0 -> "${counts.fresh} yeni kelime hazır"
-                    else -> "${counts.reviews} tekrar ve ${counts.fresh} yeni kelime hazır"
+                    counts.totalQueued == 0 -> "Sırada kelime yok. Yeni kelimeler çevirdikçe burada birikir."
+                    counts.total < counts.totalQueued -> "İlk tur ${counts.total} kelime · yaklaşık ${counts.minutes} dakika"
+                    else -> "Yaklaşık ${counts.minutes} dakika"
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (counts.total > 0) {
-                TactileButton(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Başla") }
+            if (counts.totalQueued > 0) {
+                VbButton("Çalışmaya başla", onClick = onStart, modifier = Modifier.fillMaxWidth())
             }
         }
     }
@@ -70,7 +68,7 @@ fun TurkishChoices(query: String, candidates: List<DictHit>, onPick: (String) ->
         candidates.forEach { hit ->
             Surface(
                 onClick = { onPick(hit.word) },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(6.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -91,24 +89,24 @@ fun TurkishChoices(query: String, candidates: List<DictHit>, onPick: (String) ->
 fun SessionSettingsCard(settings: AppSettings, prefs: PrefsStore) {
     SnapCard(contentPadding = PaddingValues(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Günlük Oturum", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-            Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Günlük oturum", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+            Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium, color = SnapTheme.colors.dim)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(8, 12, 20, 30).forEach { n ->
-                    FilterChip(
+                    VbChoicePill(
+                        text = "$n",
                         selected = settings.sessionSize == n,
-                        onClick = { prefs.setSessionSize(n) },
-                        label = { Text("$n") }
+                        onClick = { prefs.setSessionSize(n) }
                     )
                 }
             }
-            Text("Günde en fazla yeni kelime", style = MaterialTheme.typography.labelMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0, 3, 5, 10, 20).forEach { n ->
-                    FilterChip(
-                        selected = settings.newPerDay == n,
-                        onClick = { prefs.setNewPerDay(n) },
-                        label = { Text("$n") }
+            Text("Günlük yeni kelime sınırı", style = MaterialTheme.typography.labelMedium, color = SnapTheme.colors.dim)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 5, 10, 20).forEach { n ->
+                    VbChoicePill(
+                        text = if (n == 0) "Sınırsız" else "$n",
+                        selected = settings.dailyNewLimit == n,
+                        onClick = { prefs.setDailyNewLimit(n) }
                     )
                 }
             }

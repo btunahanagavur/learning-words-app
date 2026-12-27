@@ -21,13 +21,13 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import com.snapword.app.ui.components.VbChoicePill
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -257,17 +257,17 @@ fun QuizScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             QuizMode.entries.forEach { mode ->
-                FilterChip(
+                VbChoicePill(
+                    text = mode.label,
                     selected = state.mode == mode,
-                    onClick = { viewModel.start(mode, state.selectedTag) },
-                    label = { Text(mode.label) }
+                    onClick = { viewModel.start(mode, state.selectedTag) }
                 )
             }
             state.allTags.forEach { tag ->
-                FilterChip(
+                VbChoicePill(
+                    text = "#$tag",
                     selected = state.selectedTag == tag,
-                    onClick = { viewModel.start(state.mode, if (state.selectedTag == tag) null else tag) },
-                    label = { Text("#$tag") }
+                    onClick = { viewModel.start(state.mode, if (state.selectedTag == tag) null else tag) }
                 )
             }
         }

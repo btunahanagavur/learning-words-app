@@ -23,7 +23,10 @@ CORE_FILES = [
     ("xml", "app/src/main/res/xml/data_extraction_rules.xml"),
     ("text", "app/proguard-rules.pro"),
     # :core
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/design/DesignTokens.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/WordEntry.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/WordStatus.kt"),
+    ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/FunctionWords.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/Srs.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/SearchFold.kt"),
     ("kotlin", "core/src/main/kotlin/com/snapword/app/domain/TurkishRanker.kt"),
@@ -54,6 +57,9 @@ CORE_FILES = [
     ("kotlin", "core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt"),
     ("kotlin", "core/src/test/kotlin/com/snapword/app/CopiedTextTest.kt"),
     ("kotlin", "core/src/test/kotlin/com/snapword/app/SpellSuggesterTest.kt"),
+    ("kotlin", "core/src/test/kotlin/com/snapword/app/WordStatusTest.kt"),
+    ("kotlin", "core/src/test/kotlin/com/snapword/app/FunctionWordsAndBulkTest.kt"),
+    ("kotlin", "core/src/test/kotlin/com/snapword/app/DesignTokensTest.kt"),
     # :app
     ("kotlin", "app/src/main/java/com/snapword/app/SnapWordApp.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/di/AppContainer.kt"),
@@ -73,6 +79,10 @@ CORE_FILES = [
     ("kotlin", "app/src/main/java/com/snapword/app/worker/DailyReminderWorker.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/worker/AutoBackupWorker.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/widget/WordWidgetProvider.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/theme/Color.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/theme/Type.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/theme/Theme.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/components/VbComponents.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt"),
     ("kotlin", "app/src/test/java/com/snapword/app/SnapWordDatabaseMigrationTest.kt"),
@@ -86,6 +96,8 @@ CORE_FILES = [
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopSecretStore.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/data/DesktopPrefsStore.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/HotkeySpec.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/FrameHitTest.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsFrameStyler.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsHotkeyManager.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/WindowsSelectionCapturer.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/platform/PopupPositioner.kt"),
@@ -95,6 +107,7 @@ CORE_FILES = [
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopEnrichScheduler.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/service/DesktopBackupService.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/theme/DesktopTheme.kt"),
+    ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/components/VbComponents.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/DesktopAppState.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/MainWindow.kt"),
     ("kotlin", "desktop/src/main/kotlin/com/vocabolt/desktop/ui/popup/LookupPopupWindow.kt"),
@@ -112,6 +125,7 @@ CORE_FILES = [
     ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/DesktopEnrichSchedulerTest.kt"),
     ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/HotkeySpecTest.kt"),
     ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/SingleInstanceGuardTest.kt"),
+    ("kotlin", "desktop/src/test/kotlin/com/vocabolt/desktop/platform/FrameHitTestTest.kt"),
 ]
 
 

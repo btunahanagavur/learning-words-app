@@ -5,18 +5,20 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Book
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -32,8 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -43,9 +49,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.snapword.app.SnapWordApp
 import com.snapword.app.domain.Speaker
-import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.AddEditWordSheet
-import com.snapword.app.ui.components.DailySessionCard
 import com.snapword.app.ui.popup.ClipboardReader
 import com.snapword.app.ui.popup.ProcessTextActivity
 import com.snapword.app.ui.screens.DailySessionScreen
@@ -62,19 +66,20 @@ import com.snapword.app.ui.screens.StatsViewModel
 import com.snapword.app.ui.screens.StoryScreen
 import com.snapword.app.ui.screens.StoryViewModel
 import com.snapword.app.ui.screens.StudyHomeScreen
+import com.snapword.app.ui.theme.SnapTheme
 import com.snapword.app.ui.theme.SnapWordTheme
 import com.snapword.app.worker.EnrichWordWorker
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private data class BottomTab(val route: String, val label: String, val icon: ImageVector)
+private data class BottomTab(val route: String, val label: String)
 
 private val BOTTOM_TABS = listOf(
-    BottomTab(MainActivity.ROUTE_STUDY, "Çalış", Icons.Rounded.PlayArrow),
-    BottomTab(MainActivity.ROUTE_LIBRARY, "Defterim", Icons.Rounded.Book),
-    BottomTab(MainActivity.ROUTE_STATS, "İstatistik", Icons.Rounded.BarChart),
-    BottomTab(MainActivity.ROUTE_SETTINGS, "Ayarlar", Icons.Rounded.Settings)
+    BottomTab(MainActivity.ROUTE_STUDY, "Bugün"),
+    BottomTab(MainActivity.ROUTE_LIBRARY, "Defter"),
+    BottomTab(MainActivity.ROUTE_STATS, "İstatistik"),
+    BottomTab(MainActivity.ROUTE_SETTINGS, "Ayarlar")
 )
 
 class MainActivity : ComponentActivity() {
@@ -132,7 +137,6 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus) return
-        // P1-9: Inspect metadata ONLY — never read clipboard contents unprompted
         val meta = ClipboardReader.peekMeta(this)
         if (meta.hasSafeText && meta.timestamp != dismissedClipTimestamp) {
             lastClipTimestamp = meta.timestamp
@@ -198,6 +202,8 @@ private fun SnapWordRoot(
     val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
     val libraryVm: LibraryViewModel = viewModel(factory = LibraryViewModel.factory(repo, prefs))
     val stats by statsVm.stats.collectAsStateWithLifecycle()
+    val statusCounts by statsVm.statusCounts.collectAsStateWithLifecycle()
+    val pausedUnseenCount by statsVm.pausedUnseenCount.collectAsStateWithLifecycle()
     val sessionCounts by statsVm.sessionCounts.collectAsStateWithLifecycle()
     val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
     val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
@@ -217,6 +223,8 @@ private fun SnapWordRoot(
     var addInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var editingWordId by rememberSaveable { mutableStateOf<Long?>(null) }
     val editingWord by libraryVm.editingWord.collectAsStateWithLifecycle()
+    var pendingSessionIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var librarySelectionPrompt by remember { mutableStateOf(false) }
 
     LaunchedEffect(showAddSheet, editingWordId) {
         val id = editingWordId
@@ -228,6 +236,19 @@ private fun SnapWordRoot(
     fun showToastMessage(msg: String) {
         scope.launch {
             snackbarHostState.showSnackbar(message = msg, duration = SnackbarDuration.Short)
+        }
+    }
+
+    fun showUndoSnackbar(message: String, onUndo: suspend () -> Unit) {
+        scope.launch {
+            val res = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = "Geri al",
+                duration = SnackbarDuration.Short
+            )
+            if (res == SnackbarResult.ActionPerformed) {
+                onUndo()
+            }
         }
     }
 
@@ -244,16 +265,10 @@ private fun SnapWordRoot(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    BOTTOM_TABS.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = { navigateTab(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
-                        )
-                    }
-                }
+                CleanTextBottomBar(
+                    currentRoute = currentRoute,
+                    onSelect = ::navigateTab
+                )
             }
         }
     ) { innerPadding ->
@@ -264,17 +279,34 @@ private fun SnapWordRoot(
             ) {
                 composable(MainActivity.ROUTE_STUDY) {
                     StudyHomeScreen(
-                        dailySession = {
-                            DailySessionCard(
-                                counts = sessionCounts,
-                                onStart = { navController.navigate(MainActivity.ROUTE_SESSION) }
-                            )
-                        },
                         stats = stats,
+                        statusCounts = statusCounts,
+                        sessionCounts = sessionCounts,
                         settings = settings,
+                        pausedUnseenCount = pausedUnseenCount,
                         hasClipboardReady = hasClipboardReady,
                         onUseClipboard = onUseClipboard,
                         onDismissClipboard = onDismissClipboard,
+                        onStartSession = {
+                            pendingSessionIds = emptySet()
+                            navController.navigate(MainActivity.ROUTE_SESSION)
+                        },
+                        onPickWords = {
+                            librarySelectionPrompt = true
+                            navigateTab(MainActivity.ROUTE_LIBRARY)
+                        },
+                        onRequeuePausedUnseen = {
+                            prefs.setPausedPromptHandled(true)
+                            scope.launch {
+                                val prev = repo.requeuePausedUnseen()
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelime sıraya alındı") {
+                                        repo.restoreReviewStates(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onDismissPausedPrompt = { prefs.setPausedPromptHandled(true) },
                         onOpenFlashcards = { navController.navigate(MainActivity.ROUTE_FLASHCARDS) },
                         onOpenQuiz = { navController.navigate(MainActivity.ROUTE_QUIZ) },
                         onOpenStory = { navController.navigate(MainActivity.ROUTE_STORY) },
@@ -293,29 +325,72 @@ private fun SnapWordRoot(
                 composable(MainActivity.ROUTE_LIBRARY) {
                     LibraryScreen(
                         words = libraryWords,
+                        statusCounts = statusCounts,
                         allTags = stats.allTags,
                         query = searchQuery,
                         filter = filterMode,
                         selectedTag = selectedTag,
                         sortMode = settings.sortMode,
+                        startSelectionMode = librarySelectionPrompt,
+                        onConsumeStartSelection = { librarySelectionPrompt = false },
                         onQueryChange = libraryVm::setQuery,
                         onFilterChange = libraryVm::setFilter,
                         onTagChange = libraryVm::setSelectedTag,
                         onSortChange = { prefs.setSortMode(it) },
                         onSpeak = { speaker.speak(it) },
-                        onToggleLearned = { item ->
-                            scope.launch { repo.setLearned(item.id, !item.learned) }
-                        },
-                        onDeleteWithUndo = { item ->
+                        onRequeueWords = { ids ->
                             scope.launch {
-                                repo.deleteWord(item.id)
-                                val res = snackbarHostState.showSnackbar(
-                                    message = "\"${item.word}\" silindi",
-                                    actionLabel = "Geri Al",
-                                    duration = SnackbarDuration.Short
-                                )
-                                if (res == SnackbarResult.ActionPerformed) {
-                                    repo.restoreWord(item)
+                                val prev = repo.requeueWords(ids)
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelime sıraya alındı") {
+                                        repo.restoreReviewStates(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onMarkLearnedWords = { ids ->
+                            scope.launch {
+                                val prev = repo.markWordsLearned(ids)
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelime öğrenildi sayıldı") {
+                                        repo.restoreReviewStates(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onPauseWords = { ids ->
+                            scope.launch {
+                                val prev = repo.pauseWords(ids)
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelime tekrardan çıkarıldı") {
+                                        repo.restoreReviewStates(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onAddTagToWords = { ids, tag ->
+                            scope.launch {
+                                val prev = repo.addTagToWords(ids, tag)
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelimeye '$tag' eklendi") {
+                                        repo.restoreTags(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onStudySelected = { ids ->
+                            if (ids.isNotEmpty()) {
+                                pendingSessionIds = ids
+                                navController.navigate(MainActivity.ROUTE_SESSION)
+                            }
+                        },
+                        onDeleteWordsWithUndo = { ids ->
+                            scope.launch {
+                                val deleted = repo.deleteWords(ids)
+                                if (deleted.isNotEmpty()) {
+                                    showUndoSnackbar("${deleted.size} kelime silindi") {
+                                        repo.restoreDeletedWords(deleted)
+                                    }
                                 }
                             }
                         },
@@ -352,12 +427,19 @@ private fun SnapWordRoot(
                 }
 
                 composable(MainActivity.ROUTE_SESSION) {
-                    val vm: DailySessionViewModel = viewModel(factory = DailySessionViewModel.factory(repo, prefs))
+                    val selectedForRun = remember { pendingSessionIds }
+                    val vm: DailySessionViewModel = viewModel(
+                        factory = DailySessionViewModel.factory(repo, prefs, selectedForRun)
+                    )
                     DailySessionScreen(
                         viewModel = vm,
+                        remainingQueued = sessionCounts.totalQueued,
                         autoSpeak = settings.autoSpeak,
                         onSpeak = { speaker.speak(it) },
-                        onBack = { navController.popBackStack() }
+                        onBack = {
+                            pendingSessionIds = emptySet()
+                            navController.popBackStack()
+                        }
                     )
                 }
 
@@ -394,12 +476,12 @@ private fun SnapWordRoot(
         }
     }
 
-    // P0-5: Run AFTER NavHost is composed so navigation graph is guaranteed ready
     LaunchedEffect(startRouteExtra) {
         if (!startRouteExtra.isNullOrBlank()) {
             if (startRouteExtra in BOTTOM_TABS.map { it.route }) {
                 navigateTab(startRouteExtra)
             } else {
+                pendingSessionIds = emptySet()
                 navController.navigate(startRouteExtra) { launchSingleTop = true }
             }
             onConsumeStartRoute()
@@ -449,5 +531,54 @@ private fun SnapWordRoot(
                 editingWordId = null
             }
         )
+    }
+}
+
+@Composable
+private fun CleanTextBottomBar(
+    currentRoute: String?,
+    onSelect: (String) -> Unit
+) {
+    val c = SnapTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(c.bg)
+            .navigationBarsPadding()
+    ) {
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BOTTOM_TABS.forEach { tab ->
+                val selected = currentRoute == tab.route
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .clickable { onSelect(tab.route) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontSize = 13.5.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = if (selected) c.text else c.dim
+                    )
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .width(if (selected) 24.dp else 0.dp)
+                            .height(2.dp)
+                            .background(if (selected) c.accent else Color.Transparent)
+                    )
+                }
+            }
+        }
     }
 }

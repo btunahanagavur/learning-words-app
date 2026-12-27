@@ -15,6 +15,12 @@ import com.snapword.app.domain.Srs
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.markedLearned
+import com.snapword.app.domain.requeued
+import com.snapword.app.domain.status
+import com.snapword.app.domain.statusCounts
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.domain.study.SessionPlanner
 import kotlinx.coroutines.Dispatchers
@@ -39,12 +45,6 @@ interface TransactionRunner {
 object DirectTransactionRunner : TransactionRunner {
     override suspend fun <T> run(block: suspend () -> T): T = block()
 }
-
-private data class StatsCounts(
-    val total: Int,
-    val learned: Int,
-    val due: Int
-)
 
 private data class StatsLists(
     val mostLooked: List<WordEntry>,
@@ -90,11 +90,13 @@ class WordRepository(
                 val matchesQuery = useFts || trimmed.isEmpty() ||
                     SearchFold.buildSearchNorm(w.word, w.turkish, w.note, w.tags, w.synonyms)
                         .contains(foldQuery)
+                val status = w.status(now)
                 val matchesFilter = when (filter) {
                     FilterMode.ALL -> true
-                    FilterMode.DUE -> !w.suspended && w.dueAt <= now
-                    FilterMode.LEARNING -> !w.learned
-                    FilterMode.LEARNED -> w.learned
+                    FilterMode.QUEUED -> status == WordStatus.QUEUED
+                    FilterMode.LEARNING -> status == WordStatus.LEARNING
+                    FilterMode.LEARNED -> status == WordStatus.LEARNED
+                    FilterMode.PAUSED -> status == WordStatus.PAUSED
                 }
                 val matchesTag = foldTag == null ||
                     w.tagList().any { SearchFold.fold(it) == foldTag }
@@ -118,20 +120,19 @@ class WordRepository(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeStatusCounts(): Flow<WordStatusCounts> = minuteTicker()
+        .flatMapLatest { now ->
+            store.observeAllWords().map { words -> words.statusCounts(now) }
+        }
+        .flowOn(Dispatchers.Default)
+
+    fun observePausedUnseenCount(): Flow<Int> =
+        store.observeAllWords()
+            .map { words -> words.count { it.suspended && it.lastReviewedAt == 0L } }
+            .flowOn(Dispatchers.Default)
+
     fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> {
-        val minuteTicker = flow {
-            while (true) {
-                emit(System.currentTimeMillis())
-                delay(60_000L)
-            }
-        }
-        val countsFlow = combine(
-            store.observeTotalCount(),
-            store.observeLearnedCount(),
-            minuteTicker.flatMapLatest { now -> store.observeDueCount(now) }
-        ) { total, learned, due ->
-            StatsCounts(total = total, learned = learned, due = due)
-        }
+        val countsFlow = observeStatusCounts()
 
         val listsFlow = combine(
             store.observeMostLooked(),
@@ -190,7 +191,7 @@ class WordRepository(
             DashboardStats(
                 total = counts.total,
                 learned = counts.learned,
-                due = counts.due,
+                due = counts.queued,
                 streak = streak,
                 todayCount = countsByDay[today] ?: 0,
                 dailyGoal = dailyGoal,
@@ -208,23 +209,24 @@ class WordRepository(
     suspend fun countIntroducedToday(now: Long = System.currentTimeMillis()): Int =
         store.observeIntroducedSince(startOfDay(now)).first()
 
-    /** Ana sayfa ve widget için oturum özeti. */
+    /** Ana sayfa ve widget için oturum özeti (`dailyNewLimit == 0` sınırsız). */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun observeSessionCounts(size: Int, newPerDay: Int): Flow<SessionCounts> {
-        val ticker = flow {
-            while (true) {
-                emit(System.currentTimeMillis())
-                delay(60_000L)
-            }
-        }
-        return ticker.flatMapLatest { now ->
+    fun observeSessionCounts(size: Int, dailyNewLimit: Int): Flow<SessionCounts> =
+        minuteTicker().flatMapLatest { now ->
             combine(
                 store.observeDueReviewCount(now),
                 store.observeUnseenCount(now),
                 store.observeIntroducedSince(startOfDay(now))
             ) { due, unseen, introduced ->
-                SessionPlanner.counts(due, unseen, newPerDay - introduced, size)
+                val newLeft = SessionPlanner.newLeftToday(dailyNewLimit, introduced)
+                SessionPlanner.counts(due, unseen, newLeft, size)
             }
+        }
+
+    private fun minuteTicker(): Flow<Long> = flow {
+        while (true) {
+            emit(System.currentTimeMillis())
+            delay(60_000L)
         }
     }
 
@@ -500,18 +502,7 @@ class WordRepository(
         val changed = txRunner.run {
             val e = store.getById(id) ?: return@run false
             val now = System.currentTimeMillis()
-            val updated = if (learned) {
-                val interval = maxOf(e.srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
-                e.copy(
-                    learned = true,
-                    srsInterval = interval,
-                    srsReps = maxOf(e.srsReps, 2),
-                    dueAt = now + interval * Srs.DAY_MS,
-                    updatedAt = now
-                )
-            } else {
-                e.copy(learned = false, srsInterval = 0, srsReps = 0, dueAt = now, updatedAt = now)
-            }
+            val updated = if (learned) e.markedLearned(now) else e.requeued(now)
             store.updateWord(updated)
             true
         }
@@ -525,6 +516,146 @@ class WordRepository(
             true
         }
         if (changed) requestWidgetRefresh()
+    }
+
+    suspend fun requeueWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.requeued(now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun markWordsLearned(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.markedLearned(now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun pauseWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.copy(suspended = true, updatedAt = now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun requeuePausedUnseen(): List<WordEntry> = withContext(Dispatchers.IO) {
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val targets = store.getAllWordsOnce().filter { it.suspended && it.lastReviewedAt == 0L }
+            for (e in targets) {
+                store.updateWord(e.requeued(now))
+            }
+            targets
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun addTagToWords(ids: Collection<Long>, tag: String): List<Pair<Long, String>> = withContext(Dispatchers.IO) {
+        val cleanTag = tag.trim()
+        if (ids.isEmpty() || cleanTag.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = System.currentTimeMillis()
+            val prev = ArrayList<Pair<Long, String>>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                val mergedTags = WordFormat.mergeTags(e.tags, cleanTag)
+                if (mergedTags != e.tags) {
+                    prev.add(e.id to e.tags)
+                    store.updateWord(e.copy(tags = mergedTags, updatedAt = now))
+                }
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun deleteWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val deleted = txRunner.run {
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.deleteWordById(id)
+            }
+            prev
+        }
+        if (deleted.isNotEmpty()) requestWidgetRefresh()
+        deleted
+    }
+
+    /** Yalnızca SRS/tekrar/durum alanlarını geri yükler; aradaki metin/not/zenginleştirme düzenlemelerini ezmez. */
+    suspend fun restoreReviewStates(snapshots: List<WordEntry>) = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext
+        txRunner.run {
+            for (prev in snapshots) {
+                val row = store.getById(prev.id) ?: continue
+                store.updateWord(
+                    row.copy(
+                        suspended = prev.suspended,
+                        learned = prev.learned,
+                        srsInterval = prev.srsInterval,
+                        srsEase = prev.srsEase,
+                        srsReps = prev.srsReps,
+                        dueAt = prev.dueAt,
+                        lastReviewedAt = prev.lastReviewedAt,
+                        updatedAt = prev.updatedAt
+                    )
+                )
+            }
+        }
+        requestWidgetRefresh()
+    }
+
+    suspend fun restoreTags(snapshots: List<Pair<Long, String>>) = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext
+        txRunner.run {
+            for ((id, prevTags) in snapshots) {
+                val row = store.getById(id) ?: continue
+                store.updateWord(row.copy(tags = prevTags))
+            }
+        }
+        requestWidgetRefresh()
+    }
+
+    suspend fun restoreDeletedWords(snapshots: List<WordEntry>) = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext
+        txRunner.run {
+            for (prev in snapshots) {
+                store.upsertRestore(prev)
+            }
+        }
+        requestWidgetRefresh()
     }
 
     suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {

@@ -24,7 +24,7 @@ import kotlin.random.Random
 
 data class SessionConfig(
     val size: Int = 12,
-    val newPerDay: Int = 5,
+    val dailyNewLimit: Int = 0,
     val typingEnabled: Boolean = true
 )
 
@@ -45,7 +45,8 @@ data class DailySessionUiState(
     val revealed: Boolean = false,
     val firstTryCorrect: Int = 0,
     val newWords: Int = 0,
-    val struggled: List<WordEntry> = emptyList()
+    val struggled: List<WordEntry> = emptyList(),
+    val customSelection: Boolean = false
 )
 
 class DailySessionController(
@@ -70,17 +71,39 @@ class DailySessionController(
         if (autoStart) start()
     }
 
-    fun start() {
+    fun start() = begin(customSelection = false) { words, cfg ->
+        val now = clock()
+        val newLeft = SessionPlanner.newLeftToday(cfg.dailyNewLimit, repository.countIntroducedToday(now))
+        SessionPlanner.plan(words, now, newLeft, cfg.size)
+    }
+
+    fun startSelected(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        begin(customSelection = true) { _, _ ->
+            repository.requeueWords(ids)
+            val refreshed = repository.getAllWordsOnce()
+            SessionPlanner.planForSelected(refreshed, ids)
+        }
+    }
+
+    private fun begin(
+        customSelection: Boolean,
+        buildPlan: suspend (List<WordEntry>, SessionConfig) -> List<SessionItem>
+    ) {
         job?.cancel()
         job = scope.launch {
-            _state.value = DailySessionUiState(questionSeq = _state.value.questionSeq)
+            _state.value = DailySessionUiState(
+                questionSeq = _state.value.questionSeq,
+                customSelection = customSelection
+            )
             guarded {
                 val cfg = config()
                 val words = repository.getAllWordsOnce()
-                val newLeft = cfg.newPerDay - repository.countIntroducedToday(clock())
-                factory = QuestionFactory(words, cfg.typingEnabled, random)
+                val items = buildPlan(words, cfg)
+                val latestWords = if (customSelection) repository.getAllWordsOnce() else words
+                factory = QuestionFactory(latestWords, cfg.typingEnabled, random)
                 queue.clear()
-                queue.addAll(SessionPlanner.plan(words, clock(), newLeft, cfg.size))
+                queue.addAll(items)
                 _state.update { it.copy(planned = queue.size) }
                 showNext()
             }

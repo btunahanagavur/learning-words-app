@@ -34,9 +34,9 @@ class DailyReminderWorker(
         runCatching { WordWidgetProvider.requestUpdate(applicationContext) }
 
         val session = container.repository
-            .observeSessionCounts(settings.sessionSize, settings.newPerDay)
+            .observeSessionCounts(settings.sessionSize, settings.dailyNewLimit)
             .first()
-        if (session.total <= 0) return Result.success()
+        if (session.totalQueued <= 0) return Result.success()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(

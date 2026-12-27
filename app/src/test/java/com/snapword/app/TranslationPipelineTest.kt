@@ -1040,7 +1040,7 @@ class TranslationPipelineTest {
         val controller = com.snapword.app.ui.screens.DailySessionController(
             scope = this,
             repository = repo,
-            config = { com.snapword.app.ui.screens.SessionConfig(size = 5, newPerDay = 5, typingEnabled = false) },
+            config = { com.snapword.app.ui.screens.SessionConfig(size = 5, dailyNewLimit = 5, typingEnabled = false) },
             clock = { 2_000L },
             autoStart = true
         )

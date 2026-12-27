@@ -88,7 +88,7 @@ fun StatsScreen(
                 label = "Doğruluk",
                 value = if (stats.totalReviews > 0) "%${stats.accuracyPct}" else "—",
                 icon = Icons.Rounded.Psychology,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = colors.accentText,
                 bg = colors.softAccentBg,
                 modifier = Modifier.weight(1f)
             )

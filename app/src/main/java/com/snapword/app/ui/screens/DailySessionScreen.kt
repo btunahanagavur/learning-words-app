@@ -60,6 +60,7 @@ import com.snapword.app.ui.theme.SnapTheme
 @Composable
 fun DailySessionScreen(
     viewModel: DailySessionViewModel,
+    remainingQueued: Int = 0,
     autoSpeak: Boolean,
     onSpeak: (String) -> Unit,
     onBack: () -> Unit
@@ -98,7 +99,7 @@ fun DailySessionScreen(
             val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
             LinearProgressIndicator(
                 progress = { progress.coerceIn(0f, 1f) },
-                modifier = Modifier.weight(1f).height(10.dp)
+                modifier = Modifier.weight(1f).height(4.dp)
             )
             Spacer(Modifier.width(10.dp))
             Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelMedium)
@@ -108,7 +109,7 @@ fun DailySessionScreen(
             state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            state.finished -> SessionSummary(state, onAgain = viewModel::start, onBack = onBack)
+            state.finished -> SessionSummary(state, remainingQueued = remainingQueued, onAgain = viewModel::start, onBack = onBack)
             question != null -> QuestionBody(state, question, viewModel, onSpeak)
             else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 TactileButton(onClick = viewModel::start) { Text("Tekrar Dene") }
@@ -341,6 +342,7 @@ private fun QuestionActions(
 @Composable
 private fun ColumnScope.SessionSummary(
     state: DailySessionUiState,
+    remainingQueued: Int,
     onAgain: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -351,7 +353,7 @@ private fun ColumnScope.SessionSummary(
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
         Text(
-            text = if (empty) "Bugün için hazır kelime yok" else "Bugünlük tamam",
+            text = if (empty) "Sırada çalışılacak kelime yok" else "Tur tamamlandı",
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center
         )
@@ -374,8 +376,12 @@ private fun ColumnScope.SessionSummary(
             }
         }
     }
-    if (!empty) {
-        TactileSecondaryButton(onClick = onAgain, modifier = Modifier.fillMaxWidth()) { Text("Bir Tur Daha") }
+    if (remainingQueued > 0) {
+        TactileButton(onClick = onAgain, modifier = Modifier.fillMaxWidth()) {
+            Text("Devam et ($remainingQueued kelime)")
+        }
+        TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Bugün'e dön") }
+    } else {
+        TactileButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Bugün'e dön") }
     }
-    TactileButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Ana Sayfa") }
 }

@@ -21,8 +21,8 @@ fun SnapCard(
     modifier: Modifier = Modifier.fillMaxWidth(),
     containerColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = SnapTheme.colors.cardBorder,
-    borderWidth: Dp = 1.5.dp,
-    cornerRadius: Dp = 20.dp,
+    borderWidth: Dp = 1.dp,
+    cornerRadius: Dp = 8.dp,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit

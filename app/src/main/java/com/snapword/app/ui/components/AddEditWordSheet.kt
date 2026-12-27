@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -546,10 +544,8 @@ fun AddEditWordSheet(
                                     strokeWidth = 2.dp,
                                     color = MaterialTheme.colorScheme.onPrimary
                                 )
-                            } else {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
-                            Text(if (quickBusy) "Çevriliyor..." else "Çevir & Kaydet")
+                            Text(if (quickBusy) "Çevriliyor..." else "Çevir ve kaydet")
                         }
 
                         Text(
@@ -603,12 +599,10 @@ fun AddEditWordSheet(
                         },
                         enabled = !fillBusy && (word.isNotBlank() || turkish.isNotBlank()),
                         modifier = Modifier.fillMaxWidth(),
-                        contentColor = MaterialTheme.colorScheme.primary
+                        contentColor = SnapTheme.colors.text
                     ) {
                         if (fillBusy) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                         }
                         Text(if (fillBusy) "Dolduruluyor..." else "Boş alanları doldur")
                     }
@@ -618,14 +612,14 @@ fun AddEditWordSheet(
                         onValueChange = { word = it; manualError = null },
                         label = { Text("İngilizce kelime *") },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(6.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = turkish,
                         onValueChange = { turkish = it; manualError = null },
                         label = { Text("Türkçe anlam *") },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(6.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -635,7 +629,7 @@ fun AddEditWordSheet(
                             label = { Text("Tür") },
                             placeholder = { Text("fiil, isim...") },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(6.dp),
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
@@ -644,23 +638,23 @@ fun AddEditWordSheet(
                             label = { Text("Okunuş (IPA)") },
                             placeholder = { Text("/ˈwɜːrd/") },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(6.dp),
                             modifier = Modifier.weight(1f)
                         )
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "CEFR Seviye",
+                            text = "CEFR seviye",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             CEFR_LEVELS.forEach { lv ->
-                                FilterChip(
+                                VbChoicePill(
+                                    text = lv,
                                     selected = level.equals(lv, ignoreCase = true),
-                                    onClick = { level = if (level.equals(lv, ignoreCase = true)) "" else lv },
-                                    label = { Text(lv) }
+                                    onClick = { level = if (level.equals(lv, ignoreCase = true)) "" else lv }
                                 )
                             }
                         }

@@ -1,6 +1,9 @@
 package com.vocabolt.desktop.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,25 +19,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -44,8 +41,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -53,36 +52,70 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.WordStatusCounts
 import com.snapword.app.domain.study.Question
 import com.snapword.app.domain.study.QuestionFactory
 import com.snapword.app.domain.study.QuestionKind
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.domain.study.Verdict
 import com.snapword.app.ui.screens.DailySessionUiState
+import com.vocabolt.desktop.ui.BulkUndoAction
 import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.DesktopTab
+import com.vocabolt.desktop.ui.components.VbBanner
+import com.vocabolt.desktop.ui.components.VbButton
+import com.vocabolt.desktop.ui.components.VbTextButton
+import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Composable
 fun TodayDesktopScreen(appState: DesktopAppState) {
     val settings by appState.prefs.settings.collectAsState()
     val statsFlow = remember(settings.dailyGoal) { appState.repository.observeDashboardStats(settings.dailyGoal) }
-    val countsFlow = remember(settings.sessionSize, settings.newPerDay) {
-        appState.repository.observeSessionCounts(settings.sessionSize, settings.newPerDay)
+    val statusCountsFlow = remember { appState.repository.observeStatusCounts() }
+    val countsFlow = remember(settings.sessionSize, settings.dailyNewLimit) {
+        appState.repository.observeSessionCounts(settings.sessionSize, settings.dailyNewLimit)
     }
+    val pausedUnseenFlow = remember { appState.repository.observePausedUnseenCount() }
+
     val stats by statsFlow.collectAsState(initial = DashboardStats(dailyGoal = settings.dailyGoal))
-    val counts by countsFlow.collectAsState(initial = SessionCounts(0, 0))
+    val statusCounts by statusCountsFlow.collectAsState(initial = WordStatusCounts())
+    val counts by countsFlow.collectAsState(initial = SessionCounts())
+    val pausedUnseen by pausedUnseenFlow.collectAsState(initial = 0)
 
     if (appState.sessionActive) {
-        DesktopSessionPane(appState, autoSpeak = settings.autoSpeak)
+        DesktopSessionPane(appState, autoSpeak = settings.autoSpeak, counts = counts)
     } else {
         DesktopHomePane(
             stats = stats,
+            statusCounts = statusCounts,
             counts = counts,
             hotkey = settings.hotkeySpec,
             popupVisible = appState.popupVisible,
+            showPausedPrompt = !settings.pausedPromptHandled && pausedUnseen > 0,
+            pausedUnseenCount = pausedUnseen,
+            onRequeuePaused = {
+                appState.prefs.setPausedPromptHandled(true)
+                appState.launchAction("Kelimeler sıraya alınamadı.") {
+                    val prev = appState.repository.requeuePausedUnseen()
+                    if (prev.isNotEmpty()) {
+                        appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev)
+                        appState.showToast("${prev.size} kelime sıraya alındı.")
+                    }
+                }
+            },
+            onDismissPausedPrompt = { appState.prefs.setPausedPromptHandled(true) },
             onStartSession = { appState.startDailySession() },
-            onQuickLookup = { appState.openQuickLookupManual() }
+            onPickWords = { appState.openLibraryForSelection() },
+            onOpenLibrary = { appState.selectedTab = DesktopTab.LIBRARY },
+            undoAction = appState.pendingUndo,
+            onUndo = { appState.performUndo() }
         )
     }
 }
@@ -90,12 +123,21 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
 @Composable
 private fun DesktopHomePane(
     stats: DashboardStats,
+    statusCounts: WordStatusCounts,
     counts: SessionCounts,
     hotkey: String,
     popupVisible: Boolean,
+    showPausedPrompt: Boolean,
+    pausedUnseenCount: Int,
+    onRequeuePaused: () -> Unit,
+    onDismissPausedPrompt: () -> Unit,
     onStartSession: () -> Unit,
-    onQuickLookup: () -> Unit
+    onPickWords: () -> Unit,
+    onOpenLibrary: () -> Unit,
+    undoAction: BulkUndoAction?,
+    onUndo: () -> Unit
 ) {
+    val c = VocaTheme.colors
     val focus = remember { FocusRequester() }
     LaunchedEffect(popupVisible) {
         if (!popupVisible) runCatching { focus.requestFocus() }
@@ -106,113 +148,163 @@ private fun DesktopHomePane(
             .fillMaxSize()
             .focusRequester(focus)
             .onPreviewKeyEvent { ev ->
-                if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter) && counts.total > 0) {
+                if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter) && counts.totalQueued > 0) {
                     onStartSession()
                     true
                 } else false
             }
             .focusable()
-            .padding(32.dp),
-        contentAlignment = Alignment.TopCenter
+            .padding(horizontal = 48.dp, vertical = 28.dp),
+        contentAlignment = Alignment.TopStart
     ) {
         Column(
-            modifier = Modifier.widthIn(max = 820.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            modifier = Modifier
+                .widthIn(max = 880.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Bugün", style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.weight(1f))
-                Surface(color = VocaTheme.colors.streakSoftBg, shape = RoundedCornerShape(10.dp)) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = VocaTheme.colors.streakOrange, modifier = Modifier.size(18.dp))
-                        Text("${stats.streak} gün seri", style = MaterialTheme.typography.labelLarge, color = VocaTheme.colors.streakOrange)
-                    }
+            if (showPausedPrompt) {
+                VbBanner(
+                    text = "$pausedUnseenCount kelime tekrarda sorulmuyor. Hepsi sıraya alınsın mı?",
+                    dotColor = c.accent
+                ) {
+                    VbTextButton("Hayır", onClick = onDismissPausedPrompt)
+                    VbButton("Sıraya al", onClick = onRequeuePaused, primary = false)
                 }
             }
 
-            // Ana kahraman kartı
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-                modifier = Modifier.fillMaxWidth()
+            undoAction?.let { undo ->
+                VbBanner(text = undo.label, dotColor = c.ok) {
+                    VbTextButton("Geri al", onClick = onUndo, accent = true)
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // Ana odak satırı: sol dev sayı + sağ 7 günlük grafik
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(48.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(28.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "${counts.totalQueued}",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = c.text
+                    )
+                    Text(
+                        text = "kelime sırada",
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+                        color = c.dim
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = when {
+                            counts.totalQueued == 0 && statusCounts.total == 0 ->
+                                "Defter boş. $hotkey ile kelime çevirdikçe burada görünür."
+                            counts.totalQueued == 0 ->
+                                "Sırada kelime yok. Tüm tekrarlar tamamlandı."
+                            counts.total < counts.totalQueued ->
+                                "İlk tur ${counts.total} kelime · yaklaşık ${counts.minutes} dakika"
+                            else ->
+                                "Yaklaşık ${counts.minutes} dakika sürer"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (counts.totalQueued > 0) {
+                            VbButton("Çalışmaya başla", onClick = onStartSession, primary = true)
+                            VbTextButton("Kelime seçerek çalış", onClick = onPickWords)
+                        } else if (statusCounts.total > 0) {
+                            VbButton("Kelime seçerek çalış", onClick = onPickWords, primary = true)
+                        } else {
+                            VbButton("Deftere kelime ekle", onClick = onOpenLibrary, primary = true)
+                        }
+                    }
+                }
+
+                // Sağ: Son 7 gün çubuk grafiği
+                MiniWeekChart(
+                    stats = stats,
+                    modifier = Modifier.width(280.dp)
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            // Sade 3 sütunlu alt sayaç (çerçevesiz, sadece üst hairline)
+            HorizontalDivider(color = c.line, thickness = 1.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(32.dp)
+            ) {
+                FooterMetric("${statusCounts.total}", "kelime", Modifier.weight(1f))
+                FooterMetric("${statusCounts.learned}", "öğrenildi", Modifier.weight(1f))
+                FooterMetric("${stats.streak}", "gün seri", Modifier.weight(1f))
+            }
+
+            Text(
+                text = "Kısayol: metin seç → $hotkey · Ctrl+F defterde ara · oturumda 1–4 şık, Enter ilerle, F1 ipucu",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.dim.copy(alpha = 0.72f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    val today = LocalDate.now()
+    val trLocale = Locale.forLanguageTag("tr-TR")
+    val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            "Son 7 gün",
+            style = MaterialTheme.typography.labelMedium,
+            color = c.dim
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().height(110.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            stats.last7Days.forEach { day ->
+                val isToday = day.date == today
+                val frac = if (day.count == 0) 0f else (day.count.toFloat() / maxCount).coerceIn(0f, 1f)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Bottom
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Bugünkü 5 dakikan", style = MaterialTheme.typography.headlineMedium)
+                    if (day.count > 0) {
                         Text(
-                            when {
-                                counts.total == 0 -> "Bugünlük tamam. Edge veya PDF okurken yeni kelimeler ekledikçe burada birikir."
-                                counts.fresh == 0 -> "${counts.reviews} tekrar hazır. Yalnızca klavyeyle tamamlayabilirsin."
-                                counts.reviews == 0 -> "${counts.fresh} yeni kelime hazır. Hemen başla!"
-                                else -> "${counts.reviews} tekrar ve ${counts.fresh} yeni kelime hazır."
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = VocaTheme.colors.subtleText
+                            "${day.count}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isToday) c.accentText else c.dim
                         )
                         Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (counts.total > 0) {
-                                Button(onClick = onStartSession, shape = RoundedCornerShape(12.dp)) {
-                                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Başla (Enter)")
-                                }
-                            }
-                            OutlinedButton(onClick = onQuickLookup, shape = RoundedCornerShape(12.dp)) {
-                                Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Hızlı Çeviri")
-                            }
-                        }
                     }
-
-                    // Mini hedef halkası yerine net sayı kartı
-                    Surface(
-                        color = VocaTheme.colors.softAccentBg,
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text("${stats.todayCount}/${stats.dailyGoal}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                            Text("Bugünkü tekrar", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-                        }
-                    }
-                }
-            }
-
-            // Özet metrik şeridi
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                QuickStatTile("Toplam Kelime", "${stats.total}", Modifier.weight(1f))
-                QuickStatTile("Öğrenilen", "${stats.learned}", Modifier.weight(1f))
-                QuickStatTile("Bekleyen Tekrar", "${stats.due}", Modifier.weight(1f))
-                QuickStatTile("Doğruluk", "%${stats.accuracyPct}", Modifier.weight(1f))
-            }
-
-            // Kısayol ipucu kartı
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Masaüstü Kısayolları", style = MaterialTheme.typography.titleMedium)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.72f)
+                            .height(if (day.count == 0) 4.dp else (14 + 58 * frac).dp)
+                            .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                            .background(if (isToday) c.accent else c.raised)
+                    )
+                    Spacer(Modifier.height(6.dp))
                     Text(
-                        "• Herhangi bir uygulamada metin seç → $hotkey ile anında çevir\n" +
-                            "• Oturum sırasında: 1–4 şık seç, Enter onayla/ilerle, F1 ipucu, Esc çık\n" +
-                            "• Defterde: Ctrl+F ile anında ara",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VocaTheme.colors.subtleText
+                        day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale).take(3),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isToday) c.text else c.dim
                     )
                 }
             }
@@ -221,22 +313,25 @@ private fun DesktopHomePane(
 }
 
 @Composable
-private fun QuickStatTile(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = modifier
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineSmall)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-        }
+private fun FooterMetric(value: String, label: String, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            color = c.text
+        )
+        Text(label, style = MaterialTheme.typography.bodySmall, color = c.dim)
     }
 }
 
 @Composable
-private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
+private fun DesktopSessionPane(
+    appState: DesktopAppState,
+    autoSpeak: Boolean,
+    counts: SessionCounts
+) {
+    val c = VocaTheme.colors
     val controller = appState.sessionController
     val state by controller.state.collectAsState()
     val question = state.question
@@ -273,7 +368,11 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                     Key.Enter, Key.NumPadEnter -> {
                         when {
                             state.finished -> {
-                                appState.exitDailySession()
+                                if (!state.customSelection && counts.totalQueued > 0) {
+                                    controller.start()
+                                } else {
+                                    appState.exitDailySession()
+                                }
                                 true
                             }
                             state.verdict != null -> {
@@ -331,41 +430,44 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                 }
             }
             .focusable()
-            .padding(32.dp),
+            .padding(horizontal = 48.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
-            modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            modifier = Modifier.widthIn(max = 680.dp).fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 IconButton(onClick = { appState.exitDailySession() }) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Çık")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Çık", tint = c.dim)
                 }
                 val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
                 LinearProgressIndicator(
                     progress = { progress.coerceIn(0f, 1f) },
-                    modifier = Modifier.weight(1f).height(10.dp)
+                    color = c.accent,
+                    trackColor = c.raised,
+                    modifier = Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp))
                 )
                 Spacer(Modifier.width(12.dp))
-                Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelLarge)
+                Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelMedium, color = c.dim)
             }
 
             when {
                 state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = c.accent)
                 }
                 state.finished -> DesktopSessionSummary(
                     state = state,
-                    onRestart = { controller.start() },
+                    remainingQueued = counts.totalQueued,
+                    onContinue = { controller.start() },
                     onDone = { appState.exitDailySession() }
                 )
                 question != null -> {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(18.dp)
                     ) {
-                        DesktopQuestionCard(
+                        DesktopQuestionBody(
                             state = state,
                             question = question,
                             typed = typed,
@@ -385,18 +487,18 @@ private fun DesktopSessionPane(appState: DesktopAppState, autoSpeak: Boolean) {
                     }
                 }
                 else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Button(onClick = { controller.start() }) { Text("Tekrar Dene") }
+                    VbButton("Tekrar dene", onClick = { controller.start() })
                 }
             }
             state.error?.let {
-                Text(it, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodySmall)
+                Text(it, color = c.bad, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
 
 @Composable
-private fun DesktopQuestionCard(
+private fun DesktopQuestionBody(
     state: DailySessionUiState,
     question: Question,
     typed: String,
@@ -413,81 +515,85 @@ private fun DesktopQuestionCard(
     onNext: () -> Unit,
     onSpeak: (String) -> Unit
 ) {
+    val c = VocaTheme.colors
     val entry = question.entry
     val answered = state.verdict != null
     val cloze = question.cloze.takeIf { question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE }
     val meaning = QuestionFactory.shortMeaning(entry.turkish)
 
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = when (question.kind) {
-                    QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime: anlamı hangisi?" else "Anlamı hangisi?"
-                    QuestionKind.WORD_CHOICE -> "Hangi kelime?"
-                    QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
-                    QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
-                    QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
-                    QuestionKind.SELF -> "Hatırlıyor musun?"
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+        Text(
+            text = when (question.kind) {
+                QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime · anlamı hangisi?" else "Anlamı hangisi?"
+                QuestionKind.WORD_CHOICE -> "Hangi kelime?"
+                QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
+                QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
+                QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
+                QuestionKind.SELF -> "Hatırlıyor musun?"
+            },
+            style = MaterialTheme.typography.labelLarge,
+            color = c.accentText
+        )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = when {
-                        cloze != null -> cloze.masked
-                        question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF -> entry.word
-                        else -> meaning
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                if (question.kind == QuestionKind.MEANING_CHOICE || answered) {
-                    IconButton(onClick = { onSpeak(entry.word) }) {
-                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
-                    }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = when {
+                    cloze != null -> cloze.masked
+                    question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF -> entry.word
+                    else -> meaning
+                },
+                style = MaterialTheme.typography.displaySmall,
+                color = c.text,
+                modifier = Modifier.weight(1f)
+            )
+            if (question.kind == QuestionKind.MEANING_CHOICE || answered) {
+                IconButton(onClick = { onSpeak(entry.word) }) {
+                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
                 }
             }
-
-            if (cloze != null && meaning.isNotBlank()) {
-                Text("İpucu anlam: $meaning", style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.subtleText)
-            }
-            if (state.hintShown && question.kind.isTyped) {
-                val hint = entry.word.take(2) + "…" + " (${entry.word.length} harf)"
-                Text("İpucu: $hint", style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.streakOrange)
-            }
+        }
+        if ((question.kind == QuestionKind.MEANING_CHOICE || answered) && entry.phonetic.isNotBlank()) {
+            Text(entry.phonetic, fontFamily = IpaFontFamily, fontSize = 14.sp, color = c.dim)
+        }
+        if (cloze != null && meaning.isNotBlank()) {
+            Text("Anlam ipucu: $meaning", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+        }
+        if (state.hintShown && question.kind.isTyped) {
+            Text(
+                "İpucu: ${entry.word.take(2)}… (${entry.word.length} harf)",
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.accentText
+            )
         }
     }
 
-    // Şıklar / yazma / kendini değerlendirme
+    HorizontalDivider(color = c.line, thickness = 1.dp)
+
     when {
         question.kind.isChoice -> {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 question.options.forEachIndexed { idx, opt ->
                     val isCorrect = opt == question.correctOption
                     val isPicked = opt == state.answer
                     val bg = when {
-                        answered && isCorrect -> VocaTheme.colors.successSoftBg
-                        answered && isPicked && !isCorrect -> VocaTheme.colors.dangerSoftBg
-                        else -> MaterialTheme.colorScheme.surface
+                        answered && isCorrect -> c.okSoft
+                        answered && isPicked && !isCorrect -> c.badSoft
+                        else -> c.panel
                     }
                     val border = when {
-                        answered && isCorrect -> VocaTheme.colors.successGreen
-                        answered && isPicked && !isCorrect -> VocaTheme.colors.dangerRed
-                        else -> VocaTheme.colors.cardBorder
+                        answered && isCorrect -> c.ok
+                        answered && isPicked && !isCorrect -> c.bad
+                        else -> c.line
                     }
+                    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
                     Surface(
-                        onClick = { if (!answered) onChoose(opt) },
-                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shape)
+                            .clickable(enabled = !answered) { onChoose(opt) },
+                        shape = shape,
                         color = bg,
-                        border = BorderStroke(1.dp, border),
-                        modifier = Modifier.fillMaxWidth()
+                        border = BorderStroke(1.dp, border)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -496,96 +602,94 @@ private fun DesktopQuestionCard(
                             Text(
                                 "${idx + 1}",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = if (answered && isCorrect) c.ok else if (answered && isPicked) c.bad else c.dim,
                                 modifier = Modifier.width(28.dp)
                             )
-                            Text(opt, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(opt, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.text)
                         }
                     }
                 }
             }
         }
         question.kind.isTyped -> {
-            OutlinedTextField(
-                value = typed,
-                onValueChange = onTypedChange,
-                enabled = !answered,
-                singleLine = true,
-                placeholder = { Text("İngilizce karşılığını yaz ve Enter'a bas...") },
-                shape = RoundedCornerShape(14.dp),
+            val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(textFocus)
-                    .onPreviewKeyEvent { ev ->
-                        if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter)) {
-                            if (answered) onNext() else if (typed.isNotBlank()) onSubmitTyped()
-                            true
-                        } else false
-                    }
-            )
+                    .height(46.dp)
+                    .clip(shape)
+                    .background(c.panel)
+                    .border(1.dp, if (!answered) c.line else c.line.copy(alpha = 0.5f), shape)
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (typed.isEmpty()) {
+                    Text("İngilizce karşılığını yaz ve Enter'a bas", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                }
+                BasicTextField(
+                    value = typed,
+                    onValueChange = onTypedChange,
+                    enabled = !answered,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
+                    cursorBrush = SolidColor(c.accent),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(textFocus)
+                        .onPreviewKeyEvent { ev ->
+                            if (ev.type == KeyEventType.KeyDown && (ev.key == Key.Enter || ev.key == Key.NumPadEnter)) {
+                                if (answered) onNext() else if (typed.isNotBlank()) onSubmitTyped()
+                                true
+                            } else false
+                        }
+                )
+            }
             if (!answered) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = onSubmitTyped, enabled = typed.isNotBlank()) { Text("Kontrol Et (Enter)") }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    VbButton("Kontrol et", onClick = onSubmitTyped, enabled = typed.isNotBlank())
                     if (!state.hintShown) {
-                        OutlinedButton(onClick = onShowHint) { Text("İpucu (F1)") }
+                        VbTextButton("İpucu (F1)", onClick = onShowHint)
                     }
                 }
             }
         }
         question.kind == QuestionKind.SELF -> {
             if (!state.revealed) {
-                Button(onClick = onReveal, modifier = Modifier.fillMaxWidth()) { Text("Anlamı Göster (Space)") }
+                VbButton("Anlamı göster (Space)", onClick = onReveal, modifier = Modifier.fillMaxWidth())
             } else {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(entry.turkish, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = { onSelfGrade(false) }, modifier = Modifier.weight(1f)) { Text("1 · Hatırlamadım") }
-                    Button(onClick = { onSelfGrade(true) }, modifier = Modifier.weight(1f)) { Text("2 · Hatırladım") }
+                Text(entry.turkish, style = MaterialTheme.typography.headlineSmall, color = c.accentText)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    VbButton("1 · Hatırlamadım", onClick = { onSelfGrade(false) }, primary = false, modifier = Modifier.weight(1f))
+                    VbButton("2 · Hatırladım", onClick = { onSelfGrade(true) }, primary = true, modifier = Modifier.weight(1f))
                 }
             }
         }
     }
 
     if (!answered && question.kind != QuestionKind.SELF) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = onDontKnow) { Text("Bilmiyorum") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            VbTextButton("Bilmiyorum", onClick = onDontKnow)
             if (state.isNew) {
-                TextButton(onClick = onAlreadyKnow) { Text("Zaten biliyorum (+4 gün)") }
+                VbTextButton("Zaten biliyorum (+4 gün)", onClick = onAlreadyKnow)
             }
         }
     }
 
-    // Sonuç bandı
     if (answered) {
         val ok = state.verdict == Verdict.CORRECT
         val almost = state.verdict == Verdict.TYPO
-        Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = if (ok || almost) VocaTheme.colors.successSoftBg else VocaTheme.colors.dangerSoftBg,
-            modifier = Modifier.fillMaxWidth()
+        VbBanner(
+            text = when {
+                ok -> "Doğru · ${entry.word} — ${entry.turkish}"
+                almost -> "Neredeyse doğru · yazım: ${entry.word}"
+                else -> "Doğrusu: ${entry.word} — ${entry.turkish}"
+            },
+            dotColor = if (ok || almost) c.ok else c.bad
         ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    when {
-                        ok -> "Doğru!"
-                        almost -> "Neredeyse doğru — yazım: ${entry.word}"
-                        else -> "Doğrusu: ${entry.word} — ${entry.turkish}"
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (ok || almost) VocaTheme.colors.successGreen else VocaTheme.colors.dangerRed
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = onNext) { Text("Devam (Enter)") }
-                    if (!ok && !almost && question.kind.isTyped && state.answer.isNotBlank()) {
-                        OutlinedButton(onClick = onAcceptAnyway) { Text("Doğru saymalıydı") }
-                    }
-                }
+            if (!ok && !almost && question.kind.isTyped && state.answer.isNotBlank()) {
+                VbTextButton("Doğru say", onClick = onAcceptAnyway)
             }
+            VbButton("Devam (Enter)", onClick = onNext)
         }
     }
 }
@@ -593,45 +697,42 @@ private fun DesktopQuestionCard(
 @Composable
 private fun DesktopSessionSummary(
     state: DailySessionUiState,
-    onRestart: () -> Unit,
+    remainingQueued: Int,
+    onContinue: () -> Unit,
     onDone: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder),
-        modifier = Modifier.fillMaxWidth()
+    val c = VocaTheme.colors
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(modifier = Modifier.padding(32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = VocaTheme.colors.successGreen, modifier = Modifier.size(32.dp))
+        Text(
+            if (state.planned == 0) "Sırada çalışılacak kelime yok" else "Tur tamamlandı",
+            style = MaterialTheme.typography.headlineLarge,
+            color = c.text
+        )
+        if (state.planned > 0) {
+            Text(
+                "${state.completed} kelime tamamlandı · ${state.firstTryCorrect} ilk seferde doğru · ${state.newWords} yeni",
+                style = MaterialTheme.typography.bodyLarge,
+                color = c.dim
+            )
+            if (state.struggled.isNotEmpty()) {
+                HorizontalDivider(color = c.line, thickness = 1.dp)
                 Text(
-                    if (state.planned == 0) "Bugünlük çalışılacak kelime yok" else "Oturum tamamlandı!",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-            }
-            if (state.planned > 0) {
-                Text(
-                    "Tamamlanan: ${state.completed} · İlk seferde doğru: ${state.firstTryCorrect} · Yeni kelime: ${state.newWords}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = VocaTheme.colors.subtleText
-                )
-                if (state.struggled.isNotEmpty()) {
-                    Text(
-                        "Tekrar gerekenler: " + state.struggled.joinToString(", ") { it.word },
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            } else {
-                Text(
-                    "Okurken karşılaştığın kelimeleri VocaBolt ile çevir, bir sonraki oturumunda karşına çıksınlar.",
+                    "Zorlandıkların: " + state.struggled.joinToString(", ") { it.word },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = VocaTheme.colors.subtleText
+                    color = c.text
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onDone) { Text("Bugün'e Dön (Enter)") }
-                OutlinedButton(onClick = onRestart) { Text("Yeni Oturum") }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (remainingQueued > 0) {
+                VbButton("Devam et ($remainingQueued kelime)", onClick = onContinue, primary = true)
+                VbTextButton("Bugün'e dön", onClick = onDone)
+            } else {
+                VbButton("Bugün'e dön", onClick = onDone, primary = true)
             }
         }
     }

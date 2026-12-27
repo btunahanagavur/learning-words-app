@@ -341,7 +341,7 @@ class LookupController(
                 if (forceRefresh && refreshWordId == null && incoming is LookupEvent.Ready && !incoming.isEnriching) {
                     refreshedUnsaved = true
                 }
-                if (!forceRefresh && incoming is LookupEvent.Ready && !autoSave && !incoming.isEnriching) {
+                if (!forceRefresh && incoming is LookupEvent.Ready && (!autoSave || incoming.skippedAutoSave) && !incoming.isEnriching) {
                     val savedMeta = manualSavedMeta
                     if (savedMeta != null && !_state.value.undone) {
                         val (rowId, expectedUpdatedAt, wasNew) = savedMeta

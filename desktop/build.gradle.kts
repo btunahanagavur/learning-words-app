@@ -63,7 +63,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "VocaBolt"
             packageVersion = project.findProperty("desktopVersion")?.toString() ?: "1.0.0"
-            description = "VocaBolt — Anında Çeviri ve Kelime Defteri"
+            description = "VocaBolt - Instant Translation and Vocabulary Notebook"
             vendor = "VocaBolt"
             modules("java.sql", "java.desktop", "java.naming", "java.logging", "jdk.unsupported", "jdk.crypto.ec")
 

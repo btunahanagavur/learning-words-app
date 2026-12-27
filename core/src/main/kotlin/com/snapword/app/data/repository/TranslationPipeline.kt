@@ -6,6 +6,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.remote.suspendRunCatching
+import com.snapword.app.domain.FunctionWords
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
@@ -34,7 +35,8 @@ sealed interface LookupEvent {
         val upsertResult: UpsertResult? = null,
         val enrichmentNote: String? = null,
         val isConfigWarning: Boolean = false,
-        val enrichingWithAi: Boolean = false
+        val enrichingWithAi: Boolean = false,
+        val skippedAutoSave: Boolean = false
     ) : LookupEvent
 
     /** Türkçe sözcüğün birden çok karşılığı var; kullanıcı seçene kadar hiçbir şey kaydedilmez. */
@@ -154,6 +156,9 @@ class TranslationPipeline(
         }
 
         // 2. Instant offline dictionary hit (<30 ms)
+        val skipAutoSave = autoSave && baselineEntry == null && FunctionWords.shouldSkipAutoSave(clean)
+        val effectiveAutoSave = autoSave && !skipAutoSave
+
         if (baselineEntry == null) {
             val offlineHit = if (!forceRefresh) offlineLookup(clean) else null
             if (offlineHit?.viaTurkish == true) {
@@ -173,7 +178,7 @@ class TranslationPipeline(
                     enrichState = if (needsOnline) WordEntry.ENRICH_PENDING else WordEntry.ENRICH_DONE
                 )
                 val alreadyDone: Boolean
-                if (autoSave) {
+                if (effectiveAutoSave) {
                     initialUpsert = repository.upsertWord(toSave, overwriteContent = false, incrementLookup = true)
                     baselineEntry = repository.getById(initialUpsert.id) ?: toSave.copy(id = initialUpsert.id)
                     // N7: If existing row (e.g. "run" matched from "running") is already ENRICH_DONE, skip online call.
@@ -189,7 +194,8 @@ class TranslationPipeline(
                         source = if (initialUpsert?.wasExisting == true) LookupSource.SAVED else LookupSource.OFFLINE_DICT,
                         isEnriching = willEnrich,
                         upsertResult = initialUpsert,
-                        enrichingWithAi = useAi
+                        enrichingWithAi = useAi,
+                        skippedAutoSave = skipAutoSave
                     )
                 )
                 if (!willEnrich) return@flow
@@ -239,7 +245,7 @@ class TranslationPipeline(
             var refreshMismatchNote: String? = null
 
             val shown: WordEntry = when {
-                autoSave && initialUpsert != null && baselineEntry != null -> {
+                effectiveAutoSave && initialUpsert != null && baselineEntry != null -> {
                     // P0-1: Always update by ID, never re-lookup by AI-returned word.
                     // Never resurrect if user already undid the row.
                     val updated = repository.applyEnrichment(
@@ -265,7 +271,7 @@ class TranslationPipeline(
                     }
                     refreshed
                 }
-                autoSave -> {
+                effectiveAutoSave -> {
                     val merged = if (baselineEntry != null) {
                         WordFormat.mergeWordFields(baselineEntry, tagged, preferEnrichment = prefer)
                     } else tagged
@@ -286,7 +292,7 @@ class TranslationPipeline(
                 }
             }
 
-            if (targetEnrichState == WordEntry.ENRICH_PENDING && (autoSave || refreshWordId != null)) {
+            if (targetEnrichState == WordEntry.ENRICH_PENDING && (effectiveAutoSave || refreshWordId != null)) {
                 onScheduleDelayedSweep()
             }
 
@@ -303,7 +309,8 @@ class TranslationPipeline(
                     else if (outcome.usedAi) LookupSource.AI else LookupSource.FREE_ONLINE,
                     isEnriching = false,
                     upsertResult = initialUpsert,
-                    enrichmentNote = note
+                    enrichmentNote = note,
+                    skippedAutoSave = skipAutoSave
                 )
             )
         } else {
@@ -313,7 +320,7 @@ class TranslationPipeline(
             }
             if (baselineEntry != null) {
                 if (tx?.isConfigError == true) {
-                    if (autoSave && initialUpsert != null) {
+                    if (effectiveAutoSave && initialUpsert != null) {
                         repository.markEnrichState(initialUpsert.id, WordEntry.ENRICH_FAILED)
                     }
                     emit(
@@ -323,11 +330,12 @@ class TranslationPipeline(
                             isEnriching = false,
                             upsertResult = initialUpsert,
                             enrichmentNote = "API anahtarı geçersiz — Ayarlar'dan düzelt",
-                            isConfigWarning = true
+                            isConfigWarning = true,
+                            skippedAutoSave = skipAutoSave
                         )
                     )
                 } else {
-                    if (autoSave && initialUpsert != null) {
+                    if (effectiveAutoSave && initialUpsert != null) {
                         onScheduleDeferredEnrich(initialUpsert.id)
                     }
                     val note = when {
@@ -341,7 +349,8 @@ class TranslationPipeline(
                             source = baselineSource,
                             isEnriching = false,
                             upsertResult = initialUpsert,
-                            enrichmentNote = note
+                            enrichmentNote = note,
+                            skippedAutoSave = skipAutoSave
                         )
                     )
                 }

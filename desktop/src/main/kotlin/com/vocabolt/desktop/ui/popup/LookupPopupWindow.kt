@@ -17,32 +17,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -53,8 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -62,22 +50,30 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.popup.LookupUiState
+import com.vocabolt.desktop.platform.WindowsFrameStyler
 import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.components.VbButton
+import com.vocabolt.desktop.ui.components.VbChoicePill
+import com.vocabolt.desktop.ui.components.VbSearchField
+import com.vocabolt.desktop.ui.components.VbTextButton
+import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
 
 @Composable
 fun LookupPopupWindow(appState: DesktopAppState) {
+    val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
     val uiState by appState.lookupController.state.collectAsState()
     val windowState = rememberWindowState(
@@ -141,6 +137,10 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             } else false
         }
     ) {
+        LaunchedEffect(window, c.isDark, c.panelArgb, c.lineArgb, appState.popupVisible) {
+            WindowsFrameStyler.stylePopupWindow(window, c.isDark, c.panelArgb, c.lineArgb)
+        }
+
         LaunchedEffect(appState.popupVisible, appState.popupOpenedAtMs) {
             if (appState.popupVisible) {
                 window.toFront()
@@ -160,7 +160,6 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             }
         }
 
-        // Pencere dışına tıklanınca kapan (açılışta odak geçişi için 180 ms tolerans)
         DisposableEffect(window) {
             val listener = object : WindowFocusListener {
                 override fun windowGainedFocus(e: WindowEvent?) = Unit
@@ -212,6 +211,7 @@ private fun PopupContent(
     onOpenInMain: (Long?) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val c = VocaTheme.colors
     var queryText by remember(uiState.requestSeq) { mutableStateOf(uiState.activeQuery) }
     val searchFocus = remember { FocusRequester() }
 
@@ -223,66 +223,33 @@ private fun PopupContent(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, VocaTheme.colors.cardBorder)
+        color = c.panel,
+        border = BorderStroke(1.dp, c.line)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Başlık satırı
+            // Üst arama satırı
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    Icons.Rounded.Bolt,
-                    contentDescription = null,
-                    tint = VocaTheme.colors.streakOrange,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "VocaBolt Hızlı Çeviri",
-                    style = MaterialTheme.typography.labelLarge,
+                VbSearchField(
+                    value = queryText,
+                    onValueChange = { queryText = it },
+                    placeholder = "Kelime ara…",
+                    focusRequester = searchFocus,
+                    backgroundColor = c.bg,
+                    onSubmit = { onSubmit(queryText) },
                     modifier = Modifier.weight(1f)
                 )
-                Text(
-                    "Esc",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = VocaTheme.colors.subtleText
-                )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Kapat", modifier = Modifier.size(16.dp))
+                IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Kapat", tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
 
-            // Arama kutusu
-            OutlinedTextField(
-                value = queryText,
-                onValueChange = { queryText = it },
-                placeholder = { Text("Kelime yaz veya yapıştır...") },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                trailingIcon = {
-                    if (queryText.isNotBlank()) {
-                        TextButton(onClick = { onSubmit(queryText) }) { Text("Ara") }
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSubmit(queryText) }),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .focusRequester(searchFocus)
-                    .onPreviewKeyEvent {
-                        if (it.type == KeyEventType.KeyDown && (it.key == Key.Enter || it.key == Key.NumPadEnter)) {
-                            onSubmit(queryText)
-                            true
-                        } else false
-                    }
-            )
+            HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
 
             // İçerik
             Column(
@@ -290,71 +257,41 @@ private fun PopupContent(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                popupToast?.let { toast ->
-                    Surface(
-                        color = VocaTheme.colors.streakSoftBg,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            toast,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
+                popupToast?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = c.accentText)
                 }
-                uiState.clipboardNote?.let { note ->
-                    Surface(
-                        color = VocaTheme.colors.streakSoftBg,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
+                uiState.clipboardNote?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = c.accentText)
                 }
 
-                // 3+ kelime seçildiyse chip listesi ve Tümünü Çevir
                 if (uiState.pickableWords.isNotEmpty()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            "Bir kelime seç veya tümünü çevir",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = VocaTheme.colors.subtleText
-                        )
-                        TextButton(onClick = onTranslateSentence) {
-                            Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Tümünü çevir")
-                        }
+                        Text("Bir kelime seç", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                        VbTextButton("Tümünü çevir", onClick = onTranslateSentence, accent = true)
                     }
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         uiState.pickableWords.forEach { token ->
-                            SuggestionChip(
+                            VbChoicePill(
+                                text = token,
+                                selected = uiState.activeQuery.equals(token, ignoreCase = true),
                                 onClick = {
                                     queryText = token
                                     onSelectWord(token)
-                                },
-                                label = { Text(token, style = MaterialTheme.typography.bodySmall) }
+                                }
                             )
                         }
                     }
-                    HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                    HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
                 }
 
                 if (uiState.sentenceMode) {
@@ -362,39 +299,38 @@ private fun PopupContent(
                         is SentenceLookupEvent.Loading, null -> {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(vertical = 12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.padding(vertical = 8.dp)
                             ) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = c.accent)
+                                Text("Cümle çevriliyor…", style = MaterialTheme.typography.bodyMedium, color = c.dim)
                             }
                         }
                         is SentenceLookupEvent.Ready -> {
-                            Text(sev.source.badge, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                            Text(sev.result.translation, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(sev.source.badge, style = MaterialTheme.typography.labelMedium, color = c.dim)
+                            Text(sev.result.translation, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.text)
                             if (sev.result.keyWords.isNotEmpty()) {
-                                Spacer(Modifier.height(4.dp))
-                                Text("Önemli kelimeler", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
+                                HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
                                 sev.result.keyWords.forEach { kw ->
-                                    Surface(
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        modifier = Modifier.fillMaxWidth().clickable {
-                                            queryText = kw.word
-                                            onSelectWord(kw.word)
-                                        }
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                queryText = kw.word
+                                                onSelectWord(kw.word)
+                                            }
+                                            .padding(vertical = 6.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                            Text(kw.word, fontWeight = FontWeight.SemiBold)
-                                            Text(kw.turkish, color = VocaTheme.colors.subtleText)
-                                        }
+                                        Text(kw.word, fontWeight = FontWeight.SemiBold, color = c.text)
+                                        Text(kw.turkish, color = c.dim)
                                     }
                                 }
                             }
                         }
                         is SentenceLookupEvent.Error -> {
-                            Text(sev.message, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = onRetry) { Text("Tekrar Dene") }
+                            Text(sev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
+                            VbButton("Tekrar dene", primary = false, onClick = onRetry)
                         }
                     }
                 } else {
@@ -402,125 +338,104 @@ private fun PopupContent(
                         null -> {
                             if (uiState.pickableWords.isEmpty() && uiState.clipboardNote == null) {
                                 Text(
-                                    "İngilizce veya Türkçe bir kelime yazıp Enter'a bas.\nİpucu: Bir metin seçip kısayola bastığında anında burada görünür.",
+                                    "İngilizce veya Türkçe bir kelime yazıp Enter'a bas.\nMetin seçip kısayola bastığında anında burada açılır.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = VocaTheme.colors.subtleText,
-                                    modifier = Modifier.padding(top = 8.dp)
+                                    color = c.dim
                                 )
                             }
                         }
                         is LookupEvent.Loading -> {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(vertical = 12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.padding(vertical = 8.dp)
                             ) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Text("\"${ev.query}\" aranıyor...", style = MaterialTheme.typography.bodyMedium)
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = c.accent)
+                                Text("\"${ev.query}\" aranıyor…", style = MaterialTheme.typography.bodyMedium, color = c.dim)
                             }
                         }
                         is LookupEvent.Choices -> {
-                            Text("\"${ev.query}\" için hangisini arıyorsun?", style = MaterialTheme.typography.titleSmall)
+                            Text("\"${ev.query}\" için hangisini arıyorsun?", style = MaterialTheme.typography.titleSmall, color = c.text)
                             ev.candidates.forEachIndexed { idx, hit ->
-                                Surface(
-                                    onClick = { onSelectCandidate(hit.word) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    modifier = Modifier.fillMaxWidth()
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+                                        .background(c.bg)
+                                        .clickable { onSelectCandidate(hit.word) }
+                                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
+                                    Text("${idx + 1}", style = MaterialTheme.typography.labelMedium, color = c.accentText, modifier = Modifier.width(20.dp))
+                                    Column(Modifier.weight(1f)) {
                                         Text(
-                                            "${idx + 1}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.width(20.dp)
+                                            if (hit.pos.isBlank()) hit.word else "${hit.word} (${hit.pos})",
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = c.text
                                         )
-                                        Column(Modifier.weight(1f)) {
-                                            Text(
-                                                if (hit.pos.isBlank()) hit.word else "${hit.word} (${hit.pos})",
-                                                fontWeight = FontWeight.Bold,
-                                                style = MaterialTheme.typography.titleSmall
-                                            )
-                                            Text(hit.turkish, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                                        }
+                                        Text(hit.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 2)
                                     }
                                 }
                             }
                         }
                         is LookupEvent.Error -> {
-                            Text(ev.message, color = VocaTheme.colors.dangerRed, style = MaterialTheme.typography.bodyMedium)
-                            OutlinedButton(onClick = onRetry) { Text("Tekrar Dene") }
+                            Text(ev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
+                            VbButton("Tekrar dene", primary = false, onClick = onRetry)
                         }
                         is LookupEvent.Ready -> {
                             val entry = ev.entry
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(entry.word, style = MaterialTheme.typography.headlineSmall)
-                                    val meta = WordFormat.meta(entry)
+                            Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        entry.word,
+                                        style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp),
+                                        color = c.text
+                                    )
+                                    if (entry.phonetic.isNotBlank()) {
+                                        Text(entry.phonetic, fontFamily = IpaFontFamily, fontSize = 13.5.sp, color = c.dim)
+                                    }
+                                    val meta = listOfNotNull(
+                                        entry.partOfSpeech.takeIf { it.isNotBlank() },
+                                        entry.level.takeIf { it.isNotBlank() }
+                                    ).joinToString(" · ")
                                     if (meta.isNotEmpty()) {
-                                        Text(meta, style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
+                                        Text(meta, style = MaterialTheme.typography.bodySmall, color = c.dim)
                                     }
                                 }
-                                IconButton(onClick = { onSpeak(entry.word) }) {
-                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+                                IconButton(onClick = { onSpeak(entry.word) }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim, modifier = Modifier.size(18.dp))
                                 }
-                                IconButton(onClick = onRefresh) {
-                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+                                IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile", tint = c.dim, modifier = Modifier.size(18.dp))
                                 }
-                            }
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(color = VocaTheme.colors.softAccentBg, shape = RoundedCornerShape(6.dp)) {
-                                    Text(
-                                        ev.source.badge,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                    )
-                                }
-                                if (ev.isEnriching) {
-                                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                                    Text("Zenginleştiriliyor...", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-                                }
-                            }
-
-                            ev.enrichmentNote?.let { note ->
-                                Text(
-                                    note,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (ev.isConfigWarning) VocaTheme.colors.dangerRed else VocaTheme.colors.streakOrange
-                                )
                             }
 
                             Text(
                                 entry.turkish,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primary
+                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
+                                color = c.text
                             )
+
+                            if (ev.isEnriching) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.8.dp, color = c.accent)
+                                    Text("Detaylar tamamlanıyor…", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                }
+                            }
+                            ev.enrichmentNote?.let { note ->
+                                Text(note, style = MaterialTheme.typography.bodySmall, color = if (ev.isConfigWarning) c.bad else c.accentText)
+                            }
 
                             val examples = WordFormat.examples(entry)
                             if (examples.isNotEmpty()) {
-                                HorizontalDivider(color = VocaTheme.colors.cardBorder)
-                                examples.forEach { ex ->
+                                HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
+                                examples.take(2).forEach { ex ->
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(ex.en, style = MaterialTheme.typography.bodyMedium)
+                                        Text(ex.en, style = MaterialTheme.typography.bodyMedium, color = c.text)
                                         if (ex.tr.isNotBlank()) {
-                                            Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = VocaTheme.colors.subtleText)
+                                            Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = c.dim)
                                         }
                                     }
-                                }
-                            }
-
-                            if (entry.synonyms.isNotBlank() || entry.antonyms.isNotBlank()) {
-                                HorizontalDivider(color = VocaTheme.colors.cardBorder)
-                                if (entry.synonyms.isNotBlank()) {
-                                    Text("Eş anlam: ${entry.synonyms}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
-                                }
-                                if (entry.antonyms.isNotBlank()) {
-                                    Text("Zıt anlam: ${entry.antonyms}", style = MaterialTheme.typography.bodySmall, color = VocaTheme.colors.subtleText)
                                 }
                             }
                         }
@@ -528,37 +443,45 @@ private fun PopupContent(
                 }
             }
 
-            // Sabit alt eylem çubuğu
+            // Sabit alt çubuk: ● Sıraya eklendi / Geri al / Kaydet / Defterde aç
             val ready = uiState.event as? LookupEvent.Ready
             if (ready != null && !uiState.sentenceMode) {
-                HorizontalDivider(color = VocaTheme.colors.cardBorder)
+                HorizontalDivider(color = c.line, thickness = 1.dp)
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(c.bg.copy(alpha = 0.6f))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val savedInSession = (autoSave && uiState.lastUpsert != null && !uiState.undone) || uiState.savedManually
-                    if (savedInSession) {
-                        OutlinedButton(onClick = onUndo) {
-                            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Geri Al")
+                    val savedInSession = (autoSave && !ready.skippedAutoSave && uiState.lastUpsert != null && !uiState.undone) || uiState.savedManually
+                    when {
+                        savedInSession -> {
+                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(c.ok))
+                            Text(
+                                if (uiState.lastUpsert?.wasExisting == true) "Defterde" else "Sıraya eklendi",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = c.dim
+                            )
+                            VbTextButton("Geri al", onClick = onUndo)
                         }
-                    } else if (!autoSave && !uiState.undone) {
-                        Button(onClick = onSaveManual) {
-                            Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Kaydet")
+                        !uiState.undone && (!autoSave || ready.skippedAutoSave) -> {
+                            if (ready.skippedAutoSave) {
+                                Text("Sık kullanılan sözcük", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            }
+                            VbButton("Kaydet", primary = true, onClick = onSaveManual)
                         }
-                    } else if (uiState.undone) {
-                        Text("Geri alındı", style = MaterialTheme.typography.labelMedium, color = VocaTheme.colors.subtleText)
+                        else -> {
+                            Text("Geri alındı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                        }
                     }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { onOpenInMain(uiState.lastUpsert?.id ?: ready.entry.id.takeIf { it > 0L }) }) {
-                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Defterde Aç")
-                    }
+                    VbTextButton(
+                        text = "Defterde aç",
+                        accent = true,
+                        onClick = { onOpenInMain(uiState.lastUpsert?.id ?: ready.entry.id.takeIf { it > 0L }) }
+                    )
                 }
             }
         }

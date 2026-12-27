@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
@@ -32,6 +30,7 @@ import com.vocabolt.desktop.data.SqliteWordStore
 import com.vocabolt.desktop.platform.SingleInstanceGuard
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.VocaBoltMainWindowAndTray
+import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.popup.LookupPopupWindow
 import com.vocabolt.desktop.ui.theme.VocaBoltTheme
 import com.vocabolt.desktop.util.DesktopCrashLog
@@ -134,16 +133,10 @@ private fun showStartupErrorWindow(error: Throwable, paths: DesktopPaths) {
                             )
                             Spacer(Modifier.height(4.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                OutlinedButton(onClick = { openFolder(paths.rootDir) }) {
-                                    Text("Veri Klasörünü Aç")
-                                }
-                                OutlinedButton(onClick = { openFolder(paths.safetyBackupDir) }) {
-                                    Text("Yedekleri Aç")
-                                }
+                                VbButton("Veri klasörünü aç", primary = false, onClick = { openFolder(paths.rootDir) })
+                                VbButton("Yedekleri aç", primary = false, onClick = { openFolder(paths.safetyBackupDir) })
                                 Spacer(Modifier.weight(1f))
-                                Button(onClick = ::exitApplication) {
-                                    Text("Kapat")
-                                }
+                                VbButton("Kapat", primary = true, onClick = ::exitApplication)
                             }
                         }
                     }

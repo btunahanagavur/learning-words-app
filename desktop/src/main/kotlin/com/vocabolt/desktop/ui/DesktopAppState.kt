@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.popup.LookupController
 import com.snapword.app.ui.screens.DailySessionController
 import com.snapword.app.ui.screens.SessionConfig
@@ -40,6 +41,14 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import javax.swing.SwingUtilities
+
+sealed interface BulkUndoAction {
+    val label: String
+
+    data class ReviewStates(override val label: String, val snapshots: List<WordEntry>) : BulkUndoAction
+    data class Tags(override val label: String, val snapshots: List<Pair<Long, String>>) : BulkUndoAction
+    data class Deleted(override val label: String, val snapshots: List<WordEntry>) : BulkUndoAction
+}
 
 enum class DesktopTab(val label: String) {
     TODAY("Bugün"),
@@ -115,7 +124,7 @@ class DesktopAppState(
         repository = repository,
         config = {
             val s = prefs.settings.value
-            SessionConfig(s.sessionSize, s.newPerDay, s.typingQuestions)
+            SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
         },
         autoStart = false
     )
@@ -129,11 +138,13 @@ class DesktopAppState(
     var popupOpenedAtMs by mutableStateOf(0L)
     var popupToast by mutableStateOf<String?>(null)
     var libraryFocusRequest by mutableStateOf(0)
+    var librarySelectionModeRequest by mutableStateOf(false)
     var selectedLibraryWordId by mutableStateOf<Long?>(null)
     var statusMessage by mutableStateOf<String?>(null)
+    var pendingUndo by mutableStateOf<BulkUndoAction?>(null)
     var trayNotificationPending by mutableStateOf<Pair<String, String>?>(null)
 
-    val popupSize = DpSize(440.dp, 500.dp)
+    val popupSize = DpSize(440.dp, 470.dp)
 
     fun startServices() {
         WindowsAutostart.refreshIfEnabled()
@@ -232,14 +243,39 @@ class DesktopAppState(
         showMainWindow(DesktopTab.LIBRARY)
     }
 
+    fun openLibraryForSelection() {
+        librarySelectionModeRequest = true
+        selectedTab = DesktopTab.LIBRARY
+    }
+
     fun startDailySession() {
         sessionActive = true
         sessionController.start()
     }
 
+    fun startSelectedSession(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        selectedTab = DesktopTab.TODAY
+        sessionActive = true
+        sessionController.startSelected(ids)
+    }
+
     fun exitDailySession() {
         sessionController.next()
         sessionActive = false
+    }
+
+    fun performUndo() {
+        val action = pendingUndo ?: return
+        pendingUndo = null
+        launchAction("Geri alma başarısız.") {
+            when (action) {
+                is BulkUndoAction.ReviewStates -> repository.restoreReviewStates(action.snapshots)
+                is BulkUndoAction.Tags -> repository.restoreTags(action.snapshots)
+                is BulkUndoAction.Deleted -> repository.restoreDeletedWords(action.snapshots)
+            }
+            showToast("Geri alındı.")
+        }
     }
 
     fun applyHotkey(spec: HotkeySpec): String? {
