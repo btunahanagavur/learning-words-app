@@ -197,6 +197,68 @@ object GeminiTranslator {
         story.copy(usedModel = usedModel)
     }
 
+    /**
+     * Paket önizlemesinde anlamı eksik kelimeleri 20'şerli gruplarla Gemini'ye sorar.
+     * Ücretsiz çeviri sunucusuna ASLA istek atmaz.
+     */
+    suspend fun translateBatch(
+        words: List<String>,
+        apiKey: String,
+        model: String,
+        client: OkHttpClient = HttpClientFactory.client
+    ): Map<String, com.snapword.app.domain.PackLine> = withContext(Dispatchers.IO) {
+        val cleanKey = apiKey.trim()
+        if (cleanKey.isEmpty()) {
+            throw LookupException("Eksikleri doldurmak için Ayarlar'dan Gemini API anahtarı ekle.", isConfigError = true)
+        }
+        val cleanModel = sanitizeModel(model)
+        val uniqueWords = words.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { com.snapword.app.domain.SearchFold.normalizeKey(it) }
+        val result = LinkedHashMap<String, com.snapword.app.domain.PackLine>()
+        for (chunk in uniqueWords.chunked(20)) {
+            val wordsJson = buildJsonArray { chunk.forEach { add(JsonPrimitive(it)) } }.toString()
+            val prompt = """
+                Aşağıdaki İngilizce kelime veya ifadeleri Türkçeye çevir.
+                Yalnızca geçerli bir JSON dizisi döndür, markdown veya açıklama ekleme.
+                Her öğe şu alanlara sahip olsun: "word", "meaning" (kısa ve en yaygın 1-3 Türkçe karşılık), "example" (kısa İngilizce örnek cümle), "exampleMeaning" (örnek cümlenin Türkçesi).
+                Liste: $wordsJson
+            """.trimIndent()
+            val (parsed, _) = callWithFallback(
+                prompt = prompt,
+                apiKey = cleanKey,
+                preferredModel = cleanModel,
+                initialThinkingLevel = "MINIMAL",
+                client = client,
+                parse = { text ->
+                    val stripped = stripThoughtTags(text)
+                        .removePrefix("```json")
+                        .removePrefix("```")
+                        .removeSuffix("```")
+                        .trim()
+                    val start = stripped.indexOf('[')
+                    val end = stripped.lastIndexOf(']')
+                    val slice = if (start >= 0 && end > start) stripped.substring(start, end + 1) else stripped
+                    val arr = json.parseToJsonElement(slice).jsonArray
+                    arr.mapNotNull { el ->
+                        val obj = el.jsonObject
+                        val w = obj.optString("word").trim()
+                        val m = obj.optString("meaning").trim()
+                        if (w.isEmpty() || m.isEmpty()) return@mapNotNull null
+                        com.snapword.app.domain.PackLine(
+                            word = w,
+                            meaning = m,
+                            example = obj.optString("example").trim(),
+                            exampleMeaning = obj.optString("exampleMeaning").trim()
+                        )
+                    }
+                }
+            )
+            for (line in parsed) {
+                result[com.snapword.app.domain.SearchFold.normalizeKey(line.word)] = line
+            }
+        }
+        result
+    }
+
     suspend fun testConnection(
         apiKey: String,
         model: String,

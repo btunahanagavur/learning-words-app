@@ -501,6 +501,16 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                 }
                             )
                             DropdownMenuItem(
+                                text = { Text("Paket oluştur") },
+                                onClick = {
+                                    bulkMenuOpen = false
+                                    val picked = words.filter { it.id in selectedIds }
+                                    selectedIds = emptySet()
+                                    selectionBannerVisible = false
+                                    appState.openCreatePackFromSelection(picked)
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Tekrarda sorma") },
                                 onClick = {
                                     bulkMenuOpen = false

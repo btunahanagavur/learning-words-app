@@ -169,7 +169,7 @@ class SnapWordDatabaseMigrationTest {
 
         // Opening via Room executes MIGRATION_1_2 -> MIGRATION_2_3 AND Room's strict onValidateSchema()!
         val migratedDb = Room.databaseBuilder(ctx, SnapWordDatabase::class.java, dbName)
-            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3)
+            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3, SnapWordDatabase.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
         try {
@@ -246,7 +246,7 @@ class SnapWordDatabaseMigrationTest {
         }
 
         val migratedDb = Room.databaseBuilder(ctx, SnapWordDatabase::class.java, dbName)
-            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3)
+            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3, SnapWordDatabase.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
         try {
@@ -409,5 +409,40 @@ class SnapWordDatabaseMigrationTest {
             val hit = dict.lookup(probe)
             assertTrue("Expected offline hit for '$probe'", hit != null && hit.turkish.isNotBlank())
         }
+    }
+
+    @Test
+    fun migration3To4CreatesPackTablesAndPreservesWords() {
+        val dbName = "mig3to4.db"
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        context.deleteDatabase(dbName)
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbName)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(3) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL(
+                            "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')"
+                        )
+                        db.execSQL("INSERT INTO words (word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr, synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count, created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at, last_reviewed_at, correct_count, wrong_count) VALUES ('anchor','anchor','','isim','çapa','','','','','B1','','','anchor capa',0,1,1000,1000,0,2.5,0,1000,0,0,0)")
+                    }
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+                })
+                .build()
+        )
+        val rawDb = helper.writableDatabase
+        SnapWordDatabase.MIGRATION_3_4.migrate(rawDb)
+        rawDb.execSQL("INSERT INTO packs (name, src_lang, dst_lang, created_at) VALUES ('Elektronik', 'en', 'tr', 1000)")
+        rawDb.query("SELECT word FROM words").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("anchor", c.getString(0))
+        }
+        rawDb.query("SELECT name FROM packs").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("Elektronik", c.getString(0))
+        }
+        rawDb.close()
+        helper.close()
+        context.deleteDatabase(dbName)
     }
 }

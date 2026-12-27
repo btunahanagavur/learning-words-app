@@ -34,7 +34,7 @@ class DesktopBackupServiceTest {
         val safetyDir = temp.newFolder("safety")
         val autoDir = temp.newFolder("auto")
         var clockNow = 1_700_000_000_000L
-        val service = DesktopBackupService(repo, prefs, safetyDir) { clockNow }
+        val service = DesktopBackupService(repo, prefs, safetyDir, clock = { clockNow })
 
         try {
             // Seed existing PC word

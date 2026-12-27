@@ -4,18 +4,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.random.Random
 
 /**
- * Günlük tekrar oturumu ve seçili kelimelerle oturum.
+ * Günlük tekrar oturumu, seçili kelimelerle oturum ve kelime paketi oturumu.
  * Asıl mantık `:core` içindeki [DailySessionController]'da.
  */
 class DailySessionViewModel(
     repository: WordRepository,
     config: () -> SessionConfig,
     initialSelectedIds: Set<Long> = emptySet(),
+    packRepository: PackRepository? = null,
+    initialPackId: Long? = null,
+    initialPackName: String? = null,
+    initialPackRoundSize: Int = 10,
+    initialPackPracticeMode: Boolean = false,
     clock: () -> Long = System::currentTimeMillis,
     random: Random = Random.Default
 ) : ViewModel() {
@@ -26,11 +32,19 @@ class DailySessionViewModel(
         config = config,
         clock = clock,
         random = random,
-        autoStart = initialSelectedIds.isEmpty()
+        autoStart = initialSelectedIds.isEmpty() && initialPackId == null
     )
 
     init {
-        if (initialSelectedIds.isNotEmpty()) {
+        if (initialPackId != null && packRepository != null) {
+            controller.startPack(
+                packRepository = packRepository,
+                packId = initialPackId,
+                packName = initialPackName.orEmpty().ifBlank { "Paket" },
+                roundSize = initialPackRoundSize,
+                practiceMode = initialPackPracticeMode
+            )
+        } else if (initialSelectedIds.isNotEmpty()) {
             controller.startSelected(initialSelectedIds)
         }
     }
@@ -53,7 +67,12 @@ class DailySessionViewModel(
         fun factory(
             repository: WordRepository,
             prefs: PrefsStore,
-            initialSelectedIds: Set<Long> = emptySet()
+            initialSelectedIds: Set<Long> = emptySet(),
+            packRepository: PackRepository? = null,
+            initialPackId: Long? = null,
+            initialPackName: String? = null,
+            initialPackRoundSize: Int = 10,
+            initialPackPracticeMode: Boolean = false
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -64,7 +83,12 @@ class DailySessionViewModel(
                             val s = prefs.settings.value
                             SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
                         },
-                        initialSelectedIds = initialSelectedIds
+                        initialSelectedIds = initialSelectedIds,
+                        packRepository = packRepository,
+                        initialPackId = initialPackId,
+                        initialPackName = initialPackName,
+                        initialPackRoundSize = initialPackRoundSize,
+                        initialPackPracticeMode = initialPackPracticeMode
                     ) as T
             }
     }

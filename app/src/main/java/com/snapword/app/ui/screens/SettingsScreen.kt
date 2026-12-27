@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Bolt
@@ -102,7 +103,10 @@ fun SettingsScreen(
     repository: WordRepository,
     offlineDictionary: OfflineDictionary,
     onSpeakSample: (String) -> Unit,
-    onShowMessage: (String) -> Unit
+    onShowMessage: (String) -> Unit,
+    packRepository: com.snapword.app.data.repository.PackRepository? = null,
+    onOpenPackFromFile: (com.snapword.app.domain.VocaboltFile.PackFile) -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -141,7 +145,68 @@ fun SettingsScreen(
         }
     }
 
-    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization; T4: includes reviews)
+    val exportVocaboltLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val words = repository.getAllWordsOnce()
+                val reviews = repository.getBackupReviewsOnce()
+                val packs = packRepository?.exportPacksForBackup().orEmpty()
+                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews, packs = packs) }
+                words.size to packs.size
+            }.onSuccess { (wordCount, packCount) ->
+                val pSuffix = if (packCount > 0) " ve $packCount paket" else ""
+                onShowMessage("$wordCount kelime$pSuffix .vocabolt olarak kaydedildi.")
+            }.onFailure { onShowMessage("Taşıma hatası: ${it.localizedMessage}") }
+        }
+    }
+
+    val openVocaboltLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val raw = withContext(Dispatchers.IO) {
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: throw IOException("Dosya okuma akışı açılamadı.")
+                    com.snapword.app.domain.PackTextParser.decodePackBytes(bytes)
+                }
+                BackupManager.parseVocaboltFile(raw)
+            }.onSuccess { file ->
+                when (file) {
+                    is com.snapword.app.domain.VocaboltFile.PackFile -> onOpenPackFromFile(file)
+                    is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
+                        runCatching {
+                            if (packRepository != null) {
+                                com.snapword.app.data.local.AndroidSafetyBackup.createIfNonEmpty(context, repository, packRepository)
+                            }
+                            val stats = repository.importBackup(file.backup)
+                            val pCount = packRepository?.importPacksFromBackup(file.backup.packs) ?: 0
+                            if (file.backup.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
+                                prefs.settings.value.onlineEnrichment
+                            ) {
+                                EnrichSweepWorker.enqueue(context, includeRecent = true)
+                            }
+                            stats to pCount
+                        }.onSuccess { (stats, pCount) ->
+                            val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
+                            val pSuffix = if (pCount > 0) ", $pCount paket" else ""
+                            onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.")
+                        }.onFailure {
+                            onShowMessage("Dosya içe aktarılamadı: ${it.localizedMessage}")
+                        }
+                    }
+                }
+            }.onFailure {
+                onShowMessage(it.message ?: "Dosya okunamadı.")
+            }
+        }
+    }
+
+    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization; T4: includes reviews; v5: includes packs)
     val exportJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
@@ -150,7 +215,8 @@ fun SettingsScreen(
             runCatching {
                 val words = repository.getAllWordsOnce()
                 val reviews = repository.getBackupReviewsOnce()
-                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews) }
+                val packs = packRepository?.exportPacksForBackup().orEmpty()
+                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews, packs = packs) }
                 words.size to reviews.size
             }.onSuccess { (wordCount, reviewCount) ->
                 val msg = if (reviewCount > 0) {
@@ -163,7 +229,7 @@ fun SettingsScreen(
         }
     }
 
-    // Import JSON (S4: read & parse on Dispatchers.IO; T4: restores reviews; P2: triggers sweep for PENDING)
+    // Import JSON (S4: read & parse on Dispatchers.IO; T4: restores reviews; P2: triggers sweep for PENDING; v5: safety backup + packs)
     val importJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -176,18 +242,23 @@ fun SettingsScreen(
                     val raw = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                     BackupManager.parseBackup(raw)
                 }
+                if (packRepository != null) {
+                    com.snapword.app.data.local.AndroidSafetyBackup.createIfNonEmpty(context, repository, packRepository)
+                }
                 val stats = repository.importBackup(parsed)
+                val pCount = packRepository?.importPacksFromBackup(parsed.packs) ?: 0
                 if (parsed.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
                     prefs.settings.value.onlineEnrichment
                 ) {
                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                 }
-                stats
-            }.onSuccess { stats ->
+                stats to pCount
+            }.onSuccess { (stats, pCount) ->
                 val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
-                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix.")
+                val pSuffix = if (pCount > 0) ", $pCount paket" else ""
+                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.")
             }.onFailure {
-                onShowMessage("JSON okunamadı: ${it.localizedMessage}")
+                onShowMessage(it.message ?: "JSON okunamadı: ${it.localizedMessage}")
             }
         }
     }
@@ -230,10 +301,24 @@ fun SettingsScreen(
             .padding(top = 12.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "Ayarlar",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Geri",
+                        tint = colors.text
+                    )
+                }
+            }
+            Text(
+                text = "Ayarlar",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
 
         CrashLogCard()
         SessionSettingsCard(settings = settings, prefs = prefs)
@@ -700,6 +785,21 @@ fun SettingsScreen(
         SnapCard(contentPadding = PaddingValues(16.dp)) {
             SectionHeader(icon = Icons.Rounded.Backup, title = "Yedekle ve İçe Aktar")
             Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileButton(
+                    onClick = { exportVocaboltLauncher.launch("vocabolt_defter.vocabolt") },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Defterimi taşı")
+                }
+                TactileSecondaryButton(
+                    onClick = { openVocaboltLauncher.launch(arrayOf("*/*")) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Dosya aç")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileSecondaryButton(
                     onClick = { exportJsonLauncher.launch("vocabolt_backup.json") },

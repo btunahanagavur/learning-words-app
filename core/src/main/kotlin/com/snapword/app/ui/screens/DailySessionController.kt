@@ -1,14 +1,17 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.study.AnswerChecker
+import com.snapword.app.domain.study.PackStudySource
 import com.snapword.app.domain.study.Question
 import com.snapword.app.domain.study.QuestionFactory
 import com.snapword.app.domain.study.QuestionKind
 import com.snapword.app.domain.study.SessionItem
 import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.StudySource
 import com.snapword.app.domain.study.Verdict
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -46,7 +49,9 @@ data class DailySessionUiState(
     val firstTryCorrect: Int = 0,
     val newWords: Int = 0,
     val struggled: List<WordEntry> = emptyList(),
-    val customSelection: Boolean = false
+    val customSelection: Boolean = false,
+    val packName: String? = null,
+    val practiceMode: Boolean = false
 )
 
 class DailySessionController(
@@ -63,6 +68,7 @@ class DailySessionController(
 
     private val queue = ArrayDeque<SessionItem>()
     private var factory = QuestionFactory(emptyList())
+    private var activeSource: StudySource = repository
     private var current: SessionItem? = null
     private var alreadyKnown = false
     private var job: Job? = null
@@ -71,7 +77,7 @@ class DailySessionController(
         if (autoStart) start()
     }
 
-    fun start() = begin(customSelection = false) { words, cfg ->
+    fun start() = begin(source = repository, customSelection = false, packName = null, practiceMode = false) { words, cfg ->
         val now = clock()
         val newLeft = SessionPlanner.newLeftToday(cfg.dailyNewLimit, repository.countIntroducedToday(now))
         SessionPlanner.plan(words, now, newLeft, cfg.size)
@@ -79,28 +85,72 @@ class DailySessionController(
 
     fun startSelected(ids: Set<Long>) {
         if (ids.isEmpty()) return
-        begin(customSelection = true) { _, _ ->
+        begin(source = repository, customSelection = true, packName = null, practiceMode = false) { _, _ ->
             repository.requeueWords(ids)
             val refreshed = repository.getAllWordsOnce()
             SessionPlanner.planForSelected(refreshed, ids)
         }
     }
 
+    /**
+     * Kelime paketini mevcut çalışma ekranında başlatır.
+     * Normal modda önce tekrarı gelenler, ardından listedeki sırayla yeni kelimeler gelir.
+     * `practiceMode = true` ("Yine de çalış") rastgele kelime sorar ve tekrar tarihlerini değiştirmez.
+     */
+    fun startPack(
+        packRepository: PackRepository,
+        packId: Long,
+        packName: String,
+        roundSize: Int,
+        practiceMode: Boolean = false
+    ) {
+        val packSource = PackStudySource(
+            packRepository = packRepository,
+            packId = packId,
+            practiceMode = practiceMode,
+            clock = clock
+        )
+        begin(
+            source = packSource,
+            customSelection = true,
+            packName = packName,
+            practiceMode = practiceMode
+        ) { _, _ ->
+            val packWords = packRepository.getPackWordsOnce(packId)
+            val now = clock()
+            val selected = if (practiceMode) {
+                packWords.shuffled(random)
+            } else {
+                val dueSeen = packWords.filter { !it.isUnseen && it.dueAt <= now }.sortedBy { it.dueAt }
+                val unseen = packWords.filter { it.isUnseen }.sortedBy { it.position }
+                dueSeen + unseen
+            }
+            val limited = if (roundSize > 0) selected.take(roundSize) else selected
+            limited.map { SessionItem(it.toWordEntry(), isNew = it.isUnseen) }
+        }
+    }
+
     private fun begin(
+        source: StudySource,
         customSelection: Boolean,
+        packName: String?,
+        practiceMode: Boolean,
         buildPlan: suspend (List<WordEntry>, SessionConfig) -> List<SessionItem>
     ) {
         job?.cancel()
+        activeSource = source
         job = scope.launch {
             _state.value = DailySessionUiState(
                 questionSeq = _state.value.questionSeq,
-                customSelection = customSelection
+                customSelection = customSelection,
+                packName = packName,
+                practiceMode = practiceMode
             )
             guarded {
                 val cfg = config()
-                val words = repository.getAllWordsOnce()
+                val words = source.getAllWordsOnce()
                 val items = buildPlan(words, cfg)
-                val latestWords = if (customSelection) repository.getAllWordsOnce() else words
+                val latestWords = if (customSelection && packName == null) source.getAllWordsOnce() else words
                 factory = QuestionFactory(latestWords, cfg.typingEnabled, random)
                 queue.clear()
                 queue.addAll(items)
@@ -165,7 +215,7 @@ class DailySessionController(
         val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
         job = scope.launch {
             guarded {
-                val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
+                val updated = withContext(NonCancellable) { activeSource.applyReview(item.entry, grade) }
                 record(item, updated, grade)
                 showNext()
             }
@@ -190,7 +240,7 @@ class DailySessionController(
         val item = current ?: return
         val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
         guarded {
-            val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
+            val updated = withContext(NonCancellable) { activeSource.applyReview(item.entry, grade) }
             record(item, updated, grade)
             showNext()
         }
@@ -222,7 +272,7 @@ class DailySessionController(
                 _state.update { it.copy(loading = false, finished = true, question = null, verdict = null) }
                 return
             }
-            val row = repository.getById(item.entry.id)
+            val row = activeSource.getById(item.entry.id)
             if (row == null || row.suspended) {
                 _state.update { it.copy(planned = (it.planned - 1).coerceAtLeast(0)) }
                 continue

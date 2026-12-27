@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.room.withTransaction
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.local.RoomPackStore
 import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.local.SecretStore
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.data.remote.AndroidMlKitTranslator
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
@@ -26,14 +28,22 @@ class AppContainer(context: Context) {
     val mlKitTranslator: AndroidMlKitTranslator by lazy {
         AndroidMlKitTranslator(enabledProvider = { prefs.settings.value.mlKitOfflineTranslate })
     }
+    private val txRunner: TransactionRunner by lazy {
+        object : TransactionRunner {
+            override suspend fun <T> run(block: suspend () -> T): T =
+                database.withTransaction { block() }
+        }
+    }
+    val packStore: RoomPackStore by lazy { RoomPackStore(database) }
+    val packRepository: PackRepository by lazy {
+        PackRepository(store = packStore, txRunner = txRunner)
+    }
     val repository: WordRepository by lazy {
         WordRepository(
             store = RoomWordStore(database.wordDao()),
-            txRunner = object : TransactionRunner {
-                override suspend fun <T> run(block: suspend () -> T): T =
-                    database.withTransaction { block() }
-            },
-            onWidgetRefresh = { WordWidgetProvider.requestUpdate(appContext) }
+            txRunner = txRunner,
+            onWidgetRefresh = { WordWidgetProvider.requestUpdate(appContext) },
+            extraStreakDaysFlow = packStore.observePackReviewDays()
         )
     }
     val translationPipeline: TranslationPipeline by lazy {

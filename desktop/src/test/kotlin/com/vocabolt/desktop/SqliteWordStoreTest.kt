@@ -69,21 +69,21 @@ class SqliteWordStoreTest {
             assertEquals("resilient", hits.single().word)
         }
 
-        // Bump user_version to 4 directly -> opening must fail and leave version as 4
+        // Bump user_version to 5 directly -> opening must fail and leave version as 5
         DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
-            conn.createStatement().use { it.execute("PRAGMA user_version = 4") }
+            conn.createStatement().use { it.execute("PRAGMA user_version = 5") }
         }
         try {
             SqliteWordStore(file).close()
-            fail("Expected IllegalStateException for schema v4")
+            fail("Expected IllegalStateException for schema v5")
         } catch (e: IllegalStateException) {
-            assertTrue(e.message.orEmpty().contains("v4"))
+            assertTrue(e.message.orEmpty().contains("v5"))
         }
         DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
             val v = conn.createStatement().use { st ->
                 st.executeQuery("PRAGMA user_version").use { rs -> rs.getInt(1) }
             }
-            assertEquals(4, v)
+            assertEquals(5, v)
         }
     }
 

@@ -78,14 +78,15 @@ private data class BottomTab(val route: String, val label: String)
 private val BOTTOM_TABS = listOf(
     BottomTab(MainActivity.ROUTE_STUDY, "Bugün"),
     BottomTab(MainActivity.ROUTE_LIBRARY, "Defter"),
-    BottomTab(MainActivity.ROUTE_STATS, "İstatistik"),
-    BottomTab(MainActivity.ROUTE_SETTINGS, "Ayarlar")
+    BottomTab(MainActivity.ROUTE_PACKS, "Paketler"),
+    BottomTab(MainActivity.ROUTE_STATS, "İstatistik")
 )
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
     private var pendingStartRoute by mutableStateOf<String?>(null)
+    private var pendingVocaboltUri by mutableStateOf<android.net.Uri?>(null)
     private var clipboardReady by mutableStateOf(false)
     private var lastClipTimestamp by mutableStateOf(0L)
     private var dismissedClipTimestamp by mutableStateOf(-1L)
@@ -99,6 +100,9 @@ class MainActivity : ComponentActivity() {
         // P0-4 & P0-5: Only honor start_route on fresh launch and whitelist allowed routes
         if (savedInstanceState == null) {
             pendingStartRoute = sanitizeStartRoute(intent?.getStringExtra(EXTRA_START_ROUTE))
+            if (intent?.action == Intent.ACTION_VIEW && intent.data != null) {
+                pendingVocaboltUri = intent.data
+            }
         }
 
         setContent {
@@ -128,7 +132,9 @@ class MainActivity : ComponentActivity() {
                         clipboardReady = false
                     },
                     startRouteExtra = pendingStartRoute,
-                    onConsumeStartRoute = { pendingStartRoute = null }
+                    onConsumeStartRoute = { pendingStartRoute = null },
+                    incomingVocaboltUri = pendingVocaboltUri,
+                    onConsumeVocaboltUri = { pendingVocaboltUri = null }
                 )
             }
         }
@@ -150,6 +156,9 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         sanitizeStartRoute(intent.getStringExtra(EXTRA_START_ROUTE))?.let { pendingStartRoute = it }
+        if (intent.action == Intent.ACTION_VIEW && intent.data != null) {
+            pendingVocaboltUri = intent.data
+        }
     }
 
     override fun onDestroy() {
@@ -161,6 +170,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_START_ROUTE = "start_route"
         const val ROUTE_STUDY = "study"
         const val ROUTE_LIBRARY = "library"
+        const val ROUTE_PACKS = "packs"
         const val ROUTE_STATS = "stats"
         const val ROUTE_SETTINGS = "settings"
         const val ROUTE_FLASHCARDS = "flashcards"
@@ -171,6 +181,7 @@ class MainActivity : ComponentActivity() {
         private val VALID_START_ROUTES = setOf(
             ROUTE_STUDY,
             ROUTE_LIBRARY,
+            ROUTE_PACKS,
             ROUTE_STATS,
             ROUTE_SETTINGS,
             ROUTE_FLASHCARDS,
@@ -184,6 +195,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private data class PackSessionLaunch(
+    val packId: Long,
+    val packName: String,
+    val roundSize: Int,
+    val practiceMode: Boolean
+)
+
 @Composable
 private fun SnapWordRoot(
     app: SnapWordApp,
@@ -192,11 +210,14 @@ private fun SnapWordRoot(
     onUseClipboard: () -> Unit,
     onDismissClipboard: () -> Unit,
     startRouteExtra: String?,
-    onConsumeStartRoute: () -> Unit
+    onConsumeStartRoute: () -> Unit,
+    incomingVocaboltUri: android.net.Uri?,
+    onConsumeVocaboltUri: () -> Unit
 ) {
     val container = app.container
     val prefs = container.prefs
     val repo = container.repository
+    val packRepo = container.packRepository
     val settings by prefs.settings.collectAsStateWithLifecycle()
 
     val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
@@ -226,6 +247,9 @@ private fun SnapWordRoot(
     var editingWordId by rememberSaveable { mutableStateOf<Long?>(null) }
     val editingWord by libraryVm.editingWord.collectAsStateWithLifecycle()
     var pendingSessionIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var pendingPackSession by remember { mutableStateOf<PackSessionLaunch?>(null) }
+    var pendingPackEntries by remember { mutableStateOf<List<com.snapword.app.domain.WordEntry>?>(null) }
+    var pendingPackFile by remember { mutableStateOf<com.snapword.app.domain.VocaboltFile.PackFile?>(null) }
     var librarySelectionPrompt by remember { mutableStateOf(false) }
 
     LaunchedEffect(showAddSheet, editingWordId) {
@@ -271,6 +295,37 @@ private fun SnapWordRoot(
         }
     }
 
+    LaunchedEffect(incomingVocaboltUri) {
+        val uri = incomingVocaboltUri ?: return@LaunchedEffect
+        onConsumeVocaboltUri()
+        runCatching {
+            val bytes = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                app.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw IllegalStateException("Dosya okunamadı.")
+            }
+            val decoded = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.snapword.app.domain.PackTextParser.decodePackBytes(bytes)
+            }
+            com.snapword.app.domain.BackupManager.parseVocaboltFile(decoded)
+        }.onSuccess { parsed ->
+            when (parsed) {
+                is com.snapword.app.domain.VocaboltFile.PackFile -> {
+                    pendingPackFile = parsed
+                    navigateTab(MainActivity.ROUTE_PACKS)
+                }
+                is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
+                    com.snapword.app.data.local.AndroidSafetyBackup.createIfNonEmpty(app, repo, packRepo)
+                    val statsRes = repo.importBackup(parsed.backup)
+                    val pCount = packRepo.importPacksFromBackup(parsed.backup.packs)
+                    val pSuffix = if (pCount > 0) ", $pCount paket" else ""
+                    showToastMessage("İçe aktarıldı: ${statsRes.added} yeni, ${statsRes.updated} güncel$pSuffix.")
+                }
+            }
+        }.onFailure {
+            showToastMessage(it.message ?: "Dosya açılamadı.")
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -302,6 +357,7 @@ private fun SnapWordRoot(
                             undoTimerJob?.cancel()
                             snackbarHostState.currentSnackbarData?.dismiss()
                             pendingSessionIds = emptySet()
+                            pendingPackSession = null
                             navController.navigate(MainActivity.ROUTE_SESSION)
                         },
                         onPickWords = {
@@ -330,7 +386,7 @@ private fun SnapWordRoot(
                             showAddSheet = true
                         },
                         onOpenLibrary = { navigateTab(MainActivity.ROUTE_LIBRARY) },
-                        onOpenSettings = { navigateTab(MainActivity.ROUTE_SETTINGS) },
+                        onOpenSettings = { navController.navigate(MainActivity.ROUTE_SETTINGS) },
                         onDismissBanner = { prefs.setFreeBannerDismissed(true) }
                     )
                 }
@@ -397,7 +453,15 @@ private fun SnapWordRoot(
                                 undoTimerJob?.cancel()
                                 snackbarHostState.currentSnackbarData?.dismiss()
                                 pendingSessionIds = ids
+                                pendingPackSession = null
                                 navController.navigate(MainActivity.ROUTE_SESSION)
+                            }
+                        },
+                        onCreatePackFromSelected = { ids ->
+                            if (ids.isNotEmpty()) {
+                                val picked = libraryWords.filter { it.id in ids }
+                                pendingPackEntries = picked
+                                navigateTab(MainActivity.ROUTE_PACKS)
                             }
                         },
                         onDeleteWordsWithUndo = { ids ->
@@ -424,6 +488,28 @@ private fun SnapWordRoot(
                     )
                 }
 
+                composable(MainActivity.ROUTE_PACKS) {
+                    com.snapword.app.ui.screens.PacksScreen(
+                        packRepository = packRepo,
+                        wordRepository = repo,
+                        offlineDictionary = container.offlineDictionary,
+                        prefs = prefs,
+                        pendingCreateEntries = pendingPackEntries,
+                        onConsumeCreateEntries = { pendingPackEntries = null },
+                        pendingPackFile = pendingPackFile,
+                        onConsumePendingPackFile = { pendingPackFile = null },
+                        onStartPackStudy = { packId, packName, roundSize, practiceMode ->
+                            undoTimerJob?.cancel()
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            pendingSessionIds = emptySet()
+                            pendingPackSession = PackSessionLaunch(packId, packName, roundSize, practiceMode)
+                            navController.navigate(MainActivity.ROUTE_SESSION)
+                        },
+                        onOpenSettings = { navController.navigate(MainActivity.ROUTE_SETTINGS) },
+                        onShowMessage = ::showToastMessage
+                    )
+                }
+
                 composable(MainActivity.ROUTE_STATS) {
                     StatsScreen(
                         stats = stats,
@@ -438,14 +524,30 @@ private fun SnapWordRoot(
                         repository = repo,
                         offlineDictionary = container.offlineDictionary,
                         onSpeakSample = { speaker.speak(it) },
-                        onShowMessage = ::showToastMessage
+                        onShowMessage = ::showToastMessage,
+                        packRepository = packRepo,
+                        onOpenPackFromFile = { pf ->
+                            pendingPackFile = pf
+                            navigateTab(MainActivity.ROUTE_PACKS)
+                        },
+                        onBack = { navController.popBackStack() }
                     )
                 }
 
                 composable(MainActivity.ROUTE_SESSION) {
                     val selectedForRun = remember { pendingSessionIds }
+                    val packForRun = remember { pendingPackSession }
                     val vm: DailySessionViewModel = viewModel(
-                        factory = DailySessionViewModel.factory(repo, prefs, selectedForRun)
+                        factory = DailySessionViewModel.factory(
+                            repository = repo,
+                            prefs = prefs,
+                            initialSelectedIds = selectedForRun,
+                            packRepository = packRepo,
+                            initialPackId = packForRun?.packId,
+                            initialPackName = packForRun?.packName,
+                            initialPackRoundSize = packForRun?.roundSize ?: 10,
+                            initialPackPracticeMode = packForRun?.practiceMode ?: false
+                        )
                     )
                     DailySessionScreen(
                         viewModel = vm,
@@ -454,6 +556,7 @@ private fun SnapWordRoot(
                         onSpeak = { speaker.speak(it) },
                         onBack = {
                             pendingSessionIds = emptySet()
+                            pendingPackSession = null
                             navController.popBackStack()
                         }
                     )
@@ -498,6 +601,7 @@ private fun SnapWordRoot(
                 navigateTab(startRouteExtra)
             } else {
                 pendingSessionIds = emptySet()
+                pendingPackSession = null
                 navController.navigate(startRouteExtra) { launchSingleTop = true }
             }
             onConsumeStartRoute()

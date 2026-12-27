@@ -5,8 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.popup.LookupController
 import com.snapword.app.ui.screens.DailySessionController
@@ -55,6 +57,7 @@ sealed interface BulkUndoAction {
 enum class DesktopTab(val label: String) {
     TODAY("Bugün"),
     LIBRARY("Defter"),
+    PACKS("Paketler"),
     STATS("İstatistik"),
     SETTINGS("Ayarlar")
 }
@@ -71,13 +74,18 @@ class DesktopAppState(
     val prefs = DesktopPrefsStore(paths.settingsFile, secretStore)
     val store = SqliteWordStore(paths.dbFile)
     val dictionary = DesktopOfflineDictionary(paths.dictDir)
-    val repository = WordRepository(store = store, txRunner = store)
+    val packRepository = PackRepository(store = store, txRunner = store)
+    val repository = WordRepository(
+        store = store,
+        txRunner = store,
+        extraStreakDaysFlow = store.observePackReviewDays()
+    )
     val speaker = DesktopSpeaker(
         speechRateProvider = { prefs.settings.value.speechRate },
         onError = { showToast(it) }
     )
     val enrichScheduler = DesktopEnrichScheduler(scope, repository, prefs)
-    val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir)
+    val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir, packRepository = packRepository)
 
     val hotkeyManager = WindowsHotkeyManager(
         initialSpec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec(),
@@ -142,6 +150,9 @@ class DesktopAppState(
     var libraryFocusRequest by mutableStateOf(0)
     var librarySelectionModeRequest by mutableStateOf(false)
     var selectedLibraryWordId by mutableStateOf<Long?>(null)
+    var selectedPackId by mutableStateOf<Long?>(null)
+    var pendingCreatePackEntries by mutableStateOf<List<WordEntry>?>(null)
+    var pendingPackImportFile by mutableStateOf<VocaboltFile.PackFile?>(null)
     var statusMessage by mutableStateOf<String?>(null)
     var pendingUndo by mutableStateOf<BulkUndoAction?>(null)
         private set
@@ -276,6 +287,26 @@ class DesktopAppState(
         selectedTab = DesktopTab.TODAY
         sessionActive = true
         sessionController.startSelected(ids)
+    }
+
+    fun startPackSession(packId: Long, packName: String, roundSize: Int, practiceMode: Boolean) {
+        showPendingUndo(null)
+        selectedTab = DesktopTab.TODAY
+        sessionActive = true
+        sessionController.startPack(
+            packRepository = packRepository,
+            packId = packId,
+            packName = packName,
+            roundSize = roundSize,
+            practiceMode = practiceMode
+        )
+    }
+
+    fun openCreatePackFromSelection(entries: List<WordEntry>) {
+        if (entries.isEmpty()) return
+        pendingCreatePackEntries = entries
+        selectedPackId = null
+        selectedTab = DesktopTab.PACKS
     }
 
     fun exitDailySession() {

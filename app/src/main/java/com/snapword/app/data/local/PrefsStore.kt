@@ -31,7 +31,8 @@ data class AppSettings(
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
     val backupError: String = "",
-    val mlKitOfflineTranslate: Boolean = false
+    val mlKitOfflineTranslate: Boolean = false,
+    val packRoundSize: Int = 10
 )
 
 class PrefsStore(
@@ -81,7 +82,8 @@ class PrefsStore(
             backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
             lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
             backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty(),
-            mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false)
+            mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false),
+            packRoundSize = sp.getInt(KEY_PACK_ROUND_SIZE, 10).let { if (it == 0 || it == 10 || it == 20) it else 10 }
         )
     }
 
@@ -213,6 +215,12 @@ class PrefsStore(
         _settings.update { it.copy(mlKitOfflineTranslate = enabled) }
     }
 
+    fun setPackRoundSize(size: Int) {
+        val valid = if (size == 0 || size == 10 || size == 20) size else 10
+        sp.edit().putInt(KEY_PACK_ROUND_SIZE, valid).apply()
+        _settings.update { it.copy(packRoundSize = valid) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -235,6 +243,7 @@ class PrefsStore(
         private const val KEY_LAST_BACKUP_AT = "last_backup_at"
         private const val KEY_BACKUP_ERROR = "backup_error"
         private const val KEY_MLKIT_OFFLINE_TRANSLATE = "mlkit_offline_translate"
+        private const val KEY_PACK_ROUND_SIZE = "pack_round_size"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

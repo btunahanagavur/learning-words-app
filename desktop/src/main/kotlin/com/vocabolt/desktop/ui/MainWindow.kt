@@ -300,6 +300,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                                 when (tab) {
                                     DesktopTab.TODAY -> TodayDesktopScreen(appState)
                                     DesktopTab.LIBRARY -> LibraryDesktopScreen(appState)
+                                    DesktopTab.PACKS -> com.vocabolt.desktop.ui.screens.PacksDesktopScreen(appState)
                                     DesktopTab.STATS -> StatsDesktopScreen(appState)
                                     DesktopTab.SETTINGS -> SettingsDesktopScreen(appState)
                                 }

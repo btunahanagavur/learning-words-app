@@ -451,6 +451,16 @@ compose.desktop {
         android:supportsRtl="true"
         android:theme="@style/Theme.SnapWord">
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
@@ -459,6 +469,16 @@ compose.desktop {
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.vocabolt" />
+                <data android:host="*" />
             </intent-filter>
         </activity>
 
@@ -1441,14 +1461,63 @@ data class BackupReview(
     val ease: Double = Srs.DEFAULT_EASE
 )
 
+data class BackupPackWord(
+    val word: String,
+    val meaning: String = "",
+    val phonetic: String = "",
+    val partOfSpeech: String = "",
+    val exampleSource: String = "",
+    val exampleTarget: String = "",
+    val position: Int = 0,
+    val srsInterval: Int = 0,
+    val srsEase: Double = Srs.DEFAULT_EASE,
+    val srsReps: Int = 0,
+    val dueAt: Long = 0L,
+    val lastReviewedAt: Long = 0L,
+    val learned: Boolean = false,
+    val correctCount: Int = 0,
+    val wrongCount: Int = 0
+)
+
+data class BackupPackReview(
+    val wordKey: String,
+    val reviewedAt: Long,
+    val correct: Boolean
+)
+
+data class BackupPack(
+    val name: String,
+    val srcLang: String = "en",
+    val dstLang: String = "tr",
+    val createdAt: Long = 0L,
+    val words: List<BackupPackWord> = emptyList(),
+    val reviews: List<BackupPackReview> = emptyList()
+)
+
 data class ParsedBackup(
     val words: List<WordEntry>,
-    val reviews: List<BackupReview> = emptyList()
+    val reviews: List<BackupReview> = emptyList(),
+    val packs: List<BackupPack> = emptyList()
 )
+
+sealed interface VocaboltFile {
+    data class PackFile(
+        val name: String,
+        val srcLang: String,
+        val dstLang: String,
+        val words: List<PackLine>
+    ) : VocaboltFile
+
+    data class NotebookFile(
+        val backup: ParsedBackup
+    ) : VocaboltFile
+}
 
 object BackupManager {
 
-    private const val BACKUP_VERSION = 4
+    private const val BACKUP_VERSION = 5
+    private const val PACK_FORMAT_VERSION = 1
+    const val NEWER_VERSION_ERROR = "Bu dosya daha yeni bir VocaBolt ile oluşturulmuş."
 
     private val VALID_ENRICH_STATES = setOf(
         WordEntry.ENRICH_PENDING,
@@ -1503,19 +1572,100 @@ object BackupManager {
     )
 
     @Serializable
+    private data class BackupPackWordDto(
+        val word: String,
+        val meaning: String = "",
+        val phonetic: String = "",
+        val partOfSpeech: String = "",
+        val exampleSource: String = "",
+        val exampleTarget: String = "",
+        val position: Int = 0,
+        val srsInterval: Int = 0,
+        val srsEase: Double = Srs.DEFAULT_EASE,
+        val srsReps: Int = 0,
+        val dueAt: Long = 0L,
+        val lastReviewedAt: Long = 0L,
+        val learned: Boolean = false,
+        val correctCount: Int = 0,
+        val wrongCount: Int = 0
+    )
+
+    @Serializable
+    private data class BackupPackReviewDto(
+        val wordKey: String,
+        val reviewedAt: Long,
+        val correct: Boolean
+    )
+
+    @Serializable
+    private data class BackupPackDto(
+        val name: String,
+        val srcLang: String = "en",
+        val dstLang: String = "tr",
+        val createdAt: Long = 0L,
+        val words: List<BackupPackWordDto> = emptyList(),
+        val reviews: List<BackupPackReviewDto> = emptyList()
+    )
+
+    @Serializable
     private data class BackupEnvelopeDto(
+        val type: String = "notebook",
         val version: Int = BACKUP_VERSION,
         val exportedAt: Long,
         val words: List<BackupWordDto>,
-        val reviews: List<BackupReviewDto> = emptyList()
+        val reviews: List<BackupReviewDto> = emptyList(),
+        val packs: List<BackupPackDto> = emptyList()
     )
+
+    @Serializable
+    private data class SharedPackWordDto(
+        val word: String,
+        val meaning: String = "",
+        val exampleSource: String = "",
+        val exampleTarget: String = ""
+    )
+
+    @Serializable
+    private data class SharedPackEnvelopeDto(
+        val type: String = "pack",
+        val version: Int = PACK_FORMAT_VERSION,
+        val name: String,
+        val srcLang: String = "en",
+        val dstLang: String = "tr",
+        val words: List<SharedPackWordDto>
+    )
+
+    /**
+     * Başkasıyla paylaşılan .vocabolt paket dosyası (v1).
+     * Kişisel not, bağlam cümlesi, ilerleme, tekrar geçmişi ve API anahtarı içermez.
+     */
+    fun exportPackVocabolt(pack: Pack, words: List<PackWord>): String {
+        val dto = SharedPackEnvelopeDto(
+            type = "pack",
+            version = PACK_FORMAT_VERSION,
+            name = pack.name.trim(),
+            srcLang = pack.srcLang.ifBlank { "en" },
+            dstLang = pack.dstLang.ifBlank { "tr" },
+            words = words.sortedBy { it.position }.map { w ->
+                SharedPackWordDto(
+                    word = w.word,
+                    meaning = w.meaning,
+                    exampleSource = w.exampleSource,
+                    exampleTarget = w.exampleTarget
+                )
+            }
+        )
+        return prettyJson.encodeToString(dto)
+    }
 
     fun exportJson(
         words: List<WordEntry>,
         reviews: List<BackupReview> = emptyList(),
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        packs: List<BackupPack> = emptyList()
     ): String {
         val dto = BackupEnvelopeDto(
+            type = "notebook",
             version = BACKUP_VERSION,
             exportedAt = now,
             words = words.map { w ->
@@ -1557,16 +1707,107 @@ object BackupManager {
                     prevInterval = r.prevInterval,
                     ease = r.ease
                 )
+            },
+            packs = packs.map { p ->
+                BackupPackDto(
+                    name = p.name,
+                    srcLang = p.srcLang,
+                    dstLang = p.dstLang,
+                    createdAt = p.createdAt,
+                    words = p.words.map { pw ->
+                        BackupPackWordDto(
+                            word = pw.word,
+                            meaning = pw.meaning,
+                            phonetic = pw.phonetic,
+                            partOfSpeech = pw.partOfSpeech,
+                            exampleSource = pw.exampleSource,
+                            exampleTarget = pw.exampleTarget,
+                            position = pw.position,
+                            srsInterval = pw.srsInterval,
+                            srsEase = pw.srsEase,
+                            srsReps = pw.srsReps,
+                            dueAt = pw.dueAt,
+                            lastReviewedAt = pw.lastReviewedAt,
+                            learned = pw.learned,
+                            correctCount = pw.correctCount,
+                            wrongCount = pw.wrongCount
+                        )
+                    },
+                    reviews = p.reviews.map { r ->
+                        BackupPackReviewDto(
+                            wordKey = r.wordKey,
+                            reviewedAt = r.reviewedAt,
+                            correct = r.correct
+                        )
+                    }
+                )
             }
         )
         return prettyJson.encodeToString(dto)
     }
 
-    /** v1/v2/v3/v4 nesne (`{ "words": [...], "reviews": [...] }`) veya doğrudan dizi (`[...]`) JSON yedeğini okur. */
+    /** Tek "Dosya aç" girişi: .vocabolt veya .json içeriğinden türü ve sürümü kendisi algılar. */
+    fun parseVocaboltFile(raw: String, now: Long = System.currentTimeMillis()): VocaboltFile {
+        val trimmed = raw.trim().removePrefix("\uFEFF")
+        val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
+            .getOrElse { throw IllegalArgumentException("Geçersiz VocaBolt dosyası.") }
+        if (element is JsonArray) {
+            return VocaboltFile.NotebookFile(parseBackup(trimmed, now))
+        }
+        val obj = element as? JsonObject
+            ?: throw IllegalArgumentException("Geçersiz VocaBolt dosyası.")
+        val type = obj.optRawString("type").lowercase()
+        val version = obj.optInt("version", 1)
+
+        return when (type) {
+            "pack" -> {
+                if (version > PACK_FORMAT_VERSION) {
+                    throw IllegalArgumentException(NEWER_VERSION_ERROR)
+                }
+                val name = obj.optRawString("name").ifBlank { "Paket" }
+                val srcLang = obj.optRawString("srcLang").ifBlank { "en" }
+                val dstLang = obj.optRawString("dstLang").ifBlank { "tr" }
+                val wordsArr = obj["words"] as? JsonArray
+                    ?: throw IllegalArgumentException("Paket dosyasında 'words' alanı bulunamadı.")
+                val words = wordsArr.mapNotNull { item ->
+                    val wObj = item as? JsonObject ?: return@mapNotNull null
+                    val word = wObj.optRawString("word").trim()
+                    if (word.isEmpty()) return@mapNotNull null
+                    PackLine(
+                        word = word,
+                        meaning = wObj.optRawString("meaning").ifBlank { wObj.optRawString("turkish") },
+                        example = wObj.optRawString("exampleSource").ifBlank { wObj.optRawString("exampleEn") },
+                        exampleMeaning = wObj.optRawString("exampleTarget").ifBlank { wObj.optRawString("exampleTr") }
+                    )
+                }
+                VocaboltFile.PackFile(name = name, srcLang = srcLang, dstLang = dstLang, words = words)
+            }
+            "", "notebook" -> {
+                if (version > BACKUP_VERSION) {
+                    throw IllegalArgumentException(NEWER_VERSION_ERROR)
+                }
+                VocaboltFile.NotebookFile(parseBackup(trimmed, now))
+            }
+            else -> throw IllegalArgumentException(NEWER_VERSION_ERROR)
+        }
+    }
+
+    /** v1/v2/v3/v4/v5 nesne (`{ "words": [...], "reviews": [...], "packs": [...] }`) veya doğrudan dizi (`[...]`) JSON yedeğini okur. */
     fun parseBackup(json: String, now: Long = System.currentTimeMillis()): ParsedBackup {
         val trimmed = json.trim().removePrefix("\uFEFF")
         val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
             .getOrElse { throw IllegalArgumentException("Geçersiz JSON yedek dosyası.") }
+
+        if (element is JsonObject) {
+            val type = element.optRawString("type").lowercase()
+            if (type.isNotEmpty() && type != "notebook") {
+                throw IllegalArgumentException(NEWER_VERSION_ERROR)
+            }
+            val version = element.optInt("version", 1)
+            if (version > BACKUP_VERSION) {
+                throw IllegalArgumentException(NEWER_VERSION_ERROR)
+            }
+        }
 
         val legacy = (element as? JsonObject)?.optInt("version", 1)?.let { it < 3 } ?: true
 
@@ -1646,10 +1887,80 @@ object BackupManager {
             }
         }
 
-        return ParsedBackup(words = words, reviews = reviews)
+        val packs = mutableListOf<BackupPack>()
+        val packsArr = if (element is JsonObject) element["packs"] as? JsonArray else null
+        if (packsArr != null) {
+            for (item in packsArr) {
+                val pObj = item as? JsonObject ?: continue
+                val name = pObj.optRawString("name").trim()
+                if (name.isEmpty()) continue
+                val srcLang = pObj.optRawString("srcLang").ifBlank { "en" }
+                val dstLang = pObj.optRawString("dstLang").ifBlank { "tr" }
+                val createdAt = pObj.optLong("createdAt", now)
+                val pwArr = pObj["words"] as? JsonArray
+                val pwList = mutableListOf<BackupPackWord>()
+                if (pwArr != null) {
+                    pwArr.forEachIndexed { idx, wItem ->
+                        val wObj = wItem as? JsonObject ?: return@forEachIndexed
+                        val word = wObj.optRawString("word").trim()
+                        if (word.isEmpty()) return@forEachIndexed
+                        val ease = wObj.optDouble("srsEase", Srs.DEFAULT_EASE)
+                            .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
+                        pwList.add(
+                            BackupPackWord(
+                                word = word,
+                                meaning = wObj.optRawString("meaning").ifBlank { wObj.optRawString("turkish") },
+                                phonetic = wObj.optRawString("phonetic"),
+                                partOfSpeech = wObj.optRawString("partOfSpeech"),
+                                exampleSource = wObj.optRawString("exampleSource"),
+                                exampleTarget = wObj.optRawString("exampleTarget"),
+                                position = wObj.optInt("position", idx).coerceAtLeast(0),
+                                srsInterval = wObj.optInt("srsInterval", 0).coerceAtLeast(0),
+                                srsEase = ease,
+                                srsReps = wObj.optInt("srsReps", 0).coerceAtLeast(0),
+                                dueAt = wObj.optLong("dueAt", 0L),
+                                lastReviewedAt = wObj.optLong("lastReviewedAt", 0L),
+                                learned = wObj.optBoolean("learned", false),
+                                correctCount = wObj.optInt("correctCount", 0).coerceAtLeast(0),
+                                wrongCount = wObj.optInt("wrongCount", 0).coerceAtLeast(0)
+                            )
+                        )
+                    }
+                }
+                val prArr = pObj["reviews"] as? JsonArray
+                val prList = mutableListOf<BackupPackReview>()
+                if (prArr != null) {
+                    for (rItem in prArr) {
+                        val rObj = rItem as? JsonObject ?: continue
+                        val wordKey = rObj.optRawString("wordKey").trim()
+                        val reviewedAt = rObj.optLong("reviewedAt", 0L)
+                        if (wordKey.isEmpty() || reviewedAt <= 0L) continue
+                        prList.add(
+                            BackupPackReview(
+                                wordKey = wordKey,
+                                reviewedAt = reviewedAt,
+                                correct = rObj.optBoolean("correct", false)
+                            )
+                        )
+                    }
+                }
+                packs.add(
+                    BackupPack(
+                        name = name,
+                        srcLang = srcLang,
+                        dstLang = dstLang,
+                        createdAt = createdAt,
+                        words = pwList,
+                        reviews = prList
+                    )
+                )
+            }
+        }
+
+        return ParsedBackup(words = words, reviews = reviews, packs = packs)
     }
 
-    /** v1/v2/v3/v4 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
+    /** v1/v2/v3/v4/v5 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
     fun parseJson(json: String, now: Long = System.currentTimeMillis()): List<WordEntry> =
         parseBackup(json, now).words
 
@@ -2579,6 +2890,7 @@ import com.snapword.app.domain.status
 import com.snapword.app.domain.statusCounts
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.StudySource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -2587,6 +2899,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -2610,14 +2923,16 @@ private data class StatsLists(
 
 private data class StatsReviews(
     val daily: List<DailyReviewStat>,
-    val creationDays: List<String>
+    val creationDays: List<String>,
+    val extraStreakDays: List<String>
 )
 
 class WordRepository(
     private val store: WordStore,
     private val txRunner: TransactionRunner = DirectTransactionRunner,
-    private val onWidgetRefresh: () -> Unit = {}
-) {
+    private val onWidgetRefresh: () -> Unit = {},
+    private val extraStreakDaysFlow: Flow<List<String>> = flowOf(emptyList())
+) : StudySource {
     fun observeAllWords(): Flow<List<WordEntry>> = store.observeAllWords()
 
     fun observeById(id: Long): Flow<WordEntry?> = store.observeById(id)
@@ -2707,9 +3022,10 @@ class WordRepository(
 
         val reviewsFlow = combine(
             store.observeDailyReviewStats(),
-            store.observeWordCreationDays()
-        ) { daily, creationDays ->
-            StatsReviews(daily = daily, creationDays = creationDays)
+            store.observeWordCreationDays(),
+            extraStreakDaysFlow
+        ) { daily, creationDays, extraStreakDays ->
+            StatsReviews(daily = daily, creationDays = creationDays, extraStreakDays = extraStreakDays)
         }
 
         return combine(countsFlow, listsFlow, reviewsFlow) { counts, lists, reviews ->
@@ -2727,6 +3043,10 @@ class WordRepository(
                 activeDays.add(day)
             }
             for (dayStr in reviews.creationDays) {
+                runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
+            }
+            // Paket çalışması yalnızca günlük seriyi korur; başka hiçbir günlük sayıyı değiştirmez.
+            for (dayStr in reviews.extraStreakDays) {
                 runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
             }
 
@@ -2762,7 +3082,7 @@ class WordRepository(
     }
 
     /** Bugün ilk kez çalışılan kelime sayısı; günlük yeni kelime sınırı buna göre işler. */
-    suspend fun countIntroducedToday(now: Long = System.currentTimeMillis()): Int =
+    override suspend fun countIntroducedToday(now: Long): Int =
         store.observeIntroducedSince(startOfDay(now)).first()
 
     /** Ana sayfa ve widget için oturum özeti (`dailyNewLimit == 0` sınırsız). */
@@ -2794,7 +3114,7 @@ class WordRepository(
     suspend fun findByWord(word: String): WordEntry? =
         store.findByWordLower(SearchFold.normalizeKey(word))
 
-    suspend fun getById(id: Long): WordEntry? = store.getById(id)
+    override suspend fun getById(id: Long): WordEntry? = store.getById(id)
 
     suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long> =
         store.getPendingWordIds(before, limit)
@@ -2803,7 +3123,7 @@ class WordRepository(
         txRunner.run { store.requeueFailed() }
     }
 
-    suspend fun getAllWordsOnce(): List<WordEntry> =
+    override suspend fun getAllWordsOnce(): List<WordEntry> =
         store.getAllWordsOnce()
 
     suspend fun getDueWordsOnce(now: Long = System.currentTimeMillis()): List<WordEntry> =
@@ -3231,7 +3551,7 @@ class WordRepository(
     fun observeAllWordIds(): Flow<Set<Long>> =
         store.observeAllWords().map { list -> list.mapTo(HashSet()) { it.id } }
 
-    suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
+    override suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
             val now = System.currentTimeMillis()
             // Kelime bu arada silindiyse sahipsiz inceleme kaydı oluşturma
@@ -4466,6 +4786,68 @@ object GeminiTranslator {
         story.copy(usedModel = usedModel)
     }
 
+    /**
+     * Paket önizlemesinde anlamı eksik kelimeleri 20'şerli gruplarla Gemini'ye sorar.
+     * Ücretsiz çeviri sunucusuna ASLA istek atmaz.
+     */
+    suspend fun translateBatch(
+        words: List<String>,
+        apiKey: String,
+        model: String,
+        client: OkHttpClient = HttpClientFactory.client
+    ): Map<String, com.snapword.app.domain.PackLine> = withContext(Dispatchers.IO) {
+        val cleanKey = apiKey.trim()
+        if (cleanKey.isEmpty()) {
+            throw LookupException("Eksikleri doldurmak için Ayarlar'dan Gemini API anahtarı ekle.", isConfigError = true)
+        }
+        val cleanModel = sanitizeModel(model)
+        val uniqueWords = words.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { com.snapword.app.domain.SearchFold.normalizeKey(it) }
+        val result = LinkedHashMap<String, com.snapword.app.domain.PackLine>()
+        for (chunk in uniqueWords.chunked(20)) {
+            val wordsJson = buildJsonArray { chunk.forEach { add(JsonPrimitive(it)) } }.toString()
+            val prompt = """
+                Aşağıdaki İngilizce kelime veya ifadeleri Türkçeye çevir.
+                Yalnızca geçerli bir JSON dizisi döndür, markdown veya açıklama ekleme.
+                Her öğe şu alanlara sahip olsun: "word", "meaning" (kısa ve en yaygın 1-3 Türkçe karşılık), "example" (kısa İngilizce örnek cümle), "exampleMeaning" (örnek cümlenin Türkçesi).
+                Liste: $wordsJson
+            """.trimIndent()
+            val (parsed, _) = callWithFallback(
+                prompt = prompt,
+                apiKey = cleanKey,
+                preferredModel = cleanModel,
+                initialThinkingLevel = "MINIMAL",
+                client = client,
+                parse = { text ->
+                    val stripped = stripThoughtTags(text)
+                        .removePrefix("```json")
+                        .removePrefix("```")
+                        .removeSuffix("```")
+                        .trim()
+                    val start = stripped.indexOf('[')
+                    val end = stripped.lastIndexOf(']')
+                    val slice = if (start >= 0 && end > start) stripped.substring(start, end + 1) else stripped
+                    val arr = json.parseToJsonElement(slice).jsonArray
+                    arr.mapNotNull { el ->
+                        val obj = el.jsonObject
+                        val w = obj.optString("word").trim()
+                        val m = obj.optString("meaning").trim()
+                        if (w.isEmpty() || m.isEmpty()) return@mapNotNull null
+                        com.snapword.app.domain.PackLine(
+                            word = w,
+                            meaning = m,
+                            example = obj.optString("example").trim(),
+                            exampleMeaning = obj.optString("exampleMeaning").trim()
+                        )
+                    }
+                }
+            )
+            for (line in parsed) {
+                result[com.snapword.app.domain.SearchFold.normalizeKey(line.word)] = line
+            }
+        }
+        result
+    }
+
     suspend fun testConnection(
         apiKey: String,
         model: String,
@@ -5480,15 +5862,18 @@ object EnrichExecutor {
 ```kotlin
 package com.snapword.app.ui.screens
 
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.study.AnswerChecker
+import com.snapword.app.domain.study.PackStudySource
 import com.snapword.app.domain.study.Question
 import com.snapword.app.domain.study.QuestionFactory
 import com.snapword.app.domain.study.QuestionKind
 import com.snapword.app.domain.study.SessionItem
 import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.StudySource
 import com.snapword.app.domain.study.Verdict
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -5526,7 +5911,9 @@ data class DailySessionUiState(
     val firstTryCorrect: Int = 0,
     val newWords: Int = 0,
     val struggled: List<WordEntry> = emptyList(),
-    val customSelection: Boolean = false
+    val customSelection: Boolean = false,
+    val packName: String? = null,
+    val practiceMode: Boolean = false
 )
 
 class DailySessionController(
@@ -5543,6 +5930,7 @@ class DailySessionController(
 
     private val queue = ArrayDeque<SessionItem>()
     private var factory = QuestionFactory(emptyList())
+    private var activeSource: StudySource = repository
     private var current: SessionItem? = null
     private var alreadyKnown = false
     private var job: Job? = null
@@ -5551,7 +5939,7 @@ class DailySessionController(
         if (autoStart) start()
     }
 
-    fun start() = begin(customSelection = false) { words, cfg ->
+    fun start() = begin(source = repository, customSelection = false, packName = null, practiceMode = false) { words, cfg ->
         val now = clock()
         val newLeft = SessionPlanner.newLeftToday(cfg.dailyNewLimit, repository.countIntroducedToday(now))
         SessionPlanner.plan(words, now, newLeft, cfg.size)
@@ -5559,28 +5947,72 @@ class DailySessionController(
 
     fun startSelected(ids: Set<Long>) {
         if (ids.isEmpty()) return
-        begin(customSelection = true) { _, _ ->
+        begin(source = repository, customSelection = true, packName = null, practiceMode = false) { _, _ ->
             repository.requeueWords(ids)
             val refreshed = repository.getAllWordsOnce()
             SessionPlanner.planForSelected(refreshed, ids)
         }
     }
 
+    /**
+     * Kelime paketini mevcut çalışma ekranında başlatır.
+     * Normal modda önce tekrarı gelenler, ardından listedeki sırayla yeni kelimeler gelir.
+     * `practiceMode = true` ("Yine de çalış") rastgele kelime sorar ve tekrar tarihlerini değiştirmez.
+     */
+    fun startPack(
+        packRepository: PackRepository,
+        packId: Long,
+        packName: String,
+        roundSize: Int,
+        practiceMode: Boolean = false
+    ) {
+        val packSource = PackStudySource(
+            packRepository = packRepository,
+            packId = packId,
+            practiceMode = practiceMode,
+            clock = clock
+        )
+        begin(
+            source = packSource,
+            customSelection = true,
+            packName = packName,
+            practiceMode = practiceMode
+        ) { _, _ ->
+            val packWords = packRepository.getPackWordsOnce(packId)
+            val now = clock()
+            val selected = if (practiceMode) {
+                packWords.shuffled(random)
+            } else {
+                val dueSeen = packWords.filter { !it.isUnseen && it.dueAt <= now }.sortedBy { it.dueAt }
+                val unseen = packWords.filter { it.isUnseen }.sortedBy { it.position }
+                dueSeen + unseen
+            }
+            val limited = if (roundSize > 0) selected.take(roundSize) else selected
+            limited.map { SessionItem(it.toWordEntry(), isNew = it.isUnseen) }
+        }
+    }
+
     private fun begin(
+        source: StudySource,
         customSelection: Boolean,
+        packName: String?,
+        practiceMode: Boolean,
         buildPlan: suspend (List<WordEntry>, SessionConfig) -> List<SessionItem>
     ) {
         job?.cancel()
+        activeSource = source
         job = scope.launch {
             _state.value = DailySessionUiState(
                 questionSeq = _state.value.questionSeq,
-                customSelection = customSelection
+                customSelection = customSelection,
+                packName = packName,
+                practiceMode = practiceMode
             )
             guarded {
                 val cfg = config()
-                val words = repository.getAllWordsOnce()
+                val words = source.getAllWordsOnce()
                 val items = buildPlan(words, cfg)
-                val latestWords = if (customSelection) repository.getAllWordsOnce() else words
+                val latestWords = if (customSelection && packName == null) source.getAllWordsOnce() else words
                 factory = QuestionFactory(latestWords, cfg.typingEnabled, random)
                 queue.clear()
                 queue.addAll(items)
@@ -5645,7 +6077,7 @@ class DailySessionController(
         val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
         job = scope.launch {
             guarded {
-                val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
+                val updated = withContext(NonCancellable) { activeSource.applyReview(item.entry, grade) }
                 record(item, updated, grade)
                 showNext()
             }
@@ -5670,7 +6102,7 @@ class DailySessionController(
         val item = current ?: return
         val grade = SessionPlanner.gradeFor(verdict, s.hintShown, alreadyKnown)
         guarded {
-            val updated = withContext(NonCancellable) { repository.applyReview(item.entry, grade) }
+            val updated = withContext(NonCancellable) { activeSource.applyReview(item.entry, grade) }
             record(item, updated, grade)
             showNext()
         }
@@ -5702,7 +6134,7 @@ class DailySessionController(
                 _state.update { it.copy(loading = false, finished = true, question = null, verdict = null) }
                 return
             }
-            val row = repository.getById(item.entry.id)
+            val row = activeSource.getById(item.entry.id)
             if (row == null || row.suspended) {
                 _state.update { it.copy(planned = (it.planned - 1).coerceAtLeast(0)) }
                 continue
@@ -6980,10 +7412,12 @@ import android.content.Context
 import androidx.room.withTransaction
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.local.RoomPackStore
 import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.local.SecretStore
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.data.remote.AndroidMlKitTranslator
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
@@ -7002,14 +7436,22 @@ class AppContainer(context: Context) {
     val mlKitTranslator: AndroidMlKitTranslator by lazy {
         AndroidMlKitTranslator(enabledProvider = { prefs.settings.value.mlKitOfflineTranslate })
     }
+    private val txRunner: TransactionRunner by lazy {
+        object : TransactionRunner {
+            override suspend fun <T> run(block: suspend () -> T): T =
+                database.withTransaction { block() }
+        }
+    }
+    val packStore: RoomPackStore by lazy { RoomPackStore(database) }
+    val packRepository: PackRepository by lazy {
+        PackRepository(store = packStore, txRunner = txRunner)
+    }
     val repository: WordRepository by lazy {
         WordRepository(
             store = RoomWordStore(database.wordDao()),
-            txRunner = object : TransactionRunner {
-                override suspend fun <T> run(block: suspend () -> T): T =
-                    database.withTransaction { block() }
-            },
-            onWidgetRefresh = { WordWidgetProvider.requestUpdate(appContext) }
+            txRunner = txRunner,
+            onWidgetRefresh = { WordWidgetProvider.requestUpdate(appContext) },
+            extraStreakDaysFlow = packStore.observePackReviewDays()
         )
     }
     val translationPipeline: TranslationPipeline by lazy {
@@ -7236,12 +7678,20 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [WordEntity::class, WordFtsEntity::class, ReviewLogEntity::class],
-    version = 3,
+    entities = [
+        WordEntity::class,
+        WordFtsEntity::class,
+        ReviewLogEntity::class,
+        PackEntity::class,
+        PackWordEntity::class,
+        PackReviewEntity::class
+    ],
+    version = 4,
     exportSchema = true
 )
 abstract class SnapWordDatabase : RoomDatabase() {
     abstract fun wordDao(): WordDao
+    abstract fun packDao(): PackDao
 
     companion object {
         private const val DB_NAME = "snapword.db"
@@ -7272,6 +7722,39 @@ abstract class SnapWordDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS packs (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL,
+                        src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL)
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS pack_words (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_id INTEGER NOT NULL, position INTEGER NOT NULL,
+                        word TEXT NOT NULL, word_key TEXT NOT NULL, meaning TEXT NOT NULL,
+                        phonetic TEXT NOT NULL, part_of_speech TEXT NOT NULL,
+                        example_source TEXT NOT NULL, example_target TEXT NOT NULL,
+                        srs_interval INTEGER NOT NULL, srs_ease REAL NOT NULL, srs_reps INTEGER NOT NULL,
+                        due_at INTEGER NOT NULL, last_reviewed_at INTEGER NOT NULL, learned INTEGER NOT NULL,
+                        correct_count INTEGER NOT NULL, wrong_count INTEGER NOT NULL)
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_pack_words_pack_id_word_key ON pack_words (pack_id, word_key)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS pack_reviews (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_word_id INTEGER NOT NULL,
+                        reviewed_at INTEGER NOT NULL, correct INTEGER NOT NULL)
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_pack_reviews_reviewed_at ON pack_reviews (reviewed_at)")
+            }
+        }
+
         @Volatile
         private var instance: SnapWordDatabase? = null
 
@@ -7282,7 +7765,7 @@ abstract class SnapWordDatabase : RoomDatabase() {
                     SnapWordDatabase::class.java,
                     DB_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }
@@ -7915,7 +8398,8 @@ data class AppSettings(
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
     val backupError: String = "",
-    val mlKitOfflineTranslate: Boolean = false
+    val mlKitOfflineTranslate: Boolean = false,
+    val packRoundSize: Int = 10
 )
 
 class PrefsStore(
@@ -7965,7 +8449,8 @@ class PrefsStore(
             backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
             lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
             backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty(),
-            mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false)
+            mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false),
+            packRoundSize = sp.getInt(KEY_PACK_ROUND_SIZE, 10).let { if (it == 0 || it == 10 || it == 20) it else 10 }
         )
     }
 
@@ -8097,6 +8582,12 @@ class PrefsStore(
         _settings.update { it.copy(mlKitOfflineTranslate = enabled) }
     }
 
+    fun setPackRoundSize(size: Int) {
+        val valid = if (size == 0 || size == 10 || size == 20) size else 10
+        sp.edit().putInt(KEY_PACK_ROUND_SIZE, valid).apply()
+        _settings.update { it.copy(packRoundSize = valid) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -8119,6 +8610,7 @@ class PrefsStore(
         private const val KEY_LAST_BACKUP_AT = "last_backup_at"
         private const val KEY_BACKUP_ERROR = "backup_error"
         private const val KEY_MLKIT_OFFLINE_TRANSLATE = "mlkit_offline_translate"
+        private const val KEY_PACK_ROUND_SIZE = "pack_round_size"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS
@@ -8486,9 +8978,10 @@ class AutoBackupWorker(
         if (folder.isBlank()) return@withContext Result.success()
         try {
             val words = container.repository.getAllWordsOnce()
+            val packs = container.packRepository.exportPacksForBackup()
             // Boş defter eski, dolu yedeklerin yerini almasın.
-            if (words.isEmpty()) return@withContext Result.success()
-            val json = BackupManager.exportJson(words, container.repository.getBackupReviewsOnce())
+            if (words.isEmpty() && packs.isEmpty()) return@withContext Result.success()
+            val json = BackupManager.exportJson(words, container.repository.getBackupReviewsOnce(), packs = packs)
             writeVerified(applicationContext.contentResolver, Uri.parse(folder), json, words.size)
             prefs.setBackupSuccess(System.currentTimeMillis())
             Result.success()
@@ -9621,14 +10114,15 @@ private data class BottomTab(val route: String, val label: String)
 private val BOTTOM_TABS = listOf(
     BottomTab(MainActivity.ROUTE_STUDY, "Bugün"),
     BottomTab(MainActivity.ROUTE_LIBRARY, "Defter"),
-    BottomTab(MainActivity.ROUTE_STATS, "İstatistik"),
-    BottomTab(MainActivity.ROUTE_SETTINGS, "Ayarlar")
+    BottomTab(MainActivity.ROUTE_PACKS, "Paketler"),
+    BottomTab(MainActivity.ROUTE_STATS, "İstatistik")
 )
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var speaker: Speaker
     private var pendingStartRoute by mutableStateOf<String?>(null)
+    private var pendingVocaboltUri by mutableStateOf<android.net.Uri?>(null)
     private var clipboardReady by mutableStateOf(false)
     private var lastClipTimestamp by mutableStateOf(0L)
     private var dismissedClipTimestamp by mutableStateOf(-1L)
@@ -9642,6 +10136,9 @@ class MainActivity : ComponentActivity() {
         // P0-4 & P0-5: Only honor start_route on fresh launch and whitelist allowed routes
         if (savedInstanceState == null) {
             pendingStartRoute = sanitizeStartRoute(intent?.getStringExtra(EXTRA_START_ROUTE))
+            if (intent?.action == Intent.ACTION_VIEW && intent.data != null) {
+                pendingVocaboltUri = intent.data
+            }
         }
 
         setContent {
@@ -9671,7 +10168,9 @@ class MainActivity : ComponentActivity() {
                         clipboardReady = false
                     },
                     startRouteExtra = pendingStartRoute,
-                    onConsumeStartRoute = { pendingStartRoute = null }
+                    onConsumeStartRoute = { pendingStartRoute = null },
+                    incomingVocaboltUri = pendingVocaboltUri,
+                    onConsumeVocaboltUri = { pendingVocaboltUri = null }
                 )
             }
         }
@@ -9693,6 +10192,9 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         sanitizeStartRoute(intent.getStringExtra(EXTRA_START_ROUTE))?.let { pendingStartRoute = it }
+        if (intent.action == Intent.ACTION_VIEW && intent.data != null) {
+            pendingVocaboltUri = intent.data
+        }
     }
 
     override fun onDestroy() {
@@ -9704,6 +10206,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_START_ROUTE = "start_route"
         const val ROUTE_STUDY = "study"
         const val ROUTE_LIBRARY = "library"
+        const val ROUTE_PACKS = "packs"
         const val ROUTE_STATS = "stats"
         const val ROUTE_SETTINGS = "settings"
         const val ROUTE_FLASHCARDS = "flashcards"
@@ -9714,6 +10217,7 @@ class MainActivity : ComponentActivity() {
         private val VALID_START_ROUTES = setOf(
             ROUTE_STUDY,
             ROUTE_LIBRARY,
+            ROUTE_PACKS,
             ROUTE_STATS,
             ROUTE_SETTINGS,
             ROUTE_FLASHCARDS,
@@ -9727,6 +10231,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private data class PackSessionLaunch(
+    val packId: Long,
+    val packName: String,
+    val roundSize: Int,
+    val practiceMode: Boolean
+)
+
 @Composable
 private fun SnapWordRoot(
     app: SnapWordApp,
@@ -9735,11 +10246,14 @@ private fun SnapWordRoot(
     onUseClipboard: () -> Unit,
     onDismissClipboard: () -> Unit,
     startRouteExtra: String?,
-    onConsumeStartRoute: () -> Unit
+    onConsumeStartRoute: () -> Unit,
+    incomingVocaboltUri: android.net.Uri?,
+    onConsumeVocaboltUri: () -> Unit
 ) {
     val container = app.container
     val prefs = container.prefs
     val repo = container.repository
+    val packRepo = container.packRepository
     val settings by prefs.settings.collectAsStateWithLifecycle()
 
     val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
@@ -9769,6 +10283,9 @@ private fun SnapWordRoot(
     var editingWordId by rememberSaveable { mutableStateOf<Long?>(null) }
     val editingWord by libraryVm.editingWord.collectAsStateWithLifecycle()
     var pendingSessionIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var pendingPackSession by remember { mutableStateOf<PackSessionLaunch?>(null) }
+    var pendingPackEntries by remember { mutableStateOf<List<com.snapword.app.domain.WordEntry>?>(null) }
+    var pendingPackFile by remember { mutableStateOf<com.snapword.app.domain.VocaboltFile.PackFile?>(null) }
     var librarySelectionPrompt by remember { mutableStateOf(false) }
 
     LaunchedEffect(showAddSheet, editingWordId) {
@@ -9814,6 +10331,37 @@ private fun SnapWordRoot(
         }
     }
 
+    LaunchedEffect(incomingVocaboltUri) {
+        val uri = incomingVocaboltUri ?: return@LaunchedEffect
+        onConsumeVocaboltUri()
+        runCatching {
+            val bytes = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                app.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw IllegalStateException("Dosya okunamadı.")
+            }
+            val decoded = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.snapword.app.domain.PackTextParser.decodePackBytes(bytes)
+            }
+            com.snapword.app.domain.BackupManager.parseVocaboltFile(decoded)
+        }.onSuccess { parsed ->
+            when (parsed) {
+                is com.snapword.app.domain.VocaboltFile.PackFile -> {
+                    pendingPackFile = parsed
+                    navigateTab(MainActivity.ROUTE_PACKS)
+                }
+                is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
+                    com.snapword.app.data.local.AndroidSafetyBackup.createIfNonEmpty(app, repo, packRepo)
+                    val statsRes = repo.importBackup(parsed.backup)
+                    val pCount = packRepo.importPacksFromBackup(parsed.backup.packs)
+                    val pSuffix = if (pCount > 0) ", $pCount paket" else ""
+                    showToastMessage("İçe aktarıldı: ${statsRes.added} yeni, ${statsRes.updated} güncel$pSuffix.")
+                }
+            }
+        }.onFailure {
+            showToastMessage(it.message ?: "Dosya açılamadı.")
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -9845,6 +10393,7 @@ private fun SnapWordRoot(
                             undoTimerJob?.cancel()
                             snackbarHostState.currentSnackbarData?.dismiss()
                             pendingSessionIds = emptySet()
+                            pendingPackSession = null
                             navController.navigate(MainActivity.ROUTE_SESSION)
                         },
                         onPickWords = {
@@ -9873,7 +10422,7 @@ private fun SnapWordRoot(
                             showAddSheet = true
                         },
                         onOpenLibrary = { navigateTab(MainActivity.ROUTE_LIBRARY) },
-                        onOpenSettings = { navigateTab(MainActivity.ROUTE_SETTINGS) },
+                        onOpenSettings = { navController.navigate(MainActivity.ROUTE_SETTINGS) },
                         onDismissBanner = { prefs.setFreeBannerDismissed(true) }
                     )
                 }
@@ -9940,7 +10489,15 @@ private fun SnapWordRoot(
                                 undoTimerJob?.cancel()
                                 snackbarHostState.currentSnackbarData?.dismiss()
                                 pendingSessionIds = ids
+                                pendingPackSession = null
                                 navController.navigate(MainActivity.ROUTE_SESSION)
+                            }
+                        },
+                        onCreatePackFromSelected = { ids ->
+                            if (ids.isNotEmpty()) {
+                                val picked = libraryWords.filter { it.id in ids }
+                                pendingPackEntries = picked
+                                navigateTab(MainActivity.ROUTE_PACKS)
                             }
                         },
                         onDeleteWordsWithUndo = { ids ->
@@ -9967,6 +10524,28 @@ private fun SnapWordRoot(
                     )
                 }
 
+                composable(MainActivity.ROUTE_PACKS) {
+                    com.snapword.app.ui.screens.PacksScreen(
+                        packRepository = packRepo,
+                        wordRepository = repo,
+                        offlineDictionary = container.offlineDictionary,
+                        prefs = prefs,
+                        pendingCreateEntries = pendingPackEntries,
+                        onConsumeCreateEntries = { pendingPackEntries = null },
+                        pendingPackFile = pendingPackFile,
+                        onConsumePendingPackFile = { pendingPackFile = null },
+                        onStartPackStudy = { packId, packName, roundSize, practiceMode ->
+                            undoTimerJob?.cancel()
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            pendingSessionIds = emptySet()
+                            pendingPackSession = PackSessionLaunch(packId, packName, roundSize, practiceMode)
+                            navController.navigate(MainActivity.ROUTE_SESSION)
+                        },
+                        onOpenSettings = { navController.navigate(MainActivity.ROUTE_SETTINGS) },
+                        onShowMessage = ::showToastMessage
+                    )
+                }
+
                 composable(MainActivity.ROUTE_STATS) {
                     StatsScreen(
                         stats = stats,
@@ -9981,14 +10560,30 @@ private fun SnapWordRoot(
                         repository = repo,
                         offlineDictionary = container.offlineDictionary,
                         onSpeakSample = { speaker.speak(it) },
-                        onShowMessage = ::showToastMessage
+                        onShowMessage = ::showToastMessage,
+                        packRepository = packRepo,
+                        onOpenPackFromFile = { pf ->
+                            pendingPackFile = pf
+                            navigateTab(MainActivity.ROUTE_PACKS)
+                        },
+                        onBack = { navController.popBackStack() }
                     )
                 }
 
                 composable(MainActivity.ROUTE_SESSION) {
                     val selectedForRun = remember { pendingSessionIds }
+                    val packForRun = remember { pendingPackSession }
                     val vm: DailySessionViewModel = viewModel(
-                        factory = DailySessionViewModel.factory(repo, prefs, selectedForRun)
+                        factory = DailySessionViewModel.factory(
+                            repository = repo,
+                            prefs = prefs,
+                            initialSelectedIds = selectedForRun,
+                            packRepository = packRepo,
+                            initialPackId = packForRun?.packId,
+                            initialPackName = packForRun?.packName,
+                            initialPackRoundSize = packForRun?.roundSize ?: 10,
+                            initialPackPracticeMode = packForRun?.practiceMode ?: false
+                        )
                     )
                     DailySessionScreen(
                         viewModel = vm,
@@ -9997,6 +10592,7 @@ private fun SnapWordRoot(
                         onSpeak = { speaker.speak(it) },
                         onBack = {
                             pendingSessionIds = emptySet()
+                            pendingPackSession = null
                             navController.popBackStack()
                         }
                     )
@@ -10041,6 +10637,7 @@ private fun SnapWordRoot(
                 navigateTab(startRouteExtra)
             } else {
                 pendingSessionIds = emptySet()
+                pendingPackSession = null
                 navController.navigate(startRouteExtra) { launchSingleTop = true }
             }
             onConsumeStartRoute()
@@ -10151,18 +10748,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.random.Random
 
 /**
- * Günlük tekrar oturumu ve seçili kelimelerle oturum.
+ * Günlük tekrar oturumu, seçili kelimelerle oturum ve kelime paketi oturumu.
  * Asıl mantık `:core` içindeki [DailySessionController]'da.
  */
 class DailySessionViewModel(
     repository: WordRepository,
     config: () -> SessionConfig,
     initialSelectedIds: Set<Long> = emptySet(),
+    packRepository: PackRepository? = null,
+    initialPackId: Long? = null,
+    initialPackName: String? = null,
+    initialPackRoundSize: Int = 10,
+    initialPackPracticeMode: Boolean = false,
     clock: () -> Long = System::currentTimeMillis,
     random: Random = Random.Default
 ) : ViewModel() {
@@ -10173,11 +10776,19 @@ class DailySessionViewModel(
         config = config,
         clock = clock,
         random = random,
-        autoStart = initialSelectedIds.isEmpty()
+        autoStart = initialSelectedIds.isEmpty() && initialPackId == null
     )
 
     init {
-        if (initialSelectedIds.isNotEmpty()) {
+        if (initialPackId != null && packRepository != null) {
+            controller.startPack(
+                packRepository = packRepository,
+                packId = initialPackId,
+                packName = initialPackName.orEmpty().ifBlank { "Paket" },
+                roundSize = initialPackRoundSize,
+                practiceMode = initialPackPracticeMode
+            )
+        } else if (initialSelectedIds.isNotEmpty()) {
             controller.startSelected(initialSelectedIds)
         }
     }
@@ -10200,7 +10811,12 @@ class DailySessionViewModel(
         fun factory(
             repository: WordRepository,
             prefs: PrefsStore,
-            initialSelectedIds: Set<Long> = emptySet()
+            initialSelectedIds: Set<Long> = emptySet(),
+            packRepository: PackRepository? = null,
+            initialPackId: Long? = null,
+            initialPackName: String? = null,
+            initialPackRoundSize: Int = 10,
+            initialPackPracticeMode: Boolean = false
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -10211,7 +10827,12 @@ class DailySessionViewModel(
                             val s = prefs.settings.value
                             SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
                         },
-                        initialSelectedIds = initialSelectedIds
+                        initialSelectedIds = initialSelectedIds,
+                        packRepository = packRepository,
+                        initialPackId = initialPackId,
+                        initialPackName = initialPackName,
+                        initialPackRoundSize = initialPackRoundSize,
+                        initialPackPracticeMode = initialPackPracticeMode
                     ) as T
             }
     }
@@ -10695,6 +11316,7 @@ fun LibraryScreen(
     onPauseWords: (Set<Long>) -> Unit,
     onAddTagToWords: (Set<Long>, String) -> Unit,
     onStudySelected: (Set<Long>) -> Unit,
+    onCreatePackFromSelected: (Set<Long>) -> Unit = {},
     onDeleteWordsWithUndo: (Set<Long>) -> Unit,
     onEditWord: (WordEntry) -> Unit,
     onOpenAdd: () -> Unit
@@ -10972,6 +11594,13 @@ fun LibraryScreen(
                                 bulkMenuOpen = false
                                 tagInput = ""
                                 tagDialogOpen = true
+                            })
+                            DropdownMenuItem(text = { Text("Paket oluştur") }, onClick = {
+                                bulkMenuOpen = false
+                                val ids = selectedIds
+                                selectedIds = emptySet()
+                                selectionMode = false
+                                onCreatePackFromSelected(ids)
                             })
                             DropdownMenuItem(text = { Text("Tekrarda sorma") }, onClick = {
                                 bulkMenuOpen = false
@@ -11898,6 +12527,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Bolt
@@ -11972,7 +12602,10 @@ fun SettingsScreen(
     repository: WordRepository,
     offlineDictionary: OfflineDictionary,
     onSpeakSample: (String) -> Unit,
-    onShowMessage: (String) -> Unit
+    onShowMessage: (String) -> Unit,
+    packRepository: com.snapword.app.data.repository.PackRepository? = null,
+    onOpenPackFromFile: (com.snapword.app.domain.VocaboltFile.PackFile) -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -12011,7 +12644,68 @@ fun SettingsScreen(
         }
     }
 
-    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization; T4: includes reviews)
+    val exportVocaboltLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val words = repository.getAllWordsOnce()
+                val reviews = repository.getBackupReviewsOnce()
+                val packs = packRepository?.exportPacksForBackup().orEmpty()
+                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews, packs = packs) }
+                words.size to packs.size
+            }.onSuccess { (wordCount, packCount) ->
+                val pSuffix = if (packCount > 0) " ve $packCount paket" else ""
+                onShowMessage("$wordCount kelime$pSuffix .vocabolt olarak kaydedildi.")
+            }.onFailure { onShowMessage("Taşıma hatası: ${it.localizedMessage}") }
+        }
+    }
+
+    val openVocaboltLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val raw = withContext(Dispatchers.IO) {
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: throw IOException("Dosya okuma akışı açılamadı.")
+                    com.snapword.app.domain.PackTextParser.decodePackBytes(bytes)
+                }
+                BackupManager.parseVocaboltFile(raw)
+            }.onSuccess { file ->
+                when (file) {
+                    is com.snapword.app.domain.VocaboltFile.PackFile -> onOpenPackFromFile(file)
+                    is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
+                        runCatching {
+                            if (packRepository != null) {
+                                com.snapword.app.data.local.AndroidSafetyBackup.createIfNonEmpty(context, repository, packRepository)
+                            }
+                            val stats = repository.importBackup(file.backup)
+                            val pCount = packRepository?.importPacksFromBackup(file.backup.packs) ?: 0
+                            if (file.backup.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
+                                prefs.settings.value.onlineEnrichment
+                            ) {
+                                EnrichSweepWorker.enqueue(context, includeRecent = true)
+                            }
+                            stats to pCount
+                        }.onSuccess { (stats, pCount) ->
+                            val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
+                            val pSuffix = if (pCount > 0) ", $pCount paket" else ""
+                            onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.")
+                        }.onFailure {
+                            onShowMessage("Dosya içe aktarılamadı: ${it.localizedMessage}")
+                        }
+                    }
+                }
+            }.onFailure {
+                onShowMessage(it.message ?: "Dosya okunamadı.")
+            }
+        }
+    }
+
+    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization; T4: includes reviews; v5: includes packs)
     val exportJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
@@ -12020,7 +12714,8 @@ fun SettingsScreen(
             runCatching {
                 val words = repository.getAllWordsOnce()
                 val reviews = repository.getBackupReviewsOnce()
-                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews) }
+                val packs = packRepository?.exportPacksForBackup().orEmpty()
+                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews, packs = packs) }
                 words.size to reviews.size
             }.onSuccess { (wordCount, reviewCount) ->
                 val msg = if (reviewCount > 0) {
@@ -12033,7 +12728,7 @@ fun SettingsScreen(
         }
     }
 
-    // Import JSON (S4: read & parse on Dispatchers.IO; T4: restores reviews; P2: triggers sweep for PENDING)
+    // Import JSON (S4: read & parse on Dispatchers.IO; T4: restores reviews; P2: triggers sweep for PENDING; v5: safety backup + packs)
     val importJsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -12046,18 +12741,23 @@ fun SettingsScreen(
                     val raw = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                     BackupManager.parseBackup(raw)
                 }
+                if (packRepository != null) {
+                    com.snapword.app.data.local.AndroidSafetyBackup.createIfNonEmpty(context, repository, packRepository)
+                }
                 val stats = repository.importBackup(parsed)
+                val pCount = packRepository?.importPacksFromBackup(parsed.packs) ?: 0
                 if (parsed.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
                     prefs.settings.value.onlineEnrichment
                 ) {
                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                 }
-                stats
-            }.onSuccess { stats ->
+                stats to pCount
+            }.onSuccess { (stats, pCount) ->
                 val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
-                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix.")
+                val pSuffix = if (pCount > 0) ", $pCount paket" else ""
+                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.")
             }.onFailure {
-                onShowMessage("JSON okunamadı: ${it.localizedMessage}")
+                onShowMessage(it.message ?: "JSON okunamadı: ${it.localizedMessage}")
             }
         }
     }
@@ -12100,10 +12800,24 @@ fun SettingsScreen(
             .padding(top = 12.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "Ayarlar",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Geri",
+                        tint = colors.text
+                    )
+                }
+            }
+            Text(
+                text = "Ayarlar",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
 
         CrashLogCard()
         SessionSettingsCard(settings = settings, prefs = prefs)
@@ -12570,6 +13284,21 @@ fun SettingsScreen(
         SnapCard(contentPadding = PaddingValues(16.dp)) {
             SectionHeader(icon = Icons.Rounded.Backup, title = "Yedekle ve İçe Aktar")
             Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileButton(
+                    onClick = { exportVocaboltLauncher.launch("vocabolt_defter.vocabolt") },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Defterimi taşı")
+                }
+                TactileSecondaryButton(
+                    onClick = { openVocaboltLauncher.launch(arrayOf("*/*")) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Dosya aç")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileSecondaryButton(
                     onClick = { exportJsonLauncher.launch("vocabolt_backup.json") },
@@ -15327,7 +16056,7 @@ class SnapWordDatabaseMigrationTest {
 
         // Opening via Room executes MIGRATION_1_2 -> MIGRATION_2_3 AND Room's strict onValidateSchema()!
         val migratedDb = Room.databaseBuilder(ctx, SnapWordDatabase::class.java, dbName)
-            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3)
+            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3, SnapWordDatabase.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
         try {
@@ -15404,7 +16133,7 @@ class SnapWordDatabaseMigrationTest {
         }
 
         val migratedDb = Room.databaseBuilder(ctx, SnapWordDatabase::class.java, dbName)
-            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3)
+            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3, SnapWordDatabase.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
         try {
@@ -15567,6 +16296,41 @@ class SnapWordDatabaseMigrationTest {
             val hit = dict.lookup(probe)
             assertTrue("Expected offline hit for '$probe'", hit != null && hit.turkish.isNotBlank())
         }
+    }
+
+    @Test
+    fun migration3To4CreatesPackTablesAndPreservesWords() {
+        val dbName = "mig3to4.db"
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        context.deleteDatabase(dbName)
+        val helper = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory().create(
+            androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbName)
+                .callback(object : androidx.sqlite.db.SupportSQLiteOpenHelper.Callback(3) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL(
+                            "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')"
+                        )
+                        db.execSQL("INSERT INTO words (word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr, synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count, created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at, last_reviewed_at, correct_count, wrong_count) VALUES ('anchor','anchor','','isim','çapa','','','','','B1','','','anchor capa',0,1,1000,1000,0,2.5,0,1000,0,0,0)")
+                    }
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+                })
+                .build()
+        )
+        val rawDb = helper.writableDatabase
+        SnapWordDatabase.MIGRATION_3_4.migrate(rawDb)
+        rawDb.execSQL("INSERT INTO packs (name, src_lang, dst_lang, created_at) VALUES ('Elektronik', 'en', 'tr', 1000)")
+        rawDb.query("SELECT word FROM words").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("anchor", c.getString(0))
+        }
+        rawDb.query("SELECT name FROM packs").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("Elektronik", c.getString(0))
+        }
+        rawDb.close()
+        helper.close()
+        context.deleteDatabase(dbName)
     }
 }
 ```
@@ -15954,9 +16718,13 @@ class DesktopPaths(val rootDir: File = defaultRootDir()) {
 package com.vocabolt.desktop.data
 
 import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.PackStore
 import com.snapword.app.data.local.ReviewRecord
 import com.snapword.app.data.local.WordStore
 import com.snapword.app.data.repository.TransactionRunner
+import com.snapword.app.domain.Pack
+import com.snapword.app.domain.PackReview
+import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
@@ -15980,14 +16748,14 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 
 /**
- * Room v3 şemasının (`3.json`) SQLite JDBC karşılığı.
+ * Room v4 şemasının SQLite JDBC karşılığı.
  * Tek bağlantı + re-entrant `TxContext` + `Mutex` ile güvenli eşzamanlı yazma,
  * `dataVersion` sayacı ile reaktif Flow güncellemeleri sağlar.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SqliteWordStore(
     private val dbFile: File?
-) : WordStore, TransactionRunner, Closeable {
+) : WordStore, PackStore, TransactionRunner, Closeable {
 
     private class TxContext : CoroutineContext.Element {
         override val key: CoroutineContext.Key<TxContext> get() = Key
@@ -16030,7 +16798,24 @@ class SqliteWordStore(
             when {
                 version == 0 -> {
                     SCHEMA_STATEMENTS.forEach { st.execute(it) }
+                    PACK_SCHEMA_STATEMENTS.forEach { st.execute(it) }
                     st.execute("PRAGMA user_version = $SCHEMA_VERSION")
+                }
+                version == 3 -> {
+                    if (dbFile != null && dbFile.exists()) {
+                        runCatching { st.execute("PRAGMA wal_checkpoint(TRUNCATE)") }
+                        val backupFile = File("${dbFile.absolutePath}.v3.bak")
+                        dbFile.copyTo(backupFile, overwrite = true)
+                    }
+                    st.execute("BEGIN IMMEDIATE")
+                    try {
+                        PACK_SCHEMA_STATEMENTS.forEach { st.execute(it) }
+                        st.execute("PRAGMA user_version = $SCHEMA_VERSION")
+                        st.execute("COMMIT")
+                    } catch (t: Throwable) {
+                        runCatching { st.execute("ROLLBACK") }
+                        throw t
+                    }
                 }
                 version == SCHEMA_VERSION -> Unit
                 version > SCHEMA_VERSION -> throw IllegalStateException(
@@ -16456,6 +17241,285 @@ class SqliteWordStore(
         }
     }
 
+    // --- PackStore (v4) ---
+
+    override fun observePacks(): Flow<List<Pack>> = observeQuery { conn ->
+        conn.queryList("SELECT * FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+    }
+
+    override fun observePackWords(packId: Long): Flow<List<PackWord>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT * FROM pack_words WHERE pack_id = ? ORDER BY position ASC, id ASC",
+            packId
+        ) { it.toPackWord() }
+    }
+
+    override fun observeAllPackWords(): Flow<List<PackWord>> = observeQuery { conn ->
+        conn.queryList("SELECT * FROM pack_words ORDER BY pack_id ASC, position ASC, id ASC") { it.toPackWord() }
+    }
+
+    override fun observePackReviewDays(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT DISTINCT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS d FROM pack_reviews ORDER BY d DESC"
+        ) { it.getString(1).orEmpty() }.filter { it.isNotEmpty() }
+    }
+
+    override suspend fun getPacksOnce(): List<Pack> = withDb { conn ->
+        conn.queryList("SELECT * FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+    }
+
+    override suspend fun getPackById(id: Long): Pack? = withDb { conn ->
+        conn.queryOne("SELECT * FROM packs WHERE id = ? LIMIT 1", id) { it.toPack() }
+    }
+
+    override suspend fun findPackByName(name: String): Pack? = withDb { conn ->
+        conn.queryOne("SELECT * FROM packs WHERE name = ? LIMIT 1", name) { it.toPack() }
+    }
+
+    override suspend fun insertPack(pack: Pack): Long = withDb(isWrite = true) { conn ->
+        conn.executeUpdate(
+            "INSERT INTO packs (name, src_lang, dst_lang, created_at) VALUES (?, ?, ?, ?)",
+            pack.name.trim(),
+            pack.srcLang.ifBlank { "en" },
+            pack.dstLang.ifBlank { "tr" },
+            pack.createdAt
+        )
+        conn.lastInsertRowId()
+    }
+
+    override suspend fun updatePackName(packId: Long, name: String) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate("UPDATE packs SET name = ? WHERE id = ?", name.trim(), packId)
+        }
+    }
+
+    override suspend fun deletePackCascade(packId: Long) {
+        run {
+            withDb(isWrite = true) { conn ->
+                conn.executeUpdate(
+                    "DELETE FROM pack_reviews WHERE pack_word_id IN (SELECT id FROM pack_words WHERE pack_id = ?)",
+                    packId
+                )
+                conn.executeUpdate("DELETE FROM pack_words WHERE pack_id = ?", packId)
+                conn.executeUpdate("DELETE FROM packs WHERE id = ?", packId)
+            }
+        }
+    }
+
+    override suspend fun getPackWordsOnce(packId: Long): List<PackWord> = withDb { conn ->
+        conn.queryList(
+            "SELECT * FROM pack_words WHERE pack_id = ? ORDER BY position ASC, id ASC",
+            packId
+        ) { it.toPackWord() }
+    }
+
+    override suspend fun getPackWordById(id: Long): PackWord? = withDb { conn ->
+        conn.queryOne("SELECT * FROM pack_words WHERE id = ? LIMIT 1", id) { it.toPackWord() }
+    }
+
+    override suspend fun findPackWordByKey(packId: Long, wordKey: String): PackWord? = withDb { conn ->
+        conn.queryOne(
+            "SELECT * FROM pack_words WHERE pack_id = ? AND word_key = ? LIMIT 1",
+            packId,
+            wordKey
+        ) { it.toPackWord() }
+    }
+
+    override suspend fun insertPackWord(word: PackWord): Long = withDb(isWrite = true) { conn ->
+        val changed = conn.executeUpdate(
+            """
+            INSERT OR IGNORE INTO pack_words (
+                pack_id, position, word, word_key, meaning, phonetic, part_of_speech,
+                example_source, example_target, srs_interval, srs_ease, srs_reps,
+                due_at, last_reviewed_at, learned, correct_count, wrong_count
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """.trimIndent(),
+            word.packId,
+            word.position,
+            word.word.trim(),
+            word.wordKey,
+            word.meaning.trim(),
+            word.phonetic.trim(),
+            word.partOfSpeech.trim(),
+            word.exampleSource.trim(),
+            word.exampleTarget.trim(),
+            word.srsInterval,
+            word.srsEase,
+            word.srsReps,
+            word.dueAt,
+            word.lastReviewedAt,
+            if (word.learned) 1 else 0,
+            word.correctCount,
+            word.wrongCount
+        )
+        if (changed > 0) conn.lastInsertRowId() else 0L
+    }
+
+    override suspend fun insertPackWords(words: List<PackWord>) {
+        if (words.isEmpty()) return
+        withDb(isWrite = true) { conn ->
+            conn.prepareStatement(
+                """
+                INSERT OR IGNORE INTO pack_words (
+                    pack_id, position, word, word_key, meaning, phonetic, part_of_speech,
+                    example_source, example_target, srs_interval, srs_ease, srs_reps,
+                    due_at, last_reviewed_at, learned, correct_count, wrong_count
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """.trimIndent()
+            ).use { ps ->
+                for (w in words) {
+                    ps.setLong(1, w.packId)
+                    ps.setInt(2, w.position)
+                    ps.setString(3, w.word.trim())
+                    ps.setString(4, w.wordKey)
+                    ps.setString(5, w.meaning.trim())
+                    ps.setString(6, w.phonetic.trim())
+                    ps.setString(7, w.partOfSpeech.trim())
+                    ps.setString(8, w.exampleSource.trim())
+                    ps.setString(9, w.exampleTarget.trim())
+                    ps.setInt(10, w.srsInterval)
+                    ps.setDouble(11, w.srsEase)
+                    ps.setInt(12, w.srsReps)
+                    ps.setLong(13, w.dueAt)
+                    ps.setLong(14, w.lastReviewedAt)
+                    ps.setInt(15, if (w.learned) 1 else 0)
+                    ps.setInt(16, w.correctCount)
+                    ps.setInt(17, w.wrongCount)
+                    ps.addBatch()
+                }
+                ps.executeBatch()
+            }
+        }
+    }
+
+    override suspend fun updatePackWord(word: PackWord) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate(
+                """
+                UPDATE pack_words
+                SET position = ?, word = ?, word_key = ?, meaning = ?, phonetic = ?, part_of_speech = ?,
+                    example_source = ?, example_target = ?, srs_interval = ?, srs_ease = ?, srs_reps = ?,
+                    due_at = ?, last_reviewed_at = ?, learned = ?, correct_count = ?, wrong_count = ?
+                WHERE id = ?
+                """.trimIndent(),
+                word.position,
+                word.word.trim(),
+                word.wordKey,
+                word.meaning.trim(),
+                word.phonetic.trim(),
+                word.partOfSpeech.trim(),
+                word.exampleSource.trim(),
+                word.exampleTarget.trim(),
+                word.srsInterval,
+                word.srsEase,
+                word.srsReps,
+                word.dueAt,
+                word.lastReviewedAt,
+                if (word.learned) 1 else 0,
+                word.correctCount,
+                word.wrongCount,
+                word.id
+            )
+        }
+    }
+
+    override suspend fun deletePackWordById(id: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate("DELETE FROM pack_reviews WHERE pack_word_id = ?", id)
+            conn.executeUpdate("DELETE FROM pack_words WHERE id = ?", id)
+        }
+    }
+
+    override suspend fun resetPackProgress(packId: Long, now: Long) {
+        run {
+            withDb(isWrite = true) { conn ->
+                conn.executeUpdate(
+                    "DELETE FROM pack_reviews WHERE pack_word_id IN (SELECT id FROM pack_words WHERE pack_id = ?)",
+                    packId
+                )
+                conn.executeUpdate(
+                    """
+                    UPDATE pack_words
+                    SET srs_interval = 0, srs_ease = 2.5, srs_reps = 0, due_at = 0,
+                        last_reviewed_at = 0, learned = 0, correct_count = 0, wrong_count = 0
+                    WHERE pack_id = ?
+                    """.trimIndent(),
+                    packId
+                )
+            }
+        }
+    }
+
+    override suspend fun insertPackReview(review: PackReview): Long = withDb(isWrite = true) { conn ->
+        conn.executeUpdate(
+            "INSERT INTO pack_reviews (pack_word_id, reviewed_at, correct) VALUES (?, ?, ?)",
+            review.packWordId,
+            review.reviewedAt,
+            if (review.correct) 1 else 0
+        )
+        conn.lastInsertRowId()
+    }
+
+    override suspend fun getAllPackReviewsOnce(): List<PackReview> = withDb { conn ->
+        conn.queryList("SELECT * FROM pack_reviews ORDER BY reviewed_at DESC") { it.toPackReview() }
+    }
+
+    override suspend fun getPackReviewsForPackOnce(packId: Long): List<PackReview> = withDb { conn ->
+        conn.queryList(
+            """
+            SELECT pack_reviews.* FROM pack_reviews
+            JOIN pack_words ON pack_words.id = pack_reviews.pack_word_id
+            WHERE pack_words.pack_id = ?
+            ORDER BY pack_reviews.reviewed_at ASC
+            """.trimIndent(),
+            packId
+        ) { it.toPackReview() }
+    }
+
+    override suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int = withDb { conn ->
+        conn.queryInt(
+            "SELECT COUNT(*) FROM pack_reviews WHERE pack_word_id = ? AND reviewed_at = ?",
+            packWordId,
+            reviewedAt
+        )
+    }
+
+    private fun ResultSet.toPack(): Pack = Pack(
+        id = getLong("id"),
+        name = getString("name").orEmpty(),
+        srcLang = getString("src_lang").orEmpty(),
+        dstLang = getString("dst_lang").orEmpty(),
+        createdAt = getLong("created_at")
+    )
+
+    private fun ResultSet.toPackWord(): PackWord = PackWord(
+        id = getLong("id"),
+        packId = getLong("pack_id"),
+        position = getInt("position"),
+        word = getString("word").orEmpty(),
+        wordKey = getString("word_key").orEmpty(),
+        meaning = getString("meaning").orEmpty(),
+        phonetic = getString("phonetic").orEmpty(),
+        partOfSpeech = getString("part_of_speech").orEmpty(),
+        exampleSource = getString("example_source").orEmpty(),
+        exampleTarget = getString("example_target").orEmpty(),
+        srsInterval = getInt("srs_interval"),
+        srsEase = getDouble("srs_ease"),
+        srsReps = getInt("srs_reps"),
+        dueAt = getLong("due_at"),
+        lastReviewedAt = getLong("last_reviewed_at"),
+        learned = getInt("learned") != 0,
+        correctCount = getInt("correct_count"),
+        wrongCount = getInt("wrong_count")
+    )
+
+    private fun ResultSet.toPackReview(): PackReview = PackReview(
+        id = getLong("id"),
+        packWordId = getLong("pack_word_id"),
+        reviewedAt = getLong("reviewed_at"),
+        correct = getInt("correct") != 0
+    )
+
     override fun close() {
         runCatching { connection.close() }
     }
@@ -16624,7 +17688,32 @@ class SqliteWordStore(
         }
 
     companion object {
-        private const val SCHEMA_VERSION = 3
+        private const val SCHEMA_VERSION = 4
+
+        private val PACK_SCHEMA_STATEMENTS = listOf(
+            """
+            CREATE TABLE IF NOT EXISTS packs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL,
+                src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL)
+            """.trimIndent(),
+            """
+            CREATE TABLE IF NOT EXISTS pack_words (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_id INTEGER NOT NULL, position INTEGER NOT NULL,
+                word TEXT NOT NULL, word_key TEXT NOT NULL, meaning TEXT NOT NULL,
+                phonetic TEXT NOT NULL, part_of_speech TEXT NOT NULL,
+                example_source TEXT NOT NULL, example_target TEXT NOT NULL,
+                srs_interval INTEGER NOT NULL, srs_ease REAL NOT NULL, srs_reps INTEGER NOT NULL,
+                due_at INTEGER NOT NULL, last_reviewed_at INTEGER NOT NULL, learned INTEGER NOT NULL,
+                correct_count INTEGER NOT NULL, wrong_count INTEGER NOT NULL)
+            """.trimIndent(),
+            "CREATE UNIQUE INDEX IF NOT EXISTS index_pack_words_pack_id_word_key ON pack_words (pack_id, word_key)",
+            """
+            CREATE TABLE IF NOT EXISTS pack_reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_word_id INTEGER NOT NULL,
+                reviewed_at INTEGER NOT NULL, correct INTEGER NOT NULL)
+            """.trimIndent(),
+            "CREATE INDEX IF NOT EXISTS index_pack_reviews_reviewed_at ON pack_reviews (reviewed_at)"
+        )
 
         // Room 3.json şemasından birebir alındı (FTS4 + içerik senkronizasyon tetikleyicileri dahil).
         private val SCHEMA_STATEMENTS = listOf(
@@ -16963,7 +18052,8 @@ private data class DesktopPrefsDto(
     val backupError: String = "",
     val hotkeySpec: String = HotkeySpec.DEFAULT,
     val launchOnStartup: Boolean = false,
-    val trayNoticeShown: Boolean = false
+    val trayNoticeShown: Boolean = false,
+    val packRoundSize: Int = 10
 )
 
 data class DesktopSettings(
@@ -16987,7 +18077,8 @@ data class DesktopSettings(
     val backupError: String = "",
     val hotkeySpec: String = HotkeySpec.DEFAULT,
     val launchOnStartup: Boolean = false,
-    val trayNoticeShown: Boolean = false
+    val trayNoticeShown: Boolean = false,
+    val packRoundSize: Int = 10
 )
 
 class DesktopPrefsStore(
@@ -17045,7 +18136,8 @@ class DesktopPrefsStore(
             backupError = dto.backupError,
             hotkeySpec = parsedHotkey,
             launchOnStartup = dto.launchOnStartup,
-            trayNoticeShown = dto.trayNoticeShown
+            trayNoticeShown = dto.trayNoticeShown,
+            packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20) dto.packRoundSize else 10
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -17081,7 +18173,8 @@ class DesktopPrefsStore(
             backupError = s.backupError,
             hotkeySpec = s.hotkeySpec,
             launchOnStartup = s.launchOnStartup,
-            trayNoticeShown = s.trayNoticeShown
+            trayNoticeShown = s.trayNoticeShown,
+            packRoundSize = s.packRoundSize
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -17141,6 +18234,9 @@ class DesktopPrefsStore(
     fun setHotkeySpec(spec: String) = updateAndPersist { it.copy(hotkeySpec = spec) }
     fun setLaunchOnStartup(v: Boolean) = updateAndPersist { it.copy(launchOnStartup = v) }
     fun setTrayNoticeShown(v: Boolean) = updateAndPersist { it.copy(trayNoticeShown = v) }
+    fun setPackRoundSize(size: Int) = updateAndPersist {
+        it.copy(packRoundSize = if (size == 0 || size == 10 || size == 20) size else 10)
+    }
 }
 ```
 
@@ -18932,9 +20028,11 @@ class DesktopEnrichScheduler(
 ```kotlin
 package com.vocabolt.desktop.service
 
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ImportStats
+import com.snapword.app.domain.VocaboltFile
 import com.vocabolt.desktop.data.DesktopPrefsStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -18956,7 +20054,8 @@ class DesktopBackupService(
     private val repository: WordRepository,
     private val prefs: DesktopPrefsStore,
     private val safetyBackupDir: File,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val packRepository: PackRepository? = null
 ) {
     private var periodicJob: Job? = null
 
@@ -18979,7 +20078,8 @@ class DesktopBackupService(
     suspend fun exportJsonToFile(target: File): Int = withContext(Dispatchers.IO) {
         val words = repository.getAllWordsOnce()
         val reviews = repository.getBackupReviewsOnce()
-        val content = BackupManager.exportJson(words, reviews, now = clock())
+        val packs = packRepository?.exportPacksForBackup().orEmpty()
+        val content = BackupManager.exportJson(words, reviews, now = clock(), packs = packs)
         writeAtomic(target, content)
         words.size
     }
@@ -19002,8 +20102,21 @@ class DesktopBackupService(
         val parsed = BackupManager.parseBackup(raw, now = clock())
         val safetyFile = createSafetyBackupIfNonEmpty()
         val stats = repository.importBackup(parsed)
+        if (parsed.packs.isNotEmpty()) {
+            packRepository?.importPacksFromBackup(parsed.packs)
+        }
         stats to safetyFile
     }
+
+    suspend fun importNotebookBackup(parsed: com.snapword.app.domain.ParsedBackup): Pair<ImportStats, File?> =
+        withContext(Dispatchers.IO) {
+            val safetyFile = createSafetyBackupIfNonEmpty()
+            val stats = repository.importBackup(parsed)
+            if (parsed.packs.isNotEmpty()) {
+                packRepository?.importPacksFromBackup(parsed.packs)
+            }
+            stats to safetyFile
+        }
 
     suspend fun runAutoBackupIfDue(): Boolean {
         val s = prefs.settings.value
@@ -19024,9 +20137,10 @@ class DesktopBackupService(
         }
         try {
             val words = repository.getAllWordsOnce()
-            if (words.isEmpty()) return@withContext false
+            val packs = packRepository?.exportPacksForBackup().orEmpty()
+            if (words.isEmpty() && packs.isEmpty()) return@withContext false
             val reviews = repository.getBackupReviewsOnce()
-            val payload = BackupManager.exportJson(words, reviews, now = clock())
+            val payload = BackupManager.exportJson(words, reviews, now = clock(), packs = packs)
             writeVerifiedBackup(folder, AUTO_PREFIX, AUTO_NAME_REGEX, payload, words.size)
             prefs.setBackupSuccess(clock())
             true
@@ -19038,12 +20152,13 @@ class DesktopBackupService(
         }
     }
 
-    private suspend fun createSafetyBackupIfNonEmpty(): File? {
+    suspend fun createSafetyBackupIfNonEmpty(): File? {
         val words = repository.getAllWordsOnce()
-        if (words.isEmpty()) return null
+        val packs = packRepository?.exportPacksForBackup().orEmpty()
+        if (words.isEmpty() && packs.isEmpty()) return null
         safetyBackupDir.mkdirs()
         val reviews = repository.getBackupReviewsOnce()
-        val payload = BackupManager.exportJson(words, reviews, now = clock())
+        val payload = BackupManager.exportJson(words, reviews, now = clock(), packs = packs)
         return writeVerifiedBackup(safetyBackupDir, SAFETY_PREFIX, SAFETY_NAME_REGEX, payload, words.size)
     }
 
@@ -19742,8 +20857,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.popup.LookupController
 import com.snapword.app.ui.screens.DailySessionController
@@ -19792,6 +20909,7 @@ sealed interface BulkUndoAction {
 enum class DesktopTab(val label: String) {
     TODAY("Bugün"),
     LIBRARY("Defter"),
+    PACKS("Paketler"),
     STATS("İstatistik"),
     SETTINGS("Ayarlar")
 }
@@ -19808,13 +20926,18 @@ class DesktopAppState(
     val prefs = DesktopPrefsStore(paths.settingsFile, secretStore)
     val store = SqliteWordStore(paths.dbFile)
     val dictionary = DesktopOfflineDictionary(paths.dictDir)
-    val repository = WordRepository(store = store, txRunner = store)
+    val packRepository = PackRepository(store = store, txRunner = store)
+    val repository = WordRepository(
+        store = store,
+        txRunner = store,
+        extraStreakDaysFlow = store.observePackReviewDays()
+    )
     val speaker = DesktopSpeaker(
         speechRateProvider = { prefs.settings.value.speechRate },
         onError = { showToast(it) }
     )
     val enrichScheduler = DesktopEnrichScheduler(scope, repository, prefs)
-    val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir)
+    val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir, packRepository = packRepository)
 
     val hotkeyManager = WindowsHotkeyManager(
         initialSpec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec(),
@@ -19879,6 +21002,9 @@ class DesktopAppState(
     var libraryFocusRequest by mutableStateOf(0)
     var librarySelectionModeRequest by mutableStateOf(false)
     var selectedLibraryWordId by mutableStateOf<Long?>(null)
+    var selectedPackId by mutableStateOf<Long?>(null)
+    var pendingCreatePackEntries by mutableStateOf<List<WordEntry>?>(null)
+    var pendingPackImportFile by mutableStateOf<VocaboltFile.PackFile?>(null)
     var statusMessage by mutableStateOf<String?>(null)
     var pendingUndo by mutableStateOf<BulkUndoAction?>(null)
         private set
@@ -20013,6 +21139,26 @@ class DesktopAppState(
         selectedTab = DesktopTab.TODAY
         sessionActive = true
         sessionController.startSelected(ids)
+    }
+
+    fun startPackSession(packId: Long, packName: String, roundSize: Int, practiceMode: Boolean) {
+        showPendingUndo(null)
+        selectedTab = DesktopTab.TODAY
+        sessionActive = true
+        sessionController.startPack(
+            packRepository = packRepository,
+            packId = packId,
+            packName = packName,
+            roundSize = roundSize,
+            practiceMode = practiceMode
+        )
+    }
+
+    fun openCreatePackFromSelection(entries: List<WordEntry>) {
+        if (entries.isEmpty()) return
+        pendingCreatePackEntries = entries
+        selectedPackId = null
+        selectedTab = DesktopTab.PACKS
     }
 
     fun exitDailySession() {
@@ -20408,6 +21554,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                                 when (tab) {
                                     DesktopTab.TODAY -> TodayDesktopScreen(appState)
                                     DesktopTab.LIBRARY -> LibraryDesktopScreen(appState)
+                                    DesktopTab.PACKS -> com.vocabolt.desktop.ui.screens.PacksDesktopScreen(appState)
                                     DesktopTab.STATS -> StatsDesktopScreen(appState)
                                     DesktopTab.SETTINGS -> SettingsDesktopScreen(appState)
                                 }
@@ -22337,6 +23484,16 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                 }
                             )
                             DropdownMenuItem(
+                                text = { Text("Paket oluştur") },
+                                onClick = {
+                                    bulkMenuOpen = false
+                                    val picked = words.filter { it.id in selectedIds }
+                                    selectedIds = emptySet()
+                                    selectionBannerVisible = false
+                                    appState.openCreatePackFromSelection(picked)
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Tekrarda sorma") },
                                 onClick = {
                                     bulkMenuOpen = false
@@ -23187,7 +24344,41 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
 
             SettingsSection("Aktarma ve yedekleme") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VbButton("JSON dışa aktar", primary = true, onClick = {
+                    VbButton("Defterimi taşı (.vocabolt)", primary = true, onClick = {
+                        chooseSaveFile("vocabolt_defter.vocabolt", "vocabolt", "VocaBolt Dosyası (*.vocabolt)")?.let { file ->
+                            appState.launchAction("Dosya yazılamadı.") {
+                                val count = appState.backupService.exportJsonToFile(file)
+                                appState.showToast("$count kelime ve paketlerin .vocabolt olarak kaydedildi.")
+                            }
+                        }
+                    })
+                    VbButton("Dosya aç", primary = false, onClick = {
+                        chooseOpenFile("vocabolt", "VocaBolt / Yedek (*.vocabolt, *.json)")?.let { file ->
+                            appState.launchAction("Dosya okunamadı.") {
+                                runCatching {
+                                    val raw = file.readText(Charsets.UTF_8)
+                                    val parsed = com.snapword.app.domain.BackupManager.parseVocaboltFile(raw)
+                                    when (parsed) {
+                                        is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
+                                            val (stats, safety) = appState.backupService.importNotebookBackup(parsed.backup)
+                                            val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
+                                            val pCount = parsed.backup.packs.size
+                                            val pSuffix = if (pCount > 0) ", $pCount paket" else ""
+                                            appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar$pSuffix$note.")
+                                        }
+                                        is com.snapword.app.domain.VocaboltFile.PackFile -> {
+                                            appState.pendingPackImportFile = parsed
+                                            appState.selectedTab = com.vocabolt.desktop.ui.DesktopTab.PACKS
+                                        }
+                                    }
+                                }.onFailure {
+                                    if (it is CancellationException) throw it
+                                    appState.showToast(it.message ?: "Dosya okunamadı.")
+                                }
+                            }
+                        }
+                    })
+                    VbButton("JSON dışa aktar", primary = false, onClick = {
                         chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
                             appState.launchAction("Dosya yazılamadı.") {
                                 val count = appState.backupService.exportJsonToFile(file)
@@ -23451,21 +24642,21 @@ class SqliteWordStoreTest {
             assertEquals("resilient", hits.single().word)
         }
 
-        // Bump user_version to 4 directly -> opening must fail and leave version as 4
+        // Bump user_version to 5 directly -> opening must fail and leave version as 5
         DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
-            conn.createStatement().use { it.execute("PRAGMA user_version = 4") }
+            conn.createStatement().use { it.execute("PRAGMA user_version = 5") }
         }
         try {
             SqliteWordStore(file).close()
-            fail("Expected IllegalStateException for schema v4")
+            fail("Expected IllegalStateException for schema v5")
         } catch (e: IllegalStateException) {
-            assertTrue(e.message.orEmpty().contains("v4"))
+            assertTrue(e.message.orEmpty().contains("v5"))
         }
         DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
             val v = conn.createStatement().use { st ->
                 st.executeQuery("PRAGMA user_version").use { rs -> rs.getInt(1) }
             }
-            assertEquals(4, v)
+            assertEquals(5, v)
         }
     }
 
@@ -23875,7 +25066,7 @@ class DesktopBackupServiceTest {
         val safetyDir = temp.newFolder("safety")
         val autoDir = temp.newFolder("auto")
         var clockNow = 1_700_000_000_000L
-        val service = DesktopBackupService(repo, prefs, safetyDir) { clockNow }
+        val service = DesktopBackupService(repo, prefs, safetyDir, clock = { clockNow })
 
         try {
             // Seed existing PC word

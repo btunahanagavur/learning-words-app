@@ -267,7 +267,41 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
 
             SettingsSection("Aktarma ve yedekleme") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VbButton("JSON dışa aktar", primary = true, onClick = {
+                    VbButton("Defterimi taşı (.vocabolt)", primary = true, onClick = {
+                        chooseSaveFile("vocabolt_defter.vocabolt", "vocabolt", "VocaBolt Dosyası (*.vocabolt)")?.let { file ->
+                            appState.launchAction("Dosya yazılamadı.") {
+                                val count = appState.backupService.exportJsonToFile(file)
+                                appState.showToast("$count kelime ve paketlerin .vocabolt olarak kaydedildi.")
+                            }
+                        }
+                    })
+                    VbButton("Dosya aç", primary = false, onClick = {
+                        chooseOpenFile("vocabolt", "VocaBolt / Yedek (*.vocabolt, *.json)")?.let { file ->
+                            appState.launchAction("Dosya okunamadı.") {
+                                runCatching {
+                                    val raw = file.readText(Charsets.UTF_8)
+                                    val parsed = com.snapword.app.domain.BackupManager.parseVocaboltFile(raw)
+                                    when (parsed) {
+                                        is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
+                                            val (stats, safety) = appState.backupService.importNotebookBackup(parsed.backup)
+                                            val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
+                                            val pCount = parsed.backup.packs.size
+                                            val pSuffix = if (pCount > 0) ", $pCount paket" else ""
+                                            appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar$pSuffix$note.")
+                                        }
+                                        is com.snapword.app.domain.VocaboltFile.PackFile -> {
+                                            appState.pendingPackImportFile = parsed
+                                            appState.selectedTab = com.vocabolt.desktop.ui.DesktopTab.PACKS
+                                        }
+                                    }
+                                }.onFailure {
+                                    if (it is CancellationException) throw it
+                                    appState.showToast(it.message ?: "Dosya okunamadı.")
+                                }
+                            }
+                        }
+                    })
+                    VbButton("JSON dışa aktar", primary = false, onClick = {
                         chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
                             appState.launchAction("Dosya yazılamadı.") {
                                 val count = appState.backupService.exportJsonToFile(file)

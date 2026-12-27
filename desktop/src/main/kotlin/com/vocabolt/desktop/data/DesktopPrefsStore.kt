@@ -34,7 +34,8 @@ private data class DesktopPrefsDto(
     val backupError: String = "",
     val hotkeySpec: String = HotkeySpec.DEFAULT,
     val launchOnStartup: Boolean = false,
-    val trayNoticeShown: Boolean = false
+    val trayNoticeShown: Boolean = false,
+    val packRoundSize: Int = 10
 )
 
 data class DesktopSettings(
@@ -58,7 +59,8 @@ data class DesktopSettings(
     val backupError: String = "",
     val hotkeySpec: String = HotkeySpec.DEFAULT,
     val launchOnStartup: Boolean = false,
-    val trayNoticeShown: Boolean = false
+    val trayNoticeShown: Boolean = false,
+    val packRoundSize: Int = 10
 )
 
 class DesktopPrefsStore(
@@ -116,7 +118,8 @@ class DesktopPrefsStore(
             backupError = dto.backupError,
             hotkeySpec = parsedHotkey,
             launchOnStartup = dto.launchOnStartup,
-            trayNoticeShown = dto.trayNoticeShown
+            trayNoticeShown = dto.trayNoticeShown,
+            packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20) dto.packRoundSize else 10
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -152,7 +155,8 @@ class DesktopPrefsStore(
             backupError = s.backupError,
             hotkeySpec = s.hotkeySpec,
             launchOnStartup = s.launchOnStartup,
-            trayNoticeShown = s.trayNoticeShown
+            trayNoticeShown = s.trayNoticeShown,
+            packRoundSize = s.packRoundSize
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -212,4 +216,7 @@ class DesktopPrefsStore(
     fun setHotkeySpec(spec: String) = updateAndPersist { it.copy(hotkeySpec = spec) }
     fun setLaunchOnStartup(v: Boolean) = updateAndPersist { it.copy(launchOnStartup = v) }
     fun setTrayNoticeShown(v: Boolean) = updateAndPersist { it.copy(trayNoticeShown = v) }
+    fun setPackRoundSize(size: Int) = updateAndPersist {
+        it.copy(packRoundSize = if (size == 0 || size == 10 || size == 20) size else 10)
+    }
 }

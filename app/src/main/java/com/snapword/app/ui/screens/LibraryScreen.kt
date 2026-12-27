@@ -100,6 +100,7 @@ fun LibraryScreen(
     onPauseWords: (Set<Long>) -> Unit,
     onAddTagToWords: (Set<Long>, String) -> Unit,
     onStudySelected: (Set<Long>) -> Unit,
+    onCreatePackFromSelected: (Set<Long>) -> Unit = {},
     onDeleteWordsWithUndo: (Set<Long>) -> Unit,
     onEditWord: (WordEntry) -> Unit,
     onOpenAdd: () -> Unit
@@ -377,6 +378,13 @@ fun LibraryScreen(
                                 bulkMenuOpen = false
                                 tagInput = ""
                                 tagDialogOpen = true
+                            })
+                            DropdownMenuItem(text = { Text("Paket oluştur") }, onClick = {
+                                bulkMenuOpen = false
+                                val ids = selectedIds
+                                selectedIds = emptySet()
+                                selectionMode = false
+                                onCreatePackFromSelected(ids)
                             })
                             DropdownMenuItem(text = { Text("Tekrarda sorma") }, onClick = {
                                 bulkMenuOpen = false

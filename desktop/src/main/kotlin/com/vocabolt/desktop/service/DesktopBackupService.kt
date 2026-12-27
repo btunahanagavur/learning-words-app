@@ -1,8 +1,10 @@
 package com.vocabolt.desktop.service
 
+import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ImportStats
+import com.snapword.app.domain.VocaboltFile
 import com.vocabolt.desktop.data.DesktopPrefsStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -24,7 +26,8 @@ class DesktopBackupService(
     private val repository: WordRepository,
     private val prefs: DesktopPrefsStore,
     private val safetyBackupDir: File,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val packRepository: PackRepository? = null
 ) {
     private var periodicJob: Job? = null
 
@@ -47,7 +50,8 @@ class DesktopBackupService(
     suspend fun exportJsonToFile(target: File): Int = withContext(Dispatchers.IO) {
         val words = repository.getAllWordsOnce()
         val reviews = repository.getBackupReviewsOnce()
-        val content = BackupManager.exportJson(words, reviews, now = clock())
+        val packs = packRepository?.exportPacksForBackup().orEmpty()
+        val content = BackupManager.exportJson(words, reviews, now = clock(), packs = packs)
         writeAtomic(target, content)
         words.size
     }
@@ -70,8 +74,21 @@ class DesktopBackupService(
         val parsed = BackupManager.parseBackup(raw, now = clock())
         val safetyFile = createSafetyBackupIfNonEmpty()
         val stats = repository.importBackup(parsed)
+        if (parsed.packs.isNotEmpty()) {
+            packRepository?.importPacksFromBackup(parsed.packs)
+        }
         stats to safetyFile
     }
+
+    suspend fun importNotebookBackup(parsed: com.snapword.app.domain.ParsedBackup): Pair<ImportStats, File?> =
+        withContext(Dispatchers.IO) {
+            val safetyFile = createSafetyBackupIfNonEmpty()
+            val stats = repository.importBackup(parsed)
+            if (parsed.packs.isNotEmpty()) {
+                packRepository?.importPacksFromBackup(parsed.packs)
+            }
+            stats to safetyFile
+        }
 
     suspend fun runAutoBackupIfDue(): Boolean {
         val s = prefs.settings.value
@@ -92,9 +109,10 @@ class DesktopBackupService(
         }
         try {
             val words = repository.getAllWordsOnce()
-            if (words.isEmpty()) return@withContext false
+            val packs = packRepository?.exportPacksForBackup().orEmpty()
+            if (words.isEmpty() && packs.isEmpty()) return@withContext false
             val reviews = repository.getBackupReviewsOnce()
-            val payload = BackupManager.exportJson(words, reviews, now = clock())
+            val payload = BackupManager.exportJson(words, reviews, now = clock(), packs = packs)
             writeVerifiedBackup(folder, AUTO_PREFIX, AUTO_NAME_REGEX, payload, words.size)
             prefs.setBackupSuccess(clock())
             true
@@ -106,12 +124,13 @@ class DesktopBackupService(
         }
     }
 
-    private suspend fun createSafetyBackupIfNonEmpty(): File? {
+    suspend fun createSafetyBackupIfNonEmpty(): File? {
         val words = repository.getAllWordsOnce()
-        if (words.isEmpty()) return null
+        val packs = packRepository?.exportPacksForBackup().orEmpty()
+        if (words.isEmpty() && packs.isEmpty()) return null
         safetyBackupDir.mkdirs()
         val reviews = repository.getBackupReviewsOnce()
-        val payload = BackupManager.exportJson(words, reviews, now = clock())
+        val payload = BackupManager.exportJson(words, reviews, now = clock(), packs = packs)
         return writeVerifiedBackup(safetyBackupDir, SAFETY_PREFIX, SAFETY_NAME_REGEX, payload, words.size)
     }
 

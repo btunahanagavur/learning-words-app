@@ -1,0 +1,33 @@
+package com.snapword.app.domain.study
+
+import com.snapword.app.data.repository.PackRepository
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+
+/**
+ * Günlük oturum denetleyicisinin (DailySessionController) bir kelime paketini çalıştırması için StudySource adaptörü.
+ */
+class PackStudySource(
+    private val packRepository: PackRepository,
+    val packId: Long,
+    val practiceMode: Boolean = false,
+    private val clock: () -> Long = System::currentTimeMillis
+) : StudySource {
+
+    override suspend fun getAllWordsOnce(): List<WordEntry> =
+        packRepository.getPackWordsOnce(packId).map { it.toWordEntry() }
+
+    override suspend fun countIntroducedToday(now: Long): Int = 0
+
+    override suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry =
+        packRepository.applyPackReview(
+            packId = packId,
+            wordId = entry.id,
+            grade = grade,
+            practiceMode = practiceMode,
+            now = clock()
+        )
+
+    override suspend fun getById(id: Long): WordEntry? =
+        packRepository.getPackWordById(id)?.takeIf { it.packId == packId }?.toWordEntry()
+}

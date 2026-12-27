@@ -23,6 +23,7 @@ import com.snapword.app.domain.status
 import com.snapword.app.domain.statusCounts
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.StudySource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -54,14 +56,16 @@ private data class StatsLists(
 
 private data class StatsReviews(
     val daily: List<DailyReviewStat>,
-    val creationDays: List<String>
+    val creationDays: List<String>,
+    val extraStreakDays: List<String>
 )
 
 class WordRepository(
     private val store: WordStore,
     private val txRunner: TransactionRunner = DirectTransactionRunner,
-    private val onWidgetRefresh: () -> Unit = {}
-) {
+    private val onWidgetRefresh: () -> Unit = {},
+    private val extraStreakDaysFlow: Flow<List<String>> = flowOf(emptyList())
+) : StudySource {
     fun observeAllWords(): Flow<List<WordEntry>> = store.observeAllWords()
 
     fun observeById(id: Long): Flow<WordEntry?> = store.observeById(id)
@@ -151,9 +155,10 @@ class WordRepository(
 
         val reviewsFlow = combine(
             store.observeDailyReviewStats(),
-            store.observeWordCreationDays()
-        ) { daily, creationDays ->
-            StatsReviews(daily = daily, creationDays = creationDays)
+            store.observeWordCreationDays(),
+            extraStreakDaysFlow
+        ) { daily, creationDays, extraStreakDays ->
+            StatsReviews(daily = daily, creationDays = creationDays, extraStreakDays = extraStreakDays)
         }
 
         return combine(countsFlow, listsFlow, reviewsFlow) { counts, lists, reviews ->
@@ -171,6 +176,10 @@ class WordRepository(
                 activeDays.add(day)
             }
             for (dayStr in reviews.creationDays) {
+                runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
+            }
+            // Paket çalışması yalnızca günlük seriyi korur; başka hiçbir günlük sayıyı değiştirmez.
+            for (dayStr in reviews.extraStreakDays) {
                 runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
             }
 
@@ -206,7 +215,7 @@ class WordRepository(
     }
 
     /** Bugün ilk kez çalışılan kelime sayısı; günlük yeni kelime sınırı buna göre işler. */
-    suspend fun countIntroducedToday(now: Long = System.currentTimeMillis()): Int =
+    override suspend fun countIntroducedToday(now: Long): Int =
         store.observeIntroducedSince(startOfDay(now)).first()
 
     /** Ana sayfa ve widget için oturum özeti (`dailyNewLimit == 0` sınırsız). */
@@ -238,7 +247,7 @@ class WordRepository(
     suspend fun findByWord(word: String): WordEntry? =
         store.findByWordLower(SearchFold.normalizeKey(word))
 
-    suspend fun getById(id: Long): WordEntry? = store.getById(id)
+    override suspend fun getById(id: Long): WordEntry? = store.getById(id)
 
     suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long> =
         store.getPendingWordIds(before, limit)
@@ -247,7 +256,7 @@ class WordRepository(
         txRunner.run { store.requeueFailed() }
     }
 
-    suspend fun getAllWordsOnce(): List<WordEntry> =
+    override suspend fun getAllWordsOnce(): List<WordEntry> =
         store.getAllWordsOnce()
 
     suspend fun getDueWordsOnce(now: Long = System.currentTimeMillis()): List<WordEntry> =
@@ -675,7 +684,7 @@ class WordRepository(
     fun observeAllWordIds(): Flow<Set<Long>> =
         store.observeAllWords().map { list -> list.mapTo(HashSet()) { it.id } }
 
-    suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
+    override suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
             val now = System.currentTimeMillis()
             // Kelime bu arada silindiyse sahipsiz inceleme kaydı oluşturma

@@ -8,12 +8,20 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [WordEntity::class, WordFtsEntity::class, ReviewLogEntity::class],
-    version = 3,
+    entities = [
+        WordEntity::class,
+        WordFtsEntity::class,
+        ReviewLogEntity::class,
+        PackEntity::class,
+        PackWordEntity::class,
+        PackReviewEntity::class
+    ],
+    version = 4,
     exportSchema = true
 )
 abstract class SnapWordDatabase : RoomDatabase() {
     abstract fun wordDao(): WordDao
+    abstract fun packDao(): PackDao
 
     companion object {
         private const val DB_NAME = "snapword.db"
@@ -44,6 +52,39 @@ abstract class SnapWordDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS packs (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL,
+                        src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL)
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS pack_words (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_id INTEGER NOT NULL, position INTEGER NOT NULL,
+                        word TEXT NOT NULL, word_key TEXT NOT NULL, meaning TEXT NOT NULL,
+                        phonetic TEXT NOT NULL, part_of_speech TEXT NOT NULL,
+                        example_source TEXT NOT NULL, example_target TEXT NOT NULL,
+                        srs_interval INTEGER NOT NULL, srs_ease REAL NOT NULL, srs_reps INTEGER NOT NULL,
+                        due_at INTEGER NOT NULL, last_reviewed_at INTEGER NOT NULL, learned INTEGER NOT NULL,
+                        correct_count INTEGER NOT NULL, wrong_count INTEGER NOT NULL)
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_pack_words_pack_id_word_key ON pack_words (pack_id, word_key)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS pack_reviews (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_word_id INTEGER NOT NULL,
+                        reviewed_at INTEGER NOT NULL, correct INTEGER NOT NULL)
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_pack_reviews_reviewed_at ON pack_reviews (reviewed_at)")
+            }
+        }
+
         @Volatile
         private var instance: SnapWordDatabase? = null
 
@@ -54,7 +95,7 @@ abstract class SnapWordDatabase : RoomDatabase() {
                     SnapWordDatabase::class.java,
                     DB_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }

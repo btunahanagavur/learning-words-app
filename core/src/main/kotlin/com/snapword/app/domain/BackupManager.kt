@@ -21,14 +21,63 @@ data class BackupReview(
     val ease: Double = Srs.DEFAULT_EASE
 )
 
+data class BackupPackWord(
+    val word: String,
+    val meaning: String = "",
+    val phonetic: String = "",
+    val partOfSpeech: String = "",
+    val exampleSource: String = "",
+    val exampleTarget: String = "",
+    val position: Int = 0,
+    val srsInterval: Int = 0,
+    val srsEase: Double = Srs.DEFAULT_EASE,
+    val srsReps: Int = 0,
+    val dueAt: Long = 0L,
+    val lastReviewedAt: Long = 0L,
+    val learned: Boolean = false,
+    val correctCount: Int = 0,
+    val wrongCount: Int = 0
+)
+
+data class BackupPackReview(
+    val wordKey: String,
+    val reviewedAt: Long,
+    val correct: Boolean
+)
+
+data class BackupPack(
+    val name: String,
+    val srcLang: String = "en",
+    val dstLang: String = "tr",
+    val createdAt: Long = 0L,
+    val words: List<BackupPackWord> = emptyList(),
+    val reviews: List<BackupPackReview> = emptyList()
+)
+
 data class ParsedBackup(
     val words: List<WordEntry>,
-    val reviews: List<BackupReview> = emptyList()
+    val reviews: List<BackupReview> = emptyList(),
+    val packs: List<BackupPack> = emptyList()
 )
+
+sealed interface VocaboltFile {
+    data class PackFile(
+        val name: String,
+        val srcLang: String,
+        val dstLang: String,
+        val words: List<PackLine>
+    ) : VocaboltFile
+
+    data class NotebookFile(
+        val backup: ParsedBackup
+    ) : VocaboltFile
+}
 
 object BackupManager {
 
-    private const val BACKUP_VERSION = 4
+    private const val BACKUP_VERSION = 5
+    private const val PACK_FORMAT_VERSION = 1
+    const val NEWER_VERSION_ERROR = "Bu dosya daha yeni bir VocaBolt ile oluşturulmuş."
 
     private val VALID_ENRICH_STATES = setOf(
         WordEntry.ENRICH_PENDING,
@@ -83,19 +132,100 @@ object BackupManager {
     )
 
     @Serializable
+    private data class BackupPackWordDto(
+        val word: String,
+        val meaning: String = "",
+        val phonetic: String = "",
+        val partOfSpeech: String = "",
+        val exampleSource: String = "",
+        val exampleTarget: String = "",
+        val position: Int = 0,
+        val srsInterval: Int = 0,
+        val srsEase: Double = Srs.DEFAULT_EASE,
+        val srsReps: Int = 0,
+        val dueAt: Long = 0L,
+        val lastReviewedAt: Long = 0L,
+        val learned: Boolean = false,
+        val correctCount: Int = 0,
+        val wrongCount: Int = 0
+    )
+
+    @Serializable
+    private data class BackupPackReviewDto(
+        val wordKey: String,
+        val reviewedAt: Long,
+        val correct: Boolean
+    )
+
+    @Serializable
+    private data class BackupPackDto(
+        val name: String,
+        val srcLang: String = "en",
+        val dstLang: String = "tr",
+        val createdAt: Long = 0L,
+        val words: List<BackupPackWordDto> = emptyList(),
+        val reviews: List<BackupPackReviewDto> = emptyList()
+    )
+
+    @Serializable
     private data class BackupEnvelopeDto(
+        val type: String = "notebook",
         val version: Int = BACKUP_VERSION,
         val exportedAt: Long,
         val words: List<BackupWordDto>,
-        val reviews: List<BackupReviewDto> = emptyList()
+        val reviews: List<BackupReviewDto> = emptyList(),
+        val packs: List<BackupPackDto> = emptyList()
     )
+
+    @Serializable
+    private data class SharedPackWordDto(
+        val word: String,
+        val meaning: String = "",
+        val exampleSource: String = "",
+        val exampleTarget: String = ""
+    )
+
+    @Serializable
+    private data class SharedPackEnvelopeDto(
+        val type: String = "pack",
+        val version: Int = PACK_FORMAT_VERSION,
+        val name: String,
+        val srcLang: String = "en",
+        val dstLang: String = "tr",
+        val words: List<SharedPackWordDto>
+    )
+
+    /**
+     * Başkasıyla paylaşılan .vocabolt paket dosyası (v1).
+     * Kişisel not, bağlam cümlesi, ilerleme, tekrar geçmişi ve API anahtarı içermez.
+     */
+    fun exportPackVocabolt(pack: Pack, words: List<PackWord>): String {
+        val dto = SharedPackEnvelopeDto(
+            type = "pack",
+            version = PACK_FORMAT_VERSION,
+            name = pack.name.trim(),
+            srcLang = pack.srcLang.ifBlank { "en" },
+            dstLang = pack.dstLang.ifBlank { "tr" },
+            words = words.sortedBy { it.position }.map { w ->
+                SharedPackWordDto(
+                    word = w.word,
+                    meaning = w.meaning,
+                    exampleSource = w.exampleSource,
+                    exampleTarget = w.exampleTarget
+                )
+            }
+        )
+        return prettyJson.encodeToString(dto)
+    }
 
     fun exportJson(
         words: List<WordEntry>,
         reviews: List<BackupReview> = emptyList(),
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        packs: List<BackupPack> = emptyList()
     ): String {
         val dto = BackupEnvelopeDto(
+            type = "notebook",
             version = BACKUP_VERSION,
             exportedAt = now,
             words = words.map { w ->
@@ -137,16 +267,107 @@ object BackupManager {
                     prevInterval = r.prevInterval,
                     ease = r.ease
                 )
+            },
+            packs = packs.map { p ->
+                BackupPackDto(
+                    name = p.name,
+                    srcLang = p.srcLang,
+                    dstLang = p.dstLang,
+                    createdAt = p.createdAt,
+                    words = p.words.map { pw ->
+                        BackupPackWordDto(
+                            word = pw.word,
+                            meaning = pw.meaning,
+                            phonetic = pw.phonetic,
+                            partOfSpeech = pw.partOfSpeech,
+                            exampleSource = pw.exampleSource,
+                            exampleTarget = pw.exampleTarget,
+                            position = pw.position,
+                            srsInterval = pw.srsInterval,
+                            srsEase = pw.srsEase,
+                            srsReps = pw.srsReps,
+                            dueAt = pw.dueAt,
+                            lastReviewedAt = pw.lastReviewedAt,
+                            learned = pw.learned,
+                            correctCount = pw.correctCount,
+                            wrongCount = pw.wrongCount
+                        )
+                    },
+                    reviews = p.reviews.map { r ->
+                        BackupPackReviewDto(
+                            wordKey = r.wordKey,
+                            reviewedAt = r.reviewedAt,
+                            correct = r.correct
+                        )
+                    }
+                )
             }
         )
         return prettyJson.encodeToString(dto)
     }
 
-    /** v1/v2/v3/v4 nesne (`{ "words": [...], "reviews": [...] }`) veya doğrudan dizi (`[...]`) JSON yedeğini okur. */
+    /** Tek "Dosya aç" girişi: .vocabolt veya .json içeriğinden türü ve sürümü kendisi algılar. */
+    fun parseVocaboltFile(raw: String, now: Long = System.currentTimeMillis()): VocaboltFile {
+        val trimmed = raw.trim().removePrefix("\uFEFF")
+        val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
+            .getOrElse { throw IllegalArgumentException("Geçersiz VocaBolt dosyası.") }
+        if (element is JsonArray) {
+            return VocaboltFile.NotebookFile(parseBackup(trimmed, now))
+        }
+        val obj = element as? JsonObject
+            ?: throw IllegalArgumentException("Geçersiz VocaBolt dosyası.")
+        val type = obj.optRawString("type").lowercase()
+        val version = obj.optInt("version", 1)
+
+        return when (type) {
+            "pack" -> {
+                if (version > PACK_FORMAT_VERSION) {
+                    throw IllegalArgumentException(NEWER_VERSION_ERROR)
+                }
+                val name = obj.optRawString("name").ifBlank { "Paket" }
+                val srcLang = obj.optRawString("srcLang").ifBlank { "en" }
+                val dstLang = obj.optRawString("dstLang").ifBlank { "tr" }
+                val wordsArr = obj["words"] as? JsonArray
+                    ?: throw IllegalArgumentException("Paket dosyasında 'words' alanı bulunamadı.")
+                val words = wordsArr.mapNotNull { item ->
+                    val wObj = item as? JsonObject ?: return@mapNotNull null
+                    val word = wObj.optRawString("word").trim()
+                    if (word.isEmpty()) return@mapNotNull null
+                    PackLine(
+                        word = word,
+                        meaning = wObj.optRawString("meaning").ifBlank { wObj.optRawString("turkish") },
+                        example = wObj.optRawString("exampleSource").ifBlank { wObj.optRawString("exampleEn") },
+                        exampleMeaning = wObj.optRawString("exampleTarget").ifBlank { wObj.optRawString("exampleTr") }
+                    )
+                }
+                VocaboltFile.PackFile(name = name, srcLang = srcLang, dstLang = dstLang, words = words)
+            }
+            "", "notebook" -> {
+                if (version > BACKUP_VERSION) {
+                    throw IllegalArgumentException(NEWER_VERSION_ERROR)
+                }
+                VocaboltFile.NotebookFile(parseBackup(trimmed, now))
+            }
+            else -> throw IllegalArgumentException(NEWER_VERSION_ERROR)
+        }
+    }
+
+    /** v1/v2/v3/v4/v5 nesne (`{ "words": [...], "reviews": [...], "packs": [...] }`) veya doğrudan dizi (`[...]`) JSON yedeğini okur. */
     fun parseBackup(json: String, now: Long = System.currentTimeMillis()): ParsedBackup {
         val trimmed = json.trim().removePrefix("\uFEFF")
         val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
             .getOrElse { throw IllegalArgumentException("Geçersiz JSON yedek dosyası.") }
+
+        if (element is JsonObject) {
+            val type = element.optRawString("type").lowercase()
+            if (type.isNotEmpty() && type != "notebook") {
+                throw IllegalArgumentException(NEWER_VERSION_ERROR)
+            }
+            val version = element.optInt("version", 1)
+            if (version > BACKUP_VERSION) {
+                throw IllegalArgumentException(NEWER_VERSION_ERROR)
+            }
+        }
 
         val legacy = (element as? JsonObject)?.optInt("version", 1)?.let { it < 3 } ?: true
 
@@ -226,10 +447,80 @@ object BackupManager {
             }
         }
 
-        return ParsedBackup(words = words, reviews = reviews)
+        val packs = mutableListOf<BackupPack>()
+        val packsArr = if (element is JsonObject) element["packs"] as? JsonArray else null
+        if (packsArr != null) {
+            for (item in packsArr) {
+                val pObj = item as? JsonObject ?: continue
+                val name = pObj.optRawString("name").trim()
+                if (name.isEmpty()) continue
+                val srcLang = pObj.optRawString("srcLang").ifBlank { "en" }
+                val dstLang = pObj.optRawString("dstLang").ifBlank { "tr" }
+                val createdAt = pObj.optLong("createdAt", now)
+                val pwArr = pObj["words"] as? JsonArray
+                val pwList = mutableListOf<BackupPackWord>()
+                if (pwArr != null) {
+                    pwArr.forEachIndexed { idx, wItem ->
+                        val wObj = wItem as? JsonObject ?: return@forEachIndexed
+                        val word = wObj.optRawString("word").trim()
+                        if (word.isEmpty()) return@forEachIndexed
+                        val ease = wObj.optDouble("srsEase", Srs.DEFAULT_EASE)
+                            .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
+                        pwList.add(
+                            BackupPackWord(
+                                word = word,
+                                meaning = wObj.optRawString("meaning").ifBlank { wObj.optRawString("turkish") },
+                                phonetic = wObj.optRawString("phonetic"),
+                                partOfSpeech = wObj.optRawString("partOfSpeech"),
+                                exampleSource = wObj.optRawString("exampleSource"),
+                                exampleTarget = wObj.optRawString("exampleTarget"),
+                                position = wObj.optInt("position", idx).coerceAtLeast(0),
+                                srsInterval = wObj.optInt("srsInterval", 0).coerceAtLeast(0),
+                                srsEase = ease,
+                                srsReps = wObj.optInt("srsReps", 0).coerceAtLeast(0),
+                                dueAt = wObj.optLong("dueAt", 0L),
+                                lastReviewedAt = wObj.optLong("lastReviewedAt", 0L),
+                                learned = wObj.optBoolean("learned", false),
+                                correctCount = wObj.optInt("correctCount", 0).coerceAtLeast(0),
+                                wrongCount = wObj.optInt("wrongCount", 0).coerceAtLeast(0)
+                            )
+                        )
+                    }
+                }
+                val prArr = pObj["reviews"] as? JsonArray
+                val prList = mutableListOf<BackupPackReview>()
+                if (prArr != null) {
+                    for (rItem in prArr) {
+                        val rObj = rItem as? JsonObject ?: continue
+                        val wordKey = rObj.optRawString("wordKey").trim()
+                        val reviewedAt = rObj.optLong("reviewedAt", 0L)
+                        if (wordKey.isEmpty() || reviewedAt <= 0L) continue
+                        prList.add(
+                            BackupPackReview(
+                                wordKey = wordKey,
+                                reviewedAt = reviewedAt,
+                                correct = rObj.optBoolean("correct", false)
+                            )
+                        )
+                    }
+                }
+                packs.add(
+                    BackupPack(
+                        name = name,
+                        srcLang = srcLang,
+                        dstLang = dstLang,
+                        createdAt = createdAt,
+                        words = pwList,
+                        reviews = prList
+                    )
+                )
+            }
+        }
+
+        return ParsedBackup(words = words, reviews = reviews, packs = packs)
     }
 
-    /** v1/v2/v3/v4 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
+    /** v1/v2/v3/v4/v5 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
     fun parseJson(json: String, now: Long = System.currentTimeMillis()): List<WordEntry> =
         parseBackup(json, now).words
 

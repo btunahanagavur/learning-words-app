@@ -1,0 +1,97 @@
+package com.snapword.app.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface PackDao {
+    @Query("SELECT * FROM packs ORDER BY created_at DESC, id DESC")
+    fun observePacks(): Flow<List<PackEntity>>
+
+    @Query("SELECT * FROM pack_words WHERE pack_id = :packId ORDER BY position ASC, id ASC")
+    fun observePackWords(packId: Long): Flow<List<PackWordEntity>>
+
+    @Query("SELECT * FROM pack_words ORDER BY pack_id ASC, position ASC, id ASC")
+    fun observeAllPackWords(): Flow<List<PackWordEntity>>
+
+    @Query("SELECT DISTINCT date(reviewed_at / 1000, 'unixepoch', 'localtime') FROM pack_reviews ORDER BY 1 DESC")
+    fun observePackReviewDays(): Flow<List<String>>
+
+    @Query("SELECT * FROM packs ORDER BY created_at DESC, id DESC")
+    suspend fun getPacksOnce(): List<PackEntity>
+
+    @Query("SELECT * FROM packs WHERE id = :id LIMIT 1")
+    suspend fun getPackById(id: Long): PackEntity?
+
+    @Query("SELECT * FROM packs WHERE name = :name LIMIT 1")
+    suspend fun findPackByName(name: String): PackEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertPack(pack: PackEntity): Long
+
+    @Query("UPDATE packs SET name = :name WHERE id = :packId")
+    suspend fun updatePackName(packId: Long, name: String)
+
+    @Query("DELETE FROM pack_reviews WHERE pack_word_id IN (SELECT id FROM pack_words WHERE pack_id = :packId)")
+    suspend fun deletePackReviewsByPackId(packId: Long)
+
+    @Query("DELETE FROM pack_words WHERE pack_id = :packId")
+    suspend fun deletePackWordsByPackId(packId: Long)
+
+    @Query("DELETE FROM packs WHERE id = :packId")
+    suspend fun deletePackById(packId: Long)
+
+    @Query("SELECT * FROM pack_words WHERE pack_id = :packId ORDER BY position ASC, id ASC")
+    suspend fun getPackWordsOnce(packId: Long): List<PackWordEntity>
+
+    @Query("SELECT * FROM pack_words WHERE id = :id LIMIT 1")
+    suspend fun getPackWordById(id: Long): PackWordEntity?
+
+    @Query("SELECT * FROM pack_words WHERE pack_id = :packId AND word_key = :wordKey LIMIT 1")
+    suspend fun findPackWordByKey(packId: Long, wordKey: String): PackWordEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPackWord(word: PackWordEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPackWords(words: List<PackWordEntity>)
+
+    @Update
+    suspend fun updatePackWord(word: PackWordEntity)
+
+    @Query("DELETE FROM pack_words WHERE id = :id")
+    suspend fun deletePackWordById(id: Long)
+
+    @Query(
+        """
+        UPDATE pack_words
+        SET srs_interval = 0, srs_ease = 2.5, srs_reps = 0, due_at = 0,
+            last_reviewed_at = 0, learned = 0, correct_count = 0, wrong_count = 0
+        WHERE pack_id = :packId
+        """
+    )
+    suspend fun resetPackWordsProgress(packId: Long)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertPackReview(review: PackReviewEntity): Long
+
+    @Query("SELECT * FROM pack_reviews ORDER BY reviewed_at DESC")
+    suspend fun getAllPackReviewsOnce(): List<PackReviewEntity>
+
+    @Query(
+        """
+        SELECT pack_reviews.* FROM pack_reviews
+        JOIN pack_words ON pack_words.id = pack_reviews.pack_word_id
+        WHERE pack_words.pack_id = :packId
+        ORDER BY pack_reviews.reviewed_at ASC
+        """
+    )
+    suspend fun getPackReviewsForPackOnce(packId: Long): List<PackReviewEntity>
+
+    @Query("SELECT COUNT(*) FROM pack_reviews WHERE pack_word_id = :packWordId AND reviewed_at = :reviewedAt")
+    suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int
+}

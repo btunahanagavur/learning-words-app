@@ -35,9 +35,10 @@ class AutoBackupWorker(
         if (folder.isBlank()) return@withContext Result.success()
         try {
             val words = container.repository.getAllWordsOnce()
+            val packs = container.packRepository.exportPacksForBackup()
             // Boş defter eski, dolu yedeklerin yerini almasın.
-            if (words.isEmpty()) return@withContext Result.success()
-            val json = BackupManager.exportJson(words, container.repository.getBackupReviewsOnce())
+            if (words.isEmpty() && packs.isEmpty()) return@withContext Result.success()
+            val json = BackupManager.exportJson(words, container.repository.getBackupReviewsOnce(), packs = packs)
             writeVerified(applicationContext.contentResolver, Uri.parse(folder), json, words.size)
             prefs.setBackupSuccess(System.currentTimeMillis())
             Result.success()

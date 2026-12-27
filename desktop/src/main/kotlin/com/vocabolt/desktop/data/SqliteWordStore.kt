@@ -1,9 +1,13 @@
 package com.vocabolt.desktop.data
 
 import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.PackStore
 import com.snapword.app.data.local.ReviewRecord
 import com.snapword.app.data.local.WordStore
 import com.snapword.app.data.repository.TransactionRunner
+import com.snapword.app.domain.Pack
+import com.snapword.app.domain.PackReview
+import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
@@ -27,14 +31,14 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 
 /**
- * Room v3 şemasının (`3.json`) SQLite JDBC karşılığı.
+ * Room v4 şemasının SQLite JDBC karşılığı.
  * Tek bağlantı + re-entrant `TxContext` + `Mutex` ile güvenli eşzamanlı yazma,
  * `dataVersion` sayacı ile reaktif Flow güncellemeleri sağlar.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SqliteWordStore(
     private val dbFile: File?
-) : WordStore, TransactionRunner, Closeable {
+) : WordStore, PackStore, TransactionRunner, Closeable {
 
     private class TxContext : CoroutineContext.Element {
         override val key: CoroutineContext.Key<TxContext> get() = Key
@@ -77,7 +81,24 @@ class SqliteWordStore(
             when {
                 version == 0 -> {
                     SCHEMA_STATEMENTS.forEach { st.execute(it) }
+                    PACK_SCHEMA_STATEMENTS.forEach { st.execute(it) }
                     st.execute("PRAGMA user_version = $SCHEMA_VERSION")
+                }
+                version == 3 -> {
+                    if (dbFile != null && dbFile.exists()) {
+                        runCatching { st.execute("PRAGMA wal_checkpoint(TRUNCATE)") }
+                        val backupFile = File("${dbFile.absolutePath}.v3.bak")
+                        dbFile.copyTo(backupFile, overwrite = true)
+                    }
+                    st.execute("BEGIN IMMEDIATE")
+                    try {
+                        PACK_SCHEMA_STATEMENTS.forEach { st.execute(it) }
+                        st.execute("PRAGMA user_version = $SCHEMA_VERSION")
+                        st.execute("COMMIT")
+                    } catch (t: Throwable) {
+                        runCatching { st.execute("ROLLBACK") }
+                        throw t
+                    }
                 }
                 version == SCHEMA_VERSION -> Unit
                 version > SCHEMA_VERSION -> throw IllegalStateException(
@@ -503,6 +524,285 @@ class SqliteWordStore(
         }
     }
 
+    // --- PackStore (v4) ---
+
+    override fun observePacks(): Flow<List<Pack>> = observeQuery { conn ->
+        conn.queryList("SELECT * FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+    }
+
+    override fun observePackWords(packId: Long): Flow<List<PackWord>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT * FROM pack_words WHERE pack_id = ? ORDER BY position ASC, id ASC",
+            packId
+        ) { it.toPackWord() }
+    }
+
+    override fun observeAllPackWords(): Flow<List<PackWord>> = observeQuery { conn ->
+        conn.queryList("SELECT * FROM pack_words ORDER BY pack_id ASC, position ASC, id ASC") { it.toPackWord() }
+    }
+
+    override fun observePackReviewDays(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT DISTINCT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS d FROM pack_reviews ORDER BY d DESC"
+        ) { it.getString(1).orEmpty() }.filter { it.isNotEmpty() }
+    }
+
+    override suspend fun getPacksOnce(): List<Pack> = withDb { conn ->
+        conn.queryList("SELECT * FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+    }
+
+    override suspend fun getPackById(id: Long): Pack? = withDb { conn ->
+        conn.queryOne("SELECT * FROM packs WHERE id = ? LIMIT 1", id) { it.toPack() }
+    }
+
+    override suspend fun findPackByName(name: String): Pack? = withDb { conn ->
+        conn.queryOne("SELECT * FROM packs WHERE name = ? LIMIT 1", name) { it.toPack() }
+    }
+
+    override suspend fun insertPack(pack: Pack): Long = withDb(isWrite = true) { conn ->
+        conn.executeUpdate(
+            "INSERT INTO packs (name, src_lang, dst_lang, created_at) VALUES (?, ?, ?, ?)",
+            pack.name.trim(),
+            pack.srcLang.ifBlank { "en" },
+            pack.dstLang.ifBlank { "tr" },
+            pack.createdAt
+        )
+        conn.lastInsertRowId()
+    }
+
+    override suspend fun updatePackName(packId: Long, name: String) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate("UPDATE packs SET name = ? WHERE id = ?", name.trim(), packId)
+        }
+    }
+
+    override suspend fun deletePackCascade(packId: Long) {
+        run {
+            withDb(isWrite = true) { conn ->
+                conn.executeUpdate(
+                    "DELETE FROM pack_reviews WHERE pack_word_id IN (SELECT id FROM pack_words WHERE pack_id = ?)",
+                    packId
+                )
+                conn.executeUpdate("DELETE FROM pack_words WHERE pack_id = ?", packId)
+                conn.executeUpdate("DELETE FROM packs WHERE id = ?", packId)
+            }
+        }
+    }
+
+    override suspend fun getPackWordsOnce(packId: Long): List<PackWord> = withDb { conn ->
+        conn.queryList(
+            "SELECT * FROM pack_words WHERE pack_id = ? ORDER BY position ASC, id ASC",
+            packId
+        ) { it.toPackWord() }
+    }
+
+    override suspend fun getPackWordById(id: Long): PackWord? = withDb { conn ->
+        conn.queryOne("SELECT * FROM pack_words WHERE id = ? LIMIT 1", id) { it.toPackWord() }
+    }
+
+    override suspend fun findPackWordByKey(packId: Long, wordKey: String): PackWord? = withDb { conn ->
+        conn.queryOne(
+            "SELECT * FROM pack_words WHERE pack_id = ? AND word_key = ? LIMIT 1",
+            packId,
+            wordKey
+        ) { it.toPackWord() }
+    }
+
+    override suspend fun insertPackWord(word: PackWord): Long = withDb(isWrite = true) { conn ->
+        val changed = conn.executeUpdate(
+            """
+            INSERT OR IGNORE INTO pack_words (
+                pack_id, position, word, word_key, meaning, phonetic, part_of_speech,
+                example_source, example_target, srs_interval, srs_ease, srs_reps,
+                due_at, last_reviewed_at, learned, correct_count, wrong_count
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """.trimIndent(),
+            word.packId,
+            word.position,
+            word.word.trim(),
+            word.wordKey,
+            word.meaning.trim(),
+            word.phonetic.trim(),
+            word.partOfSpeech.trim(),
+            word.exampleSource.trim(),
+            word.exampleTarget.trim(),
+            word.srsInterval,
+            word.srsEase,
+            word.srsReps,
+            word.dueAt,
+            word.lastReviewedAt,
+            if (word.learned) 1 else 0,
+            word.correctCount,
+            word.wrongCount
+        )
+        if (changed > 0) conn.lastInsertRowId() else 0L
+    }
+
+    override suspend fun insertPackWords(words: List<PackWord>) {
+        if (words.isEmpty()) return
+        withDb(isWrite = true) { conn ->
+            conn.prepareStatement(
+                """
+                INSERT OR IGNORE INTO pack_words (
+                    pack_id, position, word, word_key, meaning, phonetic, part_of_speech,
+                    example_source, example_target, srs_interval, srs_ease, srs_reps,
+                    due_at, last_reviewed_at, learned, correct_count, wrong_count
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """.trimIndent()
+            ).use { ps ->
+                for (w in words) {
+                    ps.setLong(1, w.packId)
+                    ps.setInt(2, w.position)
+                    ps.setString(3, w.word.trim())
+                    ps.setString(4, w.wordKey)
+                    ps.setString(5, w.meaning.trim())
+                    ps.setString(6, w.phonetic.trim())
+                    ps.setString(7, w.partOfSpeech.trim())
+                    ps.setString(8, w.exampleSource.trim())
+                    ps.setString(9, w.exampleTarget.trim())
+                    ps.setInt(10, w.srsInterval)
+                    ps.setDouble(11, w.srsEase)
+                    ps.setInt(12, w.srsReps)
+                    ps.setLong(13, w.dueAt)
+                    ps.setLong(14, w.lastReviewedAt)
+                    ps.setInt(15, if (w.learned) 1 else 0)
+                    ps.setInt(16, w.correctCount)
+                    ps.setInt(17, w.wrongCount)
+                    ps.addBatch()
+                }
+                ps.executeBatch()
+            }
+        }
+    }
+
+    override suspend fun updatePackWord(word: PackWord) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate(
+                """
+                UPDATE pack_words
+                SET position = ?, word = ?, word_key = ?, meaning = ?, phonetic = ?, part_of_speech = ?,
+                    example_source = ?, example_target = ?, srs_interval = ?, srs_ease = ?, srs_reps = ?,
+                    due_at = ?, last_reviewed_at = ?, learned = ?, correct_count = ?, wrong_count = ?
+                WHERE id = ?
+                """.trimIndent(),
+                word.position,
+                word.word.trim(),
+                word.wordKey,
+                word.meaning.trim(),
+                word.phonetic.trim(),
+                word.partOfSpeech.trim(),
+                word.exampleSource.trim(),
+                word.exampleTarget.trim(),
+                word.srsInterval,
+                word.srsEase,
+                word.srsReps,
+                word.dueAt,
+                word.lastReviewedAt,
+                if (word.learned) 1 else 0,
+                word.correctCount,
+                word.wrongCount,
+                word.id
+            )
+        }
+    }
+
+    override suspend fun deletePackWordById(id: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate("DELETE FROM pack_reviews WHERE pack_word_id = ?", id)
+            conn.executeUpdate("DELETE FROM pack_words WHERE id = ?", id)
+        }
+    }
+
+    override suspend fun resetPackProgress(packId: Long, now: Long) {
+        run {
+            withDb(isWrite = true) { conn ->
+                conn.executeUpdate(
+                    "DELETE FROM pack_reviews WHERE pack_word_id IN (SELECT id FROM pack_words WHERE pack_id = ?)",
+                    packId
+                )
+                conn.executeUpdate(
+                    """
+                    UPDATE pack_words
+                    SET srs_interval = 0, srs_ease = 2.5, srs_reps = 0, due_at = 0,
+                        last_reviewed_at = 0, learned = 0, correct_count = 0, wrong_count = 0
+                    WHERE pack_id = ?
+                    """.trimIndent(),
+                    packId
+                )
+            }
+        }
+    }
+
+    override suspend fun insertPackReview(review: PackReview): Long = withDb(isWrite = true) { conn ->
+        conn.executeUpdate(
+            "INSERT INTO pack_reviews (pack_word_id, reviewed_at, correct) VALUES (?, ?, ?)",
+            review.packWordId,
+            review.reviewedAt,
+            if (review.correct) 1 else 0
+        )
+        conn.lastInsertRowId()
+    }
+
+    override suspend fun getAllPackReviewsOnce(): List<PackReview> = withDb { conn ->
+        conn.queryList("SELECT * FROM pack_reviews ORDER BY reviewed_at DESC") { it.toPackReview() }
+    }
+
+    override suspend fun getPackReviewsForPackOnce(packId: Long): List<PackReview> = withDb { conn ->
+        conn.queryList(
+            """
+            SELECT pack_reviews.* FROM pack_reviews
+            JOIN pack_words ON pack_words.id = pack_reviews.pack_word_id
+            WHERE pack_words.pack_id = ?
+            ORDER BY pack_reviews.reviewed_at ASC
+            """.trimIndent(),
+            packId
+        ) { it.toPackReview() }
+    }
+
+    override suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int = withDb { conn ->
+        conn.queryInt(
+            "SELECT COUNT(*) FROM pack_reviews WHERE pack_word_id = ? AND reviewed_at = ?",
+            packWordId,
+            reviewedAt
+        )
+    }
+
+    private fun ResultSet.toPack(): Pack = Pack(
+        id = getLong("id"),
+        name = getString("name").orEmpty(),
+        srcLang = getString("src_lang").orEmpty(),
+        dstLang = getString("dst_lang").orEmpty(),
+        createdAt = getLong("created_at")
+    )
+
+    private fun ResultSet.toPackWord(): PackWord = PackWord(
+        id = getLong("id"),
+        packId = getLong("pack_id"),
+        position = getInt("position"),
+        word = getString("word").orEmpty(),
+        wordKey = getString("word_key").orEmpty(),
+        meaning = getString("meaning").orEmpty(),
+        phonetic = getString("phonetic").orEmpty(),
+        partOfSpeech = getString("part_of_speech").orEmpty(),
+        exampleSource = getString("example_source").orEmpty(),
+        exampleTarget = getString("example_target").orEmpty(),
+        srsInterval = getInt("srs_interval"),
+        srsEase = getDouble("srs_ease"),
+        srsReps = getInt("srs_reps"),
+        dueAt = getLong("due_at"),
+        lastReviewedAt = getLong("last_reviewed_at"),
+        learned = getInt("learned") != 0,
+        correctCount = getInt("correct_count"),
+        wrongCount = getInt("wrong_count")
+    )
+
+    private fun ResultSet.toPackReview(): PackReview = PackReview(
+        id = getLong("id"),
+        packWordId = getLong("pack_word_id"),
+        reviewedAt = getLong("reviewed_at"),
+        correct = getInt("correct") != 0
+    )
+
     override fun close() {
         runCatching { connection.close() }
     }
@@ -671,7 +971,32 @@ class SqliteWordStore(
         }
 
     companion object {
-        private const val SCHEMA_VERSION = 3
+        private const val SCHEMA_VERSION = 4
+
+        private val PACK_SCHEMA_STATEMENTS = listOf(
+            """
+            CREATE TABLE IF NOT EXISTS packs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL,
+                src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL)
+            """.trimIndent(),
+            """
+            CREATE TABLE IF NOT EXISTS pack_words (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_id INTEGER NOT NULL, position INTEGER NOT NULL,
+                word TEXT NOT NULL, word_key TEXT NOT NULL, meaning TEXT NOT NULL,
+                phonetic TEXT NOT NULL, part_of_speech TEXT NOT NULL,
+                example_source TEXT NOT NULL, example_target TEXT NOT NULL,
+                srs_interval INTEGER NOT NULL, srs_ease REAL NOT NULL, srs_reps INTEGER NOT NULL,
+                due_at INTEGER NOT NULL, last_reviewed_at INTEGER NOT NULL, learned INTEGER NOT NULL,
+                correct_count INTEGER NOT NULL, wrong_count INTEGER NOT NULL)
+            """.trimIndent(),
+            "CREATE UNIQUE INDEX IF NOT EXISTS index_pack_words_pack_id_word_key ON pack_words (pack_id, word_key)",
+            """
+            CREATE TABLE IF NOT EXISTS pack_reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_word_id INTEGER NOT NULL,
+                reviewed_at INTEGER NOT NULL, correct INTEGER NOT NULL)
+            """.trimIndent(),
+            "CREATE INDEX IF NOT EXISTS index_pack_reviews_reviewed_at ON pack_reviews (reviewed_at)"
+        )
 
         // Room 3.json şemasından birebir alındı (FTS4 + içerik senkronizasyon tetikleyicileri dahil).
         private val SCHEMA_STATEMENTS = listOf(
