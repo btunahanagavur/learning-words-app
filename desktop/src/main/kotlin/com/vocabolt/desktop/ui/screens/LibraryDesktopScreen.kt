@@ -46,6 +46,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +60,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontStyle
@@ -101,7 +103,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var editorMode by remember { mutableStateOf<EditorState?>(null) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
-    var lastClickedIndex by remember { mutableStateOf<Int?>(null) }
+    var lastClickedId by remember { mutableStateOf<Long?>(null) }
     var selectionBannerVisible by remember { mutableStateOf(false) }
     var bulkMenuOpen by remember { mutableStateOf(false) }
     var tagDialogOpen by remember { mutableStateOf(false) }
@@ -111,6 +113,8 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     val searchFocus = remember { FocusRequester() }
     val statusCountsFlow = remember { appState.repository.observeStatusCounts() }
     val statusCounts by statusCountsFlow.collectAsState(initial = WordStatusCounts())
+    val allWordIdsFlow = remember { appState.repository.observeAllWordIds() }
+    val allWordIds by allWordIdsFlow.collectAsState(initial = emptySet())
 
     LaunchedEffect(appState.libraryFocusRequest) {
         if (appState.libraryFocusRequest > 0) {
@@ -146,10 +150,10 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     val selectedWord = words.firstOrNull { it.id == appState.selectedLibraryWordId } ?: words.firstOrNull()
     val now = remember(words, statusCounts) { System.currentTimeMillis() }
 
-    LaunchedEffect(words) {
-        val validIds = words.map { it.id }.toSet()
-        if (selectedIds.any { it !in validIds }) {
-            selectedIds = selectedIds.intersect(validIds)
+    LaunchedEffect(allWordIds, statusCounts.total) {
+        if (allWordIds.isEmpty() && statusCounts.total > 0) return@LaunchedEffect
+        if (selectedIds.any { it !in allWordIds }) {
+            selectedIds = selectedIds.intersect(allWordIds)
         }
     }
 
@@ -158,7 +162,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
         appState.launchAction("Kelimeler sıraya alınamadı.") {
             val prev = appState.repository.requeueWords(ids)
             if (prev.isNotEmpty()) {
-                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev)
+                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -170,7 +174,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
         appState.launchAction("Kelimeler güncellenemedi.") {
             val prev = appState.repository.markWordsLearned(ids)
             if (prev.isNotEmpty()) {
-                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime öğrenildi sayıldı", prev)
+                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime öğrenildi sayıldı", prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -182,7 +186,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
         appState.launchAction("Kelimeler güncellenemedi.") {
             val prev = appState.repository.pauseWords(ids)
             if (prev.isNotEmpty()) {
-                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime tekrardan çıkarıldı", prev)
+                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime tekrardan çıkarıldı", prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -194,7 +198,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
         appState.launchAction("Kelimeler silinemedi.") {
             val deleted = appState.repository.deleteWords(ids)
             if (deleted.isNotEmpty()) {
-                appState.pendingUndo = BulkUndoAction.Deleted("${deleted.size} kelime silindi", deleted)
+                appState.showPendingUndo(BulkUndoAction.Deleted("${deleted.size} kelime silindi", deleted))
             }
             if (appState.selectedLibraryWordId in ids) appState.selectedLibraryWordId = null
             selectedIds = emptySet()
@@ -209,7 +213,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                 if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when {
                     ev.isCtrlPressed && ev.key == Key.A && editorMode == null && words.isNotEmpty() -> {
-                        selectedIds = words.map { it.id }.toSet()
+                        selectedIds = selectedIds + words.map { it.id }
                         selectionBannerVisible = true
                         true
                     }
@@ -331,24 +335,30 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                 active = isActive,
                                 onToggleCheck = {
                                     selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
-                                    lastClickedIndex = idx
+                                    lastClickedId = entry.id
                                 },
                                 onRowClick = { ctrl, shift ->
                                     when {
-                                        shift && lastClickedIndex != null -> {
-                                            val start = minOf(lastClickedIndex!!, idx)
-                                            val end = maxOf(lastClickedIndex!!, idx)
-                                            val rangeIds = words.subList(start, end + 1).map { it.id }.toSet()
-                                            selectedIds = selectedIds + rangeIds
+                                        shift && lastClickedId != null -> {
+                                            val anchorIdx = words.indexOfFirst { it.id == lastClickedId }
+                                            if (anchorIdx >= 0) {
+                                                val start = minOf(anchorIdx, idx)
+                                                val end = maxOf(anchorIdx, idx)
+                                                val rangeIds = words.subList(start, end + 1).map { it.id }.toSet()
+                                                selectedIds = selectedIds + rangeIds
+                                            } else {
+                                                selectedIds = selectedIds + entry.id
+                                                lastClickedId = entry.id
+                                            }
                                         }
                                         ctrl -> {
                                             selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
-                                            lastClickedIndex = idx
+                                            lastClickedId = entry.id
                                         }
                                         else -> {
                                             editorMode = null
                                             appState.selectedLibraryWordId = entry.id
-                                            lastClickedIndex = idx
+                                            lastClickedId = entry.id
                                         }
                                     }
                                 }
@@ -457,8 +467,14 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val visibleSelectedCount = words.count { it.id in selectedIds }
+                    val bulkLabel = if (visibleSelectedCount == selectedIds.size) {
+                        "${selectedIds.size} kelime seçildi"
+                    } else {
+                        "${selectedIds.size} kelime seçildi, ${formatTrPossessiveCount(visibleSelectedCount)} bu listede"
+                    }
                     Text(
-                        "${selectedIds.size} kelime seçildi",
+                        bulkLabel,
                         style = MaterialTheme.typography.labelLarge,
                         color = c.text,
                         modifier = Modifier.padding(end = 6.dp)
@@ -522,7 +538,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     appState.launchAction("Etiket eklenemedi.") {
                         val prev = appState.repository.addTagToWords(ids, clean)
                         if (prev.isNotEmpty()) {
-                            appState.pendingUndo = BulkUndoAction.Tags("${prev.size} kelimeye '$clean' eklendi", prev)
+                            appState.showPendingUndo(BulkUndoAction.Tags("${prev.size} kelimeye '$clean' eklendi", prev))
                         }
                         selectedIds = emptySet()
                         selectionBannerVisible = false
@@ -567,6 +583,23 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     }
 }
 
+private fun formatTrPossessiveCount(n: Int): String {
+    val suffix = when {
+        n == 0 -> "'ı"
+        n % 10 == 1 || n % 10 == 5 || n % 10 == 8 -> "'i"
+        n % 10 == 2 || n % 10 == 7 -> "'si"
+        n % 10 == 3 || n % 10 == 4 -> "'ü"
+        n % 10 == 6 -> "'sı"
+        n % 10 == 9 -> "'u"
+        n % 100 == 10 || n % 100 == 30 -> "'u"
+        n % 100 == 20 || n % 100 == 50 -> "'si"
+        n % 100 == 40 || n % 100 == 60 || n % 100 == 90 -> "'ı"
+        n % 100 == 0 && n > 0 -> "'ü"
+        else -> "'i"
+    }
+    return "$n$suffix"
+}
+
 @Composable
 private fun LibraryWordRow(
     entry: WordEntry,
@@ -579,6 +612,7 @@ private fun LibraryWordRow(
     val c = VocaTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val currentOnRowClick by rememberUpdatedState(onRowClick)
 
     val bg = when {
         checked -> c.raised.copy(alpha = 0.72f)
@@ -596,8 +630,11 @@ private fun LibraryWordRow(
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
-                        if (event.type == PointerEventType.Press && event.changes.none { it.isConsumed }) {
-                            onRowClick(
+                        if (event.type == PointerEventType.Press &&
+                            event.buttons.isPrimaryPressed &&
+                            event.changes.none { it.isConsumed }
+                        ) {
+                            currentOnRowClick(
                                 event.keyboardModifiers.isCtrlPressed,
                                 event.keyboardModifiers.isShiftPressed
                             )

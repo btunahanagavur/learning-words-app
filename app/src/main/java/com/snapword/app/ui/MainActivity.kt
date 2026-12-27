@@ -206,6 +206,7 @@ private fun SnapWordRoot(
     val pausedUnseenCount by statsVm.pausedUnseenCount.collectAsStateWithLifecycle()
     val sessionCounts by statsVm.sessionCounts.collectAsStateWithLifecycle()
     val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
+    val allWordIds by libraryVm.allWordIds.collectAsStateWithLifecycle()
     val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
     val filterMode by libraryVm.filter.collectAsStateWithLifecycle()
     val selectedTag by libraryVm.selectedTag.collectAsStateWithLifecycle()
@@ -218,6 +219,7 @@ private fun SnapWordRoot(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var undoTimerJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var addInitialTab by rememberSaveable { mutableIntStateOf(0) }
@@ -239,15 +241,24 @@ private fun SnapWordRoot(
         }
     }
 
-    fun showUndoSnackbar(message: String, onUndo: suspend () -> Unit) {
-        scope.launch {
+    fun showUndoSnackbar(message: String, onUndo: suspend () -> Int) {
+        undoTimerJob?.cancel()
+        snackbarHostState.currentSnackbarData?.dismiss()
+        undoTimerJob = scope.launch {
+            val timer = launch {
+                kotlinx.coroutines.delay(15_000L)
+                snackbarHostState.currentSnackbarData?.dismiss()
+            }
             val res = snackbarHostState.showSnackbar(
                 message = message,
                 actionLabel = "Geri al",
-                duration = SnackbarDuration.Short
+                duration = SnackbarDuration.Indefinite
             )
+            timer.cancel()
             if (res == SnackbarResult.ActionPerformed) {
-                onUndo()
+                val restored = onUndo()
+                val info = if (restored > 0) "$restored kelime geri alındı." else "Geri alınacak değişiklik kalmadı."
+                snackbarHostState.showSnackbar(message = info, duration = SnackbarDuration.Short)
             }
         }
     }
@@ -288,6 +299,8 @@ private fun SnapWordRoot(
                         onUseClipboard = onUseClipboard,
                         onDismissClipboard = onDismissClipboard,
                         onStartSession = {
+                            undoTimerJob?.cancel()
+                            snackbarHostState.currentSnackbarData?.dismiss()
                             pendingSessionIds = emptySet()
                             navController.navigate(MainActivity.ROUTE_SESSION)
                         },
@@ -325,6 +338,7 @@ private fun SnapWordRoot(
                 composable(MainActivity.ROUTE_LIBRARY) {
                     LibraryScreen(
                         words = libraryWords,
+                        allWordIds = allWordIds,
                         statusCounts = statusCounts,
                         allTags = stats.allTags,
                         query = searchQuery,
@@ -380,6 +394,8 @@ private fun SnapWordRoot(
                         },
                         onStudySelected = { ids ->
                             if (ids.isNotEmpty()) {
+                                undoTimerJob?.cancel()
+                                snackbarHostState.currentSnackbarData?.dismiss()
                                 pendingSessionIds = ids
                                 navController.navigate(MainActivity.ROUTE_SESSION)
                             }

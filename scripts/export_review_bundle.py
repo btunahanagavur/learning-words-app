@@ -83,8 +83,20 @@ CORE_FILES = [
     ("kotlin", "app/src/main/java/com/snapword/app/ui/theme/Type.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/theme/Theme.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/components/VbComponents.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/MainActivity.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/StudyHomeScreen.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/LibraryScreen.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/DailySessionScreen.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/StatsScreen.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/SettingsScreen.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/FlashcardScreen.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/QuizScreen.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/screens/StoryScreen.kt"),
     ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt"),
+    ("kotlin", "app/src/main/java/com/snapword/app/ui/popup/SnapWordTileService.kt"),
     ("kotlin", "app/src/test/java/com/snapword/app/SnapWordDatabaseMigrationTest.kt"),
     ("kotlin", "app/src/test/java/com/snapword/app/RoomWordStoreContractTest.kt"),
     # :desktop
@@ -129,6 +141,21 @@ CORE_FILES = [
 ]
 
 
+def discover_extra_files(root: Path) -> list[tuple[str, str]]:
+    extras: list[tuple[str, str]] = []
+    wf_dir = root / ".github" / "workflows"
+    if wf_dir.is_dir():
+        for p in sorted(wf_dir.glob("*.yml")):
+            extras.append(("yaml", p.relative_to(root).as_posix()))
+    tools_dir = root / "tools"
+    if tools_dir.is_dir():
+        lang_map = {".py": "python", ".json": "json", ".sh": "bash", ".md": "markdown", ".csv": "csv"}
+        for p in sorted(tools_dir.rglob("*")):
+            if p.is_file() and p.suffix.lower() in lang_map and p.stat().st_size < 200_000:
+                extras.append((lang_map[p.suffix.lower()], p.relative_to(root).as_posix()))
+    return extras
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo-root", default=".")
@@ -137,6 +164,8 @@ def main() -> int:
 
     root = Path(args.repo_root).resolve()
     out = Path(args.out)
+
+    all_files = CORE_FILES + discover_extra_files(root)
 
     sections = [
         "# VocaBolt (Android v5.1 & Windows PC v1.0) — Architecture & Core Source Bundle",
@@ -147,13 +176,13 @@ def main() -> int:
         "## Included Files",
     ]
 
-    for _, rel in CORE_FILES:
+    for _, rel in all_files:
         if (root / rel).exists():
             sections.append(f"- `{rel}`")
     sections.append("")
 
     included_count = 0
-    for lang, rel in CORE_FILES:
+    for lang, rel in all_files:
         p = root / rel
         if not p.exists():
             continue

@@ -53,6 +53,63 @@ class WordStatusTest {
         assertEquals(WordStatus.LEARNED, ml.status(now))
     }
 
+    @Test fun requeuedPreventsInstantReturnToLearnedAndIsIdempotent() {
+        // 1. Hiç çalışılmamış, elle "Öğrendim" denmiş kelime -> 1 gün
+        val manualLearned = WordEntry(
+            id = 1,
+            word = "vivid",
+            turkish = "canlı",
+            lastReviewedAt = 0L,
+            dueAt = now
+        ).markedLearned(now)
+        val rqManual = manualLearned.requeued(now)
+        val goodManual = Srs.schedule(rqManual, Srs.Grade.GOOD, now)
+        assertEquals(1, goodManual.interval)
+        assertFalse(goodManual.learned)
+
+        // 2. Aralığı 40 gün olan çalışılmış kelime -> 7 gün -> bir GOOD sonrası 18 gün
+        val interval40 = WordEntry(
+            id = 2,
+            word = "anchor",
+            turkish = "çapa",
+            learned = true,
+            srsInterval = 40,
+            srsReps = 4,
+            srsEase = 2.5,
+            lastReviewedAt = now - 40 * Srs.DAY_MS,
+            dueAt = now + 5 * Srs.DAY_MS
+        )
+        val rq40 = interval40.requeued(now)
+        assertEquals(7, rq40.srsInterval)
+        assertEquals(3, rq40.srsReps)
+        val good40 = Srs.schedule(rq40, Srs.Grade.GOOD, now)
+        assertEquals(18, good40.interval)
+        assertFalse(good40.learned)
+
+        // 3. Aralığı 6 gün olan çalışılmış kelime -> 3 gün -> bir GOOD sonrası 4 gün
+        val interval6 = WordEntry(
+            id = 3,
+            word = "subtle",
+            turkish = "ince",
+            learned = false,
+            srsInterval = 6,
+            srsReps = 2,
+            srsEase = 2.5,
+            lastReviewedAt = now - 6 * Srs.DAY_MS,
+            dueAt = now + 2 * Srs.DAY_MS
+        )
+        val rq6 = interval6.requeued(now)
+        assertEquals(3, rq6.srsInterval)
+        assertEquals(1, rq6.srsReps)
+        val good6 = Srs.schedule(rq6, Srs.Grade.GOOD, now)
+        assertEquals(4, good6.interval)
+        assertFalse(good6.learned)
+
+        // İki kez "Sıraya al" ilerlemeyi ikinci kez azaltmaz
+        assertEquals(rq40, rq40.requeued(now))
+        assertEquals(rq6, rq6.requeued(now))
+    }
+
     @Test fun dailyNewLimitZeroMeansUnlimitedAndTotalQueuedReported() {
         assertEquals(Int.MAX_VALUE, SessionPlanner.newLeftToday(dailyNewLimit = 0, introducedToday = 99))
         assertEquals(2, SessionPlanner.newLeftToday(dailyNewLimit = 5, introducedToday = 3))

@@ -81,6 +81,7 @@ import com.snapword.app.ui.theme.SnapTheme
 @Composable
 fun LibraryScreen(
     words: List<WordEntry>,
+    allWordIds: Set<Long>,
     statusCounts: WordStatusCounts,
     allTags: List<String>,
     query: String,
@@ -132,13 +133,17 @@ fun LibraryScreen(
     LaunchedEffect(visibleFilters) {
         if (filter !in visibleFilters) onFilterChange(FilterMode.ALL)
     }
+    LaunchedEffect(allWordIds, statusCounts.total) {
+        if (allWordIds.isEmpty() && statusCounts.total > 0) return@LaunchedEffect
+        if (selectedIds.any { it !in allWordIds }) selectedIds = selectedIds.intersect(allWordIds)
+    }
     LaunchedEffect(words) {
-        val valid = words.map { it.id }.toSet()
-        if (selectedIds.any { it !in valid }) selectedIds = selectedIds.intersect(valid)
         detailWord = detailWord?.let { d -> words.firstOrNull { it.id == d.id } }
     }
 
     val now = remember(words, statusCounts) { System.currentTimeMillis() }
+    val visibleSelectedCount = remember(words, selectedIds) { words.count { it.id in selectedIds } }
+    val allVisibleSelected = words.isNotEmpty() && visibleSelectedCount == words.size
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -154,17 +159,23 @@ fun LibraryScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val headerText = if (visibleSelectedCount == selectedIds.size) {
+                            "${selectedIds.size} seçildi"
+                        } else {
+                            "${selectedIds.size} seçildi, ${formatTrPossessiveCount(visibleSelectedCount)} listede"
+                        }
                         Text(
-                            "${selectedIds.size} seçildi",
+                            headerText,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = c.text,
                             modifier = Modifier.weight(1f)
                         )
                         VbTextButton(
-                            text = if (selectedIds.size == words.size && words.isNotEmpty()) "Temizle" else "Tümünü seç",
+                            text = if (allVisibleSelected) "Listeyi çıkar" else "Tümünü seç",
                             accent = true,
                             onClick = {
-                                selectedIds = if (selectedIds.size == words.size) emptySet() else words.map { it.id }.toSet()
+                                val visibleIds = words.map { it.id }.toSet()
+                                selectedIds = if (allVisibleSelected) selectedIds - visibleIds else selectedIds + visibleIds
                             }
                         )
                         VbTextButton("İptal", onClick = {
@@ -562,4 +573,21 @@ fun LibraryScreen(
             Text("Silme işlemi sonrasında Geri al ile geri yükleyebilirsin.", style = MaterialTheme.typography.bodyMedium, color = c.dim)
         }
     }
+}
+
+private fun formatTrPossessiveCount(n: Int): String {
+    val suffix = when {
+        n == 0 -> "'ı"
+        n % 10 == 1 || n % 10 == 5 || n % 10 == 8 -> "'i"
+        n % 10 == 2 || n % 10 == 7 -> "'si"
+        n % 10 == 3 || n % 10 == 4 -> "'ü"
+        n % 10 == 6 -> "'sı"
+        n % 10 == 9 -> "'u"
+        n % 100 == 10 || n % 100 == 30 -> "'u"
+        n % 100 == 20 || n % 100 == 50 -> "'si"
+        n % 100 == 40 || n % 100 == 60 || n % 100 == 90 -> "'ı"
+        n % 100 == 0 && n > 0 -> "'ü"
+        else -> "'i"
+    }
+    return "$n$suffix"
 }

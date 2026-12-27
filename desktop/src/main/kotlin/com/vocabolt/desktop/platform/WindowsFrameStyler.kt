@@ -146,14 +146,14 @@ object WindowsFrameStyler {
         controlsWidthDp: Int = 138,
         titleBarHeightDp: Int = 36
     ): AutoCloseable? {
-        if (!DesktopPaths.isWindows()) return AutoCloseable {}
-        val u32 = user32 ?: return AutoCloseable {}
+        if (!DesktopPaths.isWindows()) return null
+        val u32 = user32 ?: return null
         val hwnd = resolveHwnd(window) ?: return null
         val key = Pointer.nativeValue(hwnd.pointer)
 
         activeFrames[key]?.let { restoreFrame(u32, it) }
 
-        runCatching {
+        val styled = runCatching {
             val oldStyle = u32.GetWindowLongW(hwnd, WinUser.GWL_STYLE)
             val newStyle = (oldStyle and WS_POPUP.inv()) or
                 WS_THICKFRAME or WS_CAPTION or WS_MAXIMIZEBOX or WS_MINIMIZEBOX or WS_SYSMENU
@@ -167,12 +167,16 @@ object WindowsFrameStyler {
                 0,
                 SWP_FRAMECHANGED or SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE
             )
-        }
+        }.isSuccess
+        if (!styled) return null
 
         val frame = InstalledFrame(hwnd, titleBarHeightDp, controlsWidthDp)
         activeFrames[key] = frame
 
-        attachParentProc(u32, frame)
+        if (!attachParentProc(u32, frame)) {
+            activeFrames.remove(key, frame)
+            return null
+        }
         attachChildHitTestPassThrough(u32, frame)
         applyTheme(window, isDark, bgArgb, borderArgb)
 
@@ -184,7 +188,7 @@ object WindowsFrameStyler {
     }
 
     fun isInstalled(window: Window): Boolean {
-        if (!DesktopPaths.isWindows()) return true
+        if (!DesktopPaths.isWindows()) return false
         val hwnd = resolveHwnd(window) ?: return false
         return activeFrames.containsKey(Pointer.nativeValue(hwnd.pointer))
     }
@@ -279,11 +283,11 @@ object WindowsFrameStyler {
         return window is Frame && (window.extendedState and Frame.MAXIMIZED_BOTH) != 0
     }
 
-    private fun attachParentProc(u32: FrameUser32, frame: InstalledFrame) {
+    private fun attachParentProc(u32: FrameUser32, frame: InstalledFrame): Boolean {
         val key = Pointer.nativeValue(frame.parentHwnd.pointer)
-        if (frame.entries.containsKey(key)) return
-        val origProc = runCatching { u32.GetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC) }.getOrNull() ?: return
-        if (origProc.toLong() == 0L) return
+        if (frame.entries.containsKey(key)) return true
+        val origProc = runCatching { u32.GetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC) }.getOrNull() ?: return false
+        if (origProc.toLong() == 0L) return false
         val origPtr = Pointer.createConstant(origProc.toLong())
 
         val proc = object : WindowProcCallback {
@@ -315,8 +319,10 @@ object WindowsFrameStyler {
 
         val entry = SubclassEntry(frame.parentHwnd, origProc, proc)
         frame.entries[key] = entry
-        runCatching { u32.SetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC, proc) }
+        val ok = runCatching { u32.SetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC, proc) }
             .onFailure { frame.entries.remove(key, entry) }
+            .isSuccess
+        return ok
     }
 
     private fun attachChildHitTestPassThrough(u32: FrameUser32, frame: InstalledFrame) {

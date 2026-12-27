@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +74,7 @@ fun VbButton(
     val c = VocaTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val focused by interaction.collectIsFocusedAsState()
 
     val targetBg = when {
         !enabled -> c.raised.copy(alpha = 0.55f)
@@ -87,7 +89,11 @@ fun VbButton(
         primary -> c.onAccent
         else -> c.text
     }
-    val border = if (!primary && !destructive) BorderStroke(1.dp, if (hovered && enabled) c.dim.copy(alpha = 0.6f) else c.line) else null
+    val border = when {
+        focused && enabled -> BorderStroke(2.dp, if (primary) c.text else c.accent)
+        !primary && !destructive -> BorderStroke(1.dp, if (hovered && enabled) c.dim.copy(alpha = 0.6f) else c.line)
+        else -> null
+    }
     val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
 
     Surface(
@@ -130,6 +136,7 @@ fun VbTextButton(
     val c = VocaTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val focused by interaction.collectIsFocusedAsState()
     val color = when {
         !enabled -> c.dim.copy(alpha = 0.5f)
         destructive -> c.bad
@@ -137,10 +144,12 @@ fun VbTextButton(
         hovered -> c.text
         else -> c.dim
     }
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
     Box(
         modifier = modifier
             .height(32.dp)
-            .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+            .clip(shape)
+            .then(if (focused && enabled) Modifier.border(2.dp, c.accent, shape) else Modifier)
             .hoverable(interaction)
             .background(if (hovered && enabled) c.raised.copy(alpha = 0.6f) else Color.Transparent)
             .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick)
@@ -151,7 +160,8 @@ fun VbTextButton(
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
             color = color,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

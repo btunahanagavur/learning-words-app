@@ -93,8 +93,23 @@ class FunctionWordsAndBulkTest {
         val deleted = repo.deleteWords(listOf(id2))
         assertEquals(1, deleted.size)
         assertNull(repo.getById(id2))
-        repo.restoreDeletedWords(deleted)
+        assertEquals(1, repo.restoreDeletedWords(deleted))
         assertNotNull(repo.getById(id2))
+
+        // Restore review state skips a word reviewed in the meantime
+        val prevReviewed = repo.requeueWords(listOf(id1))
+        val afterReq = repo.getById(id1)!!
+        store.updateWord(afterReq.copy(lastReviewedAt = afterReq.lastReviewedAt + 5_000L, srsInterval = 3, learned = false))
+        assertEquals(0, repo.restoreReviewStates(prevReviewed))
+        assertEquals(3, repo.getById(id1)!!.srsInterval)
+
+        // Restore deleted skips a word that was re-added in the meantime without throwing
+        val id3 = store.insertWord(WordEntry(word = "candid", turkish = "açık sözlü", dueAt = 100L))
+        val deletedTwo = repo.deleteWords(listOf(id2, id3))
+        store.insertWord(WordEntry(word = "sturdy", turkish = "yeniden eklendi", dueAt = 200L))
+        assertEquals(1, repo.restoreDeletedWords(deletedTwo))
+        assertNotNull(repo.getById(id3))
+        assertEquals("yeniden eklendi", repo.findByWord("sturdy")?.turkish)
     }
 
     @Test fun dailySessionControllerStartSelectedRequeuesAndRunsOnlySelected() = runBlocking {

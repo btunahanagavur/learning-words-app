@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -142,6 +143,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
             } else false
         }
     ) {
+        val windowScope = this
         val c = VocaTheme.colors
         var maximized by remember { mutableStateOf(false) }
         var frameHandle by remember { mutableStateOf<AutoCloseable?>(null) }
@@ -336,6 +338,20 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                                 hoverIcon = Color.White,
                                 onClick = { appState.hideMainWindowToTray() }
                             )
+                        }
+                    }
+                }
+
+                if (frameHandle == null) {
+                    with(windowScope) {
+                        WindowDraggableArea(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .fillMaxWidth()
+                                .padding(end = 138.dp)
+                                .height(36.dp)
+                        ) {
+                            Box(Modifier.fillMaxSize())
                         }
                     }
                 }

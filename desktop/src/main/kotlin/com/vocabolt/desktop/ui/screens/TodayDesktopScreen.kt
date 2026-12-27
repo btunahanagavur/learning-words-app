@@ -105,7 +105,7 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
                 appState.launchAction("Kelimeler sıraya alınamadı.") {
                     val prev = appState.repository.requeuePausedUnseen()
                     if (prev.isNotEmpty()) {
-                        appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev)
+                        appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev))
                         appState.showToast("${prev.size} kelime sıraya alındı.")
                     }
                 }

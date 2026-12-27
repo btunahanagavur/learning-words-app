@@ -107,6 +107,13 @@ class LibraryViewModel(
         initialValue = emptyList()
     )
 
+    val allWordIds: StateFlow<Set<Long>> = repository.observeAllWordIds()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptySet()
+        )
+
     fun setQuery(value: String) {
         savedStateHandle[KEY_QUERY] = value
     }

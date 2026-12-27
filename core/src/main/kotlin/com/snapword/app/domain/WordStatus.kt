@@ -26,12 +26,18 @@ fun WordEntry.status(now: Long = System.currentTimeMillis()): WordStatus = when 
     else -> WordStatus.LEARNING
 }
 
-fun WordEntry.requeued(now: Long = System.currentTimeMillis()): WordEntry = copy(
-    suspended = false,
-    learned = false,
-    dueAt = now,
-    updatedAt = now
-)
+fun WordEntry.requeued(now: Long = System.currentTimeMillis()): WordEntry {
+    if (status(now) == WordStatus.QUEUED) return this
+    val fresh = lastReviewedAt == 0L
+    return copy(
+        suspended = false,
+        learned = false,
+        dueAt = now,
+        srsInterval = if (fresh) 0 else (srsInterval / 2).coerceIn(1, Srs.LEARNED_THRESHOLD_DAYS / 3),
+        srsReps = if (fresh) 0 else (srsReps - 1).coerceAtLeast(1),
+        updatedAt = now
+    )
+}
 
 fun WordEntry.markedLearned(now: Long = System.currentTimeMillis()): WordEntry {
     val interval = maxOf(srsInterval, Srs.LEARNED_THRESHOLD_DAYS)

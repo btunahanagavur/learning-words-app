@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +69,8 @@ fun VbButton(
     enabled: Boolean = true
 ) {
     val c = SnapTheme.colors
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     val targetBg = when {
         !enabled -> c.raised.copy(alpha = 0.55f)
         destructive -> c.bad
@@ -82,13 +85,22 @@ fun VbButton(
         else -> c.text
     }
     val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
-    val border = if (!primary && !destructive) BorderStroke(1.dp, c.line) else null
+    val border = when {
+        focused && enabled -> BorderStroke(2.dp, if (primary) c.text else c.accent)
+        !primary && !destructive -> BorderStroke(1.dp, c.line)
+        else -> null
+    }
 
     Surface(
         modifier = modifier
             .height(42.dp)
             .clip(shape)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(
+                enabled = enabled,
+                interactionSource = interaction,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                onClick = onClick
+            ),
         shape = shape,
         color = bg,
         border = border
@@ -118,17 +130,26 @@ fun VbTextButton(
     enabled: Boolean = true
 ) {
     val c = SnapTheme.colors
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     val color = when {
         !enabled -> c.dim.copy(alpha = 0.5f)
         destructive -> c.bad
         accent -> c.accentText
         else -> c.dim
     }
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
     Box(
         modifier = modifier
             .height(36.dp)
-            .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clip(shape)
+            .then(if (focused && enabled) Modifier.border(2.dp, c.accent, shape) else Modifier)
+            .clickable(
+                enabled = enabled,
+                interactionSource = interaction,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                onClick = onClick
+            )
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -136,7 +157,8 @@ fun VbTextButton(
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
             color = color,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

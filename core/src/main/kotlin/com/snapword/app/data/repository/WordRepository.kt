@@ -614,12 +614,14 @@ class WordRepository(
         deleted
     }
 
-    /** Yalnızca SRS/tekrar/durum alanlarını geri yükler; aradaki metin/not/zenginleştirme düzenlemelerini ezmez. */
-    suspend fun restoreReviewStates(snapshots: List<WordEntry>) = withContext(Dispatchers.IO) {
-        if (snapshots.isEmpty()) return@withContext
-        txRunner.run {
+    /** Yalnızca SRS/tekrar/durum alanlarını geri yükler; aradaki metin/not/zenginleştirme ve yeni tekrarları ezmez. */
+    suspend fun restoreReviewStates(snapshots: List<WordEntry>): Int = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
             for (prev in snapshots) {
                 val row = store.getById(prev.id) ?: continue
+                if (row.lastReviewedAt != prev.lastReviewedAt) continue
                 store.updateWord(
                     row.copy(
                         suspended = prev.suspended,
@@ -632,31 +634,46 @@ class WordRepository(
                         updatedAt = prev.updatedAt
                     )
                 )
+                count++
             }
+            count
         }
-        requestWidgetRefresh()
+        if (restored > 0) requestWidgetRefresh()
+        restored
     }
 
-    suspend fun restoreTags(snapshots: List<Pair<Long, String>>) = withContext(Dispatchers.IO) {
-        if (snapshots.isEmpty()) return@withContext
-        txRunner.run {
+    suspend fun restoreTags(snapshots: List<Pair<Long, String>>): Int = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
             for ((id, prevTags) in snapshots) {
                 val row = store.getById(id) ?: continue
                 store.updateWord(row.copy(tags = prevTags))
+                count++
             }
+            count
         }
-        requestWidgetRefresh()
+        if (restored > 0) requestWidgetRefresh()
+        restored
     }
 
-    suspend fun restoreDeletedWords(snapshots: List<WordEntry>) = withContext(Dispatchers.IO) {
-        if (snapshots.isEmpty()) return@withContext
-        txRunner.run {
+    suspend fun restoreDeletedWords(snapshots: List<WordEntry>): Int = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
             for (prev in snapshots) {
+                if (store.findByWordLower(SearchFold.normalizeKey(prev.word)) != null) continue
                 store.upsertRestore(prev)
+                count++
             }
+            count
         }
-        requestWidgetRefresh()
+        if (restored > 0) requestWidgetRefresh()
+        restored
     }
+
+    fun observeAllWordIds(): Flow<Set<Long>> =
+        store.observeAllWords().map { list -> list.mapTo(HashSet()) { it.id } }
 
     suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
         val updated = txRunner.run {

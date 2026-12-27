@@ -1,5 +1,6 @@
 package com.snapword.app
 
+import androidx.lifecycle.viewModelScope
 import com.snapword.app.data.local.DictHit
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.repository.LookupEvent
@@ -11,6 +12,8 @@ import com.snapword.app.ui.popup.LookupViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -29,6 +32,21 @@ import org.junit.Test
 class LookupViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher(TestCoroutineScheduler())
+    private val createdVms = mutableListOf<LookupViewModel>()
+
+    private fun createVm(
+        repository: WordRepository,
+        pipeline: TranslationPipeline,
+        autoSaveProvider: () -> Boolean,
+        onScheduleDeferredEnrich: (Long) -> Unit = {},
+        onScheduleDelayedSweep: () -> Unit = {}
+    ): LookupViewModel = LookupViewModel(
+        repository = repository,
+        pipeline = pipeline,
+        autoSaveProvider = autoSaveProvider,
+        onScheduleDeferredEnrich = onScheduleDeferredEnrich,
+        onScheduleDelayedSweep = onScheduleDelayedSweep
+    ).also { createdVms += it }
 
     @Before
     fun setUp() {
@@ -37,6 +55,10 @@ class LookupViewModelTest {
 
     @After
     fun tearDown() {
+        runBlocking {
+            createdVms.forEach { it.viewModelScope.coroutineContext[Job]?.cancelAndJoin() }
+            createdVms.clear()
+        }
         Dispatchers.resetMain()
     }
 
@@ -63,7 +85,7 @@ class LookupViewModelTest {
                 WordEntry(word = "resilient", turkish = "dirençli")
             }
         )
-        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { true })
+        val vm = createVm(repo, pipeline, autoSaveProvider = { true })
 
         vm.startWithText("resilient")
         awaitUntil {
@@ -97,7 +119,7 @@ class LookupViewModelTest {
                 WordEntry(word = "vivid", turkish = "canlı, parlak", level = "B2")
             }
         )
-        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { true })
+        val vm = createVm(repo, pipeline, autoSaveProvider = { true })
 
         vm.startWithText("vivid")
         awaitUntil {
@@ -138,7 +160,7 @@ class LookupViewModelTest {
                 WordEntry(word = w, turkish = "ai-$w")
             }
         )
-        val vm = LookupViewModel(
+        val vm = createVm(
             repository = repo,
             pipeline = pipeline,
             autoSaveProvider = { true },
@@ -175,7 +197,7 @@ class LookupViewModelTest {
             apiKeyProvider = { "" },
             modelProvider = { "gemini-3.5-flash-lite" }
         )
-        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { true })
+        val vm = createVm(repo, pipeline, autoSaveProvider = { true })
 
         vm.startWaitingForClipboard()
         assertTrue(vm.state.value.waitingForClipboard)
@@ -210,7 +232,7 @@ class LookupViewModelTest {
                 }
             }
         )
-        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { false })
+        val vm = createVm(repo, pipeline, autoSaveProvider = { false })
 
         vm.startWithText("vivid")
         awaitUntil {
@@ -246,7 +268,7 @@ class LookupViewModelTest {
                 WordEntry(word = "vivid", turkish = "canlı, parlak", level = "B2")
             }
         )
-        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { false })
+        val vm = createVm(repo, pipeline, autoSaveProvider = { false })
 
         vm.startWithText("vivid")
         awaitUntil {
@@ -278,7 +300,7 @@ class LookupViewModelTest {
                 throw LookupException("İnternet bağlantısı yok.", isNetworkOffline = true)
             }
         )
-        val vm = LookupViewModel(
+        val vm = createVm(
             repository = repo,
             pipeline = pipeline,
             autoSaveProvider = { false },
@@ -322,7 +344,7 @@ class LookupViewModelTest {
                 WordEntry(word = "resilient", turkish = "dirençli, esnek", level = "B2")
             }
         )
-        val vm = LookupViewModel(
+        val vm = createVm(
             repository = repo,
             pipeline = pipeline,
             autoSaveProvider = { false },
@@ -376,7 +398,7 @@ class LookupViewModelTest {
                 WordEntry(word = "vivid", turkish = "yeni AI anlamı", level = "B2")
             }
         )
-        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { false })
+        val vm = createVm(repo, pipeline, autoSaveProvider = { false })
 
         vm.startWithText("vivid")
         awaitUntil {
@@ -423,7 +445,7 @@ class LookupViewModelTest {
             modelProvider = { "gemini-3.5-flash-lite" },
             turkishCandidates = { q -> if (q == "kalem") listOf(pen, pencil) else emptyList() }
         )
-        val vm = LookupViewModel(repo, pipeline, autoSaveProvider = { true })
+        val vm = createVm(repo, pipeline, autoSaveProvider = { true })
 
         vm.startWithText("kalem")
         awaitUntil { vm.state.value.event is LookupEvent.Choices }

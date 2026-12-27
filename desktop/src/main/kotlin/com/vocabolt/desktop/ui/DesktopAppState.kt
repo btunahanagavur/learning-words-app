@@ -30,8 +30,10 @@ import com.vocabolt.desktop.util.DesktopCrashLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.swing.Swing
@@ -142,7 +144,21 @@ class DesktopAppState(
     var selectedLibraryWordId by mutableStateOf<Long?>(null)
     var statusMessage by mutableStateOf<String?>(null)
     var pendingUndo by mutableStateOf<BulkUndoAction?>(null)
+        private set
+    private var undoDismissJob: Job? = null
     var trayNotificationPending by mutableStateOf<Pair<String, String>?>(null)
+
+    fun showPendingUndo(action: BulkUndoAction?) {
+        undoDismissJob?.cancel()
+        undoDismissJob = null
+        pendingUndo = action
+        if (action != null) {
+            undoDismissJob = scope.launch {
+                delay(15_000L)
+                if (pendingUndo === action) pendingUndo = null
+            }
+        }
+    }
 
     val popupSize = DpSize(440.dp, 470.dp)
 
@@ -249,12 +265,14 @@ class DesktopAppState(
     }
 
     fun startDailySession() {
+        showPendingUndo(null)
         sessionActive = true
         sessionController.start()
     }
 
     fun startSelectedSession(ids: Set<Long>) {
         if (ids.isEmpty()) return
+        showPendingUndo(null)
         selectedTab = DesktopTab.TODAY
         sessionActive = true
         sessionController.startSelected(ids)
@@ -267,14 +285,14 @@ class DesktopAppState(
 
     fun performUndo() {
         val action = pendingUndo ?: return
-        pendingUndo = null
+        showPendingUndo(null)
         launchAction("Geri alma başarısız.") {
-            when (action) {
+            val restored = when (action) {
                 is BulkUndoAction.ReviewStates -> repository.restoreReviewStates(action.snapshots)
                 is BulkUndoAction.Tags -> repository.restoreTags(action.snapshots)
                 is BulkUndoAction.Deleted -> repository.restoreDeletedWords(action.snapshots)
             }
-            showToast("Geri alındı.")
+            showToast(if (restored > 0) "$restored kelime geri alındı." else "Geri alınacak değişiklik kalmadı.")
         }
     }
 

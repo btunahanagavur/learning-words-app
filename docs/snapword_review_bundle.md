@@ -73,8 +73,20 @@
 - `app/src/main/java/com/snapword/app/ui/theme/Type.kt`
 - `app/src/main/java/com/snapword/app/ui/theme/Theme.kt`
 - `app/src/main/java/com/snapword/app/ui/components/VbComponents.kt`
+- `app/src/main/java/com/snapword/app/ui/MainActivity.kt`
 - `app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/StudyHomeScreen.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/LibraryScreen.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/DailySessionScreen.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/StatsScreen.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/SettingsScreen.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/FlashcardScreen.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/QuizScreen.kt`
+- `app/src/main/java/com/snapword/app/ui/screens/StoryScreen.kt`
 - `app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt`
+- `app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt`
+- `app/src/main/java/com/snapword/app/ui/popup/SnapWordTileService.kt`
 - `app/src/test/java/com/snapword/app/SnapWordDatabaseMigrationTest.kt`
 - `app/src/test/java/com/snapword/app/RoomWordStoreContractTest.kt`
 - `desktop/src/main/kotlin/com/vocabolt/desktop/Main.kt`
@@ -115,6 +127,8 @@
 - `desktop/src/test/kotlin/com/vocabolt/desktop/HotkeySpecTest.kt`
 - `desktop/src/test/kotlin/com/vocabolt/desktop/SingleInstanceGuardTest.kt`
 - `desktop/src/test/kotlin/com/vocabolt/desktop/platform/FrameHitTestTest.kt`
+- `.github/workflows/desktop-windows.yml`
+- `.github/workflows/main.yml`
 
 ## `settings.gradle.kts`
 ```gradle
@@ -830,12 +844,18 @@ fun WordEntry.status(now: Long = System.currentTimeMillis()): WordStatus = when 
     else -> WordStatus.LEARNING
 }
 
-fun WordEntry.requeued(now: Long = System.currentTimeMillis()): WordEntry = copy(
-    suspended = false,
-    learned = false,
-    dueAt = now,
-    updatedAt = now
-)
+fun WordEntry.requeued(now: Long = System.currentTimeMillis()): WordEntry {
+    if (status(now) == WordStatus.QUEUED) return this
+    val fresh = lastReviewedAt == 0L
+    return copy(
+        suspended = false,
+        learned = false,
+        dueAt = now,
+        srsInterval = if (fresh) 0 else (srsInterval / 2).coerceIn(1, Srs.LEARNED_THRESHOLD_DAYS / 3),
+        srsReps = if (fresh) 0 else (srsReps - 1).coerceAtLeast(1),
+        updatedAt = now
+    )
+}
 
 fun WordEntry.markedLearned(now: Long = System.currentTimeMillis()): WordEntry {
     val interval = maxOf(srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
@@ -3146,12 +3166,14 @@ class WordRepository(
         deleted
     }
 
-    /** Yalnızca SRS/tekrar/durum alanlarını geri yükler; aradaki metin/not/zenginleştirme düzenlemelerini ezmez. */
-    suspend fun restoreReviewStates(snapshots: List<WordEntry>) = withContext(Dispatchers.IO) {
-        if (snapshots.isEmpty()) return@withContext
-        txRunner.run {
+    /** Yalnızca SRS/tekrar/durum alanlarını geri yükler; aradaki metin/not/zenginleştirme ve yeni tekrarları ezmez. */
+    suspend fun restoreReviewStates(snapshots: List<WordEntry>): Int = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
             for (prev in snapshots) {
                 val row = store.getById(prev.id) ?: continue
+                if (row.lastReviewedAt != prev.lastReviewedAt) continue
                 store.updateWord(
                     row.copy(
                         suspended = prev.suspended,
@@ -3164,31 +3186,46 @@ class WordRepository(
                         updatedAt = prev.updatedAt
                     )
                 )
+                count++
             }
+            count
         }
-        requestWidgetRefresh()
+        if (restored > 0) requestWidgetRefresh()
+        restored
     }
 
-    suspend fun restoreTags(snapshots: List<Pair<Long, String>>) = withContext(Dispatchers.IO) {
-        if (snapshots.isEmpty()) return@withContext
-        txRunner.run {
+    suspend fun restoreTags(snapshots: List<Pair<Long, String>>): Int = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
             for ((id, prevTags) in snapshots) {
                 val row = store.getById(id) ?: continue
                 store.updateWord(row.copy(tags = prevTags))
+                count++
             }
+            count
         }
-        requestWidgetRefresh()
+        if (restored > 0) requestWidgetRefresh()
+        restored
     }
 
-    suspend fun restoreDeletedWords(snapshots: List<WordEntry>) = withContext(Dispatchers.IO) {
-        if (snapshots.isEmpty()) return@withContext
-        txRunner.run {
+    suspend fun restoreDeletedWords(snapshots: List<WordEntry>): Int = withContext(Dispatchers.IO) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
             for (prev in snapshots) {
+                if (store.findByWordLower(SearchFold.normalizeKey(prev.word)) != null) continue
                 store.upsertRestore(prev)
+                count++
             }
+            count
         }
-        requestWidgetRefresh()
+        if (restored > 0) requestWidgetRefresh()
+        restored
     }
+
+    fun observeAllWordIds(): Flow<Set<Long>> =
+        store.observeAllWords().map { list -> list.mapTo(HashSet()) { it.id } }
 
     suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
         val updated = txRunner.run {
@@ -6485,6 +6522,63 @@ class WordStatusTest {
         assertEquals(WordStatus.LEARNED, ml.status(now))
     }
 
+    @Test fun requeuedPreventsInstantReturnToLearnedAndIsIdempotent() {
+        // 1. Hiç çalışılmamış, elle "Öğrendim" denmiş kelime -> 1 gün
+        val manualLearned = WordEntry(
+            id = 1,
+            word = "vivid",
+            turkish = "canlı",
+            lastReviewedAt = 0L,
+            dueAt = now
+        ).markedLearned(now)
+        val rqManual = manualLearned.requeued(now)
+        val goodManual = Srs.schedule(rqManual, Srs.Grade.GOOD, now)
+        assertEquals(1, goodManual.interval)
+        assertFalse(goodManual.learned)
+
+        // 2. Aralığı 40 gün olan çalışılmış kelime -> 7 gün -> bir GOOD sonrası 18 gün
+        val interval40 = WordEntry(
+            id = 2,
+            word = "anchor",
+            turkish = "çapa",
+            learned = true,
+            srsInterval = 40,
+            srsReps = 4,
+            srsEase = 2.5,
+            lastReviewedAt = now - 40 * Srs.DAY_MS,
+            dueAt = now + 5 * Srs.DAY_MS
+        )
+        val rq40 = interval40.requeued(now)
+        assertEquals(7, rq40.srsInterval)
+        assertEquals(3, rq40.srsReps)
+        val good40 = Srs.schedule(rq40, Srs.Grade.GOOD, now)
+        assertEquals(18, good40.interval)
+        assertFalse(good40.learned)
+
+        // 3. Aralığı 6 gün olan çalışılmış kelime -> 3 gün -> bir GOOD sonrası 4 gün
+        val interval6 = WordEntry(
+            id = 3,
+            word = "subtle",
+            turkish = "ince",
+            learned = false,
+            srsInterval = 6,
+            srsReps = 2,
+            srsEase = 2.5,
+            lastReviewedAt = now - 6 * Srs.DAY_MS,
+            dueAt = now + 2 * Srs.DAY_MS
+        )
+        val rq6 = interval6.requeued(now)
+        assertEquals(3, rq6.srsInterval)
+        assertEquals(1, rq6.srsReps)
+        val good6 = Srs.schedule(rq6, Srs.Grade.GOOD, now)
+        assertEquals(4, good6.interval)
+        assertFalse(good6.learned)
+
+        // İki kez "Sıraya al" ilerlemeyi ikinci kez azaltmaz
+        assertEquals(rq40, rq40.requeued(now))
+        assertEquals(rq6, rq6.requeued(now))
+    }
+
     @Test fun dailyNewLimitZeroMeansUnlimitedAndTotalQueuedReported() {
         assertEquals(Int.MAX_VALUE, SessionPlanner.newLeftToday(dailyNewLimit = 0, introducedToday = 99))
         assertEquals(2, SessionPlanner.newLeftToday(dailyNewLimit = 5, introducedToday = 3))
@@ -6605,8 +6699,23 @@ class FunctionWordsAndBulkTest {
         val deleted = repo.deleteWords(listOf(id2))
         assertEquals(1, deleted.size)
         assertNull(repo.getById(id2))
-        repo.restoreDeletedWords(deleted)
+        assertEquals(1, repo.restoreDeletedWords(deleted))
         assertNotNull(repo.getById(id2))
+
+        // Restore review state skips a word reviewed in the meantime
+        val prevReviewed = repo.requeueWords(listOf(id1))
+        val afterReq = repo.getById(id1)!!
+        store.updateWord(afterReq.copy(lastReviewedAt = afterReq.lastReviewedAt + 5_000L, srsInterval = 3, learned = false))
+        assertEquals(0, repo.restoreReviewStates(prevReviewed))
+        assertEquals(3, repo.getById(id1)!!.srsInterval)
+
+        // Restore deleted skips a word that was re-added in the meantime without throwing
+        val id3 = store.insertWord(WordEntry(word = "candid", turkish = "açık sözlü", dueAt = 100L))
+        val deletedTwo = repo.deleteWords(listOf(id2, id3))
+        store.insertWord(WordEntry(word = "sturdy", turkish = "yeniden eklendi", dueAt = 200L))
+        assertEquals(1, repo.restoreDeletedWords(deletedTwo))
+        assertNotNull(repo.getById(id3))
+        assertEquals("yeniden eklendi", repo.findByWord("sturdy")?.turkish)
     }
 
     @Test fun dailySessionControllerStartSelectedRequeuesAndRunsOnlySelected() = runBlocking {
@@ -8903,6 +9012,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8964,6 +9074,8 @@ fun VbButton(
     enabled: Boolean = true
 ) {
     val c = SnapTheme.colors
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     val targetBg = when {
         !enabled -> c.raised.copy(alpha = 0.55f)
         destructive -> c.bad
@@ -8978,13 +9090,22 @@ fun VbButton(
         else -> c.text
     }
     val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
-    val border = if (!primary && !destructive) BorderStroke(1.dp, c.line) else null
+    val border = when {
+        focused && enabled -> BorderStroke(2.dp, if (primary) c.text else c.accent)
+        !primary && !destructive -> BorderStroke(1.dp, c.line)
+        else -> null
+    }
 
     Surface(
         modifier = modifier
             .height(42.dp)
             .clip(shape)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(
+                enabled = enabled,
+                interactionSource = interaction,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                onClick = onClick
+            ),
         shape = shape,
         color = bg,
         border = border
@@ -9014,17 +9135,26 @@ fun VbTextButton(
     enabled: Boolean = true
 ) {
     val c = SnapTheme.colors
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     val color = when {
         !enabled -> c.dim.copy(alpha = 0.5f)
         destructive -> c.bad
         accent -> c.accentText
         else -> c.dim
     }
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
     Box(
         modifier = modifier
             .height(36.dp)
-            .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clip(shape)
+            .then(if (focused && enabled) Modifier.border(2.dp, c.accent, shape) else Modifier)
+            .clickable(
+                enabled = enabled,
+                interactionSource = interaction,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                onClick = onClick
+            )
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -9032,7 +9162,8 @@ fun VbTextButton(
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
             color = color,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -9292,6 +9423,610 @@ fun VbDialog(
 }
 ```
 
+## `app/src/main/java/com/snapword/app/ui/MainActivity.kt`
+```kotlin
+package com.snapword.app.ui
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.snapword.app.SnapWordApp
+import com.snapword.app.domain.Speaker
+import com.snapword.app.ui.components.AddEditWordSheet
+import com.snapword.app.ui.popup.ClipboardReader
+import com.snapword.app.ui.popup.ProcessTextActivity
+import com.snapword.app.ui.screens.DailySessionScreen
+import com.snapword.app.ui.screens.DailySessionViewModel
+import com.snapword.app.ui.screens.FlashcardScreen
+import com.snapword.app.ui.screens.FlashcardViewModel
+import com.snapword.app.ui.screens.LibraryScreen
+import com.snapword.app.ui.screens.LibraryViewModel
+import com.snapword.app.ui.screens.QuizScreen
+import com.snapword.app.ui.screens.QuizViewModel
+import com.snapword.app.ui.screens.SettingsScreen
+import com.snapword.app.ui.screens.StatsScreen
+import com.snapword.app.ui.screens.StatsViewModel
+import com.snapword.app.ui.screens.StoryScreen
+import com.snapword.app.ui.screens.StoryViewModel
+import com.snapword.app.ui.screens.StudyHomeScreen
+import com.snapword.app.ui.theme.SnapTheme
+import com.snapword.app.ui.theme.SnapWordTheme
+import com.snapword.app.worker.EnrichWordWorker
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private data class BottomTab(val route: String, val label: String)
+
+private val BOTTOM_TABS = listOf(
+    BottomTab(MainActivity.ROUTE_STUDY, "Bugün"),
+    BottomTab(MainActivity.ROUTE_LIBRARY, "Defter"),
+    BottomTab(MainActivity.ROUTE_STATS, "İstatistik"),
+    BottomTab(MainActivity.ROUTE_SETTINGS, "Ayarlar")
+)
+
+class MainActivity : ComponentActivity() {
+
+    private lateinit var speaker: Speaker
+    private var pendingStartRoute by mutableStateOf<String?>(null)
+    private var clipboardReady by mutableStateOf(false)
+    private var lastClipTimestamp by mutableStateOf(0L)
+    private var dismissedClipTimestamp by mutableStateOf(-1L)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        val container = (application as SnapWordApp).container
+        speaker = Speaker(this) { container.prefs.settings.value.speechRate }
+        // P0-4 & P0-5: Only honor start_route on fresh launch and whitelist allowed routes
+        if (savedInstanceState == null) {
+            pendingStartRoute = sanitizeStartRoute(intent?.getStringExtra(EXTRA_START_ROUTE))
+        }
+
+        setContent {
+            val settings by container.prefs.settings.collectAsStateWithLifecycle()
+            SnapWordTheme(themeMode = settings.themeMode) {
+                SnapWordRoot(
+                    app = application as SnapWordApp,
+                    speaker = speaker,
+                    hasClipboardReady = clipboardReady,
+                    onUseClipboard = {
+                        // P1-9: Read actual clipboard text ONLY on explicit user tap
+                        dismissedClipTimestamp = lastClipTimestamp
+                        clipboardReady = false
+                        val text = ClipboardReader.readText(this)
+                        startActivity(
+                            Intent(this, ProcessTextActivity::class.java).apply {
+                                if (text.isNotBlank()) {
+                                    putExtra(ProcessTextActivity.EXTRA_INITIAL_TEXT, text)
+                                } else {
+                                    action = ProcessTextActivity.ACTION_CLIPBOARD_POPUP
+                                }
+                            }
+                        )
+                    },
+                    onDismissClipboard = {
+                        dismissedClipTimestamp = lastClipTimestamp
+                        clipboardReady = false
+                    },
+                    startRouteExtra = pendingStartRoute,
+                    onConsumeStartRoute = { pendingStartRoute = null }
+                )
+            }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        val meta = ClipboardReader.peekMeta(this)
+        if (meta.hasSafeText && meta.timestamp != dismissedClipTimestamp) {
+            lastClipTimestamp = meta.timestamp
+            clipboardReady = true
+        } else if (!meta.hasSafeText) {
+            clipboardReady = false
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        sanitizeStartRoute(intent.getStringExtra(EXTRA_START_ROUTE))?.let { pendingStartRoute = it }
+    }
+
+    override fun onDestroy() {
+        speaker.shutdown()
+        super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_START_ROUTE = "start_route"
+        const val ROUTE_STUDY = "study"
+        const val ROUTE_LIBRARY = "library"
+        const val ROUTE_STATS = "stats"
+        const val ROUTE_SETTINGS = "settings"
+        const val ROUTE_FLASHCARDS = "flashcards"
+        const val ROUTE_QUIZ = "quiz"
+        const val ROUTE_STORY = "story"
+        const val ROUTE_SESSION = "session"
+
+        private val VALID_START_ROUTES = setOf(
+            ROUTE_STUDY,
+            ROUTE_LIBRARY,
+            ROUTE_STATS,
+            ROUTE_SETTINGS,
+            ROUTE_FLASHCARDS,
+            ROUTE_QUIZ,
+            ROUTE_STORY,
+            ROUTE_SESSION
+        )
+
+        private fun sanitizeStartRoute(raw: String?): String? =
+            raw?.takeIf { it in VALID_START_ROUTES }
+    }
+}
+
+@Composable
+private fun SnapWordRoot(
+    app: SnapWordApp,
+    speaker: Speaker,
+    hasClipboardReady: Boolean,
+    onUseClipboard: () -> Unit,
+    onDismissClipboard: () -> Unit,
+    startRouteExtra: String?,
+    onConsumeStartRoute: () -> Unit
+) {
+    val container = app.container
+    val prefs = container.prefs
+    val repo = container.repository
+    val settings by prefs.settings.collectAsStateWithLifecycle()
+
+    val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
+    val libraryVm: LibraryViewModel = viewModel(factory = LibraryViewModel.factory(repo, prefs))
+    val stats by statsVm.stats.collectAsStateWithLifecycle()
+    val statusCounts by statsVm.statusCounts.collectAsStateWithLifecycle()
+    val pausedUnseenCount by statsVm.pausedUnseenCount.collectAsStateWithLifecycle()
+    val sessionCounts by statsVm.sessionCounts.collectAsStateWithLifecycle()
+    val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
+    val allWordIds by libraryVm.allWordIds.collectAsStateWithLifecycle()
+    val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
+    val filterMode by libraryVm.filter.collectAsStateWithLifecycle()
+    val selectedTag by libraryVm.selectedTag.collectAsStateWithLifecycle()
+    val isSpeaking by speaker.isSpeaking.collectAsStateWithLifecycle()
+
+    val navController = rememberNavController()
+    val navBackStack by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStack?.destination?.route
+    val showBottomBar = currentRoute in BOTTOM_TABS.map { it.route }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var undoTimerJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+    var showAddSheet by rememberSaveable { mutableStateOf(false) }
+    var addInitialTab by rememberSaveable { mutableIntStateOf(0) }
+    var editingWordId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val editingWord by libraryVm.editingWord.collectAsStateWithLifecycle()
+    var pendingSessionIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var librarySelectionPrompt by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showAddSheet, editingWordId) {
+        val id = editingWordId
+        if (showAddSheet && id != null && editingWord?.id != id) {
+            libraryVm.setEditingWord(repo.getById(id))
+        }
+    }
+
+    fun showToastMessage(msg: String) {
+        scope.launch {
+            snackbarHostState.showSnackbar(message = msg, duration = SnackbarDuration.Short)
+        }
+    }
+
+    fun showUndoSnackbar(message: String, onUndo: suspend () -> Int) {
+        undoTimerJob?.cancel()
+        snackbarHostState.currentSnackbarData?.dismiss()
+        undoTimerJob = scope.launch {
+            val timer = launch {
+                kotlinx.coroutines.delay(15_000L)
+                snackbarHostState.currentSnackbarData?.dismiss()
+            }
+            val res = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = "Geri al",
+                duration = SnackbarDuration.Indefinite
+            )
+            timer.cancel()
+            if (res == SnackbarResult.ActionPerformed) {
+                val restored = onUndo()
+                val info = if (restored > 0) "$restored kelime geri alındı." else "Geri alınacak değişiklik kalmadı."
+                snackbarHostState.showSnackbar(message = info, duration = SnackbarDuration.Short)
+            }
+        }
+    }
+
+    fun navigateTab(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            if (showBottomBar) {
+                CleanTextBottomBar(
+                    currentRoute = currentRoute,
+                    onSelect = ::navigateTab
+                )
+            }
+        }
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            NavHost(
+                navController = navController,
+                startDestination = MainActivity.ROUTE_STUDY
+            ) {
+                composable(MainActivity.ROUTE_STUDY) {
+                    StudyHomeScreen(
+                        stats = stats,
+                        statusCounts = statusCounts,
+                        sessionCounts = sessionCounts,
+                        settings = settings,
+                        pausedUnseenCount = pausedUnseenCount,
+                        hasClipboardReady = hasClipboardReady,
+                        onUseClipboard = onUseClipboard,
+                        onDismissClipboard = onDismissClipboard,
+                        onStartSession = {
+                            undoTimerJob?.cancel()
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            pendingSessionIds = emptySet()
+                            navController.navigate(MainActivity.ROUTE_SESSION)
+                        },
+                        onPickWords = {
+                            librarySelectionPrompt = true
+                            navigateTab(MainActivity.ROUTE_LIBRARY)
+                        },
+                        onRequeuePausedUnseen = {
+                            prefs.setPausedPromptHandled(true)
+                            scope.launch {
+                                val prev = repo.requeuePausedUnseen()
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelime sıraya alındı") {
+                                        repo.restoreReviewStates(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onDismissPausedPrompt = { prefs.setPausedPromptHandled(true) },
+                        onOpenFlashcards = { navController.navigate(MainActivity.ROUTE_FLASHCARDS) },
+                        onOpenQuiz = { navController.navigate(MainActivity.ROUTE_QUIZ) },
+                        onOpenStory = { navController.navigate(MainActivity.ROUTE_STORY) },
+                        onOpenAdd = { tab ->
+                            libraryVm.setEditingWord(null)
+                            editingWordId = null
+                            addInitialTab = tab
+                            showAddSheet = true
+                        },
+                        onOpenLibrary = { navigateTab(MainActivity.ROUTE_LIBRARY) },
+                        onOpenSettings = { navigateTab(MainActivity.ROUTE_SETTINGS) },
+                        onDismissBanner = { prefs.setFreeBannerDismissed(true) }
+                    )
+                }
+
+                composable(MainActivity.ROUTE_LIBRARY) {
+                    LibraryScreen(
+                        words = libraryWords,
+                        allWordIds = allWordIds,
+                        statusCounts = statusCounts,
+                        allTags = stats.allTags,
+                        query = searchQuery,
+                        filter = filterMode,
+                        selectedTag = selectedTag,
+                        sortMode = settings.sortMode,
+                        startSelectionMode = librarySelectionPrompt,
+                        onConsumeStartSelection = { librarySelectionPrompt = false },
+                        onQueryChange = libraryVm::setQuery,
+                        onFilterChange = libraryVm::setFilter,
+                        onTagChange = libraryVm::setSelectedTag,
+                        onSortChange = { prefs.setSortMode(it) },
+                        onSpeak = { speaker.speak(it) },
+                        onRequeueWords = { ids ->
+                            scope.launch {
+                                val prev = repo.requeueWords(ids)
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelime sıraya alındı") {
+                                        repo.restoreReviewStates(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onMarkLearnedWords = { ids ->
+                            scope.launch {
+                                val prev = repo.markWordsLearned(ids)
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelime öğrenildi sayıldı") {
+                                        repo.restoreReviewStates(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onPauseWords = { ids ->
+                            scope.launch {
+                                val prev = repo.pauseWords(ids)
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelime tekrardan çıkarıldı") {
+                                        repo.restoreReviewStates(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onAddTagToWords = { ids, tag ->
+                            scope.launch {
+                                val prev = repo.addTagToWords(ids, tag)
+                                if (prev.isNotEmpty()) {
+                                    showUndoSnackbar("${prev.size} kelimeye '$tag' eklendi") {
+                                        repo.restoreTags(prev)
+                                    }
+                                }
+                            }
+                        },
+                        onStudySelected = { ids ->
+                            if (ids.isNotEmpty()) {
+                                undoTimerJob?.cancel()
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                pendingSessionIds = ids
+                                navController.navigate(MainActivity.ROUTE_SESSION)
+                            }
+                        },
+                        onDeleteWordsWithUndo = { ids ->
+                            scope.launch {
+                                val deleted = repo.deleteWords(ids)
+                                if (deleted.isNotEmpty()) {
+                                    showUndoSnackbar("${deleted.size} kelime silindi") {
+                                        repo.restoreDeletedWords(deleted)
+                                    }
+                                }
+                            }
+                        },
+                        onEditWord = { item ->
+                            libraryVm.setEditingWord(item)
+                            editingWordId = item.id
+                            showAddSheet = true
+                        },
+                        onOpenAdd = {
+                            libraryVm.setEditingWord(null)
+                            editingWordId = null
+                            addInitialTab = 0
+                            showAddSheet = true
+                        }
+                    )
+                }
+
+                composable(MainActivity.ROUTE_STATS) {
+                    StatsScreen(
+                        stats = stats,
+                        onSpeak = { speaker.speak(it) }
+                    )
+                }
+
+                composable(MainActivity.ROUTE_SETTINGS) {
+                    SettingsScreen(
+                        settings = settings,
+                        prefs = prefs,
+                        repository = repo,
+                        offlineDictionary = container.offlineDictionary,
+                        onSpeakSample = { speaker.speak(it) },
+                        onShowMessage = ::showToastMessage
+                    )
+                }
+
+                composable(MainActivity.ROUTE_SESSION) {
+                    val selectedForRun = remember { pendingSessionIds }
+                    val vm: DailySessionViewModel = viewModel(
+                        factory = DailySessionViewModel.factory(repo, prefs, selectedForRun)
+                    )
+                    DailySessionScreen(
+                        viewModel = vm,
+                        remainingQueued = sessionCounts.totalQueued,
+                        autoSpeak = settings.autoSpeak,
+                        onSpeak = { speaker.speak(it) },
+                        onBack = {
+                            pendingSessionIds = emptySet()
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
+                composable(MainActivity.ROUTE_FLASHCARDS) {
+                    val vm: FlashcardViewModel = viewModel(factory = FlashcardViewModel.factory(repo, prefs))
+                    FlashcardScreen(
+                        viewModel = vm,
+                        autoSpeak = settings.autoSpeak,
+                        onSpeak = { speaker.speak(it) },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable(MainActivity.ROUTE_QUIZ) {
+                    val vm: QuizViewModel = viewModel(factory = QuizViewModel.factory(repo))
+                    QuizScreen(
+                        viewModel = vm,
+                        onSpeak = { speaker.speak(it) },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable(MainActivity.ROUTE_STORY) {
+                    val vm: StoryViewModel = viewModel(factory = StoryViewModel.factory(repo, prefs))
+                    StoryScreen(
+                        viewModel = vm,
+                        isSpeaking = isSpeaking,
+                        onSpeak = { speaker.speak(it) },
+                        onStopSpeak = { speaker.stop() },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(startRouteExtra) {
+        if (!startRouteExtra.isNullOrBlank()) {
+            if (startRouteExtra in BOTTOM_TABS.map { it.route }) {
+                navigateTab(startRouteExtra)
+            } else {
+                pendingSessionIds = emptySet()
+                navController.navigate(startRouteExtra) { launchSingleTop = true }
+            }
+            onConsumeStartRoute()
+        }
+    }
+
+    if (showAddSheet && (editingWordId == null || editingWord != null)) {
+        AddEditWordSheet(
+            editingWord = editingWord,
+            initialTab = addInitialTab,
+            offlineDictionary = container.offlineDictionary,
+            pipeline = container.translationPipeline,
+            onSpeak = { speaker.speak(it) },
+            onUndoQuickSave = { upsert ->
+                withContext(NonCancellable) {
+                    val prev = upsert.previous
+                    if (prev != null) repo.restoreWord(prev)
+                    else repo.deleteWord(upsert.id)
+                }
+            },
+            onReSaveQuickWord = { entry ->
+                repo.upsertWord(entry, overwriteContent = false, incrementLookup = true)
+            },
+            onSaveManual = { entry ->
+                if (editingWord != null) {
+                    repo.updateWordContent(entry)
+                } else {
+                    val inserted = repo.insertManualIfAbsent(entry)
+                    if (inserted) {
+                        showToastMessage("\"${entry.word}\" eklendi.")
+                    }
+                    inserted
+                }
+            },
+            onDelete = if (editingWord != null) {
+                { item ->
+                    withContext(NonCancellable) {
+                        repo.deleteWord(item.id)
+                    }
+                    showToastMessage("\"${item.word}\" silindi.")
+                }
+            } else null,
+            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) },
+            onDismiss = {
+                showAddSheet = false
+                libraryVm.setEditingWord(null)
+                editingWordId = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun CleanTextBottomBar(
+    currentRoute: String?,
+    onSelect: (String) -> Unit
+) {
+    val c = SnapTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(c.bg)
+            .navigationBarsPadding()
+    ) {
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BOTTOM_TABS.forEach { tab ->
+                val selected = currentRoute == tab.route
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .clickable { onSelect(tab.route) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontSize = 13.5.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = if (selected) c.text else c.dim
+                    )
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .width(if (selected) 24.dp else 0.dp)
+                            .height(2.dp)
+                            .background(if (selected) c.accent else Color.Transparent)
+                    )
+                }
+            }
+        }
+    }
+}
+```
+
 ## `app/src/main/java/com/snapword/app/ui/screens/DailySessionViewModel.kt`
 ```kotlin
 package com.snapword.app.ui.screens
@@ -9367,6 +10102,3885 @@ class DailySessionViewModel(
 }
 ```
 
+## `app/src/main/java/com/snapword/app/ui/screens/MainViewModels.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.FilterMode
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.study.SessionCounts
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
+class StatsViewModel(
+    private val repository: WordRepository,
+    prefs: PrefsStore
+) : ViewModel() {
+    val stats: StateFlow<DashboardStats> = prefs.settings
+        .map { it.dailyGoal }
+        .distinctUntilChanged()
+        .let { goalFlow ->
+            @OptIn(ExperimentalCoroutinesApi::class)
+            goalFlow.flatMapLatest { goal -> repository.observeDashboardStats(goal) }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = DashboardStats(dailyGoal = prefs.settings.value.dailyGoal)
+        )
+
+    val statusCounts: StateFlow<WordStatusCounts> = repository.observeStatusCounts()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = WordStatusCounts()
+        )
+
+    val pausedUnseenCount: StateFlow<Int> = repository.observePausedUnseenCount()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = 0
+        )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val sessionCounts: StateFlow<SessionCounts> = prefs.settings
+        .map { it.sessionSize to it.dailyNewLimit }
+        .distinctUntilChanged()
+        .flatMapLatest { (size, dailyNewLimit) -> repository.observeSessionCounts(size, dailyNewLimit) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = SessionCounts(0, 0)
+        )
+
+    companion object {
+        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    StatsViewModel(repository, prefs) as T
+            }
+    }
+}
+
+class LibraryViewModel(
+    private val savedStateHandle: SavedStateHandle,
+    private val repository: WordRepository,
+    prefs: PrefsStore
+) : ViewModel() {
+    val query: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
+
+    private val _filter = MutableStateFlow(FilterMode.ALL)
+    val filter: StateFlow<FilterMode> = _filter
+
+    private val _selectedTag = MutableStateFlow<String?>(null)
+    val selectedTag: StateFlow<String?> = _selectedTag
+
+    private val _editingWord = MutableStateFlow<WordEntry?>(null)
+    val editingWord: StateFlow<WordEntry?> = _editingWord
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val words: StateFlow<List<WordEntry>> = combine(
+        query,
+        _filter,
+        _selectedTag,
+        prefs.settings.map { it.sortMode }.distinctUntilChanged()
+    ) { q, f, tag, sort ->
+        LibraryParams(q, f, tag, sort)
+    }.flatMapLatest { p ->
+        repository.observeWords(p.query, p.filter, p.tag, p.sort)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+
+    val allWordIds: StateFlow<Set<Long>> = repository.observeAllWordIds()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptySet()
+        )
+
+    fun setQuery(value: String) {
+        savedStateHandle[KEY_QUERY] = value
+    }
+
+    fun setFilter(mode: FilterMode) {
+        _filter.value = mode
+    }
+
+    fun setSelectedTag(tag: String?) {
+        _selectedTag.value = tag
+    }
+
+    fun setEditingWord(word: WordEntry?) {
+        _editingWord.value = word
+    }
+
+    private data class LibraryParams(
+        val query: String,
+        val filter: FilterMode,
+        val tag: String?,
+        val sort: com.snapword.app.domain.SortMode
+    )
+
+    companion object {
+        private const val KEY_QUERY = "library_query"
+
+        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+                    val handle = extras.createSavedStateHandle()
+                    return LibraryViewModel(handle, repository, prefs) as T
+                }
+            }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/StudyHomeScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.snapword.app.data.local.AppSettings
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.ui.components.VbBanner
+import com.snapword.app.ui.components.VbButton
+import com.snapword.app.ui.components.VbTextButton
+import com.snapword.app.ui.theme.SnapTheme
+
+@Composable
+fun StudyHomeScreen(
+    stats: DashboardStats,
+    statusCounts: WordStatusCounts,
+    sessionCounts: SessionCounts,
+    settings: AppSettings,
+    pausedUnseenCount: Int,
+    hasClipboardReady: Boolean = false,
+    onUseClipboard: () -> Unit = {},
+    onDismissClipboard: () -> Unit = {},
+    onStartSession: () -> Unit,
+    onPickWords: () -> Unit,
+    onRequeuePausedUnseen: () -> Unit,
+    onDismissPausedPrompt: () -> Unit,
+    onOpenFlashcards: () -> Unit,
+    onOpenQuiz: () -> Unit,
+    onOpenStory: () -> Unit,
+    onOpenAdd: (initialTab: Int) -> Unit,
+    onOpenLibrary: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onDismissBanner: () -> Unit
+) {
+    val c = SnapTheme.colors
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(top = 18.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        // Minimal brand header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Bolt,
+                contentDescription = null,
+                tint = c.accent,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = "VocaBolt",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = c.text,
+                modifier = Modifier.weight(1f)
+            )
+            VbTextButton("+ Ekle", onClick = { onOpenAdd(0) }, accent = true)
+        }
+
+        if (hasClipboardReady) {
+            VbBanner("Panodaki metni çevirmek için dokun", dotColor = c.accent) {
+                VbTextButton("Çevir", onClick = onUseClipboard, accent = true)
+                IconButton(onClick = onDismissClipboard, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+
+        if (!settings.pausedPromptHandled && pausedUnseenCount > 0) {
+            VbBanner(
+                text = "$pausedUnseenCount kelime tekrarda sorulmuyor. Hepsi sıraya alınsın mı?",
+                dotColor = c.accent
+            ) {
+                VbTextButton("Hayır", onClick = onDismissPausedPrompt)
+                VbTextButton("Sıraya al", onClick = onRequeuePausedUnseen, accent = true)
+            }
+        }
+
+        Spacer(Modifier.height(4.dp))
+
+        // Hero queued count
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "${sessionCounts.totalQueued}",
+                style = MaterialTheme.typography.displayLarge,
+                color = c.text
+            )
+            Text(
+                text = "kelime sırada",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
+                color = c.dim
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = when {
+                    sessionCounts.totalQueued == 0 && statusCounts.total == 0 ->
+                        "Henüz kelime yok. Metin seçip çevirdikçe burada birikir."
+                    sessionCounts.totalQueued == 0 ->
+                        "Sırada kelime yok. Tüm tekrarlar tamamlandı."
+                    sessionCounts.total < sessionCounts.totalQueued ->
+                        "İlk tur ${sessionCounts.total} kelime · yaklaşık ${sessionCounts.minutes} dakika"
+                    else ->
+                        "Yaklaşık ${sessionCounts.minutes} dakika sürer"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.dim
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (sessionCounts.totalQueued > 0) {
+                VbButton("Çalışmaya başla", onClick = onStartSession, modifier = Modifier.fillMaxWidth())
+                VbTextButton("Kelime seçerek çalış", onClick = onPickWords, modifier = Modifier.align(Alignment.CenterHorizontally))
+            } else if (statusCounts.total > 0) {
+                VbButton("Kelime seçerek çalış", onClick = onPickWords, modifier = Modifier.fillMaxWidth())
+            } else {
+                VbButton("İlk kelimeni ekle", onClick = { onOpenAdd(0) }, modifier = Modifier.fillMaxWidth())
+            }
+        }
+
+        // 3-column hairline summary
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            HomeMetric("${statusCounts.total}", "kelime", Modifier.weight(1f))
+            HomeMetric("${statusCounts.learned}", "öğrenildi", Modifier.weight(1f))
+            HomeMetric("${stats.streak}", "gün seri", Modifier.weight(1f))
+        }
+        HorizontalDivider(color = c.line, thickness = 1.dp)
+
+        // Simple hairline-separated rows for secondary practice modes
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HomeLinkRow("Kartlar", if (statusCounts.queued > 0) "${statusCounts.queued} sırada" else "Serbest pratik", onOpenFlashcards)
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Quiz", "Seçmeli ve yazma", onOpenQuiz)
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Okuma hikâyesi", "Kelimelerinle kısa metin", onOpenStory)
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Manuel ekle", "Otomatik tamamlamalı", { onOpenAdd(1) })
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Defter", "${statusCounts.total} kayıtlı kelime", onOpenLibrary)
+        }
+
+        if (!settings.hasApiKey && !settings.freeBannerDismissed) {
+            VbBanner("Çevrimdışı sözlük aktif. Gemini anahtarı isteğe bağlıdır.") {
+                VbTextButton("Ayarlar", onClick = onOpenSettings, accent = true)
+                IconButton(onClick = onDismissBanner, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeMetric(value: String, label: String, modifier: Modifier = Modifier) {
+    val c = SnapTheme.colors
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(value, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = c.text)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = c.dim)
+    }
+}
+
+@Composable
+private fun HomeLinkRow(title: String, subtitle: String, onClick: () -> Unit) {
+    val c = SnapTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
+            color = c.text,
+            modifier = Modifier.weight(1f)
+        )
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.dim)
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/LibraryScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.FilterMode
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.status
+import com.snapword.app.ui.components.VbBanner
+import com.snapword.app.ui.components.VbButton
+import com.snapword.app.ui.components.VbChoicePill
+import com.snapword.app.ui.components.VbDialog
+import com.snapword.app.ui.components.VbSearchField
+import com.snapword.app.ui.components.VbStatus
+import com.snapword.app.ui.components.VbTabItem
+import com.snapword.app.ui.components.VbTabs
+import com.snapword.app.ui.components.VbTextButton
+import com.snapword.app.ui.theme.IpaFontFamily
+import com.snapword.app.ui.theme.SnapTheme
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
+fun LibraryScreen(
+    words: List<WordEntry>,
+    allWordIds: Set<Long>,
+    statusCounts: WordStatusCounts,
+    allTags: List<String>,
+    query: String,
+    filter: FilterMode,
+    selectedTag: String?,
+    sortMode: SortMode,
+    startSelectionMode: Boolean = false,
+    onConsumeStartSelection: () -> Unit = {},
+    onQueryChange: (String) -> Unit,
+    onFilterChange: (FilterMode) -> Unit,
+    onTagChange: (String?) -> Unit,
+    onSortChange: (SortMode) -> Unit,
+    onSpeak: (String) -> Unit,
+    onRequeueWords: (Set<Long>) -> Unit,
+    onMarkLearnedWords: (Set<Long>) -> Unit,
+    onPauseWords: (Set<Long>) -> Unit,
+    onAddTagToWords: (Set<Long>, String) -> Unit,
+    onStudySelected: (Set<Long>) -> Unit,
+    onDeleteWordsWithUndo: (Set<Long>) -> Unit,
+    onEditWord: (WordEntry) -> Unit,
+    onOpenAdd: () -> Unit
+) {
+    val c = SnapTheme.colors
+    var showSortSheet by remember { mutableStateOf(false) }
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var detailWord by remember { mutableStateOf<WordEntry?>(null) }
+    var bulkMenuOpen by remember { mutableStateOf(false) }
+    var tagDialogOpen by remember { mutableStateOf(false) }
+    var tagInput by remember { mutableStateOf("") }
+    var deleteConfirmIds by remember { mutableStateOf<Set<Long>?>(null) }
+
+    LaunchedEffect(startSelectionMode) {
+        if (startSelectionMode) {
+            selectionMode = true
+            onConsumeStartSelection()
+        }
+    }
+
+    val visibleFilters = remember(statusCounts.paused, filter) {
+        buildList {
+            add(FilterMode.ALL)
+            add(FilterMode.QUEUED)
+            add(FilterMode.LEARNING)
+            add(FilterMode.LEARNED)
+            if (statusCounts.paused > 0 || filter == FilterMode.PAUSED) add(FilterMode.PAUSED)
+        }
+    }
+    LaunchedEffect(visibleFilters) {
+        if (filter !in visibleFilters) onFilterChange(FilterMode.ALL)
+    }
+    LaunchedEffect(allWordIds, statusCounts.total) {
+        if (allWordIds.isEmpty() && statusCounts.total > 0) return@LaunchedEffect
+        if (selectedIds.any { it !in allWordIds }) selectedIds = selectedIds.intersect(allWordIds)
+    }
+    LaunchedEffect(words) {
+        detailWord = detailWord?.let { d -> words.firstOrNull { it.id == d.id } }
+    }
+
+    val now = remember(words, statusCounts) { System.currentTimeMillis() }
+    val visibleSelectedCount = remember(words, selectedIds) { words.count { it.id in selectedIds } }
+    val allVisibleSelected = words.isNotEmpty() && visibleSelectedCount == words.size
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(top = 14.dp, bottom = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (selectionMode) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val headerText = if (visibleSelectedCount == selectedIds.size) {
+                            "${selectedIds.size} seçildi"
+                        } else {
+                            "${selectedIds.size} seçildi, ${formatTrPossessiveCount(visibleSelectedCount)} listede"
+                        }
+                        Text(
+                            headerText,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = c.text,
+                            modifier = Modifier.weight(1f)
+                        )
+                        VbTextButton(
+                            text = if (allVisibleSelected) "Listeyi çıkar" else "Tümünü seç",
+                            accent = true,
+                            onClick = {
+                                val visibleIds = words.map { it.id }.toSet()
+                                selectedIds = if (allVisibleSelected) selectedIds - visibleIds else selectedIds + visibleIds
+                            }
+                        )
+                        VbTextButton("İptal", onClick = {
+                            selectionMode = false
+                            selectedIds = emptySet()
+                        })
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Defter",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = c.text,
+                            modifier = Modifier.weight(1f)
+                        )
+                        VbTextButton("+ Ekle", onClick = onOpenAdd, accent = true)
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    VbSearchField(
+                        value = query,
+                        onValueChange = onQueryChange,
+                        placeholder = "Kelime, anlam veya etiket ara",
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = { showSortSheet = true },
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+                            .background(c.panel)
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Sırala", tint = c.dim)
+                    }
+                }
+
+                val tabItems = visibleFilters.map { mode ->
+                    val count = when (mode) {
+                        FilterMode.ALL -> statusCounts.total
+                        FilterMode.QUEUED -> statusCounts.queued
+                        FilterMode.LEARNING -> statusCounts.learning
+                        FilterMode.LEARNED -> statusCounts.learned
+                        FilterMode.PAUSED -> statusCounts.paused
+                    }
+                    VbTabItem(mode.label, count)
+                }
+                VbTabs(
+                    items = tabItems,
+                    selectedIndex = visibleFilters.indexOf(filter).coerceAtLeast(0),
+                    onSelect = { onFilterChange(visibleFilters[it]) }
+                )
+
+                if (allTags.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        VbChoicePill("Tüm etiketler", selected = selectedTag == null, onClick = { onTagChange(null) })
+                        allTags.forEach { tag ->
+                            VbChoicePill(
+                                "#$tag",
+                                selected = selectedTag == tag,
+                                onClick = { onTagChange(if (selectedTag == tag) null else tag) }
+                            )
+                        }
+                    }
+                }
+                if (selectionMode && selectedIds.isEmpty()) {
+                    VbBanner("Çalışmak veya düzenlemek istediğin kelimelere dokun") { }
+                }
+            }
+
+            if (words.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (query.isNotBlank()) "Eşleşen kelime bulunamadı." else "Bu görünümde kelime yok.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = if (selectedIds.isNotEmpty()) 92.dp else 28.dp)
+                ) {
+                    items(words, key = { it.id }) { item ->
+                        val isChecked = item.id in selectedIds
+                        val st = item.status(now)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(if (isChecked) c.raised.copy(alpha = 0.7f) else Color.Transparent)
+                                .combinedClickable(
+                                    onClick = {
+                                        if (selectionMode) {
+                                            selectedIds = if (isChecked) selectedIds - item.id else selectedIds + item.id
+                                        } else {
+                                            detailWord = item
+                                        }
+                                    },
+                                    onLongClick = {
+                                        selectionMode = true
+                                        selectedIds = selectedIds + item.id
+                                    }
+                                )
+                                .padding(vertical = 12.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (selectionMode) {
+                                Checkbox(
+                                    checked = isChecked,
+                                    onCheckedChange = {
+                                        selectedIds = if (isChecked) selectedIds - item.id else selectedIds + item.id
+                                    },
+                                    colors = CheckboxDefaults.colors(
+                                        checkedColor = c.accent,
+                                        checkmarkColor = c.onAccent,
+                                        uncheckedColor = c.dim
+                                    ),
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    item.word,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.5.sp),
+                                    color = c.text,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    item.turkish,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                                    color = c.dim,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            VbStatus(status = st)
+                        }
+                        HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+                    }
+                }
+            }
+        }
+
+        // Bottom bulk action bar when items selected
+        if (selectedIds.isNotEmpty()) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                shape = RoundedCornerShape(DesignTokens.PANEL_RADIUS_DP.dp),
+                color = c.panel,
+                border = BorderStroke(1.dp, c.line),
+                shadowElevation = 6.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    VbTextButton("Öğrendim", onClick = {
+                        onMarkLearnedWords(selectedIds)
+                        selectedIds = emptySet()
+                        selectionMode = false
+                    })
+                    VbTextButton("Sıraya al", onClick = {
+                        onRequeueWords(selectedIds)
+                        selectedIds = emptySet()
+                        selectionMode = false
+                    })
+                    Spacer(Modifier.weight(1f))
+                    VbButton("Şimdi çalış", primary = true, onClick = {
+                        val ids = selectedIds
+                        selectedIds = emptySet()
+                        selectionMode = false
+                        onStudySelected(ids)
+                    })
+                    Box {
+                        IconButton(onClick = { bulkMenuOpen = true }, modifier = Modifier.size(34.dp)) {
+                            Icon(Icons.Rounded.MoreHoriz, contentDescription = "Diğer", tint = c.text)
+                        }
+                        DropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
+                            DropdownMenuItem(text = { Text("Etiket ekle") }, onClick = {
+                                bulkMenuOpen = false
+                                tagInput = ""
+                                tagDialogOpen = true
+                            })
+                            DropdownMenuItem(text = { Text("Tekrarda sorma") }, onClick = {
+                                bulkMenuOpen = false
+                                onPauseWords(selectedIds)
+                                selectedIds = emptySet()
+                                selectionMode = false
+                            })
+                            DropdownMenuItem(text = { Text("Sil", color = c.bad) }, onClick = {
+                                bulkMenuOpen = false
+                                deleteConfirmIds = selectedIds
+                            })
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Single word detail bottom sheet
+    detailWord?.let { entry ->
+        val st = entry.status(now)
+        var detailMenuOpen by remember(entry.id) { mutableStateOf(false) }
+        ModalBottomSheet(
+            onDismissRequest = { detailWord = null },
+            containerColor = c.panel,
+            contentColor = c.text
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        VbStatus(st)
+                        Text(entry.word, style = MaterialTheme.typography.headlineMedium, color = c.text)
+                        if (entry.phonetic.isNotBlank()) {
+                            Text(entry.phonetic, fontFamily = IpaFontFamily, fontSize = 14.sp, color = c.dim)
+                        }
+                    }
+                    IconButton(onClick = { onSpeak(entry.word) }) {
+                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
+                    }
+                    Box {
+                        IconButton(onClick = { detailMenuOpen = true }) {
+                            Icon(Icons.Rounded.MoreHoriz, contentDescription = "Diğer", tint = c.dim)
+                        }
+                        DropdownMenu(expanded = detailMenuOpen, onDismissRequest = { detailMenuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(if (st == WordStatus.PAUSED) "Sıraya al" else "Tekrarda sorma") },
+                                onClick = {
+                                    detailMenuOpen = false
+                                    detailWord = null
+                                    if (st == WordStatus.PAUSED) onRequeueWords(setOf(entry.id))
+                                    else onPauseWords(setOf(entry.id))
+                                }
+                            )
+                            DropdownMenuItem(text = { Text("Düzenle") }, onClick = {
+                                detailMenuOpen = false
+                                detailWord = null
+                                onEditWord(entry)
+                            })
+                            DropdownMenuItem(text = { Text("Sil", color = c.bad) }, onClick = {
+                                detailMenuOpen = false
+                                detailWord = null
+                                onDeleteWordsWithUndo(setOf(entry.id))
+                            })
+                        }
+                    }
+                }
+
+                Text(entry.turkish, style = MaterialTheme.typography.titleLarge, color = c.text)
+
+                val examples = WordFormat.examples(entry)
+                if (examples.isNotEmpty()) {
+                    HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
+                    examples.take(2).forEach { ex ->
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(ex.en, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                            if (ex.tr.isNotBlank()) {
+                                Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = c.dim)
+                            }
+                        }
+                    }
+                }
+
+                if (entry.note.isNotBlank()) {
+                    Text("Not: ${entry.note}", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+
+                HorizontalDivider(color = c.line, thickness = 1.dp)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (st != WordStatus.QUEUED) {
+                        VbButton("Sıraya al", primary = false, onClick = {
+                            detailWord = null
+                            onRequeueWords(setOf(entry.id))
+                        })
+                    } else {
+                        Text("Sırada", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                    }
+                    if (st != WordStatus.LEARNED) {
+                        VbButton("Öğrendim", primary = false, onClick = {
+                            detailWord = null
+                            onMarkLearnedWords(setOf(entry.id))
+                        })
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(Srs.dueLabel(entry), style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+            }
+        }
+    }
+
+    if (showSortSheet) {
+        ModalBottomSheet(onDismissRequest = { showSortSheet = false }, containerColor = c.panel, contentColor = c.text) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp)
+            ) {
+                Text("Sıralama", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 8.dp))
+                SortMode.entries.forEach { mode ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable {
+                                onSortChange(mode)
+                                showSortSheet = false
+                            }
+                            .padding(vertical = 8.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = sortMode == mode, onClick = null)
+                        Spacer(Modifier.width(10.dp))
+                        Text(mode.label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
+    }
+
+    if (tagDialogOpen) {
+        VbDialog(
+            title = "Etiket ekle (${selectedIds.size} kelime)",
+            onDismiss = { tagDialogOpen = false },
+            confirmText = "Ekle",
+            onConfirm = {
+                val clean = tagInput.trim()
+                val ids = selectedIds
+                tagDialogOpen = false
+                if (clean.isNotEmpty() && ids.isNotEmpty()) {
+                    onAddTagToWords(ids, clean)
+                    selectedIds = emptySet()
+                    selectionMode = false
+                }
+            }
+        ) {
+            OutlinedTextField(
+                value = tagInput,
+                onValueChange = { tagInput = it },
+                label = { Text("Etiket") },
+                singleLine = true,
+                shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = c.accent,
+                    unfocusedBorderColor = c.line,
+                    focusedTextColor = c.text,
+                    unfocusedTextColor = c.text
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+
+    deleteConfirmIds?.let { ids ->
+        VbDialog(
+            title = "${ids.size} kelime silinsin mi?",
+            onDismiss = { deleteConfirmIds = null },
+            confirmText = "Sil",
+            destructive = true,
+            onConfirm = {
+                deleteConfirmIds = null
+                onDeleteWordsWithUndo(ids)
+                selectedIds = emptySet()
+                selectionMode = false
+            }
+        ) {
+            Text("Silme işlemi sonrasında Geri al ile geri yükleyebilirsin.", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+        }
+    }
+}
+
+private fun formatTrPossessiveCount(n: Int): String {
+    val suffix = when {
+        n == 0 -> "'ı"
+        n % 10 == 1 || n % 10 == 5 || n % 10 == 8 -> "'i"
+        n % 10 == 2 || n % 10 == 7 -> "'si"
+        n % 10 == 3 || n % 10 == 4 -> "'ü"
+        n % 10 == 6 -> "'sı"
+        n % 10 == 9 -> "'u"
+        n % 100 == 10 || n % 100 == 30 -> "'u"
+        n % 100 == 20 || n % 100 == 50 -> "'si"
+        n % 100 == 40 || n % 100 == 60 || n % 100 == 90 -> "'ı"
+        n % 100 == 0 && n > 0 -> "'ü"
+        else -> "'i"
+    }
+    return "$n$suffix"
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/DailySessionScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.snapword.app.domain.study.Question
+import com.snapword.app.domain.study.QuestionFactory
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.domain.study.Verdict
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.theme.SnapTheme
+
+@Composable
+fun DailySessionScreen(
+    viewModel: DailySessionViewModel,
+    remainingQueued: Int = 0,
+    autoSpeak: Boolean,
+    onSpeak: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val question = state.question
+    val haptic = LocalHapticFeedback.current
+
+    // Kelime cevabın kendisiyse sonuç görünene kadar seslendirilmez.
+    val mayHearWord = question?.kind == QuestionKind.MEANING_CHOICE || state.verdict != null
+    LaunchedEffect(state.questionSeq, mayHearWord) {
+        if (autoSpeak && question != null && mayHearWord) onSpeak(question.entry.word)
+    }
+    LaunchedEffect(state.questionSeq, state.verdict) {
+        if (state.verdict == Verdict.WRONG) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+
+    fun leave() {
+        viewModel.next() // Sonuç ekranındaysa cevabı kaydeder, değilse etkisizdir
+        onBack()
+    }
+    BackHandler { leave() }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+            .padding(horizontal = 20.dp)
+            .padding(top = 8.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { leave() }) {
+                Icon(Icons.Rounded.Close, contentDescription = "Oturumu kapat")
+            }
+            val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier.weight(1f).height(4.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text("${state.completed}/${state.planned}", style = MaterialTheme.typography.labelMedium)
+        }
+
+        when {
+            state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            state.finished -> SessionSummary(state, remainingQueued = remainingQueued, onAgain = viewModel::start, onBack = onBack)
+            question != null -> QuestionBody(state, question, viewModel, onSpeak)
+            else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TactileButton(onClick = viewModel::start) { Text("Tekrar Dene") }
+            }
+        }
+        state.error?.let {
+            Text(it, color = SnapTheme.colors.dangerRed, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.QuestionBody(
+    state: DailySessionUiState,
+    question: Question,
+    viewModel: DailySessionViewModel,
+    onSpeak: (String) -> Unit
+) {
+    val entry = question.entry
+    val answered = state.verdict != null
+    var typed by rememberSaveable(state.questionSeq) { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(
+            text = when (question.kind) {
+                QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime: anlamı hangisi?" else "Anlamı hangisi?"
+                QuestionKind.WORD_CHOICE -> "Hangi kelime?"
+                QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
+                QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
+                QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
+                QuestionKind.SELF -> "Hatırlıyor musun?"
+            },
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        val cloze = question.cloze.takeIf {
+            question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE
+        }
+        val meaning = QuestionFactory.shortMeaning(entry.turkish)
+        val showsWord = question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF
+        if (cloze != null) {
+            if (cloze.fromUser) {
+                Text(
+                    text = "Senin karşılaştığın cümle",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Text(cloze.masked, style = MaterialTheme.typography.headlineSmall)
+            Text(meaning, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (showsWord) entry.word else meaning,
+                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.weight(1f)
+                )
+                if (showsWord) {
+                    IconButton(onClick = { onSpeak(entry.word) }) {
+                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+                    }
+                }
+            }
+        }
+        if (state.hintShown && !answered) {
+            Text("İpucu: ${entry.word.take(1)}… (${entry.word.length} harf)", style = MaterialTheme.typography.bodyMedium)
+        }
+
+        when {
+            question.kind.isChoice -> question.options.forEach { option ->
+                ChoiceRow(
+                    text = option,
+                    answered = answered,
+                    isCorrect = option == question.correctOption,
+                    isPicked = option == state.answer,
+                    onClick = { viewModel.choose(option) }
+                )
+            }
+            question.kind.isTyped && !answered -> {
+                OutlinedTextField(
+                    value = typed,
+                    onValueChange = { typed = it },
+                    label = { Text("Cevabın") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { viewModel.submitTyped(typed) }),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            question.kind == QuestionKind.SELF && state.revealed -> {
+                Text(
+                    entry.turkish,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        if (answered) Feedback(state, question, onSpeak)
+    }
+
+    QuestionActions(state, question, typed, viewModel)
+}
+
+@Composable
+private fun ChoiceRow(
+    text: String,
+    answered: Boolean,
+    isCorrect: Boolean,
+    isPicked: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = SnapTheme.colors
+    val (bg, mark) = when {
+        answered && isCorrect -> colors.successSoftBg to " ✓"
+        answered && isPicked -> colors.dangerSoftBg to " ✗"
+        else -> MaterialTheme.colorScheme.surfaceVariant to ""
+    }
+    Surface(
+        onClick = onClick,
+        enabled = !answered,
+        shape = RoundedCornerShape(16.dp),
+        color = bg,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = text + mark,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
+        )
+    }
+}
+
+@Composable
+private fun Feedback(state: DailySessionUiState, question: Question, onSpeak: (String) -> Unit) {
+    val colors = SnapTheme.colors
+    val entry = question.entry
+    val (title, tint) = when (state.verdict) {
+        Verdict.CORRECT -> "Doğru" to colors.successGreen
+        Verdict.TYPO -> "Çok yakın, yazımına dikkat et" to colors.streakOrange
+        else -> "Doğrusu bu" to colors.dangerRed
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(title, color = tint, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+        if (question.kind.isTyped && state.verdict != Verdict.CORRECT && state.answer.isNotBlank()) {
+            Text("Yazdığın: ${state.answer}", style = MaterialTheme.typography.bodyMedium)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "${entry.word}: ${entry.turkish}",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = { onSpeak(entry.word) }) {
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+            }
+        }
+        val cloze = question.cloze
+        if (cloze != null && cloze.surface.lowercase() != entry.word.lowercase()) {
+            Text("Cümledeki biçimi: ${cloze.surface}", style = MaterialTheme.typography.bodyMedium)
+        }
+        if (cloze != null && cloze.translation.isNotBlank()) {
+            Text(cloze.translation, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun QuestionActions(
+    state: DailySessionUiState,
+    question: Question,
+    typed: String,
+    viewModel: DailySessionViewModel
+) {
+    val wide = Modifier.fillMaxWidth()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when {
+            state.verdict != null -> {
+                if (state.verdict == Verdict.WRONG && question.kind.isTyped && state.answer.isNotBlank()) {
+                    TextButton(onClick = viewModel::acceptAnyway, modifier = wide) {
+                        Text("Cevabım da doğruydu")
+                    }
+                }
+                TactileButton(onClick = viewModel::next, modifier = wide) { Text("Devam") }
+            }
+            question.kind == QuestionKind.SELF && !state.revealed ->
+                TactileButton(onClick = viewModel::reveal, modifier = wide) { Text("Cevabı Göster") }
+            question.kind == QuestionKind.SELF -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileSecondaryButton(onClick = { viewModel.selfGrade(false) }, modifier = Modifier.weight(1f)) {
+                    Text("Bilemedim")
+                }
+                TactileButton(onClick = { viewModel.selfGrade(true) }, modifier = Modifier.weight(1f)) {
+                    Text("Bildim")
+                }
+            }
+            else -> {
+                if (question.kind.isTyped) {
+                    TactileButton(
+                        onClick = { viewModel.submitTyped(typed) },
+                        enabled = typed.isNotBlank(),
+                        modifier = wide
+                    ) { Text("Kontrol Et") }
+                }
+                Row(modifier = wide, horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = viewModel::dontKnow) { Text("Bilmiyorum") }
+                    if (question.kind.isTyped && !state.hintShown) {
+                        TextButton(onClick = viewModel::showHint) { Text("İpucu") }
+                    }
+                    if (state.isNew) {
+                        TextButton(onClick = viewModel::alreadyKnowIt) { Text("Zaten biliyorum") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.SessionSummary(
+    state: DailySessionUiState,
+    remainingQueued: Int,
+    onAgain: () -> Unit,
+    onBack: () -> Unit
+) {
+    val empty = state.completed == 0
+    Column(
+        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+    ) {
+        Text(
+            text = if (empty) "Sırada çalışılacak kelime yok" else "Tur tamamlandı",
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center
+        )
+        if (empty) {
+            Text(
+                "Okurken karşılaştığın kelimeleri VocaBolt ile çevir, bir sonraki oturumunda karşına çıksınlar.",
+                textAlign = TextAlign.Center
+            )
+        } else {
+            Text(
+                text = "${state.completed} kelime çalıştın, ${state.firstTryCorrect} tanesini ilk seferde bildin." +
+                    if (state.newWords > 0) " ${state.newWords} yeni kelimeye başladın." else "",
+                textAlign = TextAlign.Center
+            )
+            if (state.struggled.isNotEmpty()) {
+                Text("Zorlayanlar", style = MaterialTheme.typography.titleMedium)
+                state.struggled.forEach {
+                    Text("${it.word}: ${QuestionFactory.shortMeaning(it.turkish)}", textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+    if (remainingQueued > 0) {
+        TactileButton(onClick = onAgain, modifier = Modifier.fillMaxWidth()) {
+            Text("Devam et ($remainingQueued kelime)")
+        }
+        TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Bugün'e dön") }
+    } else {
+        TactileButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Bugün'e dön") }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/StatsScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Timeline
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.theme.SnapTheme
+import java.time.DayOfWeek
+
+@Composable
+fun StatsScreen(
+    stats: DashboardStats,
+    onSpeak: (String) -> Unit
+) {
+    val colors = SnapTheme.colors
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 12.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "İstatistikler",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        // 2x2 KPI Grid
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            KpiCard(
+                label = "Günlük Seri",
+                value = "${stats.streak} gün",
+                icon = Icons.Rounded.LocalFireDepartment,
+                tint = colors.streakOrange,
+                bg = colors.streakSoftBg,
+                modifier = Modifier.weight(1f)
+            )
+            KpiCard(
+                label = "Öğrenilen",
+                value = "${stats.learned} / ${stats.total}",
+                icon = Icons.Rounded.CheckCircle,
+                tint = colors.successGreen,
+                bg = colors.successSoftBg,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            KpiCard(
+                label = "Doğruluk",
+                value = if (stats.totalReviews > 0) "%${stats.accuracyPct}" else "—",
+                icon = Icons.Rounded.Psychology,
+                tint = colors.accentText,
+                bg = colors.softAccentBg,
+                modifier = Modifier.weight(1f)
+            )
+            KpiCard(
+                label = "Toplam Tekrar",
+                value = "${stats.totalReviews}",
+                icon = Icons.Rounded.Timeline,
+                tint = colors.infoSky,
+                bg = colors.infoSoftBg,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        // 7-day bar chart
+        SnapCard(contentPadding = PaddingValues(18.dp)) {
+            Text(
+                text = "Son 7 Gün",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            )
+            Spacer(Modifier.height(14.dp))
+            val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                stats.last7Days.forEach { day ->
+                    val ratio by animateFloatAsState(
+                        targetValue = (day.count.toFloat() / maxCount.toFloat()).coerceIn(0f, 1f),
+                        animationSpec = tween(550),
+                        label = "bar"
+                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Bottom,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = if (day.count > 0) "${day.count}" else "",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .width(22.dp)
+                                .height((ratio * 84f).coerceAtLeast(if (day.count > 0) 10f else 4f).dp)
+                                .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 4.dp, bottomEnd = 4.dp))
+                                .background(
+                                    if (day.count > 0) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                )
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = turkishDayShort(day.date.dayOfWeek),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // Most Looked Up
+        RankWordCard(
+            title = "En Çok Bakılan Kelimeler",
+            emptyText = "Henüz kelime eklenmedi.",
+            entries = stats.mostLooked,
+            metricLabel = { "${it.lookupCount}×" },
+            metricColor = MaterialTheme.colorScheme.primary,
+            onSpeak = onSpeak
+        )
+
+        // Hardest Words
+        RankWordCard(
+            title = "En Çok Zorlanılan Kelimeler",
+            emptyText = "Harika! Henüz yanlış cevaplanan kelime yok.",
+            entries = stats.hardest,
+            metricLabel = { "${it.wrongCount} hata" },
+            metricColor = colors.dangerRed,
+            onSpeak = onSpeak
+        )
+    }
+}
+
+@Composable
+private fun KpiCard(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    tint: Color,
+    bg: Color,
+    modifier: Modifier = Modifier
+) {
+    SnapCard(modifier = modifier, contentPadding = PaddingValues(14.dp)) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .background(bg, RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun RankWordCard(
+    title: String,
+    emptyText: String,
+    entries: List<WordEntry>,
+    metricLabel: (WordEntry) -> String,
+    metricColor: Color,
+    onSpeak: (String) -> Unit
+) {
+    SnapCard(contentPadding = PaddingValues(16.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+        )
+        Spacer(Modifier.height(10.dp))
+        if (entries.isEmpty()) {
+            Text(
+                text = emptyText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            entries.forEachIndexed { idx, w ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onSpeak(w.word) }
+                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = w.word,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Text(
+                            text = w.turkish,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                    }
+                    Text(
+                        text = metricLabel(w),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = metricColor
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                        contentDescription = "Seslendir",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                if (idx < entries.lastIndex) {
+                    HorizontalDivider(color = SnapTheme.colors.cardBorder.copy(alpha = 0.6f))
+                }
+            }
+        }
+    }
+}
+
+private fun turkishDayShort(day: DayOfWeek): String = when (day) {
+    DayOfWeek.MONDAY -> "Pzt"
+    DayOfWeek.TUESDAY -> "Sal"
+    DayOfWeek.WEDNESDAY -> "Çar"
+    DayOfWeek.THURSDAY -> "Per"
+    DayOfWeek.FRIDAY -> "Cum"
+    DayOfWeek.SATURDAY -> "Cmt"
+    DayOfWeek.SUNDAY -> "Paz"
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/SettingsScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import android.Manifest
+import android.app.StatusBarManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.drawable.Icon as AndroidIcon
+import android.net.Uri
+import android.os.Build
+import java.io.IOException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Book
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.TableView
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import com.snapword.app.ui.components.VbChoicePill
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.snapword.app.data.local.AppSettings
+import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.local.OfflineDictionary
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.components.AutoBackupCard
+import com.snapword.app.ui.components.CrashLogCard
+import com.snapword.app.ui.components.SessionSettingsCard
+import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.theme.SnapTheme
+import com.snapword.app.worker.EnrichSweepWorker
+import com.snapword.app.worker.ReminderScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
+private val DAILY_GOAL_OPTIONS = listOf(5, 10, 15, 20, 30)
+private val REMINDER_HOURS = listOf(8, 12, 18, 20, 21, 22)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+    settings: AppSettings,
+    prefs: PrefsStore,
+    repository: WordRepository,
+    offlineDictionary: OfflineDictionary,
+    onSpeakSample: (String) -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val colors = SnapTheme.colors
+
+    var apiKeyText by remember { mutableStateOf("") }
+    var keyTouched by remember { mutableStateOf(false) }
+    var showKey by remember { mutableStateOf(false) }
+    var modelText by remember { mutableStateOf(settings.model) }
+    var testing by remember { mutableStateOf(false) }
+    var testMessage by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+    var dictMeta by remember { mutableStateOf<DictMeta?>(null) }
+    var showPlainImport by remember { mutableStateOf(false) }
+    var plainInput by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        // S3: Load stored key immediately (independent of dictionary meta) and never overwrite user typing.
+        val storedKey = withContext(Dispatchers.IO) { prefs.getApiKey() }
+        if (!keyTouched && storedKey.isNotEmpty()) {
+            apiKeyText = storedKey
+        }
+        dictMeta = offlineDictionary.getMeta()
+    }
+
+    // Android 13+ notification permission launcher
+    val notifLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            prefs.setReminderEnabled(true)
+            ReminderScheduler.scheduleNext(context, prefs.settings.value.reminderHour)
+            onShowMessage("Günlük hatırlatma açıldı.")
+        } else {
+            prefs.setReminderEnabled(false)
+            onShowMessage("Bildirim izni verilmediği için hatırlatma açılamadı.")
+        }
+    }
+
+    // Export JSON (S4: "wt" truncate + null-stream error + off-main serialization; T4: includes reviews)
+    val exportJsonLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val words = repository.getAllWordsOnce()
+                val reviews = repository.getBackupReviewsOnce()
+                writeTextToUri(context, uri) { BackupManager.exportJson(words, reviews) }
+                words.size to reviews.size
+            }.onSuccess { (wordCount, reviewCount) ->
+                val msg = if (reviewCount > 0) {
+                    "$wordCount kelime ve $reviewCount tekrar kaydı JSON olarak yedeklendi."
+                } else {
+                    "$wordCount kelime JSON olarak yedeklendi."
+                }
+                onShowMessage(msg)
+            }.onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
+        }
+    }
+
+    // Import JSON (S4: read & parse on Dispatchers.IO; T4: restores reviews; P2: triggers sweep for PENDING)
+    val importJsonLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val parsed = withContext(Dispatchers.IO) {
+                    val stream = context.contentResolver.openInputStream(uri)
+                        ?: throw IOException("Dosya okuma akışı açılamadı.")
+                    val raw = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    BackupManager.parseBackup(raw)
+                }
+                val stats = repository.importBackup(parsed)
+                if (parsed.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
+                    prefs.settings.value.onlineEnrichment
+                ) {
+                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                }
+                stats
+            }.onSuccess { stats ->
+                val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
+                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix.")
+            }.onFailure {
+                onShowMessage("JSON okunamadı: ${it.localizedMessage}")
+            }
+        }
+    }
+
+    // Export CSV
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val words = repository.getAllWordsOnce()
+                writeTextToUri(context, uri) { BackupManager.exportCsv(words) }
+                words.size
+            }.onSuccess { onShowMessage("$it kelime CSV olarak dışa aktarıldı.") }
+                .onFailure { onShowMessage("CSV hatası: ${it.localizedMessage}") }
+        }
+    }
+
+    // Export Anki TSV
+    val exportAnkiLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/tab-separated-values")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val words = repository.getAllWordsOnce()
+                writeTextToUri(context, uri) { BackupManager.exportAnkiTsv(words) }
+                words.size
+            }.onSuccess { onShowMessage("$it kelime Anki destesi olarak aktarıldı.") }
+                .onFailure { onShowMessage("Anki aktarma hatası: ${it.localizedMessage}") }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 12.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Ayarlar",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        CrashLogCard()
+        SessionSettingsCard(settings = settings, prefs = prefs)
+
+        // Theme Picker
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Palette, title = "Tema Görünümü")
+            Spacer(Modifier.height(10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ThemeMode.entries.forEach { mode ->
+                    VbChoicePill(
+                        text = mode.label,
+                        selected = settings.themeMode == mode,
+                        onClick = { prefs.setThemeMode(mode) }
+                    )
+                }
+            }
+        }
+
+        // Gemini AI Settings (Encrypted Keystore)
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Key, title = "Gemini AI (Ücretsiz)")
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "API anahtarı olmadan da çevrimdışı sözlük + ücretsiz mod çalışır. Anahtarın cihazında Android Keystore ile şifrelenerek saklanır.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (settings.apiKeyError) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Kayıtlı API anahtarı okunamadı. Güvenlik için anahtarını yeniden girip kaydet.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.dangerRed
+                )
+            } else if (settings.apiKeyMemoryOnly) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Bu cihazda Keystore kullanılamadı; anahtar yalnızca uygulama açıkken bellekte tutuluyor.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.streakOrange
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = apiKeyText,
+                onValueChange = {
+                    apiKeyText = it
+                    keyTouched = true
+                    testMessage = null
+                },
+                label = { Text("Gemini API Anahtarı") },
+                placeholder = { Text("AIza...") },
+                singleLine = true,
+                visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { showKey = !showKey }) {
+                        Icon(
+                            imageVector = if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            contentDescription = if (showKey) "Gizle" else "Göster"
+                        )
+                    }
+                },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = "Ücretsiz Tier Modelleri (0 TL)",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrefsStore.SUGGESTED_MODELS.forEach { m ->
+                    VbChoicePill(
+                        text = m,
+                        selected = modelText == m,
+                        onClick = {
+                            modelText = m
+                            prefs.setModel(m)
+                            testMessage = null
+                            if (settings.onlineEnrichment) {
+                                scope.launch {
+                                    repository.requeueFailed()
+                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = modelText,
+                onValueChange = { modelText = it; testMessage = null },
+                label = { Text("Model adı") },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileButton(
+                    onClick = {
+                        // S3: Only persist the API key if user actually touched the field and entered text.
+                        val updatingKey = keyTouched && apiKeyText.isNotBlank()
+                        val persisted = if (updatingKey) {
+                            keyTouched = false
+                            prefs.setApiKey(apiKeyText)
+                        } else {
+                            true
+                        }
+                        prefs.setModel(modelText)
+                        if (settings.onlineEnrichment) {
+                            scope.launch {
+                                repository.requeueFailed()
+                                EnrichSweepWorker.enqueue(context, includeRecent = true)
+                            }
+                        }
+                        onShowMessage(
+                            when {
+                                !updatingKey -> "Model ayarı kaydedildi."
+                                persisted -> "API ayarları şifrelenerek kaydedildi."
+                                else -> "Keystore hatası: anahtar yalnızca bellekte tutuldu."
+                            }
+                        )
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Kaydet")
+                }
+                TactileSecondaryButton(
+                    onClick = {
+                        testing = true
+                        testMessage = null
+                        scope.launch {
+                            runCatching {
+                                GeminiTranslator.testConnection(apiKeyText, modelText)
+                            }.onSuccess { displayName ->
+                                prefs.setApiKey(apiKeyText)
+                                keyTouched = false
+                                prefs.setModel(modelText)
+                                if (settings.onlineEnrichment) {
+                                    repository.requeueFailed()
+                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                                }
+                                testMessage = true to "Bağlantı başarılı: $displayName"
+                            }.onFailure { err ->
+                                testMessage = false to (err.message ?: "Bağlantı başarısız.")
+                            }
+                            testing = false
+                        }
+                    },
+                    enabled = !testing && apiKeyText.isNotBlank(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (testing) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text("Bağlantıyı Test Et")
+                    }
+                }
+            }
+            if (settings.hasApiKey || settings.apiKeyError || settings.apiKeyMemoryOnly) {
+                TextButton(
+                    onClick = {
+                        prefs.setApiKey("")
+                        apiKeyText = ""
+                        keyTouched = false
+                        testMessage = null
+                        if (settings.onlineEnrichment) {
+                            scope.launch {
+                                repository.requeueFailed()
+                                EnrichSweepWorker.enqueue(context, includeRecent = true)
+                            }
+                        }
+                        onShowMessage("API anahtarı kaldırıldı.")
+                    },
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("Kayıtlı anahtarı kaldır", color = colors.dangerRed)
+                }
+            }
+            testMessage?.let { (ok, msg) ->
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (ok) {
+                        Icon(
+                            Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = colors.successGreen,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (ok) colors.successGreen else colors.dangerRed
+                    )
+                }
+            }
+        }
+
+        // Offline Dictionary Info
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Book, title = "Çevrimdışı Sözlük")
+            Spacer(Modifier.height(8.dp))
+            val meta = dictMeta
+            val statusText = when {
+                meta == null -> "Çevrimdışı sözlük yükleniyor..."
+                meta.error != null -> "Sözlük hatası: ${meta.error}"
+                meta.entryCount > 0 -> buildString {
+                    append("Sürüm: ${meta.version} • ${meta.entryCount} İngilizce kelime")
+                    if (meta.lemmaCount > 0) append(" • ${meta.lemmaCount} kök")
+                    if (meta.bilingualExampleCount > 0) append("\n${meta.bilingualExampleCount} kelimede EN+TR örnek cümle")
+                    else if (meta.exampleCount > 0) append("\n${meta.exampleCount} kelimede örnek cümle")
+                }
+                else -> "Çevrimdışı sözlük boş görünüyor."
+            }
+            Text(
+                text = statusText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (meta?.error != null) colors.dangerRed else MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Kaynak: ${meta?.source ?: "Wiktionary (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        // WhatsApp & Instagram Quick Settings Tile guide
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Bolt, title = "WhatsApp & Instagram İpucu")
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"VocaBolt Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Spacer(Modifier.height(10.dp))
+                TactileSecondaryButton(
+                    onClick = {
+                        val sbm = context.getSystemService(StatusBarManager::class.java)
+                        if (sbm == null) {
+                            onShowMessage("Bildirim paneli yöneticisine ulaşılamadı.")
+                            return@TactileSecondaryButton
+                        }
+                        sbm.requestAddTileService(
+                            ComponentName(context, com.snapword.app.ui.popup.SnapWordTileService::class.java),
+                            "VocaBolt Çevir",
+                            AndroidIcon.createWithResource(context, com.snapword.app.R.drawable.ic_stat_snapword),
+                            context.mainExecutor
+                        ) { result ->
+                            val msg = when (result) {
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "\"VocaBolt Çevir\" bildirim paneline eklendi!"
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "\"VocaBolt Çevir\" zaten panelde ekli."
+                                else -> "Bildirim panelini düzenle menüsünden elle ekleyebilirsin."
+                            }
+                            onShowMessage(msg)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Bildirim Paneline Ekle")
+                }
+            }
+        }
+
+        // Study & Audio Settings
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.RecordVoiceOver, title = "Çalışma ve Ses")
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = "Günlük hedef (kelime/tekrar)",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                DAILY_GOAL_OPTIONS.forEach { goal ->
+                    VbChoicePill(
+                        text = "$goal",
+                        selected = settings.dailyGoal == goal,
+                        onClick = { prefs.setDailyGoal(goal) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            SwitchRow(
+                title = "Çevrimiçi zenginleştirme",
+                subtitle = "Açıkken seçili kelime ile geçtiği tek cümle (link, e-posta ve uzun sayılar maskelenerek) — \"Tümünü çevir\" seçilirse mesajın ilk bölümü — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir",
+                checked = settings.onlineEnrichment,
+                onCheckedChange = { enabled ->
+                    prefs.setOnlineEnrichment(enabled)
+                    if (enabled) {
+                        EnrichSweepWorker.enqueue(context, includeRecent = false)
+                    }
+                }
+            )
+            SwitchRow(
+                title = "Popup'ta otomatik kaydet",
+                subtitle = "Kapalıysa çeviri sonrası Kaydet butonuna basarsın",
+                checked = settings.autoSave,
+                onCheckedChange = { prefs.setAutoSave(it) }
+            )
+            SwitchRow(
+                title = "Otomatik seslendir",
+                subtitle = "Kart ve popup açıldığında İngilizce kelimeyi oku",
+                checked = settings.autoSpeak,
+                onCheckedChange = { prefs.setAutoSpeak(it) }
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Konuşma hızı: ${String.format(Locale.US, "%.1fx", settings.speechRate)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { onSpeakSample("resilient") }) {
+                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Sesi dene")
+                }
+            }
+            Slider(
+                value = settings.speechRate,
+                onValueChange = { prefs.setSpeechRate(it) },
+                valueRange = 0.6f..1.4f,
+                steps = 7
+            )
+        }
+
+        // Daily Reminder (WorkManager)
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.NotificationsActive, title = "Günlük Hatırlatma")
+            Spacer(Modifier.height(6.dp))
+            SwitchRow(
+                title = "Hatırlatma bildirimi",
+                subtitle = "Tekrar bekleyen kelime varsa günde 1 kez bildir",
+                checked = settings.reminderEnabled,
+                onCheckedChange = { enabled ->
+                    if (enabled) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            prefs.setReminderEnabled(true)
+                            ReminderScheduler.scheduleNext(context, settings.reminderHour)
+                            onShowMessage("Günlük hatırlatma ${settings.reminderHour}:00 olarak ayarlandı.")
+                        }
+                    } else {
+                        prefs.setReminderEnabled(false)
+                        ReminderScheduler.cancel(context)
+                        onShowMessage("Günlük hatırlatma kapatıldı.")
+                    }
+                }
+            )
+            if (settings.reminderEnabled) {
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    REMINDER_HOURS.forEach { h ->
+                        VbChoicePill(
+                            text = String.format(Locale.US, "%02d:00", h),
+                            selected = settings.reminderHour == h,
+                            onClick = {
+                                prefs.setReminderHour(h)
+                                ReminderScheduler.scheduleNext(context, h)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        AutoBackupCard(settings = settings, prefs = prefs, onShowMessage = onShowMessage)
+
+        // Backup & Import
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Backup, title = "Yedekle ve İçe Aktar")
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileSecondaryButton(
+                    onClick = { exportJsonLauncher.launch("vocabolt_backup.json") },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Rounded.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text("JSON Yedek")
+                }
+                TactileSecondaryButton(
+                    onClick = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text("JSON Yükle")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileSecondaryButton(
+                    onClick = { exportAnkiLauncher.launch("vocabolt_anki.tsv") },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Anki TSV")
+                }
+                TactileSecondaryButton(
+                    onClick = { exportCsvLauncher.launch("vocabolt_export.csv") },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Rounded.TableView, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text("CSV")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            TactileSecondaryButton(
+                onClick = { showPlainImport = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text("Düz Metin / Pano İçe Aktar")
+            }
+        }
+    }
+
+    if (showPlainImport) {
+        AlertDialog(
+            onDismissRequest = { showPlainImport = false },
+            title = { Text("Düz Metin İçe Aktar") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Her satıra bir kelime yaz:\nresilient = dayanıklı\nubiquitous: her yerde bulunan",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = plainInput,
+                        onValueChange = { plainInput = it },
+                        minLines = 5,
+                        maxLines = 8,
+                        placeholder = { Text("Metni buraya yapıştır...") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val raw = plainInput
+                        showPlainImport = false
+                        plainInput = ""
+                        scope.launch {
+                            val entries = BackupManager.parsePlainText(raw)
+                            if (entries.isEmpty()) {
+                                onShowMessage("Geçerli satır bulunamadı.")
+                            } else {
+                                val res = repository.importWords(entries)
+                                if (res.added > 0 && settings.onlineEnrichment) {
+                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                                }
+                                onShowMessage("Aktarıldı: ${res.added} yeni, ${res.updated} güncel.")
+                            }
+                        }
+                    }
+                ) { Text("İçe Aktar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPlainImport = false }) { Text("Vazgeç") }
+            }
+        )
+    }
+}
+
+private suspend fun writeTextToUri(
+    context: Context,
+    uri: Uri,
+    build: () -> String
+) = withContext(Dispatchers.IO) {
+    val content = build()
+    val out = context.contentResolver.openOutputStream(uri, "wt")
+        ?: throw IOException("Dosya yazma akışı açılamadı.")
+    out.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+}
+
+@Composable
+private fun SectionHeader(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(text = title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
+            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/FlashcardScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.snapword.app.ui.components.VbChoicePill
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.ui.components.CefrBadge
+import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.theme.SnapTheme
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class FlashcardUndo(
+    val previousEntry: WordEntry,
+    val wasPractice: Boolean,
+    val wasCorrect: Boolean,
+    val reInsertedIndex: Int
+)
+
+data class FlashcardUiState(
+    val loading: Boolean = true,
+    val deck: List<WordEntry> = emptyList(),
+    val index: Int = 0,
+    val totalInitial: Int = 0,
+    val flipped: Boolean = false,
+    val reverse: Boolean = false,
+    val requestedPractice: Boolean = false,
+    val practiceMode: Boolean = false,
+    val selectedTag: String? = null,
+    val allTags: List<String> = emptyList(),
+    val reviewedCount: Int = 0,
+    val correctCount: Int = 0,
+    val undoStack: List<FlashcardUndo> = emptyList()
+) {
+    val current: WordEntry? get() = deck.getOrNull(index)
+    val done: Boolean get() = !loading && (deck.isEmpty() || index >= deck.size)
+}
+
+class FlashcardViewModel(
+    private val repository: WordRepository,
+    initialReverse: Boolean = false,
+    private val onReverseChanged: (Boolean) -> Unit = {}
+) : ViewModel() {
+
+    constructor(repository: WordRepository, prefs: PrefsStore) : this(
+        repository = repository,
+        initialReverse = prefs.settings.value.flashReverse,
+        onReverseChanged = { prefs.setFlashReverse(it) }
+    )
+
+    private val _state = MutableStateFlow(FlashcardUiState(reverse = initialReverse))
+    val state: StateFlow<FlashcardUiState> = _state.asStateFlow()
+
+    private var loadJob: Job? = null
+    private var actionJob: Job? = null
+    @Volatile
+    private var actionBusy = false
+
+    init {
+        loadDeck(practice = false, tag = null)
+    }
+
+    fun loadDeck(practice: Boolean, tag: String?) {
+        loadJob?.cancel()
+        actionJob?.cancel()
+        actionBusy = false
+        loadJob = viewModelScope.launch {
+            _state.update { it.copy(loading = true, flipped = false) }
+            val all = repository.getAllWordsOnce()
+            val tags = all.flatMap { it.tagList() }
+                .distinctBy { SearchFold.fold(it) }
+                .sortedBy { SearchFold.fold(it) }
+            val tagFold = tag?.let { SearchFold.fold(it) }
+            val byTag = if (tagFold == null) all else all.filter { w ->
+                w.tagList().any { SearchFold.fold(it) == tagFold }
+            }
+            val activeByTag = byTag.filter { !it.suspended }
+            val now = System.currentTimeMillis()
+            val due = activeByTag.filter { it.dueAt <= now }.sortedBy { it.dueAt }
+            val finalPractice = practice || (due.isEmpty() && activeByTag.isNotEmpty())
+            val deck = if (finalPractice) activeByTag.shuffled() else due
+
+            _state.update {
+                it.copy(
+                    loading = false,
+                    deck = deck,
+                    index = 0,
+                    totalInitial = deck.size,
+                    flipped = false,
+                    requestedPractice = practice,
+                    practiceMode = finalPractice,
+                    selectedTag = tag,
+                    allTags = tags,
+                    reviewedCount = 0,
+                    correctCount = 0,
+                    undoStack = emptyList()
+                )
+            }
+        }
+    }
+
+    fun flip() {
+        _state.update { it.copy(flipped = !it.flipped) }
+    }
+
+    fun toggleReverse() {
+        val next = !_state.value.reverse
+        onReverseChanged(next)
+        _state.update { it.copy(reverse = next, flipped = false) }
+    }
+
+    fun togglePractice() {
+        loadDeck(practice = !_state.value.practiceMode, tag = _state.value.selectedTag)
+    }
+
+    fun selectTag(tag: String?) {
+        loadDeck(practice = _state.value.requestedPractice, tag = tag)
+    }
+
+    fun grade(grade: Srs.Grade) {
+        if (actionBusy) return
+        val s = _state.value
+        val card = s.current ?: return
+        val isCorrect = grade != Srs.Grade.AGAIN
+        actionBusy = true
+        actionJob = viewModelScope.launch {
+            try {
+                val updated = if (s.practiceMode) {
+                    repository.logAnswer(card.id, isCorrect, "practice")
+                    card.copy(
+                        correctCount = card.correctCount + if (isCorrect) 1 else 0,
+                        wrongCount = card.wrongCount + if (isCorrect) 0 else 1
+                    )
+                } else {
+                    repository.applyReview(card, grade)
+                }
+                val newDeck = s.deck.toMutableList()
+                var reInsertedAt = -1
+                if (grade == Srs.Grade.AGAIN && newDeck.size - s.index > 1) {
+                    val insertIdx = minOf(newDeck.size, s.index + 3)
+                    newDeck.add(insertIdx, updated)
+                    reInsertedAt = insertIdx
+                }
+                actionBusy = false
+                _state.update {
+                    it.copy(
+                        deck = newDeck,
+                        index = s.index + 1,
+                        flipped = false,
+                        reviewedCount = s.reviewedCount + 1,
+                        correctCount = s.correctCount + if (isCorrect) 1 else 0,
+                        undoStack = s.undoStack + FlashcardUndo(card, s.practiceMode, isCorrect, reInsertedAt)
+                    )
+                }
+            } finally {
+                actionBusy = false
+            }
+        }
+    }
+
+    fun undo() {
+        if (actionBusy) return
+        val s = _state.value
+        val last = s.undoStack.lastOrNull() ?: return
+        actionBusy = true
+        actionJob = viewModelScope.launch {
+            try {
+                if (last.wasPractice) {
+                    repository.undoPracticeAnswer(last.previousEntry.id, last.wasCorrect)
+                } else {
+                    repository.undoReview(last.previousEntry)
+                }
+                val restoredDeck = s.deck.toMutableList()
+                if (last.reInsertedIndex in restoredDeck.indices) {
+                    restoredDeck.removeAt(last.reInsertedIndex)
+                }
+                actionBusy = false
+                _state.update {
+                    it.copy(
+                        deck = restoredDeck,
+                        index = (s.index - 1).coerceAtLeast(0),
+                        flipped = true,
+                        reviewedCount = (s.reviewedCount - 1).coerceAtLeast(0),
+                        correctCount = (s.correctCount - if (last.wasCorrect) 1 else 0).coerceAtLeast(0),
+                        undoStack = s.undoStack.dropLast(1)
+                    )
+                }
+            } finally {
+                actionBusy = false
+            }
+        }
+    }
+
+    companion object {
+        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    FlashcardViewModel(repository, prefs) as T
+            }
+    }
+}
+
+@Composable
+fun FlashcardScreen(
+    viewModel: FlashcardViewModel,
+    autoSpeak: Boolean,
+    onSpeak: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val colors = SnapTheme.colors
+    val card = state.current
+
+    LaunchedEffect(state.index, card?.id, state.reverse) {
+        if (autoSpeak && !state.reverse && card != null && !state.done) {
+            onSpeak(card.word)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp)
+            .padding(top = 8.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Top bar
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+            }
+            val progress = if (state.deck.isEmpty()) 1f
+            else (state.index.toFloat() / state.deck.size.toFloat()).coerceIn(0f, 1f)
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(999.dp))
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "${minOf(state.index, state.deck.size)}/${state.deck.size}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            IconButton(
+                onClick = viewModel::undo,
+                enabled = state.undoStack.isNotEmpty()
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Son kartı geri al")
+            }
+        }
+
+        // Control chips (Reverse / Practice / Tags)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VbChoicePill(
+                text = if (state.reverse) "TR → EN" else "EN → TR",
+                selected = state.reverse,
+                onClick = viewModel::toggleReverse
+            )
+            VbChoicePill(
+                text = if (state.practiceMode) "Pratik modu" else "SRS modu",
+                selected = state.practiceMode,
+                onClick = viewModel::togglePractice
+            )
+            state.allTags.forEach { tag ->
+                VbChoicePill(
+                    text = "#$tag",
+                    selected = state.selectedTag == tag,
+                    onClick = { viewModel.selectTag(if (state.selectedTag == tag) null else tag) }
+                )
+            }
+        }
+
+        if (state.loading) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text("Kartlar hazırlanıyor...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        } else if (state.done || card == null) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                SnapCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(24.dp)
+                ) {
+                    Text(
+                        text = if (state.totalInitial == 0) "Henüz kelime yok" else "Oturum tamamlandı!",
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    val acc = if (state.reviewedCount > 0) (state.correctCount * 100 / state.reviewedCount) else 0
+                    Text(
+                        text = if (state.reviewedCount > 0) {
+                            "${state.reviewedCount} kart çalıştın • %$acc doğruluk"
+                        } else {
+                            "Tekrar bekleyen kelime kalmadı. İstersen serbest pratik modunda devam edebilirsin."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    TactileButton(
+                        onClick = { viewModel.loadDeck(practice = true, tag = state.selectedTag) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Pratik Modunda Devam Et")
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+                        Text("Ana Sayfaya Dön")
+                    }
+                }
+            }
+        } else {
+            // 3D Flip Card (S7: reset rotation animation cleanly per card)
+            key(state.index, card.id) {
+                val rotation by animateFloatAsState(
+                    targetValue = if (state.flipped) 180f else 0f,
+                    animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
+                    label = "cardFlip"
+                )
+                val density = LocalDensity.current.density
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            rotationY = rotation
+                            cameraDistance = 12f * density
+                        }
+                        .clickable { viewModel.flip() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (rotation <= 90f) {
+                        // Front face
+                        SnapCard(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(24.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
+                                if (!state.reverse) {
+                                    IconButton(onClick = { onSpeak(card.word) }) {
+                                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = if (state.reverse) card.turkish else card.word,
+                                    style = MaterialTheme.typography.displaySmall,
+                                    textAlign = TextAlign.Center
+                                )
+                                if (!state.reverse) {
+                                    val meta = WordFormat.meta(card)
+                                    if (meta.isNotEmpty()) {
+                                        Spacer(Modifier.height(8.dp))
+                                        Text(
+                                            text = meta,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                text = "Çevirmek için karta dokun",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    } else {
+                        // Back face (counter-rotated so text never mirrors)
+                        SnapCard(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { rotationY = 180f },
+                            contentPadding = PaddingValues(24.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
+                                IconButton(onClick = { onSpeak(card.word) }) {
+                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState()),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = card.word,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    textAlign = TextAlign.Center
+                                )
+                                val meta = WordFormat.meta(card)
+                                if (meta.isNotEmpty()) {
+                                    Text(
+                                        text = meta,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Spacer(Modifier.height(12.dp))
+                                Text(
+                                    text = card.turkish,
+                                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textAlign = TextAlign.Center
+                                )
+                                if (card.contextSentence.isNotBlank()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text(
+                                        text = "Bağlam: \"${card.contextSentence}\"",
+                                        style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                                val examples = WordFormat.examples(card)
+                                if (examples.isNotEmpty()) {
+                                    Spacer(Modifier.height(14.dp))
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        examples.forEach { ex ->
+                                            Surface(
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Column(modifier = Modifier.padding(12.dp)) {
+                                                    Text(
+                                                        text = ex.en,
+                                                        style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
+                                                    )
+                                                    if (ex.tr.isNotBlank()) {
+                                                        Spacer(Modifier.height(4.dp))
+                                                        Text(
+                                                            text = ex.tr,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                val extra = WordFormat.extra(card)
+                                if (extra.isNotBlank()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text(
+                                        text = extra,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Actions
+            if (!state.flipped) {
+                TactileButton(
+                    onClick = viewModel::flip,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Cevabı Göster")
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    GradeButton(
+                        label = "Bilemedim",
+                        preview = if (state.practiceMode) "Tekrar" else Srs.preview(card, Srs.Grade.AGAIN),
+                        bg = colors.dangerRed,
+                        shadow = colors.dangerShadow,
+                        onClick = { viewModel.grade(Srs.Grade.AGAIN) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    GradeButton(
+                        label = "Zor",
+                        preview = if (state.practiceMode) "Geç" else Srs.preview(card, Srs.Grade.HARD),
+                        bg = colors.streakOrange,
+                        shadow = Color(0xFFB45309),
+                        onClick = { viewModel.grade(Srs.Grade.HARD) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    GradeButton(
+                        label = "İyi",
+                        preview = if (state.practiceMode) "Biliyorum" else Srs.preview(card, Srs.Grade.GOOD),
+                        bg = MaterialTheme.colorScheme.primary,
+                        shadow = if (colors.isDark) Color(0xFF3E359E) else Color(0xFF4536E0),
+                        onClick = { viewModel.grade(Srs.Grade.GOOD) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    GradeButton(
+                        label = "Kolay",
+                        preview = if (state.practiceMode) "Çok iyi" else Srs.preview(card, Srs.Grade.EASY),
+                        bg = colors.successGreen,
+                        shadow = colors.successShadow,
+                        onClick = { viewModel.grade(Srs.Grade.EASY) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GradeButton(
+    label: String,
+    preview: String,
+    bg: Color,
+    shadow: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TactileButton(
+        onClick = onClick,
+        modifier = modifier,
+        containerColor = bg,
+        shadowColor = shadow,
+        contentColor = Color.White,
+        cornerRadius = 14.dp,
+        depth = 4.dp,
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(text = label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 1)
+            Text(text = preview, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
+        }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/QuizScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import com.snapword.app.ui.components.VbChoicePill
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.theme.SnapTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class QuizMode(val label: String) {
+    EN_TO_TR("EN → TR"),
+    TR_TO_EN("TR → EN"),
+    TYPING("Yazma")
+}
+
+data class QuizQuestion(
+    val target: WordEntry,
+    val options: List<WordEntry>
+)
+
+data class QuizUiState(
+    val loading: Boolean = true,
+    val mode: QuizMode = QuizMode.EN_TO_TR,
+    val allTags: List<String> = emptyList(),
+    val selectedTag: String? = null,
+    val questions: List<QuizQuestion> = emptyList(),
+    val index: Int = 0,
+    val score: Int = 0,
+    val selectedOptionId: Long? = null,
+    val typingInput: String = "",
+    val revealedHints: Int = 0,
+    val answered: Boolean = false,
+    val lastCorrect: Boolean = false,
+    val notEnoughWords: Boolean = false
+) {
+    val current: QuizQuestion? get() = questions.getOrNull(index)
+    val done: Boolean get() = !loading && !notEnoughWords && (questions.isEmpty() || index >= questions.size)
+}
+
+class QuizViewModel(
+    private val repository: WordRepository
+) : ViewModel() {
+    private val _state = MutableStateFlow(QuizUiState())
+    val state: StateFlow<QuizUiState> = _state.asStateFlow()
+
+    init {
+        start(QuizMode.EN_TO_TR, null)
+    }
+
+    fun start(mode: QuizMode, tag: String?) {
+        viewModelScope.launch {
+            _state.update { it.copy(loading = true, mode = mode, selectedTag = tag) }
+            val all = repository.getAllWordsOnce()
+            val tags = all.flatMap { it.tagList() }
+                .distinctBy { SearchFold.fold(it) }
+                .sortedBy { SearchFold.fold(it) }
+            val tagFold = tag?.let { SearchFold.fold(it) }
+            val pool = if (tagFold == null) all else all.filter { w ->
+                w.tagList().any { SearchFold.fold(it) == tagFold }
+            }
+            val minNeeded = if (mode == QuizMode.TYPING) 1 else 4
+            if (pool.size < minNeeded) {
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        allTags = tags,
+                        questions = emptyList(),
+                        notEnoughWords = true
+                    )
+                }
+                return@launch
+            }
+            val chosen = pool.shuffled().take(10)
+            val qs = chosen.map { target ->
+                val distractors = all.filter { it.id != target.id }.shuffled().take(3)
+                QuizQuestion(target = target, options = (distractors + target).shuffled())
+            }
+            _state.update {
+                it.copy(
+                    loading = false,
+                    allTags = tags,
+                    questions = qs,
+                    index = 0,
+                    score = 0,
+                    selectedOptionId = null,
+                    typingInput = "",
+                    revealedHints = 0,
+                    answered = false,
+                    lastCorrect = false,
+                    notEnoughWords = false
+                )
+            }
+        }
+    }
+
+    fun pickOption(option: WordEntry) {
+        val s = _state.value
+        if (s.answered) return
+        val q = s.current ?: return
+        val correct = option.id == q.target.id
+        viewModelScope.launch { repository.logAnswer(q.target.id, correct, "quiz") }
+        _state.update {
+            it.copy(
+                selectedOptionId = option.id,
+                answered = true,
+                lastCorrect = correct,
+                score = it.score + if (correct) 1 else 0
+            )
+        }
+    }
+
+    fun updateTyping(value: String) {
+        if (_state.value.answered) return
+        _state.update { it.copy(typingInput = value) }
+    }
+
+    fun revealHint() {
+        val q = _state.value.current ?: return
+        _state.update {
+            it.copy(revealedHints = (it.revealedHints + 1).coerceAtMost(q.target.word.length))
+        }
+    }
+
+    fun submitTyping() {
+        val s = _state.value
+        if (s.answered) return
+        val q = s.current ?: return
+        val expected = q.target.word.trim().lowercase().replace(Regex("\\s+"), " ")
+        val given = s.typingInput.trim().lowercase().replace(Regex("\\s+"), " ")
+        val correct = given == expected
+        viewModelScope.launch { repository.logAnswer(q.target.id, correct, "quiz") }
+        _state.update {
+            it.copy(
+                answered = true,
+                lastCorrect = correct,
+                score = it.score + if (correct) 1 else 0
+            )
+        }
+    }
+
+    fun next() {
+        _state.update {
+            it.copy(
+                index = it.index + 1,
+                selectedOptionId = null,
+                typingInput = "",
+                revealedHints = 0,
+                answered = false,
+                lastCorrect = false
+            )
+        }
+    }
+
+    companion object {
+        fun factory(repository: WordRepository): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T = QuizViewModel(repository) as T
+            }
+    }
+}
+
+@Composable
+fun QuizScreen(
+    viewModel: QuizViewModel,
+    onSpeak: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val colors = SnapTheme.colors
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // Header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+            }
+            val progress = if (state.questions.isEmpty()) 0f
+            else (state.index.toFloat() / state.questions.size.toFloat()).coerceIn(0f, 1f)
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(999.dp))
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "Skor: ${state.score}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        // Mode & tag chips
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            QuizMode.entries.forEach { mode ->
+                VbChoicePill(
+                    text = mode.label,
+                    selected = state.mode == mode,
+                    onClick = { viewModel.start(mode, state.selectedTag) }
+                )
+            }
+            state.allTags.forEach { tag ->
+                VbChoicePill(
+                    text = "#$tag",
+                    selected = state.selectedTag == tag,
+                    onClick = { viewModel.start(state.mode, if (state.selectedTag == tag) null else tag) }
+                )
+            }
+        }
+
+        when {
+            state.loading -> {
+                Text("Quiz hazırlanıyor...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            state.notEnoughWords -> {
+                SnapCard(contentPadding = PaddingValues(24.dp)) {
+                    Text(
+                        text = "Yeterli kelime yok",
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Çoktan seçmeli quiz için en az 4 kelime gerekiyor. Yazma modunu deneyebilir veya yeni kelimeler ekleyebilirsin.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    TactileButton(
+                        onClick = { viewModel.start(QuizMode.TYPING, state.selectedTag) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Yazma Modunu Dene") }
+                }
+            }
+            state.done -> {
+                val pct = if (state.questions.isEmpty()) 0 else (state.score * 100 / state.questions.size)
+                SnapCard(contentPadding = PaddingValues(24.dp)) {
+                    Text(
+                        text = "Quiz Tamamlandı!",
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "${state.score} / ${state.questions.size} doğru (%$pct)",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = if (pct >= 70) colors.successGreen else colors.streakOrange,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    TactileButton(
+                        onClick = { viewModel.start(state.mode, state.selectedTag) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Yeniden Başlat")
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+                        Text("Geri Dön")
+                    }
+                }
+            }
+            else -> {
+                val q = state.current ?: return@Column
+                SnapCard(contentPadding = PaddingValues(22.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Soru ${state.index + 1} / ${state.questions.size}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (state.mode == QuizMode.EN_TO_TR || state.answered) {
+                            IconButton(onClick = { onSpeak(q.target.word) }) {
+                                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    val promptText = if (state.mode == QuizMode.EN_TO_TR) q.target.word else q.target.turkish
+                    Text(
+                        text = promptText,
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (state.mode == QuizMode.EN_TO_TR && q.target.phonetic.isNotBlank()) {
+                        Text(
+                            text = q.target.phonetic,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                if (state.mode == QuizMode.TYPING) {
+                    val hintPreview = if (state.revealedHints > 0) {
+                        q.target.word.mapIndexed { idx, ch ->
+                            if (idx < state.revealedHints || ch == ' ') ch else '_'
+                        }.joinToString(" ")
+                    } else null
+
+                    OutlinedTextField(
+                        value = state.typingInput,
+                        onValueChange = viewModel::updateTyping,
+                        label = { Text("İngilizce karşılığını yaz") },
+                        singleLine = true,
+                        enabled = !state.answered,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (hintPreview != null) {
+                        Text(
+                            text = "İpucu: $hintPreview",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    if (!state.answered) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            TactileSecondaryButton(
+                                onClick = viewModel::revealHint,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Rounded.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Text("Harf İpucu")
+                            }
+                            TactileButton(
+                                onClick = viewModel::submitTyping,
+                                enabled = state.typingInput.isNotBlank(),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Kontrol Et")
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = if (state.lastCorrect) "Doğru! ${q.target.word}" else "Doğru cevap: ${q.target.word}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (state.lastCorrect) colors.successGreen else colors.dangerRed
+                        )
+                    }
+                } else {
+                    q.options.forEach { option ->
+                        val isTarget = option.id == q.target.id
+                        val isSelected = option.id == state.selectedOptionId
+                        val bg = when {
+                            !state.answered -> MaterialTheme.colorScheme.surface
+                            isTarget -> colors.successGreen
+                            isSelected -> colors.dangerRed
+                            else -> MaterialTheme.colorScheme.surface
+                        }
+                        val shadow = when {
+                            !state.answered -> colors.cardBorder
+                            isTarget -> colors.successShadow
+                            isSelected -> colors.dangerShadow
+                            else -> colors.cardBorder
+                        }
+                        val fg = when {
+                            state.answered && (isTarget || isSelected) -> Color.White
+                            else -> MaterialTheme.colorScheme.onSurface
+                        }
+                        TactileButton(
+                            onClick = { viewModel.pickOption(option) },
+                            enabled = !state.answered || isTarget || isSelected,
+                            containerColor = bg,
+                            shadowColor = shadow,
+                            contentColor = fg,
+                            border = if (!state.answered) {
+                                androidx.compose.foundation.BorderStroke(1.5.dp, colors.cardBorder)
+                            } else null,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = if (state.mode == QuizMode.EN_TO_TR) option.turkish else option.word,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                if (state.answered) {
+                    Spacer(Modifier.height(4.dp))
+                    TactileButton(
+                        onClick = viewModel::next,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (state.index + 1 >= state.questions.size) "Sonucu Gör" else "Sonraki Soru")
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/screens/StoryScreen.kt`
+```kotlin
+package com.snapword.app.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import com.snapword.app.ui.components.VbChoicePill
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.theme.SnapTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class StorySource(val label: String) {
+    DUE("Tekrar Bekleyenler"),
+    RECENT("Son Eklenenler"),
+    HARDEST("Zorlandıklarım"),
+    RANDOM("Rastgele")
+}
+
+private val STORY_LEVELS = listOf("A2", "B1", "B2", "C1")
+
+data class StoryUiState(
+    val source: StorySource = StorySource.DUE,
+    val level: String = "B1",
+    val loading: Boolean = false,
+    val targetWords: List<WordEntry> = emptyList(),
+    val story: GeminiTranslator.StoryResult? = null,
+    val error: String? = null,
+    val showTurkish: Boolean = false
+)
+
+class StoryViewModel(
+    private val repository: WordRepository,
+    private val prefs: PrefsStore
+) : ViewModel() {
+    private val _state = MutableStateFlow(StoryUiState())
+    val state: StateFlow<StoryUiState> = _state.asStateFlow()
+
+    fun setSource(source: StorySource) = _state.update { it.copy(source = source) }
+    fun setLevel(level: String) = _state.update { it.copy(level = level) }
+    fun toggleTurkish() = _state.update { it.copy(showTurkish = !it.showTurkish) }
+
+    fun generate() {
+        viewModelScope.launch {
+            _state.update { it.copy(loading = true, error = null, showTurkish = false) }
+            val all = repository.getAllWordsOnce()
+            val chosen = when (_state.value.source) {
+                StorySource.DUE -> {
+                    val now = System.currentTimeMillis()
+                    all.filter { !it.suspended && it.dueAt <= now }.take(6).ifEmpty { all.take(6) }
+                }
+                StorySource.RECENT -> all.sortedByDescending { it.createdAt }.take(6)
+                StorySource.HARDEST -> all.filter { it.wrongCount > 0 }.sortedByDescending { it.wrongCount }.take(6)
+                    .ifEmpty { all.take(6) }
+                StorySource.RANDOM -> all.shuffled().take(6)
+            }
+            if (chosen.size < 2) {
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        error = "Hikâye üretmek için defterinde en az 2 kelime olmalı."
+                    )
+                }
+                return@launch
+            }
+            runCatching {
+                GeminiTranslator.generateStory(
+                    words = chosen,
+                    level = _state.value.level,
+                    apiKey = prefs.getApiKey(),
+                    model = prefs.getModel()
+                )
+            }.onSuccess { res ->
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        targetWords = chosen,
+                        story = res,
+                        error = null
+                    )
+                }
+            }.onFailure { err ->
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        error = err.message ?: "Hikâye üretilemedi."
+                    )
+                }
+            }
+        }
+    }
+
+    companion object {
+        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    StoryViewModel(repository, prefs) as T
+            }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun StoryScreen(
+    viewModel: StoryViewModel,
+    isSpeaking: Boolean,
+    onSpeak: (String) -> Unit,
+    onStopSpeak: () -> Unit,
+    onBack: () -> Unit
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val colors = SnapTheme.colors
+    var selectedChipWord by remember { mutableStateOf<WordEntry?>(null) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 8.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = {
+                onStopSpeak()
+                onBack()
+            }) {
+                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+            }
+            Text(
+                text = "AI Mini Hikâye",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            Text(text = "Kelime Kaynağı", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StorySource.entries.forEach { src ->
+                    VbChoicePill(
+                        text = src.label,
+                        selected = state.source == src,
+                        onClick = { viewModel.setSource(src) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(text = "CEFR seviyesi", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                STORY_LEVELS.forEach { lv ->
+                    VbChoicePill(
+                        text = lv,
+                        selected = state.level == lv,
+                        onClick = { viewModel.setLevel(lv) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            TactileButton(
+                onClick = {
+                    selectedChipWord = null
+                    viewModel.generate()
+                },
+                enabled = !state.loading,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (state.loading) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                }
+                Text(if (state.loading) "Hikâye yazılıyor…" else "Hikâye üret")
+            }
+        }
+
+        state.error?.let { err ->
+            SnapCard(containerColor = colors.dangerSoftBg, borderColor = colors.dangerRed.copy(alpha = 0.35f)) {
+                Text(text = err, color = colors.dangerRed, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        state.story?.let { story ->
+            SnapCard(contentPadding = PaddingValues(18.dp)) {
+                Text(text = story.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Model: ${story.usedModel} • ${state.level}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                val highlighted = remember(story.storyEn, state.targetWords) {
+                    buildAnnotatedString {
+                        append(story.storyEn)
+                        val lowerStory = story.storyEn.lowercase()
+                        for (w in state.targetWords) {
+                            val needle = w.word.trim().lowercase()
+                            if (needle.length < 2) continue
+                            var idx = lowerStory.indexOf(needle)
+                            while (idx >= 0) {
+                                addStyle(
+                                    SpanStyle(
+                                        color = colors.violetAccent,
+                                        fontWeight = FontWeight.ExtraBold
+                                    ),
+                                    start = idx,
+                                    end = (idx + needle.length).coerceAtMost(story.storyEn.length)
+                                )
+                                idx = lowerStory.indexOf(needle, idx + needle.length)
+                            }
+                        }
+                    }
+                }
+                Text(text = highlighted, style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TactileSecondaryButton(
+                        onClick = { if (isSpeaking) onStopSpeak() else onSpeak(story.storyEn) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(if (isSpeaking) "Durdur" else "Dinle")
+                    }
+                    TactileSecondaryButton(
+                        onClick = viewModel::toggleTurkish,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(if (state.showTurkish) "Gizle" else "Türkçesi")
+                    }
+                }
+                AnimatedVisibility(visible = state.showTurkish && story.storyTr.isNotBlank()) {
+                    Column {
+                        Spacer(Modifier.height(12.dp))
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = story.storyTr,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (state.targetWords.isNotEmpty()) {
+                SnapCard(contentPadding = PaddingValues(16.dp)) {
+                    Text(
+                        text = "Hikâyedeki Kelimeler (dinlemek & anlamı görmek için dokun)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.targetWords.forEach { w ->
+                            AssistChip(
+                                onClick = {
+                                    selectedChipWord = w
+                                    onSpeak(w.word)
+                                },
+                                label = { Text(w.word) }
+                            )
+                        }
+                    }
+                    selectedChipWord?.let { w ->
+                        Spacer(Modifier.height(10.dp))
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = colors.softAccentBg,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${w.word}: ",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = w.turkish,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
 ## `app/src/main/java/com/snapword/app/ui/popup/LookupViewModel.kt`
 ```kotlin
 package com.snapword.app.ui.popup
@@ -9433,6 +14047,870 @@ class LookupViewModel(
                     onScheduleDelayedSweep
                 ) as T
         }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/popup/ProcessTextActivity.kt`
+```kotlin
+package com.snapword.app.ui.popup
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.snapword.app.SnapWordApp
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.domain.Speaker
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.ui.MainActivity
+import com.snapword.app.ui.components.CefrBadge
+import com.snapword.app.ui.components.PillBadge
+import com.snapword.app.ui.components.TactileButton
+import com.snapword.app.ui.components.TactileSecondaryButton
+import com.snapword.app.ui.components.TurkishChoices
+import com.snapword.app.ui.components.VbChoicePill
+import com.snapword.app.ui.theme.IpaFontFamily
+import com.snapword.app.ui.theme.SnapTheme
+import com.snapword.app.ui.theme.SnapWordTheme
+import com.snapword.app.worker.EnrichSweepWorker
+import com.snapword.app.worker.EnrichWordWorker
+
+/**
+ * Herhangi bir uygulamada kelime seçilince, paylaşıldığında veya Quick Settings Tile'a dokunulduğunda
+ * açılan transparan Compose Bottom Sheet popup (v4.2).
+ * - LookupViewModel ile ekran döndürme/tema değişiminde state korunur.
+ * - Pano odak kontrolü onNewIntent dahil her durumda takılmadan çalışır.
+ * - Uzun mesajlarda "Tümünü çevir" gerçek cümle çevirisi + öğrenmeye değer 3 kelime üretir.
+ * - Alt eylem çubuğu sabit (sticky) durur; "Geri Al" asla ekran dışına kaymaz.
+ */
+class ProcessTextActivity : ComponentActivity() {
+
+    private lateinit var speaker: Speaker
+
+    private val vm: LookupViewModel by viewModels {
+        val app = application as SnapWordApp
+        val c = app.container
+        LookupViewModel.factory(
+            repository = c.repository,
+            pipeline = c.translationPipeline,
+            autoSaveProvider = { c.prefs.settings.value.autoSave },
+            onScheduleDeferredEnrich = { id -> EnrichWordWorker.enqueue(app, id) },
+            onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(app) }
+        )
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        val container = (application as SnapWordApp).container
+        speaker = Speaker(this) { container.prefs.settings.value.speechRate }
+        if (savedInstanceState == null || !vm.hasRequest) {
+            handleIncomingIntent(intent)
+        } else if (hasWindowFocus()) {
+            // N6: Handle configuration change while waitingForClipboard is still true in ViewModel.
+            consumeClipboard()
+        }
+
+        setContent {
+            val settings by container.prefs.settings.collectAsStateWithLifecycle()
+            val uiState by vm.state.collectAsStateWithLifecycle()
+            var spokenKey by rememberSaveable { mutableStateOf("") }
+
+            LaunchedEffect(uiState.event, settings.autoSpeak, uiState.requestSeq) {
+                val ready = uiState.event as? LookupEvent.Ready ?: return@LaunchedEffect
+                val key = "${uiState.requestSeq}:${uiState.activeQuery}"
+                if (settings.autoSpeak && spokenKey != key) {
+                    spokenKey = key
+                    speaker.speak(ready.entry.word)
+                }
+            }
+
+            SnapWordTheme(themeMode = settings.themeMode, updateSystemBars = false) {
+                PopupSheetContent(
+                    uiState = uiState,
+                    autoSave = settings.autoSave,
+                    onSpeak = { speaker.speak(it) },
+                    onSelectWord = vm::selectWordFromMessage,
+                    onSelectCandidate = vm::selectCandidate,
+                    onTranslateSentence = vm::translateWholeMessage,
+                    onSubmitManual = vm::submitManualQuery,
+                    onRefresh = vm::refreshCurrent,
+                    onRetry = vm::retryCurrent,
+                    onSaveManual = vm::saveManual,
+                    onUndo = vm::undo,
+                    onOpenSettings = {
+                        startActivity(
+                            Intent(this, MainActivity::class.java).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                putExtra(MainActivity.EXTRA_START_ROUTE, MainActivity.ROUTE_SETTINGS)
+                            }
+                        )
+                        finish()
+                    },
+                    onDismiss = { finish() }
+                )
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) consumeClipboard()
+    }
+
+    override fun onDestroy() {
+        speaker.shutdown()
+        super.onDestroy()
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent == null) return
+        if (intent.action == ACTION_CLIPBOARD_POPUP) {
+            vm.startWaitingForClipboard()
+            // P0-7 & N6: Popup already focused onNewIntent won't emit onWindowFocusChanged again
+            if (hasWindowFocus()) consumeClipboard()
+            return
+        }
+        val text = when (intent.action) {
+            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+            else -> intent.getStringExtra(EXTRA_INITIAL_TEXT)
+                ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        }.trim()
+        vm.startWithText(text)
+    }
+
+    private fun consumeClipboard() {
+        if (!vm.state.value.waitingForClipboard) return
+        vm.onClipboardResolved(ClipboardReader.readText(this))
+    }
+
+    companion object {
+        const val ACTION_CLIPBOARD_POPUP = "com.snapword.app.ACTION_CLIPBOARD_POPUP"
+        const val EXTRA_INITIAL_TEXT = "extra_initial_text"
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PopupSheetContent(
+    uiState: LookupUiState,
+    autoSave: Boolean,
+    onSpeak: (String) -> Unit,
+    onSelectWord: (String) -> Unit,
+    onSelectCandidate: (String) -> Unit,
+    onTranslateSentence: () -> Unit,
+    onSubmitManual: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    onSaveManual: () -> Unit,
+    onUndo: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = SnapTheme.colors
+    var manualBoxText by remember(uiState.requestSeq) { mutableStateOf("") }
+    var visible by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { visible = true }
+
+    val readyEvent = uiState.event as? LookupEvent.Ready
+    val showStickyWordFooter = readyEvent != null
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.44f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss
+            ),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn()
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 640.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {}
+                    ),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                ) {
+                    // Scrollable main content
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Drag handle indicator
+                        Box(
+                            modifier = Modifier
+                                .width(42.dp)
+                                .height(4.dp)
+                                .background(colors.cardBorder, RoundedCornerShape(999.dp))
+                                .align(Alignment.CenterHorizontally)
+                        )
+
+                        // Multi-word picker strip for copied WhatsApp / Instagram messages
+                        if (uiState.pickableWords.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Mesajdan kelime seç",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                                }
+                            }
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                uiState.pickableWords.forEach { token ->
+                                    VbChoicePill(
+                                        text = token,
+                                        selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
+                                        onClick = { onSelectWord(token) }
+                                    )
+                                }
+                                VbChoicePill(
+                                    text = "Tümünü çevir",
+                                    selected = uiState.sentenceMode,
+                                    onClick = onTranslateSentence
+                                )
+                            }
+                        }
+
+                        // Empty clipboard / inline manual quick input
+                        if (uiState.waitingForClipboard) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 18.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                                Text("Pano kontrol ediliyor...", style = MaterialTheme.typography.bodyMedium)
+                            }
+                        } else if (uiState.pickableWords.isEmpty() && uiState.activeQuery.isBlank() && !uiState.sentenceMode) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "VocaBolt Hızlı Çeviri",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(onClick = onDismiss) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                                }
+                            }
+                            Text(
+                                text = "Panoda uygun metin bulunamadı. Çevirmek istediğin kelimeyi veya mesajı yaz:",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            OutlinedTextField(
+                                value = manualBoxText,
+                                onValueChange = { manualBoxText = it },
+                                placeholder = { Text("Örn: resilient, give up...") },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            TactileButton(
+                                onClick = { onSubmitManual(manualBoxText) },
+                                enabled = manualBoxText.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Çevir ve kaydet")
+                            }
+                        }
+
+                        // Sentence translation mode (P2-2)
+                        if (uiState.sentenceMode) {
+                            when (val sev = uiState.sentenceEvent) {
+                                null, is SentenceLookupEvent.Loading -> {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+                                        Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                }
+                                is SentenceLookupEvent.Error -> {
+                                    Text(
+                                        text = sev.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.dangerRed
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (sev.isConfigError) {
+                                            TactileSecondaryButton(
+                                                onClick = onOpenSettings,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Ayarlar")
+                                            }
+                                        }
+                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
+                                is SentenceLookupEvent.Ready -> {
+                                    val res = sev.result
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        PillBadge(
+                                            text = sev.source.badge,
+                                            backgroundColor = if (sev.source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
+                                            contentColor = if (sev.source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = "Deftere otomatik kaydedilmez",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = res.translation,
+                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                            Text(
+                                                text = res.original,
+                                                style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            if (res.wasTruncated) {
+                                                Text(
+                                                    text = "Metin uzun olduğu için ilk bölümü çevrildi.",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = colors.streakOrange
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (res.keyWords.isNotEmpty()) {
+                                        Text(
+                                            text = "Öğrenmeye değer kelimeler (kaydetmek için dokun)",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            res.keyWords.forEach { kw ->
+                                                AssistChip(
+                                                    onClick = { onSelectWord(kw.word) },
+                                                    label = {
+                                                        Text(
+                                                            if (kw.turkish.isNotBlank()) "${kw.word} · ${kw.turkish}" else kw.word
+                                                        )
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            // Single-word lookup state
+                            when (val state = uiState.event) {
+                                null -> Unit
+                                is LookupEvent.Loading -> {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 3.dp)
+                                        Column {
+                                            Text(text = state.query, style = MaterialTheme.typography.titleLarge)
+                                            Text(
+                                                text = "Çevriliyor...",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+
+                                is LookupEvent.Choices -> TurkishChoices(
+                                    query = state.query,
+                                    candidates = state.candidates,
+                                    onPick = onSelectCandidate
+                                )
+
+                                is LookupEvent.Error -> {
+                                    Text(
+                                        text = state.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.dangerRed
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (state.isConfigError) {
+                                            TactileSecondaryButton(
+                                                onClick = onOpenSettings,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Ayarlar")
+                                            }
+                                        }
+                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
+
+                                is LookupEvent.Ready -> {
+                                    PopupWordDetails(
+                                        entry = state.entry,
+                                        source = state.source,
+                                        isEnriching = state.isEnriching,
+                                        enrichingWithAi = state.enrichingWithAi,
+                                        enrichmentNote = state.enrichmentNote,
+                                        isConfigWarning = state.isConfigWarning,
+                                        showCloseIcon = uiState.pickableWords.isEmpty(),
+                                        canRefresh = !uiState.undone,
+                                        onSpeak = onSpeak,
+                                        onRefresh = onRefresh,
+                                        onOpenSettings = onOpenSettings,
+                                        onDismiss = onDismiss
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Sticky bottom action bar (P2-4)
+                    if (showStickyWordFooter) {
+                        val readyEvent = uiState.event as? LookupEvent.Ready
+                        HorizontalDivider(color = colors.cardBorder.copy(alpha = 0.7f))
+                        PopupStickyFooter(
+                            autoSave = autoSave,
+                            skippedAutoSave = readyEvent?.skippedAutoSave == true,
+                            savedManually = uiState.savedManually,
+                            undone = uiState.undone,
+                            onSaveManual = onSaveManual,
+                            onUndo = onUndo,
+                            onDismiss = onDismiss
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PopupWordDetails(
+    entry: WordEntry,
+    source: LookupSource,
+    isEnriching: Boolean,
+    enrichingWithAi: Boolean,
+    enrichmentNote: String?,
+    isConfigWarning: Boolean,
+    showCloseIcon: Boolean,
+    canRefresh: Boolean,
+    onSpeak: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = SnapTheme.colors
+    val examples = remember(entry.exampleEn, entry.exampleTr) { WordFormat.examples(entry) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = entry.word,
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
+                )
+                if (entry.level.isNotBlank()) CefrBadge(entry.level)
+            }
+            val meta = WordFormat.meta(entry)
+            if (meta.isNotEmpty()) {
+                Text(
+                    text = meta,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = IpaFontFamily),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        IconButton(onClick = { onSpeak(entry.word) }) {
+            Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+        }
+        if (canRefresh) {
+            IconButton(onClick = onRefresh) {
+                Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+            }
+        }
+        if (showCloseIcon) {
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+            }
+        }
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        PillBadge(
+            text = source.badge,
+            backgroundColor = if (source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
+            contentColor = if (source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
+        )
+        if (isEnriching) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
+                Text(
+                    text = if (enrichingWithAi) "AI ile zenginleştiriliyor..." else "Örnekler zenginleştiriliyor...",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else if (!enrichmentNote.isNullOrBlank()) {
+            Text(
+                text = enrichmentNote,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isConfigWarning) colors.dangerRed else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (isConfigWarning) {
+                TextButton(onClick = onOpenSettings) {
+                    Text("Ayarlar", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+
+    Text(
+        text = entry.turkish,
+        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.primary
+    )
+
+    if (entry.contextSentence.isNotBlank()) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = colors.softAccentBg.copy(alpha = 0.45f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Bağlam: \"${entry.contextSentence}\"",
+                style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+            )
+        }
+    }
+
+    if (examples.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            examples.forEach { ex ->
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = ex.en,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
+                            )
+                            if (ex.tr.isNotBlank()) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = ex.tr,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        IconButton(onClick = { onSpeak(ex.en) }, modifier = Modifier.size(32.dp)) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = "Örneği seslendir",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val extra = WordFormat.extra(entry)
+    if (extra.isNotBlank()) {
+        Text(
+            text = extra,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun PopupStickyFooter(
+    autoSave: Boolean,
+    skippedAutoSave: Boolean,
+    savedManually: Boolean,
+    undone: Boolean,
+    onSaveManual: () -> Unit,
+    onUndo: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = SnapTheme.colors
+    val effectivelySaved = (autoSave && !skippedAutoSave) || savedManually
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (effectivelySaved) {
+            if (!undone) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = colors.successGreen,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Sıraya eklendi",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.successGreen
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (!undone) {
+                    TactileSecondaryButton(onClick = onUndo, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Geri al")
+                    }
+                } else {
+                    TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Tekrar kaydet")
+                    }
+                }
+                TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text(if (undone) "Kapat" else "Tamam")
+                }
+            }
+        } else {
+            if (skippedAutoSave) {
+                Text(
+                    text = "Sık kullanılan sözcük · otomatik kaydedilmedi",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.dim
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                TactileSecondaryButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text("Kapat")
+                }
+                TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
+                    Text("Kaydet")
+                }
+            }
+        }
+    }
+}
+```
+
+## `app/src/main/java/com/snapword/app/ui/popup/SnapWordTileService.kt`
+```kotlin
+package com.snapword.app.ui.popup
+
+import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.content.Intent
+import android.os.Build
+import android.service.quicksettings.Tile
+import android.service.quicksettings.TileService
+
+/**
+ * WhatsApp, Instagram gibi metin seçilemeyen uygulamalarda:
+ * mesajı kopyala → bildirim panelini indir → "SnapWord Çevir" karesine dokun!
+ */
+class SnapWordTileService : TileService() {
+
+    override fun onStartListening() {
+        super.onStartListening()
+        qsTile?.apply {
+            state = Tile.STATE_INACTIVE
+            label = "VocaBolt Çevir"
+            updateTile()
+        }
+    }
+
+    override fun onClick() {
+        super.onClick()
+        val intent = Intent(this, ProcessTextActivity::class.java).apply {
+            action = ProcessTextActivity.ACTION_CLIPBOARD_POPUP
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val pi = PendingIntent.getActivity(
+                this,
+                4301,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            startActivityAndCollapse(pi)
+        } else {
+            startActivityAndCollapseLegacy(intent)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun startActivityAndCollapseLegacy(intent: Intent) {
+        // Guarded strictly by SDK_INT < UPSIDE_DOWN_CAKE (API 34)
+        startActivityAndCollapse(intent)
     }
 }
 ```
@@ -11773,14 +17251,14 @@ object WindowsFrameStyler {
         controlsWidthDp: Int = 138,
         titleBarHeightDp: Int = 36
     ): AutoCloseable? {
-        if (!DesktopPaths.isWindows()) return AutoCloseable {}
-        val u32 = user32 ?: return AutoCloseable {}
+        if (!DesktopPaths.isWindows()) return null
+        val u32 = user32 ?: return null
         val hwnd = resolveHwnd(window) ?: return null
         val key = Pointer.nativeValue(hwnd.pointer)
 
         activeFrames[key]?.let { restoreFrame(u32, it) }
 
-        runCatching {
+        val styled = runCatching {
             val oldStyle = u32.GetWindowLongW(hwnd, WinUser.GWL_STYLE)
             val newStyle = (oldStyle and WS_POPUP.inv()) or
                 WS_THICKFRAME or WS_CAPTION or WS_MAXIMIZEBOX or WS_MINIMIZEBOX or WS_SYSMENU
@@ -11794,12 +17272,16 @@ object WindowsFrameStyler {
                 0,
                 SWP_FRAMECHANGED or SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE
             )
-        }
+        }.isSuccess
+        if (!styled) return null
 
         val frame = InstalledFrame(hwnd, titleBarHeightDp, controlsWidthDp)
         activeFrames[key] = frame
 
-        attachParentProc(u32, frame)
+        if (!attachParentProc(u32, frame)) {
+            activeFrames.remove(key, frame)
+            return null
+        }
         attachChildHitTestPassThrough(u32, frame)
         applyTheme(window, isDark, bgArgb, borderArgb)
 
@@ -11811,7 +17293,7 @@ object WindowsFrameStyler {
     }
 
     fun isInstalled(window: Window): Boolean {
-        if (!DesktopPaths.isWindows()) return true
+        if (!DesktopPaths.isWindows()) return false
         val hwnd = resolveHwnd(window) ?: return false
         return activeFrames.containsKey(Pointer.nativeValue(hwnd.pointer))
     }
@@ -11906,11 +17388,11 @@ object WindowsFrameStyler {
         return window is Frame && (window.extendedState and Frame.MAXIMIZED_BOTH) != 0
     }
 
-    private fun attachParentProc(u32: FrameUser32, frame: InstalledFrame) {
+    private fun attachParentProc(u32: FrameUser32, frame: InstalledFrame): Boolean {
         val key = Pointer.nativeValue(frame.parentHwnd.pointer)
-        if (frame.entries.containsKey(key)) return
-        val origProc = runCatching { u32.GetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC) }.getOrNull() ?: return
-        if (origProc.toLong() == 0L) return
+        if (frame.entries.containsKey(key)) return true
+        val origProc = runCatching { u32.GetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC) }.getOrNull() ?: return false
+        if (origProc.toLong() == 0L) return false
         val origPtr = Pointer.createConstant(origProc.toLong())
 
         val proc = object : WindowProcCallback {
@@ -11942,8 +17424,10 @@ object WindowsFrameStyler {
 
         val entry = SubclassEntry(frame.parentHwnd, origProc, proc)
         frame.entries[key] = entry
-        runCatching { u32.SetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC, proc) }
+        val ok = runCatching { u32.SetWindowLongPtrW(frame.parentHwnd, GWLP_WNDPROC, proc) }
             .onFailure { frame.entries.remove(key, entry) }
+            .isSuccess
+        return ok
     }
 
     private fun attachChildHitTestPassThrough(u32: FrameUser32, frame: InstalledFrame) {
@@ -13569,6 +19053,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13634,6 +19119,7 @@ fun VbButton(
     val c = VocaTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val focused by interaction.collectIsFocusedAsState()
 
     val targetBg = when {
         !enabled -> c.raised.copy(alpha = 0.55f)
@@ -13648,7 +19134,11 @@ fun VbButton(
         primary -> c.onAccent
         else -> c.text
     }
-    val border = if (!primary && !destructive) BorderStroke(1.dp, if (hovered && enabled) c.dim.copy(alpha = 0.6f) else c.line) else null
+    val border = when {
+        focused && enabled -> BorderStroke(2.dp, if (primary) c.text else c.accent)
+        !primary && !destructive -> BorderStroke(1.dp, if (hovered && enabled) c.dim.copy(alpha = 0.6f) else c.line)
+        else -> null
+    }
     val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
 
     Surface(
@@ -13691,6 +19181,7 @@ fun VbTextButton(
     val c = VocaTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val focused by interaction.collectIsFocusedAsState()
     val color = when {
         !enabled -> c.dim.copy(alpha = 0.5f)
         destructive -> c.bad
@@ -13698,10 +19189,12 @@ fun VbTextButton(
         hovered -> c.text
         else -> c.dim
     }
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
     Box(
         modifier = modifier
             .height(32.dp)
-            .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+            .clip(shape)
+            .then(if (focused && enabled) Modifier.border(2.dp, c.accent, shape) else Modifier)
             .hoverable(interaction)
             .background(if (hovered && enabled) c.raised.copy(alpha = 0.6f) else Color.Transparent)
             .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick)
@@ -13712,7 +19205,8 @@ fun VbTextButton(
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
             color = color,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -14021,8 +19515,10 @@ import com.vocabolt.desktop.util.DesktopCrashLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.swing.Swing
@@ -14133,7 +19629,21 @@ class DesktopAppState(
     var selectedLibraryWordId by mutableStateOf<Long?>(null)
     var statusMessage by mutableStateOf<String?>(null)
     var pendingUndo by mutableStateOf<BulkUndoAction?>(null)
+        private set
+    private var undoDismissJob: Job? = null
     var trayNotificationPending by mutableStateOf<Pair<String, String>?>(null)
+
+    fun showPendingUndo(action: BulkUndoAction?) {
+        undoDismissJob?.cancel()
+        undoDismissJob = null
+        pendingUndo = action
+        if (action != null) {
+            undoDismissJob = scope.launch {
+                delay(15_000L)
+                if (pendingUndo === action) pendingUndo = null
+            }
+        }
+    }
 
     val popupSize = DpSize(440.dp, 470.dp)
 
@@ -14240,12 +19750,14 @@ class DesktopAppState(
     }
 
     fun startDailySession() {
+        showPendingUndo(null)
         sessionActive = true
         sessionController.start()
     }
 
     fun startSelectedSession(ids: Set<Long>) {
         if (ids.isEmpty()) return
+        showPendingUndo(null)
         selectedTab = DesktopTab.TODAY
         sessionActive = true
         sessionController.startSelected(ids)
@@ -14258,14 +19770,14 @@ class DesktopAppState(
 
     fun performUndo() {
         val action = pendingUndo ?: return
-        pendingUndo = null
+        showPendingUndo(null)
         launchAction("Geri alma başarısız.") {
-            when (action) {
+            val restored = when (action) {
                 is BulkUndoAction.ReviewStates -> repository.restoreReviewStates(action.snapshots)
                 is BulkUndoAction.Tags -> repository.restoreTags(action.snapshots)
                 is BulkUndoAction.Deleted -> repository.restoreDeletedWords(action.snapshots)
             }
-            showToast("Geri alındı.")
+            showToast(if (restored > 0) "$restored kelime geri alındı." else "Geri alınacak değişiklik kalmadı.")
         }
     }
 
@@ -14349,6 +19861,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -14486,6 +19999,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
             } else false
         }
     ) {
+        val windowScope = this
         val c = VocaTheme.colors
         var maximized by remember { mutableStateOf(false) }
         var frameHandle by remember { mutableStateOf<AutoCloseable?>(null) }
@@ -14680,6 +20194,20 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                                 hoverIcon = Color.White,
                                 onClick = { appState.hideMainWindowToTray() }
                             )
+                        }
+                    }
+                }
+
+                if (frameHandle == null) {
+                    with(windowScope) {
+                        WindowDraggableArea(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .fillMaxWidth()
+                                .padding(end = 138.dp)
+                                .height(36.dp)
+                        ) {
+                            Box(Modifier.fillMaxSize())
                         }
                     }
                 }
@@ -15374,7 +20902,7 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
                 appState.launchAction("Kelimeler sıraya alınamadı.") {
                     val prev = appState.repository.requeuePausedUnseen()
                     if (prev.isNotEmpty()) {
-                        appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev)
+                        appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev))
                         appState.showToast("${prev.size} kelime sıraya alındı.")
                     }
                 }
@@ -16058,6 +21586,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16071,6 +21600,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontStyle
@@ -16113,7 +21643,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var editorMode by remember { mutableStateOf<EditorState?>(null) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
-    var lastClickedIndex by remember { mutableStateOf<Int?>(null) }
+    var lastClickedId by remember { mutableStateOf<Long?>(null) }
     var selectionBannerVisible by remember { mutableStateOf(false) }
     var bulkMenuOpen by remember { mutableStateOf(false) }
     var tagDialogOpen by remember { mutableStateOf(false) }
@@ -16123,6 +21653,8 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     val searchFocus = remember { FocusRequester() }
     val statusCountsFlow = remember { appState.repository.observeStatusCounts() }
     val statusCounts by statusCountsFlow.collectAsState(initial = WordStatusCounts())
+    val allWordIdsFlow = remember { appState.repository.observeAllWordIds() }
+    val allWordIds by allWordIdsFlow.collectAsState(initial = emptySet())
 
     LaunchedEffect(appState.libraryFocusRequest) {
         if (appState.libraryFocusRequest > 0) {
@@ -16158,10 +21690,10 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     val selectedWord = words.firstOrNull { it.id == appState.selectedLibraryWordId } ?: words.firstOrNull()
     val now = remember(words, statusCounts) { System.currentTimeMillis() }
 
-    LaunchedEffect(words) {
-        val validIds = words.map { it.id }.toSet()
-        if (selectedIds.any { it !in validIds }) {
-            selectedIds = selectedIds.intersect(validIds)
+    LaunchedEffect(allWordIds, statusCounts.total) {
+        if (allWordIds.isEmpty() && statusCounts.total > 0) return@LaunchedEffect
+        if (selectedIds.any { it !in allWordIds }) {
+            selectedIds = selectedIds.intersect(allWordIds)
         }
     }
 
@@ -16170,7 +21702,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
         appState.launchAction("Kelimeler sıraya alınamadı.") {
             val prev = appState.repository.requeueWords(ids)
             if (prev.isNotEmpty()) {
-                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev)
+                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -16182,7 +21714,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
         appState.launchAction("Kelimeler güncellenemedi.") {
             val prev = appState.repository.markWordsLearned(ids)
             if (prev.isNotEmpty()) {
-                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime öğrenildi sayıldı", prev)
+                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime öğrenildi sayıldı", prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -16194,7 +21726,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
         appState.launchAction("Kelimeler güncellenemedi.") {
             val prev = appState.repository.pauseWords(ids)
             if (prev.isNotEmpty()) {
-                appState.pendingUndo = BulkUndoAction.ReviewStates("${prev.size} kelime tekrardan çıkarıldı", prev)
+                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime tekrardan çıkarıldı", prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -16206,7 +21738,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
         appState.launchAction("Kelimeler silinemedi.") {
             val deleted = appState.repository.deleteWords(ids)
             if (deleted.isNotEmpty()) {
-                appState.pendingUndo = BulkUndoAction.Deleted("${deleted.size} kelime silindi", deleted)
+                appState.showPendingUndo(BulkUndoAction.Deleted("${deleted.size} kelime silindi", deleted))
             }
             if (appState.selectedLibraryWordId in ids) appState.selectedLibraryWordId = null
             selectedIds = emptySet()
@@ -16221,7 +21753,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                 if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when {
                     ev.isCtrlPressed && ev.key == Key.A && editorMode == null && words.isNotEmpty() -> {
-                        selectedIds = words.map { it.id }.toSet()
+                        selectedIds = selectedIds + words.map { it.id }
                         selectionBannerVisible = true
                         true
                     }
@@ -16343,24 +21875,30 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                 active = isActive,
                                 onToggleCheck = {
                                     selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
-                                    lastClickedIndex = idx
+                                    lastClickedId = entry.id
                                 },
                                 onRowClick = { ctrl, shift ->
                                     when {
-                                        shift && lastClickedIndex != null -> {
-                                            val start = minOf(lastClickedIndex!!, idx)
-                                            val end = maxOf(lastClickedIndex!!, idx)
-                                            val rangeIds = words.subList(start, end + 1).map { it.id }.toSet()
-                                            selectedIds = selectedIds + rangeIds
+                                        shift && lastClickedId != null -> {
+                                            val anchorIdx = words.indexOfFirst { it.id == lastClickedId }
+                                            if (anchorIdx >= 0) {
+                                                val start = minOf(anchorIdx, idx)
+                                                val end = maxOf(anchorIdx, idx)
+                                                val rangeIds = words.subList(start, end + 1).map { it.id }.toSet()
+                                                selectedIds = selectedIds + rangeIds
+                                            } else {
+                                                selectedIds = selectedIds + entry.id
+                                                lastClickedId = entry.id
+                                            }
                                         }
                                         ctrl -> {
                                             selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
-                                            lastClickedIndex = idx
+                                            lastClickedId = entry.id
                                         }
                                         else -> {
                                             editorMode = null
                                             appState.selectedLibraryWordId = entry.id
-                                            lastClickedIndex = idx
+                                            lastClickedId = entry.id
                                         }
                                     }
                                 }
@@ -16469,8 +22007,14 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val visibleSelectedCount = words.count { it.id in selectedIds }
+                    val bulkLabel = if (visibleSelectedCount == selectedIds.size) {
+                        "${selectedIds.size} kelime seçildi"
+                    } else {
+                        "${selectedIds.size} kelime seçildi, ${formatTrPossessiveCount(visibleSelectedCount)} bu listede"
+                    }
                     Text(
-                        "${selectedIds.size} kelime seçildi",
+                        bulkLabel,
                         style = MaterialTheme.typography.labelLarge,
                         color = c.text,
                         modifier = Modifier.padding(end = 6.dp)
@@ -16534,7 +22078,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     appState.launchAction("Etiket eklenemedi.") {
                         val prev = appState.repository.addTagToWords(ids, clean)
                         if (prev.isNotEmpty()) {
-                            appState.pendingUndo = BulkUndoAction.Tags("${prev.size} kelimeye '$clean' eklendi", prev)
+                            appState.showPendingUndo(BulkUndoAction.Tags("${prev.size} kelimeye '$clean' eklendi", prev))
                         }
                         selectedIds = emptySet()
                         selectionBannerVisible = false
@@ -16579,6 +22123,23 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     }
 }
 
+private fun formatTrPossessiveCount(n: Int): String {
+    val suffix = when {
+        n == 0 -> "'ı"
+        n % 10 == 1 || n % 10 == 5 || n % 10 == 8 -> "'i"
+        n % 10 == 2 || n % 10 == 7 -> "'si"
+        n % 10 == 3 || n % 10 == 4 -> "'ü"
+        n % 10 == 6 -> "'sı"
+        n % 10 == 9 -> "'u"
+        n % 100 == 10 || n % 100 == 30 -> "'u"
+        n % 100 == 20 || n % 100 == 50 -> "'si"
+        n % 100 == 40 || n % 100 == 60 || n % 100 == 90 -> "'ı"
+        n % 100 == 0 && n > 0 -> "'ü"
+        else -> "'i"
+    }
+    return "$n$suffix"
+}
+
 @Composable
 private fun LibraryWordRow(
     entry: WordEntry,
@@ -16591,6 +22152,7 @@ private fun LibraryWordRow(
     val c = VocaTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val currentOnRowClick by rememberUpdatedState(onRowClick)
 
     val bg = when {
         checked -> c.raised.copy(alpha = 0.72f)
@@ -16608,8 +22170,11 @@ private fun LibraryWordRow(
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
-                        if (event.type == PointerEventType.Press && event.changes.none { it.isConsumed }) {
-                            onRowClick(
+                        if (event.type == PointerEventType.Press &&
+                            event.buttons.isPrimaryPressed &&
+                            event.changes.none { it.isConsumed }
+                        ) {
+                            currentOnRowClick(
                                 event.keyboardModifiers.isCtrlPressed,
                                 event.keyboardModifiers.isShiftPressed
                             )
@@ -18497,4 +24062,215 @@ class FrameHitTestTest {
         assertEquals(0x0031C5FF, FrameHitTest.toColorRef(0xFFFFC531L))
     }
 }
+```
+
+## `.github/workflows/desktop-windows.yml`
+```yaml
+name: Build Windows PC Installer
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Ensure WiX Toolset v3 is available
+        shell: pwsh
+        run: |
+          $found = Get-Command candle.exe -ErrorAction SilentlyContinue
+          if (-not $found) {
+            $wixEnv = if ($env:WIX) { Join-Path $env:WIX "bin" } else { $null }
+            if ($wixEnv -and (Test-Path (Join-Path $wixEnv "candle.exe"))) {
+              Write-Host "Found WiX via env at $wixEnv"
+              $wixEnv | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            } else {
+              $wixDir = Get-ChildItem "C:\Program Files (x86)\WiX Toolset v3*\bin" -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($wixDir) {
+                Write-Host "Found WiX at $($wixDir.FullName)"
+                "$($wixDir.FullName)" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+              } else {
+                Write-Host "Installing WiX Toolset v3 via Chocolatey..."
+                choco install wixtoolset --yes --no-progress
+                $wixDir = Get-ChildItem "C:\Program Files (x86)\WiX Toolset v3*\bin" -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($wixDir) {
+                  "$($wixDir.FullName)" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+                }
+              }
+            }
+          }
+
+      - name: Run Core & Desktop Unit Tests
+        run: gradle :core:test :desktop:test --stacktrace
+
+      - name: Build Packaged App & Windows Installers (MSI + EXE)
+        shell: pwsh
+        run: gradle :desktop:suggestRuntimeModules :desktop:createDistributable :desktop:packageMsi :desktop:packageExe "-PdesktopVersion=1.0.${{ github.run_number }}" --stacktrace
+
+      - name: Run Packaged Runtime Smoke Test
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "desktop\build\compose\binaries\main\app\VocaBolt\VocaBolt.exe"
+          $smokeOut = Join-Path $env:RUNNER_TEMP "vocabolt-smoke.txt"
+          Remove-Item $smokeOut -Force -ErrorAction SilentlyContinue
+          $proc = Start-Process -FilePath $exe.Path -ArgumentList "--smoke-test", "--smoke-test-out", $smokeOut -Wait -PassThru
+          if (Test-Path $smokeOut) {
+            $out = Get-Content $smokeOut -Raw
+            Write-Host $out
+          } else {
+            throw "Smoke test did not write output file: $smokeOut (exit code $($proc.ExitCode))"
+          }
+          if ($proc.ExitCode -ne 0) { throw "Smoke test exited with code $($proc.ExitCode)" }
+          if ($out -notmatch "SMOKE_TEST_OK") { throw "Smoke test did not print SMOKE_TEST_OK" }
+
+      - name: Stage Installer Files
+        shell: pwsh
+        run: |
+          $ver = "1.0.${{ github.run_number }}"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $msi = Get-ChildItem "desktop\build\compose\binaries\main\msi\*.msi" | Select-Object -First 1
+          $exe = Get-ChildItem "desktop\build\compose\binaries\main\exe\*.exe" | Select-Object -First 1
+          if (-not $msi) { throw "No MSI installer found" }
+          if (-not $exe) { throw "No EXE installer found" }
+          Copy-Item $msi.FullName "dist\VocaBolt-PC-$ver.msi"
+          Copy-Item $exe.FullName "dist\VocaBolt-PC-$ver.exe"
+          Get-ChildItem dist
+
+      - name: Upload Windows Installers Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocaBolt-Windows-Installers
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (Windows PC)
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = "1.0.${{ github.run_number }}"
+          $tag = "pc-v$ver"
+          $msi = "dist\VocaBolt-PC-$ver.msi"
+          $exe = "dist\VocaBolt-PC-$ver.exe"
+          $notes = @"
+          **Önemli:** Güncellemeden önce Ayarlar → JSON Dışa Aktar ile yedek al, dosyayı Belgeler klasörüne kaydet.
+
+          **VocaBolt PC v$ver (Windows 10/11, Java kurulumu gerekmez)**
+
+          - Kurulum için ``VocaBolt-PC-$ver.exe`` veya ``VocaBolt-PC-$ver.msi`` dosyasını indirip çalıştır.
+          - Kullanıcı bazlı kurulur (yönetici izni istemez).
+          - Uygulama kod imzasız olduğu için Windows SmartScreen ilk açılışta uyarı gösterebilir: *"Ek bilgi"* → *"Yine de çalıştır"* diyebilirsin.
+          - Tüm verilerin ``%LOCALAPPDATA%\VocaBoltData`` klasöründe saklanır; güncelleme ve kaldırma işlemlerinde silinmez.
+          - Varsayılan kısayol: **Ctrl+Shift+Space** (Edge, PDF veya Word'de metin seçip bas).
+          "@
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $msi $exe --clobber
+          } else {
+            gh release create $tag $msi $exe --target "${{ github.sha }}" --title "VocaBolt PC v$ver (Windows)" --notes $notes
+          }
+```
+
+## `.github/workflows/main.yml`
+```yaml
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Accept Android SDK Licenses
+        run: |
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          fi
+
+      - name: Run Unit Tests, Lint, and Build Debug APK
+        run: gradle :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
+
+      - name: Verify APK Signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee /tmp/cert.txt
+          grep -q "CN=SnapWord Debug" /tmp/cert.txt
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocaBolt-Android-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (Android APK)
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="5.1.${{ github.run_number }}"
+          TAG="android-v${VERSION}"
+          APK_NAME="VocaBolt-Android-${VERSION}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_NAME" --clobber
+          else
+            gh release create "$TAG" "$APK_NAME" \
+              --target "${{ github.sha }}" \
+              --title "VocaBolt Android v${VERSION}" \
+              --notes "VocaBolt Android v${VERSION} — Doğrudan kurulum için aşağıdaki \`.apk\` dosyasına dokun. Eski SnapWord uygulamasından bağımsız \`com.vocabolt.app\` kimliğiyle kurulur."
+          fi
 ```
