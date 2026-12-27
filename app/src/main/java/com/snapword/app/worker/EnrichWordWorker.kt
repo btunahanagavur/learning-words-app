@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.snapword.app.SnapWordApp
+import com.snapword.app.data.remote.FreeServerCooldown
 import com.snapword.app.domain.WordEntry
 
 /**
@@ -32,13 +33,22 @@ class EnrichWordWorker(
         val row = repo.getById(wordId) ?: return Result.success()
         if (row.enrichState == WordEntry.ENRICH_DONE) return Result.success()
 
-        return when (EnrichExecutor.enrichRow(row, repo, prefs.getApiKey(), prefs.getModel())) {
+        val apiKey = prefs.getApiKey()
+        if (apiKey.isBlank() && FreeServerCooldown.shared.isActive() && row.turkish.isBlank()) {
+            return Result.success()
+        }
+
+        return when (EnrichExecutor.enrichRow(row, repo, apiKey, prefs.getModel())) {
             EnrichStepOutcome.DONE,
             EnrichStepOutcome.CONFIG_ERROR,
             EnrichStepOutcome.WORD_ERROR -> Result.success()
+            EnrichStepOutcome.RATE_LIMITED -> {
+                FreeServerCooldown.shared.markRateLimited()
+                if (apiKey.isBlank()) Result.success()
+                else if (runAttemptCount < 2) Result.retry() else Result.success()
+            }
             EnrichStepOutcome.PARTIAL_PENDING_RETRY,
-            EnrichStepOutcome.RETRYABLE_ERROR,
-            EnrichStepOutcome.RATE_LIMITED ->
+            EnrichStepOutcome.RETRYABLE_ERROR ->
                 if (runAttemptCount < 2) Result.retry() else Result.success()
         }
     }

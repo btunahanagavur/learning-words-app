@@ -177,6 +177,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
         PopupContent(
             uiState = uiState,
             autoSave = settings.autoSave,
+            hasApiKey = settings.hasApiKey,
             popupToast = appState.popupToast,
             onSubmit = { appState.submitPopupManualQuery(it) },
             onSelectWord = { appState.lookupController.selectWordFromMessage(it) },
@@ -188,6 +189,10 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             onSaveManual = { appState.lookupController.saveManual() },
             onUndo = { appState.lookupController.undo() },
             onOpenInMain = { wordId -> appState.openWordInLibrary(wordId) },
+            onOpenSettings = {
+                appState.dismissPopup()
+                appState.showMainWindow(com.vocabolt.desktop.ui.DesktopTab.SETTINGS)
+            },
             onDismiss = { appState.dismissPopup() }
         )
     }
@@ -198,6 +203,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
 private fun PopupContent(
     uiState: LookupUiState,
     autoSave: Boolean,
+    hasApiKey: Boolean,
     popupToast: String?,
     onSubmit: (String) -> Unit,
     onSelectWord: (String) -> Unit,
@@ -209,6 +215,7 @@ private fun PopupContent(
     onSaveManual: () -> Unit,
     onUndo: () -> Unit,
     onOpenInMain: (Long?) -> Unit,
+    onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val c = VocaTheme.colors
@@ -328,9 +335,46 @@ private fun PopupContent(
                                 }
                             }
                         }
+                        is SentenceLookupEvent.Glossary -> {
+                            Text(
+                                "Cümle çevrilemedi, kelimelerin anlamları",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = c.text
+                            )
+                            sev.reason?.takeIf { it.isNotBlank() }?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            }
+                            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+                            sev.words.forEach { hit ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            queryText = hit.word
+                                            onSelectWord(hit.word)
+                                        }
+                                        .padding(vertical = 5.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Text(hit.word, fontWeight = FontWeight.SemiBold, color = c.text)
+                                    Text(hit.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, modifier = Modifier.weight(1f))
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (!hasApiKey) {
+                                    VbButton("Gemini anahtarı ekle", primary = true, onClick = onOpenSettings)
+                                }
+                                VbButton("Tekrar dene", primary = false, onClick = onRetry)
+                            }
+                        }
                         is SentenceLookupEvent.Error -> {
                             Text(sev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
-                            VbButton("Tekrar dene", primary = false, onClick = onRetry)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (!hasApiKey || sev.isConfigError) {
+                                    VbButton("Gemini anahtarı ekle", primary = true, onClick = onOpenSettings)
+                                }
+                                VbButton("Tekrar dene", primary = false, onClick = onRetry)
+                            }
                         }
                     }
                 } else {

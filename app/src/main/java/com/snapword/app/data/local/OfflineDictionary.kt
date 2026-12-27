@@ -126,6 +126,6 @@ class OfflineDictionary(context: Context) {
 
     companion object {
         private const val ASSET_NAME = "snapword_dict.db.bin"
-        private const val DB_FILE_NAME = "snapword_dict_2026_10_v2.db"
+        private const val DB_FILE_NAME = "snapword_dict_2026_12_v3.db"
     }
 }

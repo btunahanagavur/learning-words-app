@@ -1,6 +1,7 @@
 package com.snapword.app.data.repository
 
 import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.remote.FreeServerCooldown
 import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
@@ -8,6 +9,7 @@ import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.remote.suspendRunCatching
 import com.snapword.app.domain.FunctionWords
 import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
@@ -22,6 +24,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 enum class LookupSource(val badge: String) {
     SAVED("Defterinde kayıtlı"),
     OFFLINE_DICT("Çevrimdışı sözlük"),
+    OFFLINE_MLKIT("Çevrimdışı çeviri (ML Kit)"),
     AI("Gemini AI"),
     FREE_ONLINE("Ücretsiz sözlük")
 }
@@ -55,6 +58,11 @@ sealed interface SentenceLookupEvent {
         val result: SentenceTranslation,
         val source: LookupSource
     ) : SentenceLookupEvent
+    data class Glossary(
+        val sentence: String,
+        val words: List<DictHit>,
+        val reason: String? = null
+    ) : SentenceLookupEvent
     data class Error(
         val message: String,
         val isConfigError: Boolean = false,
@@ -72,7 +80,7 @@ private data class OnlineOutcome(
 /**
  * Hibrit çeviri hattı (v4.2):
  * 1) Defterimde zaten varsa <10 ms'de göster (enrichState == PENDING ise zenginleştirmeye devam et)
- * 2) Çevrimdışı Wiktionary+Tatoeba sözlüğünde varsa <30 ms'de anında göster
+ * 2) Çevrimdışı Wiktionary+Tatoeba+WikDict sözlüğünde varsa <30 ms'de anında göster
  * 3) Çevrimiçi olarak Gemini AI -> FreeTranslator sırasıyla ID tabanlı güvenle zenginleştir
  */
 class TranslationPipeline(
@@ -91,6 +99,8 @@ class TranslationPipeline(
         { s, key, model -> GeminiTranslator.translateSentence(s, key, model) },
     private val freeTranslateSentence: suspend (sentence: String) -> SentenceTranslation =
         { s -> FreeTranslator.translateSentence(s) },
+    private val offlineSentenceTranslate: (suspend (sentence: String) -> SentenceTranslation?)? = null,
+    private val freeServerCooldown: FreeServerCooldown = FreeServerCooldown.shared,
     private val onScheduleDeferredEnrich: (Long) -> Unit = {},
     private val onScheduleDelayedSweep: () -> Unit = {},
     private val popupTimeoutMs: Long = 12_000L,
@@ -98,6 +108,11 @@ class TranslationPipeline(
     private val spellSuggestions: suspend (String) -> List<DictHit> = { emptyList() },
     private val onRateLimited: () -> Unit = {}
 ) {
+    private val sentenceCacheLock = Any()
+    private val sentenceCache = object : LinkedHashMap<String, Pair<SentenceTranslation, LookupSource>>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<SentenceTranslation, LookupSource>>?): Boolean =
+            size > SENTENCE_CACHE_LIMIT
+    }
 
     fun lookupAndEnrich(
         rawText: String,
@@ -173,7 +188,7 @@ class TranslationPipeline(
                     tags = initialTags.trim(),
                     contextSentence = cleanContext
                 )
-                val needsOnline = onlineAllowed && (useAi || hitNeedsFreeEnrichment(hitEntry))
+                val needsOnline = onlineAllowed && (useAi || hitEntry.turkish.isBlank())
                 val toSave = hitEntry.copy(
                     enrichState = if (needsOnline) WordEntry.ENRICH_PENDING else WordEntry.ENRICH_DONE
                 )
@@ -315,9 +330,6 @@ class TranslationPipeline(
             )
         } else {
             val tx = outcome.error as? LookupException
-            if (tx?.isRateLimit == true) {
-                onRateLimited()
-            }
             if (baselineEntry != null) {
                 if (tx?.isConfigError == true) {
                     if (effectiveAutoSave && initialUpsert != null) {
@@ -385,25 +397,29 @@ class TranslationPipeline(
             emit(SentenceLookupEvent.Error("Çevrilecek bir mesaj bulunamadı."))
             return@flow
         }
-        if (!onlineEnrichmentEnabled()) {
-            emit(
-                SentenceLookupEvent.Error(
-                    message = "Tam cümle çevirisi için Ayarlar'dan çevrimiçi zenginleştirmeyi aç.",
-                    isNetworkOffline = true
-                )
-            )
+
+        val cacheKey = clean.lowercase()
+        val cached = synchronized(sentenceCacheLock) { sentenceCache[cacheKey] }
+        if (cached != null) {
+            emit(SentenceLookupEvent.Ready(cached.first, cached.second))
             return@flow
         }
+
         emit(SentenceLookupEvent.Loading(clean))
 
-        val apiKey = apiKeyProvider()
-        val useAi = apiKey.isNotBlank()
-        val outcome: Pair<SentenceTranslation, LookupSource>? = if (useAi) {
-            // P2-2: Apply the same 8s/4s split timeout used in fetchOnline.
+        val onlineAllowed = onlineEnrichmentEnabled()
+        val apiKey = if (onlineAllowed) apiKeyProvider() else ""
+        val useAi = onlineAllowed && apiKey.isNotBlank()
+        var failureReason: String? = null
+        var isConfigErr = false
+        var isOfflineErr = !onlineAllowed
+
+        // 1. Gemini (when online & key configured)
+        var outcome: Pair<SentenceTranslation, LookupSource>? = null
+        if (useAi) {
             val aiTimeoutMs = minOf(8_000L, (popupTimeoutMs * 2) / 3)
-            val freeTimeoutMs = maxOf(3_000L, popupTimeoutMs - aiTimeoutMs)
             var aiErr: Throwable? = null
-            val aiOutcome = withTimeoutOrNull(aiTimeoutMs) {
+            outcome = withTimeoutOrNull(aiTimeoutMs) {
                 val aiRes = suspendRunCatching { aiTranslateSentence(clean, apiKey, modelProvider()) }
                 if (aiRes.isSuccess) {
                     aiRes.getOrThrow() to LookupSource.AI
@@ -412,42 +428,117 @@ class TranslationPipeline(
                     null
                 }
             }
-            if (aiOutcome != null) {
-                aiOutcome
-            } else {
+            if (outcome == null) {
                 val err = aiErr as? LookupException
-                if (err?.isConfigError == true || err?.isNetworkOffline == true) {
-                    throw err
+                if (err?.isConfigError == true) {
+                    isConfigErr = true
+                    failureReason = err.message
+                } else if (err?.isNetworkOffline == true) {
+                    isOfflineErr = true
+                    failureReason = err.message
+                } else if (err != null) {
+                    failureReason = err.message
                 }
-                withTimeoutOrNull(freeTimeoutMs) {
-                    freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
-                }
-            }
-        } else {
-            withTimeoutOrNull(popupTimeoutMs) {
-                freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
             }
         }
 
-        if (outcome == null) {
-            emit(SentenceLookupEvent.Error("Cümle çevirisi zaman aşımına uğradı. Tekrar dene."))
-        } else {
+        // 2. Android optional ML Kit offline translator (works offline when model is ready)
+        if (outcome == null && offlineSentenceTranslate != null && !isConfigErr) {
+            val mlHit = suspendRunCatching { offlineSentenceTranslate.invoke(clean) }.getOrNull()
+            if (mlHit != null && mlHit.translation.isNotBlank()) {
+                outcome = mlHit to LookupSource.OFFLINE_MLKIT
+            }
+        }
+
+        // 3. Free online server (ONLY if online enabled and shared 10-min 429 cooldown is inactive)
+        if (outcome == null && onlineAllowed && !isConfigErr && !isOfflineErr) {
+            if (freeServerCooldown.isActive()) {
+                failureReason = "Ücretsiz çeviri sunucusu geçici olarak beklemede."
+            } else {
+                val freeTimeoutMs = if (useAi) maxOf(3_000L, popupTimeoutMs - minOf(8_000L, (popupTimeoutMs * 2) / 3)) else popupTimeoutMs
+                var freeErr: Throwable? = null
+                outcome = withTimeoutOrNull(freeTimeoutMs) {
+                    val res = suspendRunCatching { freeTranslateSentence(clean) }
+                    if (res.isSuccess) {
+                        res.getOrThrow() to LookupSource.FREE_ONLINE
+                    } else {
+                        freeErr = res.exceptionOrNull()
+                        null
+                    }
+                }
+                val freeTx = freeErr as? LookupException
+                if (freeTx?.isRateLimit == true) {
+                    freeServerCooldown.markRateLimited()
+                    onRateLimited()
+                    failureReason = "Ücretsiz çeviri sınırı doldu."
+                } else if (freeTx?.isNetworkOffline == true) {
+                    isOfflineErr = true
+                    failureReason = freeTx.message
+                } else if (outcome == null) {
+                    failureReason = freeTx?.message ?: "Cümle çevirisi zaman aşımına uğradı."
+                }
+            }
+        } else if (outcome == null && !onlineAllowed) {
+            failureReason = "Çevrimiçi çeviri kapalı."
+        }
+
+        if (outcome != null) {
+            synchronized(sentenceCacheLock) { sentenceCache[cacheKey] = outcome }
             emit(SentenceLookupEvent.Ready(outcome.first, outcome.second))
+            return@flow
+        }
+
+        // 4. Offline word-by-word glossary fallback (excluding function words)
+        val glossary = buildOfflineGlossary(clean)
+        if (glossary.isNotEmpty() && !isConfigErr) {
+            emit(SentenceLookupEvent.Glossary(sentence = clean, words = glossary, reason = failureReason))
+        } else {
+            emit(
+                SentenceLookupEvent.Error(
+                    message = failureReason ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
+                    isConfigError = isConfigErr,
+                    isNetworkOffline = isOfflineErr
+                )
+            )
         }
     }.catch { e ->
         if (e is CancellationException) throw e
         val tx = e as? LookupException
         if (tx?.isRateLimit == true) {
+            freeServerCooldown.markRateLimited()
             onRateLimited()
         }
-        emit(
-            SentenceLookupEvent.Error(
-                message = tx?.message ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
-                isConfigError = tx?.isConfigError == true,
-                isNetworkOffline = tx?.isNetworkOffline == true
+        val clean = rawText.replace(Regex("\\s+"), " ").trim()
+        val glossary = if (clean.isNotEmpty() && tx?.isConfigError != true) buildOfflineGlossary(clean) else emptyList()
+        if (glossary.isNotEmpty()) {
+            emit(SentenceLookupEvent.Glossary(clean, glossary, tx?.message))
+        } else {
+            emit(
+                SentenceLookupEvent.Error(
+                    message = tx?.message ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
+                    isConfigError = tx?.isConfigError == true,
+                    isNetworkOffline = tx?.isNetworkOffline == true
+                )
             )
-        )
+        }
     }.flowOn(Dispatchers.IO)
+
+    private suspend fun buildOfflineGlossary(sentence: String): List<DictHit> {
+        val tokens = TextTokenizer.extractPickableWords(sentence, maxCount = 24)
+        val seen = HashSet<String>()
+        val hits = ArrayList<DictHit>()
+        for (raw in tokens) {
+            val cleanTok = raw.trim()
+            val key = cleanTok.lowercase()
+            if (cleanTok.isEmpty() || !seen.add(key)) continue
+            if (FunctionWords.shouldSkipAutoSave(cleanTok)) continue
+            val hit = offlineLookup(cleanTok)
+            if (hit != null && hit.turkish.isNotBlank()) {
+                hits.add(hit)
+            }
+        }
+        return hits
+    }
 
     private suspend fun fetchOnline(
         target: String,
@@ -476,7 +567,7 @@ class TranslationPipeline(
             if (aiErr == null) aiTimedOut = true
 
             val tx = aiErr as? LookupException
-            if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+            if (tx?.isConfigError == true || tx?.isNetworkOffline == true || freeServerCooldown.isActive()) {
                 return OnlineOutcome(error = aiErr)
             }
 
@@ -486,28 +577,40 @@ class TranslationPipeline(
                 if (freeRes.isSuccess) {
                     OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
                 } else {
-                    OnlineOutcome(error = aiErr ?: freeRes.exceptionOrNull(), timedOut = aiTimedOut && freeRes.exceptionOrNull() == null)
+                    val fErr = freeRes.exceptionOrNull()
+                    if ((fErr as? LookupException)?.isRateLimit == true) {
+                        freeServerCooldown.markRateLimited()
+                        onRateLimited()
+                    }
+                    OnlineOutcome(error = aiErr ?: fErr, timedOut = aiTimedOut && fErr == null)
                 }
             }
             return freeOutcome ?: OnlineOutcome(error = aiErr, timedOut = true)
         } else {
+            if (freeServerCooldown.isActive()) {
+                return OnlineOutcome(
+                    error = LookupException(
+                        "Ücretsiz çeviri sunucusu geçici olarak beklemede.",
+                        isRateLimit = true
+                    )
+                )
+            }
             val timed = withTimeoutOrNull(popupTimeoutMs) {
                 val freeRes = suspendRunCatching { freeTranslate(target) }
                 if (freeRes.isSuccess) {
                     OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
                 } else {
-                    OnlineOutcome(error = freeRes.exceptionOrNull())
+                    val fErr = freeRes.exceptionOrNull()
+                    if ((fErr as? LookupException)?.isRateLimit == true) {
+                        freeServerCooldown.markRateLimited()
+                        onRateLimited()
+                    }
+                    OnlineOutcome(error = fErr)
                 }
             }
             return timed ?: OnlineOutcome(timedOut = true)
         }
     }
-
-    private fun hitNeedsFreeEnrichment(hit: WordEntry): Boolean =
-        hit.turkish.isBlank() ||
-            hit.exampleEn.isBlank() ||
-            hit.exampleTr.isBlank() ||
-            hit.phonetic.isBlank()
 
     /** Manuel Ekle için "Boş alanları doldur": kullanıcının yazdığı alanları ASLA ezmez. */
     suspend fun fillMissingFields(partial: WordEntry): WordEntry {
@@ -551,7 +654,7 @@ class TranslationPipeline(
                     aiEntry
                 } else {
                     val tx = aiErr as? LookupException
-                    if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+                    if (tx?.isConfigError == true || tx?.isNetworkOffline == true || freeServerCooldown.isActive()) {
                         null
                     } else {
                         withTimeoutOrNull(freeTimeoutMs) {
@@ -561,16 +664,22 @@ class TranslationPipeline(
                         }
                     }
                 }
-            } else {
+            } else if (!freeServerCooldown.isActive()) {
                 withTimeoutOrNull(popupTimeoutMs) {
                     suspendRunCatching {
                         WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
                     }.getOrNull()
                 }
+            } else {
+                null
             }
             if (online != null) working = online
         }
 
         return working
+    }
+
+    companion object {
+        private const val SENTENCE_CACHE_LIMIT = 200
     }
 }

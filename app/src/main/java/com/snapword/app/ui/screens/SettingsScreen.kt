@@ -462,10 +462,91 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Kaynak: ${meta?.source ?: "Wiktionary (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"}",
+                text = "Kaynak: ${meta?.source ?: "Wiktionary (Kaikki.org, CC BY-SA 4.0), WikDict (CC BY-SA 4.0) & Tatoeba (CC BY 2.0)"}\nKapsama listesi: hermitdave/FrequencyWords",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        // Optional Android ML Kit Offline Sentence Translation (~30 MB)
+        val mlKitTranslator = remember(context) {
+            (context.applicationContext as com.snapword.app.SnapWordApp).container.mlKitTranslator
+        }
+        var mlKitReady by remember { mutableStateOf(false) }
+        var mlKitBusy by remember { mutableStateOf(false) }
+        LaunchedEffect(mlKitTranslator) {
+            mlKitReady = mlKitTranslator.areModelsDownloaded()
+        }
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Book, title = "Çevrimdışı Cümle Çevirisi (ML Kit)")
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "İsteğe bağlı: EN ↔ TR modelini indirirsen (yaklaşık 30 MB) internet olmadan da cümle çevirisi yapılır. Gemini anahtarı varsa önce Gemini kullanılır.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SwitchRow(
+                title = "ML Kit çevrimdışı çeviri",
+                subtitle = if (mlKitReady) "Model indirildi ve hazır" else "Kullanmak için modeli indir",
+                checked = settings.mlKitOfflineTranslate,
+                onCheckedChange = { enabled ->
+                    prefs.setMlKitOfflineTranslate(enabled)
+                    if (enabled && !mlKitReady) {
+                        onShowMessage("Çevrimdışı çeviri için aşağıdaki \"Modeli indir\" düğmesine dokun.")
+                    }
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!mlKitReady) {
+                    TactileSecondaryButton(
+                        onClick = {
+                            if (mlKitBusy) return@TactileSecondaryButton
+                            mlKitBusy = true
+                            scope.launch {
+                                runCatching { mlKitTranslator.downloadModels() }
+                                    .onSuccess {
+                                        mlKitReady = true
+                                        prefs.setMlKitOfflineTranslate(true)
+                                        onShowMessage("ML Kit modeli indirildi ve etkinleştirildi.")
+                                    }
+                                    .onFailure {
+                                        onShowMessage("Model indirilemedi: ${it.localizedMessage ?: "Bağlantıyı kontrol et."}")
+                                    }
+                                mlKitBusy = false
+                            }
+                        },
+                        enabled = !mlKitBusy,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        if (mlKitBusy) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text("İndiriliyor…")
+                        } else {
+                            Text("Modeli indir (~30 MB)")
+                        }
+                    }
+                } else {
+                    TactileSecondaryButton(
+                        onClick = {
+                            if (mlKitBusy) return@TactileSecondaryButton
+                            mlKitBusy = true
+                            scope.launch {
+                                mlKitTranslator.deleteModels()
+                                mlKitReady = false
+                                prefs.setMlKitOfflineTranslate(false)
+                                mlKitBusy = false
+                                onShowMessage("ML Kit modeli silindi.")
+                            }
+                        },
+                        enabled = !mlKitBusy,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Modeli sil")
+                    }
+                }
+            }
         }
 
         // WhatsApp & Instagram Quick Settings Tile guide

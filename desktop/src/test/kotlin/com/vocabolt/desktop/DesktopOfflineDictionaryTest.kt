@@ -67,6 +67,12 @@ class DesktopOfflineDictionaryTest {
                 "Expected 'receive' in suggestions for 'recieve', got ${recieveSuggestions.map { it.word }}",
                 recieveSuggestions.any { it.word == "receive" }
             )
+
+            listOf("involve", "involves", "require", "provide", "although").forEach { probe ->
+                val hitProbe = dict.lookup(probe)
+                assertNotNull("Expected offline hit for '$probe'", hitProbe)
+                assertTrue("Expected Turkish meaning for '$probe'", hitProbe!!.turkish.isNotBlank())
+            }
         } finally {
             dict.close()
         }

@@ -6,6 +6,7 @@ import com.snapword.app.data.local.ReviewLogEntity
 import com.snapword.app.data.local.WordDao
 import com.snapword.app.data.local.WordEntity
 import com.snapword.app.data.local.toEntity
+import com.snapword.app.data.remote.FreeServerCooldown
 import com.snapword.app.data.remote.KeyWordHint
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.SentenceTranslation
@@ -210,11 +211,13 @@ class TranslationPipelineTest {
 
     @Before
     fun setUp() {
+        com.snapword.app.data.remote.FreeServerCooldown.shared.clear()
         Dispatchers.setMain(StandardTestDispatcher(TestCoroutineScheduler()))
     }
 
     @After
     fun tearDown() {
+        com.snapword.app.data.remote.FreeServerCooldown.shared.clear()
         Dispatchers.resetMain()
     }
 
@@ -428,8 +431,9 @@ class TranslationPipelineTest {
             offlineLookup = {
                 DictHit(word = "book", turkish = "kitap, rezervasyon yapmak", ipa = "/bʊk/", pos = "isim")
             },
-            apiKeyProvider = { "" },
+            apiKeyProvider = { "key" },
             modelProvider = { "gemini-3.5-flash-lite" },
+            aiTranslate = { _, _, _, _, _ -> throw LookupException("HTTP 429", isRateLimit = true) },
             freeTranslate = {
                 WordEntry(
                     word = "book",
@@ -1020,6 +1024,9 @@ class TranslationPipelineTest {
         val choices = events1.filterIsInstance<LookupEvent.Choices>().single()
         assertEquals(listOf("quality"), choices.candidates.map { it.word })
         assertEquals(1, rateLimitHits)
+
+        // Reset cooldown before the second independent scenario in this test
+        FreeServerCooldown.shared.clear()
 
         // Multi-word miss or no suggestions -> returns friendly 429 error instead of Choices
         val events2 = pipelineWithSug.lookupAndEnrich("two words", autoSave = true).toList()

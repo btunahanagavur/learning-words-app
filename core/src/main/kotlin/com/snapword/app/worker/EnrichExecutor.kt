@@ -131,42 +131,11 @@ object EnrichExecutor {
                 EnrichStepOutcome.RETRYABLE_ERROR
             }
         } else {
-            var freeErr: Throwable? = null
-            val freeEntry = withTimeoutOrNull(freeOnlyTimeoutMs) {
-                val freeRes = suspendRunCatching { freeTranslate(row.word) }
-                if (freeRes.isSuccess) {
-                    freeRes.getOrThrow()
-                } else {
-                    freeErr = freeRes.exceptionOrNull()
-                    null
-                }
+            // Stage 2.2: Never spend MyMemory free quota in background jobs without a Gemini key.
+            if (row.turkish.isNotBlank()) {
+                repo.markEnrichState(row.id, WordEntry.ENRICH_DONE)
             }
-            if (freeEntry != null) {
-                repo.applyEnrichment(
-                    baseId = row.id,
-                    expectedUpdatedAt = row.updatedAt,
-                    ai = freeEntry.copy(enrichState = WordEntry.ENRICH_DONE),
-                    isNewRow = row.createdAt == row.updatedAt,
-                    preferEnrichment = false,
-                    targetEnrichState = WordEntry.ENRICH_DONE
-                )
-                return EnrichStepOutcome.DONE
-            }
-
-            val freeTx = freeErr as? LookupException
-            if (freeTx?.isRateLimit == true) {
-                return EnrichStepOutcome.RATE_LIMITED
-            }
-            val serviceIssue = freeErr == null ||
-                freeTx?.isNetworkOffline == true ||
-                freeTx?.isRateLimit == true ||
-                freeTx?.isTransient == true
-            return if (serviceIssue) {
-                EnrichStepOutcome.RETRYABLE_ERROR
-            } else {
-                repo.markEnrichState(row.id, WordEntry.ENRICH_FAILED)
-                EnrichStepOutcome.WORD_ERROR
-            }
+            return EnrichStepOutcome.DONE
         }
     }
 

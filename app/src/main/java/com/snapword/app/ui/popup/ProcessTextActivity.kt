@@ -140,6 +140,7 @@ class ProcessTextActivity : ComponentActivity() {
                 PopupSheetContent(
                     uiState = uiState,
                     autoSave = settings.autoSave,
+                    hasApiKey = settings.hasApiKey,
                     onSpeak = { speaker.speak(it) },
                     onSelectWord = vm::selectWordFromMessage,
                     onSelectCandidate = vm::selectCandidate,
@@ -213,6 +214,7 @@ class ProcessTextActivity : ComponentActivity() {
 private fun PopupSheetContent(
     uiState: LookupUiState,
     autoSave: Boolean,
+    hasApiKey: Boolean,
     onSpeak: (String) -> Unit,
     onSelectWord: (String) -> Unit,
     onSelectCandidate: (String) -> Unit,
@@ -369,7 +371,7 @@ private fun PopupSheetContent(
                             }
                         }
 
-                        // Sentence translation mode (P2-2)
+                        // Sentence translation mode (P2-2 + Stage 2.2 Glossary fallback)
                         if (uiState.sentenceMode) {
                             when (val sev = uiState.sentenceEvent) {
                                 null, is SentenceLookupEvent.Loading -> {
@@ -384,6 +386,46 @@ private fun PopupSheetContent(
                                         Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
+                                is SentenceLookupEvent.Glossary -> {
+                                    Text(
+                                        text = "Cümle çevrilemedi, kelimelerin anlamları",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = colors.text
+                                    )
+                                    sev.reason?.takeIf { it.isNotBlank() }?.let {
+                                        Text(it, style = MaterialTheme.typography.bodySmall, color = colors.dim)
+                                    }
+                                    sev.words.forEach { hit ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { onSelectWord(hit.word) }
+                                                .padding(vertical = 6.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            verticalAlignment = Alignment.Top
+                                        ) {
+                                            Text(hit.word, fontWeight = FontWeight.SemiBold, color = colors.text)
+                                            Text(
+                                                hit.turkish,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.dim,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                        androidx.compose.material3.HorizontalDivider(color = colors.line.copy(alpha = 0.55f))
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (!hasApiKey) {
+                                            TactileButton(onClick = onOpenSettings, modifier = Modifier.weight(1f)) {
+                                                Text("Gemini anahtarı ekle")
+                                            }
+                                        }
+                                        TactileSecondaryButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
                                 is SentenceLookupEvent.Error -> {
                                     Text(
                                         text = sev.message,
@@ -391,13 +433,13 @@ private fun PopupSheetContent(
                                         color = colors.dangerRed
                                     )
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (sev.isConfigError) {
+                                        if (!hasApiKey || sev.isConfigError) {
                                             TactileSecondaryButton(
                                                 onClick = onOpenSettings,
                                                 modifier = Modifier.weight(1f)
                                             ) {
                                                 Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Ayarlar")
+                                                Text("Gemini anahtarı ekle")
                                             }
                                         }
                                         TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {

@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.snapword.app.SnapWordApp
+import com.snapword.app.data.remote.FreeServerCooldown
 import java.util.concurrent.TimeUnit
 
 /**
@@ -28,18 +29,25 @@ class EnrichSweepWorker(
         val repo = container.repository
         if (!prefs.settings.value.onlineEnrichment) return Result.success()
 
+        val apiKey = prefs.getApiKey()
+        if (apiKey.isBlank() && FreeServerCooldown.shared.isActive()) return Result.success()
+
         val includeRecent = inputData.getBoolean(KEY_INCLUDE_RECENT, false)
         val before = if (includeRecent) Long.MAX_VALUE else System.currentTimeMillis() - GRACE_PERIOD_MS
         val ids = repo.getPendingWordIds(before = before, limit = BATCH_LIMIT)
 
         return when (
             EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
-                EnrichExecutor.enrichRow(row, repo, prefs.getApiKey(), prefs.getModel())
+                EnrichExecutor.enrichRow(row, repo, apiKey, prefs.getModel())
             }
         ) {
             SweepOutcome.STOP -> Result.success()
-            SweepOutcome.RETRY,
-            SweepOutcome.RATE_LIMITED -> if (runAttemptCount < 3) Result.retry() else Result.success()
+            SweepOutcome.RATE_LIMITED -> {
+                FreeServerCooldown.shared.markRateLimited()
+                if (apiKey.isBlank()) Result.success()
+                else if (runAttemptCount < 3) Result.retry() else Result.success()
+            }
+            SweepOutcome.RETRY -> if (runAttemptCount < 3) Result.retry() else Result.success()
             SweepOutcome.DONE -> {
                 if (ids.size == BATCH_LIMIT) {
                     enqueueNextBatch(applicationContext, includeRecent)

@@ -112,37 +112,44 @@ class EnrichExecutorTest {
         assertEquals(WordEntry.ENRICH_PENDING, repo.getById(secondId)?.enrichState)
     }
 
-    /** S5: Keyless mode marks un-translatable words FAILED (WORD_ERROR) while offline errors retry (PENDING). */
+    /** Stage 2.2: Keyless background enrichment never calls FreeTranslator and marks rows with meaning DONE. */
     @Test
-    fun keylessNotFoundMarksFailedWhileKeylessOfflineRetries() = runTest {
+    fun keylessEnrichSkipsFreeServerAndMarksExistingMeaningDone() = runTest {
         val dao = FakeWordDao()
         val repo = WordRepository(RoomWordStore(dao))
-        val notFoundId = dao.insertWord(
-            WordEntry(word = "zxqv", turkish = "bilinmiyor", enrichState = WordEntry.ENRICH_PENDING).toEntity()
-        )
-        val offlineId = dao.insertWord(
+        val idWithMeaning = dao.insertWord(
             WordEntry(word = "anchor", turkish = "çapa", enrichState = WordEntry.ENRICH_PENDING).toEntity()
         )
+        val idBlank = dao.insertWord(
+            WordEntry(word = "zxqv", turkish = "", enrichState = WordEntry.ENRICH_PENDING).toEntity()
+        )
+        var freeCalls = 0
 
-        val notFoundOutcome = EnrichExecutor.enrichRow(
-            row = repo.getById(notFoundId)!!,
+        val out1 = EnrichExecutor.enrichRow(
+            row = repo.getById(idWithMeaning)!!,
             repo = repo,
             apiKey = "",
             model = "",
-            freeTranslate = { throw LookupException("Çeviri bulunamadı.") }
+            freeTranslate = {
+                freeCalls++
+                throw AssertionError("Must not call FreeTranslator without Gemini key")
+            }
         )
-        assertEquals(EnrichStepOutcome.WORD_ERROR, notFoundOutcome)
-        assertEquals(WordEntry.ENRICH_FAILED, repo.getById(notFoundId)?.enrichState)
+        assertEquals(EnrichStepOutcome.DONE, out1)
+        assertEquals(WordEntry.ENRICH_DONE, repo.getById(idWithMeaning)?.enrichState)
 
-        val offlineOutcome = EnrichExecutor.enrichRow(
-            row = repo.getById(offlineId)!!,
+        val out2 = EnrichExecutor.enrichRow(
+            row = repo.getById(idBlank)!!,
             repo = repo,
             apiKey = "",
             model = "",
-            freeTranslate = { throw LookupException("İnternet yok.", isNetworkOffline = true) }
+            freeTranslate = {
+                freeCalls++
+                throw AssertionError("Must not call FreeTranslator without Gemini key")
+            }
         )
-        assertEquals(EnrichStepOutcome.RETRYABLE_ERROR, offlineOutcome)
-        assertEquals(WordEntry.ENRICH_PENDING, repo.getById(offlineId)?.enrichState)
+        assertEquals(EnrichStepOutcome.DONE, out2)
+        assertEquals(0, freeCalls)
     }
 
     /** T1: Plain-text imported meaning stays intact while AI fills only blank fields. */
@@ -214,8 +221,9 @@ class EnrichExecutorTest {
         val step = EnrichExecutor.enrichRow(
             row = row,
             repo = repo,
-            apiKey = "",
-            model = "",
+            apiKey = "key",
+            model = "gemini-3.5-flash-lite",
+            aiTranslate = { _, _, _, _, _ -> throw LookupException("HTTP 429", isRateLimit = true) },
             freeTranslate = { throw LookupException("HTTP 429", isRateLimit = true) }
         )
         assertEquals(EnrichStepOutcome.RATE_LIMITED, step)

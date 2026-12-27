@@ -129,6 +129,9 @@
 - `desktop/src/test/kotlin/com/vocabolt/desktop/platform/FrameHitTestTest.kt`
 - `.github/workflows/desktop-windows.yml`
 - `.github/workflows/main.yml`
+- `tools/dict_coverage.py`
+- `tools/patch_dictionary.py`
+- `tools/static_missing_en_tr.json`
 
 ## `settings.gradle.kts`
 ```gradle
@@ -326,6 +329,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.mlkit:translate:17.0.3")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
@@ -3458,6 +3462,7 @@ class WordRepository(
 package com.snapword.app.data.repository
 
 import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.remote.FreeServerCooldown
 import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
@@ -3465,6 +3470,7 @@ import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.remote.suspendRunCatching
 import com.snapword.app.domain.FunctionWords
 import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
@@ -3479,6 +3485,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 enum class LookupSource(val badge: String) {
     SAVED("Defterinde kayıtlı"),
     OFFLINE_DICT("Çevrimdışı sözlük"),
+    OFFLINE_MLKIT("Çevrimdışı çeviri (ML Kit)"),
     AI("Gemini AI"),
     FREE_ONLINE("Ücretsiz sözlük")
 }
@@ -3512,6 +3519,11 @@ sealed interface SentenceLookupEvent {
         val result: SentenceTranslation,
         val source: LookupSource
     ) : SentenceLookupEvent
+    data class Glossary(
+        val sentence: String,
+        val words: List<DictHit>,
+        val reason: String? = null
+    ) : SentenceLookupEvent
     data class Error(
         val message: String,
         val isConfigError: Boolean = false,
@@ -3529,7 +3541,7 @@ private data class OnlineOutcome(
 /**
  * Hibrit çeviri hattı (v4.2):
  * 1) Defterimde zaten varsa <10 ms'de göster (enrichState == PENDING ise zenginleştirmeye devam et)
- * 2) Çevrimdışı Wiktionary+Tatoeba sözlüğünde varsa <30 ms'de anında göster
+ * 2) Çevrimdışı Wiktionary+Tatoeba+WikDict sözlüğünde varsa <30 ms'de anında göster
  * 3) Çevrimiçi olarak Gemini AI -> FreeTranslator sırasıyla ID tabanlı güvenle zenginleştir
  */
 class TranslationPipeline(
@@ -3548,6 +3560,8 @@ class TranslationPipeline(
         { s, key, model -> GeminiTranslator.translateSentence(s, key, model) },
     private val freeTranslateSentence: suspend (sentence: String) -> SentenceTranslation =
         { s -> FreeTranslator.translateSentence(s) },
+    private val offlineSentenceTranslate: (suspend (sentence: String) -> SentenceTranslation?)? = null,
+    private val freeServerCooldown: FreeServerCooldown = FreeServerCooldown.shared,
     private val onScheduleDeferredEnrich: (Long) -> Unit = {},
     private val onScheduleDelayedSweep: () -> Unit = {},
     private val popupTimeoutMs: Long = 12_000L,
@@ -3555,6 +3569,11 @@ class TranslationPipeline(
     private val spellSuggestions: suspend (String) -> List<DictHit> = { emptyList() },
     private val onRateLimited: () -> Unit = {}
 ) {
+    private val sentenceCacheLock = Any()
+    private val sentenceCache = object : LinkedHashMap<String, Pair<SentenceTranslation, LookupSource>>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<SentenceTranslation, LookupSource>>?): Boolean =
+            size > SENTENCE_CACHE_LIMIT
+    }
 
     fun lookupAndEnrich(
         rawText: String,
@@ -3630,7 +3649,7 @@ class TranslationPipeline(
                     tags = initialTags.trim(),
                     contextSentence = cleanContext
                 )
-                val needsOnline = onlineAllowed && (useAi || hitNeedsFreeEnrichment(hitEntry))
+                val needsOnline = onlineAllowed && (useAi || hitEntry.turkish.isBlank())
                 val toSave = hitEntry.copy(
                     enrichState = if (needsOnline) WordEntry.ENRICH_PENDING else WordEntry.ENRICH_DONE
                 )
@@ -3772,9 +3791,6 @@ class TranslationPipeline(
             )
         } else {
             val tx = outcome.error as? LookupException
-            if (tx?.isRateLimit == true) {
-                onRateLimited()
-            }
             if (baselineEntry != null) {
                 if (tx?.isConfigError == true) {
                     if (effectiveAutoSave && initialUpsert != null) {
@@ -3842,25 +3858,29 @@ class TranslationPipeline(
             emit(SentenceLookupEvent.Error("Çevrilecek bir mesaj bulunamadı."))
             return@flow
         }
-        if (!onlineEnrichmentEnabled()) {
-            emit(
-                SentenceLookupEvent.Error(
-                    message = "Tam cümle çevirisi için Ayarlar'dan çevrimiçi zenginleştirmeyi aç.",
-                    isNetworkOffline = true
-                )
-            )
+
+        val cacheKey = clean.lowercase()
+        val cached = synchronized(sentenceCacheLock) { sentenceCache[cacheKey] }
+        if (cached != null) {
+            emit(SentenceLookupEvent.Ready(cached.first, cached.second))
             return@flow
         }
+
         emit(SentenceLookupEvent.Loading(clean))
 
-        val apiKey = apiKeyProvider()
-        val useAi = apiKey.isNotBlank()
-        val outcome: Pair<SentenceTranslation, LookupSource>? = if (useAi) {
-            // P2-2: Apply the same 8s/4s split timeout used in fetchOnline.
+        val onlineAllowed = onlineEnrichmentEnabled()
+        val apiKey = if (onlineAllowed) apiKeyProvider() else ""
+        val useAi = onlineAllowed && apiKey.isNotBlank()
+        var failureReason: String? = null
+        var isConfigErr = false
+        var isOfflineErr = !onlineAllowed
+
+        // 1. Gemini (when online & key configured)
+        var outcome: Pair<SentenceTranslation, LookupSource>? = null
+        if (useAi) {
             val aiTimeoutMs = minOf(8_000L, (popupTimeoutMs * 2) / 3)
-            val freeTimeoutMs = maxOf(3_000L, popupTimeoutMs - aiTimeoutMs)
             var aiErr: Throwable? = null
-            val aiOutcome = withTimeoutOrNull(aiTimeoutMs) {
+            outcome = withTimeoutOrNull(aiTimeoutMs) {
                 val aiRes = suspendRunCatching { aiTranslateSentence(clean, apiKey, modelProvider()) }
                 if (aiRes.isSuccess) {
                     aiRes.getOrThrow() to LookupSource.AI
@@ -3869,42 +3889,117 @@ class TranslationPipeline(
                     null
                 }
             }
-            if (aiOutcome != null) {
-                aiOutcome
-            } else {
+            if (outcome == null) {
                 val err = aiErr as? LookupException
-                if (err?.isConfigError == true || err?.isNetworkOffline == true) {
-                    throw err
+                if (err?.isConfigError == true) {
+                    isConfigErr = true
+                    failureReason = err.message
+                } else if (err?.isNetworkOffline == true) {
+                    isOfflineErr = true
+                    failureReason = err.message
+                } else if (err != null) {
+                    failureReason = err.message
                 }
-                withTimeoutOrNull(freeTimeoutMs) {
-                    freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
-                }
-            }
-        } else {
-            withTimeoutOrNull(popupTimeoutMs) {
-                freeTranslateSentence(clean) to LookupSource.FREE_ONLINE
             }
         }
 
-        if (outcome == null) {
-            emit(SentenceLookupEvent.Error("Cümle çevirisi zaman aşımına uğradı. Tekrar dene."))
-        } else {
+        // 2. Android optional ML Kit offline translator (works offline when model is ready)
+        if (outcome == null && offlineSentenceTranslate != null && !isConfigErr) {
+            val mlHit = suspendRunCatching { offlineSentenceTranslate.invoke(clean) }.getOrNull()
+            if (mlHit != null && mlHit.translation.isNotBlank()) {
+                outcome = mlHit to LookupSource.OFFLINE_MLKIT
+            }
+        }
+
+        // 3. Free online server (ONLY if online enabled and shared 10-min 429 cooldown is inactive)
+        if (outcome == null && onlineAllowed && !isConfigErr && !isOfflineErr) {
+            if (freeServerCooldown.isActive()) {
+                failureReason = "Ücretsiz çeviri sunucusu geçici olarak beklemede."
+            } else {
+                val freeTimeoutMs = if (useAi) maxOf(3_000L, popupTimeoutMs - minOf(8_000L, (popupTimeoutMs * 2) / 3)) else popupTimeoutMs
+                var freeErr: Throwable? = null
+                outcome = withTimeoutOrNull(freeTimeoutMs) {
+                    val res = suspendRunCatching { freeTranslateSentence(clean) }
+                    if (res.isSuccess) {
+                        res.getOrThrow() to LookupSource.FREE_ONLINE
+                    } else {
+                        freeErr = res.exceptionOrNull()
+                        null
+                    }
+                }
+                val freeTx = freeErr as? LookupException
+                if (freeTx?.isRateLimit == true) {
+                    freeServerCooldown.markRateLimited()
+                    onRateLimited()
+                    failureReason = "Ücretsiz çeviri sınırı doldu."
+                } else if (freeTx?.isNetworkOffline == true) {
+                    isOfflineErr = true
+                    failureReason = freeTx.message
+                } else if (outcome == null) {
+                    failureReason = freeTx?.message ?: "Cümle çevirisi zaman aşımına uğradı."
+                }
+            }
+        } else if (outcome == null && !onlineAllowed) {
+            failureReason = "Çevrimiçi çeviri kapalı."
+        }
+
+        if (outcome != null) {
+            synchronized(sentenceCacheLock) { sentenceCache[cacheKey] = outcome }
             emit(SentenceLookupEvent.Ready(outcome.first, outcome.second))
+            return@flow
+        }
+
+        // 4. Offline word-by-word glossary fallback (excluding function words)
+        val glossary = buildOfflineGlossary(clean)
+        if (glossary.isNotEmpty() && !isConfigErr) {
+            emit(SentenceLookupEvent.Glossary(sentence = clean, words = glossary, reason = failureReason))
+        } else {
+            emit(
+                SentenceLookupEvent.Error(
+                    message = failureReason ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
+                    isConfigError = isConfigErr,
+                    isNetworkOffline = isOfflineErr
+                )
+            )
         }
     }.catch { e ->
         if (e is CancellationException) throw e
         val tx = e as? LookupException
         if (tx?.isRateLimit == true) {
+            freeServerCooldown.markRateLimited()
             onRateLimited()
         }
-        emit(
-            SentenceLookupEvent.Error(
-                message = tx?.message ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
-                isConfigError = tx?.isConfigError == true,
-                isNetworkOffline = tx?.isNetworkOffline == true
+        val clean = rawText.replace(Regex("\\s+"), " ").trim()
+        val glossary = if (clean.isNotEmpty() && tx?.isConfigError != true) buildOfflineGlossary(clean) else emptyList()
+        if (glossary.isNotEmpty()) {
+            emit(SentenceLookupEvent.Glossary(clean, glossary, tx?.message))
+        } else {
+            emit(
+                SentenceLookupEvent.Error(
+                    message = tx?.message ?: "Cümle çevrilemedi. Bağlantını kontrol et.",
+                    isConfigError = tx?.isConfigError == true,
+                    isNetworkOffline = tx?.isNetworkOffline == true
+                )
             )
-        )
+        }
     }.flowOn(Dispatchers.IO)
+
+    private suspend fun buildOfflineGlossary(sentence: String): List<DictHit> {
+        val tokens = TextTokenizer.extractPickableWords(sentence, maxCount = 24)
+        val seen = HashSet<String>()
+        val hits = ArrayList<DictHit>()
+        for (raw in tokens) {
+            val cleanTok = raw.trim()
+            val key = cleanTok.lowercase()
+            if (cleanTok.isEmpty() || !seen.add(key)) continue
+            if (FunctionWords.shouldSkipAutoSave(cleanTok)) continue
+            val hit = offlineLookup(cleanTok)
+            if (hit != null && hit.turkish.isNotBlank()) {
+                hits.add(hit)
+            }
+        }
+        return hits
+    }
 
     private suspend fun fetchOnline(
         target: String,
@@ -3933,7 +4028,7 @@ class TranslationPipeline(
             if (aiErr == null) aiTimedOut = true
 
             val tx = aiErr as? LookupException
-            if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+            if (tx?.isConfigError == true || tx?.isNetworkOffline == true || freeServerCooldown.isActive()) {
                 return OnlineOutcome(error = aiErr)
             }
 
@@ -3943,28 +4038,40 @@ class TranslationPipeline(
                 if (freeRes.isSuccess) {
                     OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
                 } else {
-                    OnlineOutcome(error = aiErr ?: freeRes.exceptionOrNull(), timedOut = aiTimedOut && freeRes.exceptionOrNull() == null)
+                    val fErr = freeRes.exceptionOrNull()
+                    if ((fErr as? LookupException)?.isRateLimit == true) {
+                        freeServerCooldown.markRateLimited()
+                        onRateLimited()
+                    }
+                    OnlineOutcome(error = aiErr ?: fErr, timedOut = aiTimedOut && fErr == null)
                 }
             }
             return freeOutcome ?: OnlineOutcome(error = aiErr, timedOut = true)
         } else {
+            if (freeServerCooldown.isActive()) {
+                return OnlineOutcome(
+                    error = LookupException(
+                        "Ücretsiz çeviri sunucusu geçici olarak beklemede.",
+                        isRateLimit = true
+                    )
+                )
+            }
             val timed = withTimeoutOrNull(popupTimeoutMs) {
                 val freeRes = suspendRunCatching { freeTranslate(target) }
                 if (freeRes.isSuccess) {
                     OnlineOutcome(entry = freeRes.getOrThrow(), usedAi = false)
                 } else {
-                    OnlineOutcome(error = freeRes.exceptionOrNull())
+                    val fErr = freeRes.exceptionOrNull()
+                    if ((fErr as? LookupException)?.isRateLimit == true) {
+                        freeServerCooldown.markRateLimited()
+                        onRateLimited()
+                    }
+                    OnlineOutcome(error = fErr)
                 }
             }
             return timed ?: OnlineOutcome(timedOut = true)
         }
     }
-
-    private fun hitNeedsFreeEnrichment(hit: WordEntry): Boolean =
-        hit.turkish.isBlank() ||
-            hit.exampleEn.isBlank() ||
-            hit.exampleTr.isBlank() ||
-            hit.phonetic.isBlank()
 
     /** Manuel Ekle için "Boş alanları doldur": kullanıcının yazdığı alanları ASLA ezmez. */
     suspend fun fillMissingFields(partial: WordEntry): WordEntry {
@@ -4008,7 +4115,7 @@ class TranslationPipeline(
                     aiEntry
                 } else {
                     val tx = aiErr as? LookupException
-                    if (tx?.isConfigError == true || tx?.isNetworkOffline == true) {
+                    if (tx?.isConfigError == true || tx?.isNetworkOffline == true || freeServerCooldown.isActive()) {
                         null
                     } else {
                         withTimeoutOrNull(freeTimeoutMs) {
@@ -4018,17 +4125,23 @@ class TranslationPipeline(
                         }
                     }
                 }
-            } else {
+            } else if (!freeServerCooldown.isActive()) {
                 withTimeoutOrNull(popupTimeoutMs) {
                     suspendRunCatching {
                         WordFormat.mergeWordFields(working, freeTranslate(target), preferEnrichment = false)
                     }.getOrNull()
                 }
+            } else {
+                null
             }
             if (online != null) working = online
         }
 
         return working
+    }
+
+    companion object {
+        private const val SENTENCE_CACHE_LIMIT = 200
     }
 }
 ```
@@ -5327,42 +5440,11 @@ object EnrichExecutor {
                 EnrichStepOutcome.RETRYABLE_ERROR
             }
         } else {
-            var freeErr: Throwable? = null
-            val freeEntry = withTimeoutOrNull(freeOnlyTimeoutMs) {
-                val freeRes = suspendRunCatching { freeTranslate(row.word) }
-                if (freeRes.isSuccess) {
-                    freeRes.getOrThrow()
-                } else {
-                    freeErr = freeRes.exceptionOrNull()
-                    null
-                }
+            // Stage 2.2: Never spend MyMemory free quota in background jobs without a Gemini key.
+            if (row.turkish.isNotBlank()) {
+                repo.markEnrichState(row.id, WordEntry.ENRICH_DONE)
             }
-            if (freeEntry != null) {
-                repo.applyEnrichment(
-                    baseId = row.id,
-                    expectedUpdatedAt = row.updatedAt,
-                    ai = freeEntry.copy(enrichState = WordEntry.ENRICH_DONE),
-                    isNewRow = row.createdAt == row.updatedAt,
-                    preferEnrichment = false,
-                    targetEnrichState = WordEntry.ENRICH_DONE
-                )
-                return EnrichStepOutcome.DONE
-            }
-
-            val freeTx = freeErr as? LookupException
-            if (freeTx?.isRateLimit == true) {
-                return EnrichStepOutcome.RATE_LIMITED
-            }
-            val serviceIssue = freeErr == null ||
-                freeTx?.isNetworkOffline == true ||
-                freeTx?.isRateLimit == true ||
-                freeTx?.isTransient == true
-            return if (serviceIssue) {
-                EnrichStepOutcome.RETRYABLE_ERROR
-            } else {
-                repo.markEnrichState(row.id, WordEntry.ENRICH_FAILED)
-                EnrichStepOutcome.WORD_ERROR
-            }
+            return EnrichStepOutcome.DONE
         }
     }
 
@@ -6901,6 +6983,7 @@ import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.local.SecretStore
 import com.snapword.app.data.local.SnapWordDatabase
+import com.snapword.app.data.remote.AndroidMlKitTranslator
 import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
@@ -6916,6 +6999,9 @@ class AppContainer(context: Context) {
     val prefs: PrefsStore by lazy { PrefsStore(appContext, secretStore) }
     val database: SnapWordDatabase by lazy { SnapWordDatabase.getInstance(appContext) }
     val offlineDictionary: OfflineDictionary by lazy { OfflineDictionary(appContext) }
+    val mlKitTranslator: AndroidMlKitTranslator by lazy {
+        AndroidMlKitTranslator(enabledProvider = { prefs.settings.value.mlKitOfflineTranslate })
+    }
     val repository: WordRepository by lazy {
         WordRepository(
             store = RoomWordStore(database.wordDao()),
@@ -6931,6 +7017,7 @@ class AppContainer(context: Context) {
             repository = repository,
             offlineDictionary = offlineDictionary,
             prefs = prefs,
+            offlineSentenceTranslate = { sentence -> mlKitTranslator.translateSentenceIfReady(sentence) },
             onScheduleDeferredEnrich = { wordId -> EnrichWordWorker.enqueue(appContext, wordId) },
             onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(appContext) }
         )
@@ -7628,7 +7715,7 @@ class OfflineDictionary(context: Context) {
 
     companion object {
         private const val ASSET_NAME = "snapword_dict.db.bin"
-        private const val DB_FILE_NAME = "snapword_dict_2026_10_v2.db"
+        private const val DB_FILE_NAME = "snapword_dict_2026_12_v3.db"
     }
 }
 ```
@@ -7827,7 +7914,8 @@ data class AppSettings(
     val typingQuestions: Boolean = true,
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
-    val backupError: String = ""
+    val backupError: String = "",
+    val mlKitOfflineTranslate: Boolean = false
 )
 
 class PrefsStore(
@@ -7876,7 +7964,8 @@ class PrefsStore(
             typingQuestions = sp.getBoolean(KEY_TYPING_QUESTIONS, true),
             backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
             lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
-            backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty()
+            backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty(),
+            mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false)
         )
     }
 
@@ -8003,6 +8092,11 @@ class PrefsStore(
         _settings.update { it.copy(backupError = message) }
     }
 
+    fun setMlKitOfflineTranslate(enabled: Boolean) {
+        sp.edit().putBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, enabled).apply()
+        _settings.update { it.copy(mlKitOfflineTranslate = enabled) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -8024,6 +8118,7 @@ class PrefsStore(
         private const val KEY_BACKUP_FOLDER = "backup_folder"
         private const val KEY_LAST_BACKUP_AT = "last_backup_at"
         private const val KEY_BACKUP_ERROR = "backup_error"
+        private const val KEY_MLKIT_OFFLINE_TRANSLATE = "mlkit_offline_translate"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS
@@ -8040,11 +8135,13 @@ package com.snapword.app.data.repository
 
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.remote.SentenceTranslation
 
 fun createTranslationPipeline(
     repository: WordRepository,
     offlineDictionary: OfflineDictionary,
     prefs: PrefsStore,
+    offlineSentenceTranslate: (suspend (String) -> SentenceTranslation?)? = null,
     onScheduleDeferredEnrich: (Long) -> Unit = {},
     onScheduleDelayedSweep: () -> Unit = {}
 ): TranslationPipeline = TranslationPipeline(
@@ -8053,6 +8150,7 @@ fun createTranslationPipeline(
     apiKeyProvider = { prefs.getApiKey() },
     modelProvider = { prefs.getModel() },
     onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+    offlineSentenceTranslate = offlineSentenceTranslate,
     onScheduleDeferredEnrich = onScheduleDeferredEnrich,
     onScheduleDelayedSweep = onScheduleDelayedSweep,
     turkishCandidates = { offlineDictionary.turkishCandidates(it) },
@@ -8074,6 +8172,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.snapword.app.SnapWordApp
+import com.snapword.app.data.remote.FreeServerCooldown
 import com.snapword.app.domain.WordEntry
 
 /**
@@ -8096,13 +8195,22 @@ class EnrichWordWorker(
         val row = repo.getById(wordId) ?: return Result.success()
         if (row.enrichState == WordEntry.ENRICH_DONE) return Result.success()
 
-        return when (EnrichExecutor.enrichRow(row, repo, prefs.getApiKey(), prefs.getModel())) {
+        val apiKey = prefs.getApiKey()
+        if (apiKey.isBlank() && FreeServerCooldown.shared.isActive() && row.turkish.isBlank()) {
+            return Result.success()
+        }
+
+        return when (EnrichExecutor.enrichRow(row, repo, apiKey, prefs.getModel())) {
             EnrichStepOutcome.DONE,
             EnrichStepOutcome.CONFIG_ERROR,
             EnrichStepOutcome.WORD_ERROR -> Result.success()
+            EnrichStepOutcome.RATE_LIMITED -> {
+                FreeServerCooldown.shared.markRateLimited()
+                if (apiKey.isBlank()) Result.success()
+                else if (runAttemptCount < 2) Result.retry() else Result.success()
+            }
             EnrichStepOutcome.PARTIAL_PENDING_RETRY,
-            EnrichStepOutcome.RETRYABLE_ERROR,
-            EnrichStepOutcome.RATE_LIMITED ->
+            EnrichStepOutcome.RETRYABLE_ERROR ->
                 if (runAttemptCount < 2) Result.retry() else Result.success()
         }
     }
@@ -8142,6 +8250,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.snapword.app.SnapWordApp
+import com.snapword.app.data.remote.FreeServerCooldown
 import java.util.concurrent.TimeUnit
 
 /**
@@ -8160,18 +8269,25 @@ class EnrichSweepWorker(
         val repo = container.repository
         if (!prefs.settings.value.onlineEnrichment) return Result.success()
 
+        val apiKey = prefs.getApiKey()
+        if (apiKey.isBlank() && FreeServerCooldown.shared.isActive()) return Result.success()
+
         val includeRecent = inputData.getBoolean(KEY_INCLUDE_RECENT, false)
         val before = if (includeRecent) Long.MAX_VALUE else System.currentTimeMillis() - GRACE_PERIOD_MS
         val ids = repo.getPendingWordIds(before = before, limit = BATCH_LIMIT)
 
         return when (
             EnrichExecutor.runSweep(ids = ids, repo = repo) { row ->
-                EnrichExecutor.enrichRow(row, repo, prefs.getApiKey(), prefs.getModel())
+                EnrichExecutor.enrichRow(row, repo, apiKey, prefs.getModel())
             }
         ) {
             SweepOutcome.STOP -> Result.success()
-            SweepOutcome.RETRY,
-            SweepOutcome.RATE_LIMITED -> if (runAttemptCount < 3) Result.retry() else Result.success()
+            SweepOutcome.RATE_LIMITED -> {
+                FreeServerCooldown.shared.markRateLimited()
+                if (apiKey.isBlank()) Result.success()
+                else if (runAttemptCount < 3) Result.retry() else Result.success()
+            }
+            SweepOutcome.RETRY -> if (runAttemptCount < 3) Result.retry() else Result.success()
             SweepOutcome.DONE -> {
                 if (ids.size == BATCH_LIMIT) {
                     enqueueNextBatch(applicationContext, includeRecent)
@@ -12216,10 +12332,91 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Kaynak: ${meta?.source ?: "Wiktionary (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"}",
+                text = "Kaynak: ${meta?.source ?: "Wiktionary (Kaikki.org, CC BY-SA 4.0), WikDict (CC BY-SA 4.0) & Tatoeba (CC BY 2.0)"}\nKapsama listesi: hermitdave/FrequencyWords",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        // Optional Android ML Kit Offline Sentence Translation (~30 MB)
+        val mlKitTranslator = remember(context) {
+            (context.applicationContext as com.snapword.app.SnapWordApp).container.mlKitTranslator
+        }
+        var mlKitReady by remember { mutableStateOf(false) }
+        var mlKitBusy by remember { mutableStateOf(false) }
+        LaunchedEffect(mlKitTranslator) {
+            mlKitReady = mlKitTranslator.areModelsDownloaded()
+        }
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Book, title = "Çevrimdışı Cümle Çevirisi (ML Kit)")
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "İsteğe bağlı: EN ↔ TR modelini indirirsen (yaklaşık 30 MB) internet olmadan da cümle çevirisi yapılır. Gemini anahtarı varsa önce Gemini kullanılır.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SwitchRow(
+                title = "ML Kit çevrimdışı çeviri",
+                subtitle = if (mlKitReady) "Model indirildi ve hazır" else "Kullanmak için modeli indir",
+                checked = settings.mlKitOfflineTranslate,
+                onCheckedChange = { enabled ->
+                    prefs.setMlKitOfflineTranslate(enabled)
+                    if (enabled && !mlKitReady) {
+                        onShowMessage("Çevrimdışı çeviri için aşağıdaki \"Modeli indir\" düğmesine dokun.")
+                    }
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!mlKitReady) {
+                    TactileSecondaryButton(
+                        onClick = {
+                            if (mlKitBusy) return@TactileSecondaryButton
+                            mlKitBusy = true
+                            scope.launch {
+                                runCatching { mlKitTranslator.downloadModels() }
+                                    .onSuccess {
+                                        mlKitReady = true
+                                        prefs.setMlKitOfflineTranslate(true)
+                                        onShowMessage("ML Kit modeli indirildi ve etkinleştirildi.")
+                                    }
+                                    .onFailure {
+                                        onShowMessage("Model indirilemedi: ${it.localizedMessage ?: "Bağlantıyı kontrol et."}")
+                                    }
+                                mlKitBusy = false
+                            }
+                        },
+                        enabled = !mlKitBusy,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        if (mlKitBusy) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text("İndiriliyor…")
+                        } else {
+                            Text("Modeli indir (~30 MB)")
+                        }
+                    }
+                } else {
+                    TactileSecondaryButton(
+                        onClick = {
+                            if (mlKitBusy) return@TactileSecondaryButton
+                            mlKitBusy = true
+                            scope.launch {
+                                mlKitTranslator.deleteModels()
+                                mlKitReady = false
+                                prefs.setMlKitOfflineTranslate(false)
+                                mlKitBusy = false
+                                onShowMessage("ML Kit modeli silindi.")
+                            }
+                        },
+                        enabled = !mlKitBusy,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Modeli sil")
+                    }
+                }
+            }
         }
 
         // WhatsApp & Instagram Quick Settings Tile guide
@@ -14195,6 +14392,7 @@ class ProcessTextActivity : ComponentActivity() {
                 PopupSheetContent(
                     uiState = uiState,
                     autoSave = settings.autoSave,
+                    hasApiKey = settings.hasApiKey,
                     onSpeak = { speaker.speak(it) },
                     onSelectWord = vm::selectWordFromMessage,
                     onSelectCandidate = vm::selectCandidate,
@@ -14268,6 +14466,7 @@ class ProcessTextActivity : ComponentActivity() {
 private fun PopupSheetContent(
     uiState: LookupUiState,
     autoSave: Boolean,
+    hasApiKey: Boolean,
     onSpeak: (String) -> Unit,
     onSelectWord: (String) -> Unit,
     onSelectCandidate: (String) -> Unit,
@@ -14424,7 +14623,7 @@ private fun PopupSheetContent(
                             }
                         }
 
-                        // Sentence translation mode (P2-2)
+                        // Sentence translation mode (P2-2 + Stage 2.2 Glossary fallback)
                         if (uiState.sentenceMode) {
                             when (val sev = uiState.sentenceEvent) {
                                 null, is SentenceLookupEvent.Loading -> {
@@ -14439,6 +14638,46 @@ private fun PopupSheetContent(
                                         Text("Cümle çevriliyor...", style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
+                                is SentenceLookupEvent.Glossary -> {
+                                    Text(
+                                        text = "Cümle çevrilemedi, kelimelerin anlamları",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = colors.text
+                                    )
+                                    sev.reason?.takeIf { it.isNotBlank() }?.let {
+                                        Text(it, style = MaterialTheme.typography.bodySmall, color = colors.dim)
+                                    }
+                                    sev.words.forEach { hit ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { onSelectWord(hit.word) }
+                                                .padding(vertical = 6.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            verticalAlignment = Alignment.Top
+                                        ) {
+                                            Text(hit.word, fontWeight = FontWeight.SemiBold, color = colors.text)
+                                            Text(
+                                                hit.turkish,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.dim,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                        androidx.compose.material3.HorizontalDivider(color = colors.line.copy(alpha = 0.55f))
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (!hasApiKey) {
+                                            TactileButton(onClick = onOpenSettings, modifier = Modifier.weight(1f)) {
+                                                Text("Gemini anahtarı ekle")
+                                            }
+                                        }
+                                        TactileSecondaryButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
                                 is SentenceLookupEvent.Error -> {
                                     Text(
                                         text = sev.message,
@@ -14446,13 +14685,13 @@ private fun PopupSheetContent(
                                         color = colors.dangerRed
                                     )
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (sev.isConfigError) {
+                                        if (!hasApiKey || sev.isConfigError) {
                                             TactileSecondaryButton(
                                                 onClick = onOpenSettings,
                                                 modifier = Modifier.weight(1f)
                                             ) {
                                                 Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Ayarlar")
+                                                Text("Gemini anahtarı ekle")
                                             }
                                         }
                                         TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
@@ -15322,6 +15561,12 @@ class SnapWordDatabaseMigrationTest {
         val penHit = dict.lookup("pen")
         assertEquals("pen", penHit?.word)
         assertFalse(penHit!!.viaTurkish)
+
+        // Stage 2.1 required probes against patched v3 dictionary
+        listOf("involve", "involves", "require", "provide", "although").forEach { probe ->
+            val hit = dict.lookup(probe)
+            assertTrue("Expected offline hit for '$probe'", hit != null && hit.turkish.isNotBlank())
+        }
     }
 }
 ```
@@ -16570,7 +16815,7 @@ class DesktopOfflineDictionary(
 
     companion object {
         private const val RESOURCE_PATH = "/dict/snapword_dict.db.bin"
-        private const val DB_FILE_NAME = "snapword_dict_2026_10_v2.db"
+        private const val DB_FILE_NAME = "snapword_dict_2026_12_v3.db"
     }
 }
 ```
@@ -18532,6 +18777,7 @@ class SingleInstanceGuard(
 ```kotlin
 package com.vocabolt.desktop.service
 
+import com.snapword.app.data.remote.FreeServerCooldown
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.worker.EnrichExecutor
@@ -18556,6 +18802,7 @@ class DesktopEnrichScheduler(
     private val initialDelayMs: Long = 15_000L,
     private val errorBackoffMs: Long = 60_000L,
     private val rateLimitCooldownMs: Long = RATE_LIMIT_COOLDOWN_MS,
+    private val sharedCooldown: FreeServerCooldown = FreeServerCooldown.shared,
     private val enrichOne: suspend (WordEntry) -> EnrichStepOutcome = { row ->
         EnrichExecutor.enrichRow(row, repository, prefs.getApiKey(), prefs.getModel())
     }
@@ -18567,6 +18814,9 @@ class DesktopEnrichScheduler(
     @Volatile
     private var rateLimitedUntilMs: Long = 0L
 
+    private fun remainingCooldownMs(): Long =
+        maxOf((rateLimitedUntilMs - clock()).coerceAtLeast(0L), sharedCooldown.remainingMs())
+
     fun start() {
         if (workerJob?.isActive == true) return
         workerJob = scope.launch(Dispatchers.IO) {
@@ -18576,7 +18826,7 @@ class DesktopEnrichScheduler(
             if (initialDelayMs > 0L) delay(initialDelayMs)
             while (isActive) {
                 try {
-                    val cooldownRemaining = rateLimitedUntilMs - clock()
+                    val cooldownRemaining = remainingCooldownMs()
                     if (cooldownRemaining > 0L) {
                         val woken = withTimeoutOrNull(cooldownRemaining) { wake.receive() }
                         if (woken != null) includeRecent = includeRecent || woken
@@ -18596,7 +18846,7 @@ class DesktopEnrichScheduler(
                         }
                     }
 
-                    if (rateLimitedUntilMs - clock() > 0L) {
+                    if (remainingCooldownMs() > 0L) {
                         continue
                     }
 
@@ -18647,10 +18897,12 @@ class DesktopEnrichScheduler(
 
     fun notifyRateLimited() {
         rateLimitedUntilMs = maxOf(rateLimitedUntilMs, clock() + rateLimitCooldownMs)
+        sharedCooldown.markRateLimited(rateLimitCooldownMs)
     }
 
     fun clearRateLimitCooldown() {
         rateLimitedUntilMs = 0L
+        sharedCooldown.clear()
     }
 
     fun enqueueDeferred(wordId: Long) {
@@ -18668,7 +18920,7 @@ class DesktopEnrichScheduler(
     }
 
     companion object {
-        const val RATE_LIMIT_COOLDOWN_MS = 10 * 60_000L
+        const val RATE_LIMIT_COOLDOWN_MS = FreeServerCooldown.COOLDOWN_MS
         private const val GRACE_PERIOD_MS = 2 * 60_000L
         private const val BATCH_LIMIT = 10
         private const val SWEEP_INTERVAL_MS = 3 * 60_000L
@@ -20481,6 +20733,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
         PopupContent(
             uiState = uiState,
             autoSave = settings.autoSave,
+            hasApiKey = settings.hasApiKey,
             popupToast = appState.popupToast,
             onSubmit = { appState.submitPopupManualQuery(it) },
             onSelectWord = { appState.lookupController.selectWordFromMessage(it) },
@@ -20492,6 +20745,10 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             onSaveManual = { appState.lookupController.saveManual() },
             onUndo = { appState.lookupController.undo() },
             onOpenInMain = { wordId -> appState.openWordInLibrary(wordId) },
+            onOpenSettings = {
+                appState.dismissPopup()
+                appState.showMainWindow(com.vocabolt.desktop.ui.DesktopTab.SETTINGS)
+            },
             onDismiss = { appState.dismissPopup() }
         )
     }
@@ -20502,6 +20759,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
 private fun PopupContent(
     uiState: LookupUiState,
     autoSave: Boolean,
+    hasApiKey: Boolean,
     popupToast: String?,
     onSubmit: (String) -> Unit,
     onSelectWord: (String) -> Unit,
@@ -20513,6 +20771,7 @@ private fun PopupContent(
     onSaveManual: () -> Unit,
     onUndo: () -> Unit,
     onOpenInMain: (Long?) -> Unit,
+    onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val c = VocaTheme.colors
@@ -20632,9 +20891,46 @@ private fun PopupContent(
                                 }
                             }
                         }
+                        is SentenceLookupEvent.Glossary -> {
+                            Text(
+                                "Cümle çevrilemedi, kelimelerin anlamları",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = c.text
+                            )
+                            sev.reason?.takeIf { it.isNotBlank() }?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            }
+                            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+                            sev.words.forEach { hit ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            queryText = hit.word
+                                            onSelectWord(hit.word)
+                                        }
+                                        .padding(vertical = 5.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Text(hit.word, fontWeight = FontWeight.SemiBold, color = c.text)
+                                    Text(hit.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, modifier = Modifier.weight(1f))
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (!hasApiKey) {
+                                    VbButton("Gemini anahtarı ekle", primary = true, onClick = onOpenSettings)
+                                }
+                                VbButton("Tekrar dene", primary = false, onClick = onRetry)
+                            }
+                        }
                         is SentenceLookupEvent.Error -> {
                             Text(sev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
-                            VbButton("Tekrar dene", primary = false, onClick = onRetry)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (!hasApiKey || sev.isConfigError) {
+                                    VbButton("Gemini anahtarı ekle", primary = true, onClick = onOpenSettings)
+                                }
+                                VbButton("Tekrar dene", primary = false, onClick = onRetry)
+                            }
                         }
                     }
                 } else {
@@ -22981,7 +23277,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 dictMeta?.let { meta ->
                     Text(
                         if (meta.error != null) "Sözlük hatası: ${meta.error}"
-                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · sürüm ${meta.version}\nVeri klasörü: ${appState.paths.rootDir.absolutePath}",
+                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · sürüm ${meta.version}\n" +
+                            "Kaynak: Wiktionary (Kaikki.org, CC BY-SA 4.0), WikDict (CC BY-SA 4.0), Tatoeba (CC BY 2.0) · Kapsama: hermitdave/FrequencyWords\n" +
+                            "Veri klasörü: ${appState.paths.rootDir.absolutePath}",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim
                     )
@@ -23713,6 +24011,12 @@ class DesktopOfflineDictionaryTest {
                 "Expected 'receive' in suggestions for 'recieve', got ${recieveSuggestions.map { it.word }}",
                 recieveSuggestions.any { it.word == "receive" }
             )
+
+            listOf("involve", "involves", "require", "provide", "although").forEach { probe ->
+                val hitProbe = dict.lookup(probe)
+                assertNotNull("Expected offline hit for '$probe'", hitProbe)
+                assertTrue("Expected Turkish meaning for '$probe'", hitProbe!!.turkish.isNotBlank())
+            }
         } finally {
             dict.close()
         }
@@ -24273,4 +24577,563 @@ jobs:
               --title "VocaBolt Android v${VERSION}" \
               --notes "VocaBolt Android v${VERSION} — Doğrudan kurulum için aşağıdaki \`.apk\` dosyasına dokun. Eski SnapWord uygulamasından bağımsız \`com.vocabolt.app\` kimliğiyle kurulur."
           fi
+```
+
+## `tools/dict_coverage.py`
+```python
+#!/usr/bin/env python3
+"""
+Checks offline dictionary coverage against hermitdave/FrequencyWords en_50k.txt
+using the exact lookup rules from DictionaryQueries.kt (entries -> lemmas -> candidateStems).
+
+Source frequency list: https://github.com/hermitdave/FrequencyWords (MIT / CC-BY-SA-4.0)
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import re
+import sqlite3
+import sys
+import tempfile
+from pathlib import Path
+
+REQUIRED_PROBES = ("involve", "involves", "require", "provide", "although")
+
+# Minimal, transparent set of non-lexicon tokens occurring in OpenSubtitles en_50k.txt
+# (first/last names, cities, contraction fragments, OCR artifacts, pure vocalizations).
+PROPER_AND_NON_LEXICON_TOKENS = {
+    # Contraction fragments from subtitle tokenization
+    "don", "didn", "doesn", "isn", "wasn", "wouldn", "couldn", "shouldn", "hasn", "hadn",
+    "ain", "mustn", "aren", "weren", "haven", "won", "ll", "ve", "re", "nt",
+    # Non-word vocalizations / subtitle OCR artifacts
+    "ls", "ln", "ii", "iike", "aii", "chffffff", "le", "von", "del", "bo", "mo", "li",
+    "um", "mmm", "aah", "ahh", "ohh", "uhh", "erm", "hm", "hmm",
+    # Proper names & places appearing in top 5,000 subtitles
+    "adrian", "alex", "alicia", "allen", "allison", "amanda", "amy", "anderson", "andrew",
+    "andy", "anne", "antonio", "arthur", "ashley", "bailey", "barney", "barry", "ben",
+    "benny", "billy", "blake", "brandon", "brian", "bruce", "cameron", "carl", "carlos",
+    "carrie", "carson", "casey", "catherine", "chan", "charlie", "chris", "claire", "colin",
+    "connie", "connor", "craig", "curtis", "dan", "dana", "danny", "dave", "davis", "diana",
+    "diego", "donald", "doug", "duncan", "dylan", "eddie", "edward", "elena", "eli", "elliot",
+    "ethan", "evan", "felix", "francisco", "franklin", "freddy", "gary", "gibbs", "gina",
+    "gordon", "graham", "greg", "gus", "hannah", "harold", "harry", "harvey", "hollywood",
+    "holmes", "howard", "ivan", "jackie", "jackson", "jake", "jamie", "jane", "jeff",
+    "jenny", "jeremy", "jerry", "jesse", "jim", "jimmy", "joe", "johnny", "johnson", "jon",
+    "jonathan", "josh", "juan", "judy", "julia", "julie", "justin", "kang", "karl", "keith",
+    "kelly", "kenny", "kevin", "kong", "kurt", "kyle", "larry", "lauren", "lawrence", "leslie",
+    "lewis", "liam", "lincoln", "linda", "lloyd", "logan", "louise", "lucy", "malcolm", "marco",
+    "marcus", "mario", "marshall", "martin", "marty", "matt", "mitchell", "morgan", "murphy",
+    "natalie", "nate", "nathan", "neil", "nelson", "nicole", "nina", "nora", "oliver", "owen",
+    "paige", "patrick", "paul", "pete", "phil", "philip", "pierre", "quinn", "ralph",
+    "raymond", "rex", "richard", "rick", "ricky", "riley", "robert", "rosa", "roy", "russell",
+    "ryan", "scott", "sebastian", "shane", "shawn", "simon", "singh", "spencer", "stan",
+    "stanley", "steve", "steven", "stuart", "tara", "ted", "terry", "tim", "tina", "toby",
+    "todd", "tommy", "tony", "tracy", "travis", "trevor", "tyler", "vegas", "victor",
+    "victoria", "vince", "vincent", "walt", "walter", "watson", "wayne", "william", "williams",
+    "yang", "york",
+}
+
+
+def candidate_stems(lower: str) -> list[str]:
+    if " " in lower or len(lower) < 4:
+        return []
+    stems: list[str] = []
+    if lower.endswith("ies") and len(lower) > 4:
+        stems.append(lower[:-3] + "y")
+    if lower.endswith("es") and len(lower) > 4:
+        stems.append(lower[:-2])
+    if lower.endswith("s") and not lower.endswith("ss"):
+        stems.append(lower[:-1])
+    if lower.endswith("ied") and len(lower) > 4:
+        stems.append(lower[:-3] + "y")
+    if lower.endswith("ed") and len(lower) > 4:
+        base = lower[:-2]
+        stems.append(base)
+        stems.append(base + "e")
+        if len(base) >= 3 and base[-1] == base[-2]:
+            stems.append(base[:-1])
+    if lower.endswith("ing") and len(lower) > 5:
+        base = lower[:-3]
+        stems.append(base)
+        stems.append(base + "e")
+        if len(base) >= 3 and base[-1] == base[-2]:
+            stems.append(base[:-1])
+    if lower.endswith("er") and len(lower) > 4:
+        stems.append(lower[:-2])
+    if lower.endswith("est") and len(lower) > 5:
+        stems.append(lower[:-3])
+    if lower.endswith("ly") and len(lower) > 4:
+        stems.append(lower[:-2])
+    return stems
+
+
+def open_dict_db(path: Path) -> tuple[set[str], dict[str, str]]:
+    raw = path.read_bytes()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    with tempfile.NamedTemporaryFile(suffix=".db") as tmp:
+        tmp.write(raw)
+        tmp.flush()
+        con = sqlite3.connect(tmp.name)
+        try:
+            entries = {r[0] for r in con.execute("SELECT word_lower FROM entries")}
+            lemmas = dict(con.execute("SELECT form_lower, lemma_lower FROM lemmas"))
+        finally:
+            con.close()
+    return entries, lemmas
+
+
+def lookup_exists(word: str, entries: set[str], lemmas: dict[str, str]) -> bool:
+    lower = word.strip().lower()
+    if not lower:
+        return False
+    if lower in entries:
+        return True
+    base = lemmas.get(lower)
+    if base and base in entries:
+        return True
+    return any(stem in entries for stem in candidate_stems(lower))
+
+
+def is_checked_lexicon_token(word: str) -> bool:
+    if not re.match(r"^[a-z]+$", word):
+        return False
+    if len(word) == 1 and word not in ("a", "i"):
+        return False
+    if word in PROPER_AND_NON_LEXICON_TOKENS:
+        return False
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--db", default="app/src/main/assets/snapword_dict.db.bin")
+    parser.add_argument("--freq", required=True, help="Path to hermitdave/FrequencyWords en_50k.txt")
+    parser.add_argument("--missing-out", default="", help="Optional CSV output path for unfound top-10,000 words")
+    parser.add_argument("--min-coverage", type=float, default=98.0)
+    args = parser.parse_args()
+
+    entries, lemmas = open_dict_db(Path(args.db))
+    print(f"[coverage] Loaded {len(entries)} entries, {len(lemmas)} lemmas from {args.db}")
+
+    freq_rows: list[tuple[int, str, int]] = []
+    with open(args.freq, encoding="utf-8") as fh:
+        for line in fh:
+            parts = line.strip().split()
+            if len(parts) < 2:
+                continue
+            freq_rows.append((len(freq_rows) + 1, parts[0].lower(), int(parts[1])))
+            if len(freq_rows) >= 10_000:
+                break
+
+    missing_10k: list[tuple[int, str, int]] = []
+    top5_total = 0
+    top5_found = 0
+    top5_missing: list[str] = []
+
+    for rank, word, count in freq_rows:
+        if not is_checked_lexicon_token(word):
+            continue
+        ok = lookup_exists(word, entries, lemmas)
+        if not ok:
+            missing_10k.append((rank, word, count))
+        if rank <= 5_000:
+            top5_total += 1
+            if ok:
+                top5_found += 1
+            else:
+                top5_missing.append(word)
+
+    if args.missing_out:
+        out_path = Path(args.missing_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with out_path.open("w", encoding="utf-8", newline="") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["rank", "word", "frequency"])
+            writer.writerows(missing_10k)
+        print(f"[coverage] Wrote {len(missing_10k)} missing top-10k rows -> {out_path}")
+
+    pct = (top5_found * 100.0 / top5_total) if top5_total else 0.0
+    print(f"[coverage] Top-5,000 lexicon coverage: {top5_found}/{top5_total} ({pct:.2f}%), missing={len(top5_missing)}")
+    if top5_missing:
+        print(f"[coverage] Sample top-5k missing: {top5_missing[:40]}")
+
+    probe_failures = [p for p in REQUIRED_PROBES if not lookup_exists(p, entries, lemmas)]
+    for p in REQUIRED_PROBES:
+        status = "OK" if p not in probe_failures else "MISSING"
+        print(f"[probe] {p}: {status}")
+
+    failed = False
+    if pct < args.min_coverage:
+        print(f"[FAIL] Top-5,000 coverage {pct:.2f}% is below threshold {args.min_coverage:.2f}%", file=sys.stderr)
+        failed = True
+    if probe_failures:
+        print(f"[FAIL] Missing required probes: {probe_failures}", file=sys.stderr)
+        failed = True
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
+
+## `tools/patch_dictionary.py`
+```python
+#!/usr/bin/env python3
+"""
+Patches app/src/main/assets/snapword_dict.db.bin by preserving every existing Kaikki+Tatoeba row
+and inserting missing English headwords from:
+  1) Curated static glosses (tools/static_missing_en_tr.json)
+  2) WikDict en-tr SQLite (CC-BY-SA 4.0)
+
+Uses INSERT OR IGNORE so existing curated entries, IPA, examples, and Turkish rankings stay intact.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import re
+import sqlite3
+import tempfile
+from pathlib import Path
+
+POS_MAP = {
+    "noun": "isim",
+    "proper_noun": "özel isim",
+    "verb": "fiil",
+    "adj": "sıfat",
+    "adjective": "sıfat",
+    "adv": "zarf",
+    "adverb": "zarf",
+    "prep": "edat",
+    "preposition": "edat",
+    "conj": "bağlaç",
+    "conjunction": "bağlaç",
+    "pron": "zamir",
+    "pronoun": "zamir",
+    "intj": "ünlem",
+    "interjection": "ünlem",
+    "det": "belirteç",
+    "determiner": "belirteç",
+    "art": "tanımlık",
+    "article": "tanımlık",
+    "num": "sayı",
+    "numeral": "sayı",
+    "particle": "edat",
+    "contraction": "kısaltma",
+    "abbrev": "kısaltma",
+}
+
+LEXENTRY_POS_RE = re.compile(r"__([A-Za-z]+)__")
+HEADWORD_RE = re.compile(r"^[A-Za-z][A-Za-z\s'\-./]{0,40}[A-Za-z0-9.]?$")
+
+
+def fold_turkish(text: str) -> str:
+    s = text.strip().replace("İ", "i").replace("I", "ı").lower().replace("\u0307", "")
+    return (
+        s.replace("ı", "i")
+        .replace("ş", "s")
+        .replace("ğ", "g")
+        .replace("ç", "c")
+        .replace("ö", "o")
+        .replace("ü", "u")
+    )
+
+
+def clean_wikdict_gloss(raw: str) -> str:
+    parts: list[str] = []
+    for piece in raw.split("|"):
+        g = re.sub(r"\s+", " ", piece).strip(" ,;-")
+        if not g or len(g) > 60:
+            continue
+        if g.lower() not in {p.lower() for p in parts}:
+            parts.append(g)
+        if len(parts) >= 4:
+            break
+    return ", ".join(parts)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--base-db", default="app/src/main/assets/snapword_dict.db.bin")
+    parser.add_argument("--wikdict", required=True, help="Path to WikDict en-tr.sqlite3 (CC-BY-SA 4.0)")
+    parser.add_argument("--static-json", default="tools/static_missing_en_tr.json")
+    parser.add_argument("--out", default="app/src/main/assets/snapword_dict.db.bin")
+    args = parser.parse_args()
+
+    base_path = Path(args.base_db)
+    raw_bytes = base_path.read_bytes()
+    if raw_bytes[:2] == b"\x1f\x8b":
+        raw_bytes = gzip.decompress(raw_bytes)
+
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+        tmp_path = Path(tmp.name)
+        tmp.write(raw_bytes)
+
+    try:
+        con = sqlite3.connect(str(tmp_path))
+        cur = con.cursor()
+        before_entries = cur.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
+
+        static_added = 0
+        static_path = Path(args.static_json)
+        if static_path.exists():
+            data = json.loads(static_path.read_text(encoding="utf-8"))
+            for item in data.get("entries", []):
+                word = item["word"].strip()
+                word_lower = word.lower()
+                pos = item.get("pos", "").strip()
+                turkish = item["turkish"].strip()
+                cur.execute(
+                    """
+                    INSERT OR IGNORE INTO entries (word_lower, word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms)
+                    VALUES (?, ?, '', ?, ?, '', '', '', '')
+                    """,
+                    (word_lower, word, pos, turkish),
+                )
+                if cur.rowcount > 0:
+                    static_added += 1
+                    first_gloss = turkish.split(",")[0].strip()
+                    if first_gloss:
+                        cur.execute(
+                            "INSERT OR IGNORE INTO tr_index (tr_fold, word_lower) VALUES (?, ?)",
+                            (fold_turkish(first_gloss), word_lower),
+                        )
+                for form in item.get("lemmas", []):
+                    cur.execute(
+                        "INSERT OR IGNORE INTO lemmas (form_lower, lemma_lower) VALUES (?, ?)",
+                        (form.strip().lower(), word_lower),
+                    )
+
+        # Build best POS + combined Turkish glosses from WikDict en-tr
+        wd = sqlite3.connect(args.wikdict)
+        try:
+            has_lex = {
+                r[0].strip().lower()
+                for r in wd.execute(
+                    "SELECT written_rep FROM translation WHERE lexentry IS NOT NULL AND written_rep IS NOT NULL"
+                )
+            }
+            pos_by_word: dict[str, str] = {}
+            for lexentry, written_rep in wd.execute(
+                """
+                SELECT lexentry, written_rep
+                FROM translation
+                WHERE written_rep IS NOT NULL AND lexentry IS NOT NULL
+                ORDER BY written_rep, is_good DESC, score DESC, importance DESC
+                """
+            ):
+                w = written_rep.strip()
+                wl = w.lower()
+                if not w or wl.startswith("-") or wl.endswith("-") or not HEADWORD_RE.match(w):
+                    continue
+                if wl not in pos_by_word:
+                    m = LEXENTRY_POS_RE.search(lexentry)
+                    if m:
+                        mapped = POS_MAP.get(m.group(1).lower(), "")
+                        if mapped:
+                            pos_by_word[wl] = mapped
+
+            extra_glosses_by_word: dict[str, list[str]] = {}
+            for written_rep, trans_list in wd.execute(
+                """
+                SELECT written_rep, trans_list
+                FROM translation
+                WHERE written_rep IS NOT NULL AND trans_list IS NOT NULL
+                  AND lexentry IS NOT NULL
+                  AND (is_good = 1 OR score >= 10)
+                ORDER BY written_rep, is_good DESC, score DESC, importance DESC
+                """
+            ):
+                w = written_rep.strip()
+                wl = w.lower()
+                if not w or wl.startswith("-") or wl.endswith("-") or not HEADWORD_RE.match(w):
+                    continue
+                bucket = extra_glosses_by_word.setdefault(wl, [])
+                if len(bucket) >= 4:
+                    continue
+                for g in clean_wikdict_gloss(trans_list).split(", "):
+                    if g and g.lower() not in {x.lower() for x in bucket}:
+                        bucket.append(g)
+                    if len(bucket) >= 4:
+                        break
+
+            wd_added = 0
+            for written_rep, trans_list, max_score in wd.execute(
+                "SELECT written_rep, trans_list, COALESCE(max_score, 0) FROM simple_translation ORDER BY rel_importance DESC, max_score DESC"
+            ):
+                w = (written_rep or "").strip()
+                wl = w.lower()
+                if not w or wl not in has_lex or wl.startswith("-") or wl.endswith("-") or not HEADWORD_RE.match(w):
+                    continue
+                gloss_list: list[str] = []
+                for g in clean_wikdict_gloss(trans_list or "").split(", "):
+                    if g and g.lower() not in {x.lower() for x in gloss_list}:
+                        gloss_list.append(g)
+                    if len(gloss_list) >= 4:
+                        break
+                for g in extra_glosses_by_word.get(wl, []):
+                    if g and g.lower() not in {x.lower() for x in gloss_list}:
+                        gloss_list.append(g)
+                    if len(gloss_list) >= 4:
+                        break
+                if not gloss_list:
+                    continue
+                turkish = ", ".join(gloss_list)
+                pos = pos_by_word.get(wl, "")
+                cur.execute(
+                    """
+                    INSERT OR IGNORE INTO entries (word_lower, word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms)
+                    VALUES (?, ?, '', ?, ?, '', '', '', '')
+                    """,
+                    (wl, w, pos, turkish),
+                )
+                if cur.rowcount > 0:
+                    wd_added += 1
+                    if max_score >= 10:
+                        first_gloss = turkish.split(",")[0].strip()
+                        if first_gloss:
+                            cur.execute(
+                                "INSERT OR IGNORE INTO tr_index (tr_fold, word_lower) VALUES (?, ?)",
+                                (fold_turkish(first_gloss), wl),
+                            )
+        finally:
+            wd.close()
+
+        entry_count = cur.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
+        lemma_count = cur.execute("SELECT COUNT(*) FROM lemmas").fetchone()[0]
+        tr_index_count = cur.execute("SELECT COUNT(*) FROM tr_index").fetchone()[0]
+        example_count = cur.execute("SELECT COUNT(*) FROM entries WHERE example_en != ''").fetchone()[0]
+        bi_count = cur.execute(
+            "SELECT COUNT(*) FROM entries WHERE example_en != '' AND example_tr != ''"
+        ).fetchone()[0]
+
+        meta_updates = {
+            "version": "2026.12.3",
+            "entry_count": str(entry_count),
+            "lemma_count": str(lemma_count),
+            "tr_index_count": str(tr_index_count),
+            "example_count": str(example_count),
+            "bilingual_example_count": str(bi_count),
+            "source": "Wiktionary (Kaikki.org, CC-BY-SA 4.0), WikDict (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)",
+        }
+        for k, v in meta_updates.items():
+            cur.execute("INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)", (k, v))
+
+        con.commit()
+        con.execute("VACUUM")
+        con.close()
+
+        out_path = Path(args.out)
+        with tmp_path.open("rb") as src, gzip.open(out_path, "wb", compresslevel=9) as dst:
+            dst.write(src.read())
+
+        size_mb = out_path.stat().st_size / (1024 * 1024)
+        print(
+            f"[patch] entries: {before_entries} -> {entry_count} "
+            f"(+{static_added} static, +{wd_added} WikDict), "
+            f"lemmas={lemma_count}, tr_index={tr_index_count}, size={size_mb:.2f} MB"
+        )
+    finally:
+        tmp_path.unlink(missing_ok=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
+
+## `tools/static_missing_en_tr.json`
+```json
+{
+  "entries": [
+    {"word": "i", "pos": "zamir", "turkish": "ben"},
+    {"word": "a", "pos": "tanımlık", "turkish": "bir"},
+    {"word": "involve", "pos": "fiil", "turkish": "içermek, kapsamak, dahil etmek, karıştırmak", "lemmas": ["involves", "involved", "involving"]},
+    {"word": "fair", "pos": "sıfat", "turkish": "adil, insaflı, fuar, güzel"},
+    {"word": "tonight", "pos": "zarf", "turkish": "bu gece, bu akşam"},
+    {"word": "suppose", "pos": "fiil", "turkish": "sanmak, varsaymak, farz etmek", "lemmas": ["supposes", "supposed", "supposing"]},
+    {"word": "whether", "pos": "bağlaç", "turkish": "olup olmadığı, -ip -mediği, ister"},
+    {"word": "relax", "pos": "fiil", "turkish": "rahatlamak, gevşemek, dinlenmek"},
+    {"word": "shall", "pos": "fiil", "turkish": "-ecek, -meli (öneri/gelecek kipi)"},
+    {"word": "anybody", "pos": "zamir", "turkish": "herhangi biri, kimse"},
+    {"word": "anywhere", "pos": "zarf", "turkish": "herhangi bir yerde, hiçbir yerde"},
+    {"word": "upon", "pos": "edat", "turkish": "üzerinde, üzerine, -ınca"},
+    {"word": "grand", "pos": "sıfat", "turkish": "görkemli, büyük, muhteşem"},
+    {"word": "apart", "pos": "zarf", "turkish": "ayrı, dışında, bir yana"},
+    {"word": "upstairs", "pos": "zarf", "turkish": "üst katta, yukarı kata"},
+    {"word": "twice", "pos": "zarf", "turkish": "iki kez, iki defa"},
+    {"word": "indeed", "pos": "zarf", "turkish": "gerçekten, doğrusu, aslında"},
+    {"word": "asleep", "pos": "sıfat", "turkish": "uykuda, uyuyan"},
+    {"word": "whoever", "pos": "zamir", "turkish": "her kim, kim olursa"},
+    {"word": "fellow", "pos": "isim", "turkish": "adam, arkadaş, meslektaş"},
+    {"word": "sight", "pos": "isim", "turkish": "görüş, manzara, görüntü"},
+    {"word": "guy", "pos": "isim", "turkish": "adam, herif, çocuk", "lemmas": ["guys"]},
+    {"word": "yeah", "pos": "ünlem", "turkish": "evet, ha"},
+    {"word": "hey", "pos": "ünlem", "turkish": "hey, selam"},
+    {"word": "gonna", "pos": "kısaltma", "turkish": "-ecek (going to kısaltması)"},
+    {"word": "wanna", "pos": "kısaltma", "turkish": "istemek (want to kısaltması)"},
+    {"word": "gotta", "pos": "kısaltma", "turkish": "zorunda olmak (got to kısaltması)"},
+    {"word": "gimme", "pos": "kısaltma", "turkish": "ver bana (give me kısaltması)"},
+    {"word": "outta", "pos": "kısaltma", "turkish": "dışına, -den (out of kısaltması)"},
+    {"word": "dunno", "pos": "kısaltma", "turkish": "bilmiyorum (don't know kısaltması)"},
+    {"word": "dont", "pos": "kısaltma", "turkish": "yapma, -me (don't)"},
+    {"word": "anymore", "pos": "zarf", "turkish": "artık, bundan böyle"},
+    {"word": "favorite", "pos": "sıfat", "turkish": "favori, en sevilen"},
+    {"word": "sweetie", "pos": "isim", "turkish": "tatlım, canım"},
+    {"word": "lab", "pos": "isim", "turkish": "laboratuvar"},
+    {"word": "indistinct", "pos": "sıfat", "turkish": "belirsiz, seçilemeyen, anlaşılmaz"},
+    {"word": "indistinctly", "pos": "zarf", "turkish": "belirsizce, anlaşılmaz şekilde"},
+    {"word": "basically", "pos": "zarf", "turkish": "temelde, aslında, esasen"},
+    {"word": "madame", "pos": "isim", "turkish": "hanımefendi, bayan"},
+    {"word": "monsieur", "pos": "isim", "turkish": "bay, beyefendi"},
+    {"word": "herr", "pos": "isim", "turkish": "bay (Almanca hitap)"},
+    {"word": "ashamed", "pos": "sıfat", "turkish": "utanmış, mahcup"},
+    {"word": "elevator", "pos": "isim", "turkish": "asansör"},
+    {"word": "heavily", "pos": "zarf", "turkish": "ağır şekilde, yoğun olarak"},
+    {"word": "heck", "pos": "ünlem", "turkish": "yahu, lanet, canım"},
+    {"word": "realise", "pos": "fiil", "turkish": "fark etmek, gerçekleştirmek", "lemmas": ["realised", "realising", "realises"]},
+    {"word": "recognise", "pos": "fiil", "turkish": "tanımak, fark etmek, kabul etmek", "lemmas": ["recognised", "recognising", "recognises"]},
+    {"word": "goodnight", "pos": "ünlem", "turkish": "iyi geceler"},
+    {"word": "someplace", "pos": "zarf", "turkish": "bir yerlerde, bir yere"},
+    {"word": "unable", "pos": "sıfat", "turkish": "yapamaz, aciz, yetersiz"},
+    {"word": "sync", "pos": "fiil", "turkish": "eşitlemek, senkronize etmek"},
+    {"word": "labor", "pos": "isim", "turkish": "emek, iş gücü, çalışma"},
+    {"word": "cellphone", "pos": "isim", "turkish": "cep telefonu"},
+    {"word": "sarge", "pos": "isim", "turkish": "çavuş (kısaltma)"},
+    {"word": "cemetery", "pos": "isim", "turkish": "mezarlık"},
+    {"word": "hon", "pos": "isim", "turkish": "canım, tatlım (honey kısaltması)"},
+    {"word": "valentine", "pos": "isim", "turkish": "sevgili, sevgililer günü kartı"},
+    {"word": "jeez", "pos": "ünlem", "turkish": "aman Tanrım, hayret"},
+    {"word": "yo", "pos": "ünlem", "turkish": "selam, hey"},
+    {"word": "oi", "pos": "ünlem", "turkish": "hey, alo"},
+    {"word": "wha", "pos": "ünlem", "turkish": "ne, ha"},
+    {"word": "ay", "pos": "ünlem", "turkish": "evet, ay"},
+    {"word": "goin", "pos": "kısaltma", "turkish": "gidiyor (going)"},
+    {"word": "doin", "pos": "kısaltma", "turkish": "yapıyor (doing)"},
+    {"word": "nothin", "pos": "kısaltma", "turkish": "hiçbir şey (nothing)"},
+    {"word": "somethin", "pos": "kısaltma", "turkish": "bir şey (something)"},
+    {"word": "comin", "pos": "kısaltma", "turkish": "geliyor (coming)"},
+    {"word": "gettin", "pos": "kısaltma", "turkish": "alıyor, oluyor (getting)"},
+    {"word": "talkin", "pos": "kısaltma", "turkish": "konuşuyor (talking)"},
+    {"word": "lookin", "pos": "kısaltma", "turkish": "bakıyor (looking)"},
+    {"word": "fuckin", "pos": "kısaltma", "turkish": "lanet olası (argo, fucking)"},
+    {"word": "splendid", "pos": "sıfat", "turkish": "muhteşem, harika, görkemli"},
+    {"word": "belle", "pos": "isim", "turkish": "güzel kadın, balo güzeli"},
+    {"word": "well-favoured", "pos": "sıfat", "turkish": "hoş görünümlü, yakışıklı"},
+    {"word": "mama", "pos": "isim", "turkish": "anne, anneciğim"},
+    {"word": "mommy", "pos": "isim", "turkish": "anne, anneciğim"},
+    {"word": "papa", "pos": "isim", "turkish": "baba, babacığım"},
+    {"word": "pal", "pos": "isim", "turkish": "arkadaş, dost, ahbap"},
+    {"word": "favour", "pos": "isim", "turkish": "iyilik, lütuf, tercih etmek"},
+    {"word": "exam", "pos": "isim", "turkish": "sınav, imtihan"},
+    {"word": "humor", "pos": "isim", "turkish": "mizah, espri, ruh hali"},
+    {"word": "jewelry", "pos": "isim", "turkish": "mücevher, takı"}
+  ]
+}
 ```

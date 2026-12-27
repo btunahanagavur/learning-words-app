@@ -30,7 +30,8 @@ data class AppSettings(
     val typingQuestions: Boolean = true,
     val backupFolder: String = "",
     val lastBackupAt: Long = 0L,
-    val backupError: String = ""
+    val backupError: String = "",
+    val mlKitOfflineTranslate: Boolean = false
 )
 
 class PrefsStore(
@@ -79,7 +80,8 @@ class PrefsStore(
             typingQuestions = sp.getBoolean(KEY_TYPING_QUESTIONS, true),
             backupFolder = sp.getString(KEY_BACKUP_FOLDER, "").orEmpty(),
             lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
-            backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty()
+            backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty(),
+            mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false)
         )
     }
 
@@ -206,6 +208,11 @@ class PrefsStore(
         _settings.update { it.copy(backupError = message) }
     }
 
+    fun setMlKitOfflineTranslate(enabled: Boolean) {
+        sp.edit().putBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, enabled).apply()
+        _settings.update { it.copy(mlKitOfflineTranslate = enabled) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -227,6 +234,7 @@ class PrefsStore(
         private const val KEY_BACKUP_FOLDER = "backup_folder"
         private const val KEY_LAST_BACKUP_AT = "last_backup_at"
         private const val KEY_BACKUP_ERROR = "backup_error"
+        private const val KEY_MLKIT_OFFLINE_TRANSLATE = "mlkit_offline_translate"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

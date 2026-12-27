@@ -403,5 +403,11 @@ class SnapWordDatabaseMigrationTest {
         val penHit = dict.lookup("pen")
         assertEquals("pen", penHit?.word)
         assertFalse(penHit!!.viaTurkish)
+
+        // Stage 2.1 required probes against patched v3 dictionary
+        listOf("involve", "involves", "require", "provide", "although").forEach { probe ->
+            val hit = dict.lookup(probe)
+            assertTrue("Expected offline hit for '$probe'", hit != null && hit.turkish.isNotBlank())
+        }
     }
 }

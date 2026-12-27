@@ -1,5 +1,6 @@
 package com.vocabolt.desktop.service
 
+import com.snapword.app.data.remote.FreeServerCooldown
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.worker.EnrichExecutor
@@ -24,6 +25,7 @@ class DesktopEnrichScheduler(
     private val initialDelayMs: Long = 15_000L,
     private val errorBackoffMs: Long = 60_000L,
     private val rateLimitCooldownMs: Long = RATE_LIMIT_COOLDOWN_MS,
+    private val sharedCooldown: FreeServerCooldown = FreeServerCooldown.shared,
     private val enrichOne: suspend (WordEntry) -> EnrichStepOutcome = { row ->
         EnrichExecutor.enrichRow(row, repository, prefs.getApiKey(), prefs.getModel())
     }
@@ -35,6 +37,9 @@ class DesktopEnrichScheduler(
     @Volatile
     private var rateLimitedUntilMs: Long = 0L
 
+    private fun remainingCooldownMs(): Long =
+        maxOf((rateLimitedUntilMs - clock()).coerceAtLeast(0L), sharedCooldown.remainingMs())
+
     fun start() {
         if (workerJob?.isActive == true) return
         workerJob = scope.launch(Dispatchers.IO) {
@@ -44,7 +49,7 @@ class DesktopEnrichScheduler(
             if (initialDelayMs > 0L) delay(initialDelayMs)
             while (isActive) {
                 try {
-                    val cooldownRemaining = rateLimitedUntilMs - clock()
+                    val cooldownRemaining = remainingCooldownMs()
                     if (cooldownRemaining > 0L) {
                         val woken = withTimeoutOrNull(cooldownRemaining) { wake.receive() }
                         if (woken != null) includeRecent = includeRecent || woken
@@ -64,7 +69,7 @@ class DesktopEnrichScheduler(
                         }
                     }
 
-                    if (rateLimitedUntilMs - clock() > 0L) {
+                    if (remainingCooldownMs() > 0L) {
                         continue
                     }
 
@@ -115,10 +120,12 @@ class DesktopEnrichScheduler(
 
     fun notifyRateLimited() {
         rateLimitedUntilMs = maxOf(rateLimitedUntilMs, clock() + rateLimitCooldownMs)
+        sharedCooldown.markRateLimited(rateLimitCooldownMs)
     }
 
     fun clearRateLimitCooldown() {
         rateLimitedUntilMs = 0L
+        sharedCooldown.clear()
     }
 
     fun enqueueDeferred(wordId: Long) {
@@ -136,7 +143,7 @@ class DesktopEnrichScheduler(
     }
 
     companion object {
-        const val RATE_LIMIT_COOLDOWN_MS = 10 * 60_000L
+        const val RATE_LIMIT_COOLDOWN_MS = FreeServerCooldown.COOLDOWN_MS
         private const val GRACE_PERIOD_MS = 2 * 60_000L
         private const val BATCH_LIMIT = 10
         private const val SWEEP_INTERVAL_MS = 3 * 60_000L

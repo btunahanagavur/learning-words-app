@@ -357,7 +357,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 dictMeta?.let { meta ->
                     Text(
                         if (meta.error != null) "Sözlük hatası: ${meta.error}"
-                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · sürüm ${meta.version}\nVeri klasörü: ${appState.paths.rootDir.absolutePath}",
+                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · sürüm ${meta.version}\n" +
+                            "Kaynak: Wiktionary (Kaikki.org, CC BY-SA 4.0), WikDict (CC BY-SA 4.0), Tatoeba (CC BY 2.0) · Kapsama: hermitdave/FrequencyWords\n" +
+                            "Veri klasörü: ${appState.paths.rootDir.absolutePath}",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim
                     )
