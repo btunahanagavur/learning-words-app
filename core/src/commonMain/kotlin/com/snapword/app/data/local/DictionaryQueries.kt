@@ -1,0 +1,271 @@
+package com.snapword.app.data.local
+
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.TurkishRanker
+import com.snapword.app.platform.lowercaseTr
+
+interface DictionaryRow {
+    fun getString(index: Int): String
+}
+
+interface DictionarySqlExecutor {
+    fun <T> query(sql: String, args: Array<String> = emptyArray(), mapper: (DictionaryRow) -> T): List<T>
+}
+
+class DictionaryQueries(private val executor: DictionarySqlExecutor) {
+
+    fun getMeta(): DictMeta {
+        val map = mutableMapOf<String, String>()
+        runCatching {
+            executor.query("SELECT k, v FROM meta") { row ->
+                row.getString(0) to row.getString(1)
+            }.forEach { (k, v) -> map[k] = v }
+        }
+        return DictMeta(
+            version = map["version"] ?: "2026.10.2",
+            entryCount = map["entry_count"]?.toIntOrNull() ?: 0,
+            lemmaCount = map["lemma_count"]?.toIntOrNull() ?: 0,
+            trIndexCount = map["tr_index_count"]?.toIntOrNull() ?: 0,
+            exampleCount = map["example_count"]?.toIntOrNull() ?: 0,
+            bilingualExampleCount = map["bilingual_example_count"]?.toIntOrNull() ?: 0,
+            source = map["source"] ?: "Wiktionary (Kaikki.org, CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"
+        )
+    }
+
+    fun lookup(rawQuery: String): DictHit? {
+        val clean = rawQuery.trim()
+        if (clean.isEmpty()) return null
+        val lower = clean.lowercase()
+
+        queryEntry(lower)?.let { return it }
+
+        queryLemma(lower)?.let { base ->
+            queryEntry(base)?.let { return it.copy(matchedFromLemma = lower) }
+        }
+
+        for (stem in candidateStems(lower)) {
+            queryEntry(stem)?.let { return it.copy(matchedFromLemma = lower) }
+        }
+
+        val trFold = SearchFold.fold(clean)
+        queryTrIndex(trFold)?.let { enKey ->
+            queryEntry(enKey)?.let { return it.copy(viaTurkish = true) }
+        }
+
+        return null
+    }
+
+    /** Türkçe bir sözcüğün İngilizce karşılıkları, en olası başta.
+     *  `tr_index` tablosunda `tr_fold` PRIMARY KEY olduğu için tek satır döner; bu yüzden
+     *  diakritik işaretlerini `tr_index` + ham girdiden toplayıp `entries.turkish` üzerinde
+     *  virgül/noktalı virgül sınırlarıyla tüm eşleşenleri tararız. */
+    fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> {
+        val key = SearchFold.fold(rawQuery).trim()
+        if (key.isEmpty()) return emptyList()
+        val trHits = runCatching {
+            executor.query(
+                """
+                SELECT e.word, e.ipa, e.pos, e.turkish, e.example_en, e.example_tr, e.synonyms, e.antonyms
+                FROM tr_index t
+                JOIN entries e ON t.word_lower = e.word_lower
+                WHERE t.tr_fold = ?
+                LIMIT 40
+                """.trimIndent(),
+                arrayOf(key)
+            ) { row -> row.toDictHit(0) }
+        }.getOrDefault(emptyList())
+
+                val canonicalTerms = LinkedHashSet<String>()
+        rawQuery.trim().lowercaseTr().takeIf { it.isNotEmpty() }?.let { canonicalTerms.add(it) }
+        for (hit in trHits) {
+            hit.turkish.split(',', ';').forEach { part ->
+                val cleanPart = part.trim()
+                if (cleanPart.isNotEmpty() && SearchFold.fold(cleanPart) == key) {
+                    canonicalTerms.add(cleanPart.lowercaseTr())
+                }
+            }
+        }
+
+        val entryHits = mutableListOf<DictHit>()
+        for (term in canonicalTerms) {
+            val escaped = term
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            val rows = runCatching {
+                executor.query(
+                    """
+                    SELECT word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
+                    FROM entries
+                    WHERE turkish = ?1
+                       OR turkish LIKE ?2 || ',%' ESCAPE '\'
+                       OR turkish LIKE '%, ' || ?2 ESCAPE '\'
+                       OR turkish LIKE '%, ' || ?2 || ',%' ESCAPE '\'
+                       OR turkish LIKE ?2 || ';%' ESCAPE '\'
+                       OR turkish LIKE '%; ' || ?2 ESCAPE '\'
+                       OR turkish LIKE '%; ' || ?2 || ';%' ESCAPE '\'
+                    LIMIT 60
+                    """.trimIndent(),
+                    arrayOf(term, escaped)
+                ) { row -> row.toDictHit(0) }
+            }.getOrDefault(emptyList())
+            entryHits.addAll(rows)
+        }
+
+        return TurkishRanker.rank(
+            query = rawQuery,
+            hits = trHits + entryHits,
+            limit = limit,
+            word = { it.word },
+            turkish = { it.turkish },
+            hasExample = { it.exampleEn.isNotBlank() }
+        )
+    }
+
+    fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> {
+        val clean = rawPrefix.trim()
+        if (clean.length < 2) return emptyList()
+        val lower = clean.lowercase()
+        val out = LinkedHashMap<String, DictHit>()
+
+        val upper = nextPrefixBound(lower)
+        if (upper != null) {
+            runCatching {
+                executor.query(
+                    """
+                    SELECT word_lower, word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
+                    FROM entries
+                    WHERE word_lower >= ? AND word_lower < ?
+                    ORDER BY LENGTH(word_lower) ASC, word_lower ASC
+                    LIMIT ?
+                    """.trimIndent(),
+                    arrayOf(lower, upper, limit.toString())
+                ) { row -> row.getString(0) to row.toDictHit(1) }
+                    .forEach { (k, hit) -> out[k] = hit }
+            }
+        }
+
+        if (out.size < 2 || clean.any { it in "çğıöşüÇĞİÖŞÜ" }) {
+            val trFold = SearchFold.fold(clean)
+            val trUpper = nextPrefixBound(trFold)
+            if (trUpper != null) {
+                runCatching {
+                    executor.query(
+                        """
+                        SELECT e.word_lower, e.word, e.ipa, e.pos, e.turkish, e.example_en, e.example_tr, e.synonyms, e.antonyms
+                        FROM tr_index t
+                        JOIN entries e ON t.word_lower = e.word_lower
+                        WHERE t.tr_fold >= ? AND t.tr_fold < ?
+                        ORDER BY LENGTH(t.tr_fold) ASC
+                        LIMIT ?
+                        """.trimIndent(),
+                        arrayOf(trFold, trUpper, limit.toString())
+                    ) { row -> row.getString(0) to row.toDictHit(1) }
+                        .forEach { (key, hit) ->
+                            if (out.size < limit && !out.containsKey(key)) out[key] = hit
+                        }
+                }
+            }
+        }
+
+        return out.values.toList()
+    }
+
+    fun spellSuggestions(rawQuery: String, limit: Int = 3): List<DictHit> {
+        val clean = rawQuery.trim().lowercase()
+        if (clean.length < 3 || clean.any { it.isWhitespace() }) return emptyList()
+        val first = clean.substring(0, 1)
+        val upper = nextPrefixBound(first) ?: return emptyList()
+        val minLen = (clean.length - 2).coerceAtLeast(2)
+        val maxLen = clean.length + 2
+        val candidates = runCatching {
+            executor.query(
+                """
+                SELECT word_lower FROM entries
+                WHERE word_lower >= ? AND word_lower < ?
+                  AND LENGTH(word_lower) BETWEEN CAST(? AS INTEGER) AND CAST(? AS INTEGER)
+                  AND INSTR(word_lower, ' ') = 0
+                """.trimIndent(),
+                arrayOf(first, upper, minLen.toString(), maxLen.toString())
+            ) { row -> row.getString(0) }
+        }.getOrDefault(emptyList())
+        return com.snapword.app.domain.SpellSuggester
+            .suggest(clean, candidates, limit)
+            .mapNotNull { queryEntry(it) }
+    }
+
+    private fun queryEntry(wordLower: String): DictHit? =
+        runCatching {
+            executor.query(
+                """
+                SELECT word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
+                FROM entries WHERE word_lower = ? LIMIT 1
+                """.trimIndent(),
+                arrayOf(wordLower)
+            ) { row -> row.toDictHit(0) }.firstOrNull()
+        }.getOrNull()
+
+    private fun queryLemma(formLower: String): String? =
+        runCatching {
+            executor.query(
+                "SELECT lemma_lower FROM lemmas WHERE form_lower = ? LIMIT 1",
+                arrayOf(formLower)
+            ) { row -> row.getString(0) }.firstOrNull()
+        }.getOrNull()
+
+    private fun queryTrIndex(trFold: String): String? =
+        runCatching {
+            executor.query(
+                "SELECT word_lower FROM tr_index WHERE tr_fold = ? LIMIT 1",
+                arrayOf(trFold)
+            ) { row -> row.getString(0) }.firstOrNull()
+        }.getOrNull()
+
+    private fun DictionaryRow.toDictHit(offset: Int): DictHit = DictHit(
+        word = getString(offset),
+        ipa = getString(offset + 1),
+        pos = getString(offset + 2),
+        turkish = getString(offset + 3),
+        exampleEn = getString(offset + 4),
+        exampleTr = getString(offset + 5),
+        synonyms = getString(offset + 6),
+        antonyms = getString(offset + 7)
+    )
+
+    private fun nextPrefixBound(prefix: String): String? {
+        if (prefix.isEmpty()) return null
+        val chars = prefix.toCharArray()
+        for (i in chars.indices.reversed()) {
+            if (chars[i] < Char.MAX_VALUE) {
+                chars[i] = (chars[i].code + 1).toChar()
+                return String(chars, 0, i + 1)
+            }
+        }
+        return null
+    }
+
+    private fun candidateStems(lower: String): List<String> {
+        if (lower.contains(' ') || lower.length < 4) return emptyList()
+        val stems = LinkedHashSet<String>()
+        if (lower.endsWith("ies") && lower.length > 4) stems.add(lower.dropLast(3) + "y")
+        if (lower.endsWith("es") && lower.length > 4) stems.add(lower.dropLast(2))
+        if (lower.endsWith("s") && !lower.endsWith("ss")) stems.add(lower.dropLast(1))
+        if (lower.endsWith("ied") && lower.length > 4) stems.add(lower.dropLast(3) + "y")
+        if (lower.endsWith("ed") && lower.length > 4) {
+            val base = lower.dropLast(2)
+            stems.add(base)
+            stems.add(base + "e")
+            if (base.length >= 3 && base.last() == base[base.length - 2]) stems.add(base.dropLast(1))
+        }
+        if (lower.endsWith("ing") && lower.length > 5) {
+            val base = lower.dropLast(3)
+            stems.add(base)
+            stems.add(base + "e")
+            if (base.length >= 3 && base.last() == base[base.length - 2]) stems.add(base.dropLast(1))
+        }
+        if (lower.endsWith("er") && lower.length > 4) stems.add(lower.dropLast(2))
+        if (lower.endsWith("est") && lower.length > 5) stems.add(lower.dropLast(3))
+        if (lower.endsWith("ly") && lower.length > 4) stems.add(lower.dropLast(2))
+        return stems.toList()
+    }
+}

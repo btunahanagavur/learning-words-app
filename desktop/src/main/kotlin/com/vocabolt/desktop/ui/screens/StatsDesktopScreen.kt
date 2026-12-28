@@ -33,7 +33,9 @@ import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordStatusCounts
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import java.time.LocalDate
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -67,7 +69,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
             // Son 7 gün
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("Son 7 gün", style = MaterialTheme.typography.titleMedium, color = c.text)
-                val today = LocalDate.now()
+                val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
                 val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
                 val trLocale = Locale.forLanguageTag("tr-TR")
                 Row(

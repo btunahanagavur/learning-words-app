@@ -56,7 +56,7 @@ jobs:
           }
 
       - name: Run Core & Desktop Unit Tests
-        run: .\gradlew.bat :core:test :desktop:test --stacktrace
+        run: .\gradlew.bat :core:jvmTest :desktop:test --stacktrace
 
       - name: Build Packaged App & Windows Installers (MSI + EXE)
         shell: pwsh

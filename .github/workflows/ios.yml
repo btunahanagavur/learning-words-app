@@ -34,16 +34,18 @@ jobs:
           xcodebuild -version
           xcrun simctl list devices available | grep -i iphone | head -n 10
 
-      - name: Unpack iOS Offline Dictionary & Build Static Frameworks
+      - name: Unpack iOS Offline Dictionary, Run Core iOS Tests & Build Static Frameworks
         run: |
           ARCH=$(uname -m)
           if [ "$ARCH" = "arm64" ]; then
-            SIM_TASK="IosSimulatorArm64"
+            SIM_TARGET="IosSimulatorArm64"
+            CORE_TEST_TASK=":core:iosSimulatorArm64Test"
           else
-            SIM_TASK="IosX64"
+            SIM_TARGET="IosX64"
+            CORE_TEST_TASK=":core:iosX64Test"
           fi
-          echo "Host arch=$ARCH -> SIM_TASK=$SIM_TASK"
-          ./gradlew :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 ":ui:linkDebugFramework${SIM_TASK}" --stacktrace
+          echo "Host arch=$ARCH -> SIM_TARGET=$SIM_TARGET CORE_TEST_TASK=$CORE_TEST_TASK"
+          ./gradlew "$CORE_TEST_TASK" :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
 
       - name: Archive Unsigned Device IPA
         run: |
@@ -77,7 +79,8 @@ jobs:
                       sys.exit(0)
           sys.exit(1)
           ')
-          echo "Using simulator UDID: $SIM_UDID"
+          SIM_ARCH=$(uname -m)
+          echo "Using simulator UDID: $SIM_UDID (arch=$SIM_ARCH)"
           xcrun simctl boot "$SIM_UDID" || true
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcodebuild build \
@@ -87,6 +90,8 @@ jobs:
             -sdk iphonesimulator \
             -destination "id=$SIM_UDID" \
             -derivedDataPath build/simDerivedData \
+            "ARCHS=$SIM_ARCH" \
+            ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""

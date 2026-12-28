@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "VocaBolt"
-include(":core", ":app", ":desktop", ":ui")
+include(":core", ":core-test", ":app", ":desktop", ":ui")

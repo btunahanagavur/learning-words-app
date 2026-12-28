@@ -128,7 +128,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation(testFixtures(project(":core")))
+    testImplementation(kotlin("test-junit"))
+    testImplementation(project(":core-test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("androidx.room:room-testing:2.7.2")
     testImplementation("androidx.test:core-ktx:1.6.1")

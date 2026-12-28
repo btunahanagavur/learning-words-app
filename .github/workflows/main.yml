@@ -47,7 +47,7 @@ jobs:
               }
           }
           EOF
-          ./gradlew -I "$RUNNER_TEMP/robolectric-mirror.gradle" :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
+          ./gradlew -I "$RUNNER_TEMP/robolectric-mirror.gradle" :core:jvmTest :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
 
       - name: Verify APK Signature
         run: |

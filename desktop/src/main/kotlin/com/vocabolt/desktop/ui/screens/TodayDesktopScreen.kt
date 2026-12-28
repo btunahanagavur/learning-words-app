@@ -70,7 +70,9 @@ import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.components.VbTextButton
 import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import java.time.LocalDate
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -262,7 +264,7 @@ private fun DesktopHomePane(
 @Composable
 private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) {
     val c = VocaTheme.colors
-    val today = LocalDate.now()
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
     val trLocale = Locale.forLanguageTag("tr-TR")
     val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
 

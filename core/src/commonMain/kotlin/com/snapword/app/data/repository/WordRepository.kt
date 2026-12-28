@@ -1,0 +1,918 @@
+package com.snapword.app.data.repository
+
+import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.domain.BackupReview
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.DayActivity
+import com.snapword.app.domain.FilterMode
+import com.snapword.app.domain.ImportStats
+import com.snapword.app.domain.ParsedBackup
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.UpsertResult
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.markedLearned
+import com.snapword.app.domain.requeued
+import com.snapword.app.domain.status
+import com.snapword.app.domain.statusCounts
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.StudySource
+import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.nowMillis
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+
+interface TransactionRunner {
+    suspend fun <T> run(block: suspend () -> T): T
+}
+
+object DirectTransactionRunner : TransactionRunner {
+    override suspend fun <T> run(block: suspend () -> T): T = block()
+}
+
+private data class StatsLists(
+    val mostLooked: List<WordEntry>,
+    val hardest: List<WordEntry>,
+    val allTags: List<String>
+)
+
+private data class StatsReviews(
+    val daily: List<DailyReviewStat>,
+    val creationDays: List<String>,
+    val extraStreakDays: List<String>
+)
+
+class WordRepository(
+    private val store: WordStore,
+    private val txRunner: TransactionRunner = DirectTransactionRunner,
+    private val onWidgetRefresh: () -> Unit = {},
+    private val extraStreakDaysFlow: Flow<List<String>> = flowOf(emptyList())
+) : StudySource {
+    fun observeAllWords(): Flow<List<WordEntry>> = store.observeAllWords()
+
+    fun observeById(id: Long): Flow<WordEntry?> = store.observeById(id)
+
+    fun observeWords(
+        query: String,
+        filter: FilterMode,
+        tag: String?,
+        sort: SortMode
+    ): Flow<List<WordEntry>> {
+        val trimmed = query.trim()
+        val ftsQuery = if (trimmed.isNotEmpty()) SearchFold.toFtsQuery(trimmed) else ""
+        val useFts = ftsQuery.isNotEmpty()
+        val sourceFlow = if (useFts) {
+            store.observeFtsSearch(ftsQuery)
+        } else {
+            store.observeAllWords()
+        }
+
+        val foldQuery = if (!useFts) SearchFold.fold(trimmed) else ""
+        val foldTag = tag?.takeIf { it.isNotBlank() }?.let { SearchFold.fold(it) }
+
+        return sourceFlow.map { list ->
+            val now = nowMillis()
+            val filtered = list.filter { w ->
+                val matchesQuery = useFts || trimmed.isEmpty() ||
+                    SearchFold.buildSearchNorm(w.word, w.turkish, w.note, w.tags, w.synonyms)
+                        .contains(foldQuery)
+                val status = w.status(now)
+                val matchesFilter = when (filter) {
+                    FilterMode.ALL -> true
+                    FilterMode.QUEUED -> status == WordStatus.QUEUED
+                    FilterMode.LEARNING -> status == WordStatus.LEARNING
+                    FilterMode.LEARNED -> status == WordStatus.LEARNED
+                    FilterMode.PAUSED -> status == WordStatus.PAUSED
+                }
+                val matchesTag = foldTag == null ||
+                    w.tagList().any { SearchFold.fold(it) == foldTag }
+                matchesQuery && matchesFilter && matchesTag
+            }
+
+            when (sort) {
+                SortMode.RECENT -> filtered.sortedByDescending { it.updatedAt }
+                SortMode.ALPHABETIC -> filtered.sortedBy { it.word.lowercase() }
+                SortMode.MOST_LOOKED -> filtered.sortedWith(
+                    compareByDescending<WordEntry> { it.lookupCount }.thenByDescending { it.updatedAt }
+                )
+                SortMode.DUE_SOON -> filtered.sortedWith(
+                    compareBy<WordEntry> { it.suspended }.thenBy { it.dueAt }
+                )
+                SortMode.HARDEST -> filtered.sortedWith(
+                    compareByDescending<WordEntry> { it.wrongCount }.thenByDescending { it.lookupCount }
+                )
+            }
+        }.flowOn(Dispatchers.Default)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeStatusCounts(): Flow<WordStatusCounts> = minuteTicker()
+        .flatMapLatest { now ->
+            store.observeAllWords().map { words -> words.statusCounts(now) }
+        }
+        .flowOn(Dispatchers.Default)
+
+    fun observePausedUnseenCount(): Flow<Int> =
+        store.observeAllWords()
+            .map { words -> words.count { it.suspended && it.lastReviewedAt == 0L } }
+            .flowOn(Dispatchers.Default)
+
+    fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> {
+        val countsFlow = observeStatusCounts()
+
+        val listsFlow = combine(
+            store.observeMostLooked(),
+            store.observeHardest(),
+            store.observeNonEmptyTags()
+        ) { mostLooked, hardest, rawTags ->
+            val tags = rawTags.flatMap { WordFormat.tagList(it) }
+                .distinctBy { SearchFold.fold(it) }
+                .sortedBy { SearchFold.fold(it) }
+            StatsLists(
+                mostLooked = mostLooked,
+                hardest = hardest,
+                allTags = tags
+            )
+        }
+
+        val reviewsFlow = combine(
+            store.observeDailyReviewStats(),
+            store.observeWordCreationDays(),
+            extraStreakDaysFlow
+        ) { daily, creationDays, extraStreakDays ->
+            StatsReviews(daily = daily, creationDays = creationDays, extraStreakDays = extraStreakDays)
+        }
+
+        return combine(countsFlow, listsFlow, reviewsFlow) { counts, lists, reviews ->
+            val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            val countsByDay = HashMap<LocalDate, Int>(reviews.daily.size)
+            val activeDays = HashSet<LocalDate>()
+            var totalReviews = 0
+            var correctReviews = 0
+
+            for (row in reviews.daily) {
+                totalReviews += row.total
+                correctReviews += row.correct
+                val day = runCatching { LocalDate.parse(row.day) }.getOrNull() ?: continue
+                countsByDay[day] = row.total
+                activeDays.add(day)
+            }
+            for (dayStr in reviews.creationDays) {
+                runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
+            }
+            // Paket çalışması yalnızca günlük seriyi korur; başka hiçbir günlük sayıyı değiştirmez.
+            for (dayStr in reviews.extraStreakDays) {
+                runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
+            }
+
+            var streakDay = today
+            if (!activeDays.contains(streakDay)) streakDay = streakDay.minus(1, DateTimeUnit.DAY)
+            var streak = 0
+            while (activeDays.contains(streakDay)) {
+                streak++
+                streakDay = streakDay.minus(1, DateTimeUnit.DAY)
+            }
+
+            val start7 = today.minus(6, DateTimeUnit.DAY)
+            val last7 = (0 until 7).map { offset ->
+                val d = start7.plus(offset, DateTimeUnit.DAY)
+                DayActivity(d, countsByDay[d] ?: 0)
+            }
+
+            DashboardStats(
+                total = counts.total,
+                learned = counts.learned,
+                due = counts.queued,
+                streak = streak,
+                todayCount = countsByDay[today] ?: 0,
+                dailyGoal = dailyGoal,
+                totalReviews = totalReviews,
+                correctReviews = correctReviews,
+                last7Days = last7,
+                mostLooked = lists.mostLooked,
+                hardest = lists.hardest,
+                allTags = lists.allTags
+            )
+        }.flowOn(Dispatchers.Default)
+    }
+
+    /** Bugün ilk kez çalışılan kelime sayısı; günlük yeni kelime sınırı buna göre işler. */
+    override suspend fun countIntroducedToday(now: Long): Int =
+        store.observeIntroducedSince(startOfDay(now)).first()
+
+    /** Ana sayfa ve widget için oturum özeti (`dailyNewLimit == 0` sınırsız). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeSessionCounts(size: Int, dailyNewLimit: Int): Flow<SessionCounts> =
+        minuteTicker().flatMapLatest { now ->
+            combine(
+                store.observeDueReviewCount(now),
+                store.observeUnseenCount(now),
+                store.observeIntroducedSince(startOfDay(now))
+            ) { due, unseen, introduced ->
+                val newLeft = SessionPlanner.newLeftToday(dailyNewLimit, introduced)
+                SessionPlanner.counts(due, unseen, newLeft, size)
+            }
+        }
+
+    private fun minuteTicker(): Flow<Long> = flow {
+        while (true) {
+            emit(nowMillis())
+            delay(60_000L)
+        }
+    }
+
+    private fun startOfDay(now: Long): Long {
+        val zone = TimeZone.currentSystemDefault()
+        return Instant.fromEpochMilliseconds(now).toLocalDateTime(zone).date.atStartOfDayIn(zone).toEpochMilliseconds()
+    }
+
+    suspend fun findByWord(word: String): WordEntry? =
+        store.findByWordLower(SearchFold.normalizeKey(word))
+
+    override suspend fun getById(id: Long): WordEntry? = store.getById(id)
+
+    suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long> =
+        store.getPendingWordIds(before, limit)
+
+    suspend fun requeueFailed() = withContext(ioDispatcher) {
+        txRunner.run { store.requeueFailed() }
+    }
+
+    override suspend fun getAllWordsOnce(): List<WordEntry> =
+        store.getAllWordsOnce()
+
+    suspend fun getDueWordsOnce(now: Long = nowMillis()): List<WordEntry> =
+        store.getDueWordsOnce(now)
+
+    suspend fun getRandomWord(excludeId: Long = -1L): WordEntry? =
+        (if (excludeId > 0) store.getRandomWordExcluding(excludeId) else null)
+            ?: store.getAnyRandomWord()
+
+    suspend fun upsertWord(
+        entry: WordEntry,
+        overwriteContent: Boolean = false,
+        incrementLookup: Boolean = true
+    ): UpsertResult = withContext(ioDispatcher) {
+        val result = txRunner.run {
+            val now = nowMillis()
+            val existing = store.findByWordLower(SearchFold.normalizeKey(entry.word))
+            if (existing != null) {
+                val merged = if (overwriteContent) {
+                    WordFormat.mergeWordFields(existing, entry, preferEnrichment = true).copy(
+                        word = entry.word.trim().ifEmpty { existing.word },
+                        note = entry.note.ifBlank { existing.note },
+                        contextSentence = entry.contextSentence.ifBlank { existing.contextSentence },
+                        enrichState = entry.enrichState,
+                        updatedAt = now
+                    )
+                } else {
+                    WordFormat.mergeWordFields(existing, entry, preferEnrichment = false).copy(
+                        note = existing.note.ifBlank { entry.note },
+                        contextSentence = existing.contextSentence.ifBlank { entry.contextSentence },
+                        enrichState = if (existing.enrichState == WordEntry.ENRICH_DONE) existing.enrichState else entry.enrichState,
+                        updatedAt = now
+                    )
+                }
+                val finalEntry = if (incrementLookup) registerLookupOn(merged, now) else merged
+                store.updateWord(finalEntry)
+                UpsertResult(
+                    id = existing.id,
+                    lookupCount = finalEntry.lookupCount,
+                    wasExisting = true,
+                    previous = existing
+                )
+            } else {
+                val fresh = entry.copy(
+                    id = 0L,
+                    word = entry.word.trim(),
+                    learned = false,
+                    suspended = false,
+                    lookupCount = 1,
+                    createdAt = now,
+                    updatedAt = now,
+                    dueAt = now,
+                    srsInterval = 0,
+                    srsEase = Srs.DEFAULT_EASE,
+                    srsReps = 0
+                )
+                val id = store.insertWord(fresh)
+                UpsertResult(id = id, lookupCount = 1, wasExisting = false, previous = null)
+            }
+        }
+        requestWidgetRefresh()
+        result
+    }
+
+    /**
+     * ID-based enrichment write (P0-1):
+     * - Returns null if the row was deleted/undone while enrichment was in-flight (never resurrects).
+     * - Refuses to write if AI returned a different word than the row's word (never overwrites/deletes another entry).
+     * - Only prefers AI enrichment if the row is brand-new and untouched since baseline save.
+     */
+    suspend fun applyEnrichment(
+        baseId: Long,
+        expectedUpdatedAt: Long,
+        ai: WordEntry,
+        isNewRow: Boolean,
+        preferEnrichment: Boolean = true,
+        targetEnrichState: String = WordEntry.ENRICH_DONE
+    ): WordEntry? = withContext(ioDispatcher) {
+        val updated = txRunner.run {
+            val row = store.getById(baseId) ?: return@run null
+            val nextState = if (row.enrichState == WordEntry.ENRICH_DONE) {
+                WordEntry.ENRICH_DONE
+            } else {
+                targetEnrichState
+            }
+            if (SearchFold.normalizeKey(ai.word) != SearchFold.normalizeKey(row.word)) {
+                if (row.enrichState != nextState) {
+                    store.updateWord(row.copy(enrichState = nextState))
+                }
+                return@run row.copy(enrichState = nextState)
+            }
+            val untouched = isNewRow && row.updatedAt == expectedUpdatedAt
+            val merged = WordFormat.mergeWordFields(
+                base = row,
+                enrichment = ai,
+                preferEnrichment = preferEnrichment && untouched
+            ).copy(
+                id = row.id,
+                word = row.word,
+                note = row.note,
+                contextSentence = row.contextSentence.ifBlank { ai.contextSentence },
+                updatedAt = row.updatedAt,
+                enrichState = nextState
+            )
+            store.updateWord(merged)
+            merged
+        }
+        if (updated != null) requestWidgetRefresh()
+        updated
+    }
+
+    /**
+     * Explicit user refresh on a specific row ID (P0-2):
+     * Merges non-blank fields without wiping CEFR/IPA/examples, incrementing lookupCount, or resetting SRS/learned.
+     */
+    suspend fun applyRefresh(
+        wordId: Long,
+        fresh: WordEntry,
+        preferEnrichment: Boolean,
+        targetEnrichState: String = WordEntry.ENRICH_DONE
+    ): WordEntry? = withContext(ioDispatcher) {
+        val updated = txRunner.run {
+            val row = store.getById(wordId) ?: return@run null
+            if (SearchFold.normalizeKey(fresh.word) != SearchFold.normalizeKey(row.word)) {
+                return@run row
+            }
+            val nextState = if (row.enrichState == WordEntry.ENRICH_DONE) {
+                WordEntry.ENRICH_DONE
+            } else {
+                targetEnrichState
+            }
+            val merged = WordFormat.mergeWordFields(row, fresh, preferEnrichment = preferEnrichment).copy(
+                id = row.id,
+                word = row.word,
+                note = row.note,
+                contextSentence = row.contextSentence.ifBlank { fresh.contextSentence },
+                learned = row.learned,
+                suspended = row.suspended,
+                lookupCount = row.lookupCount,
+                srsInterval = row.srsInterval,
+                srsEase = row.srsEase,
+                srsReps = row.srsReps,
+                dueAt = row.dueAt,
+                lastReviewedAt = row.lastReviewedAt,
+                correctCount = row.correctCount,
+                wrongCount = row.wrongCount,
+                enrichState = nextState,
+                updatedAt = nowMillis()
+            )
+            store.updateWord(merged)
+            merged
+        }
+        if (updated != null) requestWidgetRefresh()
+        updated
+    }
+
+    suspend fun insertManualIfAbsent(entry: WordEntry): Boolean = withContext(ioDispatcher) {
+        val inserted = txRunner.run {
+            val key = SearchFold.normalizeKey(entry.word)
+            if (store.findByWordLower(key) != null) return@run false
+            val now = nowMillis()
+            val fresh = entry.copy(
+                id = 0L,
+                word = entry.word.trim(),
+                learned = false,
+                suspended = false,
+                lookupCount = 1,
+                createdAt = now,
+                updatedAt = now,
+                dueAt = now,
+                srsInterval = 0,
+                srsEase = Srs.DEFAULT_EASE,
+                srsReps = 0
+            )
+            store.insertWord(fresh)
+            true
+        }
+        if (inserted) requestWidgetRefresh()
+        inserted
+    }
+
+    suspend fun markEnrichState(id: Long, state: String) = withContext(ioDispatcher) {
+        txRunner.run {
+            val row = store.getById(id) ?: return@run
+            if (row.enrichState != state) {
+                store.updateWord(row.copy(enrichState = state))
+            }
+        }
+    }
+
+    suspend fun registerLookup(id: Long): UpsertResult? = withContext(ioDispatcher) {
+        val result = txRunner.run {
+            val existing = store.getById(id) ?: return@run null
+            val updated = registerLookupOn(existing, nowMillis())
+            store.updateWord(updated)
+            UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
+        }
+        if (result != null) requestWidgetRefresh()
+        result
+    }
+
+    private fun registerLookupOn(e: WordEntry, now: Long): WordEntry {
+        val penalize = e.srsInterval > 0 && e.dueAt > now
+        return if (penalize) {
+            val softened = maxOf(1, e.srsInterval / 2)
+            e.copy(
+                lookupCount = e.lookupCount + 1,
+                updatedAt = now,
+                srsInterval = softened,
+                srsReps = maxOf(1, e.srsReps - 1),
+                learned = softened >= Srs.LEARNED_THRESHOLD_DAYS,
+                dueAt = now,
+                srsEase = (e.srsEase - 0.1).coerceAtLeast(1.3)
+            )
+        } else {
+            e.copy(
+                lookupCount = e.lookupCount + 1,
+                updatedAt = now,
+                dueAt = minOf(e.dueAt, now)
+            )
+        }
+    }
+
+    suspend fun updateWordContent(entry: WordEntry): Boolean = withContext(ioDispatcher) {
+        val ok = txRunner.run {
+            val other = store.findByWordLower(SearchFold.normalizeKey(entry.word))
+            if (other != null && other.id != entry.id) return@run false
+            val current = store.getById(entry.id) ?: return@run false
+            val merged = current.copy(
+                word = entry.word.trim(),
+                phonetic = entry.phonetic.trim(),
+                partOfSpeech = entry.partOfSpeech.trim(),
+                turkish = entry.turkish.trim(),
+                exampleEn = entry.exampleEn.trim(),
+                exampleTr = entry.exampleTr.trim(),
+                synonyms = entry.synonyms.trim(),
+                antonyms = entry.antonyms.trim(),
+                level = entry.level.trim(),
+                note = entry.note.trim(),
+                tags = entry.tags.trim(),
+                contextSentence = entry.contextSentence.trim(),
+                updatedAt = nowMillis()
+            )
+            store.updateWord(merged)
+            true
+        }
+        if (ok) requestWidgetRefresh()
+        ok
+    }
+
+    suspend fun setLearned(id: Long, learned: Boolean) = withContext(ioDispatcher) {
+        val changed = txRunner.run {
+            val e = store.getById(id) ?: return@run false
+            val now = nowMillis()
+            val updated = if (learned) e.markedLearned(now) else e.requeued(now)
+            store.updateWord(updated)
+            true
+        }
+        if (changed) requestWidgetRefresh()
+    }
+
+    suspend fun setSuspended(id: Long, suspended: Boolean) = withContext(ioDispatcher) {
+        val changed = txRunner.run {
+            val e = store.getById(id) ?: return@run false
+            store.updateWord(e.copy(suspended = suspended, updatedAt = nowMillis()))
+            true
+        }
+        if (changed) requestWidgetRefresh()
+    }
+
+    suspend fun requeueWords(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = nowMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.requeued(now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun markWordsLearned(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = nowMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.markedLearned(now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun pauseWords(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = nowMillis()
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.updateWord(e.copy(suspended = true, updatedAt = now))
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun requeuePausedUnseen(): List<WordEntry> = withContext(ioDispatcher) {
+        val snapshots = txRunner.run {
+            val now = nowMillis()
+            val targets = store.getAllWordsOnce().filter { it.suspended && it.lastReviewedAt == 0L }
+            for (e in targets) {
+                store.updateWord(e.requeued(now))
+            }
+            targets
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun addTagToWords(ids: Collection<Long>, tag: String): List<Pair<Long, String>> = withContext(ioDispatcher) {
+        val cleanTag = tag.trim()
+        if (ids.isEmpty() || cleanTag.isEmpty()) return@withContext emptyList()
+        val snapshots = txRunner.run {
+            val now = nowMillis()
+            val prev = ArrayList<Pair<Long, String>>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                val mergedTags = WordFormat.mergeTags(e.tags, cleanTag)
+                if (mergedTags != e.tags) {
+                    prev.add(e.id to e.tags)
+                    store.updateWord(e.copy(tags = mergedTags, updatedAt = now))
+                }
+            }
+            prev
+        }
+        if (snapshots.isNotEmpty()) requestWidgetRefresh()
+        snapshots
+    }
+
+    suspend fun deleteWords(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
+        if (ids.isEmpty()) return@withContext emptyList()
+        val deleted = txRunner.run {
+            val prev = ArrayList<WordEntry>(ids.size)
+            for (id in ids.distinct()) {
+                val e = store.getById(id) ?: continue
+                prev.add(e)
+                store.deleteWordById(id)
+            }
+            prev
+        }
+        if (deleted.isNotEmpty()) requestWidgetRefresh()
+        deleted
+    }
+
+    /** Yalnızca SRS/tekrar/durum alanlarını geri yükler; aradaki metin/not/zenginleştirme ve yeni tekrarları ezmez. */
+    suspend fun restoreReviewStates(snapshots: List<WordEntry>): Int = withContext(ioDispatcher) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
+            for (prev in snapshots) {
+                val row = store.getById(prev.id) ?: continue
+                if (row.lastReviewedAt != prev.lastReviewedAt) continue
+                store.updateWord(
+                    row.copy(
+                        suspended = prev.suspended,
+                        learned = prev.learned,
+                        srsInterval = prev.srsInterval,
+                        srsEase = prev.srsEase,
+                        srsReps = prev.srsReps,
+                        dueAt = prev.dueAt,
+                        lastReviewedAt = prev.lastReviewedAt,
+                        updatedAt = prev.updatedAt
+                    )
+                )
+                count++
+            }
+            count
+        }
+        if (restored > 0) requestWidgetRefresh()
+        restored
+    }
+
+    suspend fun restoreTags(snapshots: List<Pair<Long, String>>): Int = withContext(ioDispatcher) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
+            for ((id, prevTags) in snapshots) {
+                val row = store.getById(id) ?: continue
+                store.updateWord(row.copy(tags = prevTags))
+                count++
+            }
+            count
+        }
+        if (restored > 0) requestWidgetRefresh()
+        restored
+    }
+
+    suspend fun restoreDeletedWords(snapshots: List<WordEntry>): Int = withContext(ioDispatcher) {
+        if (snapshots.isEmpty()) return@withContext 0
+        val restored = txRunner.run {
+            var count = 0
+            for (prev in snapshots) {
+                if (store.findByWordLower(SearchFold.normalizeKey(prev.word)) != null) continue
+                store.upsertRestore(prev)
+                count++
+            }
+            count
+        }
+        if (restored > 0) requestWidgetRefresh()
+        restored
+    }
+
+    fun observeAllWordIds(): Flow<Set<Long>> =
+        store.observeAllWords().map { list -> list.mapTo(HashSet()) { it.id } }
+
+    override suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(ioDispatcher) {
+        val updated = txRunner.run {
+            val now = nowMillis()
+            // Kelime bu arada silindiyse sahipsiz inceleme kaydı oluşturma
+            val current = store.getById(entry.id) ?: return@run entry
+            val r = Srs.schedule(current, grade, now)
+            val correct = grade != Srs.Grade.AGAIN
+            val next = current.copy(
+                srsInterval = r.interval,
+                srsEase = r.ease,
+                srsReps = r.reps,
+                dueAt = r.dueAt,
+                learned = r.learned,
+                lastReviewedAt = now,
+                correctCount = current.correctCount + if (correct) 1 else 0,
+                wrongCount = current.wrongCount + if (correct) 0 else 1
+            )
+            store.updateWord(next)
+            store.insertReview(
+                ReviewRecord(
+                    wordId = entry.id,
+                    reviewedAt = now,
+                    correct = correct,
+                    kind = "review",
+                    grade = grade.name,
+                    prevInterval = current.srsInterval,
+                    ease = current.srsEase
+                )
+            )
+            next
+        }
+        requestWidgetRefresh()
+        updated
+    }
+
+    suspend fun undoReview(previous: WordEntry) = withContext(ioDispatcher) {
+        txRunner.run {
+            // Yalnızca SRS alanlarını geri al; aradaki düzenleme ve AI içeriği korunur
+            val row = store.getById(previous.id) ?: return@run
+            store.updateWord(
+                row.copy(
+                    learned = previous.learned,
+                    srsInterval = previous.srsInterval,
+                    srsEase = previous.srsEase,
+                    srsReps = previous.srsReps,
+                    dueAt = previous.dueAt,
+                    lastReviewedAt = previous.lastReviewedAt,
+                    correctCount = previous.correctCount,
+                    wrongCount = previous.wrongCount
+                )
+            )
+            store.deleteLatestReviewForWord(previous.id)
+        }
+        requestWidgetRefresh()
+    }
+
+    suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(ioDispatcher) {
+        txRunner.run {
+            if (store.getById(wordId) == null) return@run
+            if (correct) store.incrementCorrect(wordId) else store.incrementWrong(wordId)
+            store.insertReview(
+                ReviewRecord(
+                    wordId = wordId,
+                    reviewedAt = nowMillis(),
+                    correct = correct,
+                    kind = kind
+                )
+            )
+        }
+    }
+
+    suspend fun undoPracticeAnswer(wordId: Long, wasCorrect: Boolean) = withContext(ioDispatcher) {
+        txRunner.run {
+            if (wasCorrect) store.decrementCorrect(wordId) else store.decrementWrong(wordId)
+            store.deleteLatestReviewForWord(wordId)
+        }
+    }
+
+    suspend fun deleteWord(id: Long) = withContext(ioDispatcher) {
+        txRunner.run {
+            store.deleteWordById(id)
+        }
+        requestWidgetRefresh()
+    }
+
+    suspend fun restoreWord(entry: WordEntry) = withContext(ioDispatcher) {
+        txRunner.run {
+            store.upsertRestore(entry)
+        }
+        requestWidgetRefresh()
+    }
+
+    suspend fun importWords(entries: List<WordEntry>): ImportStats = withContext(ioDispatcher) {
+        var added = 0
+        var updated = 0
+        var skipped = 0
+        val now = nowMillis()
+        val existingByKey = store.getAllWordsOnce()
+            .associateByTo(HashMap()) { SearchFold.normalizeKey(it.word) }
+
+        for (chunk in entries.chunked(200)) {
+            txRunner.run {
+                for (incoming in chunk) {
+                    val cleanWord = incoming.word.trim()
+                    val cleanTr = incoming.turkish.trim()
+                    if (cleanWord.isEmpty() || cleanTr.isEmpty()) {
+                        skipped++
+                        continue
+                    }
+                    val key = SearchFold.normalizeKey(cleanWord)
+                    val existingEntity = existingByKey[key]
+                    if (existingEntity == null) {
+                        val freshEntity = incoming.copy(
+                            id = 0L,
+                            word = cleanWord,
+                            turkish = cleanTr,
+                            createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
+                            updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
+                            dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
+                        )
+                        val id = store.insertWord(freshEntity)
+                        existingByKey[key] = freshEntity.copy(id = id)
+                        added++
+                    } else {
+                        val existing = existingEntity
+                        val mergedEnrichState = if (
+                            existing.enrichState == WordEntry.ENRICH_DONE ||
+                            incoming.enrichState == WordEntry.ENRICH_DONE
+                        ) {
+                            WordEntry.ENRICH_DONE
+                        } else {
+                            existing.enrichState
+                        }
+                        val textMerged = WordFormat.mergeWordFields(existing, incoming, preferEnrichment = false).copy(
+                            note = existing.note.ifBlank { incoming.note },
+                            contextSentence = existing.contextSentence.ifBlank { incoming.contextSentence },
+                            enrichState = mergedEnrichState,
+                            updatedAt = maxOf(existing.updatedAt, incoming.updatedAt)
+                        )
+                        val takeProgress = incoming.lastReviewedAt > existing.lastReviewedAt ||
+                            (incoming.lastReviewedAt == existing.lastReviewedAt && incoming.srsInterval > existing.srsInterval)
+                        val merged = if (!takeProgress) {
+                            textMerged
+                        } else {
+                            textMerged.copy(
+                                learned = incoming.learned,
+                                suspended = incoming.suspended,
+                                srsInterval = incoming.srsInterval,
+                                srsEase = incoming.srsEase,
+                                srsReps = incoming.srsReps,
+                                dueAt = incoming.dueAt,
+                                lastReviewedAt = incoming.lastReviewedAt,
+                                correctCount = maxOf(existing.correctCount, incoming.correctCount),
+                                wrongCount = maxOf(existing.wrongCount, incoming.wrongCount),
+                                lookupCount = maxOf(existing.lookupCount, incoming.lookupCount)
+                            )
+                        }
+                        val mergedEntity = merged
+                        store.updateWord(mergedEntity)
+                        existingByKey[key] = mergedEntity
+                        updated++
+                    }
+                }
+            }
+        }
+        requestWidgetRefresh()
+        ImportStats(added = added, updated = updated, skipped = skipped)
+    }
+
+    suspend fun getBackupReviewsOnce(): List<BackupReview> = withContext(ioDispatcher) {
+        val wordById = store.getAllWordsOnce().associate { it.id to it.word }
+        store.getAllReviewsOnce().mapNotNull { r ->
+            val word = wordById[r.wordId] ?: return@mapNotNull null
+            BackupReview(
+                word = word,
+                reviewedAt = r.reviewedAt,
+                correct = r.correct,
+                kind = r.kind,
+                grade = r.grade,
+                prevInterval = r.prevInterval,
+                ease = r.ease
+            )
+        }
+    }
+
+    suspend fun importBackup(backup: ParsedBackup): ImportStats = withContext(ioDispatcher) {
+        val wordStats = importWords(backup.words)
+        if (backup.reviews.isEmpty()) return@withContext wordStats
+
+        val idByKey = store.getAllWordsOnce().associate { SearchFold.normalizeKey(it.word) to it.id }
+        val seen = HashSet<Triple<Long, Long, String>>()
+        var reviewsAdded = 0
+
+        for (chunk in backup.reviews.chunked(200)) {
+            txRunner.run {
+                for (rev in chunk) {
+                    val wordId = idByKey[SearchFold.normalizeKey(rev.word)] ?: continue
+                    if (rev.reviewedAt <= 0L) continue
+                    val kind = rev.kind.ifBlank { "review" }
+                    if (!seen.add(Triple(wordId, rev.reviewedAt, kind))) continue
+                    if (store.countMatchingReview(wordId, rev.reviewedAt, kind) > 0) continue
+                    val ease = rev.ease.takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
+                    store.insertReview(
+                        ReviewRecord(
+                            wordId = wordId,
+                            reviewedAt = rev.reviewedAt,
+                            correct = rev.correct,
+                            kind = kind,
+                            grade = rev.grade,
+                            prevInterval = rev.prevInterval.coerceAtLeast(0),
+                            ease = ease
+                        )
+                    )
+                    reviewsAdded++
+                }
+            }
+        }
+        wordStats.copy(reviewsAdded = reviewsAdded)
+    }
+
+    private fun requestWidgetRefresh() {
+        runCatching { onWidgetRefresh() }
+    }
+}
