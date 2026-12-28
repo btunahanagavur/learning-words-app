@@ -3,6 +3,7 @@ package com.snapword.app.domain.study
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.platform.nowMillis
 
 /**
  * Günlük oturum denetleyicisinin (DailySessionController) bir kelime paketini çalıştırması için StudySource adaptörü.
@@ -11,7 +12,7 @@ class PackStudySource(
     private val packRepository: PackRepository,
     val packId: Long,
     val practiceMode: Boolean = false,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = { nowMillis() }
 ) : StudySource {
 
     override suspend fun getAllWordsOnce(): List<WordEntry> =

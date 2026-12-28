@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.BetaInteropApi::class)
+
 package com.snapword.app.platform
 
 import kotlinx.coroutines.CoroutineDispatcher

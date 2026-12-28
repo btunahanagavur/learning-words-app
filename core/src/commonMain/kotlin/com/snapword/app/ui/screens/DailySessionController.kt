@@ -13,6 +13,7 @@ import com.snapword.app.domain.study.SessionItem
 import com.snapword.app.domain.study.SessionPlanner
 import com.snapword.app.domain.study.StudySource
 import com.snapword.app.domain.study.Verdict
+import com.snapword.app.platform.nowMillis
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -58,7 +59,7 @@ class DailySessionController(
     private val scope: CoroutineScope,
     private val repository: WordRepository,
     private val config: () -> SessionConfig,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = { nowMillis() },
     private val random: Random = Random.Default,
     autoStart: Boolean = true
 ) {

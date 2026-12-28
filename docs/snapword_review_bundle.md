@@ -1,4 +1,4 @@
-# VocaBolt (Android v5.1 & Windows PC v1.0) — Architecture & Core Source Bundle
+# VocaBolt (Android v5.1, Windows PC v1.0 & iOS v1.0) — Architecture & Core Source Bundle
 
 > Bu dosya yalnızca mimari inceleme için çekirdek kaynak kodlarını içerir.
 > `app/debug.keystore`, `local.properties` ve ikili sözlük verisi (`snapword_dict.db.bin`) hariç tutulmuştur.
@@ -7,6 +7,8 @@
 - `settings.gradle.kts`
 - `build.gradle.kts`
 - `core/build.gradle.kts`
+- `core-test/build.gradle.kts`
+- `ui/build.gradle.kts`
 - `app/build.gradle.kts`
 - `desktop/build.gradle.kts`
 - `app/src/main/AndroidManifest.xml`
@@ -16,56 +18,93 @@
 - `app/src/main/res/xml/backup_rules.xml`
 - `app/src/main/res/xml/data_extraction_rules.xml`
 - `app/proguard-rules.pro`
-- `core/src/main/kotlin/com/snapword/app/design/DesignTokens.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/AppLanguage.kt`
-- `core/src/main/kotlin/com/snapword/app/i18n/AppStrings.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/WordEntry.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/WordStatus.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/FunctionWords.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/Srs.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/SearchFold.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/TurkishRanker.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/WordFormat.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/JsonExt.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/TextTokenizer.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/CopiedText.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/SpellSuggester.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/PackModels.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/PackTextParser.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/BackupManager.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/study/StudyModels.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/study/StudySource.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/study/PackStudySource.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/study/SessionPlanner.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/study/ClozeBuilder.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/study/AnswerChecker.kt`
-- `core/src/main/kotlin/com/snapword/app/domain/study/QuestionFactory.kt`
-- `core/src/main/kotlin/com/snapword/app/data/local/DictModels.kt`
-- `core/src/main/kotlin/com/snapword/app/data/local/DictionaryQueries.kt`
-- `core/src/main/kotlin/com/snapword/app/data/local/WordStore.kt`
-- `core/src/main/kotlin/com/snapword/app/data/local/PackStore.kt`
-- `core/src/main/kotlin/com/snapword/app/data/repository/WordRepository.kt`
-- `core/src/main/kotlin/com/snapword/app/data/repository/PackRepository.kt`
-- `core/src/main/kotlin/com/snapword/app/data/repository/TranslationPipeline.kt`
-- `core/src/main/kotlin/com/snapword/app/data/remote/ModelCatalog.kt`
-- `core/src/main/kotlin/com/snapword/app/data/remote/HttpClientFactory.kt`
-- `core/src/main/kotlin/com/snapword/app/data/remote/OkHttpExt.kt`
-- `core/src/main/kotlin/com/snapword/app/data/remote/FreeServerCooldown.kt`
-- `core/src/main/kotlin/com/snapword/app/data/remote/GeminiTranslator.kt`
-- `core/src/main/kotlin/com/snapword/app/data/remote/FreeTranslator.kt`
-- `core/src/main/kotlin/com/snapword/app/worker/EnrichExecutor.kt`
-- `core/src/main/kotlin/com/snapword/app/ui/screens/DailySessionController.kt`
-- `core/src/main/kotlin/com/snapword/app/ui/popup/LookupController.kt`
-- `core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
-- `core/src/testFixtures/kotlin/com/snapword/app/data/local/PackStoreContractTest.kt`
-- `core/src/test/kotlin/com/snapword/app/CopiedTextTest.kt`
-- `core/src/test/kotlin/com/snapword/app/SpellSuggesterTest.kt`
-- `core/src/test/kotlin/com/snapword/app/WordStatusTest.kt`
-- `core/src/test/kotlin/com/snapword/app/FunctionWordsAndBulkTest.kt`
-- `core/src/test/kotlin/com/snapword/app/DesignTokensTest.kt`
-- `core/src/test/kotlin/com/snapword/app/I18nCatalogTest.kt`
-- `core/src/test/kotlin/com/snapword/app/PackTextParserTest.kt`
-- `core/src/test/kotlin/com/snapword/app/PackStudySessionTest.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/design/DesignTokens.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/platform/Platform.kt`
+- `core/src/jvmMain/kotlin/com/snapword/app/platform/Platform.jvm.kt`
+- `core/src/iosMain/kotlin/com/snapword/app/platform/Platform.ios.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/AppLanguage.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/i18n/AppStrings.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/WordEntry.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/WordStatus.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/FunctionWords.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/Srs.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/SearchFold.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/TurkishRanker.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/WordFormat.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/JsonExt.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/TextTokenizer.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/CopiedText.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/SpellSuggester.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/PackModels.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/PackTextParser.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/BackupManager.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/study/StudyModels.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/study/StudySource.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/study/PackStudySource.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/study/SessionPlanner.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/study/ClozeBuilder.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/study/AnswerChecker.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/domain/study/QuestionFactory.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/local/DictModels.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/local/DictionaryQueries.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/local/WordStore.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/local/PackStore.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/repository/WordRepository.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/repository/PackRepository.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/repository/TranslationPipeline.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/remote/ModelCatalog.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/remote/HttpTransport.kt`
+- `core/src/jvmMain/kotlin/com/snapword/app/data/remote/HttpClientFactory.kt`
+- `core/src/jvmMain/kotlin/com/snapword/app/data/remote/OkHttpTransport.kt`
+- `core/src/iosMain/kotlin/com/snapword/app/data/remote/IosHttpTransport.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/remote/OkHttpExt.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/remote/FreeServerCooldown.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/remote/GeminiTranslator.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/data/remote/FreeTranslator.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/worker/EnrichExecutor.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/ui/screens/DailySessionController.kt`
+- `core/src/commonMain/kotlin/com/snapword/app/ui/popup/LookupController.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/BackupManagerVocaboltTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/CopiedTextTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/SpellSuggesterTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/WordStatusTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/FunctionWordsAndBulkTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/DesignTokensTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/I18nCatalogTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/PackTextParserTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/PackStudySessionTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/PlatformParityTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/study/StudyEngineTest.kt`
+- `core/src/commonTest/kotlin/com/snapword/app/TranslationPipelineSentenceTest.kt`
+- `core/src/jvmTest/kotlin/com/snapword/app/CoreNoAndroidImportsTest.kt`
+- `core/src/jvmTest/kotlin/com/snapword/app/GeminiTranslatorTest.kt`
+- `core-test/src/commonMain/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
+- `core-test/src/commonMain/kotlin/com/snapword/app/data/local/PackStoreContractTest.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/theme/VocaIosTheme.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/components/VbComponents.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/IosUiContracts.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/VocaBoltIosApp.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/TodayScreen.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/LookupSheet.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/LibraryScreen.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/PacksScreen.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/StatsScreen.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/SettingsScreen.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/data/IosDatabase.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/data/IosOfflineDictionary.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosSecretStore.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosPrefsStore.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosSpeaker.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosReminderScheduler.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosClipboard.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosBackupService.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/IosAppController.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/MainViewController.kt`
+- `ui/src/iosTest/kotlin/com/vocabolt/ui/IosWordStoreContractTest.kt`
+- `ui/src/iosTest/kotlin/com/vocabolt/ui/IosPackStoreContractTest.kt`
+- `iosApp/iosApp/VocaBoltApp.swift`
+- `iosApp/iosApp/Info.plist`
+- `iosApp/iosApp.xcodeproj/project.pbxproj`
 - `app/src/main/java/com/snapword/app/SnapWordApp.kt`
 - `app/src/main/java/com/snapword/app/di/AppContainer.kt`
 - `app/src/main/java/com/snapword/app/util/CrashLog.kt`
@@ -150,6 +189,7 @@
 - `desktop/src/test/kotlin/com/vocabolt/desktop/SingleInstanceGuardTest.kt`
 - `desktop/src/test/kotlin/com/vocabolt/desktop/platform/FrameHitTestTest.kt`
 - `.github/workflows/desktop-windows.yml`
+- `.github/workflows/ios.yml`
 - `.github/workflows/main.yml`
 - `tools/dict_coverage.py`
 - `tools/gen_i18n.py`
@@ -175,7 +215,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "VocaBolt"
-include(":core", ":app", ":desktop")
+include(":core", ":core-test", ":app", ":desktop", ":ui")
 ```
 
 ## `build.gradle.kts`
@@ -197,33 +237,142 @@ plugins {
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin("jvm")
+    id("org.jetbrains.kotlin.multiplatform")
     id("org.jetbrains.kotlin.plugin.serialization")
-    id("java-test-fixtures")
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
 }
 
 kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+    iosArm64()
+    iosSimulatorArm64()
+    iosX64()
+
+    sourceSets {
+        commonMain.dependencies {
+            api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+            api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
+        }
+        jvmMain.dependencies {
+            api("com.squareup.okhttp3:okhttp:4.12.0")
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+        }
+        jvmTest.dependencies {
+            implementation(kotlin("test-junit"))
+            implementation("junit:junit:4.13.2")
+        }
+    }
+}
+```
+
+## `core-test/build.gradle.kts`
+```gradle
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    id("org.jetbrains.kotlin.multiplatform")
+}
+
+kotlin {
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+    iosArm64()
+    iosSimulatorArm64()
+    iosX64()
+
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":core"))
+            api(kotlin("test"))
+            api(kotlin("test-annotations-common"))
+            api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+            api("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+        }
+        jvmMain.dependencies {
+            api(kotlin("test-junit"))
+        }
+    }
+}
+```
+
+## `ui/build.gradle.kts`
+```gradle
+import java.util.zip.GZIPInputStream
+
+plugins {
+    id("org.jetbrains.kotlin.multiplatform")
+    id("org.jetbrains.compose")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+kotlin {
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64(),
+        iosX64()
+    ).forEach { target ->
+        target.binaries.framework {
+            baseName = "VocaBoltUi"
+            isStatic = true
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project(":core"))
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(compose.ui)
+            implementation(compose.components.resources)
+            implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
+        }
+        iosMain.dependencies {
+            implementation("androidx.sqlite:sqlite-bundled:2.6.2")
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+        }
+        iosTest.dependencies {
+            implementation(project(":core-test"))
+        }
     }
 }
 
-dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "com.vocabolt.ui.resources"
+    generateResClass = always
+}
 
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
-
-    testFixturesImplementation("junit:junit:4.13.2")
-    testFixturesImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
-    testFixturesImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+val unpackIosDictionary = tasks.register("unpackIosDictionary") {
+    val srcFile = rootProject.file("app/src/main/assets/snapword_dict.db.bin")
+    val outFile = rootProject.file("iosApp/iosApp/Resources/snapword_dict.db")
+    inputs.file(srcFile)
+    outputs.file(outFile)
+    doLast {
+        outFile.parentFile.mkdirs()
+        GZIPInputStream(srcFile.inputStream().buffered()).use { input ->
+            outFile.outputStream().buffered().use { output ->
+                input.copyTo(output)
+            }
+        }
+        logger.lifecycle("Unpacked iOS offline dictionary: ${outFile.absolutePath} (${outFile.length()} bytes)")
+    }
 }
 ```
 
@@ -359,7 +508,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation(testFixtures(project(":core")))
+    testImplementation(kotlin("test-junit"))
+    testImplementation(project(":core-test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("androidx.room:room-testing:2.7.2")
     testImplementation("androidx.test:core-ktx:1.6.1")
@@ -422,8 +572,9 @@ dependencies {
     implementation("net.java.dev.jna:jna-platform:5.19.1")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation(kotlin("test-junit"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
-    testImplementation(testFixtures(project(":core")))
+    testImplementation(project(":core-test"))
 }
 
 compose.desktop {
@@ -672,7 +823,7 @@ compose.desktop {
 -keep class com.snapword.app.ui.popup.SnapWordTileService { *; }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/design/DesignTokens.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/design/DesignTokens.kt`
 ```kotlin
 package com.snapword.app.design
 
@@ -782,11 +933,93 @@ object DesignTokens {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/AppLanguage.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/platform/Platform.kt`
+```kotlin
+package com.snapword.app.platform
+
+import kotlinx.coroutines.CoroutineDispatcher
+
+expect fun nowMillis(): Long
+
+expect fun String.lowercaseTr(): String
+
+expect fun String.toNfkc(): String
+
+expect fun defaultSystemLanguageCode(): String
+
+expect val ioDispatcher: CoroutineDispatcher
+```
+
+## `core/src/jvmMain/kotlin/com/snapword/app/platform/Platform.jvm.kt`
+```kotlin
+package com.snapword.app.platform
+
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import java.text.Normalizer
+import java.util.Locale
+
+private val TR_LOCALE: Locale = Locale.forLanguageTag("tr-TR")
+
+actual fun nowMillis(): Long = System.currentTimeMillis()
+
+actual fun String.lowercaseTr(): String = this.lowercase(TR_LOCALE)
+
+actual fun String.toNfkc(): String = Normalizer.normalize(this, Normalizer.Form.NFKC)
+
+actual fun defaultSystemLanguageCode(): String = Locale.getDefault().language
+
+actual val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+```
+
+## `core/src/iosMain/kotlin/com/snapword/app/platform/Platform.ios.kt`
+```kotlin
+@file:OptIn(kotlinx.cinterop.BetaInteropApi::class)
+
+package com.snapword.app.platform
+
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import platform.Foundation.NSDate
+import platform.Foundation.NSLocale
+import platform.Foundation.NSString
+import platform.Foundation.create
+import platform.Foundation.preferredLanguages
+import platform.Foundation.precomposedStringWithCompatibilityMapping
+import platform.Foundation.timeIntervalSince1970
+
+actual fun nowMillis(): Long = (NSDate().timeIntervalSince1970 * 1000.0).toLong()
+
+actual fun String.lowercaseTr(): String {
+    if (isEmpty()) return this
+    val sb = StringBuilder(length)
+    for (ch in this) {
+        when (ch) {
+            'I' -> sb.append('ı')
+            'İ' -> sb.append('i')
+            else -> sb.append(ch.lowercaseChar())
+        }
+    }
+    return sb.toString()
+}
+
+actual fun String.toNfkc(): String =
+    NSString.create(string = this).precomposedStringWithCompatibilityMapping
+
+actual fun defaultSystemLanguageCode(): String {
+    val preferred = NSLocale.preferredLanguages.firstOrNull() as? String
+    return preferred?.substringBefore('-')?.substringBefore('_')?.lowercase() ?: "en"
+}
+
+actual val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+```
+
+## `core/src/commonMain/kotlin/com/snapword/app/domain/AppLanguage.kt`
 ```kotlin
 package com.snapword.app.domain
 
-import java.util.Locale
+import com.snapword.app.platform.defaultSystemLanguageCode
 
 enum class AppLanguage(val code: String) {
     SYSTEM("system"),
@@ -798,9 +1031,12 @@ enum class AppLanguage(val code: String) {
         fun fromCode(raw: String?): AppLanguage =
             entries.firstOrNull { it.code.equals(raw?.trim(), ignoreCase = true) } ?: SYSTEM
 
-        fun resolve(setting: AppLanguage, systemLanguageCode: String = Locale.getDefault().language): AppLanguage {
+        fun resolve(
+            setting: AppLanguage,
+            systemLanguageCode: String = defaultSystemLanguageCode()
+        ): AppLanguage {
             if (setting != SYSTEM) return setting
-            val lower = systemLanguageCode.trim().lowercase(Locale.ROOT)
+            val lower = systemLanguageCode.trim().lowercase()
             return when {
                 lower.startsWith("tr") -> TR
                 lower.startsWith("de") -> DE
@@ -812,7 +1048,7 @@ enum class AppLanguage(val code: String) {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/i18n/AppStrings.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/i18n/AppStrings.kt`
 ```kotlin
 // GENERATED BY tools/gen_i18n.py — DO NOT EDIT MANUALLY
 package com.snapword.app.i18n
@@ -1292,11 +1528,12 @@ fun stringsFor(language: AppLanguage): AppStrings = when (AppLanguage.resolve(la
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/WordEntry.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/WordEntry.kt`
 ```kotlin
 package com.snapword.app.domain
 
-import java.time.LocalDate
+import com.snapword.app.platform.nowMillis
+import kotlinx.datetime.LocalDate
 
 enum class FilterMode(val label: String) {
     ALL("Tümü"),
@@ -1336,12 +1573,12 @@ data class WordEntry(
     val tags: String = "",
     val learned: Boolean = false,
     val lookupCount: Int = 1,
-    val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis(),
+    val createdAt: Long = nowMillis(),
+    val updatedAt: Long = nowMillis(),
     val srsInterval: Int = 0,
     val srsEase: Double = Srs.DEFAULT_EASE,
     val srsReps: Int = 0,
-    val dueAt: Long = System.currentTimeMillis(),
+    val dueAt: Long = nowMillis(),
     val lastReviewedAt: Long = 0L,
     val correctCount: Int = 0,
     val wrongCount: Int = 0,
@@ -1349,7 +1586,7 @@ data class WordEntry(
     val suspended: Boolean = false,
     val enrichState: String = ENRICH_DONE
 ) {
-    val isDue: Boolean get() = !suspended && dueAt <= System.currentTimeMillis()
+    val isDue: Boolean get() = !suspended && dueAt <= nowMillis()
 
     fun tagList(): List<String> = WordFormat.tagList(tags)
 
@@ -1398,9 +1635,11 @@ data class DashboardStats(
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/WordStatus.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/WordStatus.kt`
 ```kotlin
 package com.snapword.app.domain
+
+import com.snapword.app.platform.nowMillis
 
 /**
  * Kelimenin tek doğru durum kaynağı. Filtreler, sayaçlar, Bugün ekranı,
@@ -1421,14 +1660,14 @@ data class WordStatusCounts(
     val paused: Int = 0
 )
 
-fun WordEntry.status(now: Long = System.currentTimeMillis()): WordStatus = when {
+fun WordEntry.status(now: Long = nowMillis()): WordStatus = when {
     suspended -> WordStatus.PAUSED
     learned && dueAt > now -> WordStatus.LEARNED
     dueAt <= now -> WordStatus.QUEUED
     else -> WordStatus.LEARNING
 }
 
-fun WordEntry.requeued(now: Long = System.currentTimeMillis()): WordEntry {
+fun WordEntry.requeued(now: Long = nowMillis()): WordEntry {
     if (status(now) == WordStatus.QUEUED) return this
     val fresh = lastReviewedAt == 0L
     return copy(
@@ -1441,7 +1680,7 @@ fun WordEntry.requeued(now: Long = System.currentTimeMillis()): WordEntry {
     )
 }
 
-fun WordEntry.markedLearned(now: Long = System.currentTimeMillis()): WordEntry {
+fun WordEntry.markedLearned(now: Long = nowMillis()): WordEntry {
     val interval = maxOf(srsInterval, Srs.LEARNED_THRESHOLD_DAYS)
     return copy(
         suspended = false,
@@ -1453,7 +1692,7 @@ fun WordEntry.markedLearned(now: Long = System.currentTimeMillis()): WordEntry {
     )
 }
 
-fun List<WordEntry>.statusCounts(now: Long = System.currentTimeMillis()): WordStatusCounts {
+fun List<WordEntry>.statusCounts(now: Long = nowMillis()): WordStatusCounts {
     var queued = 0
     var learning = 0
     var learned = 0
@@ -1476,11 +1715,10 @@ fun List<WordEntry>.statusCounts(now: Long = System.currentTimeMillis()): WordSt
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/FunctionWords.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/FunctionWords.kt`
 ```kotlin
 package com.snapword.app.domain
 
-import java.util.Locale
 
 /**
  * Sık geçen İngilizce işlev sözcükleri (artikeller, zamirler, edatlar, bağlaçlar, yardımcı fiiller).
@@ -1519,23 +1757,23 @@ object FunctionWords {
         "again", "further", "once", "too", "very", "just", "also", "now", "still", "even", "etc"
     )
 
-    fun contains(word: String): Boolean = word.trim().lowercase(Locale.ROOT) in WORDS
+    fun contains(word: String): Boolean = word.trim().lowercase() in WORDS
 
     fun shouldSkipAutoSave(raw: String): Boolean {
         val clean = raw.trim()
         if (clean.isEmpty() || clean.contains(' ')) return false
-        return clean.lowercase(Locale.ROOT) in WORDS
+        return clean.lowercase() in WORDS
     }
 
     val count: Int get() = WORDS.size
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/Srs.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/Srs.kt`
 ```kotlin
 package com.snapword.app.domain
 
-import java.util.Locale
+import com.snapword.app.platform.nowMillis
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -1565,7 +1803,7 @@ object Srs {
         val learned: Boolean
     )
 
-    fun schedule(entry: WordEntry, grade: Grade, now: Long = System.currentTimeMillis()): Result {
+    fun schedule(entry: WordEntry, grade: Grade, now: Long = nowMillis()): Result {
         var ease = entry.srsEase
         var reps = entry.srsReps
         val interval: Int
@@ -1609,7 +1847,7 @@ object Srs {
         )
     }
 
-    fun preview(entry: WordEntry, grade: Grade, now: Long = System.currentTimeMillis()): String {
+    fun preview(entry: WordEntry, grade: Grade, now: Long = nowMillis()): String {
         val r = schedule(entry, grade, now)
         return formatInterval(r.interval)
     }
@@ -1618,10 +1856,13 @@ object Srs {
         days <= 0 -> "10 dk"
         days < 30 -> "$days gün"
         days < 365 -> "${(days / 30.0).roundToInt()} ay"
-        else -> String.format(Locale.US, "%.1f yıl", days / 365.0)
+        else -> {
+            val tenths = ((days / 365.0) * 10.0).roundToInt()
+            "${tenths / 10}.${tenths % 10} yıl"
+        }
     }
 
-    fun dueLabel(entry: WordEntry, now: Long = System.currentTimeMillis()): String {
+    fun dueLabel(entry: WordEntry, now: Long = nowMillis()): String {
         if (entry.suspended) return "Tekrarda yok"
         val diff = entry.dueAt - now
         if (diff <= 0) return "Sırada"
@@ -1636,19 +1877,17 @@ object Srs {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/SearchFold.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/SearchFold.kt`
 ```kotlin
 package com.snapword.app.domain
 
-import java.util.Locale
+import com.snapword.app.platform.lowercaseTr
 
 object SearchFold {
-    val TR_LOCALE: Locale = Locale.forLanguageTag("tr-TR")
-
-    fun normalizeKey(word: String): String = word.trim().lowercase(Locale.ROOT)
+    fun normalizeKey(word: String): String = word.trim().lowercase()
 
     /** Büyük/küçük harf ve Türkçe karakter farkını yok sayan arama anahtarı. */
-    fun fold(raw: String): String = raw.lowercase(TR_LOCALE)
+    fun fold(raw: String): String = raw.lowercaseTr()
         .replace("\u0307", "")
         .replace('ı', 'i')
         .replace('ş', 's')
@@ -1676,7 +1915,7 @@ object SearchFold {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/TurkishRanker.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/TurkishRanker.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -1706,7 +1945,7 @@ object TurkishRanker {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/WordFormat.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/WordFormat.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -1786,7 +2025,7 @@ object WordFormat {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/JsonExt.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/JsonExt.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -1827,7 +2066,7 @@ fun JsonObject.optDouble(key: String, default: Double): Double =
     (this[key] as? JsonPrimitive)?.doubleOrNull ?: default
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/TextTokenizer.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/TextTokenizer.kt`
 ```kotlin
 package com.snapword.app.domain
 
@@ -1924,12 +2163,11 @@ object TextTokenizer {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/CopiedText.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/CopiedText.kt`
 ```kotlin
 package com.snapword.app.domain
 
-import java.text.Normalizer
-import java.util.Locale
+import com.snapword.app.platform.toNfkc
 
 object CopiedText {
     private val SOFT_HYPHEN = Regex("\u00AD\\s*")
@@ -1938,7 +2176,7 @@ object CopiedText {
     private val SOFT_LINE = Regex("(?<=[^\\s.!?…])[ \\t]*\\r?\\n[ \\t]*(?=[^\\s])")
 
     private fun normalize(raw: String): String =
-        Normalizer.normalize(raw, Normalizer.Form.NFKC).replace(SOFT_HYPHEN, "")
+        raw.toNfkc().replace(SOFT_HYPHEN, "")
 
     /** PDF'ten kopyalanan metindeki satır sonu tirelerini, yumuşak satır sonlarını ve bitişik harfleri (ﬁ, ﬂ) düzeltir. */
     fun clean(raw: String): String = normalize(raw)
@@ -1949,16 +2187,15 @@ object CopiedText {
     fun hyphenAlternatives(raw: String): Map<String, String> =
         BROKEN_FULL.findAll(normalize(raw)).associate { m ->
             val (a, b) = m.destructured
-            (a + b).lowercase(Locale.ROOT) to "$a-$b"
+            (a + b).lowercase() to "$a-$b"
         }
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/SpellSuggester.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/SpellSuggester.kt`
 ```kotlin
 package com.snapword.app.domain
 
-import java.util.Locale
 
 object SpellSuggester {
     /** Yer değiştirme, eksik, fazla veya yanlış tek harf 1 hata sayılır (Damerau-Levenshtein / OSA). */
@@ -1979,12 +2216,12 @@ object SpellSuggester {
     }
 
     fun suggest(query: String, candidates: List<String>, limit: Int = 3): List<String> {
-        val q = query.trim().lowercase(Locale.ROOT)
+        val q = query.trim().lowercase()
         if (q.length < 3 || limit <= 0) return emptyList()
         val max = if (q.length >= 8) 2 else 1
         return candidates
             .asSequence()
-            .map { it.lowercase(Locale.ROOT) }
+            .map { it.lowercase() }
             .distinct()
             .map { it to distance(q, it) }
             .filter { it.second in 1..max }
@@ -1996,9 +2233,11 @@ object SpellSuggester {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/PackModels.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/PackModels.kt`
 ```kotlin
 package com.snapword.app.domain
+
+import com.snapword.app.platform.nowMillis
 
 /**
  * Günlük kelime defterinden tamamen ayrı saklanan kullanıcı kelime paketi modelleri.
@@ -2008,7 +2247,7 @@ data class Pack(
     val name: String,
     val srcLang: String = "en",
     val dstLang: String = "tr",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = nowMillis()
 )
 
 data class PackWord(
@@ -2054,7 +2293,7 @@ data class PackWord(
         wrongCount = wrongCount
     )
 
-    fun status(now: Long = System.currentTimeMillis()): WordStatus = toWordEntry().status(now)
+    fun status(now: Long = nowMillis()): WordStatus = toWordEntry().status(now)
 }
 
 data class PackReview(
@@ -2074,14 +2313,11 @@ data class PackSummary(
 )
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/PackTextParser.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/PackTextParser.kt`
 ```kotlin
 package com.snapword.app.domain
 
 import com.snapword.app.data.local.DictHit
-import java.nio.ByteBuffer
-import java.nio.charset.Charset
-import java.nio.charset.CodingErrorAction
 
 data class PackLine(
     val word: String,
@@ -2158,17 +2394,78 @@ object PackTextParser {
         return out.map { it.toString().trim() }
     }
 
+    private val WIN1254_HIGH = charArrayOf(
+        '\u20AC', '\uFFFD', '\u201A', '\u0192', '\u201E', '\u2026', '\u2020', '\u2021',
+        '\u02C6', '\u2030', '\u0160', '\u2039', '\u0152', '\uFFFD', '\uFFFD', '\uFFFD',
+        '\uFFFD', '\u2018', '\u2019', '\u201C', '\u201D', '\u2022', '\u2013', '\u2014',
+        '\u02DC', '\u2122', '\u0161', '\u203A', '\u0153', '\uFFFD', '\uFFFD', '\u0178',
+        '\u00A0', '\u00A1', '\u00A2', '\u00A3', '\u00A4', '\u00A5', '\u00A6', '\u00A7',
+        '\u00A8', '\u00A9', '\u00AA', '\u00AB', '\u00AC', '\u00AD', '\u00AE', '\u00AF',
+        '\u00B0', '\u00B1', '\u00B2', '\u00B3', '\u00B4', '\u00B5', '\u00B6', '\u00B7',
+        '\u00B8', '\u00B9', '\u00BA', '\u00BB', '\u00BC', '\u00BD', '\u00BE', '\u00BF',
+        '\u00C0', '\u00C1', '\u00C2', '\u00C3', '\u00C4', '\u00C5', '\u00C6', '\u00C7',
+        '\u00C8', '\u00C9', '\u00CA', '\u00CB', '\u00CC', '\u00CD', '\u00CE', '\u00CF',
+        '\u011E', '\u00D1', '\u00D2', '\u00D3', '\u00D4', '\u00D5', '\u00D6', '\u00D7',
+        '\u00D8', '\u00D9', '\u00DA', '\u00DB', '\u00DC', '\u0130', '\u015E', '\u00DF',
+        '\u00E0', '\u00E1', '\u00E2', '\u00E3', '\u00E4', '\u00E5', '\u00E6', '\u00E7',
+        '\u00E8', '\u00E9', '\u00EA', '\u00EB', '\u00EC', '\u00ED', '\u00EE', '\u00EF',
+        '\u011F', '\u00F1', '\u00F2', '\u00F3', '\u00F4', '\u00F5', '\u00F6', '\u00F7',
+        '\u00F8', '\u00F9', '\u00FA', '\u00FB', '\u00FC', '\u0131', '\u015F', '\u00FF'
+    )
+
+    internal fun isValidUtf8(bytes: ByteArray): Boolean {
+        var i = 0
+        while (i < bytes.size) {
+            val b0 = bytes[i].toInt() and 0xFF
+            when {
+                b0 <= 0x7F -> i++
+                b0 in 0xC2..0xDF -> {
+                    if (i + 1 >= bytes.size) return false
+                    val b1 = bytes[i + 1].toInt() and 0xFF
+                    if (b1 and 0xC0 != 0x80) return false
+                    i += 2
+                }
+                b0 in 0xE0..0xEF -> {
+                    if (i + 2 >= bytes.size) return false
+                    val b1 = bytes[i + 1].toInt() and 0xFF
+                    val b2 = bytes[i + 2].toInt() and 0xFF
+                    if (b1 and 0xC0 != 0x80 || b2 and 0xC0 != 0x80) return false
+                    if (b0 == 0xE0 && b1 < 0xA0) return false
+                    if (b0 == 0xED && b1 >= 0xA0) return false
+                    i += 3
+                }
+                b0 in 0xF0..0xF4 -> {
+                    if (i + 3 >= bytes.size) return false
+                    val b1 = bytes[i + 1].toInt() and 0xFF
+                    val b2 = bytes[i + 2].toInt() and 0xFF
+                    val b3 = bytes[i + 3].toInt() and 0xFF
+                    if (b1 and 0xC0 != 0x80 || b2 and 0xC0 != 0x80 || b3 and 0xC0 != 0x80) return false
+                    if (b0 == 0xF0 && b1 < 0x90) return false
+                    if (b0 == 0xF4 && b1 >= 0x90) return false
+                    i += 4
+                }
+                else -> return false
+            }
+        }
+        return true
+    }
+
+    internal fun decodeWindows1254(bytes: ByteArray): String {
+        val out = CharArray(bytes.size)
+        for (i in bytes.indices) {
+            val v = bytes[i].toInt() and 0xFF
+            out[i] = if (v < 0x80) v.toChar() else WIN1254_HIGH[v - 0x80]
+        }
+        return out.concatToString()
+    }
+
     /** Maks. 5 MB denetimi yapar; önce katı UTF-8, geçersizse Windows-1254 dener. */
     fun decodePackBytes(bytes: ByteArray): String {
         require(bytes.size <= MAX_FILE_BYTES) { "Dosya boyutu 5 MB sınırını aşıyor." }
-        return runCatching {
-            Charsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes))
-                .toString()
-        }.getOrElse {
-            Charset.forName("windows-1254").decode(ByteBuffer.wrap(bytes)).toString()
+        return if (isValidUtf8(bytes)) {
+            bytes.decodeToString()
+        } else {
+            decodeWindows1254(bytes)
         }
     }
 
@@ -2272,9 +2569,11 @@ data class PackImportPreview(
 )
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/BackupManager.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/BackupManager.kt`
 ```kotlin
 package com.snapword.app.domain
+
+import com.snapword.app.platform.nowMillis
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -2497,7 +2796,7 @@ object BackupManager {
     fun exportJson(
         words: List<WordEntry>,
         reviews: List<BackupReview> = emptyList(),
-        now: Long = System.currentTimeMillis(),
+        now: Long = nowMillis(),
         packs: List<BackupPack> = emptyList()
     ): String {
         val dto = BackupEnvelopeDto(
@@ -2583,7 +2882,7 @@ object BackupManager {
     }
 
     /** Tek "Dosya aç" girişi: .vocabolt veya .json içeriğinden türü ve sürümü kendisi algılar. */
-    fun parseVocaboltFile(raw: String, now: Long = System.currentTimeMillis()): VocaboltFile {
+    fun parseVocaboltFile(raw: String, now: Long = nowMillis()): VocaboltFile {
         val trimmed = raw.trim().removePrefix("\uFEFF")
         val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
             .getOrElse { throw IllegalArgumentException("Geçersiz VocaBolt dosyası.") }
@@ -2629,7 +2928,7 @@ object BackupManager {
     }
 
     /** v1/v2/v3/v4/v5 nesne (`{ "words": [...], "reviews": [...], "packs": [...] }`) veya doğrudan dizi (`[...]`) JSON yedeğini okur. */
-    fun parseBackup(json: String, now: Long = System.currentTimeMillis()): ParsedBackup {
+    fun parseBackup(json: String, now: Long = nowMillis()): ParsedBackup {
         val trimmed = json.trim().removePrefix("\uFEFF")
         val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
             .getOrElse { throw IllegalArgumentException("Geçersiz JSON yedek dosyası.") }
@@ -2797,7 +3096,7 @@ object BackupManager {
     }
 
     /** v1/v2/v3/v4/v5 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
-    fun parseJson(json: String, now: Long = System.currentTimeMillis()): List<WordEntry> =
+    fun parseJson(json: String, now: Long = nowMillis()): List<WordEntry> =
         parseBackup(json, now).words
 
     /**
@@ -2805,7 +3104,7 @@ object BackupManager {
      * 1) `1. ubiquitous (sıfat) = her yerde bulunan` + sonraki `EN:` / `TR:` satırları
      * 2) `ubiquitous = her yerde bulunan`, `ubiquitous - her yerde bulunan`, `ubiquitous: her yerde bulunan`
      */
-    fun parsePlainText(raw: String, now: Long = System.currentTimeMillis()): List<WordEntry> {
+    fun parsePlainText(raw: String, now: Long = nowMillis()): List<WordEntry> {
         val result = mutableListOf<WordEntry>()
         val headerRegex = Regex("^\\s*(?:\\d+[.)]\\s*)?(.+?)\\s*(?:\\(([^)]+)\\))?\\s*(?:=|\\s-\\s|\\s–\\s|:)\\s*(.+?)\\s*$")
 
@@ -2925,7 +3224,7 @@ object BackupManager {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/study/StudyModels.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/study/StudyModels.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -2984,7 +3283,7 @@ val WordEntry.isUnseen: Boolean
     get() = lastReviewedAt == 0L && srsReps == 0 && !learned
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/study/StudySource.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/study/StudySource.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -3002,13 +3301,14 @@ interface StudySource {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/study/PackStudySource.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/study/PackStudySource.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.platform.nowMillis
 
 /**
  * Günlük oturum denetleyicisinin (DailySessionController) bir kelime paketini çalıştırması için StudySource adaptörü.
@@ -3017,7 +3317,7 @@ class PackStudySource(
     private val packRepository: PackRepository,
     val packId: Long,
     val practiceMode: Boolean = false,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = { nowMillis() }
 ) : StudySource {
 
     override suspend fun getAllWordsOnce(): List<WordEntry> =
@@ -3039,7 +3339,7 @@ class PackStudySource(
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/study/SessionPlanner.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/study/SessionPlanner.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -3114,13 +3414,12 @@ object SessionPlanner {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/study/ClozeBuilder.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/study/ClozeBuilder.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
-import java.util.Locale
 
 /** Kelimeyi önce kullanıcının kendi cümlesinde, yoksa örnek cümlede boşluğa çevirir. */
 object ClozeBuilder {
@@ -3185,7 +3484,7 @@ object ClozeBuilder {
     }
 
     internal fun forms(word: String): Set<String> {
-        val lower = word.lowercase(Locale.ROOT)
+        val lower = word.lowercase()
         val head = lower.substringBefore(' ')
         val tail = lower.removePrefix(head)
         val out = linkedSetOf(lower)
@@ -3216,11 +3515,10 @@ object ClozeBuilder {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/study/AnswerChecker.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/study/AnswerChecker.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
-import java.util.Locale
 import kotlin.math.abs
 
 /** Yazılan cevabı değerlendirir: küçük yazım hatasını hoş görür, başka bir gerçek kelimeyi görmez. */
@@ -3232,7 +3530,7 @@ object AnswerChecker {
         .replace('’', '\'')
         .replace('‘', '\'')
         .replace('İ', 'i')
-        .lowercase(Locale.ROOT)
+        .lowercase()
         .replace("\u0307", "")
         .replace('ı', 'i')
         .replace(Regex("\\s+"), " ")
@@ -3279,7 +3577,7 @@ object AnswerChecker {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/domain/study/QuestionFactory.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/domain/study/QuestionFactory.kt`
 ```kotlin
 package com.snapword.app.domain.study
 
@@ -3367,7 +3665,7 @@ class QuestionFactory(
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/local/DictModels.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/local/DictModels.kt`
 ```kotlin
 package com.snapword.app.data.local
 
@@ -3410,13 +3708,13 @@ data class DictMeta(
 )
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/local/DictionaryQueries.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/local/DictionaryQueries.kt`
 ```kotlin
 package com.snapword.app.data.local
 
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.TurkishRanker
-import java.util.Locale
+import com.snapword.app.platform.lowercaseTr
 
 interface DictionaryRow {
     fun getString(index: Int): String
@@ -3449,7 +3747,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
     fun lookup(rawQuery: String): DictHit? {
         val clean = rawQuery.trim()
         if (clean.isEmpty()) return null
-        val lower = clean.lowercase(Locale.ROOT)
+        val lower = clean.lowercase()
 
         queryEntry(lower)?.let { return it }
 
@@ -3489,14 +3787,13 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
             ) { row -> row.toDictHit(0) }
         }.getOrDefault(emptyList())
 
-        val trLocale = Locale.forLanguageTag("tr-TR")
-        val canonicalTerms = LinkedHashSet<String>()
-        rawQuery.trim().lowercase(trLocale).takeIf { it.isNotEmpty() }?.let { canonicalTerms.add(it) }
+                val canonicalTerms = LinkedHashSet<String>()
+        rawQuery.trim().lowercaseTr().takeIf { it.isNotEmpty() }?.let { canonicalTerms.add(it) }
         for (hit in trHits) {
             hit.turkish.split(',', ';').forEach { part ->
                 val cleanPart = part.trim()
                 if (cleanPart.isNotEmpty() && SearchFold.fold(cleanPart) == key) {
-                    canonicalTerms.add(cleanPart.lowercase(trLocale))
+                    canonicalTerms.add(cleanPart.lowercaseTr())
                 }
             }
         }
@@ -3540,7 +3837,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
     fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> {
         val clean = rawPrefix.trim()
         if (clean.length < 2) return emptyList()
-        val lower = clean.lowercase(Locale.ROOT)
+        val lower = clean.lowercase()
         val out = LinkedHashMap<String, DictHit>()
 
         val upper = nextPrefixBound(lower)
@@ -3587,7 +3884,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
     }
 
     fun spellSuggestions(rawQuery: String, limit: Int = 3): List<DictHit> {
-        val clean = rawQuery.trim().lowercase(Locale.ROOT)
+        val clean = rawQuery.trim().lowercase()
         if (clean.length < 3 || clean.any { it.isWhitespace() }) return emptyList()
         val first = clean.substring(0, 1)
         val upper = nextPrefixBound(first) ?: return emptyList()
@@ -3653,7 +3950,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         for (i in chars.indices.reversed()) {
             if (chars[i] < Char.MAX_VALUE) {
                 chars[i] = (chars[i].code + 1).toChar()
-                return String(chars, 0, i + 1)
+                return chars.concatToString(0, i + 1)
             }
         }
         return null
@@ -3686,7 +3983,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/local/WordStore.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/local/WordStore.kt`
 ```kotlin
 package com.snapword.app.data.local
 
@@ -3754,7 +4051,7 @@ interface WordStore {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/local/PackStore.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/local/PackStore.kt`
 ```kotlin
 package com.snapword.app.data.local
 
@@ -3792,7 +4089,7 @@ interface PackStore {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/repository/WordRepository.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/repository/WordRepository.kt`
 ```kotlin
 package com.snapword.app.data.repository
 
@@ -3820,6 +4117,8 @@ import com.snapword.app.domain.statusCounts
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.domain.study.SessionPlanner
 import com.snapword.app.domain.study.StudySource
+import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.nowMillis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -3832,9 +4131,15 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 
 interface TransactionRunner {
     suspend fun <T> run(block: suspend () -> T): T
@@ -3885,7 +4190,7 @@ class WordRepository(
         val foldTag = tag?.takeIf { it.isNotBlank() }?.let { SearchFold.fold(it) }
 
         return sourceFlow.map { list ->
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val filtered = list.filter { w ->
                 val matchesQuery = useFts || trimmed.isEmpty() ||
                     SearchFold.buildSearchNorm(w.word, w.turkish, w.note, w.tags, w.synonyms)
@@ -3958,7 +4263,7 @@ class WordRepository(
         }
 
         return combine(countsFlow, listsFlow, reviewsFlow) { counts, lists, reviews ->
-            val today = LocalDate.now(ZoneId.systemDefault())
+            val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
             val countsByDay = HashMap<LocalDate, Int>(reviews.daily.size)
             val activeDays = HashSet<LocalDate>()
             var totalReviews = 0
@@ -3980,16 +4285,16 @@ class WordRepository(
             }
 
             var streakDay = today
-            if (!activeDays.contains(streakDay)) streakDay = streakDay.minusDays(1)
+            if (!activeDays.contains(streakDay)) streakDay = streakDay.minus(1, DateTimeUnit.DAY)
             var streak = 0
             while (activeDays.contains(streakDay)) {
                 streak++
-                streakDay = streakDay.minusDays(1)
+                streakDay = streakDay.minus(1, DateTimeUnit.DAY)
             }
 
-            val start7 = today.minusDays(6)
+            val start7 = today.minus(6, DateTimeUnit.DAY)
             val last7 = (0 until 7).map { offset ->
-                val d = start7.plusDays(offset.toLong())
+                val d = start7.plus(offset, DateTimeUnit.DAY)
                 DayActivity(d, countsByDay[d] ?: 0)
             }
 
@@ -4030,14 +4335,14 @@ class WordRepository(
 
     private fun minuteTicker(): Flow<Long> = flow {
         while (true) {
-            emit(System.currentTimeMillis())
+            emit(nowMillis())
             delay(60_000L)
         }
     }
 
     private fun startOfDay(now: Long): Long {
-        val zone = ZoneId.systemDefault()
-        return Instant.ofEpochMilli(now).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+        val zone = TimeZone.currentSystemDefault()
+        return Instant.fromEpochMilliseconds(now).toLocalDateTime(zone).date.atStartOfDayIn(zone).toEpochMilliseconds()
     }
 
     suspend fun findByWord(word: String): WordEntry? =
@@ -4048,14 +4353,14 @@ class WordRepository(
     suspend fun getPendingWordIds(before: Long, limit: Int = 20): List<Long> =
         store.getPendingWordIds(before, limit)
 
-    suspend fun requeueFailed() = withContext(Dispatchers.IO) {
+    suspend fun requeueFailed() = withContext(ioDispatcher) {
         txRunner.run { store.requeueFailed() }
     }
 
     override suspend fun getAllWordsOnce(): List<WordEntry> =
         store.getAllWordsOnce()
 
-    suspend fun getDueWordsOnce(now: Long = System.currentTimeMillis()): List<WordEntry> =
+    suspend fun getDueWordsOnce(now: Long = nowMillis()): List<WordEntry> =
         store.getDueWordsOnce(now)
 
     suspend fun getRandomWord(excludeId: Long = -1L): WordEntry? =
@@ -4066,9 +4371,9 @@ class WordRepository(
         entry: WordEntry,
         overwriteContent: Boolean = false,
         incrementLookup: Boolean = true
-    ): UpsertResult = withContext(Dispatchers.IO) {
+    ): UpsertResult = withContext(ioDispatcher) {
         val result = txRunner.run {
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val existing = store.findByWordLower(SearchFold.normalizeKey(entry.word))
             if (existing != null) {
                 val merged = if (overwriteContent) {
@@ -4130,7 +4435,7 @@ class WordRepository(
         isNewRow: Boolean,
         preferEnrichment: Boolean = true,
         targetEnrichState: String = WordEntry.ENRICH_DONE
-    ): WordEntry? = withContext(Dispatchers.IO) {
+    ): WordEntry? = withContext(ioDispatcher) {
         val updated = txRunner.run {
             val row = store.getById(baseId) ?: return@run null
             val nextState = if (row.enrichState == WordEntry.ENRICH_DONE) {
@@ -4173,7 +4478,7 @@ class WordRepository(
         fresh: WordEntry,
         preferEnrichment: Boolean,
         targetEnrichState: String = WordEntry.ENRICH_DONE
-    ): WordEntry? = withContext(Dispatchers.IO) {
+    ): WordEntry? = withContext(ioDispatcher) {
         val updated = txRunner.run {
             val row = store.getById(wordId) ?: return@run null
             if (SearchFold.normalizeKey(fresh.word) != SearchFold.normalizeKey(row.word)) {
@@ -4200,7 +4505,7 @@ class WordRepository(
                 correctCount = row.correctCount,
                 wrongCount = row.wrongCount,
                 enrichState = nextState,
-                updatedAt = System.currentTimeMillis()
+                updatedAt = nowMillis()
             )
             store.updateWord(merged)
             merged
@@ -4209,11 +4514,11 @@ class WordRepository(
         updated
     }
 
-    suspend fun insertManualIfAbsent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
+    suspend fun insertManualIfAbsent(entry: WordEntry): Boolean = withContext(ioDispatcher) {
         val inserted = txRunner.run {
             val key = SearchFold.normalizeKey(entry.word)
             if (store.findByWordLower(key) != null) return@run false
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val fresh = entry.copy(
                 id = 0L,
                 word = entry.word.trim(),
@@ -4234,7 +4539,7 @@ class WordRepository(
         inserted
     }
 
-    suspend fun markEnrichState(id: Long, state: String) = withContext(Dispatchers.IO) {
+    suspend fun markEnrichState(id: Long, state: String) = withContext(ioDispatcher) {
         txRunner.run {
             val row = store.getById(id) ?: return@run
             if (row.enrichState != state) {
@@ -4243,10 +4548,10 @@ class WordRepository(
         }
     }
 
-    suspend fun registerLookup(id: Long): UpsertResult? = withContext(Dispatchers.IO) {
+    suspend fun registerLookup(id: Long): UpsertResult? = withContext(ioDispatcher) {
         val result = txRunner.run {
             val existing = store.getById(id) ?: return@run null
-            val updated = registerLookupOn(existing, System.currentTimeMillis())
+            val updated = registerLookupOn(existing, nowMillis())
             store.updateWord(updated)
             UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
         }
@@ -4276,7 +4581,7 @@ class WordRepository(
         }
     }
 
-    suspend fun updateWordContent(entry: WordEntry): Boolean = withContext(Dispatchers.IO) {
+    suspend fun updateWordContent(entry: WordEntry): Boolean = withContext(ioDispatcher) {
         val ok = txRunner.run {
             val other = store.findByWordLower(SearchFold.normalizeKey(entry.word))
             if (other != null && other.id != entry.id) return@run false
@@ -4294,7 +4599,7 @@ class WordRepository(
                 note = entry.note.trim(),
                 tags = entry.tags.trim(),
                 contextSentence = entry.contextSentence.trim(),
-                updatedAt = System.currentTimeMillis()
+                updatedAt = nowMillis()
             )
             store.updateWord(merged)
             true
@@ -4303,10 +4608,10 @@ class WordRepository(
         ok
     }
 
-    suspend fun setLearned(id: Long, learned: Boolean) = withContext(Dispatchers.IO) {
+    suspend fun setLearned(id: Long, learned: Boolean) = withContext(ioDispatcher) {
         val changed = txRunner.run {
             val e = store.getById(id) ?: return@run false
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val updated = if (learned) e.markedLearned(now) else e.requeued(now)
             store.updateWord(updated)
             true
@@ -4314,19 +4619,19 @@ class WordRepository(
         if (changed) requestWidgetRefresh()
     }
 
-    suspend fun setSuspended(id: Long, suspended: Boolean) = withContext(Dispatchers.IO) {
+    suspend fun setSuspended(id: Long, suspended: Boolean) = withContext(ioDispatcher) {
         val changed = txRunner.run {
             val e = store.getById(id) ?: return@run false
-            store.updateWord(e.copy(suspended = suspended, updatedAt = System.currentTimeMillis()))
+            store.updateWord(e.copy(suspended = suspended, updatedAt = nowMillis()))
             true
         }
         if (changed) requestWidgetRefresh()
     }
 
-    suspend fun requeueWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+    suspend fun requeueWords(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
         if (ids.isEmpty()) return@withContext emptyList()
         val snapshots = txRunner.run {
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val prev = ArrayList<WordEntry>(ids.size)
             for (id in ids.distinct()) {
                 val e = store.getById(id) ?: continue
@@ -4339,10 +4644,10 @@ class WordRepository(
         snapshots
     }
 
-    suspend fun markWordsLearned(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+    suspend fun markWordsLearned(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
         if (ids.isEmpty()) return@withContext emptyList()
         val snapshots = txRunner.run {
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val prev = ArrayList<WordEntry>(ids.size)
             for (id in ids.distinct()) {
                 val e = store.getById(id) ?: continue
@@ -4355,10 +4660,10 @@ class WordRepository(
         snapshots
     }
 
-    suspend fun pauseWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+    suspend fun pauseWords(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
         if (ids.isEmpty()) return@withContext emptyList()
         val snapshots = txRunner.run {
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val prev = ArrayList<WordEntry>(ids.size)
             for (id in ids.distinct()) {
                 val e = store.getById(id) ?: continue
@@ -4371,9 +4676,9 @@ class WordRepository(
         snapshots
     }
 
-    suspend fun requeuePausedUnseen(): List<WordEntry> = withContext(Dispatchers.IO) {
+    suspend fun requeuePausedUnseen(): List<WordEntry> = withContext(ioDispatcher) {
         val snapshots = txRunner.run {
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val targets = store.getAllWordsOnce().filter { it.suspended && it.lastReviewedAt == 0L }
             for (e in targets) {
                 store.updateWord(e.requeued(now))
@@ -4384,11 +4689,11 @@ class WordRepository(
         snapshots
     }
 
-    suspend fun addTagToWords(ids: Collection<Long>, tag: String): List<Pair<Long, String>> = withContext(Dispatchers.IO) {
+    suspend fun addTagToWords(ids: Collection<Long>, tag: String): List<Pair<Long, String>> = withContext(ioDispatcher) {
         val cleanTag = tag.trim()
         if (ids.isEmpty() || cleanTag.isEmpty()) return@withContext emptyList()
         val snapshots = txRunner.run {
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             val prev = ArrayList<Pair<Long, String>>(ids.size)
             for (id in ids.distinct()) {
                 val e = store.getById(id) ?: continue
@@ -4404,7 +4709,7 @@ class WordRepository(
         snapshots
     }
 
-    suspend fun deleteWords(ids: Collection<Long>): List<WordEntry> = withContext(Dispatchers.IO) {
+    suspend fun deleteWords(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
         if (ids.isEmpty()) return@withContext emptyList()
         val deleted = txRunner.run {
             val prev = ArrayList<WordEntry>(ids.size)
@@ -4420,7 +4725,7 @@ class WordRepository(
     }
 
     /** Yalnızca SRS/tekrar/durum alanlarını geri yükler; aradaki metin/not/zenginleştirme ve yeni tekrarları ezmez. */
-    suspend fun restoreReviewStates(snapshots: List<WordEntry>): Int = withContext(Dispatchers.IO) {
+    suspend fun restoreReviewStates(snapshots: List<WordEntry>): Int = withContext(ioDispatcher) {
         if (snapshots.isEmpty()) return@withContext 0
         val restored = txRunner.run {
             var count = 0
@@ -4447,7 +4752,7 @@ class WordRepository(
         restored
     }
 
-    suspend fun restoreTags(snapshots: List<Pair<Long, String>>): Int = withContext(Dispatchers.IO) {
+    suspend fun restoreTags(snapshots: List<Pair<Long, String>>): Int = withContext(ioDispatcher) {
         if (snapshots.isEmpty()) return@withContext 0
         val restored = txRunner.run {
             var count = 0
@@ -4462,7 +4767,7 @@ class WordRepository(
         restored
     }
 
-    suspend fun restoreDeletedWords(snapshots: List<WordEntry>): Int = withContext(Dispatchers.IO) {
+    suspend fun restoreDeletedWords(snapshots: List<WordEntry>): Int = withContext(ioDispatcher) {
         if (snapshots.isEmpty()) return@withContext 0
         val restored = txRunner.run {
             var count = 0
@@ -4480,9 +4785,9 @@ class WordRepository(
     fun observeAllWordIds(): Flow<Set<Long>> =
         store.observeAllWords().map { list -> list.mapTo(HashSet()) { it.id } }
 
-    override suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(Dispatchers.IO) {
+    override suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry = withContext(ioDispatcher) {
         val updated = txRunner.run {
-            val now = System.currentTimeMillis()
+            val now = nowMillis()
             // Kelime bu arada silindiyse sahipsiz inceleme kaydı oluşturma
             val current = store.getById(entry.id) ?: return@run entry
             val r = Srs.schedule(current, grade, now)
@@ -4515,7 +4820,7 @@ class WordRepository(
         updated
     }
 
-    suspend fun undoReview(previous: WordEntry) = withContext(Dispatchers.IO) {
+    suspend fun undoReview(previous: WordEntry) = withContext(ioDispatcher) {
         txRunner.run {
             // Yalnızca SRS alanlarını geri al; aradaki düzenleme ve AI içeriği korunur
             val row = store.getById(previous.id) ?: return@run
@@ -4536,14 +4841,14 @@ class WordRepository(
         requestWidgetRefresh()
     }
 
-    suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(Dispatchers.IO) {
+    suspend fun logAnswer(wordId: Long, correct: Boolean, kind: String) = withContext(ioDispatcher) {
         txRunner.run {
             if (store.getById(wordId) == null) return@run
             if (correct) store.incrementCorrect(wordId) else store.incrementWrong(wordId)
             store.insertReview(
                 ReviewRecord(
                     wordId = wordId,
-                    reviewedAt = System.currentTimeMillis(),
+                    reviewedAt = nowMillis(),
                     correct = correct,
                     kind = kind
                 )
@@ -4551,32 +4856,32 @@ class WordRepository(
         }
     }
 
-    suspend fun undoPracticeAnswer(wordId: Long, wasCorrect: Boolean) = withContext(Dispatchers.IO) {
+    suspend fun undoPracticeAnswer(wordId: Long, wasCorrect: Boolean) = withContext(ioDispatcher) {
         txRunner.run {
             if (wasCorrect) store.decrementCorrect(wordId) else store.decrementWrong(wordId)
             store.deleteLatestReviewForWord(wordId)
         }
     }
 
-    suspend fun deleteWord(id: Long) = withContext(Dispatchers.IO) {
+    suspend fun deleteWord(id: Long) = withContext(ioDispatcher) {
         txRunner.run {
             store.deleteWordById(id)
         }
         requestWidgetRefresh()
     }
 
-    suspend fun restoreWord(entry: WordEntry) = withContext(Dispatchers.IO) {
+    suspend fun restoreWord(entry: WordEntry) = withContext(ioDispatcher) {
         txRunner.run {
             store.upsertRestore(entry)
         }
         requestWidgetRefresh()
     }
 
-    suspend fun importWords(entries: List<WordEntry>): ImportStats = withContext(Dispatchers.IO) {
+    suspend fun importWords(entries: List<WordEntry>): ImportStats = withContext(ioDispatcher) {
         var added = 0
         var updated = 0
         var skipped = 0
-        val now = System.currentTimeMillis()
+        val now = nowMillis()
         val existingByKey = store.getAllWordsOnce()
             .associateByTo(HashMap()) { SearchFold.normalizeKey(it.word) }
 
@@ -4649,7 +4954,7 @@ class WordRepository(
         ImportStats(added = added, updated = updated, skipped = skipped)
     }
 
-    suspend fun getBackupReviewsOnce(): List<BackupReview> = withContext(Dispatchers.IO) {
+    suspend fun getBackupReviewsOnce(): List<BackupReview> = withContext(ioDispatcher) {
         val wordById = store.getAllWordsOnce().associate { it.id to it.word }
         store.getAllReviewsOnce().mapNotNull { r ->
             val word = wordById[r.wordId] ?: return@mapNotNull null
@@ -4665,7 +4970,7 @@ class WordRepository(
         }
     }
 
-    suspend fun importBackup(backup: ParsedBackup): ImportStats = withContext(Dispatchers.IO) {
+    suspend fun importBackup(backup: ParsedBackup): ImportStats = withContext(ioDispatcher) {
         val wordStats = importWords(backup.words)
         if (backup.reviews.isEmpty()) return@withContext wordStats
 
@@ -4706,7 +5011,7 @@ class WordRepository(
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/repository/PackRepository.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/repository/PackRepository.kt`
 ```kotlin
 package com.snapword.app.data.repository
 
@@ -4725,7 +5030,8 @@ import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
-import kotlinx.coroutines.Dispatchers
+import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.nowMillis
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
@@ -4740,7 +5046,7 @@ class PackRepository(
 ) {
     fun observePackReviewDays(): Flow<List<String>> = store.observePackReviewDays()
 
-    fun observePackSummaries(nowProvider: () -> Long = System::currentTimeMillis): Flow<List<PackSummary>> =
+    fun observePackSummaries(nowProvider: () -> Long = { nowMillis() }): Flow<List<PackSummary>> =
         combine(store.observePacks(), store.observeAllPackWords()) { packs, allWords ->
             val now = nowProvider()
             val byPack = allWords.groupBy { it.packId }
@@ -4759,22 +5065,22 @@ class PackRepository(
 
     fun observePackWords(packId: Long): Flow<List<PackWord>> = store.observePackWords(packId)
 
-    suspend fun getPacksOnce(): List<Pack> = withContext(Dispatchers.IO) { store.getPacksOnce() }
+    suspend fun getPacksOnce(): List<Pack> = withContext(ioDispatcher) { store.getPacksOnce() }
 
-    suspend fun getPackById(id: Long): Pack? = withContext(Dispatchers.IO) { store.getPackById(id) }
+    suspend fun getPackById(id: Long): Pack? = withContext(ioDispatcher) { store.getPackById(id) }
 
-    suspend fun findPackByName(name: String): Pack? = withContext(Dispatchers.IO) {
+    suspend fun findPackByName(name: String): Pack? = withContext(ioDispatcher) {
         val target = name.trim()
         if (target.isEmpty()) return@withContext null
         store.findPackByName(target)
             ?: store.getPacksOnce().firstOrNull { SearchFold.normalizeKey(it.name) == SearchFold.normalizeKey(target) }
     }
 
-    suspend fun getPackWordsOnce(packId: Long): List<PackWord> = withContext(Dispatchers.IO) {
+    suspend fun getPackWordsOnce(packId: Long): List<PackWord> = withContext(ioDispatcher) {
         store.getPackWordsOnce(packId)
     }
 
-    suspend fun getPackWordById(id: Long): PackWord? = withContext(Dispatchers.IO) {
+    suspend fun getPackWordById(id: Long): PackWord? = withContext(ioDispatcher) {
         store.getPackWordById(id)
     }
 
@@ -4783,8 +5089,8 @@ class PackRepository(
         items: List<PackPreviewItem>,
         srcLang: String = "en",
         dstLang: String = "tr",
-        now: Long = System.currentTimeMillis()
-    ): Long = withContext(Dispatchers.IO) {
+        now: Long = nowMillis()
+    ): Long = withContext(ioDispatcher) {
         val cleanName = name.trim().ifEmpty { "Yeni Paket" }
         txRunner.run {
             val packId = store.insertPack(
@@ -4830,7 +5136,7 @@ class PackRepository(
         lines: List<PackLine>,
         srcLang: String = "en",
         dstLang: String = "tr",
-        now: Long = System.currentTimeMillis()
+        now: Long = nowMillis()
     ): Long = createPackWithPreview(
         name = name,
         items = lines.map {
@@ -4850,7 +5156,7 @@ class PackRepository(
     suspend fun createPackFromNotebookWords(
         name: String,
         entries: List<WordEntry>,
-        now: Long = System.currentTimeMillis()
+        now: Long = nowMillis()
     ): Long = createPackWithPreview(
         name = name,
         items = entries.map { e ->
@@ -4870,7 +5176,7 @@ class PackRepository(
     suspend fun addWordsToPack(
         packId: Long,
         items: List<PackPreviewItem>
-    ): Int = withContext(Dispatchers.IO) {
+    ): Int = withContext(ioDispatcher) {
         txRunner.run {
             val existing = store.getPackWordsOnce(packId)
             val existingKeys = existing.mapTo(HashSet()) { it.wordKey }
@@ -4911,7 +5217,7 @@ class PackRepository(
     suspend fun updatePackPreservingProgress(
         packId: Long,
         lines: List<PackLine>
-    ): Pair<Int, Int> = withContext(Dispatchers.IO) {
+    ): Pair<Int, Int> = withContext(ioDispatcher) {
         txRunner.run {
             val existing = store.getPackWordsOnce(packId).associateBy { it.wordKey }.toMutableMap()
             var nextPos = (existing.values.maxOfOrNull { it.position } ?: -1) + 1
@@ -4961,20 +5267,20 @@ class PackRepository(
         }
     }
 
-    suspend fun renamePack(packId: Long, newName: String) = withContext(Dispatchers.IO) {
+    suspend fun renamePack(packId: Long, newName: String) = withContext(ioDispatcher) {
         val clean = newName.trim()
         if (clean.isNotEmpty()) {
             store.updatePackName(packId, clean)
         }
     }
 
-    suspend fun deletePack(packId: Long) = withContext(Dispatchers.IO) {
+    suspend fun deletePack(packId: Long) = withContext(ioDispatcher) {
         txRunner.run {
             store.deletePackCascade(packId)
         }
     }
 
-    suspend fun resetProgress(packId: Long, now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+    suspend fun resetProgress(packId: Long, now: Long = nowMillis()) = withContext(ioDispatcher) {
         txRunner.run {
             store.resetPackProgress(packId, now)
         }
@@ -4987,8 +5293,8 @@ class PackRepository(
     suspend fun copyWordsToNotebook(
         packWords: List<PackWord>,
         wordRepository: WordRepository,
-        now: Long = System.currentTimeMillis()
-    ): Int = withContext(Dispatchers.IO) {
+        now: Long = nowMillis()
+    ): Int = withContext(ioDispatcher) {
         var added = 0
         for (pw in packWords) {
             if (pw.meaning.isBlank()) continue
@@ -5025,8 +5331,8 @@ class PackRepository(
         wordId: Long,
         grade: Srs.Grade,
         practiceMode: Boolean,
-        now: Long = System.currentTimeMillis()
-    ): WordEntry = withContext(Dispatchers.IO) {
+        now: Long = nowMillis()
+    ): WordEntry = withContext(ioDispatcher) {
         txRunner.run {
             val current = store.getPackWordById(wordId)
                 ?: throw IllegalStateException("Paket kelimesi bulunamadı.")
@@ -5061,14 +5367,14 @@ class PackRepository(
         }
     }
 
-    suspend fun exportPackVocabolt(packId: Long): String = withContext(Dispatchers.IO) {
+    suspend fun exportPackVocabolt(packId: Long): String = withContext(ioDispatcher) {
         val pack = store.getPackById(packId)
             ?: throw IllegalStateException("Paket bulunamadı.")
         val words = store.getPackWordsOnce(packId)
         BackupManager.exportPackVocabolt(pack, words)
     }
 
-    suspend fun exportPacksForBackup(): List<BackupPack> = withContext(Dispatchers.IO) {
+    suspend fun exportPacksForBackup(): List<BackupPack> = withContext(ioDispatcher) {
         store.getPacksOnce().map { pack ->
             val words = store.getPackWordsOnce(pack.id)
             val idToKey = words.associate { it.id to it.wordKey }
@@ -5105,7 +5411,7 @@ class PackRepository(
         }
     }
 
-    suspend fun importPacksFromBackup(packs: List<BackupPack>): Int = withContext(Dispatchers.IO) {
+    suspend fun importPacksFromBackup(packs: List<BackupPack>): Int = withContext(ioDispatcher) {
         if (packs.isEmpty()) return@withContext 0
         txRunner.run {
             var imported = 0
@@ -5186,7 +5492,7 @@ class PackRepository(
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/repository/TranslationPipeline.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/repository/TranslationPipeline.kt`
 ```kotlin
 package com.snapword.app.data.repository
 
@@ -5204,7 +5510,8 @@ import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
+import com.snapword.app.platform.ioDispatcher
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
@@ -5298,11 +5605,8 @@ class TranslationPipeline(
     private val spellSuggestions: suspend (String) -> List<DictHit> = { emptyList() },
     private val onRateLimited: () -> Unit = {}
 ) {
-    private val sentenceCacheLock = Any()
-    private val sentenceCache = object : LinkedHashMap<String, Pair<SentenceTranslation, LookupSource>>(256, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<SentenceTranslation, LookupSource>>?): Boolean =
-            size > SENTENCE_CACHE_LIMIT
-    }
+    private val sentenceCacheMutex = kotlinx.coroutines.sync.Mutex()
+    private val sentenceCache = mutableMapOf<String, Pair<SentenceTranslation, LookupSource>>()
 
     fun lookupAndEnrich(
         rawText: String,
@@ -5579,7 +5883,7 @@ class TranslationPipeline(
     }.catch { e ->
         if (e is CancellationException) throw e
         emit(LookupEvent.Error("Kayıt sırasında hata oluştu."))
-    }.flowOn(Dispatchers.IO)
+    }.flowOn(ioDispatcher)
 
     fun translateSentence(rawText: String): Flow<SentenceLookupEvent> = flow {
         val clean = rawText.replace(Regex("\\s+"), " ").trim()
@@ -5589,7 +5893,7 @@ class TranslationPipeline(
         }
 
         val cacheKey = clean.lowercase()
-        val cached = synchronized(sentenceCacheLock) { sentenceCache[cacheKey] }
+        val cached = sentenceCacheMutex.withLock { sentenceCache[cacheKey] }
         if (cached != null) {
             emit(SentenceLookupEvent.Ready(cached.first, cached.second))
             return@flow
@@ -5673,7 +5977,12 @@ class TranslationPipeline(
         }
 
         if (outcome != null) {
-            synchronized(sentenceCacheLock) { sentenceCache[cacheKey] = outcome }
+            sentenceCacheMutex.withLock {
+                if (sentenceCache.size >= SENTENCE_CACHE_LIMIT && !sentenceCache.containsKey(cacheKey)) {
+                    sentenceCache.keys.firstOrNull()?.let { sentenceCache.remove(it) }
+                }
+                sentenceCache[cacheKey] = outcome
+            }
             emit(SentenceLookupEvent.Ready(outcome.first, outcome.second))
             return@flow
         }
@@ -5711,7 +6020,7 @@ class TranslationPipeline(
                 )
             )
         }
-    }.flowOn(Dispatchers.IO)
+    }.flowOn(ioDispatcher)
 
     private suspend fun buildOfflineGlossary(sentence: String): List<DictHit> {
         val tokens = TextTokenizer.extractPickableWords(sentence, maxCount = 24)
@@ -5875,7 +6184,7 @@ class TranslationPipeline(
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/remote/ModelCatalog.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/remote/ModelCatalog.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
@@ -5895,7 +6204,40 @@ object ModelCatalog {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/remote/HttpClientFactory.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/remote/HttpTransport.kt`
+```kotlin
+package com.snapword.app.data.remote
+
+class HttpRequest(
+    val url: String,
+    val method: String = "GET",
+    val headers: Map<String, String> = emptyMap(),
+    val body: String? = null
+)
+
+class HttpResponse(
+    val code: Int,
+    val body: String
+) {
+    val isSuccessful: Boolean get() = code in 200..299
+}
+
+class NetworkException(
+    val kind: Kind,
+    cause: Throwable? = null,
+    override val message: String? = cause?.message
+) : Exception(message, cause) {
+    enum class Kind { OFFLINE, TIMEOUT, OTHER }
+}
+
+interface HttpTransport {
+    suspend fun execute(request: HttpRequest, timeoutMs: Long = 25_000L): HttpResponse
+}
+
+expect fun defaultHttpTransport(): HttpTransport
+```
+
+## `core/src/jvmMain/kotlin/com/snapword/app/data/remote/HttpClientFactory.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
@@ -5914,16 +6256,17 @@ object HttpClientFactory {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/remote/OkHttpExt.kt`
+## `core/src/jvmMain/kotlin/com/snapword/app/data/remote/OkHttpTransport.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 import java.net.ConnectException
@@ -5931,7 +6274,174 @@ import java.net.NoRouteToHostException
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resumeWithException
+
+class OkHttpTransport(
+    private val client: OkHttpClient = HttpClientFactory.client
+) : HttpTransport {
+
+    override suspend fun execute(request: HttpRequest, timeoutMs: Long): HttpResponse {
+        val builder = Request.Builder().url(request.url)
+        request.headers.forEach { (k, v) -> builder.addHeader(k, v) }
+        val reqBody = request.body?.let { body ->
+            val ct = request.headers.entries
+                .firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }
+                ?.value
+                ?: "application/json; charset=UTF-8"
+            body.toRequestBody(ct.toMediaType())
+        }
+        when (request.method.uppercase()) {
+            "GET" -> builder.get()
+            "POST" -> builder.post(reqBody ?: "".toRequestBody(null))
+            "PUT" -> builder.put(reqBody ?: "".toRequestBody(null))
+            "DELETE" -> if (reqBody != null) builder.delete(reqBody) else builder.delete()
+            else -> builder.method(request.method.uppercase(), reqBody)
+        }
+        val effectiveClient = if (timeoutMs > 0L) {
+            client.newBuilder().callTimeout(timeoutMs, TimeUnit.MILLISECONDS).build()
+        } else {
+            client
+        }
+        return suspendCancellableCoroutine { cont ->
+            val call = effectiveClient.newCall(builder.build())
+            cont.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (cont.isCancelled) return
+                    val kind = when (e) {
+                        is SocketTimeoutException -> NetworkException.Kind.TIMEOUT
+                        is UnknownHostException,
+                        is ConnectException,
+                        is NoRouteToHostException,
+                        is SocketException -> NetworkException.Kind.OFFLINE
+                        else -> NetworkException.Kind.OFFLINE
+                    }
+                    cont.resumeWithException(NetworkException(kind, e))
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    if (cont.isCancelled) {
+                        response.close()
+                        return
+                    }
+                    val result = runCatching {
+                        response.use { r -> HttpResponse(r.code, r.body?.string().orEmpty()) }
+                    }
+                    cont.resumeWith(result)
+                }
+            })
+        }
+    }
+}
+
+actual fun defaultHttpTransport(): HttpTransport = OkHttpTransport(HttpClientFactory.client)
+```
+
+## `core/src/iosMain/kotlin/com/snapword/app/data/remote/IosHttpTransport.kt`
+```kotlin
+package com.snapword.app.data.remote
+
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.Foundation.NSData
+import platform.Foundation.NSError
+import platform.Foundation.NSHTTPURLResponse
+import platform.Foundation.NSMutableURLRequest
+import platform.Foundation.NSString
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLSession
+import platform.Foundation.NSURLErrorCannotConnectToHost
+import platform.Foundation.NSURLErrorCannotFindHost
+import platform.Foundation.NSURLErrorNetworkConnectionLost
+import platform.Foundation.NSURLErrorNotConnectedToInternet
+import platform.Foundation.NSURLErrorTimedOut
+import platform.Foundation.NSUTF8StringEncoding
+import platform.Foundation.create
+import platform.Foundation.dataTaskWithRequest
+import platform.Foundation.setHTTPBody
+import platform.Foundation.setHTTPMethod
+import platform.Foundation.setValue
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+class IosHttpTransport(
+    private val session: NSURLSession = NSURLSession.sharedSession
+) : HttpTransport {
+
+    override suspend fun execute(request: HttpRequest, timeoutMs: Long): HttpResponse {
+        val nsUrl = NSURL.URLWithString(request.url)
+            ?: throw NetworkException(NetworkException.Kind.OTHER, message = "Invalid URL")
+        val urlRequest = NSMutableURLRequest.requestWithURL(
+            URL = nsUrl,
+            cachePolicy = 0u,
+            timeoutInterval = if (timeoutMs > 0L) timeoutMs / 1000.0 else 25.0
+        )
+        urlRequest.setHTTPMethod(request.method.uppercase())
+        request.headers.forEach { (k, v) ->
+            urlRequest.setValue(v, forHTTPHeaderField = k)
+        }
+        request.body?.let { bodyStr ->
+            val bytes = bodyStr.encodeToByteArray()
+            val data = if (bytes.isEmpty()) {
+                NSData()
+            } else {
+                bytes.usePinned { pinned ->
+                    NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong())
+                }
+            }
+            urlRequest.setHTTPBody(data)
+        }
+
+        return suspendCancellableCoroutine { cont ->
+            val task = session.dataTaskWithRequest(urlRequest) { data, response, error ->
+                if (cont.isCancelled) return@dataTaskWithRequest
+                if (error != null) {
+                    cont.resumeWithException(mapError(error))
+                    return@dataTaskWithRequest
+                }
+                val httpResp = response as? NSHTTPURLResponse
+                if (httpResp == null) {
+                    cont.resumeWithException(NetworkException(NetworkException.Kind.OTHER, message = "Non-HTTP response"))
+                    return@dataTaskWithRequest
+                }
+                val bodyText = if (data != null && data.length > 0u) {
+                    NSString.create(data = data, encoding = NSUTF8StringEncoding)?.toString().orEmpty()
+                } else {
+                    ""
+                }
+                cont.resume(HttpResponse(code = httpResp.statusCode.toInt(), body = bodyText))
+            }
+            cont.invokeOnCancellation { task.cancel() }
+            task.resume()
+        }
+    }
+
+    private fun mapError(error: NSError): NetworkException {
+        val kind = when (error.code) {
+            NSURLErrorTimedOut -> NetworkException.Kind.TIMEOUT
+            NSURLErrorNotConnectedToInternet,
+            NSURLErrorCannotFindHost,
+            NSURLErrorCannotConnectToHost,
+            NSURLErrorNetworkConnectionLost -> NetworkException.Kind.OFFLINE
+            else -> NetworkException.Kind.OTHER
+        }
+        return NetworkException(kind = kind, message = error.localizedDescription)
+    }
+}
+
+actual fun defaultHttpTransport(): HttpTransport = IosHttpTransport()
+```
+
+## `core/src/commonMain/kotlin/com/snapword/app/data/remote/OkHttpExt.kt`
+```kotlin
+package com.snapword.app.data.remote
+
+import kotlinx.coroutines.CancellationException
 
 class LookupException(
     message: String,
@@ -5954,27 +6464,6 @@ data class SentenceTranslation(
     val wasTruncated: Boolean = false
 )
 
-suspend fun <T> OkHttpClient.await(request: Request, read: (Response) -> T): T =
-    suspendCancellableCoroutine { cont ->
-        val call = newCall(request)
-        cont.invokeOnCancellation { call.cancel() }
-        call.enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                if (cont.isCancelled) return
-                cont.resumeWithException(e)
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                if (cont.isCancelled) {
-                    response.close()
-                    return
-                }
-                val result = runCatching { response.use(read) }
-                cont.resumeWith(result)
-            }
-        })
-    }
-
 inline fun <T> suspendRunCatching(block: () -> T): Result<T> =
     try {
         Result.success(block())
@@ -5984,27 +6473,26 @@ inline fun <T> suspendRunCatching(block: () -> T): Result<T> =
         Result.failure(e)
     }
 
-fun Throwable.isNetworkOfflineError(): Boolean = when (this) {
-    is UnknownHostException,
-    is ConnectException,
-    is NoRouteToHostException,
-    is SocketException -> true
-    is SocketTimeoutException -> false
-    is IOException -> true
-    else -> false
-}
+fun Throwable.isNetworkOfflineError(): Boolean =
+    this is NetworkException && this.kind == NetworkException.Kind.OFFLINE
+
+fun Throwable.isNetworkTimeoutError(): Boolean =
+    this is NetworkException && this.kind == NetworkException.Kind.TIMEOUT
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/remote/FreeServerCooldown.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/remote/FreeServerCooldown.kt`
 ```kotlin
 package com.snapword.app.data.remote
+
+import com.snapword.app.platform.nowMillis
+import kotlin.concurrent.Volatile
 
 /**
  * Shared 10-minute cooldown after an HTTP 429 from the free translation server so both
  * background workers and popup sentence/word lookups immediately skip hammering it.
  */
 class FreeServerCooldown(
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = { nowMillis() },
     private val cooldownMs: Long = COOLDOWN_MS
 ) {
     @Volatile
@@ -6032,7 +6520,7 @@ class FreeServerCooldown(
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/remote/GeminiTranslator.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/remote/GeminiTranslator.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
@@ -6040,7 +6528,10 @@ import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.domain.optString
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
+import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.nowMillis
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -6053,12 +6544,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.net.SocketTimeoutException
-import java.util.concurrent.ConcurrentHashMap
 
 typealias TranslationException = LookupException
 
@@ -6081,11 +6566,16 @@ object GeminiTranslator {
     private const val MAX_CONTEXT_LENGTH = 260
     private const val RATE_LIMIT_COOLDOWN_MS = 60_000L
 
-    private val jsonMediaType = "application/json; charset=UTF-8".toMediaType()
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val modelCapsCache = ConcurrentHashMap<String, ModelCaps>()
-    private val rateLimitedUntil = ConcurrentHashMap<String, Long>()
+    private val cacheMutex = Mutex()
+    private val modelCapsCache = mutableMapOf<String, ModelCaps>()
+    private val rateLimitedUntil = mutableMapOf<String, Long>()
+
+    suspend fun clearCachesAsync() = cacheMutex.withLock {
+        modelCapsCache.clear()
+        rateLimitedUntil.clear()
+    }
 
     internal fun clearCaches() {
         modelCapsCache.clear()
@@ -6126,8 +6616,8 @@ object GeminiTranslator {
         model: String,
         contextSentence: String = "",
         lockWord: Boolean = false,
-        client: OkHttpClient = HttpClientFactory.client
-    ): WordEntry = withContext(Dispatchers.IO) {
+        transport: HttpTransport = defaultHttpTransport()
+    ): WordEntry = withContext(ioDispatcher) {
         if (apiKey.isBlank()) {
             throw LookupException(
                 "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.",
@@ -6144,7 +6634,7 @@ object GeminiTranslator {
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "MINIMAL",
-            client = client,
+            transport = transport,
             parse = { text -> parseResult(text, cleanWord) }
         )
         entry
@@ -6154,8 +6644,8 @@ object GeminiTranslator {
         sentence: String,
         apiKey: String,
         model: String,
-        client: OkHttpClient = HttpClientFactory.client
-    ): SentenceTranslation = withContext(Dispatchers.IO) {
+        transport: HttpTransport = defaultHttpTransport()
+    ): SentenceTranslation = withContext(ioDispatcher) {
         if (apiKey.isBlank()) {
             throw LookupException(
                 "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.",
@@ -6179,7 +6669,7 @@ object GeminiTranslator {
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "MINIMAL",
-            client = client,
+            transport = transport,
             parse = { text -> parseSentenceResult(text, cleanSentence, wasTruncated = wasTruncated) }
         )
         result
@@ -6189,8 +6679,8 @@ object GeminiTranslator {
         partial: WordEntry,
         apiKey: String,
         model: String,
-        client: OkHttpClient = HttpClientFactory.client
-    ): WordEntry = withContext(Dispatchers.IO) {
+        transport: HttpTransport = defaultHttpTransport()
+    ): WordEntry = withContext(ioDispatcher) {
         val target = partial.word.ifBlank { partial.turkish }
         val fresh = translate(
             word = target,
@@ -6198,7 +6688,7 @@ object GeminiTranslator {
             model = model,
             contextSentence = partial.contextSentence,
             lockWord = partial.word.isNotBlank(),
-            client = client
+            transport = transport
         )
         WordFormat.mergeWordFields(partial, fresh, preferEnrichment = false)
     }
@@ -6208,8 +6698,8 @@ object GeminiTranslator {
         level: String,
         apiKey: String,
         model: String,
-        client: OkHttpClient = HttpClientFactory.client
-    ): StoryResult = withContext(Dispatchers.IO) {
+        transport: HttpTransport = defaultHttpTransport()
+    ): StoryResult = withContext(ioDispatcher) {
         if (apiKey.isBlank()) {
             throw LookupException(
                 "Hikâye üretmek için Ayarlar'dan ücretsiz Gemini API anahtarını gir.",
@@ -6227,7 +6717,7 @@ object GeminiTranslator {
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "LOW",
-            client = client,
+            transport = transport,
             parse = { text -> parseStoryResult(text) }
         )
         story.copy(usedModel = usedModel)
@@ -6241,8 +6731,8 @@ object GeminiTranslator {
         words: List<String>,
         apiKey: String,
         model: String,
-        client: OkHttpClient = HttpClientFactory.client
-    ): Map<String, com.snapword.app.domain.PackLine> = withContext(Dispatchers.IO) {
+        transport: HttpTransport = defaultHttpTransport()
+    ): Map<String, com.snapword.app.domain.PackLine> = withContext(ioDispatcher) {
         val cleanKey = apiKey.trim()
         if (cleanKey.isEmpty()) {
             throw LookupException("Eksikleri doldurmak için Ayarlar'dan Gemini API anahtarı ekle.", isConfigError = true)
@@ -6263,7 +6753,7 @@ object GeminiTranslator {
                 apiKey = cleanKey,
                 preferredModel = cleanModel,
                 initialThinkingLevel = "MINIMAL",
-                client = client,
+                transport = transport,
                 parse = { text ->
                     val stripped = stripThoughtTags(text)
                         .removePrefix("```json")
@@ -6298,42 +6788,42 @@ object GeminiTranslator {
     suspend fun testConnection(
         apiKey: String,
         model: String,
-        client: OkHttpClient = HttpClientFactory.client
-    ): String = withContext(Dispatchers.IO) {
+        transport: HttpTransport = defaultHttpTransport()
+    ): String = withContext(ioDispatcher) {
         val cleanKey = apiKey.trim()
         if (cleanKey.isEmpty()) {
             throw LookupException("Önce API anahtarını gir.", isConfigError = true)
         }
         val cleanModel = sanitizeModel(model)
-        val req = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/$cleanModel")
-            .get()
-            .addHeader("x-goog-api-key", cleanKey)
-            .build()
-
         try {
-            client.await(req) { resp ->
-                val body = resp.body?.string().orEmpty()
-                if (!resp.isSuccessful) {
-                    throw LookupException(
-                        friendlyHttpMessage(resp.code, cleanModel, body),
-                        isConfigError = resp.code in listOf(400, 401, 403, 404)
-                    )
-                }
-                val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
-                root?.optString("displayName")?.ifBlank { cleanModel } ?: cleanModel
+            val resp = transport.execute(
+                HttpRequest(
+                    url = "https://generativelanguage.googleapis.com/v1beta/models/$cleanModel",
+                    method = "GET",
+                    headers = mapOf("x-goog-api-key" to cleanKey)
+                )
+            )
+            val body = resp.body
+            if (!resp.isSuccessful) {
+                throw LookupException(
+                    friendlyHttpMessage(resp.code, cleanModel, body),
+                    isConfigError = resp.code in listOf(400, 401, 403, 404)
+                )
             }
+            val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
+            root?.optString("displayName")?.ifBlank { cleanModel } ?: cleanModel
         } catch (e: CancellationException) {
             throw e
         } catch (e: LookupException) {
             throw e
-        } catch (_: SocketTimeoutException) {
-            throw LookupException("Sunucu zamanında yanıt vermedi.", isTransient = true)
-        } catch (e: Exception) {
-            if (e.isNetworkOfflineError()) {
-                throw LookupException("İnternet bağlantısı yok.", isNetworkOffline = true)
+        } catch (e: NetworkException) {
+            when (e.kind) {
+                NetworkException.Kind.TIMEOUT -> throw LookupException("Sunucu zamanında yanıt vermedi.", isTransient = true)
+                NetworkException.Kind.OFFLINE -> throw LookupException("İnternet bağlantısı yok.", isNetworkOffline = true)
+                NetworkException.Kind.OTHER -> throw LookupException("Bağlantı hatası: ${e.message ?: "Bilinmeyen hata"}")
             }
-            throw LookupException("Bağlantı hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+        } catch (e: Exception) {
+            throw LookupException("Bağlantı hatası: ${e.message ?: "Bilinmeyen hata"}")
         }
     }
 
@@ -6342,12 +6832,12 @@ object GeminiTranslator {
         apiKey: String,
         preferredModel: String,
         initialThinkingLevel: String,
-        client: OkHttpClient,
+        transport: HttpTransport,
         parse: (String) -> T
     ): Pair<T, String> {
         val allModels = (listOf(preferredModel) + ModelCatalog.FALLBACK_MODELS).distinct()
-        val now = System.currentTimeMillis()
-        val activeModels = allModels.filter { (rateLimitedUntil[it] ?: 0L) <= now }
+        val now = nowMillis()
+        val activeModels = cacheMutex.withLock { allModels.filter { (rateLimitedUntil[it] ?: 0L) <= now } }
         val modelsToTry = activeModels.ifEmpty { allModels }
         var lastError: LookupException? = null
         var sawTransientOrRateLimit = false
@@ -6355,7 +6845,7 @@ object GeminiTranslator {
 
         for (candidateModel in modelsToTry) {
             val cacheKey = "$candidateModel|$initialThinkingLevel"
-            val cached = modelCapsCache[cacheKey]
+            val cached = cacheMutex.withLock { modelCapsCache[cacheKey] }
             var thinkingLevel: String? = if (cached != null) cached.thinkingLevel else initialThinkingLevel
             var includeJsonMime = cached?.includeJsonMime ?: true
             var attempt = 0
@@ -6369,10 +6859,10 @@ object GeminiTranslator {
                         model = candidateModel,
                         thinkingLevel = thinkingLevel,
                         includeJsonMime = includeJsonMime,
-                        client = client
+                        transport = transport
                     )
                     val parsed = parse(text)
-                    modelCapsCache[cacheKey] = ModelCaps(thinkingLevel, includeJsonMime)
+                    cacheMutex.withLock { modelCapsCache[cacheKey] = ModelCaps(thinkingLevel, includeJsonMime) }
                     return parsed to candidateModel
                 } catch (e: CancellationException) {
                     throw e
@@ -6400,7 +6890,7 @@ object GeminiTranslator {
                             continue@modelLoop
                         }
                         e.code == 429 -> {
-                            rateLimitedUntil[candidateModel] = System.currentTimeMillis() + RATE_LIMIT_COOLDOWN_MS
+                            cacheMutex.withLock { rateLimitedUntil[candidateModel] = nowMillis() + RATE_LIMIT_COOLDOWN_MS }
                             sawRateLimit = true
                             sawTransientOrRateLimit = true
                             lastError = LookupException(
@@ -6443,22 +6933,28 @@ object GeminiTranslator {
                     }
                     lastError = e
                     break@modelLoop
-                } catch (_: SocketTimeoutException) {
-                    if (attempt < 2) continue@modelLoop
-                    sawTransientOrRateLimit = true
-                    lastError = LookupException(
-                        "Sunucu zamanında yanıt vermedi. Tekrar dene.",
-                        isTransient = true
-                    )
-                    break@modelLoop
-                } catch (e: Exception) {
-                    if (e.isNetworkOfflineError()) {
-                        throw LookupException(
+                } catch (e: NetworkException) {
+                    when (e.kind) {
+                        NetworkException.Kind.TIMEOUT -> {
+                            if (attempt < 2) continue@modelLoop
+                            sawTransientOrRateLimit = true
+                            lastError = LookupException(
+                                "Sunucu zamanında yanıt vermedi. Tekrar dene.",
+                                isTransient = true
+                            )
+                            break@modelLoop
+                        }
+                        NetworkException.Kind.OFFLINE -> throw LookupException(
                             "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
                             isNetworkOffline = true
                         )
+                        NetworkException.Kind.OTHER -> {
+                            lastError = LookupException("Bağlantı veya ayrıştırma hatası: ${e.message ?: "Bilinmeyen hata"}")
+                            break@modelLoop
+                        }
                     }
-                    lastError = LookupException("Bağlantı veya ayrıştırma hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+                } catch (e: Exception) {
+                    lastError = LookupException("Bağlantı veya ayrıştırma hatası: ${e.message ?: "Bilinmeyen hata"}")
                     break@modelLoop
                 }
             }
@@ -6485,7 +6981,7 @@ object GeminiTranslator {
         model: String,
         thinkingLevel: String?,
         includeJsonMime: Boolean,
-        client: OkHttpClient
+        transport: HttpTransport
     ): String {
         val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
         val payload = buildJsonObject {
@@ -6517,18 +7013,21 @@ object GeminiTranslator {
             )
         }
 
-        val req = Request.Builder()
-            .url(endpoint)
-            .post(payload.toString().toRequestBody(jsonMediaType))
-            .addHeader("Content-Type", "application/json; charset=UTF-8")
-            .addHeader("x-goog-api-key", apiKey)
-            .build()
+        val resp = transport.execute(
+            HttpRequest(
+                url = endpoint,
+                method = "POST",
+                headers = mapOf(
+                    "Content-Type" to "application/json; charset=UTF-8",
+                    "x-goog-api-key" to apiKey
+                ),
+                body = payload.toString()
+            )
+        )
+        val body = resp.body
+        if (!resp.isSuccessful) throw HttpError(resp.code, body)
 
-        return client.await(req) { resp ->
-            val body = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) throw HttpError(resp.code, body)
-
-            val root = json.parseToJsonElement(body).jsonObject
+        val root = json.parseToJsonElement(body).jsonObject
             val candidates = root["candidates"]?.jsonArray
             if (candidates.isNullOrEmpty()) {
                 val blockReason = root["promptFeedback"]?.jsonObject?.optString("blockReason").orEmpty()
@@ -6554,8 +7053,7 @@ object GeminiTranslator {
                 }
             }.trim()
             if (text.isBlank()) throw LookupException("Model boş yanıt döndü, tekrar dene.")
-            text
-        }
+            return text
     }
 
     internal fun parseResult(rawText: String, cleanWord: String): WordEntry {
@@ -6766,7 +7264,7 @@ object GeminiTranslator {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/data/remote/FreeTranslator.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/data/remote/FreeTranslator.kt`
 ```kotlin
 package com.snapword.app.data.remote
 
@@ -6774,7 +7272,8 @@ import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.optString
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
+import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.lowercaseTr
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
@@ -6786,11 +7285,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import java.net.SocketTimeoutException
-import java.net.URLEncoder
-import java.util.Locale
 
 /**
  * API anahtarı gerektirmeyen ücretsiz hibrit çeviri ve sözlük motoru:
@@ -6813,8 +7307,8 @@ object FreeTranslator {
 
     suspend fun translate(
         rawWord: String,
-        client: OkHttpClient = HttpClientFactory.client
-    ): WordEntry = withContext(Dispatchers.IO) {
+        transport: HttpTransport = defaultHttpTransport()
+    ): WordEntry = withContext(ioDispatcher) {
         val cleanWord = GeminiTranslator.sanitizeInput(rawWord)
         if (cleanWord.isEmpty()) {
             throw LookupException("Geçerli bir kelime seçilmedi.")
@@ -6822,12 +7316,12 @@ object FreeTranslator {
 
         try {
             if (looksTurkish(cleanWord)) {
-                return@withContext translateFromTurkish(cleanWord, client)
+                return@withContext translateFromTurkish(cleanWord, transport)
             }
 
             val (dict, trMeaning) = coroutineScope {
-                val dictDeferred = async { suspendRunCatching { fetchDictionary(cleanWord, client) }.getOrNull() }
-                val trDeferred = async { fetchMyMemory(cleanWord, "en|tr", client) }
+                val dictDeferred = async { suspendRunCatching { fetchDictionary(cleanWord, transport) }.getOrNull() }
+                val trDeferred = async { fetchMyMemory(cleanWord, "en|tr", transport) }
                 dictDeferred.await() to trDeferred.await()
             }
 
@@ -6835,18 +7329,18 @@ object FreeTranslator {
 
             // Türkçe diakritiksiz yazılmış kelime (ör. "kalem") ise ters yönü dene
             if (dict == null && (trMeaning.isBlank() || trMeaning.equals(cleanWord, ignoreCase = true))) {
-                val reverseEn = fetchMyMemory(cleanWord, "tr|en", client)
+                val reverseEn = fetchMyMemory(cleanWord, "tr|en", transport)
                 if (reverseEn.isNotBlank() && !reverseEn.equals(cleanWord, ignoreCase = true)) {
                     val primaryEn = reverseEn.substringBefore(',').trim()
-                    val reverseDict = suspendRunCatching { fetchDictionary(primaryEn, client) }.getOrNull()
+                    val reverseDict = suspendRunCatching { fetchDictionary(primaryEn, transport) }.getOrNull()
                     val exampleTr = reverseDict?.exampleEn?.takeIf { it.isNotBlank() }
-                        ?.let { suspendRunCatching { fetchMyMemory(it, "en|tr", client) }.getOrDefault("") }
+                        ?.let { suspendRunCatching { fetchMyMemory(it, "en|tr", transport) }.getOrDefault("") }
                         .orEmpty()
                     return@withContext WordEntry(
                         word = reverseDict?.word?.ifBlank { primaryEn } ?: primaryEn,
                         phonetic = reverseDict?.phonetic.orEmpty(),
                         partOfSpeech = reverseDict?.partOfSpeech.orEmpty(),
-                        turkish = cleanWord.lowercase(Locale.forLanguageTag("tr-TR")),
+                        turkish = cleanWord.lowercaseTr(),
                         exampleEn = reverseDict?.exampleEn.orEmpty(),
                         exampleTr = exampleTr,
                         synonyms = reverseDict?.synonyms.orEmpty(),
@@ -6861,7 +7355,7 @@ object FreeTranslator {
 
             val exampleEn = dict?.exampleEn.orEmpty()
             val exampleTr = if (exampleEn.isNotBlank()) {
-                suspendRunCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
+                suspendRunCatching { fetchMyMemory(exampleEn, "en|tr", transport) }.getOrDefault("")
             } else ""
 
             WordEntry(
@@ -6878,16 +7372,19 @@ object FreeTranslator {
             throw e
         } catch (e: LookupException) {
             throw e
-        } catch (_: SocketTimeoutException) {
-            throw LookupException("Sözlük sunucusu zamanında yanıt vermedi. Tekrar dene.", isTransient = true)
-        } catch (e: Exception) {
+        } catch (e: NetworkException) {
+            if (e.kind == NetworkException.Kind.TIMEOUT) {
+                throw LookupException("Sözlük sunucusu zamanında yanıt vermedi. Tekrar dene.", isTransient = true)
+            }
             if (e.isNetworkOfflineError()) {
                 throw LookupException(
                     "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
                     isNetworkOffline = true
                 )
             }
-            throw LookupException("Ücretsiz çeviri hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+            throw LookupException("Ücretsiz çeviri hatası: ${e.message ?: "Bilinmeyen hata"}")
+        } catch (e: Exception) {
+            throw LookupException("Ücretsiz çeviri hatası: ${e.message ?: "Bilinmeyen hata"}")
         }
     }
 
@@ -6895,8 +7392,8 @@ object FreeTranslator {
 
     suspend fun translateSentence(
         rawSentence: String,
-        client: OkHttpClient = HttpClientFactory.client
-    ): SentenceTranslation = withContext(Dispatchers.IO) {
+        transport: HttpTransport = defaultHttpTransport()
+    ): SentenceTranslation = withContext(ioDispatcher) {
         val normalized = rawSentence.replace(Regex("\\s+"), " ").trim()
         val wasTruncated = normalized.length > MAX_SENTENCE_LENGTH
         val clean = if (wasTruncated) {
@@ -6912,14 +7409,14 @@ object FreeTranslator {
         try {
             val isTurkish = looksTurkish(clean)
             val pair = if (isTurkish) "tr|en" else "en|tr"
-            val translated = fetchMyMemory(clean, pair, client)
+            val translated = fetchMyMemory(clean, pair, transport)
             if (translated.isBlank()) {
                 throw LookupException("Ücretsiz çeviri alınamadı, tekrar dene.")
             }
             val englishSource = if (isTurkish) translated else clean
             val keywords = TextTokenizer.extractPickableWords(englishSource, maxCount = 12)
                 .filter { it.length >= 4 }
-                .distinctBy { it.lowercase(Locale.ROOT) }
+                .distinctBy { it.lowercase() }
                 .take(3)
                 .map { KeyWordHint(word = it, turkish = "") }
             SentenceTranslation(
@@ -6932,29 +7429,32 @@ object FreeTranslator {
             throw e
         } catch (e: LookupException) {
             throw e
-        } catch (_: SocketTimeoutException) {
-            throw LookupException("Çeviri sunucusu zamanında yanıt vermedi. Tekrar dene.", isTransient = true)
-        } catch (e: Exception) {
+        } catch (e: NetworkException) {
+            if (e.kind == NetworkException.Kind.TIMEOUT) {
+                throw LookupException("Çeviri sunucusu zamanında yanıt vermedi. Tekrar dene.", isTransient = true)
+            }
             if (e.isNetworkOfflineError()) {
                 throw LookupException(
                     "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.",
                     isNetworkOffline = true
                 )
             }
-            throw LookupException("Ücretsiz çeviri hatası: ${e.localizedMessage ?: "Bilinmeyen hata"}")
+            throw LookupException("Ücretsiz çeviri hatası: ${e.message ?: "Bilinmeyen hata"}")
+        } catch (e: Exception) {
+            throw LookupException("Ücretsiz çeviri hatası: ${e.message ?: "Bilinmeyen hata"}")
         }
     }
 
-    private suspend fun translateFromTurkish(cleanTr: String, client: OkHttpClient): WordEntry {
-        val enCandidate = fetchMyMemory(cleanTr, "tr|en", client).substringBefore(',').trim()
+    private suspend fun translateFromTurkish(cleanTr: String, transport: HttpTransport): WordEntry {
+        val enCandidate = fetchMyMemory(cleanTr, "tr|en", transport).substringBefore(',').trim()
         if (enCandidate.isEmpty()) {
             throw LookupException("Türkçe kelimenin İngilizce karşılığı bulunamadı.")
         }
-        val dict = suspendRunCatching { fetchDictionary(enCandidate, client) }.getOrNull()
+        val dict = suspendRunCatching { fetchDictionary(enCandidate, transport) }.getOrNull()
         val finalEn = dict?.word?.ifBlank { enCandidate } ?: enCandidate
         val exampleEn = dict?.exampleEn.orEmpty()
         val exampleTr = if (exampleEn.isNotBlank()) {
-            suspendRunCatching { fetchMyMemory(exampleEn, "en|tr", client) }.getOrDefault("")
+            suspendRunCatching { fetchMyMemory(exampleEn, "en|tr", transport) }.getOrDefault("")
         } else ""
         return WordEntry(
             word = finalEn,
@@ -6968,52 +7468,70 @@ object FreeTranslator {
         )
     }
 
-    private suspend fun fetchMyMemory(text: String, langPair: String, client: OkHttpClient): String {
-        val encoded = URLEncoder.encode(text, "UTF-8")
-        val encodedPair = URLEncoder.encode(langPair, "UTF-8")
+    private suspend fun fetchMyMemory(text: String, langPair: String, transport: HttpTransport): String {
+        val encoded = urlEncodeUtf8(text)
+        val encodedPair = urlEncodeUtf8(langPair)
         val url = "https://api.mymemory.translated.net/get?q=$encoded&langpair=$encodedPair"
-        val body = httpGet(url, client) ?: return ""
+        val body = httpGet(url, transport) ?: return ""
         return parseMyMemoryJson(body, text)
     }
 
-    private suspend fun fetchDictionary(word: String, client: OkHttpClient): DictInfo? {
+    private suspend fun fetchDictionary(word: String, transport: HttpTransport): DictInfo? {
         val trimmed = word.trim()
         if (trimmed.isEmpty() || trimmed.split(' ').size > 2) return null
-        val encoded = URLEncoder.encode(trimmed.lowercase(Locale.ROOT), "UTF-8").replace("+", "%20")
+        val encoded = urlEncodeUtf8(trimmed.lowercase())
         val url = "https://api.dictionaryapi.dev/api/v2/entries/en/$encoded"
-        val body = httpGet(url, client, ignore404 = true) ?: return null
+        val body = httpGet(url, transport, ignore404 = true) ?: return null
         return runCatching { parseDictionaryJson(body, trimmed) }.getOrNull()
     }
 
-    private suspend fun httpGet(url: String, client: OkHttpClient, ignore404: Boolean = false): String? {
-        val req = Request.Builder()
-            .url(url)
-            .get()
-            .addHeader("Accept", "application/json")
-            .build()
-        return client.await(req) { resp ->
-            if (resp.code == 404 && ignore404) return@await null
-            if (!resp.isSuccessful) {
-                if (ignore404) return@await null
-                val message = if (resp.code == 429) {
-                    "Ücretsiz çeviri şu an yoğun. Biraz sonra tekrar dene veya Ayarlar'dan Gemini anahtarı ekle."
-                } else {
-                    "Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code})."
-                }
-                throw LookupException(
-                    message,
-                    isRateLimit = resp.code == 429,
-                    isTransient = resp.code >= 500
-                )
+    private suspend fun httpGet(url: String, transport: HttpTransport, ignore404: Boolean = false): String? {
+        val resp = transport.execute(
+            HttpRequest(
+                url = url,
+                method = "GET",
+                headers = mapOf("Accept" to "application/json")
+            )
+        )
+        if (resp.code == 404 && ignore404) return null
+        if (!resp.isSuccessful) {
+            if (ignore404) return null
+            val message = if (resp.code == 429) {
+                "Ücretsiz çeviri şu an yoğun. Biraz sonra tekrar dene veya Ayarlar'dan Gemini anahtarı ekle."
+            } else {
+                "Ücretsiz çeviri sunucusu hata döndü (HTTP ${resp.code})."
             }
-            resp.body?.string()
+            throw LookupException(
+                message,
+                isRateLimit = resp.code == 429,
+                isTransient = resp.code >= 500
+            )
         }
+        return resp.body
+    }
+
+    internal fun urlEncodeUtf8(raw: String): String {
+        val bytes = raw.encodeToByteArray()
+        val hex = "0123456789ABCDEF"
+        val sb = StringBuilder(bytes.size * 2)
+        for (b in bytes) {
+            val v = b.toInt() and 0xFF
+            val ch = v.toChar()
+            if (ch in 'A'..'Z' || ch in 'a'..'z' || ch in '0'..'9' || ch == '-' || ch == '_' || ch == '.' || ch == '~') {
+                sb.append(ch)
+            } else {
+                sb.append('%')
+                sb.append(hex[(v ushr 4) and 0x0F])
+                sb.append(hex[v and 0x0F])
+            }
+        }
+        return sb.toString()
     }
 
     fun looksTurkish(text: String): Boolean =
         text.any { it in "çğıöşüÇĞİÖŞÜ" }
 
-    fun mapPartOfSpeech(en: String): String = when (en.trim().lowercase(Locale.ROOT)) {
+    fun mapPartOfSpeech(en: String): String = when (en.trim().lowercase()) {
         "noun" -> "isim"
         "verb" -> "fiil"
         "adjective" -> "sıfat"
@@ -7029,8 +7547,7 @@ object FreeTranslator {
         val root = json.parseToJsonElement(rawJson).jsonObject
         val candidates = mutableListOf<String>()
 
-        val trLocale = Locale.forLanguageTag("tr-TR")
-        val sourceTrimmed = source.trim()
+                val sourceTrimmed = source.trim()
         val isShortPhrase = sourceTrimmed.split(' ').size <= 3
         val sourceIsSingleLower = !sourceTrimmed.contains(' ') && sourceTrimmed.firstOrNull()?.isLowerCase() == true
         val maxCandidateLen = if (isShortPhrase) 140 else 600
@@ -7043,7 +7560,7 @@ object FreeTranslator {
             if (isShortPhrase && clean.equals(sourceTrimmed, ignoreCase = true)) return
             if (clean.length > maxCandidateLen) return
             if (sourceIsSingleLower && clean.split(' ').size <= 2 && clean.firstOrNull()?.isUpperCase() == true) {
-                clean = clean.replaceFirstChar { it.lowercase(trLocale) }
+                clean = clean.replaceFirstChar { it.toString().lowercaseTr() }
             }
             if (candidates.none { it.equals(clean, ignoreCase = true) }) {
                 candidates.add(clean)
@@ -7134,7 +7651,7 @@ object FreeTranslator {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/worker/EnrichExecutor.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/worker/EnrichExecutor.kt`
 ```kotlin
 package com.snapword.app.worker
 
@@ -7305,7 +7822,7 @@ object EnrichExecutor {
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/ui/screens/DailySessionController.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/ui/screens/DailySessionController.kt`
 ```kotlin
 package com.snapword.app.ui.screens
 
@@ -7322,6 +7839,7 @@ import com.snapword.app.domain.study.SessionItem
 import com.snapword.app.domain.study.SessionPlanner
 import com.snapword.app.domain.study.StudySource
 import com.snapword.app.domain.study.Verdict
+import com.snapword.app.platform.nowMillis
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -7367,7 +7885,7 @@ class DailySessionController(
     private val scope: CoroutineScope,
     private val repository: WordRepository,
     private val config: () -> SessionConfig,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = { nowMillis() },
     private val random: Random = Random.Default,
     autoStart: Boolean = true
 ) {
@@ -7630,7 +8148,7 @@ class DailySessionController(
 }
 ```
 
-## `core/src/main/kotlin/com/snapword/app/ui/popup/LookupController.kt`
+## `core/src/commonMain/kotlin/com/snapword/app/ui/popup/LookupController.kt`
 ```kotlin
 package com.snapword.app.ui.popup
 
@@ -8020,7 +8538,1623 @@ class LookupController(
 }
 ```
 
-## `core/src/testFixtures/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
+## `core/src/commonTest/kotlin/com/snapword/app/BackupManagerVocaboltTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.BackupPack
+import com.snapword.app.domain.BackupPackReview
+import com.snapword.app.domain.BackupPackWord
+import com.snapword.app.domain.Pack
+import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.VocaboltFile
+import com.snapword.app.domain.WordEntry
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class BackupManagerVocaboltTest {
+
+    @Test
+    fun packExportStripsProgressReviewsNotesAndContextSentence() {
+        val pack = Pack(id = 7, name = "Elektronik", srcLang = "en", dstLang = "tr", createdAt = 100L)
+        val word = PackWord(
+            id = 1,
+            packId = 7,
+            position = 0,
+            word = "resistor",
+            meaning = "direnç",
+            exampleSource = "Add a resistor.",
+            exampleTarget = "Bir direnç ekle.",
+            srsInterval = 14,
+            srsReps = 3,
+            dueAt = 999_999L,
+            lastReviewedAt = 500_000L,
+            learned = true,
+            correctCount = 9,
+            wrongCount = 1
+        )
+        val json = BackupManager.exportPackVocabolt(pack, listOf(word))
+        assertTrue(json.contains("\"type\": \"pack\""))
+        assertTrue(json.contains("\"version\": 1"))
+        assertFalse(json.contains("srsInterval"))
+        assertFalse(json.contains("lastReviewedAt"))
+        assertFalse(json.contains("correctCount"))
+        assertFalse(json.contains("learned"))
+        assertFalse(json.contains("note"))
+        assertFalse(json.contains("contextSentence"))
+        assertFalse(json.contains("reviews"))
+
+        val parsed = BackupManager.parseVocaboltFile(json)
+        assertTrue(parsed is VocaboltFile.PackFile)
+        val pf = parsed as VocaboltFile.PackFile
+        assertEquals("Elektronik", pf.name)
+        assertEquals(1, pf.words.size)
+        assertEquals("resistor", pf.words[0].word)
+        assertEquals("direnç", pf.words[0].meaning)
+    }
+
+    @Test
+    fun notebookV5RoundTripsPacksWithProgressAndReadsLegacyV4() {
+        val words = listOf(WordEntry(word = "anchor", turkish = "çapa", note = "kişisel not", contextSentence = "Drop anchor."))
+        val packs = listOf(
+            BackupPack(
+                name = "Elektronik",
+                createdAt = 1_000L,
+                words = listOf(
+                    BackupPackWord(
+                        word = "resistor",
+                        meaning = "direnç",
+                        srsInterval = 12,
+                        srsReps = 3,
+                        dueAt = 55_000L,
+                        lastReviewedAt = 22_000L,
+                        learned = true,
+                        correctCount = 4,
+                        wrongCount = 1
+                    )
+                ),
+                reviews = listOf(BackupPackReview(wordKey = "resistor", reviewedAt = 22_000L, correct = true))
+            )
+        )
+        val exported = BackupManager.exportJson(words = words, packs = packs, now = 10_000L)
+        assertTrue(exported.contains("\"type\": \"notebook\""))
+        assertTrue(exported.contains("\"version\": 5"))
+
+        val parsed = BackupManager.parseVocaboltFile(exported) as VocaboltFile.NotebookFile
+        assertEquals(1, parsed.backup.words.size)
+        assertEquals("kişisel not", parsed.backup.words[0].note)
+        assertEquals(1, parsed.backup.packs.size)
+        assertEquals(12, parsed.backup.packs[0].words[0].srsInterval)
+        assertEquals(1, parsed.backup.packs[0].reviews.size)
+
+        val v4 = """{"version":4,"exportedAt":100,"words":[{"word":"calm","turkish":"sakin"}],"reviews":[]}"""
+        val parsedV4 = BackupManager.parseVocaboltFile(v4) as VocaboltFile.NotebookFile
+        assertEquals("calm", parsedV4.backup.words.single().word)
+        assertTrue(parsedV4.backup.packs.isEmpty())
+    }
+
+    @Test
+    fun unknownFutureVersionReturnsFriendlyMessage() {
+        val futurePack = """{"type":"pack","version":9,"name":"X","words":[]}"""
+        val futureNotebook = """{"type":"notebook","version":9,"words":[]}"""
+        val unknownType = """{"type":"future","version":1,"words":[]}"""
+
+        for (raw in listOf(futurePack, futureNotebook, unknownType)) {
+            val err = runCatching { BackupManager.parseVocaboltFile(raw) }.exceptionOrNull()
+            assertEquals(BackupManager.NEWER_VERSION_ERROR, err?.message)
+        }
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/CopiedTextTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.domain.CopiedText
+import com.snapword.app.domain.TextTokenizer
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class CopiedTextTest {
+
+    @Test
+    fun cleanFixesPdfLineBreakHyphensSoftLinesAndLigatures() {
+        assertEquals("resilient", CopiedText.clean("resil-\nient"))
+        assertEquals("resilient", CopiedText.clean("resil-\r\nient"))
+        assertEquals("resilient", CopiedText.clean("resil\u2010\nient"))
+        assertEquals("efficient", CopiedText.clean("e\uFB03cient"))
+        assertEquals("fluent", CopiedText.clean("\uFB02uent"))
+        assertEquals("softword", CopiedText.clean("soft\u00AD word"))
+        assertEquals("well-known", CopiedText.clean("well-known"))
+        assertEquals("Pages 10- 12", CopiedText.clean("Pages 10-\n12"))
+        assertEquals("Smith- Jones", CopiedText.clean("Smith-\nJones"))
+    }
+
+    @Test
+    fun hyphenAlternativesMapsOnlyBrokenWordsInSelection() {
+        assertEquals("wellknown", CopiedText.clean("well-\nknown"))
+        val alts = CopiedText.hyphenAlternatives("This is a well-\nknown fact.")
+        assertEquals(mapOf("wellknown" to "well-known"), alts)
+        assertNull(alts["otherword"])
+        assertTrue(CopiedText.hyphenAlternatives("well-known").isEmpty())
+        assertTrue(CopiedText.hyphenAlternatives("Pages 10-\n12").isEmpty())
+    }
+
+    @Test
+    fun softLineJoinPreservesFullPdfSentenceAndParagraphBreaks() {
+        val pdfText = """
+            Although the experiment was carefully designed, the results were
+            inconclusive because the sample
+            size was small.
+
+            Next paragraph starts here.
+        """.trimIndent()
+        val cleaned = CopiedText.clean(pdfText)
+        assertTrue(cleaned.contains("\n\nNext paragraph starts here."))
+        assertEquals(
+            "Although the experiment was carefully designed, the results were inconclusive because the sample size was small.",
+            TextTokenizer.sentenceContaining(cleaned, "inconclusive")
+        )
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/SpellSuggesterTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.domain.SpellSuggester
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class SpellSuggesterTest {
+
+    @Test
+    fun suggestsCloseMatchesForTyposAndRespectsDistanceBounds() {
+        assertEquals(1, SpellSuggester.distance("quailty", "quality"))
+        assertEquals(1, SpellSuggester.distance("recieve", "receive"))
+        assertEquals(
+            listOf("quality"),
+            SpellSuggester.suggest("quailty", listOf("quality", "quantity", "quick", "quailty"))
+        )
+        assertEquals(
+            listOf("receive", "relieve"),
+            SpellSuggester.suggest("recieve", listOf("receive", "recipe", "relieve"))
+        )
+        assertEquals(
+            listOf("environment"),
+            SpellSuggester.suggest("enviroment", listOf("environment", "environmental", "enjoyment"))
+        )
+        // Words under 8 chars allow only distance 1
+        assertTrue(SpellSuggester.suggest("qulaty", listOf("quality")).isEmpty())
+        // Short queries (<3) return no suggestions
+        assertTrue(SpellSuggester.suggest("ab", listOf("ac", "ad")).isEmpty())
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/WordStatusTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.markedLearned
+import com.snapword.app.domain.requeued
+import com.snapword.app.domain.status
+import com.snapword.app.domain.statusCounts
+import com.snapword.app.domain.study.SessionPlanner
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class WordStatusTest {
+    private val now = 1_800_000_000_000L
+
+    @Test fun statusFollowsSingleSourceOfTruthRule() {
+        val paused = WordEntry(id = 1, word = "a", turkish = "a", suspended = true, learned = true, dueAt = now - 10)
+        val learned = WordEntry(id = 2, word = "b", turkish = "b", learned = true, dueAt = now + Srs.DAY_MS)
+        val learnedButDue = WordEntry(id = 3, word = "c", turkish = "c", learned = true, dueAt = now - 1)
+        val queued = WordEntry(id = 4, word = "d", turkish = "d", dueAt = now)
+        val learning = WordEntry(id = 5, word = "e", turkish = "e", learned = false, dueAt = now + Srs.DAY_MS)
+
+        assertEquals(WordStatus.PAUSED, paused.status(now))
+        assertEquals(WordStatus.LEARNED, learned.status(now))
+        assertEquals(WordStatus.QUEUED, learnedButDue.status(now))
+        assertEquals(WordStatus.QUEUED, queued.status(now))
+        assertEquals(WordStatus.LEARNING, learning.status(now))
+
+        val counts = listOf(paused, learned, learnedButDue, queued, learning).statusCounts(now)
+        assertEquals(5, counts.total)
+        assertEquals(2, counts.queued)
+        assertEquals(1, counts.learning)
+        assertEquals(1, counts.learned)
+        assertEquals(1, counts.paused)
+        assertEquals(counts.total, counts.queued + counts.learning + counts.learned + counts.paused)
+    }
+
+    @Test fun requeuedAndMarkedLearnedTransitionsWork() {
+        val paused = WordEntry(id = 1, word = "resilient", turkish = "dayanıklı", suspended = true, learned = true, dueAt = now + 10_000L)
+        val rq = paused.requeued(now)
+        assertFalse(rq.suspended)
+        assertFalse(rq.learned)
+        assertEquals(now, rq.dueAt)
+        assertEquals(WordStatus.QUEUED, rq.status(now))
+
+        val ml = rq.markedLearned(now)
+        assertFalse(ml.suspended)
+        assertTrue(ml.learned)
+        assertTrue(ml.srsInterval >= Srs.LEARNED_THRESHOLD_DAYS)
+        assertEquals(WordStatus.LEARNED, ml.status(now))
+    }
+
+    @Test fun requeuedPreventsInstantReturnToLearnedAndIsIdempotent() {
+        // 1. Hiç çalışılmamış, elle "Öğrendim" denmiş kelime -> 1 gün
+        val manualLearned = WordEntry(
+            id = 1,
+            word = "vivid",
+            turkish = "canlı",
+            lastReviewedAt = 0L,
+            dueAt = now
+        ).markedLearned(now)
+        val rqManual = manualLearned.requeued(now)
+        val goodManual = Srs.schedule(rqManual, Srs.Grade.GOOD, now)
+        assertEquals(1, goodManual.interval)
+        assertFalse(goodManual.learned)
+
+        // 2. Aralığı 40 gün olan çalışılmış kelime -> 7 gün -> bir GOOD sonrası 18 gün
+        val interval40 = WordEntry(
+            id = 2,
+            word = "anchor",
+            turkish = "çapa",
+            learned = true,
+            srsInterval = 40,
+            srsReps = 4,
+            srsEase = 2.5,
+            lastReviewedAt = now - 40 * Srs.DAY_MS,
+            dueAt = now + 5 * Srs.DAY_MS
+        )
+        val rq40 = interval40.requeued(now)
+        assertEquals(7, rq40.srsInterval)
+        assertEquals(3, rq40.srsReps)
+        val good40 = Srs.schedule(rq40, Srs.Grade.GOOD, now)
+        assertEquals(18, good40.interval)
+        assertFalse(good40.learned)
+
+        // 3. Aralığı 6 gün olan çalışılmış kelime -> 3 gün -> bir GOOD sonrası 4 gün
+        val interval6 = WordEntry(
+            id = 3,
+            word = "subtle",
+            turkish = "ince",
+            learned = false,
+            srsInterval = 6,
+            srsReps = 2,
+            srsEase = 2.5,
+            lastReviewedAt = now - 6 * Srs.DAY_MS,
+            dueAt = now + 2 * Srs.DAY_MS
+        )
+        val rq6 = interval6.requeued(now)
+        assertEquals(3, rq6.srsInterval)
+        assertEquals(1, rq6.srsReps)
+        val good6 = Srs.schedule(rq6, Srs.Grade.GOOD, now)
+        assertEquals(4, good6.interval)
+        assertFalse(good6.learned)
+
+        // İki kez "Sıraya al" ilerlemeyi ikinci kez azaltmaz
+        assertEquals(rq40, rq40.requeued(now))
+        assertEquals(rq6, rq6.requeued(now))
+    }
+
+    @Test fun dailyNewLimitZeroMeansUnlimitedAndTotalQueuedReported() {
+        assertEquals(Int.MAX_VALUE, SessionPlanner.newLeftToday(dailyNewLimit = 0, introducedToday = 99))
+        assertEquals(2, SessionPlanner.newLeftToday(dailyNewLimit = 5, introducedToday = 3))
+        assertEquals(0, SessionPlanner.newLeftToday(dailyNewLimit = 5, introducedToday = 8))
+
+        val unlimited = SessionPlanner.counts(dueReviews = 4, unseen = 10, newLeftToday = SessionPlanner.newLeftToday(0, 5), size = 12)
+        assertEquals(14, unlimited.totalQueued)
+        assertEquals(12, unlimited.total)
+        assertEquals(2, unlimited.remainingAfterRound)
+        assertTrue(unlimited.minutes >= 1)
+    }
+
+    @Test fun dueLabelMatchesStatusTerminology() {
+        val paused = WordEntry(word = "a", turkish = "a", suspended = true, dueAt = now)
+        val queued = WordEntry(word = "b", turkish = "b", dueAt = now - 5)
+        val learned = WordEntry(word = "c", turkish = "c", learned = true, dueAt = now + Srs.DAY_MS * 10)
+        assertEquals("Tekrarda yok", Srs.dueLabel(paused, now))
+        assertEquals("Sırada", Srs.dueLabel(queued, now))
+        assertEquals("Öğrenildi", Srs.dueLabel(learned, now))
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/FunctionWordsAndBulkTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.FunctionWords
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.ui.screens.DailySessionController
+import com.snapword.app.ui.screens.SessionConfig
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class FunctionWordsAndBulkTest {
+
+    @Test fun functionWordsDetectedCorrectly() {
+        assertTrue(FunctionWords.count >= 100)
+        listOf("the", "THE", "of", "or", "and", "in", "to", "with", "is", "that").forEach {
+            assertTrue(FunctionWords.shouldSkipAutoSave(it), "Expected function word: $it")
+        }
+        listOf("resilient", "run", "give up", "quality", "in order to").forEach {
+            assertFalse(FunctionWords.shouldSkipAutoSave(it), "Expected non-function query: $it")
+        }
+    }
+
+    @Test fun unseenFunctionWordSkipsAutoSaveButSavedOneStaysSaved() = runBlocking {
+        val store = FakeWordStore()
+        val repo = WordRepository(store)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q -> DictHit(word = q, turkish = "tanımlık", pos = "art") },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-2.5-flash" },
+            onlineEnrichmentEnabled = { false }
+        )
+
+        val events1 = pipeline.lookupAndEnrich("the", autoSave = true).toList()
+        val ready1 = events1.filterIsInstance<LookupEvent.Ready>().last()
+        assertTrue(ready1.skippedAutoSave)
+        assertNull(ready1.upsertResult)
+        assertNull(repo.findByWord("the"))
+
+        // If user manually saves it later, subsequent lookups return SAVED normally.
+        repo.upsertWord(ready1.entry)
+        val events2 = pipeline.lookupAndEnrich("the", autoSave = true).toList()
+        val ready2 = events2.filterIsInstance<LookupEvent.Ready>().last()
+        assertEquals(LookupSource.SAVED, ready2.source)
+        assertFalse(ready2.skippedAutoSave)
+    }
+
+    @Test fun bulkOperationsAndUndoPreserveConcurrentTextEdits() = runBlocking {
+        val store = FakeWordStore()
+        val repo = WordRepository(store)
+        val id1 = store.insertWord(WordEntry(word = "vivid", turkish = "canlı", note = "eski not", dueAt = 100L))
+        val id2 = store.insertWord(WordEntry(word = "sturdy", turkish = "sağlam", suspended = true, lastReviewedAt = 0L))
+
+        val prevLearned = repo.markWordsLearned(listOf(id1))
+        assertTrue(repo.getById(id1)!!.learned)
+
+        // Simulate concurrent text edit before undo
+        val edited = repo.getById(id1)!!.copy(note = "yeni not", turkish = "çok canlı")
+        repo.updateWordContent(edited)
+
+        repo.restoreReviewStates(prevLearned)
+        val restored = repo.getById(id1)!!
+        assertFalse(restored.learned)
+        assertEquals("yeni not", restored.note)
+        assertEquals("çok canlı", restored.turkish)
+
+        val prevPaused = repo.requeuePausedUnseen()
+        assertEquals(listOf(id2), prevPaused.map { it.id })
+        assertFalse(repo.getById(id2)!!.suspended)
+
+        val prevTags = repo.addTagToWords(listOf(id1, id2), "B2")
+        assertEquals(2, prevTags.size)
+        repo.restoreTags(prevTags)
+        assertEquals("", repo.getById(id1)!!.tags)
+
+        val deleted = repo.deleteWords(listOf(id2))
+        assertEquals(1, deleted.size)
+        assertNull(repo.getById(id2))
+        assertEquals(1, repo.restoreDeletedWords(deleted))
+        assertNotNull(repo.getById(id2))
+
+        // Restore review state skips a word reviewed in the meantime
+        val prevReviewed = repo.requeueWords(listOf(id1))
+        val afterReq = repo.getById(id1)!!
+        store.updateWord(afterReq.copy(lastReviewedAt = afterReq.lastReviewedAt + 5_000L, srsInterval = 3, learned = false))
+        assertEquals(0, repo.restoreReviewStates(prevReviewed))
+        assertEquals(3, repo.getById(id1)!!.srsInterval)
+
+        // Restore deleted skips a word that was re-added in the meantime without throwing
+        val id3 = store.insertWord(WordEntry(word = "candid", turkish = "açık sözlü", dueAt = 100L))
+        val deletedTwo = repo.deleteWords(listOf(id2, id3))
+        store.insertWord(WordEntry(word = "sturdy", turkish = "yeniden eklendi", dueAt = 200L))
+        assertEquals(1, repo.restoreDeletedWords(deletedTwo))
+        assertNotNull(repo.getById(id3))
+        assertEquals("yeniden eklendi", repo.findByWord("sturdy")?.turkish)
+    }
+
+    @Test fun dailySessionControllerStartSelectedRequeuesAndRunsOnlySelected() = runBlocking {
+        val store = FakeWordStore()
+        val repo = WordRepository(store)
+        val id1 = store.insertWord(WordEntry(word = "alpha", turkish = "alfa", suspended = true, dueAt = Long.MAX_VALUE))
+        store.insertWord(WordEntry(word = "beta", turkish = "beta", dueAt = 100L))
+        store.insertWord(WordEntry(word = "gamma", turkish = "gama", dueAt = 100L))
+        store.insertWord(WordEntry(word = "delta", turkish = "delta", dueAt = 100L))
+
+        val controller = DailySessionController(
+            scope = this,
+            repository = repo,
+            config = { SessionConfig(size = 12, dailyNewLimit = 0, typingEnabled = false) },
+            autoStart = false
+        )
+        controller.startSelected(setOf(id1))
+        val settled = kotlinx.coroutines.withTimeout(5_000L) {
+            controller.state.first { !it.loading }
+        }
+
+        assertTrue(settled.customSelection)
+        assertEquals(1, settled.planned)
+        assertEquals("alpha", settled.question?.entry?.word)
+        assertFalse(repo.getById(id1)!!.suspended)
+    }
+
+    private class FakeWordStore : WordStore {
+        private val items = MutableStateFlow<List<WordEntry>>(emptyList())
+        private val reviews = mutableListOf<ReviewRecord>()
+        private var nextId = 1L
+
+        override fun observeAllWords(): Flow<List<WordEntry>> = items
+        override fun observeById(id: Long): Flow<WordEntry?> = items.map { list -> list.firstOrNull { it.id == id } }
+        override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntry>> = items
+        override fun observeTotalCount(): Flow<Int> = items.map { it.size }
+        override fun observeLearnedCount(): Flow<Int> = items.map { list -> list.count { it.learned } }
+        override fun observeDueCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now } }
+        override fun observeDueReviewCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now && it.lastReviewedAt > 0L } }
+        override fun observeUnseenCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now && it.lastReviewedAt == 0L } }
+        override fun observeIntroducedSince(since: Long): Flow<Int> = MutableStateFlow(0)
+        override fun observeMostLooked(): Flow<List<WordEntry>> = items
+        override fun observeHardest(): Flow<List<WordEntry>> = items
+        override fun observeNonEmptyTags(): Flow<List<String>> = items.map { list -> list.map { it.tags }.filter { it.isNotBlank() } }
+        override fun observeDailyReviewStats(): Flow<List<DailyReviewStat>> = MutableStateFlow(emptyList())
+        override fun observeWordCreationDays(): Flow<List<String>> = MutableStateFlow(emptyList())
+        override suspend fun findByWordLower(wordLower: String): WordEntry? = items.value.firstOrNull { it.word.lowercase() == wordLower }
+        override suspend fun getById(id: Long): WordEntry? = items.value.firstOrNull { it.id == id }
+        override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> = emptyList()
+        override suspend fun requeueFailed() = Unit
+        override suspend fun getAllWordsOnce(): List<WordEntry> = items.value
+        override suspend fun getDueWordsOnce(now: Long): List<WordEntry> = items.value.filter { !it.suspended && it.dueAt <= now }
+        override suspend fun getDueCountOnce(now: Long): Int = items.value.count { !it.suspended && it.dueAt <= now }
+        override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = items.value.firstOrNull { it.id != excludeId }
+        override suspend fun getAnyRandomWord(): WordEntry? = items.value.firstOrNull()
+        override suspend fun insertWord(entry: WordEntry): Long {
+            val id = nextId++
+            items.value = items.value + entry.copy(id = id)
+            return id
+        }
+        override suspend fun upsertRestore(entry: WordEntry): Long {
+            val id = if (entry.id > 0L) entry.id else nextId++
+            items.value = items.value.filterNot { it.id == id } + entry.copy(id = id)
+            return id
+        }
+        override suspend fun updateWord(entry: WordEntry) {
+            items.value = items.value.map { if (it.id == entry.id) entry else it }
+        }
+        override suspend fun deleteWordById(id: Long) {
+            items.value = items.value.filterNot { it.id == id }
+        }
+        override suspend fun getAllReviewsOnce(): List<ReviewRecord> = reviews.toList()
+        override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int = 0
+        override suspend fun insertReview(review: ReviewRecord): Long {
+            reviews.add(review)
+            return reviews.size.toLong()
+        }
+        override suspend fun deleteLatestReviewForWord(wordId: Long) = Unit
+        override suspend fun incrementCorrect(wordId: Long) = Unit
+        override suspend fun incrementWrong(wordId: Long) = Unit
+        override suspend fun decrementCorrect(wordId: Long) = Unit
+        override suspend fun decrementWrong(wordId: Long) = Unit
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/DesignTokensTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.design.DesignTokens
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class DesignTokensTest {
+
+    private fun checkPalette(name: String, p: DesignTokens.Palette) {
+        val pairs = listOf(
+            "text/bg" to (p.text to p.bg),
+            "text/panel" to (p.text to p.panel),
+            "dim/bg" to (p.dim to p.bg),
+            "dim/panel" to (p.dim to p.panel),
+            "onAccent/accent" to (p.onAccent to p.accent),
+            "accentText/bg" to (p.accentText to p.bg),
+            "accentText/panel" to (p.accentText to p.panel),
+            "ok/bg" to (p.ok to p.bg),
+            "bad/bg" to (p.bad to p.bg)
+        )
+        for ((label, pair) in pairs) {
+            val ratio = DesignTokens.contrastRatio(pair.first, pair.second)
+            assertTrue(ratio >= 4.5, "$name $label contrast ratio $ratio < 4.5")
+        }
+    }
+
+    @Test fun darkPaletteMeetsWcagAa() = checkPalette("Dark", DesignTokens.Dark)
+    @Test fun amoledPaletteMeetsWcagAa() = checkPalette("Amoled", DesignTokens.Amoled)
+    @Test fun lightPaletteMeetsWcagAa() = checkPalette("Light", DesignTokens.Light)
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/I18nCatalogTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.domain.AppLanguage
+import com.snapword.app.domain.FilterMode
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.i18n.EnglishStrings
+import com.snapword.app.i18n.GermanStrings
+import com.snapword.app.i18n.TurkishStrings
+import com.snapword.app.i18n.UiMessage
+import com.snapword.app.i18n.stringsFor
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class I18nCatalogTest {
+
+    @Test
+    fun allLanguagesHaveNonBlankEnumLabelsAndMessages() {
+        val catalogs = listOf(TurkishStrings, EnglishStrings, GermanStrings)
+        for (s in catalogs) {
+            WordStatus.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
+            FilterMode.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
+            SortMode.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
+            ThemeMode.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
+            AppLanguage.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
+            Srs.Grade.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
+            LookupSource.entries.forEach { assertTrue(s.badge(it).isNotBlank()) }
+            UiMessage.entries.forEach { assertTrue(s.resolve(it).isNotBlank()) }
+        }
+    }
+
+    @Test
+    fun pluralFormattingWorksInTurkishEnglishAndGerman() {
+        assertEquals("1 kelime", TurkishStrings.wordsCount.format(1))
+        assertEquals("2 kelime", TurkishStrings.wordsCount.format(2))
+        assertEquals("1 word", EnglishStrings.wordsCount.format(1))
+        assertEquals("2 words", EnglishStrings.wordsCount.format(2))
+        assertEquals("1 Wort", GermanStrings.wordsCount.format(1))
+        assertEquals("2 Wörter", GermanStrings.wordsCount.format(2))
+    }
+
+    @Test
+    fun translationsActuallyDifferAndSystemLocaleResolves() {
+        assertNotEquals(TurkishStrings.tabSettings, EnglishStrings.tabSettings)
+        assertNotEquals(EnglishStrings.tabSettings, GermanStrings.tabSettings)
+        assertEquals(AppLanguage.DE, AppLanguage.resolve(AppLanguage.SYSTEM, "de-DE"))
+        assertEquals(AppLanguage.TR, AppLanguage.resolve(AppLanguage.SYSTEM, "tr-TR"))
+        assertEquals(AppLanguage.EN, AppLanguage.resolve(AppLanguage.SYSTEM, "en-US"))
+        assertEquals(AppLanguage.EN, AppLanguage.resolve(AppLanguage.SYSTEM, "fr-FR"))
+        assertEquals("AMOLED", EnglishStrings.label(ThemeMode.AMOLED))
+        assertEquals("AMOLED", TurkishStrings.label(ThemeMode.AMOLED))
+        assertEquals("AMOLED", GermanStrings.label(ThemeMode.AMOLED))
+        assertEquals(GermanStrings, stringsFor(AppLanguage.DE))
+        assertEquals(EnglishStrings, stringsFor(AppLanguage.EN))
+        assertEquals(TurkishStrings, stringsFor(AppLanguage.TR))
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/PackTextParserTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.data.local.DictHit
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.PackLine
+import com.snapword.app.domain.PackTextParser
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordListSplitter
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
+import java.nio.charset.Charset
+
+class PackTextParserTest {
+
+    @Test
+    fun mixedPlainLinesAndEqualsPreserveReadyMeaningOnlyForGate() {
+        val raw = "resistor\ngate = geçit\ndiode"
+        val parsed = PackTextParser.parse(raw)
+        assertEquals(3, parsed.size)
+        assertEquals(PackLine("resistor", ""), parsed[0])
+        assertEquals(PackLine("gate", "geçit"), parsed[1])
+        assertEquals(PackLine("diode", ""), parsed[2])
+    }
+
+    @Test
+    fun equalsPreservesCommasInsideMeaning() {
+        val parsed = PackTextParser.parse("run = koşmak, çalıştırmak")
+        assertEquals(1, parsed.size)
+        assertEquals("run", parsed[0].word)
+        assertEquals("koşmak, çalıştırmak", parsed[0].meaning)
+    }
+
+    @Test
+    fun commaListWithoutHeaderKeepsFullMeaningAfterFirstComma() {
+        val parsed = PackTextParser.parse("gate, kapı, geçit\nbook, kitap, defter")
+        assertEquals(2, parsed.size)
+        assertEquals(PackLine("gate", "kapı, geçit"), parsed[0])
+        assertEquals(PackLine("book", "kitap, defter"), parsed[1])
+    }
+
+    @Test
+    fun semicolonColumnsDoNotSplitOnEqualsInsideExample() {
+        val parsed = PackTextParser.parse("ohm;direnç birimi;V = I * R")
+        assertEquals(1, parsed.size)
+        assertEquals("ohm", parsed[0].word)
+        assertEquals("direnç birimi", parsed[0].meaning)
+        assertEquals("V = I * R", parsed[0].example)
+    }
+
+    @Test
+    fun vocaboltCsvHeaderMapsColumnsByName() {
+        val csv = BackupManager.exportCsv(
+            listOf(
+                WordEntry(
+                    word = "capacitor",
+                    turkish = "kondansatör, sığaç",
+                    exampleEn = "Charge the capacitor.",
+                    exampleTr = "Kondansatörü şarj et."
+                )
+            )
+        )
+        val parsed = PackTextParser.parse(csv)
+        assertEquals(1, parsed.size)
+        assertEquals("capacitor", parsed[0].word)
+        assertEquals("kondansatör, sığaç", parsed[0].meaning)
+        assertEquals("Charge the capacitor.", parsed[0].example)
+        assertEquals("Kondansatörü şarj et.", parsed[0].exampleMeaning)
+    }
+
+    @Test
+    fun wordListSplitterSuggestsForHorizontalListsAndSkipsPairs() {
+        assertEquals(listOf("apple", "book", "pen", "water"), WordListSplitter.suggest("apple, book, pen, water"))
+        assertEquals(listOf("apple", "book", "pen", "water"), WordListSplitter.suggest("apple book pen water"))
+        assertNull(WordListSplitter.suggest("power supply"))
+        assertNull(WordListSplitter.suggest("gate = geçit\ndiode = diyot"))
+        assertNull(WordListSplitter.suggest("ohm;direnç;V = IR"))
+        assertNull(WordListSplitter.suggest("\"quoted, value\", next"))
+    }
+
+    @Test
+    fun decodePackBytesSupportsUtf8AndWindows1254FallbackAndSizeLimit() {
+        val trText = "şeker = tatlı\nöğrenci = talebe\nçığlık = feryat"
+        val utf8 = trText.toByteArray(Charsets.UTF_8)
+        assertEquals(trText, PackTextParser.decodePackBytes(utf8))
+
+        val cp1254 = trText.toByteArray(Charset.forName("windows-1254"))
+        assertEquals(trText, PackTextParser.decodePackBytes(cp1254))
+
+        val oversized = ByteArray(PackTextParser.MAX_FILE_BYTES + 1)
+        val threw = runCatching { PackTextParser.decodePackBytes(oversized) }.isFailure
+        assertTrue(threw)
+    }
+
+    @Test
+    fun buildPreviewNeverOverwritesUserMeaningAndFlagsJoinedWord() {
+        val lines = listOf(
+            PackLine("resistor", "özel direnç"),
+            PackLine("capacitor", ""),
+            PackLine("RESISTOR", "tekrar"),
+            PackLine("applebookpenwaterorangetable", "")
+        )
+        val preview = kotlinx.coroutines.runBlocking {
+            PackTextParser.buildPreview(lines) { q ->
+                when (q.lowercase()) {
+                    "resistor" -> DictHit(word = "resistor", turkish = "sözlük direnç", pos = "isim")
+                    "capacitor" -> DictHit(word = "capacitor", turkish = "kondansatör", exampleEn = "A capacitor stores charge.")
+                    else -> null
+                }
+            }
+        }
+        assertEquals(3, preview.items.size)
+        assertEquals(1, preview.duplicateCount)
+        assertEquals(2, preview.readyCount)
+        assertEquals(1, preview.missingCount)
+        assertEquals("özel direnç", preview.items[0].meaning)
+        assertEquals("kondansatör", preview.items[1].meaning)
+        assertEquals("A capacitor stores charge.", preview.items[1].exampleSource)
+        assertTrue(preview.items[2].suspectJoined)
+        assertNotNull(preview.items.firstOrNull { it.wordKey == "capacitor" })
+    }
+
+    @Test
+    fun twoHundredWordListMatchesAcrossTxtCsvAndExcelPaste() {
+        val expected = (1..200).map { i ->
+            PackLine("term$i", "anlam$i", "Example sentence $i.", "Örnek cümle $i.")
+        }
+        val txt = expected.joinToString("\n") { "${it.word}\t${it.meaning}\t${it.example}\t${it.exampleMeaning}" }
+        val csv = "Word,Turkish,ExampleEN,ExampleTR\n" +
+            expected.joinToString("\n") { "${it.word},${it.meaning},${it.example},${it.exampleMeaning}" }
+        val excelPaste = "Kelime\tAnlam\tÖrnek\tÖrnek Anlamı\r\n" +
+            expected.joinToString("\r\n") { "${it.word}\t${it.meaning}\t${it.example}\t${it.exampleMeaning}" }
+
+        assertEquals(expected, PackTextParser.parse(txt))
+        assertEquals(expected, PackTextParser.parse(csv))
+        assertEquals(expected, PackTextParser.parse(excelPaste))
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/PackStudySessionTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.data.local.PackStore
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.repository.PackRepository
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.Pack
+import com.snapword.app.domain.PackLine
+import com.snapword.app.domain.PackReview
+import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.ui.screens.DailySessionController
+import com.snapword.app.ui.screens.SessionConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.Test
+import java.util.concurrent.atomic.AtomicLong
+
+private class InMemoryPackStore : PackStore {
+    private val pSeq = AtomicLong(1L)
+    private val wSeq = AtomicLong(1L)
+    private val rSeq = AtomicLong(1L)
+    private val packs = MutableStateFlow<List<Pack>>(emptyList())
+    private val words = MutableStateFlow<List<PackWord>>(emptyList())
+    private val reviews = MutableStateFlow<List<PackReview>>(emptyList())
+
+    override fun observePacks(): Flow<List<Pack>> = packs
+    override fun observePackWords(packId: Long): Flow<List<PackWord>> =
+        words.map { l -> l.filter { it.packId == packId }.sortedBy { it.position } }
+    override fun observeAllPackWords(): Flow<List<PackWord>> = words
+    override fun observePackReviewDays(): Flow<List<String>> = reviews.map { emptyList() }
+    override suspend fun getPacksOnce(): List<Pack> = packs.value
+    override suspend fun getPackById(id: Long): Pack? = packs.value.firstOrNull { it.id == id }
+    override suspend fun findPackByName(name: String): Pack? = packs.value.firstOrNull { it.name == name }
+    override suspend fun insertPack(pack: Pack): Long {
+        val id = pSeq.getAndIncrement()
+        packs.value = packs.value + pack.copy(id = id)
+        return id
+    }
+    override suspend fun updatePackName(packId: Long, name: String) {
+        packs.value = packs.value.map { if (it.id == packId) it.copy(name = name) else it }
+    }
+    override suspend fun deletePackCascade(packId: Long) {
+        val wIds = words.value.filter { it.packId == packId }.map { it.id }.toSet()
+        reviews.value = reviews.value.filterNot { it.packWordId in wIds }
+        words.value = words.value.filterNot { it.packId == packId }
+        packs.value = packs.value.filterNot { it.id == packId }
+    }
+    override suspend fun getPackWordsOnce(packId: Long): List<PackWord> =
+        words.value.filter { it.packId == packId }.sortedBy { it.position }
+    override suspend fun getPackWordById(id: Long): PackWord? = words.value.firstOrNull { it.id == id }
+    override suspend fun findPackWordByKey(packId: Long, wordKey: String): PackWord? =
+        words.value.firstOrNull { it.packId == packId && it.wordKey == wordKey }
+    override suspend fun insertPackWord(word: PackWord): Long {
+        val existing = words.value.firstOrNull { it.packId == word.packId && it.wordKey == word.wordKey }
+        if (existing != null) return existing.id
+        val id = wSeq.getAndIncrement()
+        words.value = words.value + word.copy(id = id)
+        return id
+    }
+    override suspend fun insertPackWords(words: List<PackWord>) { words.forEach { insertPackWord(it) } }
+    override suspend fun updatePackWord(word: PackWord) {
+        this.words.value = this.words.value.map { if (it.id == word.id) word else it }
+    }
+    override suspend fun deletePackWordById(id: Long) {
+        words.value = words.value.filterNot { it.id == id }
+    }
+    override suspend fun resetPackProgress(packId: Long, now: Long) {
+        val wIds = words.value.filter { it.packId == packId }.map { it.id }.toSet()
+        reviews.value = reviews.value.filterNot { it.packWordId in wIds }
+        words.value = words.value.map {
+            if (it.packId == packId) it.copy(srsInterval = 0, srsReps = 0, dueAt = 0L, lastReviewedAt = 0L, learned = false, correctCount = 0, wrongCount = 0) else it
+        }
+    }
+    override suspend fun insertPackReview(review: PackReview): Long {
+        val id = rSeq.getAndIncrement()
+        reviews.value = reviews.value + review.copy(id = id)
+        return id
+    }
+    override suspend fun getAllPackReviewsOnce(): List<PackReview> = reviews.value
+    override suspend fun getPackReviewsForPackOnce(packId: Long): List<PackReview> {
+        val wIds = words.value.filter { it.packId == packId }.map { it.id }.toSet()
+        return reviews.value.filter { it.packWordId in wIds }
+    }
+    override suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int =
+        reviews.value.count { it.packWordId == packWordId && it.reviewedAt == reviewedAt }
+}
+
+private class MinimalWordStore : WordStore {
+    private val seq = AtomicLong(1L)
+    private val data = MutableStateFlow<List<WordEntry>>(emptyList())
+    override fun observeAllWords() = data
+    override fun observeById(id: Long) = data.map { l -> l.firstOrNull { it.id == id } }
+    override fun observeFtsSearch(ftsQuery: String) = data
+    override fun observeTotalCount() = data.map { it.size }
+    override fun observeLearnedCount() = data.map { l -> l.count { it.learned } }
+    override fun observeDueCount(now: Long) = data.map { l -> l.count { !it.suspended && it.dueAt <= now } }
+    override fun observeDueReviewCount(now: Long) = data.map { 0 }
+    override fun observeUnseenCount(now: Long) = data.map { l -> l.count { it.lastReviewedAt == 0L && it.srsReps == 0 && !it.learned } }
+    override fun observeIntroducedSince(since: Long) = data.map { 0 }
+    override fun observeMostLooked() = data
+    override fun observeHardest() = data
+    override fun observeNonEmptyTags() = data.map { emptyList<String>() }
+    override fun observeDailyReviewStats() = data.map { emptyList<com.snapword.app.data.local.DailyReviewStat>() }
+    override fun observeWordCreationDays() = data.map { emptyList<String>() }
+    override suspend fun findByWordLower(wordLower: String) = data.value.firstOrNull { it.word.lowercase() == wordLower }
+    override suspend fun getById(id: Long) = data.value.firstOrNull { it.id == id }
+    override suspend fun getPendingWordIds(before: Long, limit: Int) = emptyList<Long>()
+    override suspend fun requeueFailed() = Unit
+    override suspend fun getAllWordsOnce() = data.value
+    override suspend fun getDueWordsOnce(now: Long) = data.value
+    override suspend fun getDueCountOnce(now: Long) = data.value.size
+    override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = null
+    override suspend fun getAnyRandomWord(): WordEntry? = null
+    override suspend fun insertWord(entry: WordEntry): Long {
+        val id = seq.getAndIncrement()
+        data.value = data.value + entry.copy(id = id)
+        return id
+    }
+    override suspend fun upsertRestore(entry: WordEntry) = insertWord(entry)
+    override suspend fun updateWord(entry: WordEntry) { data.value = data.value.map { if (it.id == entry.id) entry else it } }
+    override suspend fun deleteWordById(id: Long) { data.value = data.value.filterNot { it.id == id } }
+    override suspend fun getAllReviewsOnce() = emptyList<com.snapword.app.data.local.ReviewRecord>()
+    override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String) = 0
+    override suspend fun insertReview(review: com.snapword.app.data.local.ReviewRecord) = 1L
+    override suspend fun deleteLatestReviewForWord(wordId: Long) = Unit
+    override suspend fun incrementCorrect(wordId: Long) = Unit
+    override suspend fun incrementWrong(wordId: Long) = Unit
+    override suspend fun decrementCorrect(wordId: Long) = Unit
+    override suspend fun decrementWrong(wordId: Long) = Unit
+}
+
+class PackStudySessionTest {
+
+    @Test
+    fun packWithLessThanFourWordsUsesSelfAssessmentAndIsolatesFromNotebook() = runBlocking {
+        val wordRepo = WordRepository(MinimalWordStore())
+        repeat(5) { i ->
+            wordRepo.insertManualIfAbsent(WordEntry(word = "nb$i", turkish = "defter$i", dueAt = 1_000L))
+        }
+        val packRepo = PackRepository(InMemoryPackStore())
+        val packId = packRepo.createPackWithWords(
+            "Küçük Paket",
+            listOf(PackLine("resistor", "direnç"), PackLine("diode", "diyot"))
+        )
+
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val controller = DailySessionController(
+                scope = scope,
+                repository = wordRepo,
+                config = { SessionConfig(size = 10, typingEnabled = false) },
+                clock = { 10_000L },
+                autoStart = false
+            )
+            controller.startPack(packRepo, packId, "Küçük Paket", roundSize = 10, practiceMode = false)
+            val q = withTimeout(5_000L) {
+                controller.state.first { !it.loading && it.question != null }.question!!
+            }
+            assertEquals(QuestionKind.SELF, q.kind)
+            assertEquals("Küçük Paket", controller.state.value.packName)
+            controller.reveal()
+            controller.selfGrade(knew = true)
+            withTimeout(5_000L) {
+                controller.state.first { it.completed >= 1 }
+            }
+
+            assertEquals(5, wordRepo.getAllWordsOnce().size)
+            val studied = packRepo.getPackWordsOnce(packId).first { it.id == q.entry.id }
+            assertTrue(studied.lastReviewedAt > 0L)
+            assertTrue(studied.dueAt > 10_000L)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun practiceModeDoesNotChangeDueDatesOrReviews() = runBlocking {
+        val wordRepo = WordRepository(MinimalWordStore())
+        val packStore = InMemoryPackStore()
+        val packRepo = PackRepository(packStore)
+        val packId = packRepo.createPackWithWords(
+            "Test",
+            listOf(
+                PackLine("alpha", "alfa"),
+                PackLine("beta", "beta anlam"),
+                PackLine("gamma", "gama"),
+                PackLine("delta", "delta anlam")
+            )
+        )
+        val futureDue = 999_999_999L
+        packRepo.getPackWordsOnce(packId).forEach { w ->
+            packStore.updatePackWord(w.copy(dueAt = futureDue, lastReviewedAt = 5_000L, srsReps = 2, srsInterval = 7))
+        }
+
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val controller = DailySessionController(
+                scope = scope,
+                repository = wordRepo,
+                config = { SessionConfig(size = 10, typingEnabled = false) },
+                clock = { 10_000L },
+                autoStart = false
+            )
+            controller.startPack(packRepo, packId, "Test", roundSize = 2, practiceMode = true)
+            val q = withTimeout(5_000L) {
+                controller.state.first { !it.loading && it.question != null }.question!!
+            }
+            assertTrue(controller.state.value.practiceMode)
+            controller.choose(q.correctOption)
+            controller.next()
+            withTimeout(5_000L) {
+                controller.state.first { it.completed >= 1 }
+            }
+
+            val after = packRepo.getPackWordById(q.entry.id)!!
+            assertEquals(futureDue, after.dueAt)
+            assertEquals(5_000L, after.lastReviewedAt)
+            assertTrue(packStore.getAllPackReviewsOnce().isEmpty())
+        } finally {
+            scope.cancel()
+        }
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/PlatformParityTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.domain.CopiedText
+import com.snapword.app.domain.PackTextParser
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.Srs
+import com.snapword.app.platform.lowercaseTr
+import com.snapword.app.platform.toNfkc
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class PlatformParityTest {
+
+    @Test
+    fun turkishLowercaseAndSearchFoldHandleDottedAndDotlessI() {
+        assertEquals("istanbul", "İSTANBUL".lowercaseTr())
+        assertEquals("ışık", "IŞIK".lowercaseTr())
+        assertEquals("istanbul isik", SearchFold.fold("İSTANBUL IŞIK"))
+        assertEquals("guc", SearchFold.fold("GÜÇ"))
+        assertEquals("cicek", SearchFold.fold("ÇİÇEK"))
+    }
+
+    @Test
+    fun nfkcNormalizesPdfLigatures() {
+        assertEquals("fi", "ﬁ".toNfkc())
+        assertEquals("fl", "ﬂ".toNfkc())
+        assertEquals("efficient flow", CopiedText.clean("efﬁcient ﬂow"))
+    }
+
+    @Test
+    fun windows1254DecodesTurkishBytesWhenNotValidUtf8() {
+        // "direnç = ĞİİŞğışçöü" in Windows-1254
+        val bytes = byteArrayOf(
+            'd'.code.toByte(), 'i'.code.toByte(), 'r'.code.toByte(), 'e'.code.toByte(),
+            'n'.code.toByte(), 0xE7.toByte(), ' '.code.toByte(), '='.code.toByte(), ' '.code.toByte(),
+            0xD0.toByte(), 0xDD.toByte(), 0xDE.toByte(), 0xF0.toByte(), 0xFD.toByte(),
+            0xFE.toByte(), 0xF6.toByte(), 0xFC.toByte()
+        )
+        assertEquals("direnç = ĞİŞğışöü", PackTextParser.decodePackBytes(bytes))
+    }
+
+    @Test
+    fun srsYearIntervalFormatsWithoutJvmStringFormat() {
+        assertEquals("1.0 yıl", Srs.formatInterval(365))
+        assertEquals("1.5 yıl", Srs.formatInterval(548))
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/study/StudyEngineTest.kt`
+```kotlin
+package com.snapword.app.study
+
+import com.snapword.app.domain.Srs
+import com.snapword.app.domain.TurkishRanker
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.AnswerChecker
+import com.snapword.app.domain.study.ClozeBuilder
+import com.snapword.app.domain.study.QuestionFactory
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.Verdict
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
+import kotlin.random.Random
+
+class StudyEngineTest {
+    private val now = 1_800_000_000_000L
+
+    private fun word(
+        id: Long, word: String, tr: String, interval: Int = 0, reps: Int = 0, seen: Boolean = reps > 0,
+        context: String = "", exampleEn: String = "", exampleTr: String = "", pos: String = "", lookups: Int = 1
+    ) = WordEntry(
+        id = id, word = word, turkish = tr, srsInterval = interval, srsReps = reps, partOfSpeech = pos,
+        lastReviewedAt = if (seen) now - Srs.DAY_MS else 0L, contextSentence = context, exampleEn = exampleEn,
+        exampleTr = exampleTr, dueAt = now - 1000 - id, createdAt = now - id, updatedAt = now, lookupCount = lookups
+    )
+
+    private val pool = listOf(
+        word(1, "resilient", "dayanıklı, dirençli", pos = "sıfat"),
+        word(2, "sturdy", "sağlam, dayanıklı", pos = "sıfat"),
+        word(3, "vivid", "canlı, parlak", pos = "sıfat"),
+        word(4, "anchor", "çapa", pos = "isim"),
+        word(5, "borrow", "ödünç almak", pos = "fiil"),
+        word(6, "shallow", "sığ", pos = "sıfat")
+    )
+
+    // --- Boşluk doldurma ---
+    @Test fun clozePrefersUsersOwnSentenceAndFindsInflectedForm() {
+        val c = ClozeBuilder.build(word(1, "run", "koşmak", context = "I was running late again", exampleEn = "I run daily now."))!!
+        assertEquals("I was _____ late again", c.masked)
+        assertEquals("running", c.surface)
+        assertTrue(c.fromUser)
+    }
+
+    @Test fun clozeFallsBackToExampleWithItsTranslation() {
+        val c = ClozeBuilder.build(
+            word(1, "take", "almak", context = "tamam görüşürüz", exampleEn = "Hello.\nShe took the last train.", exampleTr = "Merhaba.\nSon trene bindi.")
+        )!!
+        assertEquals("She _____ the last train.", c.masked)
+        assertEquals("Son trene bindi.", c.translation)
+        assertFalse(c.fromUser)
+    }
+
+    @Test fun clozeHidesEveryOccurrenceAndPhrases() {
+        assertEquals("_____ now or _____ later", ClozeBuilder.mask("Go now or go later", "go")!!.first)
+        assertEquals("They _____ too early", ClozeBuilder.mask("They gave up too early", "give up")!!.first)
+        assertEquals("He _____ very hard", ClozeBuilder.mask("He studied very hard", "study")!!.first)
+    }
+
+    @Test fun clozeRejectsPartialMatchesAndTooShortSentences() {
+        assertNull(ClozeBuilder.mask("The article is good", "art"))
+        assertNull(ClozeBuilder.mask("Run!", "run"))
+        assertNull(ClozeBuilder.build(word(1, "run", "koşmak")))
+    }
+
+    // --- Yazılan cevap ---
+    @Test fun answerIgnoresCaseArticlesAndTurkishKeyboard() {
+        assertEquals(Verdict.CORRECT, AnswerChecker.check(" Resılıent ", listOf("resilient")))
+        assertEquals(Verdict.CORRECT, AnswerChecker.check("İmportant", listOf("important")))
+        assertEquals(Verdict.CORRECT, AnswerChecker.check("to borrow", listOf("borrow")))
+        assertEquals(Verdict.CORRECT, AnswerChecker.check("don’t", listOf("don't")))
+    }
+
+    @Test fun answerToleratesTyposButNotOtherRealWords() {
+        assertEquals(Verdict.TYPO, AnswerChecker.check("resileint", listOf("resilient")))
+        assertEquals(Verdict.TYPO, AnswerChecker.check("borow", listOf("borrow")))
+        assertEquals(Verdict.WRONG, AnswerChecker.check("form", listOf("from"), setOf("form", "from")))
+        assertEquals(Verdict.WRONG, AnswerChecker.check("cat", listOf("cut")))
+        assertEquals(Verdict.WRONG, AnswerChecker.check("  ", listOf("cut")))
+    }
+
+    // --- Soru seçimi ---
+    @Test fun kindGetsHarderAsWordMatures() {
+        val f = QuestionFactory(pool, random = Random(1))
+        fun kind(interval: Int, reps: Int, ctx: String = "") =
+            f.create(word(1, "resilient", "dayanıklı, dirençli", interval, reps, context = ctx)).kind
+        val ctx = "Kids are more resilient than adults"
+        assertEquals(QuestionKind.MEANING_CHOICE, kind(0, 0))
+        assertEquals(QuestionKind.WORD_CHOICE, kind(1, 1))
+        assertEquals(QuestionKind.CLOZE_CHOICE, kind(3, 2, ctx))
+        assertEquals(QuestionKind.TYPE_CLOZE, kind(8, 3, ctx))
+        assertEquals(QuestionKind.TYPE_WORD, kind(8, 3))
+        assertEquals(QuestionKind.TYPE_WORD, kind(30, 4, ctx))
+    }
+
+    @Test fun typingCanBeTurnedOff() {
+        val f = QuestionFactory(pool, typingEnabled = false, random = Random(1))
+        assertEquals(QuestionKind.WORD_CHOICE, f.create(word(1, "resilient", "dayanıklı", 30, 5)).kind)
+    }
+
+    @Test fun choicesNeverContainASecondCorrectAnswer() {
+        repeat(50) { seed ->
+            val q = QuestionFactory(pool, random = Random(seed)).create(pool[0])
+            assertEquals(4, q.options.size)
+            assertEquals(4, q.options.toSet().size)
+            assertTrue(q.correctOption in q.options)
+            // "sturdy" de "dayanıklı" demek; şık olarak çıkmamalı
+            assertFalse(q.options.any { it.startsWith("sağlam") })
+        }
+    }
+
+    @Test fun smallNotebookFallsBackToSelfGrading() {
+        assertEquals(QuestionKind.SELF, QuestionFactory(pool.take(3), random = Random(1)).create(pool[0]).kind)
+    }
+
+    // --- Oturum planı ---
+    @Test fun planMixesReviewsWithLimitedNewWords() {
+        val reviews = (1L..20L).map { word(it, "r$it", "a$it", 5, 3) }
+        val fresh = (100L..160L).map { word(it, "n$it", "b$it", lookups = (it % 7).toInt()) }
+        val plan = SessionPlanner.plan(reviews + fresh, now, newLeftToday = 5, size = 12)
+        assertEquals(12, plan.size)
+        assertEquals(4, plan.count { it.isNew })
+        assertFalse(plan.first().isNew)
+        assertTrue(plan.filter { it.isNew }.all { it.entry.lookupCount == 6 }, "En çok aranan yeni kelimeler önce gelmeli")
+    }
+
+    @Test fun backlogStopsNewWordsAndDailyLimitHolds() {
+        assertEquals(0, SessionPlanner.counts(dueReviews = 24, unseen = 50, newLeftToday = 5, size = 12).fresh)
+        assertEquals(0, SessionPlanner.counts(dueReviews = 3, unseen = 50, newLeftToday = -2, size = 12).fresh)
+        val calm = SessionPlanner.counts(dueReviews = 0, unseen = 50, newLeftToday = 5, size = 12)
+        assertEquals(5, calm.fresh)
+        assertEquals(5, calm.total)
+    }
+
+    @Test fun planSkipsSuspendedAndFutureWords() {
+        val plan = SessionPlanner.plan(
+            listOf(pool[0].copy(suspended = true), pool[1].copy(dueAt = now + 1), pool[2]), now, 5, 12
+        )
+        assertEquals(listOf(3L), plan.map { it.entry.id })
+    }
+
+    @Test fun gradesFollowEffort() {
+        assertEquals(Srs.Grade.AGAIN, SessionPlanner.gradeFor(Verdict.WRONG, usedHint = false))
+        assertEquals(Srs.Grade.HARD, SessionPlanner.gradeFor(Verdict.CORRECT, usedHint = true))
+        assertEquals(Srs.Grade.HARD, SessionPlanner.gradeFor(Verdict.TYPO, usedHint = false))
+        assertEquals(Srs.Grade.GOOD, SessionPlanner.gradeFor(Verdict.CORRECT, usedHint = false))
+        assertEquals(Srs.Grade.EASY, SessionPlanner.gradeFor(Verdict.CORRECT, usedHint = false, alreadyKnown = true))
+    }
+
+    // --- Türkçe arama ---
+    @Test fun turkishRankerPutsPrimaryMeaningFirst() {
+        val hits = listOf(
+            Triple("crayon", "mum boya, kalem", true),
+            Triple("item", "madde, kalem", true),
+            Triple("pencil", "kurşun kalem, kalem", true),
+            Triple("pen", "kalem", true),
+            Triple("pen", "kalem", true)
+        )
+        val ranked = TurkishRanker.rank("Kalem", hits, 3, { it.first }, { it.second }, { it.third })
+        assertEquals("pen", ranked.first().first)
+        assertEquals(3, ranked.size)
+        assertEquals(3, ranked.map { it.first }.toSet().size)
+        assertNotNull(ranked.find { it.first == "item" })
+    }
+}
+```
+
+## `core/src/commonTest/kotlin/com/snapword/app/TranslationPipelineSentenceTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.remote.FreeServerCooldown
+import com.snapword.app.data.remote.LookupException
+import com.snapword.app.data.remote.SentenceTranslation
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
+import com.snapword.app.data.repository.SentenceLookupEvent
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.WordEntry
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class TranslationPipelineSentenceTest {
+
+    @Test fun rateLimitedFreeServerFallsBackToGlossaryAndSetsSharedCooldown() = runBlocking {
+        var now = 1_000_000L
+        val cooldown = FreeServerCooldown(clock = { now })
+        var serverCalls = 0
+        val fakeDict = mapOf(
+            "resilient" to DictHit(word = "resilient", turkish = "dayanıklı"),
+            "systems" to DictHit(word = "systems", turkish = "sistemler"),
+            "adapt" to DictHit(word = "adapt", turkish = "uyum sağlamak")
+        )
+        val pipeline = TranslationPipeline(
+            repository = WordRepository(DummyWordStore()),
+            offlineLookup = { q -> fakeDict[q.lowercase()] },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            freeTranslateSentence = {
+                serverCalls++
+                throw LookupException("HTTP 429", isRateLimit = true)
+            },
+            freeServerCooldown = cooldown
+        )
+
+        val startMs = System.currentTimeMillis()
+        val firstEvents = pipeline.translateSentence("The resilient systems of nature adapt").toList()
+        val elapsedMs = System.currentTimeMillis() - startMs
+        val glossary1 = firstEvents.filterIsInstance<SentenceLookupEvent.Glossary>().single()
+
+        assertTrue(elapsedMs < 1_000L, "Glossary fallback must return in <1s, took ${elapsedMs}ms")
+        assertEquals(listOf("resilient", "systems", "adapt"), glossary1.words.map { it.word })
+        assertTrue(cooldown.isActive())
+        assertEquals(1, serverCalls)
+
+        // Second call within 10-minute cooldown must NOT hit the free server again
+        now += 60_000L
+        val secondEvents = pipeline.translateSentence("The resilient systems adapt").toList()
+        val glossary2 = secondEvents.filterIsInstance<SentenceLookupEvent.Glossary>().single()
+        assertEquals(listOf("resilient", "systems", "adapt"), glossary2.words.map { it.word })
+        assertEquals(1, serverCalls, "Server must be skipped during active cooldown")
+    }
+
+    @Test fun sentenceCacheServesRepeatedSentenceWithoutNetworkCall() = runBlocking {
+        var serverCalls = 0
+        val pipeline = TranslationPipeline(
+            repository = WordRepository(DummyWordStore()),
+            offlineLookup = { null },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            freeTranslateSentence = { s ->
+                serverCalls++
+                SentenceTranslation(original = s, translation = "Türkçe karşılık")
+            },
+            freeServerCooldown = FreeServerCooldown()
+        )
+
+        val first = pipeline.translateSentence("Keep learning every day").toList()
+            .filterIsInstance<SentenceLookupEvent.Ready>().single()
+        val second = pipeline.translateSentence("keep learning every day").toList()
+            .filterIsInstance<SentenceLookupEvent.Ready>().single()
+
+        assertEquals(1, serverCalls)
+        assertEquals(LookupSource.FREE_ONLINE, first.source)
+        assertEquals("Türkçe karşılık", second.result.translation)
+    }
+
+    @Test fun offlineHitWithoutApiKeyMarksDoneImmediately() = runBlocking {
+        val store = DummyWordStore()
+        val repo = WordRepository(store)
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q -> DictHit(word = q, turkish = "içermek") },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            onlineEnrichmentEnabled = { true },
+            freeTranslate = { throw AssertionError("Must not call FreeTranslator for offline hit with meaning") },
+            freeServerCooldown = FreeServerCooldown()
+        )
+
+        val events = pipeline.lookupAndEnrich("involve", autoSave = true).toList()
+        val ready = events.filterIsInstance<LookupEvent.Ready>().single()
+        assertFalse(ready.isEnriching)
+        assertEquals(WordEntry.ENRICH_DONE, ready.entry.enrichState)
+    }
+
+    private class DummyWordStore : WordStore {
+        private val items = MutableStateFlow<List<WordEntry>>(emptyList())
+        private var nextId = 1L
+        override fun observeAllWords(): Flow<List<WordEntry>> = items
+        override fun observeById(id: Long): Flow<WordEntry?> = items.map { list -> list.firstOrNull { it.id == id } }
+        override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntry>> = items
+        override fun observeTotalCount(): Flow<Int> = items.map { it.size }
+        override fun observeLearnedCount(): Flow<Int> = MutableStateFlow(0)
+        override fun observeDueCount(now: Long): Flow<Int> = MutableStateFlow(0)
+        override fun observeDueReviewCount(now: Long): Flow<Int> = MutableStateFlow(0)
+        override fun observeUnseenCount(now: Long): Flow<Int> = MutableStateFlow(0)
+        override fun observeIntroducedSince(since: Long): Flow<Int> = MutableStateFlow(0)
+        override fun observeMostLooked(): Flow<List<WordEntry>> = items
+        override fun observeHardest(): Flow<List<WordEntry>> = items
+        override fun observeNonEmptyTags(): Flow<List<String>> = MutableStateFlow(emptyList())
+        override fun observeDailyReviewStats(): Flow<List<DailyReviewStat>> = MutableStateFlow(emptyList())
+        override fun observeWordCreationDays(): Flow<List<String>> = MutableStateFlow(emptyList())
+        override suspend fun findByWordLower(wordLower: String): WordEntry? = items.value.firstOrNull { it.word.lowercase() == wordLower }
+        override suspend fun getById(id: Long): WordEntry? = items.value.firstOrNull { it.id == id }
+        override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> = emptyList()
+        override suspend fun requeueFailed() = Unit
+        override suspend fun getAllWordsOnce(): List<WordEntry> = items.value
+        override suspend fun getDueWordsOnce(now: Long): List<WordEntry> = emptyList()
+        override suspend fun getDueCountOnce(now: Long): Int = 0
+        override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = null
+        override suspend fun getAnyRandomWord(): WordEntry? = null
+        override suspend fun insertWord(entry: WordEntry): Long {
+            val id = nextId++
+            items.value = items.value + entry.copy(id = id)
+            return id
+        }
+        override suspend fun upsertRestore(entry: WordEntry): Long = insertWord(entry)
+        override suspend fun updateWord(entry: WordEntry) {
+            items.value = items.value.map { if (it.id == entry.id) entry else it }
+        }
+        override suspend fun deleteWordById(id: Long) {
+            items.value = items.value.filterNot { it.id == id }
+        }
+        override suspend fun getAllReviewsOnce(): List<ReviewRecord> = emptyList()
+        override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int = 0
+        override suspend fun insertReview(review: ReviewRecord): Long = 1L
+        override suspend fun deleteLatestReviewForWord(wordId: Long) = Unit
+        override suspend fun incrementCorrect(wordId: Long) = Unit
+        override suspend fun incrementWrong(wordId: Long) = Unit
+        override suspend fun decrementCorrect(wordId: Long) = Unit
+        override suspend fun decrementWrong(wordId: Long) = Unit
+    }
+}
+```
+
+## `core/src/jvmTest/kotlin/com/snapword/app/CoreNoAndroidImportsTest.kt`
+```kotlin
+package com.snapword.app
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class CoreNoAndroidImportsTest {
+
+    @Test
+    fun coreMainHasNoAndroidOrAndroidxImports() {
+        val root = File("src/commonMain/kotlin")
+        assertTrue("Expected core source directory at ${root.absolutePath}", root.exists())
+        val offenders = mutableListOf<String>()
+        root.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .forEach { file ->
+                file.readLines().forEachIndexed { idx, line ->
+                    val trimmed = line.trim()
+                    if (trimmed.startsWith("import android.") || trimmed.startsWith("import androidx.")) {
+                        offenders.add("${file.path}:${idx + 1}: $trimmed")
+                    }
+                }
+            }
+        assertTrue("Found forbidden Android imports in :core:\n${offenders.joinToString("\n")}", offenders.isEmpty())
+    }
+}
+```
+
+## `core/src/jvmTest/kotlin/com/snapword/app/GeminiTranslatorTest.kt`
+```kotlin
+package com.snapword.app
+
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.LookupException
+import com.snapword.app.domain.WordFormat
+import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GeminiTranslatorTest {
+
+    @Test
+    fun sanitizeInputCleansWhitespaceAndQuotes() {
+        assertEquals("resilient", GeminiTranslator.sanitizeInput("  “Resilient”!!  ".lowercase()))
+        assertEquals("give up", GeminiTranslator.sanitizeInput("  give   up... "))
+    }
+
+    @Test
+    fun sanitizeModelStripsPrefixAndBadChars() {
+        assertEquals("gemini-3.5-flash-lite", GeminiTranslator.sanitizeModel("models/gemini-3.5-flash-lite"))
+        assertEquals("gemma-4-31b-it", GeminiTranslator.sanitizeModel("  gemma-4-31b-it?!  "))
+    }
+
+    @Test
+    fun stripThoughtTagsRemovesThinkingBlocks() {
+        val raw = "<thought>internal reasoning here</thought>\n{\"word\":\"book\",\"turkish\":\"kitap\"}"
+        assertEquals("{\"word\":\"book\",\"turkish\":\"kitap\"}", GeminiTranslator.stripThoughtTags(raw))
+    }
+
+    @Test
+    fun parseResultExtractsExamplesArray() {
+        val wrapped = """
+            ```json
+            <thought>plan</thought>
+            {
+              "word": "ephemeral",
+              "phonetic": "/ɪˈfɛm.ər.əl/",
+              "partOfSpeech": "sıfat",
+              "turkish": "geçici, kısa ömürlü",
+              "examples": [
+                { "en": "Fame can be ephemeral.", "tr": "Şöhret geçici olabilir." },
+                { "en": "Trends on social media are often ephemeral.", "tr": "Sosyal medyadaki akımlar çoğu zaman kısa ömürlüdür." }
+              ],
+              "synonyms": "transient, brief",
+              "antonyms": "permanent",
+              "level": "c1"
+            }
+            ```
+        """.trimIndent()
+        val entry = GeminiTranslator.parseResult(wrapped, "ephemeral")
+        assertEquals("ephemeral", entry.word)
+        assertEquals("sıfat", entry.partOfSpeech)
+        assertEquals("C1", entry.level)
+        assertEquals("geçici, kısa ömürlü", entry.turkish)
+        val pairs = WordFormat.examples(entry)
+        assertEquals(2, pairs.size)
+        assertEquals("Fame can be ephemeral.", pairs[0].en)
+        assertEquals("Sosyal medyadaki akımlar çoğu zaman kısa ömürlüdür.", pairs[1].tr)
+    }
+
+    @Test
+    fun parseResultFallsBackToLegacySingleExample() {
+        val legacy = """
+            {
+              "word": "resilient",
+              "turkish": "dayanıklı",
+              "exampleEn": "She stayed resilient.",
+              "exampleTr": "Dayanıklı kaldı.",
+              "level": "B2"
+            }
+        """.trimIndent()
+        val entry = GeminiTranslator.parseResult(legacy, "resilient")
+        assertFalse(entry.exampleEn.isBlank())
+        assertEquals(1, WordFormat.examples(entry).size)
+    }
+
+    @Test
+    fun parseSentenceResultExtractsTranslationAndKeyWords() {
+        val raw = """
+            ```json
+            {
+              "translation": "Baskı altında oldukça dayanıklı kaldı.",
+              "keyWords": [
+                { "word": "resilient", "turkish": "dayanıklı" },
+                { "word": "pressure", "turkish": "baskı" }
+              ]
+            }
+            ```
+        """.trimIndent()
+        val parsed = GeminiTranslator.parseSentenceResult(raw, "She stayed quite resilient under pressure.")
+        assertEquals("Baskı altında oldukça dayanıklı kaldı.", parsed.translation)
+        assertEquals(2, parsed.keyWords.size)
+        assertEquals("resilient", parsed.keyWords[0].word)
+        assertEquals("dayanıklı", parsed.keyWords[0].turkish)
+    }
+
+    @Test
+    fun buildPromptSwitchesRulesWhenLockWordIsTrue() {
+        val locked = GeminiTranslator.buildPrompt("bin", "", lockWord = true)
+        assertTrue(locked.contains("English dictionary entry"))
+        assertTrue(locked.contains("Return it unchanged in \"word\""))
+        assertFalse(locked.contains("If the text is Turkish"))
+
+        val unlocked = GeminiTranslator.buildPrompt("kalem", "", lockWord = false)
+        assertTrue(unlocked.contains("If the text is Turkish"))
+    }
+
+    @Test
+    fun parseSentenceResultPreservesWasTruncatedFlag() {
+        val raw = """{ "translation": "Merhaba dünya.", "keyWords": [] }"""
+        val parsed = GeminiTranslator.parseSentenceResult(raw, "Hello world", wasTruncated = true)
+        assertTrue(parsed.wasTruncated)
+    }
+
+    /** P2: Mixed 429 + HTTP 502 (retried twice) + malformed JSON on last model still surfaces isTransient & isRateLimit. */
+    @Test
+    fun callWithFallbackTreatsMixedRateLimit502AndBadJsonAsTransient() {
+        val callsByModel = mutableMapOf<String, Int>()
+        val jsonMedia = "application/json".toMediaType()
+        val mockClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val url = chain.request().url.toString()
+                val model = url.substringAfter("/models/").substringBefore(":")
+                val count = (callsByModel[model] ?: 0) + 1
+                callsByModel[model] = count
+                val (code, body) = when (model) {
+                    "gemini-3.5-flash-lite" -> 429 to """{"error":{"message":"rate limited"}}"""
+                    "gemma-4-31b-it" -> 502 to """{"error":{"message":"bad gateway"}}"""
+                    else -> 200 to """{"candidates":[{"content":{"parts":[{"text":"not-json"}]}}]}"""
+                }
+                Response.Builder()
+                    .request(chain.request())
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(code)
+                    .message("mock")
+                    .body(body.toResponseBody(jsonMedia))
+                    .build()
+            }
+            .build()
+
+        GeminiTranslator.clearCaches()
+        try {
+            var thrown: LookupException? = null
+            try {
+                runBlocking {
+                    GeminiTranslator.translate(
+                        word = "resilient",
+                        apiKey = "fake-key",
+                        model = "gemini-3.5-flash-lite",
+                        transport = com.snapword.app.data.remote.OkHttpTransport(mockClient)
+                    )
+                }
+            } catch (e: LookupException) {
+                thrown = e
+            }
+
+            assertNotNull("Expected LookupException to be thrown", thrown)
+            assertTrue("Mixed 429/502 + bad JSON must stay transient", thrown!!.isTransient)
+            assertTrue("Mixed error must retain rate-limit signal", thrown.isRateLimit)
+            assertEquals("HTTP 502 must be retried twice", 2, callsByModel["gemma-4-31b-it"])
+            assertEquals(1, callsByModel["gemini-3.5-flash-lite"])
+            assertEquals(1, callsByModel["gemini-3.6-flash"])
+        } finally {
+            GeminiTranslator.clearCaches()
+        }
+    }
+}
+```
+
+## `core-test/src/commonMain/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
 ```kotlin
 package com.snapword.app.data.local
 
@@ -8031,13 +10165,13 @@ import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.AfterTest
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 abstract class WordStoreContractTest {
 
@@ -8046,12 +10180,12 @@ abstract class WordStoreContractTest {
     protected abstract fun createStore(): WordStore
     protected open fun closeStore(store: WordStore) = Unit
 
-    @Before
+    @BeforeTest
     fun setUpContract() {
         store = createStore()
     }
 
-    @After
+    @AfterTest
     fun tearDownContract() {
         closeStore(store)
     }
@@ -8336,7 +10470,7 @@ abstract class WordStoreContractTest {
 }
 ```
 
-## `core/src/testFixtures/kotlin/com/snapword/app/data/local/PackStoreContractTest.kt`
+## `core-test/src/commonMain/kotlin/com/snapword/app/data/local/PackStoreContractTest.kt`
 ```kotlin
 package com.snapword.app.data.local
 
@@ -8347,13 +10481,13 @@ import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.WordEntry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.AfterTest
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 abstract class PackStoreContractTest {
 
@@ -8364,12 +10498,12 @@ abstract class PackStoreContractTest {
     protected abstract fun createStores(): StorePair
     protected open fun closeStores(pair: StorePair) = Unit
 
-    @Before
+    @BeforeTest
     fun setUpPackContract() {
         pair = createStores()
     }
 
-    @After
+    @AfterTest
     fun tearDownPackContract() {
         closeStores(pair)
     }
@@ -8500,913 +10634,6964 @@ abstract class PackStoreContractTest {
 }
 ```
 
-## `core/src/test/kotlin/com/snapword/app/CopiedTextTest.kt`
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/theme/VocaIosTheme.kt`
 ```kotlin
-package com.snapword.app
+package com.vocabolt.ui.theme
 
-import com.snapword.app.domain.CopiedText
-import com.snapword.app.domain.TextTokenizer
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-
-class CopiedTextTest {
-
-    @Test
-    fun cleanFixesPdfLineBreakHyphensSoftLinesAndLigatures() {
-        assertEquals("resilient", CopiedText.clean("resil-\nient"))
-        assertEquals("resilient", CopiedText.clean("resil-\r\nient"))
-        assertEquals("resilient", CopiedText.clean("resil\u2010\nient"))
-        assertEquals("efficient", CopiedText.clean("e\uFB03cient"))
-        assertEquals("fluent", CopiedText.clean("\uFB02uent"))
-        assertEquals("softword", CopiedText.clean("soft\u00AD word"))
-        assertEquals("well-known", CopiedText.clean("well-known"))
-        assertEquals("Pages 10- 12", CopiedText.clean("Pages 10-\n12"))
-        assertEquals("Smith- Jones", CopiedText.clean("Smith-\nJones"))
-    }
-
-    @Test
-    fun hyphenAlternativesMapsOnlyBrokenWordsInSelection() {
-        assertEquals("wellknown", CopiedText.clean("well-\nknown"))
-        val alts = CopiedText.hyphenAlternatives("This is a well-\nknown fact.")
-        assertEquals(mapOf("wellknown" to "well-known"), alts)
-        assertNull(alts["otherword"])
-        assertTrue(CopiedText.hyphenAlternatives("well-known").isEmpty())
-        assertTrue(CopiedText.hyphenAlternatives("Pages 10-\n12").isEmpty())
-    }
-
-    @Test
-    fun softLineJoinPreservesFullPdfSentenceAndParagraphBreaks() {
-        val pdfText = """
-            Although the experiment was carefully designed, the results were
-            inconclusive because the sample
-            size was small.
-
-            Next paragraph starts here.
-        """.trimIndent()
-        val cleaned = CopiedText.clean(pdfText)
-        assertTrue(cleaned.contains("\n\nNext paragraph starts here."))
-        assertEquals(
-            "Although the experiment was carefully designed, the results were inconclusive because the sample size was small.",
-            TextTokenizer.sentenceContaining(cleaned, "inconclusive")
-        )
-    }
-}
-```
-
-## `core/src/test/kotlin/com/snapword/app/SpellSuggesterTest.kt`
-```kotlin
-package com.snapword.app
-
-import com.snapword.app.domain.SpellSuggester
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
-
-class SpellSuggesterTest {
-
-    @Test
-    fun suggestsCloseMatchesForTyposAndRespectsDistanceBounds() {
-        assertEquals(1, SpellSuggester.distance("quailty", "quality"))
-        assertEquals(1, SpellSuggester.distance("recieve", "receive"))
-        assertEquals(
-            listOf("quality"),
-            SpellSuggester.suggest("quailty", listOf("quality", "quantity", "quick", "quailty"))
-        )
-        assertEquals(
-            listOf("receive", "relieve"),
-            SpellSuggester.suggest("recieve", listOf("receive", "recipe", "relieve"))
-        )
-        assertEquals(
-            listOf("environment"),
-            SpellSuggester.suggest("enviroment", listOf("environment", "environmental", "enjoyment"))
-        )
-        // Words under 8 chars allow only distance 1
-        assertTrue(SpellSuggester.suggest("qulaty", listOf("quality")).isEmpty())
-        // Short queries (<3) return no suggestions
-        assertTrue(SpellSuggester.suggest("ab", listOf("ac", "ad")).isEmpty())
-    }
-}
-```
-
-## `core/src/test/kotlin/com/snapword/app/WordStatusTest.kt`
-```kotlin
-package com.snapword.app
-
-import com.snapword.app.domain.Srs
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.domain.WordStatus
-import com.snapword.app.domain.markedLearned
-import com.snapword.app.domain.requeued
-import com.snapword.app.domain.status
-import com.snapword.app.domain.statusCounts
-import com.snapword.app.domain.study.SessionPlanner
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
-
-class WordStatusTest {
-    private val now = 1_800_000_000_000L
-
-    @Test fun statusFollowsSingleSourceOfTruthRule() {
-        val paused = WordEntry(id = 1, word = "a", turkish = "a", suspended = true, learned = true, dueAt = now - 10)
-        val learned = WordEntry(id = 2, word = "b", turkish = "b", learned = true, dueAt = now + Srs.DAY_MS)
-        val learnedButDue = WordEntry(id = 3, word = "c", turkish = "c", learned = true, dueAt = now - 1)
-        val queued = WordEntry(id = 4, word = "d", turkish = "d", dueAt = now)
-        val learning = WordEntry(id = 5, word = "e", turkish = "e", learned = false, dueAt = now + Srs.DAY_MS)
-
-        assertEquals(WordStatus.PAUSED, paused.status(now))
-        assertEquals(WordStatus.LEARNED, learned.status(now))
-        assertEquals(WordStatus.QUEUED, learnedButDue.status(now))
-        assertEquals(WordStatus.QUEUED, queued.status(now))
-        assertEquals(WordStatus.LEARNING, learning.status(now))
-
-        val counts = listOf(paused, learned, learnedButDue, queued, learning).statusCounts(now)
-        assertEquals(5, counts.total)
-        assertEquals(2, counts.queued)
-        assertEquals(1, counts.learning)
-        assertEquals(1, counts.learned)
-        assertEquals(1, counts.paused)
-        assertEquals(counts.total, counts.queued + counts.learning + counts.learned + counts.paused)
-    }
-
-    @Test fun requeuedAndMarkedLearnedTransitionsWork() {
-        val paused = WordEntry(id = 1, word = "resilient", turkish = "dayanıklı", suspended = true, learned = true, dueAt = now + 10_000L)
-        val rq = paused.requeued(now)
-        assertFalse(rq.suspended)
-        assertFalse(rq.learned)
-        assertEquals(now, rq.dueAt)
-        assertEquals(WordStatus.QUEUED, rq.status(now))
-
-        val ml = rq.markedLearned(now)
-        assertFalse(ml.suspended)
-        assertTrue(ml.learned)
-        assertTrue(ml.srsInterval >= Srs.LEARNED_THRESHOLD_DAYS)
-        assertEquals(WordStatus.LEARNED, ml.status(now))
-    }
-
-    @Test fun requeuedPreventsInstantReturnToLearnedAndIsIdempotent() {
-        // 1. Hiç çalışılmamış, elle "Öğrendim" denmiş kelime -> 1 gün
-        val manualLearned = WordEntry(
-            id = 1,
-            word = "vivid",
-            turkish = "canlı",
-            lastReviewedAt = 0L,
-            dueAt = now
-        ).markedLearned(now)
-        val rqManual = manualLearned.requeued(now)
-        val goodManual = Srs.schedule(rqManual, Srs.Grade.GOOD, now)
-        assertEquals(1, goodManual.interval)
-        assertFalse(goodManual.learned)
-
-        // 2. Aralığı 40 gün olan çalışılmış kelime -> 7 gün -> bir GOOD sonrası 18 gün
-        val interval40 = WordEntry(
-            id = 2,
-            word = "anchor",
-            turkish = "çapa",
-            learned = true,
-            srsInterval = 40,
-            srsReps = 4,
-            srsEase = 2.5,
-            lastReviewedAt = now - 40 * Srs.DAY_MS,
-            dueAt = now + 5 * Srs.DAY_MS
-        )
-        val rq40 = interval40.requeued(now)
-        assertEquals(7, rq40.srsInterval)
-        assertEquals(3, rq40.srsReps)
-        val good40 = Srs.schedule(rq40, Srs.Grade.GOOD, now)
-        assertEquals(18, good40.interval)
-        assertFalse(good40.learned)
-
-        // 3. Aralığı 6 gün olan çalışılmış kelime -> 3 gün -> bir GOOD sonrası 4 gün
-        val interval6 = WordEntry(
-            id = 3,
-            word = "subtle",
-            turkish = "ince",
-            learned = false,
-            srsInterval = 6,
-            srsReps = 2,
-            srsEase = 2.5,
-            lastReviewedAt = now - 6 * Srs.DAY_MS,
-            dueAt = now + 2 * Srs.DAY_MS
-        )
-        val rq6 = interval6.requeued(now)
-        assertEquals(3, rq6.srsInterval)
-        assertEquals(1, rq6.srsReps)
-        val good6 = Srs.schedule(rq6, Srs.Grade.GOOD, now)
-        assertEquals(4, good6.interval)
-        assertFalse(good6.learned)
-
-        // İki kez "Sıraya al" ilerlemeyi ikinci kez azaltmaz
-        assertEquals(rq40, rq40.requeued(now))
-        assertEquals(rq6, rq6.requeued(now))
-    }
-
-    @Test fun dailyNewLimitZeroMeansUnlimitedAndTotalQueuedReported() {
-        assertEquals(Int.MAX_VALUE, SessionPlanner.newLeftToday(dailyNewLimit = 0, introducedToday = 99))
-        assertEquals(2, SessionPlanner.newLeftToday(dailyNewLimit = 5, introducedToday = 3))
-        assertEquals(0, SessionPlanner.newLeftToday(dailyNewLimit = 5, introducedToday = 8))
-
-        val unlimited = SessionPlanner.counts(dueReviews = 4, unseen = 10, newLeftToday = SessionPlanner.newLeftToday(0, 5), size = 12)
-        assertEquals(14, unlimited.totalQueued)
-        assertEquals(12, unlimited.total)
-        assertEquals(2, unlimited.remainingAfterRound)
-        assertTrue(unlimited.minutes >= 1)
-    }
-
-    @Test fun dueLabelMatchesStatusTerminology() {
-        val paused = WordEntry(word = "a", turkish = "a", suspended = true, dueAt = now)
-        val queued = WordEntry(word = "b", turkish = "b", dueAt = now - 5)
-        val learned = WordEntry(word = "c", turkish = "c", learned = true, dueAt = now + Srs.DAY_MS * 10)
-        assertEquals("Tekrarda yok", Srs.dueLabel(paused, now))
-        assertEquals("Sırada", Srs.dueLabel(queued, now))
-        assertEquals("Öğrenildi", Srs.dueLabel(learned, now))
-    }
-}
-```
-
-## `core/src/test/kotlin/com/snapword/app/FunctionWordsAndBulkTest.kt`
-```kotlin
-package com.snapword.app
-
-import com.snapword.app.data.local.DailyReviewStat
-import com.snapword.app.data.local.DictHit
-import com.snapword.app.data.local.ReviewRecord
-import com.snapword.app.data.local.WordStore
-import com.snapword.app.data.repository.LookupEvent
-import com.snapword.app.data.repository.LookupSource
-import com.snapword.app.data.repository.TranslationPipeline
-import com.snapword.app.data.repository.WordRepository
-import com.snapword.app.domain.FunctionWords
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.ui.screens.DailySessionController
-import com.snapword.app.ui.screens.SessionConfig
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-
-class FunctionWordsAndBulkTest {
-
-    @Test fun functionWordsDetectedCorrectly() {
-        assertTrue(FunctionWords.count >= 100)
-        listOf("the", "THE", "of", "or", "and", "in", "to", "with", "is", "that").forEach {
-            assertTrue("Expected function word: $it", FunctionWords.shouldSkipAutoSave(it))
-        }
-        listOf("resilient", "run", "give up", "quality", "in order to").forEach {
-            assertFalse("Expected non-function query: $it", FunctionWords.shouldSkipAutoSave(it))
-        }
-    }
-
-    @Test fun unseenFunctionWordSkipsAutoSaveButSavedOneStaysSaved() = runBlocking {
-        val store = FakeWordStore()
-        val repo = WordRepository(store)
-        val pipeline = TranslationPipeline(
-            repository = repo,
-            offlineLookup = { q -> DictHit(word = q, turkish = "tanımlık", pos = "art") },
-            apiKeyProvider = { "" },
-            modelProvider = { "gemini-2.5-flash" },
-            onlineEnrichmentEnabled = { false }
-        )
-
-        val events1 = pipeline.lookupAndEnrich("the", autoSave = true).toList()
-        val ready1 = events1.filterIsInstance<LookupEvent.Ready>().last()
-        assertTrue(ready1.skippedAutoSave)
-        assertNull(ready1.upsertResult)
-        assertNull(repo.findByWord("the"))
-
-        // If user manually saves it later, subsequent lookups return SAVED normally.
-        repo.upsertWord(ready1.entry)
-        val events2 = pipeline.lookupAndEnrich("the", autoSave = true).toList()
-        val ready2 = events2.filterIsInstance<LookupEvent.Ready>().last()
-        assertEquals(LookupSource.SAVED, ready2.source)
-        assertFalse(ready2.skippedAutoSave)
-    }
-
-    @Test fun bulkOperationsAndUndoPreserveConcurrentTextEdits() = runBlocking {
-        val store = FakeWordStore()
-        val repo = WordRepository(store)
-        val id1 = store.insertWord(WordEntry(word = "vivid", turkish = "canlı", note = "eski not", dueAt = 100L))
-        val id2 = store.insertWord(WordEntry(word = "sturdy", turkish = "sağlam", suspended = true, lastReviewedAt = 0L))
-
-        val prevLearned = repo.markWordsLearned(listOf(id1))
-        assertTrue(repo.getById(id1)!!.learned)
-
-        // Simulate concurrent text edit before undo
-        val edited = repo.getById(id1)!!.copy(note = "yeni not", turkish = "çok canlı")
-        repo.updateWordContent(edited)
-
-        repo.restoreReviewStates(prevLearned)
-        val restored = repo.getById(id1)!!
-        assertFalse(restored.learned)
-        assertEquals("yeni not", restored.note)
-        assertEquals("çok canlı", restored.turkish)
-
-        val prevPaused = repo.requeuePausedUnseen()
-        assertEquals(listOf(id2), prevPaused.map { it.id })
-        assertFalse(repo.getById(id2)!!.suspended)
-
-        val prevTags = repo.addTagToWords(listOf(id1, id2), "B2")
-        assertEquals(2, prevTags.size)
-        repo.restoreTags(prevTags)
-        assertEquals("", repo.getById(id1)!!.tags)
-
-        val deleted = repo.deleteWords(listOf(id2))
-        assertEquals(1, deleted.size)
-        assertNull(repo.getById(id2))
-        assertEquals(1, repo.restoreDeletedWords(deleted))
-        assertNotNull(repo.getById(id2))
-
-        // Restore review state skips a word reviewed in the meantime
-        val prevReviewed = repo.requeueWords(listOf(id1))
-        val afterReq = repo.getById(id1)!!
-        store.updateWord(afterReq.copy(lastReviewedAt = afterReq.lastReviewedAt + 5_000L, srsInterval = 3, learned = false))
-        assertEquals(0, repo.restoreReviewStates(prevReviewed))
-        assertEquals(3, repo.getById(id1)!!.srsInterval)
-
-        // Restore deleted skips a word that was re-added in the meantime without throwing
-        val id3 = store.insertWord(WordEntry(word = "candid", turkish = "açık sözlü", dueAt = 100L))
-        val deletedTwo = repo.deleteWords(listOf(id2, id3))
-        store.insertWord(WordEntry(word = "sturdy", turkish = "yeniden eklendi", dueAt = 200L))
-        assertEquals(1, repo.restoreDeletedWords(deletedTwo))
-        assertNotNull(repo.getById(id3))
-        assertEquals("yeniden eklendi", repo.findByWord("sturdy")?.turkish)
-    }
-
-    @Test fun dailySessionControllerStartSelectedRequeuesAndRunsOnlySelected() = runBlocking {
-        val store = FakeWordStore()
-        val repo = WordRepository(store)
-        val id1 = store.insertWord(WordEntry(word = "alpha", turkish = "alfa", suspended = true, dueAt = Long.MAX_VALUE))
-        store.insertWord(WordEntry(word = "beta", turkish = "beta", dueAt = 100L))
-        store.insertWord(WordEntry(word = "gamma", turkish = "gama", dueAt = 100L))
-        store.insertWord(WordEntry(word = "delta", turkish = "delta", dueAt = 100L))
-
-        val controller = DailySessionController(
-            scope = this,
-            repository = repo,
-            config = { SessionConfig(size = 12, dailyNewLimit = 0, typingEnabled = false) },
-            autoStart = false
-        )
-        controller.startSelected(setOf(id1))
-        val settled = kotlinx.coroutines.withTimeout(5_000L) {
-            controller.state.first { !it.loading }
-        }
-
-        assertTrue(settled.customSelection)
-        assertEquals(1, settled.planned)
-        assertEquals("alpha", settled.question?.entry?.word)
-        assertFalse(repo.getById(id1)!!.suspended)
-    }
-
-    private class FakeWordStore : WordStore {
-        private val items = MutableStateFlow<List<WordEntry>>(emptyList())
-        private val reviews = mutableListOf<ReviewRecord>()
-        private var nextId = 1L
-
-        override fun observeAllWords(): Flow<List<WordEntry>> = items
-        override fun observeById(id: Long): Flow<WordEntry?> = items.map { list -> list.firstOrNull { it.id == id } }
-        override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntry>> = items
-        override fun observeTotalCount(): Flow<Int> = items.map { it.size }
-        override fun observeLearnedCount(): Flow<Int> = items.map { list -> list.count { it.learned } }
-        override fun observeDueCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now } }
-        override fun observeDueReviewCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now && it.lastReviewedAt > 0L } }
-        override fun observeUnseenCount(now: Long): Flow<Int> = items.map { list -> list.count { !it.suspended && it.dueAt <= now && it.lastReviewedAt == 0L } }
-        override fun observeIntroducedSince(since: Long): Flow<Int> = MutableStateFlow(0)
-        override fun observeMostLooked(): Flow<List<WordEntry>> = items
-        override fun observeHardest(): Flow<List<WordEntry>> = items
-        override fun observeNonEmptyTags(): Flow<List<String>> = items.map { list -> list.map { it.tags }.filter { it.isNotBlank() } }
-        override fun observeDailyReviewStats(): Flow<List<DailyReviewStat>> = MutableStateFlow(emptyList())
-        override fun observeWordCreationDays(): Flow<List<String>> = MutableStateFlow(emptyList())
-        override suspend fun findByWordLower(wordLower: String): WordEntry? = items.value.firstOrNull { it.word.lowercase() == wordLower }
-        override suspend fun getById(id: Long): WordEntry? = items.value.firstOrNull { it.id == id }
-        override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> = emptyList()
-        override suspend fun requeueFailed() = Unit
-        override suspend fun getAllWordsOnce(): List<WordEntry> = items.value
-        override suspend fun getDueWordsOnce(now: Long): List<WordEntry> = items.value.filter { !it.suspended && it.dueAt <= now }
-        override suspend fun getDueCountOnce(now: Long): Int = items.value.count { !it.suspended && it.dueAt <= now }
-        override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = items.value.firstOrNull { it.id != excludeId }
-        override suspend fun getAnyRandomWord(): WordEntry? = items.value.firstOrNull()
-        override suspend fun insertWord(entry: WordEntry): Long {
-            val id = nextId++
-            items.value = items.value + entry.copy(id = id)
-            return id
-        }
-        override suspend fun upsertRestore(entry: WordEntry): Long {
-            val id = if (entry.id > 0L) entry.id else nextId++
-            items.value = items.value.filterNot { it.id == id } + entry.copy(id = id)
-            return id
-        }
-        override suspend fun updateWord(entry: WordEntry) {
-            items.value = items.value.map { if (it.id == entry.id) entry else it }
-        }
-        override suspend fun deleteWordById(id: Long) {
-            items.value = items.value.filterNot { it.id == id }
-        }
-        override suspend fun getAllReviewsOnce(): List<ReviewRecord> = reviews.toList()
-        override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int = 0
-        override suspend fun insertReview(review: ReviewRecord): Long {
-            reviews.add(review)
-            return reviews.size.toLong()
-        }
-        override suspend fun deleteLatestReviewForWord(wordId: Long) = Unit
-        override suspend fun incrementCorrect(wordId: Long) = Unit
-        override suspend fun incrementWrong(wordId: Long) = Unit
-        override suspend fun decrementCorrect(wordId: Long) = Unit
-        override suspend fun decrementWrong(wordId: Long) = Unit
-    }
-}
-```
-
-## `core/src/test/kotlin/com/snapword/app/DesignTokensTest.kt`
-```kotlin
-package com.snapword.app
-
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.snapword.app.design.DesignTokens
-import org.junit.Assert.assertTrue
-import org.junit.Test
-
-class DesignTokensTest {
-
-    private fun checkPalette(name: String, p: DesignTokens.Palette) {
-        val pairs = listOf(
-            "text/bg" to (p.text to p.bg),
-            "text/panel" to (p.text to p.panel),
-            "dim/bg" to (p.dim to p.bg),
-            "dim/panel" to (p.dim to p.panel),
-            "onAccent/accent" to (p.onAccent to p.accent),
-            "accentText/bg" to (p.accentText to p.bg),
-            "accentText/panel" to (p.accentText to p.panel),
-            "ok/bg" to (p.ok to p.bg),
-            "bad/bg" to (p.bad to p.bg)
-        )
-        for ((label, pair) in pairs) {
-            val ratio = DesignTokens.contrastRatio(pair.first, pair.second)
-            assertTrue("$name $label contrast ratio $ratio < 4.5", ratio >= 4.5)
-        }
-    }
-
-    @Test fun darkPaletteMeetsWcagAa() = checkPalette("Dark", DesignTokens.Dark)
-    @Test fun amoledPaletteMeetsWcagAa() = checkPalette("Amoled", DesignTokens.Amoled)
-    @Test fun lightPaletteMeetsWcagAa() = checkPalette("Light", DesignTokens.Light)
-}
-```
-
-## `core/src/test/kotlin/com/snapword/app/I18nCatalogTest.kt`
-```kotlin
-package com.snapword.app
-
-import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.domain.AppLanguage
-import com.snapword.app.domain.FilterMode
-import com.snapword.app.domain.SortMode
-import com.snapword.app.domain.Srs
 import com.snapword.app.domain.ThemeMode
-import com.snapword.app.domain.WordStatus
-import com.snapword.app.i18n.EnglishStrings
-import com.snapword.app.i18n.GermanStrings
+import com.snapword.app.i18n.AppStrings
 import com.snapword.app.i18n.TurkishStrings
-import com.snapword.app.i18n.UiMessage
 import com.snapword.app.i18n.stringsFor
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import com.vocabolt.ui.resources.Res
+import com.vocabolt.ui.resources.figtree_bold
+import com.vocabolt.ui.resources.figtree_extrabold
+import com.vocabolt.ui.resources.figtree_medium
+import com.vocabolt.ui.resources.figtree_regular
+import com.vocabolt.ui.resources.figtree_semibold
+import org.jetbrains.compose.resources.Font
 
-class I18nCatalogTest {
+@Immutable
+data class VocaColors(
+    val isDark: Boolean,
+    val bg: Color,
+    val panel: Color,
+    val raised: Color,
+    val line: Color,
+    val text: Color,
+    val dim: Color,
+    val accent: Color,
+    val accentHover: Color,
+    val accentText: Color,
+    val onAccent: Color,
+    val ok: Color,
+    val okSoft: Color,
+    val bad: Color,
+    val badSoft: Color
+)
 
-    @Test
-    fun allLanguagesHaveNonBlankEnumLabelsAndMessages() {
-        val catalogs = listOf(TurkishStrings, EnglishStrings, GermanStrings)
-        for (s in catalogs) {
-            WordStatus.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
-            FilterMode.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
-            SortMode.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
-            ThemeMode.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
-            AppLanguage.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
-            Srs.Grade.entries.forEach { assertTrue(s.label(it).isNotBlank()) }
-            LookupSource.entries.forEach { assertTrue(s.badge(it).isNotBlank()) }
-            UiMessage.entries.forEach { assertTrue(s.resolve(it).isNotBlank()) }
-        }
+private fun paletteToColors(p: DesignTokens.Palette, isDark: Boolean) = VocaColors(
+    isDark = isDark,
+    bg = Color(p.bg),
+    panel = Color(p.panel),
+    raised = Color(p.raised),
+    line = Color(p.line),
+    text = Color(p.text),
+    dim = Color(p.dim),
+    accent = Color(p.accent),
+    accentHover = Color(p.accentHover),
+    accentText = Color(p.accentText),
+    onAccent = Color(p.onAccent),
+    ok = Color(p.ok),
+    okSoft = Color(p.okSoft),
+    bad = Color(p.bad),
+    badSoft = Color(p.badSoft)
+)
+
+private val LightVocaColors = paletteToColors(DesignTokens.Light, isDark = false)
+private val DarkVocaColors = paletteToColors(DesignTokens.Dark, isDark = true)
+private val AmoledVocaColors = paletteToColors(DesignTokens.Amoled, isDark = true)
+
+private fun lightScheme(c: VocaColors) = lightColorScheme(
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    primaryContainer = c.raised,
+    onPrimaryContainer = c.accentText,
+    secondary = c.text,
+    onSecondary = c.panel,
+    tertiary = c.ok,
+    onTertiary = Color.White,
+    background = c.bg,
+    onBackground = c.text,
+    surface = c.panel,
+    onSurface = c.text,
+    surfaceVariant = c.raised,
+    onSurfaceVariant = c.dim,
+    outline = c.line,
+    outlineVariant = c.line,
+    error = c.bad,
+    onError = Color.White
+)
+
+private fun darkScheme(c: VocaColors) = darkColorScheme(
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    primaryContainer = c.raised,
+    onPrimaryContainer = c.accentText,
+    secondary = c.text,
+    onSecondary = c.bg,
+    tertiary = c.ok,
+    onTertiary = Color(0xFF0A1F10),
+    background = c.bg,
+    onBackground = c.text,
+    surface = c.panel,
+    onSurface = c.text,
+    surfaceVariant = c.raised,
+    onSurfaceVariant = c.dim,
+    outline = c.line,
+    outlineVariant = c.line,
+    error = c.bad,
+    onError = Color.White
+)
+
+val LocalVocaColors = staticCompositionLocalOf { DarkVocaColors }
+val LocalVocaStrings = staticCompositionLocalOf<AppStrings> { TurkishStrings }
+
+object VocaTheme {
+    val colors: VocaColors
+        @Composable get() = LocalVocaColors.current
+    val strings: AppStrings
+        @Composable get() = LocalVocaStrings.current
+}
+
+@Composable
+private fun rememberFigtreeTypography(): Typography {
+    val family = FontFamily(
+        Font(Res.font.figtree_regular, FontWeight.Normal),
+        Font(Res.font.figtree_medium, FontWeight.Medium),
+        Font(Res.font.figtree_semibold, FontWeight.SemiBold),
+        Font(Res.font.figtree_bold, FontWeight.Bold),
+        Font(Res.font.figtree_extrabold, FontWeight.ExtraBold)
+    )
+    return Typography(
+        displayLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 60.sp, lineHeight = 64.sp, letterSpacing = (-2).sp),
+        displaySmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.5).sp),
+        headlineLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.4).sp),
+        headlineMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.3).sp),
+        headlineSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
+        titleLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
+        titleMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
+        titleSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
+        bodyLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
+        bodyMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+        bodySmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 17.sp),
+        labelLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp),
+        labelMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+        labelSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp)
+    )
+}
+
+@Composable
+fun VocaIosTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    content: @Composable () -> Unit
+) {
+    val dark = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK, ThemeMode.AMOLED -> true
     }
-
-    @Test
-    fun pluralFormattingWorksInTurkishEnglishAndGerman() {
-        assertEquals("1 kelime", TurkishStrings.wordsCount.format(1))
-        assertEquals("2 kelime", TurkishStrings.wordsCount.format(2))
-        assertEquals("1 word", EnglishStrings.wordsCount.format(1))
-        assertEquals("2 words", EnglishStrings.wordsCount.format(2))
-        assertEquals("1 Wort", GermanStrings.wordsCount.format(1))
-        assertEquals("2 Wörter", GermanStrings.wordsCount.format(2))
+    val colors = when {
+        !dark -> LightVocaColors
+        themeMode == ThemeMode.AMOLED -> AmoledVocaColors
+        else -> DarkVocaColors
     }
+    val scheme = when {
+        !dark -> lightScheme(colors)
+        themeMode == ThemeMode.AMOLED -> darkScheme(colors)
+        else -> darkScheme(colors)
+    }
+    val resolvedStrings = stringsFor(appLanguage)
+    val typography = rememberFigtreeTypography()
 
-    @Test
-    fun translationsActuallyDifferAndSystemLocaleResolves() {
-        assertNotEquals(TurkishStrings.tabSettings, EnglishStrings.tabSettings)
-        assertNotEquals(EnglishStrings.tabSettings, GermanStrings.tabSettings)
-        assertEquals(AppLanguage.DE, AppLanguage.resolve(AppLanguage.SYSTEM, "de-DE"))
-        assertEquals(AppLanguage.TR, AppLanguage.resolve(AppLanguage.SYSTEM, "tr-TR"))
-        assertEquals(AppLanguage.EN, AppLanguage.resolve(AppLanguage.SYSTEM, "en-US"))
-        assertEquals(AppLanguage.EN, AppLanguage.resolve(AppLanguage.SYSTEM, "fr-FR"))
-        assertEquals("AMOLED", EnglishStrings.label(ThemeMode.AMOLED))
-        assertEquals("AMOLED", TurkishStrings.label(ThemeMode.AMOLED))
-        assertEquals("AMOLED", GermanStrings.label(ThemeMode.AMOLED))
-        assertEquals(GermanStrings, stringsFor(AppLanguage.DE))
-        assertEquals(EnglishStrings, stringsFor(AppLanguage.EN))
-        assertEquals(TurkishStrings, stringsFor(AppLanguage.TR))
+    CompositionLocalProvider(
+        LocalVocaColors provides colors,
+        LocalVocaStrings provides resolvedStrings
+    ) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = typography,
+            content = content
+        )
     }
 }
 ```
 
-## `core/src/test/kotlin/com/snapword/app/PackTextParserTest.kt`
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/components/VbComponents.kt`
 ```kotlin
-package com.snapword.app
+package com.vocabolt.ui.components
 
-import com.snapword.app.data.local.DictHit
-import com.snapword.app.domain.BackupManager
-import com.snapword.app.domain.PackLine
-import com.snapword.app.domain.PackTextParser
-import com.snapword.app.domain.WordEntry
-import com.snapword.app.domain.WordListSplitter
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import java.nio.charset.Charset
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.DayActivity
+import com.snapword.app.domain.WordStatus
+import com.vocabolt.ui.theme.VocaTheme
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
-class PackTextParserTest {
+data class VbTabItem(val label: String, val count: Int? = null)
 
-    @Test
-    fun mixedPlainLinesAndEqualsPreserveReadyMeaningOnlyForGate() {
-        val raw = "resistor\ngate = geçit\ndiode"
-        val parsed = PackTextParser.parse(raw)
-        assertEquals(3, parsed.size)
-        assertEquals(PackLine("resistor", ""), parsed[0])
-        assertEquals(PackLine("gate", "geçit"), parsed[1])
-        assertEquals(PackLine("diode", ""), parsed[2])
-    }
-
-    @Test
-    fun equalsPreservesCommasInsideMeaning() {
-        val parsed = PackTextParser.parse("run = koşmak, çalıştırmak")
-        assertEquals(1, parsed.size)
-        assertEquals("run", parsed[0].word)
-        assertEquals("koşmak, çalıştırmak", parsed[0].meaning)
-    }
-
-    @Test
-    fun commaListWithoutHeaderKeepsFullMeaningAfterFirstComma() {
-        val parsed = PackTextParser.parse("gate, kapı, geçit\nbook, kitap, defter")
-        assertEquals(2, parsed.size)
-        assertEquals(PackLine("gate", "kapı, geçit"), parsed[0])
-        assertEquals(PackLine("book", "kitap, defter"), parsed[1])
-    }
-
-    @Test
-    fun semicolonColumnsDoNotSplitOnEqualsInsideExample() {
-        val parsed = PackTextParser.parse("ohm;direnç birimi;V = I * R")
-        assertEquals(1, parsed.size)
-        assertEquals("ohm", parsed[0].word)
-        assertEquals("direnç birimi", parsed[0].meaning)
-        assertEquals("V = I * R", parsed[0].example)
-    }
-
-    @Test
-    fun vocaboltCsvHeaderMapsColumnsByName() {
-        val csv = BackupManager.exportCsv(
-            listOf(
-                WordEntry(
-                    word = "capacitor",
-                    turkish = "kondansatör, sığaç",
-                    exampleEn = "Charge the capacitor.",
-                    exampleTr = "Kondansatörü şarj et."
-                )
-            )
+@Composable
+fun VbPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val c = VocaTheme.colors
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.defaultMinSize(minHeight = 44.dp),
+        shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = c.accent,
+            contentColor = c.onAccent,
+            disabledContainerColor = c.raised,
+            disabledContentColor = c.dim
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-        val parsed = PackTextParser.parse(csv)
-        assertEquals(1, parsed.size)
-        assertEquals("capacitor", parsed[0].word)
-        assertEquals("kondansatör, sığaç", parsed[0].meaning)
-        assertEquals("Charge the capacitor.", parsed[0].example)
-        assertEquals("Kondansatörü şarj et.", parsed[0].exampleMeaning)
     }
+}
 
-    @Test
-    fun wordListSplitterSuggestsForHorizontalListsAndSkipsPairs() {
-        assertEquals(listOf("apple", "book", "pen", "water"), WordListSplitter.suggest("apple, book, pen, water"))
-        assertEquals(listOf("apple", "book", "pen", "water"), WordListSplitter.suggest("apple book pen water"))
-        assertNull(WordListSplitter.suggest("power supply"))
-        assertNull(WordListSplitter.suggest("gate = geçit\ndiode = diyot"))
-        assertNull(WordListSplitter.suggest("ohm;direnç;V = IR"))
-        assertNull(WordListSplitter.suggest("\"quoted, value\", next"))
-    }
-
-    @Test
-    fun decodePackBytesSupportsUtf8AndWindows1254FallbackAndSizeLimit() {
-        val trText = "şeker = tatlı\nöğrenci = talebe\nçığlık = feryat"
-        val utf8 = trText.toByteArray(Charsets.UTF_8)
-        assertEquals(trText, PackTextParser.decodePackBytes(utf8))
-
-        val cp1254 = trText.toByteArray(Charset.forName("windows-1254"))
-        assertEquals(trText, PackTextParser.decodePackBytes(cp1254))
-
-        val oversized = ByteArray(PackTextParser.MAX_FILE_BYTES + 1)
-        val threw = runCatching { PackTextParser.decodePackBytes(oversized) }.isFailure
-        assertTrue(threw)
-    }
-
-    @Test
-    fun buildPreviewNeverOverwritesUserMeaningAndFlagsJoinedWord() {
-        val lines = listOf(
-            PackLine("resistor", "özel direnç"),
-            PackLine("capacitor", ""),
-            PackLine("RESISTOR", "tekrar"),
-            PackLine("applebookpenwaterorangetable", "")
+@Composable
+fun VbSecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val c = VocaTheme.colors
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.defaultMinSize(minHeight = 42.dp),
+        shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+        border = BorderStroke(1.dp, c.line),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = c.panel,
+            contentColor = c.text,
+            disabledContentColor = c.dim
+        ),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-        val preview = kotlinx.coroutines.runBlocking {
-            PackTextParser.buildPreview(lines) { q ->
-                when (q.lowercase()) {
-                    "resistor" -> DictHit(word = "resistor", turkish = "sözlük direnç", pos = "isim")
-                    "capacitor" -> DictHit(word = "capacitor", turkish = "kondansatör", exampleEn = "A capacitor stores charge.")
-                    else -> null
+    }
+}
+
+@Composable
+fun VbTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false,
+    destructive: Boolean = false,
+    enabled: Boolean = true
+) {
+    val c = VocaTheme.colors
+    val color = when {
+        !enabled -> c.dim.copy(alpha = 0.5f)
+        destructive -> c.bad
+        accent -> c.accentText
+        else -> c.dim
+    }
+    Box(
+        modifier = modifier
+            .defaultMinSize(minHeight = 36.dp)
+            .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp),
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun VbChoicePill(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val shape = RoundedCornerShape(999.dp)
+    val bg = if (selected) c.accent.copy(alpha = 0.16f) else c.panel
+    val border = if (selected) c.accent else c.line
+    val fg = if (selected) c.accentText else c.text
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(bg)
+            .border(1.dp, border, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            ),
+            color = fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun VbStatus(status: WordStatus, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    val dotColor = when (status) {
+        WordStatus.QUEUED -> c.accent
+        WordStatus.LEARNING -> c.dim
+        WordStatus.LEARNED -> c.ok
+        WordStatus.PAUSED -> c.dim.copy(alpha = 0.45f)
+    }
+    val labelColor = when (status) {
+        WordStatus.QUEUED -> c.accentText
+        WordStatus.LEARNING -> c.dim
+        WordStatus.LEARNED -> c.ok
+        WordStatus.PAUSED -> c.dim.copy(alpha = 0.65f)
+    }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(dotColor))
+        Text(
+            text = VocaTheme.strings.label(status),
+            style = MaterialTheme.typography.labelMedium,
+            color = labelColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun VbTabs(
+    items: List<VbTabItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            items.forEachIndexed { idx, item ->
+                val selected = idx == selectedIndex
+                Column(
+                    modifier = Modifier.clickable { onSelect(idx) },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontSize = 13.5.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = if (selected) c.text else c.dim,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (item.count != null) {
+                            Text(
+                                text = item.count.toString(),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (selected) c.accentText else c.dim.copy(alpha = 0.8f),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .width(if (selected) 24.dp else 0.dp)
+                            .height(2.dp)
+                            .background(if (selected) c.accent else Color.Transparent)
+                    )
                 }
             }
         }
-        assertEquals(3, preview.items.size)
-        assertEquals(1, preview.duplicateCount)
-        assertEquals(2, preview.readyCount)
-        assertEquals(1, preview.missingCount)
-        assertEquals("özel direnç", preview.items[0].meaning)
-        assertEquals("kondansatör", preview.items[1].meaning)
-        assertEquals("A capacitor stores charge.", preview.items[1].exampleSource)
-        assertTrue(preview.items[2].suspectJoined)
-        assertNotNull(preview.items.firstOrNull { it.wordKey == "capacitor" })
+        HorizontalDivider(color = c.line, thickness = 1.dp)
     }
+}
 
-    @Test
-    fun twoHundredWordListMatchesAcrossTxtCsvAndExcelPaste() {
-        val expected = (1..200).map { i ->
-            PackLine("term$i", "anlam$i", "Example sentence $i.", "Örnek cümle $i.")
+@Composable
+fun VbSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    onSubmit: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 44.dp)
+            .clip(shape)
+            .background(c.panel)
+            .border(1.dp, c.line, shape)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(Icons.Rounded.Search, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+        Box(modifier = Modifier.weight(1f)) {
+            if (value.isEmpty()) {
+                Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.text),
+                cursorBrush = SolidColor(c.accent),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
+                modifier = Modifier.fillMaxWidth()
+            )
         }
-        val txt = expected.joinToString("\n") { "${it.word}\t${it.meaning}\t${it.example}\t${it.exampleMeaning}" }
-        val csv = "Word,Turkish,ExampleEN,ExampleTR\n" +
-            expected.joinToString("\n") { "${it.word},${it.meaning},${it.example},${it.exampleMeaning}" }
-        val excelPaste = "Kelime\tAnlam\tÖrnek\tÖrnek Anlamı\r\n" +
-            expected.joinToString("\r\n") { "${it.word}\t${it.meaning}\t${it.example}\t${it.exampleMeaning}" }
+        if (value.isNotEmpty()) {
+            IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(28.dp)) {
+                Icon(Icons.Rounded.Close, contentDescription = VocaTheme.strings.actionClear, tint = c.dim, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
 
-        assertEquals(expected, PackTextParser.parse(txt))
-        assertEquals(expected, PackTextParser.parse(csv))
-        assertEquals(expected, PackTextParser.parse(excelPaste))
+@Composable
+fun VbBanner(
+    text: String,
+    dotColor: Color,
+    modifier: Modifier = Modifier,
+    action: @Composable (() -> Unit)? = null
+) {
+    val c = VocaTheme.colors
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.panel)
+            .border(1.dp, c.line, shape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(dotColor))
+        Text(text, style = MaterialTheme.typography.bodySmall, color = c.text, modifier = Modifier.weight(1f))
+        action?.invoke()
+    }
+}
+
+@Composable
+fun VbSectionCard(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(16.dp),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val c = VocaTheme.colors
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = c.panel,
+        border = BorderStroke(1.dp, c.line)
+    ) {
+        Column(
+            modifier = Modifier.padding(contentPadding),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
+fun VbSevenDayChart(
+    days: List<DayActivity>,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val maxCount = (days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
+    val todayLabel = VocaTheme.strings.tabToday
+    val labels = when (todayLabel) {
+        "Bugün" -> listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+        "Heute" -> listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+        else -> listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    }
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        days.forEach { day ->
+            val isToday = day.date == today
+            val fraction = (day.count.toFloat() / maxCount.toFloat()).coerceIn(0f, 1f)
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = if (day.count > 0) day.count.toString() else "",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isToday) c.accentText else c.dim
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.65f)
+                            .height((if (day.count == 0) 4f else 8f + 56f * fraction).dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(if (isToday) c.accent else if (day.count > 0) c.dim.copy(alpha = 0.55f) else c.line)
+                    )
+                }
+                Text(
+                    text = labels[day.date.dayOfWeek.ordinal],
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isToday) c.text else c.dim,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 ```
 
-## `core/src/test/kotlin/com/snapword/app/PackStudySessionTest.kt`
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/IosUiContracts.kt`
 ```kotlin
-package com.snapword.app
+package com.vocabolt.ui
 
-import com.snapword.app.data.local.PackStore
-import com.snapword.app.data.local.WordStore
-import com.snapword.app.data.repository.PackRepository
-import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.data.local.DictMeta
+import com.snapword.app.domain.AppLanguage
+import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.Pack
+import com.snapword.app.domain.PackImportPreview
 import com.snapword.app.domain.PackLine
+import com.snapword.app.domain.PackSummary
+import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.VocaboltFile
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.ui.popup.LookupUiState
+import com.snapword.app.ui.screens.DailySessionUiState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+
+enum class IosTab {
+    TODAY, LIBRARY, PACKS, STATS, SETTINGS
+}
+
+data class IosUiSettings(
+    val hasApiKey: Boolean = false,
+    val model: String = "",
+    val onlineEnrichment: Boolean = true,
+    val autoSave: Boolean = true,
+    val autoSpeak: Boolean = false,
+    val sortMode: SortMode = SortMode.RECENT,
+    val speechRate: Float = 0.5f,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val dailyGoal: Int = 10,
+    val sessionSize: Int = 12,
+    val dailyNewLimit: Int = 0,
+    val typingQuestions: Boolean = true,
+    val packRoundSize: Int = 10,
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,
+    val lastAutoBackupAt: Long = 0L
+)
+
+/**
+ * Ortak Compose ekranlarının iOS platform katmanına eriştiği ince arayüz.
+ */
+interface VocaIosHost {
+    val settings: StateFlow<IosUiSettings>
+    val stats: StateFlow<DashboardStats>
+    val statusCounts: StateFlow<WordStatusCounts>
+    val sessionCounts: StateFlow<SessionCounts>
+    val allWords: StateFlow<List<WordEntry>>
+    val packSummaries: StateFlow<List<PackSummary>>
+    val sessionState: StateFlow<DailySessionUiState>
+    val lookupState: StateFlow<LookupUiState>
+    val lookupSheetOpen: StateFlow<Boolean>
+    val toastMessage: StateFlow<String?>
+    val dictMeta: DictMeta
+    val pendingPackFile: StateFlow<VocaboltFile.PackFile?>
+    val pendingDuplicatePack: StateFlow<Pair<Pack, VocaboltFile.PackFile>?>
+    val sessionActive: StateFlow<Boolean>
+    val selectedTab: StateFlow<IosTab>
+
+    fun selectTab(tab: IosTab)
+    fun clearToast()
+    fun showToast(msg: String)
+
+    // Lookup & Clipboard (reads pasteboard ONLY on explicit tap)
+    fun openManualLookup(note: String? = null)
+    fun openLookup(query: String)
+    fun pasteAndTranslate()
+    fun closeLookup()
+    fun lookupSubmitManual(query: String)
+    fun lookupSelectWord(word: String)
+    fun lookupSelectCandidate(word: String)
+    fun lookupTranslateSentence()
+    fun lookupRefresh()
+    fun lookupRetry()
+    fun lookupSaveManual()
+    fun lookupUndo()
+    fun speak(text: String)
+    fun copyToClipboard(text: String)
+
+    // Study session (aligned with DailySessionController)
+    fun startDailySession()
+    fun startSelectedSession(ids: Set<Long>)
+    fun startPackSession(packId: Long, packName: String, roundSize: Int, practiceMode: Boolean)
+    fun exitSession()
+    fun sessionChoose(option: String)
+    fun sessionSubmitTyped(text: String)
+    fun sessionShowHint()
+    fun sessionReveal()
+    fun sessionSelfGrade(knew: Boolean)
+    fun sessionDontKnow()
+    fun sessionAlreadyKnowIt()
+    fun sessionAcceptAnyway()
+    fun sessionNext()
+
+    // Library words
+    fun addOrUpdateWord(entry: WordEntry)
+    fun deleteWords(ids: Collection<Long>)
+    fun requeueWords(ids: Collection<Long>)
+    fun markWordsLearned(ids: Collection<Long>)
+    fun pauseWords(ids: Collection<Long>)
+    fun addTagToWords(ids: Collection<Long>, tag: String)
+    fun createPackFromWords(name: String, entries: List<WordEntry>)
+
+    // Packs
+    fun observePackWords(packId: Long): Flow<List<PackWord>>
+    suspend fun buildPackPreview(raw: String): PackImportPreview
+    suspend fun fillMissingWithGemini(words: List<String>): Result<Map<String, PackLine>>
+    suspend fun savePackFromPreview(name: String, preview: PackImportPreview, targetPackId: Long?)
+    fun renamePack(packId: Long, newName: String)
+    fun deletePack(packId: Long)
+    fun resetPackProgress(packId: Long)
+    fun sharePack(packId: Long)
+    fun copyPackWordToNotebook(packWord: PackWord)
+    fun copyPackToNotebook(packWords: List<PackWord>)
+    fun consumePendingPackFile()
+    fun resolveDuplicatePack(updateExisting: Boolean)
+    fun dismissDuplicatePack()
+    fun pickImportFile()
+    fun pickPackFileForPreview(onText: (fileName: String, text: String) -> Unit)
+    fun exportNotebook()
+    fun saveBackupCopy()
+    fun runBackupNow()
+
+    // Settings
+    fun getApiKey(): String
+    fun setApiKey(key: String): Boolean
+    fun testGeminiConnection(key: String, model: String, onResult: (Result<String>) -> Unit)
+    fun setModel(model: String)
+    fun setOnlineEnrichment(v: Boolean)
+    fun setAutoSave(v: Boolean)
+    fun setAutoSpeak(v: Boolean)
+    fun setSortMode(mode: SortMode)
+    fun setSpeechRate(rate: Float)
+    fun setThemeMode(mode: ThemeMode)
+    fun setAppLanguage(lang: AppLanguage)
+    fun setDailyGoal(goal: Int)
+    fun setSessionSize(size: Int)
+    fun setDailyNewLimit(limit: Int)
+    fun setTypingQuestions(v: Boolean)
+    fun setPackRoundSize(size: Int)
+    fun setReminderEnabled(v: Boolean)
+    fun setReminderHour(hour: Int)
+}
+```
+
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/VocaBoltIosApp.kt`
+```kotlin
+package com.vocabolt.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.vocabolt.ui.components.VbPrimaryButton
+import com.vocabolt.ui.components.VbSecondaryButton
+import com.vocabolt.ui.components.VbTextButton
+import com.vocabolt.ui.screens.LibraryScreen
+import com.vocabolt.ui.screens.LookupSheet
+import com.vocabolt.ui.screens.PacksScreen
+import com.vocabolt.ui.screens.SettingsScreen
+import com.vocabolt.ui.screens.StatsScreen
+import com.vocabolt.ui.screens.TodayScreen
+import com.vocabolt.ui.theme.VocaIosTheme
+import com.vocabolt.ui.theme.VocaTheme
+import kotlinx.coroutines.delay
+
+@Composable
+fun VocaBoltIosApp(host: VocaIosHost) {
+    val settings by host.settings.collectAsState()
+    val selectedTab by host.selectedTab.collectAsState()
+    val lookupSheetOpen by host.lookupSheetOpen.collectAsState()
+    val toast by host.toastMessage.collectAsState()
+    val duplicatePack by host.pendingDuplicatePack.collectAsState()
+
+    LaunchedEffect(toast) {
+        if (toast != null) {
+            delay(3000)
+            host.clearToast()
+        }
+    }
+
+    VocaIosTheme(
+        themeMode = settings.themeMode,
+        appLanguage = settings.appLanguage
+    ) {
+        val c = VocaTheme.colors
+        val s = VocaTheme.strings
+
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = c.bg
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .imePadding()
+            ) {
+                val isWide = maxWidth >= 700.dp
+
+                if (isWide) {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        Column(
+                            modifier = Modifier
+                                .width(220.dp)
+                                .fillMaxHeight()
+                                .background(c.panel)
+                                .padding(horizontal = 12.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "VocaBolt",
+                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                color = c.text,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            SidebarItem(s.tabToday, selectedTab == IosTab.TODAY) { host.selectTab(IosTab.TODAY) }
+                            SidebarItem(s.tabLibrary, selectedTab == IosTab.LIBRARY) { host.selectTab(IosTab.LIBRARY) }
+                            SidebarItem(s.tabPacks, selectedTab == IosTab.PACKS) { host.selectTab(IosTab.PACKS) }
+                            SidebarItem(s.tabStats, selectedTab == IosTab.STATS) { host.selectTab(IosTab.STATS) }
+                            SidebarItem(s.tabSettings, selectedTab == IosTab.SETTINGS) { host.selectTab(IosTab.SETTINGS) }
+                            Spacer(Modifier.weight(1f))
+                            VbPrimaryButton(
+                                text = s.actionQuickLookup,
+                                onClick = { host.openManualLookup() },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(c.line))
+                        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                            TabContent(tab = selectedTab, host = host, isWide = true)
+                        }
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(c.bg)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (selectedTab == IosTab.SETTINGS) {
+                                IconButton(onClick = { host.selectTab(IosTab.TODAY) }) {
+                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s.actionBack, tint = c.text)
+                                }
+                            }
+                            Text(
+                                text = when (selectedTab) {
+                                    IosTab.TODAY -> "VocaBolt"
+                                    IosTab.LIBRARY -> s.tabLibrary
+                                    IosTab.PACKS -> s.tabPacks
+                                    IosTab.STATS -> s.tabStats
+                                    IosTab.SETTINGS -> s.tabSettings
+                                },
+                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                                color = c.text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).padding(start = 4.dp)
+                            )
+                            IconButton(onClick = { host.openManualLookup() }) {
+                                Icon(Icons.Rounded.Search, contentDescription = s.actionQuickLookup, tint = c.text)
+                            }
+                            if (selectedTab != IosTab.SETTINGS) {
+                                IconButton(onClick = { host.selectTab(IosTab.SETTINGS) }) {
+                                    Icon(Icons.Rounded.Settings, contentDescription = s.tabSettings, tint = c.text)
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = c.line, thickness = 1.dp)
+
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            TabContent(tab = selectedTab, host = host, isWide = false)
+                        }
+
+                        HorizontalDivider(color = c.line, thickness = 1.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(c.panel)
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            BottomTabButton(s.tabToday, selectedTab == IosTab.TODAY, Modifier.weight(1f)) { host.selectTab(IosTab.TODAY) }
+                            BottomTabButton(s.tabLibrary, selectedTab == IosTab.LIBRARY, Modifier.weight(1f)) { host.selectTab(IosTab.LIBRARY) }
+                            BottomTabButton(s.tabPacks, selectedTab == IosTab.PACKS, Modifier.weight(1f)) { host.selectTab(IosTab.PACKS) }
+                            BottomTabButton(s.tabStats, selectedTab == IosTab.STATS, Modifier.weight(1f)) { host.selectTab(IosTab.STATS) }
+                        }
+                    }
+                }
+
+                if (lookupSheetOpen) {
+                    LookupSheet(
+                        host = host,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                if (toast != null) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(horizontal = 20.dp, vertical = 68.dp)
+                            .clickable { host.clearToast() },
+                        shape = RoundedCornerShape(12.dp),
+                        color = c.raised,
+                        shadowElevation = 6.dp
+                    ) {
+                        Text(
+                            text = toast.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.text,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        if (duplicatePack != null) {
+            val (existing, incoming) = duplicatePack!!
+            AlertDialog(
+                onDismissRequest = { host.dismissDuplicatePack() },
+                containerColor = c.panel,
+                title = { Text(s.packsDuplicateTitle, color = c.text) },
+                text = {
+                    Text(
+                        "\"${existing.name}\" (${incoming.words.size} kelime)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                },
+                dismissButton = {
+                    VbTextButton(text = s.actionCancel, onClick = { host.dismissDuplicatePack() })
+                },
+                confirmButton = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.End) {
+                        VbSecondaryButton(text = s.packsDuplicateSeparate, onClick = { host.resolveDuplicatePack(false) })
+                        VbPrimaryButton(text = s.packsDuplicateUpdate, onClick = { host.resolveDuplicatePack(true) })
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabContent(tab: IosTab, host: VocaIosHost, isWide: Boolean) {
+    when (tab) {
+        IosTab.TODAY -> TodayScreen(host = host)
+        IosTab.LIBRARY -> LibraryScreen(host = host)
+        IosTab.PACKS -> PacksScreen(host = host, isWide = isWide)
+        IosTab.STATS -> StatsScreen(host = host)
+        IosTab.SETTINGS -> SettingsScreen(host = host)
+    }
+}
+
+@Composable
+private fun SidebarItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    val c = VocaTheme.colors
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) c.accent.copy(alpha = 0.16f) else c.panel)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+            ),
+            color = if (selected) c.accentText else c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun BottomTabButton(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val c = VocaTheme.colors
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+            ),
+            color = if (selected) c.accentText else c.dim,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Box(
+            modifier = Modifier
+                .width(if (selected) 20.dp else 0.dp)
+                .height(2.dp)
+                .background(if (selected) c.accent else c.panel)
+        )
+    }
+}
+```
+
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/TodayScreen.kt`
+```kotlin
+package com.vocabolt.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.study.Question
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.domain.study.Verdict
+import com.snapword.app.ui.screens.DailySessionUiState
+import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbBanner
+import com.vocabolt.ui.components.VbPrimaryButton
+import com.vocabolt.ui.components.VbSearchField
+import com.vocabolt.ui.components.VbSecondaryButton
+import com.vocabolt.ui.components.VbSectionCard
+import com.vocabolt.ui.components.VbSevenDayChart
+import com.vocabolt.ui.components.VbTextButton
+import com.vocabolt.ui.theme.VocaTheme
+
+@Composable
+fun TodayScreen(
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val sessionActive by host.sessionActive.collectAsState()
+    val sessionState by host.sessionState.collectAsState()
+    if (sessionActive) {
+        ActiveSessionView(
+            state = sessionState,
+            host = host,
+            modifier = modifier
+        )
+    } else {
+        TodayDashboard(
+            host = host,
+            modifier = modifier
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TodayDashboard(
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val stats by host.stats.collectAsState()
+    val statusCounts by host.statusCounts.collectAsState()
+    val sessionCounts by host.sessionCounts.collectAsState()
+    var quickQuery by remember { mutableStateOf("") }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        VbSearchField(
+            value = quickQuery,
+            onValueChange = { quickQuery = it },
+            placeholder = s.actionSearch,
+            onSubmit = {
+                val q = quickQuery.trim()
+                if (q.isNotEmpty()) {
+                    host.openLookup(q)
+                    quickQuery = ""
+                }
+            }
+        )
+
+        VbSecondaryButton(
+            text = "Yapıştır ve çevir",
+            onClick = { host.pasteAndTranslate() },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        VbSectionCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = s.tabToday,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = c.dim,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (sessionCounts.total > 0) {
+                            "${sessionCounts.total} kelime · ~${sessionCounts.minutes} dk"
+                        } else {
+                            "Bugünlük hazır"
+                        },
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = c.text
+                    )
+                }
+                if (stats.streak > 0) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(c.accent.copy(alpha = 0.16f))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.LocalFireDepartment,
+                            contentDescription = null,
+                            tint = c.accentText,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "${stats.streak}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = c.accentText,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                MiniStatPill(label = s.statusQueued, value = sessionCounts.reviews.toString(), accent = true, modifier = Modifier.weight(1f))
+                MiniStatPill(label = "Yeni", value = sessionCounts.fresh.toString(), accent = false, modifier = Modifier.weight(1f))
+                MiniStatPill(label = "Bugün", value = "${stats.todayCount}/${stats.dailyGoal}", accent = false, modifier = Modifier.weight(1f))
+            }
+
+            val goalFraction = (stats.todayCount.toFloat() / stats.dailyGoal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+            LinearProgressIndicator(
+                progress = { goalFraction },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
+                color = c.accent,
+                trackColor = c.line
+            )
+
+            VbPrimaryButton(
+                text = s.actionStartStudy,
+                onClick = { host.startDailySession() },
+                enabled = statusCounts.total > 0,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (statusCounts.total == 0) {
+                Text(
+                    text = "Başlamak için yukarıdan kelime ara veya yapıştır.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim
+                )
+            }
+        }
+
+        VbSectionCard {
+            Text(
+                text = s.tabLibrary,
+                style = MaterialTheme.typography.titleMedium,
+                color = c.text
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                StatusTile(label = s.statusQueued, count = statusCounts.queued, dotColor = c.accent)
+                StatusTile(label = s.statusLearning, count = statusCounts.learning, dotColor = c.dim)
+                StatusTile(label = s.statusLearned, count = statusCounts.learned, dotColor = c.ok)
+                StatusTile(label = s.statusPaused, count = statusCounts.paused, dotColor = c.dim.copy(alpha = 0.45f))
+            }
+        }
+
+        if (stats.last7Days.isNotEmpty()) {
+            VbSectionCard {
+                Text(
+                    text = "Son 7 gün",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.text
+                )
+                VbSevenDayChart(days = stats.last7Days)
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(c.panel)
+                .border(1.dp, c.line, RoundedCornerShape(12.dp))
+                .clickable { host.openManualLookup() }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(Icons.Rounded.ContentPaste, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
+            Text(
+                text = s.actionQuickLookup,
+                style = MaterialTheme.typography.labelLarge,
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun MiniStatPill(label: String, value: String, accent: Boolean, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(c.raised)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = if (accent) c.accentText else c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = c.dim,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun StatusTile(label: String, count: Int, dotColor: Color) {
+    val c = VocaTheme.colors
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(c.raised)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(dotColor))
+        Text(
+            text = "$label: $count",
+            style = MaterialTheme.typography.labelMedium,
+            color = c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun ActiveSessionView(
+    state: DailySessionUiState,
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = { host.exitSession() }) {
+                Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.text)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                val progress = if (state.planned > 0) (state.completed.toFloat() / state.planned.toFloat()).coerceIn(0f, 1f) else 0f
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
+                    color = c.accent,
+                    trackColor = c.line
+                )
+            }
+            Text(
+                text = "${state.completed}/${state.planned}",
+                style = MaterialTheme.typography.labelMedium,
+                color = c.dim,
+                maxLines = 1
+            )
+        }
+
+        if (!state.packName.isNullOrBlank()) {
+            VbBanner(
+                text = if (state.practiceMode) "${state.packName} · ${s.actionPracticeAnyway}" else state.packName,
+                dotColor = if (state.practiceMode) c.dim else c.accent
+            )
+        }
+
+        when {
+            state.loading -> {
+                Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = c.accent)
+                }
+            }
+            state.error != null -> {
+                VbSectionCard {
+                    Text(text = state.error, style = MaterialTheme.typography.bodyMedium, color = c.bad)
+                    VbPrimaryButton(text = s.actionClose, onClick = { host.exitSession() }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+            state.finished -> {
+                SessionSummaryCard(state = state, onClose = { host.exitSession() })
+            }
+            state.question != null -> {
+                QuestionCard(
+                    question = state.question,
+                    state = state,
+                    host = host
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionSummaryCard(
+    state: DailySessionUiState,
+    onClose: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    VbSectionCard {
+        Text(
+            text = "Oturum tamamlandı",
+            style = MaterialTheme.typography.headlineMedium,
+            color = c.text
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            MiniStatPill(label = "Tamamlanan", value = state.completed.toString(), accent = true, modifier = Modifier.weight(1f))
+            MiniStatPill(label = "İlk deneme", value = state.firstTryCorrect.toString(), accent = false, modifier = Modifier.weight(1f))
+            MiniStatPill(label = "Yeni", value = state.newWords.toString(), accent = false, modifier = Modifier.weight(1f))
+        }
+        if (state.struggled.isNotEmpty()) {
+            HorizontalDivider(color = c.line)
+            Text(text = "Zorlanılanlar", style = MaterialTheme.typography.titleSmall, color = c.dim)
+            state.struggled.forEach { w ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(w.word, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = c.text)
+                    Text(w.turkish, style = MaterialTheme.typography.bodyMedium, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        VbPrimaryButton(text = s.actionClose, onClick = onClose, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun QuestionCard(
+    question: Question,
+    state: DailySessionUiState,
+    host: VocaIosHost
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val entry = question.entry
+    var typed by remember(state.questionSeq) { mutableStateOf("") }
+
+    LaunchedEffect(state.questionSeq, state.verdict) {
+        if (state.verdict != null && question.kind == QuestionKind.WORD_CHOICE) {
+            // Keep UI clean; auto-speak is handled inside controller if desired.
+        }
+    }
+
+    VbSectionCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (state.isNew) {
+                    Text(
+                        text = "Yeni",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.accentText
+                    )
+                }
+                val prompt = when (question.kind) {
+                    QuestionKind.MEANING_CHOICE, QuestionKind.SELF -> entry.word
+                    QuestionKind.WORD_CHOICE, QuestionKind.TYPE_WORD -> entry.turkish
+                    QuestionKind.CLOZE_CHOICE, QuestionKind.TYPE_CLOZE -> question.cloze?.masked ?: entry.word
+                }
+                Text(
+                    text = prompt,
+                    style = if (question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE) {
+                        MaterialTheme.typography.headlineSmall
+                    } else {
+                        MaterialTheme.typography.headlineLarge
+                    },
+                    color = c.text
+                )
+                if ((question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE) &&
+                    !question.cloze?.translation.isNullOrBlank()
+                ) {
+                    Text(
+                        text = question.cloze?.translation.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                } else if (question.kind == QuestionKind.MEANING_CHOICE && entry.phonetic.isNotBlank()) {
+                    Text(text = entry.phonetic, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+            }
+            if (question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF) {
+                IconButton(onClick = { host.speak(entry.word) }) {
+                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                }
+            }
+        }
+
+        if (question.kind.isChoice) {
+            Spacer(Modifier.height(4.dp))
+            question.options.forEach { option ->
+                val chosen = state.answer == option
+                val isCorrect = option == question.correctOption
+                val revealed = state.verdict != null
+                val bg = when {
+                    revealed && isCorrect -> c.okSoft
+                    revealed && chosen && !isCorrect -> c.badSoft
+                    else -> c.raised
+                }
+                val border = when {
+                    revealed && isCorrect -> c.ok
+                    revealed && chosen && !isCorrect -> c.bad
+                    else -> c.line
+                }
+                val fg = when {
+                    revealed && isCorrect -> c.ok
+                    revealed && chosen && !isCorrect -> c.bad
+                    else -> c.text
+                }
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !revealed) { host.sessionChoose(option) },
+                    shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                    color = bg,
+                    border = BorderStroke(1.dp, border)
+                ) {
+                    Text(
+                        text = option,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        color = fg,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                    )
+                }
+            }
+        } else if (question.kind.isTyped) {
+            if (state.hintShown) {
+                val hintWord = question.accepted.firstOrNull() ?: entry.word
+                val masked = if (hintWord.length <= 2) hintWord else "${hintWord.take(2)}${"_".repeat((hintWord.length - 2).coerceAtMost(8))}"
+                Text(text = "İpucu: $masked", style = MaterialTheme.typography.bodySmall, color = c.accentText)
+            }
+            OutlinedTextField(
+                value = typed,
+                onValueChange = { typed = it },
+                enabled = state.verdict == null,
+                singleLine = true,
+                placeholder = { Text("Cevabı yaz…") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = {
+                    if (typed.isNotBlank()) host.sessionSubmitTyped(typed)
+                }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = c.accent,
+                    unfocusedBorderColor = c.line,
+                    focusedTextColor = c.text,
+                    unfocusedTextColor = c.text
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (state.verdict == null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    VbSecondaryButton(text = "İpucu", onClick = { host.sessionShowHint() })
+                    VbPrimaryButton(
+                        text = "Kontrol et",
+                        onClick = { host.sessionSubmitTyped(typed) },
+                        enabled = typed.isNotBlank(),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        } else if (question.kind == QuestionKind.SELF) {
+            if (!state.revealed) {
+                VbPrimaryButton(
+                    text = "Anlamı göster",
+                    onClick = { host.sessionReveal() },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                HorizontalDivider(color = c.line)
+                Text(
+                    text = entry.turkish,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = c.accentText
+                )
+                if (entry.exampleEn.isNotBlank()) {
+                    Text(text = entry.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                }
+                if (entry.exampleTr.isNotBlank()) {
+                    Text(text = entry.exampleTr, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    VbSecondaryButton(
+                        text = "Hatırlamadım",
+                        onClick = { host.sessionSelfGrade(false) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    VbPrimaryButton(
+                        text = "Hatırladım",
+                        onClick = { host.sessionSelfGrade(true) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        if (state.verdict == null && question.kind != QuestionKind.SELF) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                VbTextButton(text = "Bilmiyorum", onClick = { host.sessionDontKnow() })
+                if (state.isNew) {
+                    VbTextButton(text = "Zaten biliyorum", onClick = { host.sessionAlreadyKnowIt() }, accent = true)
+                }
+            }
+        }
+
+        val verdict = state.verdict
+        if (verdict != null && question.kind != QuestionKind.SELF) {
+            HorizontalDivider(color = c.line)
+            val verdictColor = when (verdict) {
+                Verdict.CORRECT -> c.ok
+                Verdict.TYPO -> c.accentText
+                Verdict.WRONG -> c.bad
+            }
+            val verdictLabel = when (verdict) {
+                Verdict.CORRECT -> "Doğru"
+                Verdict.TYPO -> "Küçük yazım hatası — Doğru sayıldı"
+                Verdict.WRONG -> "Yanlış"
+            }
+            Text(text = verdictLabel, style = MaterialTheme.typography.titleMedium, color = verdictColor)
+            Text(
+                text = "${entry.word} — ${entry.turkish}",
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = c.text
+            )
+            if (entry.exampleEn.isNotBlank()) {
+                Text(text = entry.exampleEn, style = MaterialTheme.typography.bodySmall, color = c.dim)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (verdict == Verdict.WRONG && question.kind.isTyped && state.answer.isNotBlank()) {
+                    VbSecondaryButton(text = "Doğru say", onClick = { host.sessionAcceptAnyway() })
+                }
+                Spacer(Modifier.weight(1f))
+                VbPrimaryButton(text = "Devam", onClick = { host.sessionNext() })
+            }
+        }
+    }
+}
+```
+
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/LookupSheet.kt`
+```kotlin
+package com.vocabolt.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Undo
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.SentenceLookupEvent
+import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbBanner
+import com.vocabolt.ui.components.VbChoicePill
+import com.vocabolt.ui.components.VbPrimaryButton
+import com.vocabolt.ui.components.VbSearchField
+import com.vocabolt.ui.components.VbSecondaryButton
+import com.vocabolt.ui.components.VbTextButton
+import com.vocabolt.ui.theme.VocaTheme
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LookupSheet(
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val state by host.lookupState.collectAsState()
+    var queryText by remember { mutableStateOf(state.activeQuery.ifBlank { state.rawInput }) }
+
+    LaunchedEffect(state.requestSeq) {
+        queryText = state.activeQuery.ifBlank { state.rawInput }
+    }
+
+    Box(
+        modifier = modifier
+            .background(Color.Black.copy(alpha = 0.55f))
+            .clickable(onClick = { host.closeLookup() })
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 560.dp)
+                .heightIn(max = 680.dp)
+                .imePadding()
+                .clickable(enabled = false, onClick = {}),
+            shape = RoundedCornerShape(18.dp),
+            color = c.panel,
+            tonalElevation = 0.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = s.actionQuickLookup,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = c.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { host.closeLookup() }) {
+                        Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                    }
+                }
+
+                VbSearchField(
+                    value = queryText,
+                    onValueChange = { queryText = it },
+                    placeholder = s.actionSearch,
+                    onSubmit = { host.lookupSubmitManual(queryText) }
+                )
+
+                if (!state.clipboardNote.isNullOrBlank()) {
+                    VbBanner(text = state.clipboardNote.orEmpty(), dotColor = c.accent)
+                }
+
+                if (state.pickableWords.isNotEmpty()) {
+                    Text(
+                        text = "Bir kelime seç veya tüm metni çevir:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        state.pickableWords.forEach { w ->
+                            VbChoicePill(
+                                text = w,
+                                selected = !state.sentenceMode && state.activeQuery.equals(w, ignoreCase = true),
+                                onClick = { host.lookupSelectWord(w) }
+                            )
+                        }
+                    }
+                    VbSecondaryButton(
+                        text = "Tüm metni çevir",
+                        onClick = { host.lookupTranslateSentence() },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (state.sentenceMode) {
+                    when (val sev = state.sentenceEvent) {
+                        is SentenceLookupEvent.Loading -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                CircularProgressIndicator(color = c.accent, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                Text("Çevriliyor…", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                            }
+                        }
+                        is SentenceLookupEvent.Ready -> {
+                            BadgePill(text = s.badge(sev.source), isAccent = true)
+                            Text(text = sev.result.translation, style = MaterialTheme.typography.bodyLarge, color = c.text)
+                            if (sev.result.keyWords.isNotEmpty()) {
+                                HorizontalDivider(color = c.line)
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    sev.result.keyWords.forEach { kw ->
+                                        VbChoicePill(
+                                            text = "${kw.word}: ${kw.turkish}",
+                                            selected = false,
+                                            onClick = { host.lookupSelectWord(kw.word) }
+                                        )
+                                    }
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                VbTextButton(
+                                    text = s.actionCopy,
+                                    onClick = { host.copyToClipboard(sev.result.translation) }
+                                )
+                                VbTextButton(
+                                    text = "Yenile",
+                                    onClick = { host.lookupRefresh() }
+                                )
+                            }
+                        }
+                        is SentenceLookupEvent.Glossary -> {
+                            Text(
+                                text = s.popupGlossaryTitle,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = c.accentText
+                            )
+                            if (!sev.reason.isNullOrBlank()) {
+                                Text(text = sev.reason.orEmpty(), style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            }
+                            sev.words.forEach { hit ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(c.raised)
+                                        .clickable { host.lookupSelectWord(hit.word) }
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(hit.word, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = c.text)
+                                    Text(hit.turkish, style = MaterialTheme.typography.bodyMedium, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                        is SentenceLookupEvent.Error -> {
+                            Text(text = sev.message, style = MaterialTheme.typography.bodyMedium, color = c.bad)
+                            VbPrimaryButton(text = "Tekrar dene", onClick = { host.lookupRetry() })
+                        }
+                        null -> Unit
+                    }
+                } else {
+                    when (val ev = state.event) {
+                        is LookupEvent.Loading -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                CircularProgressIndicator(color = c.accent, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                Text(ev.query, style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                            }
+                        }
+                        is LookupEvent.Choices -> {
+                            Text(
+                                text = "Hangi karşılığı arıyorsun?",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = c.dim
+                            )
+                            ev.candidates.forEach { hit ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(c.raised)
+                                        .border(1.dp, c.line, RoundedCornerShape(10.dp))
+                                        .clickable { host.lookupSelectCandidate(hit.word) }
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(hit.word, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = c.text)
+                                        Text(hit.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                        is LookupEvent.Ready -> {
+                            val e = ev.entry
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                BadgePill(text = s.badge(ev.source), isAccent = ev.source.name == "AI")
+                                if (ev.isEnriching) {
+                                    CircularProgressIndicator(color = c.accent, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(text = e.word, style = MaterialTheme.typography.headlineMedium, color = c.text)
+                                    val meta = listOf(e.phonetic, e.partOfSpeech, e.level).filter { it.isNotBlank() }.joinToString(" · ")
+                                    if (meta.isNotBlank()) {
+                                        Text(text = meta, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                    }
+                                }
+                                IconButton(onClick = { host.speak(e.word) }) {
+                                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                                }
+                            }
+                            Text(text = e.turkish, style = MaterialTheme.typography.titleLarge, color = c.accentText)
+                            if (e.exampleEn.isNotBlank()) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(c.raised)
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(text = e.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                                    if (e.exampleTr.isNotBlank()) {
+                                        Text(text = e.exampleTr, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                    }
+                                }
+                            }
+                            if (e.synonyms.isNotBlank()) {
+                                Text("Eş anlam: ${e.synonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            }
+                            if (e.antonyms.isNotBlank()) {
+                                Text("Zıt anlam: ${e.antonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            }
+                            if (!ev.enrichmentNote.isNullOrBlank()) {
+                                VbBanner(
+                                    text = ev.enrichmentNote.orEmpty(),
+                                    dotColor = if (ev.isConfigWarning) c.accent else c.dim
+                                )
+                            }
+                            HorizontalDivider(color = c.line)
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                val needsManualSave = (ev.skippedAutoSave || state.lastUpsert == null) && !state.savedManually && !state.undone
+                                if (needsManualSave) {
+                                    VbPrimaryButton(text = s.actionSave, onClick = { host.lookupSaveManual() })
+                                }
+                                if (state.lastUpsert != null && !state.undone) {
+                                    VbSecondaryButton(text = s.actionUndo, onClick = { host.lookupUndo() })
+                                }
+                                IconButton(onClick = { host.lookupRefresh() }) {
+                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile", tint = c.dim)
+                                }
+                                IconButton(onClick = { host.copyToClipboard("${e.word} — ${e.turkish}") }) {
+                                    Icon(Icons.Rounded.ContentCopy, contentDescription = s.actionCopy, tint = c.dim)
+                                }
+                                if (state.undone) {
+                                    IconButton(onClick = { host.lookupSaveManual() }) {
+                                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = s.actionSave, tint = c.accentText)
+                                    }
+                                }
+                                Spacer(Modifier.size(1.dp))
+                            }
+                        }
+                        is LookupEvent.Error -> {
+                            Text(text = ev.message, style = MaterialTheme.typography.bodyMedium, color = c.bad)
+                            VbPrimaryButton(text = "Tekrar dene", onClick = { host.lookupRetry() })
+                        }
+                        null -> {
+                            if (state.pickableWords.isEmpty()) {
+                                Text(
+                                    text = "İngilizce veya Türkçe kelime yazıp ara.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.dim
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BadgePill(text: String, isAccent: Boolean) {
+    val c = VocaTheme.colors
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (isAccent) c.accent.copy(alpha = 0.16f) else c.raised)
+            .border(1.dp, if (isAccent) c.accent.copy(alpha = 0.5f) else c.line, RoundedCornerShape(999.dp))
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (isAccent) c.accentText else c.dim,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+```
+
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/LibraryScreen.kt`
+```kotlin
+package com.vocabolt.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckBox
+import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Sort
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.FilterMode
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.status
+import com.snapword.app.platform.nowMillis
+import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbPrimaryButton
+import com.vocabolt.ui.components.VbSearchField
+import com.vocabolt.ui.components.VbSecondaryButton
+import com.vocabolt.ui.components.VbStatus
+import com.vocabolt.ui.components.VbTabItem
+import com.vocabolt.ui.components.VbTabs
+import com.vocabolt.ui.components.VbTextButton
+import com.vocabolt.ui.theme.VocaTheme
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LibraryScreen(
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val allWords by host.allWords.collectAsState()
+    val counts by host.statusCounts.collectAsState()
+    val settings by host.settings.collectAsState()
+
+    var query by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf(FilterMode.ALL) }
+    var sortMenuOpen by remember { mutableStateOf(false) }
+    var selectMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var editingWord by remember { mutableStateOf<WordEntry?>(null) }
+    var creatingWord by remember { mutableStateOf(false) }
+    var createPackOpen by remember { mutableStateOf(false) }
+
+    val now = nowMillis()
+    val filteredWords = remember(allWords, query, filter, settings.sortMode, now) {
+        val foldQuery = SearchFold.fold(query.trim())
+        val base = allWords.filter { w ->
+            val matchesQuery = foldQuery.isEmpty() ||
+                SearchFold.buildSearchNorm(w.word, w.turkish, w.note, w.tags, w.synonyms)
+                    .contains(foldQuery)
+            val st = w.status(now)
+            val matchesFilter = when (filter) {
+                FilterMode.ALL -> true
+                FilterMode.QUEUED -> st == WordStatus.QUEUED
+                FilterMode.LEARNING -> st == WordStatus.LEARNING
+                FilterMode.LEARNED -> st == WordStatus.LEARNED
+                FilterMode.PAUSED -> st == WordStatus.PAUSED
+            }
+            matchesQuery && matchesFilter
+        }
+        when (settings.sortMode) {
+            SortMode.RECENT -> base.sortedByDescending { it.updatedAt }
+            SortMode.ALPHABETIC -> base.sortedBy { it.word.lowercase() }
+            SortMode.MOST_LOOKED -> base.sortedWith(compareByDescending<WordEntry> { it.lookupCount }.thenByDescending { it.updatedAt })
+            SortMode.DUE_SOON -> base.sortedWith(compareBy<WordEntry> { it.suspended }.thenBy { it.dueAt })
+            SortMode.HARDEST -> base.sortedWith(compareByDescending<WordEntry> { it.wrongCount }.thenByDescending { it.lookupCount })
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VbSearchField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = s.actionSearch,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(
+                onClick = {
+                    selectMode = !selectMode
+                    if (!selectMode) selectedIds = emptySet()
+                }
+            ) {
+                Icon(
+                    Icons.Rounded.Checklist,
+                    contentDescription = "Seç",
+                    tint = if (selectMode) c.accentText else c.dim
+                )
+            }
+            IconButton(onClick = { creatingWord = true }) {
+                Icon(Icons.Rounded.Add, contentDescription = "Kelime ekle", tint = c.accentText)
+            }
+        }
+
+        val tabs = listOf(
+            VbTabItem(s.filterAll, counts.total),
+            VbTabItem(s.filterQueued, counts.queued),
+            VbTabItem(s.filterLearning, counts.learning),
+            VbTabItem(s.filterLearned, counts.learned),
+            VbTabItem(s.filterPaused, counts.paused)
+        )
+        VbTabs(
+            items = tabs,
+            selectedIndex = FilterMode.entries.indexOf(filter).coerceAtLeast(0),
+            onSelect = { idx -> filter = FilterMode.entries[idx] }
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = s.wordsCount.format(filteredWords.size),
+                style = MaterialTheme.typography.labelMedium,
+                color = c.dim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Box {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { sortMenuOpen = true }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(Icons.Rounded.Sort, contentDescription = null, tint = c.dim, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = "${s.actionSortPrefix} ${s.label(settings.sortMode)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = c.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                DropdownMenu(
+                    expanded = sortMenuOpen,
+                    onDismissRequest = { sortMenuOpen = false },
+                    containerColor = c.panel
+                ) {
+                    SortMode.entries.forEach { mode ->
+                        DropdownMenuItem(
+                            text = { Text(s.label(mode), color = if (mode == settings.sortMode) c.accentText else c.text) },
+                            onClick = {
+                                host.setSortMode(mode)
+                                sortMenuOpen = false
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        if (selectMode) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = c.raised,
+                border = BorderStroke(1.dp, c.line)
+            ) {
+                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = s.selectedCount.format(selectedIds.size),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = c.accentText
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            VbTextButton(
+                                text = "Tümü",
+                                onClick = { selectedIds = filteredWords.map { it.id }.toSet() }
+                            )
+                            VbTextButton(
+                                text = s.actionClear,
+                                onClick = {
+                                    selectedIds = emptySet()
+                                    selectMode = false
+                                }
+                            )
+                        }
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        VbTextButton(
+                            text = "Tekrara al",
+                            enabled = selectedIds.isNotEmpty(),
+                            accent = true,
+                            onClick = {
+                                host.requeueWords(selectedIds)
+                                selectedIds = emptySet()
+                                selectMode = false
+                            }
+                        )
+                        VbTextButton(
+                            text = s.statusLearned,
+                            enabled = selectedIds.isNotEmpty(),
+                            onClick = {
+                                host.markWordsLearned(selectedIds)
+                                selectedIds = emptySet()
+                                selectMode = false
+                            }
+                        )
+                        VbTextButton(
+                            text = s.statusPaused,
+                            enabled = selectedIds.isNotEmpty(),
+                            onClick = {
+                                host.pauseWords(selectedIds)
+                                selectedIds = emptySet()
+                                selectMode = false
+                            }
+                        )
+                        VbTextButton(
+                            text = s.actionCreatePack,
+                            enabled = selectedIds.isNotEmpty(),
+                            accent = true,
+                            onClick = { createPackOpen = true }
+                        )
+                        VbTextButton(
+                            text = s.actionDelete,
+                            enabled = selectedIds.isNotEmpty(),
+                            destructive = true,
+                            onClick = {
+                                host.deleteWords(selectedIds)
+                                selectedIds = emptySet()
+                                selectMode = false
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        if (filteredWords.isEmpty()) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Text("Henüz eşleşen kelime yok.", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(filteredWords, key = { it.id }) { word ->
+                    val isSelected = word.id in selectedIds
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (selectMode) {
+                                    selectedIds = if (isSelected) selectedIds - word.id else selectedIds + word.id
+                                } else {
+                                    editingWord = word
+                                }
+                            },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSelected) c.accent.copy(alpha = 0.12f) else c.panel,
+                        border = BorderStroke(1.dp, if (isSelected) c.accent else c.line)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (selectMode) {
+                                Icon(
+                                    imageVector = if (isSelected) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                                    contentDescription = null,
+                                    tint = if (isSelected) c.accentText else c.dim
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = word.word,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = c.text,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    VbStatus(status = word.status(now))
+                                }
+                                Text(
+                                    text = word.turkish,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = c.dim,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            IconButton(onClick = { host.speak(word.word) }, modifier = Modifier.size(34.dp)) {
+                                Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (creatingWord || editingWord != null) {
+        WordEditorDialog(
+            initial = editingWord,
+            onDismiss = {
+                creatingWord = false
+                editingWord = null
+            },
+            onSave = { entry ->
+                host.addOrUpdateWord(entry)
+                creatingWord = false
+                editingWord = null
+            },
+            onDelete = editingWord?.let { target ->
+                {
+                    host.deleteWords(listOf(target.id))
+                    editingWord = null
+                }
+            }
+        )
+    }
+
+    if (createPackOpen) {
+        var packName by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { createPackOpen = false },
+            containerColor = c.panel,
+            title = { Text(s.actionCreatePack, color = c.text) },
+            text = {
+                OutlinedTextField(
+                    value = packName,
+                    onValueChange = { packName = it },
+                    singleLine = true,
+                    placeholder = { Text("Paket adı") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.accent,
+                        unfocusedBorderColor = c.line,
+                        focusedTextColor = c.text,
+                        unfocusedTextColor = c.text
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                VbPrimaryButton(
+                    text = s.actionSave,
+                    enabled = packName.isNotBlank(),
+                    onClick = {
+                        val chosen = allWords.filter { it.id in selectedIds }
+                        host.createPackFromWords(packName.trim(), chosen)
+                        selectedIds = emptySet()
+                        selectMode = false
+                        createPackOpen = false
+                    }
+                )
+            },
+            dismissButton = {
+                VbTextButton(text = s.actionCancel, onClick = { createPackOpen = false })
+            }
+        )
+    }
+}
+
+@Composable
+private fun WordEditorDialog(
+    initial: WordEntry?,
+    onDismiss: () -> Unit,
+    onSave: (WordEntry) -> Unit,
+    onDelete: (() -> Unit)?
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    var word by remember(initial) { mutableStateOf(initial?.word.orEmpty()) }
+    var turkish by remember(initial) { mutableStateOf(initial?.turkish.orEmpty()) }
+    var exampleEn by remember(initial) { mutableStateOf(initial?.exampleEn.orEmpty()) }
+    var exampleTr by remember(initial) { mutableStateOf(initial?.exampleTr.orEmpty()) }
+    var tags by remember(initial) { mutableStateOf(initial?.tags.orEmpty()) }
+    var note by remember(initial) { mutableStateOf(initial?.note.orEmpty()) }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = c.accent,
+        unfocusedBorderColor = c.line,
+        focusedTextColor = c.text,
+        unfocusedTextColor = c.text
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.panel,
+        title = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(if (initial == null) "Kelime ekle" else "Kelimeyi düzenle", color = c.text)
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                }
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(value = word, onValueChange = { word = it }, label = { Text("İngilizce") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = turkish, onValueChange = { turkish = it }, label = { Text("Türkçe") }, singleLine = false, maxLines = 3, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = exampleEn, onValueChange = { exampleEn = it }, label = { Text("Örnek cümle") }, maxLines = 3, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = exampleTr, onValueChange = { exampleTr = it }, label = { Text("Örnek anlamı") }, maxLines = 3, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text("Etiketler") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Not") }, maxLines = 3, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        dismissButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (onDelete != null) {
+                    VbTextButton(text = s.actionDelete, destructive = true, onClick = onDelete)
+                }
+                VbTextButton(text = s.actionCancel, onClick = onDismiss)
+            }
+        },
+        confirmButton = {
+            VbPrimaryButton(
+                text = s.actionSave,
+                enabled = word.isNotBlank() && turkish.isNotBlank(),
+                onClick = {
+                    val base = initial ?: WordEntry(word = word.trim(), turkish = turkish.trim())
+                    onSave(
+                        base.copy(
+                            word = word.trim(),
+                            turkish = turkish.trim(),
+                            exampleEn = exampleEn.trim(),
+                            exampleTr = exampleTr.trim(),
+                            tags = tags.trim(),
+                            note = note.trim()
+                        )
+                    )
+                }
+            )
+        }
+    )
+}
+```
+
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/PacksScreen.kt`
+```kotlin
+package com.vocabolt.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckBox
+import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.snapword.app.domain.PackImportPreview
+import com.snapword.app.domain.PackSummary
+import com.snapword.app.domain.PackTextParser
+import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.WordListSplitter
+import com.snapword.app.platform.nowMillis
+import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbBanner
+import com.vocabolt.ui.components.VbChoicePill
+import com.vocabolt.ui.components.VbPrimaryButton
+import com.vocabolt.ui.components.VbSearchField
+import com.vocabolt.ui.components.VbSecondaryButton
+import com.vocabolt.ui.components.VbSectionCard
+import com.vocabolt.ui.components.VbStatus
+import com.vocabolt.ui.components.VbTextButton
+import com.vocabolt.ui.theme.VocaTheme
+import kotlinx.coroutines.launch
+
+@Composable
+fun PacksScreen(
+    host: VocaIosHost,
+    isWide: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val summaries by host.packSummaries.collectAsState()
+    val pendingFile by host.pendingPackFile.collectAsState()
+
+    var selectedPackId by remember { mutableStateOf<Long?>(null) }
+    var importOpen by remember { mutableStateOf(false) }
+    var importTargetPackId by remember { mutableStateOf<Long?>(null) }
+    var importInitialName by remember { mutableStateOf("") }
+    var importInitialText by remember { mutableStateOf("") }
+
+    LaunchedEffect(pendingFile) {
+        val pf = pendingFile ?: return@LaunchedEffect
+        importTargetPackId = null
+        importInitialName = pf.name
+        importInitialText = pf.words.joinToString("\n") { line ->
+            val parts = listOf(line.word, line.meaning, line.example, line.exampleMeaning)
+            when {
+                line.exampleMeaning.isNotBlank() -> parts.joinToString("\t")
+                line.example.isNotBlank() -> parts.take(3).joinToString("\t")
+                line.meaning.isNotBlank() -> "${line.word} = ${line.meaning}"
+                else -> line.word
+            }
+        }
+        importOpen = true
+        host.consumePendingPackFile()
+    }
+
+    LaunchedEffect(summaries) {
+        if (selectedPackId != null && summaries.none { it.pack.id == selectedPackId }) {
+            selectedPackId = null
+        }
+    }
+
+    val selectedSummary = summaries.firstOrNull { it.pack.id == selectedPackId }
+
+    if (isWide) {
+        Row(modifier = modifier.fillMaxSize()) {
+            PackListPane(
+                summaries = summaries,
+                selectedPackId = selectedPackId,
+                onSelectPack = { selectedPackId = it },
+                onAddPack = {
+                    importTargetPackId = null
+                    importInitialName = ""
+                    importInitialText = ""
+                    importOpen = true
+                },
+                onOpenFile = { host.pickImportFile() },
+                modifier = Modifier.weight(0.42f)
+            )
+            Box(modifier = Modifier.width(1.dp).fillMaxSize().background(VocaTheme.colors.line))
+            if (selectedSummary != null) {
+                PackDetailPane(
+                    summary = selectedSummary,
+                    host = host,
+                    showBack = false,
+                    onBack = { selectedPackId = null },
+                    onAddWords = {
+                        importTargetPackId = selectedSummary.pack.id
+                        importInitialName = selectedSummary.pack.name
+                        importInitialText = ""
+                        importOpen = true
+                    },
+                    modifier = Modifier.weight(0.58f)
+                )
+            } else {
+                Box(modifier = Modifier.weight(0.58f).fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(VocaTheme.strings.packsEmpty, style = MaterialTheme.typography.bodyMedium, color = VocaTheme.colors.dim)
+                }
+            }
+        }
+    } else {
+        if (selectedSummary != null) {
+            PackDetailPane(
+                summary = selectedSummary,
+                host = host,
+                showBack = true,
+                onBack = { selectedPackId = null },
+                onAddWords = {
+                    importTargetPackId = selectedSummary.pack.id
+                    importInitialName = selectedSummary.pack.name
+                    importInitialText = ""
+                    importOpen = true
+                },
+                modifier = modifier.fillMaxSize()
+            )
+        } else {
+            PackListPane(
+                summaries = summaries,
+                selectedPackId = null,
+                onSelectPack = { selectedPackId = it },
+                onAddPack = {
+                    importTargetPackId = null
+                    importInitialName = ""
+                    importInitialText = ""
+                    importOpen = true
+                },
+                onOpenFile = { host.pickImportFile() },
+                modifier = modifier.fillMaxSize()
+            )
+        }
+    }
+
+    if (importOpen) {
+        PackImportDialog(
+            host = host,
+            targetPackId = importTargetPackId,
+            initialName = importInitialName,
+            initialText = importInitialText,
+            onDismiss = { importOpen = false }
+        )
+    }
+}
+
+@Composable
+private fun PackListPane(
+    summaries: List<PackSummary>,
+    selectedPackId: Long?,
+    onSelectPack: (Long) -> Unit,
+    onAddPack: () -> Unit,
+    onOpenFile: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            VbPrimaryButton(text = s.packsAdd, onClick = onAddPack, modifier = Modifier.weight(1f))
+            VbSecondaryButton(text = s.actionOpenFile, onClick = onOpenFile)
+        }
+
+        if (summaries.isEmpty()) {
+            VbSectionCard {
+                Text(s.packsEmpty, style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                VbPrimaryButton(text = s.packsAdd, onClick = onAddPack, modifier = Modifier.fillMaxWidth())
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(summaries, key = { it.pack.id }) { summary ->
+                    val selected = summary.pack.id == selectedPackId
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelectPack(summary.pack.id) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) c.accent.copy(alpha = 0.12f) else c.panel,
+                        border = BorderStroke(1.dp, if (selected) c.accent else c.line)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = summary.pack.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = c.text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${summary.totalCount} kelime, ${summary.studiedCount} çalışıldı, ${summary.learnedCount} öğrenildi",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.dim
+                            )
+                            val prog = if (summary.totalCount > 0) summary.learnedCount.toFloat() / summary.totalCount.toFloat() else 0f
+                            LinearProgressIndicator(
+                                progress = { prog.coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(999.dp)),
+                                color = c.accent,
+                                trackColor = c.line
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PackDetailPane(
+    summary: PackSummary,
+    host: VocaIosHost,
+    showBack: Boolean,
+    onBack: () -> Unit,
+    onAddWords: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val settings by host.settings.collectAsState()
+    val words by remember(summary.pack.id) { host.observePackWords(summary.pack.id) }.collectAsState(initial = emptyList())
+
+    var search by remember { mutableStateOf("") }
+    var menuOpen by remember { mutableStateOf(false) }
+    var renameOpen by remember { mutableStateOf(false) }
+    var deleteConfirm by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    val now = nowMillis()
+
+    val filtered = remember(words, search) {
+        val q = SearchFold.fold(search.trim())
+        if (q.isEmpty()) words else words.filter {
+            SearchFold.buildSearchNorm(it.word, it.meaning, "", "", "").contains(q)
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            if (showBack) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s.actionBack, tint = c.text)
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = summary.pack.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${summary.totalCount} · ${summary.dueCount} tekrar · ${summary.unseenCount} yeni",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = c.text)
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.panel) {
+                    DropdownMenuItem(text = { Text(s.packsRename, color = c.text) }, onClick = { menuOpen = false; renameOpen = true })
+                    DropdownMenuItem(text = { Text(s.packsAddWords, color = c.text) }, onClick = { menuOpen = false; onAddWords() })
+                    DropdownMenuItem(text = { Text(s.packsShare, color = c.text) }, onClick = { menuOpen = false; host.sharePack(summary.pack.id) })
+                    DropdownMenuItem(text = { Text(s.packsReset, color = c.text) }, onClick = { menuOpen = false; host.resetPackProgress(summary.pack.id) })
+                    DropdownMenuItem(text = { Text(s.actionDelete, color = c.bad) }, onClick = { menuOpen = false; deleteConfirm = true })
+                }
+            }
+        }
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            listOf(10 to "10", 20 to "20", 0 to s.packsAllRound).forEach { (size, label) ->
+                VbChoicePill(
+                    text = label,
+                    selected = settings.packRoundSize == size,
+                    onClick = { host.setPackRoundSize(size) }
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val hasWork = summary.dueCount + summary.unseenCount > 0
+            VbPrimaryButton(
+                text = if (hasWork) s.actionStartStudy else s.actionPracticeAnyway,
+                enabled = summary.totalCount > 0,
+                onClick = {
+                    host.startPackSession(
+                        packId = summary.pack.id,
+                        packName = summary.pack.name,
+                        roundSize = settings.packRoundSize,
+                        practiceMode = !hasWork
+                    )
+                },
+                modifier = Modifier.weight(1f)
+            )
+            if (hasWork && summary.totalCount > 0) {
+                VbSecondaryButton(
+                    text = s.actionPracticeAnyway,
+                    onClick = {
+                        host.startPackSession(
+                            packId = summary.pack.id,
+                            packName = summary.pack.name,
+                            roundSize = settings.packRoundSize,
+                            practiceMode = true
+                        )
+                    }
+                )
+            }
+        }
+
+        VbSearchField(
+            value = search,
+            onValueChange = { search = it },
+            placeholder = s.packsSearchPlaceholder
+        )
+
+        if (selectedIds.isNotEmpty()) {
+            VbBanner(
+                text = s.selectedCount.format(selectedIds.size),
+                dotColor = c.accent,
+                action = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        VbTextButton(
+                            text = s.actionAddToNotebook,
+                            accent = true,
+                            onClick = {
+                                val chosen = words.filter { it.id in selectedIds }
+                                host.copyPackToNotebook(chosen)
+                                selectedIds = emptySet()
+                            }
+                        )
+                        VbTextButton(text = s.actionClear, onClick = { selectedIds = emptySet() })
+                    }
+                }
+            )
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(filtered, key = { it.id }) { pw ->
+                val checked = pw.id in selectedIds
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            selectedIds = if (checked) selectedIds - pw.id else selectedIds + pw.id
+                        },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (checked) c.accent.copy(alpha = 0.12f) else c.panel,
+                    border = BorderStroke(1.dp, if (checked) c.accent else c.line)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            if (checked) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                            contentDescription = null,
+                            tint = if (checked) c.accentText else c.dim,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(pw.word, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                VbStatus(status = pw.status(now))
+                            }
+                            Text(
+                                text = pw.meaning.ifBlank { s.packsMissingMeaning },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (pw.meaning.isBlank()) c.bad else c.dim,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        IconButton(onClick = { host.speak(pw.word) }, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (renameOpen) {
+        var name by remember { mutableStateOf(summary.pack.name) }
+        AlertDialog(
+            onDismissRequest = { renameOpen = false },
+            containerColor = c.panel,
+            title = { Text(s.packsRename, color = c.text) },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.accent,
+                        unfocusedBorderColor = c.line,
+                        focusedTextColor = c.text,
+                        unfocusedTextColor = c.text
+                    )
+                )
+            },
+            confirmButton = {
+                VbPrimaryButton(
+                    text = s.actionSave,
+                    enabled = name.isNotBlank(),
+                    onClick = {
+                        host.renamePack(summary.pack.id, name.trim())
+                        renameOpen = false
+                    }
+                )
+            },
+            dismissButton = { VbTextButton(text = s.actionCancel, onClick = { renameOpen = false }) }
+        )
+    }
+
+    if (deleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { deleteConfirm = false },
+            containerColor = c.panel,
+            title = { Text(s.actionDelete, color = c.text) },
+            text = { Text("\"${summary.pack.name}\" silinsin mi?", color = c.dim) },
+            confirmButton = {
+                VbTextButton(
+                    text = s.actionDelete,
+                    destructive = true,
+                    onClick = {
+                        host.deletePack(summary.pack.id)
+                        deleteConfirm = false
+                        onBack()
+                    }
+                )
+            },
+            dismissButton = { VbTextButton(text = s.actionCancel, onClick = { deleteConfirm = false }) }
+        )
+    }
+}
+
+@Composable
+private fun PackImportDialog(
+    host: VocaIosHost,
+    targetPackId: Long?,
+    initialName: String,
+    initialText: String,
+    onDismiss: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val settings by host.settings.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    var name by remember(initialName) { mutableStateOf(initialName) }
+    var rawText by remember(initialText) { mutableStateOf(initialText) }
+    var preview by remember { mutableStateOf<PackImportPreview?>(null) }
+    var splitDismissed by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var fillingGemini by remember { mutableStateOf(false) }
+
+    val splitSuggestion = remember(rawText, splitDismissed) {
+        if (splitDismissed) null else WordListSplitter.suggest(rawText)
+    }
+
+    fun runPreview(text: String) {
+        busy = true
+        scope.launch {
+            preview = host.buildPackPreview(text)
+            busy = false
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.panel,
+        title = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(if (targetPackId == null) s.packsAdd else s.packsAddWords, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                }
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 460.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (preview == null) {
+                    if (targetPackId == null) {
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            label = { Text("Paket adı") },
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = c.accent,
+                                unfocusedBorderColor = c.line,
+                                focusedTextColor = c.text,
+                                unfocusedTextColor = c.text
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        VbSecondaryButton(
+                            text = s.actionOpenFile,
+                            onClick = {
+                                host.pickPackFileForPreview { fileName, text ->
+                                    if (name.isBlank()) name = fileName.substringBeforeLast('.')
+                                    rawText = text
+                                    splitDismissed = false
+                                }
+                            }
+                        )
+                        VbTextButton(
+                            text = s.actionCopy,
+                            onClick = {
+                                host.copyToClipboard(PackTextParser.EXAMPLE_FORMAT)
+                                host.showToast("Örnek biçim kopyalandı.")
+                            }
+                        )
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(c.raised)
+                            .border(1.dp, c.line, RoundedCornerShape(8.dp))
+                            .padding(10.dp)
+                    ) {
+                        Text(
+                            text = PackTextParser.EXAMPLE_FORMAT,
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                            color = c.dim
+                        )
+                    }
+                    OutlinedTextField(
+                        value = rawText,
+                        onValueChange = {
+                            rawText = it
+                            splitDismissed = false
+                        },
+                        placeholder = { Text(s.packsPaste) },
+                        minLines = 5,
+                        maxLines = 10,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = c.accent,
+                            unfocusedBorderColor = c.line,
+                            focusedTextColor = c.text,
+                            unfocusedTextColor = c.text
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (busy) {
+                        CircularProgressIndicator(color = c.accent, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    }
+                } else {
+                    val pv = preview!!
+                    if (splitSuggestion != null) {
+                        VbBanner(
+                            text = "Bunlar ${splitSuggestion.size} ayrı kelime mi?",
+                            dotColor = c.accent,
+                            action = {
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    VbTextButton(
+                                        text = "Evet, ayır",
+                                        accent = true,
+                                        onClick = {
+                                            val separated = splitSuggestion.joinToString("\n")
+                                            rawText = separated
+                                            splitDismissed = true
+                                            runPreview(separated)
+                                        }
+                                    )
+                                    VbTextButton(text = "Kalsın", onClick = { splitDismissed = true })
+                                }
+                            }
+                        )
+                    }
+
+                    Text(
+                        text = "${pv.readyCount} hazır · ${pv.missingCount} anlam eksik · ${pv.duplicateCount} tekrar" +
+                            if (pv.truncatedCount > 0) " · ${pv.truncatedCount} sınır dışı" else "",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = c.accentText
+                    )
+
+                    if (pv.missingCount > 0 && settings.hasApiKey) {
+                        VbSecondaryButton(
+                            text = if (fillingGemini) "Dolduruluyor…" else "Eksikleri doldur (Gemini)",
+                            enabled = !fillingGemini,
+                            onClick = {
+                                fillingGemini = true
+                                scope.launch {
+                                    val missingWords = pv.items.filter { it.meaning.isBlank() }.map { it.word }
+                                    val res = host.fillMissingWithGemini(missingWords)
+                                    res.onSuccess { map ->
+                                        val updatedItems = pv.items.map { item ->
+                                            if (item.userProvidedMeaning || item.meaning.isNotBlank()) item
+                                            else {
+                                                val hit = map[item.wordKey]
+                                                if (hit != null && hit.meaning.isNotBlank()) {
+                                                    item.copy(
+                                                        meaning = hit.meaning,
+                                                        exampleSource = item.exampleSource.ifBlank { hit.example },
+                                                        exampleTarget = item.exampleTarget.ifBlank { hit.exampleMeaning }
+                                                    )
+                                                } else item
+                                            }
+                                        }
+                                        val miss = updatedItems.count { it.meaning.isBlank() }
+                                        preview = pv.copy(items = updatedItems, readyCount = updatedItems.size - miss, missingCount = miss)
+                                    }.onFailure { err ->
+                                        host.showToast(err.message ?: "Gemini doldurma başarısız.")
+                                    }
+                                    fillingGemini = false
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    HorizontalDivider(color = c.line)
+                    pv.items.take(80).forEachIndexed { idx, item ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(c.raised)
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(item.word, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                IconButton(
+                                    onClick = {
+                                        val nextItems = pv.items.toMutableList().also { it.removeAt(idx) }
+                                        val miss = nextItems.count { it.meaning.isBlank() }
+                                        preview = pv.copy(items = nextItems, readyCount = nextItems.size - miss, missingCount = miss)
+                                    },
+                                    modifier = Modifier.size(24.dp)
+                                ) {
+                                    Icon(Icons.Rounded.Close, contentDescription = s.actionDelete, tint = c.dim, modifier = Modifier.size(14.dp))
+                                }
+                            }
+                            Text(
+                                text = item.meaning.ifBlank { s.packsMissingMeaning },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (item.meaning.isBlank()) c.bad else c.dim
+                            )
+                            if (item.suspectJoined) {
+                                Text(s.packsSuspectJoined, style = MaterialTheme.typography.labelSmall, color = c.accentText)
+                            }
+                        }
+                    }
+                    if (pv.items.size > 80) {
+                        Text("+${pv.items.size - 80} kelime daha", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (preview == null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VbTextButton(text = s.actionCancel, onClick = onDismiss)
+                    VbPrimaryButton(
+                        text = "Önizle",
+                        enabled = rawText.isNotBlank() && !busy,
+                        onClick = { runPreview(rawText) }
+                    )
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VbSecondaryButton(text = s.actionBack, onClick = { preview = null })
+                    VbPrimaryButton(
+                        text = s.actionSave,
+                        enabled = preview!!.items.isNotEmpty() && !busy && !fillingGemini,
+                        onClick = {
+                            busy = true
+                            scope.launch {
+                                host.savePackFromPreview(
+                                    name = name.trim().ifEmpty { "Yeni Paket" },
+                                    preview = preview!!,
+                                    targetPackId = targetPackId
+                                )
+                                busy = false
+                                onDismiss()
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    )
+}
+```
+
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/StatsScreen.kt`
+```kotlin
+package com.vocabolt.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.snapword.app.domain.WordStatus
+import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbSectionCard
+import com.vocabolt.ui.components.VbSevenDayChart
+import com.vocabolt.ui.components.VbStatus
+import com.vocabolt.ui.theme.VocaTheme
+
+@Composable
+fun StatsScreen(
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val stats by host.stats.collectAsState()
+    val counts by host.statusCounts.collectAsState()
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            MetricCard(title = "Toplam", value = counts.total.toString(), modifier = Modifier.weight(1f))
+            MetricCard(title = s.statusLearned, value = counts.learned.toString(), accent = true, modifier = Modifier.weight(1f))
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            MetricCard(title = "Seri", value = "${stats.streak} gün", modifier = Modifier.weight(1f))
+            MetricCard(title = "Doğruluk", value = "${stats.accuracyPct}%", modifier = Modifier.weight(1f))
+        }
+
+        if (stats.last7Days.isNotEmpty()) {
+            VbSectionCard {
+                Text("Son 7 gün", style = MaterialTheme.typography.titleMedium, color = c.text)
+                VbSevenDayChart(days = stats.last7Days)
+                Text(
+                    text = "Toplam ${stats.totalReviews} tekrar",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim
+                )
+            }
+        }
+
+        VbSectionCard {
+            Text(s.tabLibrary, style = MaterialTheme.typography.titleMedium, color = c.text)
+            StatusBreakdownRow(WordStatus.QUEUED, counts.queued)
+            StatusBreakdownRow(WordStatus.LEARNING, counts.learning)
+            StatusBreakdownRow(WordStatus.LEARNED, counts.learned)
+            StatusBreakdownRow(WordStatus.PAUSED, counts.paused)
+        }
+
+        if (stats.mostLooked.isNotEmpty()) {
+            VbSectionCard {
+                Text("En çok arananlar", style = MaterialTheme.typography.titleMedium, color = c.text)
+                stats.mostLooked.forEachIndexed { idx, w ->
+                    if (idx > 0) HorizontalDivider(color = c.line)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { host.openLookup(w.word) }
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(w.word, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = c.text)
+                            Text(w.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Text("${w.lookupCount}×", style = MaterialTheme.typography.labelLarge, color = c.accentText)
+                    }
+                }
+            }
+        }
+
+        if (stats.hardest.isNotEmpty()) {
+            VbSectionCard {
+                Text("En çok zorlanılanlar", style = MaterialTheme.typography.titleMedium, color = c.text)
+                stats.hardest.forEachIndexed { idx, w ->
+                    if (idx > 0) HorizontalDivider(color = c.line)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { host.openLookup(w.word) }
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(w.word, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = c.text)
+                            Text(w.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Text("${w.wrongCount} yanlış", style = MaterialTheme.typography.labelMedium, color = c.bad)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricCard(
+    title: String,
+    value: String,
+    accent: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    VbSectionCard(modifier = modifier) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            color = c.dim,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineMedium,
+            color = if (accent) c.accentText else c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun StatusBreakdownRow(status: WordStatus, count: Int) {
+    val c = VocaTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        VbStatus(status = status)
+        Text(count.toString(), style = MaterialTheme.typography.labelLarge, color = c.text)
+    }
+}
+```
+
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/screens/SettingsScreen.kt`
+```kotlin
+package com.vocabolt.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.snapword.app.data.remote.ModelCatalog
+import com.snapword.app.domain.AppLanguage
+import com.snapword.app.domain.ThemeMode
+import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbChoicePill
+import com.vocabolt.ui.components.VbPrimaryButton
+import com.vocabolt.ui.components.VbSecondaryButton
+import com.vocabolt.ui.components.VbSectionCard
+import com.vocabolt.ui.theme.VocaTheme
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val settings by host.settings.collectAsState()
+
+    var apiKeyInput by remember { mutableStateOf(host.getApiKey()) }
+    var showKey by remember { mutableStateOf(false) }
+    var testingConnection by remember { mutableStateOf(false) }
+    var testStatus by remember { mutableStateOf<String?>(null) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        VbSectionCard {
+            Text(s.settingsLanguageTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AppLanguage.entries.forEach { lang ->
+                    VbChoicePill(
+                        text = s.label(lang),
+                        selected = settings.appLanguage == lang,
+                        onClick = { host.setAppLanguage(lang) }
+                    )
+                }
+            }
+            HorizontalDivider(color = c.line)
+            Text(s.settingsThemeTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ThemeMode.entries.forEach { mode ->
+                    VbChoicePill(
+                        text = s.label(mode),
+                        selected = settings.themeMode == mode,
+                        onClick = { host.setThemeMode(mode) }
+                    )
+                }
+            }
+        }
+
+        VbSectionCard {
+            Text("Çalışma ve arama", style = MaterialTheme.typography.titleMedium, color = c.text)
+            SettingSwitchRow("Çevrimiçi zenginleştirme", settings.onlineEnrichment) { host.setOnlineEnrichment(it) }
+            SettingSwitchRow("Otomatik kaydet", settings.autoSave) { host.setAutoSave(it) }
+            SettingSwitchRow("Otomatik seslendir", settings.autoSpeak) { host.setAutoSpeak(it) }
+            SettingSwitchRow("Yazmalı sorular", settings.typingQuestions) { host.setTypingQuestions(it) }
+
+            HorizontalDivider(color = c.line)
+            Text("Günlük hedef: ${settings.dailyGoal}", style = MaterialTheme.typography.labelLarge, color = c.text)
+            Slider(
+                value = settings.dailyGoal.toFloat(),
+                onValueChange = { host.setDailyGoal(it.toInt()) },
+                valueRange = 5f..50f,
+                colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent)
+            )
+
+            Text("Oturum boyutu: ${settings.sessionSize}", style = MaterialTheme.typography.labelLarge, color = c.text)
+            Slider(
+                value = settings.sessionSize.toFloat(),
+                onValueChange = { host.setSessionSize(it.toInt()) },
+                valueRange = 6f..30f,
+                colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent)
+            )
+
+            Text(
+                text = "Günlük yeni kelime sınırı: ${if (settings.dailyNewLimit == 0) "Sınırsız" else settings.dailyNewLimit}",
+                style = MaterialTheme.typography.labelLarge,
+                color = c.text
+            )
+            Slider(
+                value = settings.dailyNewLimit.toFloat(),
+                onValueChange = { host.setDailyNewLimit(it.toInt()) },
+                valueRange = 0f..50f,
+                colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Konuşma hızı", style = MaterialTheme.typography.labelLarge, color = c.text)
+                IconButton(onClick = { host.speak("vocabulary") }) {
+                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                }
+            }
+            Slider(
+                value = settings.speechRate,
+                onValueChange = { host.setSpeechRate(it) },
+                valueRange = 0.35f..0.7f,
+                colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent)
+            )
+
+            HorizontalDivider(color = c.line)
+            SettingSwitchRow("Günlük hatırlatıcı", settings.reminderEnabled) { host.setReminderEnabled(it) }
+            if (settings.reminderEnabled) {
+                Text("Saat: ${settings.reminderHour.toString().padStart(2, '0')}:00", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                Slider(
+                    value = settings.reminderHour.toFloat(),
+                    onValueChange = { host.setReminderHour(it.toInt()) },
+                    valueRange = 0f..23f,
+                    colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent)
+                )
+            }
+        }
+
+        VbSectionCard {
+            Text("Gemini AI (Keychain)", style = MaterialTheme.typography.titleMedium, color = c.text)
+            OutlinedTextField(
+                value = apiKeyInput,
+                onValueChange = { apiKeyInput = it },
+                label = { Text("API Anahtarı") },
+                singleLine = true,
+                visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { showKey = !showKey }) {
+                        Icon(
+                            if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            contentDescription = null,
+                            tint = c.dim
+                        )
+                    }
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = c.accent,
+                    unfocusedBorderColor = c.line,
+                    focusedTextColor = c.text,
+                    unfocusedTextColor = c.text
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ModelCatalog.SUGGESTED_MODELS.forEach { m ->
+                    VbChoicePill(
+                        text = m,
+                        selected = settings.model == m,
+                        onClick = { host.setModel(m) }
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                VbPrimaryButton(
+                    text = s.actionSave,
+                    onClick = {
+                        val ok = host.setApiKey(apiKeyInput.trim())
+                        host.showToast(if (ok) "API anahtarı Keychain'e kaydedildi." else "API anahtarı kaydedilemedi.")
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+                VbSecondaryButton(
+                    text = if (testingConnection) "Test…" else "Test et",
+                    enabled = !testingConnection,
+                    onClick = {
+                        testingConnection = true
+                        testStatus = null
+                        host.testGeminiConnection(apiKeyInput.trim(), settings.model) { res ->
+                            testingConnection = false
+                            testStatus = res.fold(
+                                onSuccess = { "Bağlandı: $it" },
+                                onFailure = { it.message ?: "Bağlantı hatası" }
+                            )
+                        }
+                    }
+                )
+            }
+            if (!testStatus.isNullOrBlank()) {
+                Text(testStatus.orEmpty(), style = MaterialTheme.typography.bodySmall, color = c.accentText)
+            }
+        }
+
+        VbSectionCard {
+            Text(s.settingsBackupTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+            VbPrimaryButton(
+                text = s.actionTransferNotebook,
+                onClick = { host.exportNotebook() },
+                modifier = Modifier.fillMaxWidth()
+            )
+            VbSecondaryButton(
+                text = "Yedeği başka yere kaydet",
+                onClick = { host.saveBackupCopy() },
+                modifier = Modifier.fillMaxWidth()
+            )
+            VbSecondaryButton(
+                text = s.actionOpenFile,
+                onClick = { host.pickImportFile() },
+                modifier = Modifier.fillMaxWidth()
+            )
+            VbSecondaryButton(
+                text = "Şimdi yedekle",
+                onClick = { host.runBackupNow() },
+                modifier = Modifier.fillMaxWidth()
+            )
+            val lastBackupText = if (settings.lastAutoBackupAt > 0L) {
+                Instant.fromEpochMilliseconds(settings.lastAutoBackupAt)
+                    .toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+            } else "Henüz yok"
+            Text(
+                text = "Son otomatik yedek: $lastBackupText\nHaftalık yedekler Dosyalar → iPhone'umda → VocaBolt klasörüne yazılır. Uygulamayı silersen klasör de silineceğinden düzenli olarak başka yere kaydet.",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.dim
+            )
+        }
+
+        VbSectionCard {
+            Text("Apple Kısayollar ve sözlük", style = MaterialTheme.typography.titleMedium, color = c.text)
+            Text(
+                text = "Seçili metni başka uygulamadan çevirmek için Kısayollar'da \"VocaBolt'ta çevir\" oluştur:\n" +
+                    "1. Paylaşılan metni al\n" +
+                    "2. URL olarak kodla\n" +
+                    "3. vocabolt://lookup?text=[Kodlanmış Metin] adresini aç",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.dim
+            )
+            HorizontalDivider(color = c.line)
+            val meta = host.dictMeta
+            Text(
+                text = if (meta.error != null) {
+                    "Sözlük hatası: ${meta.error}"
+                } else {
+                    "Çevrimdışı sözlük: ${meta.entryCount} kayıt (v${meta.version})"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (meta.error != null) c.bad else c.dim
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val c = VocaTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.text,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(end = 12.dp)
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.onAccent,
+                checkedTrackColor = c.accent
+            )
+        )
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/data/IosDatabase.kt`
+```kotlin
+package com.vocabolt.ui.data
+
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteStatement
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.driver.bundled.SQLITE_OPEN_CREATE
+import androidx.sqlite.driver.bundled.SQLITE_OPEN_READWRITE
+import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.PackStore
+import com.snapword.app.data.local.ReviewRecord
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.repository.TransactionRunner
+import com.snapword.app.domain.Pack
 import com.snapword.app.domain.PackReview
 import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.WordEntry
-import com.snapword.app.domain.study.QuestionKind
-import com.snapword.app.ui.screens.DailySessionController
-import com.snapword.app.ui.screens.SessionConfig
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import com.snapword.app.platform.ioDispatcher
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSURL
+import platform.Foundation.NSUserDomainMask
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.coroutineContext
 
-private class InMemoryPackStore : PackStore {
-    private val pSeq = AtomicLong(1L)
-    private val wSeq = AtomicLong(1L)
-    private val rSeq = AtomicLong(1L)
-    private val packs = MutableStateFlow<List<Pack>>(emptyList())
-    private val words = MutableStateFlow<List<PackWord>>(emptyList())
-    private val reviews = MutableStateFlow<List<PackReview>>(emptyList())
-
-    override fun observePacks(): Flow<List<Pack>> = packs
-    override fun observePackWords(packId: Long): Flow<List<PackWord>> =
-        words.map { l -> l.filter { it.packId == packId }.sortedBy { it.position } }
-    override fun observeAllPackWords(): Flow<List<PackWord>> = words
-    override fun observePackReviewDays(): Flow<List<String>> = reviews.map { emptyList() }
-    override suspend fun getPacksOnce(): List<Pack> = packs.value
-    override suspend fun getPackById(id: Long): Pack? = packs.value.firstOrNull { it.id == id }
-    override suspend fun findPackByName(name: String): Pack? = packs.value.firstOrNull { it.name == name }
-    override suspend fun insertPack(pack: Pack): Long {
-        val id = pSeq.getAndIncrement()
-        packs.value = packs.value + pack.copy(id = id)
-        return id
-    }
-    override suspend fun updatePackName(packId: Long, name: String) {
-        packs.value = packs.value.map { if (it.id == packId) it.copy(name = name) else it }
-    }
-    override suspend fun deletePackCascade(packId: Long) {
-        val wIds = words.value.filter { it.packId == packId }.map { it.id }.toSet()
-        reviews.value = reviews.value.filterNot { it.packWordId in wIds }
-        words.value = words.value.filterNot { it.packId == packId }
-        packs.value = packs.value.filterNot { it.id == packId }
-    }
-    override suspend fun getPackWordsOnce(packId: Long): List<PackWord> =
-        words.value.filter { it.packId == packId }.sortedBy { it.position }
-    override suspend fun getPackWordById(id: Long): PackWord? = words.value.firstOrNull { it.id == id }
-    override suspend fun findPackWordByKey(packId: Long, wordKey: String): PackWord? =
-        words.value.firstOrNull { it.packId == packId && it.wordKey == wordKey }
-    override suspend fun insertPackWord(word: PackWord): Long {
-        val existing = words.value.firstOrNull { it.packId == word.packId && it.wordKey == word.wordKey }
-        if (existing != null) return existing.id
-        val id = wSeq.getAndIncrement()
-        words.value = words.value + word.copy(id = id)
-        return id
-    }
-    override suspend fun insertPackWords(words: List<PackWord>) { words.forEach { insertPackWord(it) } }
-    override suspend fun updatePackWord(word: PackWord) {
-        this.words.value = this.words.value.map { if (it.id == word.id) word else it }
-    }
-    override suspend fun deletePackWordById(id: Long) {
-        words.value = words.value.filterNot { it.id == id }
-    }
-    override suspend fun resetPackProgress(packId: Long, now: Long) {
-        val wIds = words.value.filter { it.packId == packId }.map { it.id }.toSet()
-        reviews.value = reviews.value.filterNot { it.packWordId in wIds }
-        words.value = words.value.map {
-            if (it.packId == packId) it.copy(srsInterval = 0, srsReps = 0, dueAt = 0L, lastReviewedAt = 0L, learned = false, correctCount = 0, wrongCount = 0) else it
-        }
-    }
-    override suspend fun insertPackReview(review: PackReview): Long {
-        val id = rSeq.getAndIncrement()
-        reviews.value = reviews.value + review.copy(id = id)
-        return id
-    }
-    override suspend fun getAllPackReviewsOnce(): List<PackReview> = reviews.value
-    override suspend fun getPackReviewsForPackOnce(packId: Long): List<PackReview> {
-        val wIds = words.value.filter { it.packId == packId }.map { it.id }.toSet()
-        return reviews.value.filter { it.packWordId in wIds }
-    }
-    override suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int =
-        reviews.value.count { it.packWordId == packWordId && it.reviewedAt == reviewedAt }
+@OptIn(ExperimentalForeignApi::class)
+fun defaultIosDatabasePath(): String {
+    val fm = NSFileManager.defaultManager
+    val base = (fm.URLsForDirectory(NSApplicationSupportDirectory, NSUserDomainMask).firstOrNull() as? NSURL)
+        ?.path
+        ?.removeSuffix("/")
+        ?: return "vocabolt.db"
+    val dir = "$base/VocaBolt"
+    fm.createDirectoryAtPath(dir, withIntermediateDirectories = true, attributes = null, error = null)
+    return "$dir/vocabolt.db"
 }
 
-private class MinimalWordStore : WordStore {
-    private val seq = AtomicLong(1L)
-    private val data = MutableStateFlow<List<WordEntry>>(emptyList())
-    override fun observeAllWords() = data
-    override fun observeById(id: Long) = data.map { l -> l.firstOrNull { it.id == id } }
-    override fun observeFtsSearch(ftsQuery: String) = data
-    override fun observeTotalCount() = data.map { it.size }
-    override fun observeLearnedCount() = data.map { l -> l.count { it.learned } }
-    override fun observeDueCount(now: Long) = data.map { l -> l.count { !it.suspended && it.dueAt <= now } }
-    override fun observeDueReviewCount(now: Long) = data.map { 0 }
-    override fun observeUnseenCount(now: Long) = data.map { l -> l.count { it.lastReviewedAt == 0L && it.srsReps == 0 && !it.learned } }
-    override fun observeIntroducedSince(since: Long) = data.map { 0 }
-    override fun observeMostLooked() = data
-    override fun observeHardest() = data
-    override fun observeNonEmptyTags() = data.map { emptyList<String>() }
-    override fun observeDailyReviewStats() = data.map { emptyList<com.snapword.app.data.local.DailyReviewStat>() }
-    override fun observeWordCreationDays() = data.map { emptyList<String>() }
-    override suspend fun findByWordLower(wordLower: String) = data.value.firstOrNull { it.word.lowercase() == wordLower }
-    override suspend fun getById(id: Long) = data.value.firstOrNull { it.id == id }
-    override suspend fun getPendingWordIds(before: Long, limit: Int) = emptyList<Long>()
-    override suspend fun requeueFailed() = Unit
-    override suspend fun getAllWordsOnce() = data.value
-    override suspend fun getDueWordsOnce(now: Long) = data.value
-    override suspend fun getDueCountOnce(now: Long) = data.value.size
-    override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = null
-    override suspend fun getAnyRandomWord(): WordEntry? = null
-    override suspend fun insertWord(entry: WordEntry): Long {
-        val id = seq.getAndIncrement()
-        data.value = data.value + entry.copy(id = id)
-        return id
+/**
+ * Room v4 şemasının `androidx.sqlite:sqlite-bundled` iOS karşılığı.
+ * FTS4 sanal tablosu sürücüde destekleniyorsa etkinleştirilir, desteklenmiyorsa
+ * otomatik olarak `search_norm LIKE` aramasına düşer.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class IosDatabase(
+    private val dbPath: String
+) : WordStore, PackStore, TransactionRunner {
+
+    private class TxContext : CoroutineContext.Element {
+        override val key: CoroutineContext.Key<TxContext> get() = Key
+        var dirty: Boolean = false
+
+        companion object Key : CoroutineContext.Key<TxContext>
     }
-    override suspend fun upsertRestore(entry: WordEntry) = insertWord(entry)
-    override suspend fun updateWord(entry: WordEntry) { data.value = data.value.map { if (it.id == entry.id) entry else it } }
-    override suspend fun deleteWordById(id: Long) { data.value = data.value.filterNot { it.id == id } }
-    override suspend fun getAllReviewsOnce() = emptyList<com.snapword.app.data.local.ReviewRecord>()
-    override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String) = 0
-    override suspend fun insertReview(review: com.snapword.app.data.local.ReviewRecord) = 1L
-    override suspend fun deleteLatestReviewForWord(wordId: Long) = Unit
-    override suspend fun incrementCorrect(wordId: Long) = Unit
-    override suspend fun incrementWrong(wordId: Long) = Unit
-    override suspend fun decrementCorrect(wordId: Long) = Unit
-    override suspend fun decrementWrong(wordId: Long) = Unit
-}
 
-class PackStudySessionTest {
+    private val mutex = Mutex()
+    private val dataVersion = MutableStateFlow(0L)
+    private val driver = BundledSQLiteDriver()
+    private val connection: SQLiteConnection
+    val ftsAvailable: Boolean
 
-    @Test
-    fun packWithLessThanFourWordsUsesSelfAssessmentAndIsolatesFromNotebook() = runBlocking {
-        val wordRepo = WordRepository(MinimalWordStore())
-        repeat(5) { i ->
-            wordRepo.insertManualIfAbsent(WordEntry(word = "nb$i", turkish = "defter$i", dueAt = 1_000L))
-        }
-        val packRepo = PackRepository(InMemoryPackStore())
-        val packId = packRepo.createPackWithWords(
-            "Küçük Paket",
-            listOf(PackLine("resistor", "direnç"), PackLine("diode", "diyot"))
-        )
-
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    init {
+        connection = driver.open(dbPath, SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE)
         try {
-            val controller = DailySessionController(
-                scope = scope,
-                repository = wordRepo,
-                config = { SessionConfig(size = 10, typingEnabled = false) },
-                clock = { 10_000L },
-                autoStart = false
-            )
-            controller.startPack(packRepo, packId, "Küçük Paket", roundSize = 10, practiceMode = false)
-            val q = withTimeout(5_000L) {
-                controller.state.first { !it.loading && it.question != null }.question!!
-            }
-            assertEquals(QuestionKind.SELF, q.kind)
-            assertEquals("Küçük Paket", controller.state.value.packName)
-            controller.reveal()
-            controller.selfGrade(knew = true)
-            withTimeout(5_000L) {
-                controller.state.first { it.completed >= 1 }
-            }
-
-            assertEquals(5, wordRepo.getAllWordsOnce().size)
-            val studied = packRepo.getPackWordsOnce(packId).first { it.id == q.entry.id }
-            assertTrue(studied.lastReviewedAt > 0L)
-            assertTrue(studied.dueAt > 10_000L)
-        } finally {
-            scope.cancel()
+            ftsAvailable = initSchema(connection)
+            println("IOS_SQLITE_FTS4_AVAILABLE=$ftsAvailable path=$dbPath")
+        } catch (t: Throwable) {
+            runCatching { connection.close() }
+            throw t
         }
     }
 
-    @Test
-    fun practiceModeDoesNotChangeDueDatesOrReviews() = runBlocking {
-        val wordRepo = WordRepository(MinimalWordStore())
-        val packStore = InMemoryPackStore()
-        val packRepo = PackRepository(packStore)
-        val packId = packRepo.createPackWithWords(
-            "Test",
+    private fun initSchema(conn: SQLiteConnection): Boolean {
+        runCatching { conn.execSQL("PRAGMA journal_mode = WAL") }
+        runCatching { conn.execSQL("PRAGMA foreign_keys = ON") }
+        runCatching { conn.execSQL("PRAGMA busy_timeout = 5000") }
+
+        val version = conn.queryInt("PRAGMA user_version")
+        var hasFts = false
+        when {
+            version == 0 -> {
+                CORE_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
+                hasFts = trySetupFts4(conn)
+                PACK_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
+                conn.execSQL("PRAGMA user_version = $SCHEMA_VERSION")
+            }
+            version == 3 -> {
+                conn.execSQL("BEGIN IMMEDIATE")
+                try {
+                    PACK_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
+                    conn.execSQL("PRAGMA user_version = $SCHEMA_VERSION")
+                    conn.execSQL("COMMIT")
+                } catch (t: Throwable) {
+                    runCatching { conn.execSQL("ROLLBACK") }
+                    throw t
+                }
+                hasFts = checkFtsTableExists(conn)
+            }
+            version == SCHEMA_VERSION -> {
+                hasFts = checkFtsTableExists(conn)
+            }
+            version > SCHEMA_VERSION -> throw IllegalStateException(
+                "Bu veritabanı daha yeni bir VocaBolt sürümüne ait (v$version > v$SCHEMA_VERSION)."
+            )
+            else -> throw IllegalStateException("Desteklenmeyen veritabanı şema sürümü: v$version")
+        }
+        return hasFts
+    }
+
+    private fun trySetupFts4(conn: SQLiteConnection): Boolean = runCatching {
+        FTS_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
+        true
+    }.getOrElse { false }
+
+    private fun checkFtsTableExists(conn: SQLiteConnection): Boolean = runCatching {
+        conn.queryInt("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'words_fts'") > 0
+    }.getOrDefault(false)
+
+    fun close() {
+        runCatching { connection.close() }
+    }
+
+    override suspend fun <T> run(block: suspend () -> T): T {
+        if (coroutineContext[TxContext] != null) return block()
+        return mutex.withLock {
+            val tx = TxContext()
+            connection.execSQL("BEGIN IMMEDIATE")
+            try {
+                val result = withContext(tx) { block() }
+                connection.execSQL("COMMIT")
+                if (tx.dirty) bumpVersion()
+                result
+            } catch (e: Throwable) {
+                runCatching { connection.execSQL("ROLLBACK") }
+                throw e
+            }
+        }
+    }
+
+    private suspend fun <T> withDb(isWrite: Boolean = false, block: (SQLiteConnection) -> T): T =
+        withContext(ioDispatcher) {
+            val activeTx = coroutineContext[TxContext]
+            if (activeTx != null) {
+                val result = block(connection)
+                if (isWrite) activeTx.dirty = true
+                result
+            } else {
+                mutex.withLock {
+                    val result = block(connection)
+                    if (isWrite) bumpVersion()
+                    result
+                }
+            }
+        }
+
+    private fun bumpVersion() {
+        dataVersion.value = dataVersion.value + 1L
+    }
+
+    private fun <T> observeQuery(query: (SQLiteConnection) -> T): Flow<T> =
+        dataVersion.mapLatest { withDb(isWrite = false, block = query) }.flowOn(ioDispatcher)
+
+    // --- WordStore ---
+
+    override fun observeAllWords(): Flow<List<WordEntry>> = observeQuery { conn ->
+        conn.queryList("SELECT $WORD_COLS FROM words ORDER BY updated_at DESC") { it.toWordEntry() }
+    }
+
+    override fun observeById(id: Long): Flow<WordEntry?> = observeQuery { conn ->
+        conn.queryOne("SELECT $WORD_COLS FROM words WHERE id = ? LIMIT 1", listOf(id)) { it.toWordEntry() }
+    }
+
+    override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntry>> = observeQuery { conn ->
+        if (ftsAvailable) {
+            val result = runCatching {
+                conn.queryList(
+                    """
+                    SELECT $WORD_COLS_PREFIXED FROM words
+                    JOIN words_fts ON words.id = words_fts.rowid
+                    WHERE words_fts MATCH ?
+                    ORDER BY words.updated_at DESC
+                    """.trimIndent(),
+                    listOf(ftsQuery)
+                ) { it.toWordEntry() }
+            }
+            if (result.isSuccess) return@observeQuery result.getOrThrow()
+        }
+        val tokens = ftsQuery.split(Regex("\\s+")).map { it.trim().trimEnd('*') }.filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return@observeQuery emptyList()
+        val whereClause = tokens.joinToString(" AND ") { "search_norm LIKE ?" }
+        val args = tokens.map { "%$it%" }
+        conn.queryList(
+            "SELECT $WORD_COLS FROM words WHERE $whereClause ORDER BY updated_at DESC",
+            args
+        ) { it.toWordEntry() }
+    }
+
+    override fun observeTotalCount(): Flow<Int> = observeQuery { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words")
+    }
+
+    override fun observeLearnedCount(): Flow<Int> = observeQuery { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words WHERE learned = 1")
+    }
+
+    override fun observeDueCount(now: Long): Flow<Int> = observeQuery { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= ?", listOf(now))
+    }
+
+    override fun observeDueReviewCount(now: Long): Flow<Int> = observeQuery { conn ->
+        conn.queryInt(
+            """
+            SELECT COUNT(*) FROM words
+            WHERE suspended = 0 AND due_at <= ?
+              AND NOT (last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0)
+            """.trimIndent(),
+            listOf(now)
+        )
+    }
+
+    override fun observeUnseenCount(now: Long): Flow<Int> = observeQuery { conn ->
+        conn.queryInt(
+            """
+            SELECT COUNT(*) FROM words
+            WHERE suspended = 0 AND due_at <= ?
+              AND last_reviewed_at = 0 AND srs_reps = 0 AND learned = 0
+            """.trimIndent(),
+            listOf(now)
+        )
+    }
+
+    override fun observeIntroducedSince(since: Long): Flow<Int> = observeQuery { conn ->
+        conn.queryInt(
+            """
+            SELECT COUNT(*) FROM (
+                SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
+            ) WHERE first_at >= ?
+            """.trimIndent(),
+            listOf(since)
+        )
+    }
+
+    override fun observeMostLooked(): Flow<List<WordEntry>> = observeQuery { conn ->
+        conn.queryList("SELECT $WORD_COLS FROM words ORDER BY lookup_count DESC, updated_at DESC LIMIT 5") { it.toWordEntry() }
+    }
+
+    override fun observeHardest(): Flow<List<WordEntry>> = observeQuery { conn ->
+        conn.queryList("SELECT $WORD_COLS FROM words WHERE wrong_count > 0 ORDER BY wrong_count DESC, correct_count ASC LIMIT 5") { it.toWordEntry() }
+    }
+
+    override fun observeNonEmptyTags(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList("SELECT tags FROM words WHERE tags != ''") { it.getText(0) }
+    }
+
+    override fun observeDailyReviewStats(): Flow<List<DailyReviewStat>> = observeQuery { conn ->
+        conn.queryList(
+            """
+            SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS day,
+                   COUNT(*) AS total,
+                   SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
+            FROM reviews
+            GROUP BY day
+            ORDER BY day DESC
+            """.trimIndent()
+        ) { stmt ->
+            DailyReviewStat(
+                day = stmt.getText(0),
+                total = stmt.getLong(1).toInt(),
+                correct = stmt.getLong(2).toInt()
+            )
+        }
+    }
+
+    override fun observeWordCreationDays(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList("SELECT DISTINCT date(created_at / 1000, 'unixepoch', 'localtime') FROM words ORDER BY 1 DESC") {
+            it.getText(0)
+        }
+    }
+
+    override suspend fun findByWordLower(wordLower: String): WordEntry? = withDb { conn ->
+        conn.queryOne("SELECT $WORD_COLS FROM words WHERE word_lower = ? LIMIT 1", listOf(wordLower)) { it.toWordEntry() }
+    }
+
+    override suspend fun getById(id: Long): WordEntry? = withDb { conn ->
+        conn.queryOne("SELECT $WORD_COLS FROM words WHERE id = ? LIMIT 1", listOf(id)) { it.toWordEntry() }
+    }
+
+    override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> = withDb { conn ->
+        conn.queryList(
+            "SELECT id FROM words WHERE enrich_state = 'PENDING' AND updated_at < ? ORDER BY updated_at ASC LIMIT ?",
+            listOf(before, limit.toLong())
+        ) { it.getLong(0) }
+    }
+
+    override suspend fun requeueFailed() {
+        withDb(isWrite = true) { conn ->
+            conn.execSQL("UPDATE words SET enrich_state = 'PENDING' WHERE enrich_state = 'FAILED'")
+        }
+    }
+
+    override suspend fun getAllWordsOnce(): List<WordEntry> = withDb { conn ->
+        conn.queryList("SELECT $WORD_COLS FROM words ORDER BY updated_at DESC") { it.toWordEntry() }
+    }
+
+    override suspend fun getDueWordsOnce(now: Long): List<WordEntry> = withDb { conn ->
+        conn.queryList(
+            "SELECT $WORD_COLS FROM words WHERE suspended = 0 AND due_at <= ? ORDER BY due_at ASC",
+            listOf(now)
+        ) { it.toWordEntry() }
+    }
+
+    override suspend fun getDueCountOnce(now: Long): Int = withDb { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= ?", listOf(now))
+    }
+
+    override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = withDb { conn ->
+        conn.queryOne("SELECT $WORD_COLS FROM words WHERE id != ? ORDER BY RANDOM() LIMIT 1", listOf(excludeId)) { it.toWordEntry() }
+    }
+
+    override suspend fun getAnyRandomWord(): WordEntry? = withDb { conn ->
+        conn.queryOne("SELECT $WORD_COLS FROM words ORDER BY RANDOM() LIMIT 1") { it.toWordEntry() }
+    }
+
+    override suspend fun insertWord(entry: WordEntry): Long = withDb(isWrite = true) { conn ->
+        val n = normalize(entry)
+        if (n.id > 0L) {
+            conn.execUpdate(
+                """
+                INSERT INTO words (
+                    id, word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
+                    synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
+                    created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
+                    last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """.trimIndent(),
+                listOf(n.id) + wordBindArgs(n)
+            )
+            n.id
+        } else {
+            insertWordInternal(conn, n)
+        }
+    }
+
+    override suspend fun upsertRestore(entry: WordEntry): Long = withDb(isWrite = true) { conn ->
+        val n = normalize(entry)
+        if (n.id <= 0L) return@withDb insertWordInternal(conn, n)
+        conn.execUpdate(
+            """
+            INSERT INTO words (
+                id, word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
+                synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
+                created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET
+                word = excluded.word, word_lower = excluded.word_lower, phonetic = excluded.phonetic,
+                part_of_speech = excluded.part_of_speech, turkish = excluded.turkish,
+                example_en = excluded.example_en, example_tr = excluded.example_tr,
+                synonyms = excluded.synonyms, antonyms = excluded.antonyms, level = excluded.level,
+                note = excluded.note, tags = excluded.tags, search_norm = excluded.search_norm,
+                learned = excluded.learned, lookup_count = excluded.lookup_count,
+                created_at = excluded.created_at, updated_at = excluded.updated_at,
+                srs_interval = excluded.srs_interval, srs_ease = excluded.srs_ease,
+                srs_reps = excluded.srs_reps, due_at = excluded.due_at,
+                last_reviewed_at = excluded.last_reviewed_at, correct_count = excluded.correct_count,
+                wrong_count = excluded.wrong_count, enrich_state = excluded.enrich_state,
+                suspended = excluded.suspended, context_sentence = excluded.context_sentence
+            """.trimIndent(),
+            listOf(n.id) + wordBindArgs(n)
+        )
+        n.id
+    }
+
+    private fun insertWordInternal(conn: SQLiteConnection, n: NormalizedWord): Long {
+        conn.execUpdate(
+            """
+            INSERT INTO words (
+                word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
+                synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
+                created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """.trimIndent(),
+            wordBindArgs(n)
+        )
+        return conn.lastInsertRowId()
+    }
+
+    override suspend fun updateWord(entry: WordEntry) {
+        withDb(isWrite = true) { conn ->
+            val n = normalize(entry)
+            conn.execUpdate(
+                """
+                UPDATE words SET
+                    word = ?, word_lower = ?, phonetic = ?, part_of_speech = ?, turkish = ?,
+                    example_en = ?, example_tr = ?, synonyms = ?, antonyms = ?, level = ?,
+                    note = ?, tags = ?, search_norm = ?, learned = ?, lookup_count = ?,
+                    created_at = ?, updated_at = ?, srs_interval = ?, srs_ease = ?, srs_reps = ?,
+                    due_at = ?, last_reviewed_at = ?, correct_count = ?, wrong_count = ?,
+                    enrich_state = ?, suspended = ?, context_sentence = ?
+                WHERE id = ?
+                """.trimIndent(),
+                wordBindArgs(n) + listOf(n.id)
+            )
+        }
+    }
+
+    override suspend fun deleteWordById(id: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("DELETE FROM words WHERE id = ?", listOf(id))
+        }
+    }
+
+    override suspend fun getAllReviewsOnce(): List<ReviewRecord> = withDb { conn ->
+        conn.queryList("SELECT id, word_id, reviewed_at, correct, kind, grade, prev_interval, ease FROM reviews ORDER BY reviewed_at ASC") { s ->
+            ReviewRecord(
+                id = s.getLong(0),
+                wordId = s.getLong(1),
+                reviewedAt = s.getLong(2),
+                correct = s.getLong(3) != 0L,
+                kind = s.getText(4),
+                grade = s.getText(5),
+                prevInterval = s.getLong(6).toInt(),
+                ease = s.getDouble(7)
+            )
+        }
+    }
+
+    override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int = withDb { conn ->
+        conn.queryInt(
+            "SELECT COUNT(*) FROM reviews WHERE word_id = ? AND reviewed_at = ? AND kind = ?",
+            listOf(wordId, reviewedAt, kind)
+        )
+    }
+
+    override suspend fun insertReview(review: ReviewRecord): Long = withDb(isWrite = true) { conn ->
+        conn.execUpdate(
+            "INSERT INTO reviews (word_id, reviewed_at, correct, kind, grade, prev_interval, ease) VALUES (?,?,?,?,?,?,?)",
             listOf(
-                PackLine("alpha", "alfa"),
-                PackLine("beta", "beta anlam"),
-                PackLine("gamma", "gama"),
-                PackLine("delta", "delta anlam")
+                review.wordId,
+                review.reviewedAt,
+                if (review.correct) 1L else 0L,
+                review.kind,
+                review.grade,
+                review.prevInterval.toLong(),
+                review.ease
             )
         )
-        val futureDue = 999_999_999L
-        packRepo.getPackWordsOnce(packId).forEach { w ->
-            packStore.updatePackWord(w.copy(dueAt = futureDue, lastReviewedAt = 5_000L, srsReps = 2, srsInterval = 7))
-        }
+        conn.lastInsertRowId()
+    }
 
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        try {
-            val controller = DailySessionController(
-                scope = scope,
-                repository = wordRepo,
-                config = { SessionConfig(size = 10, typingEnabled = false) },
-                clock = { 10_000L },
-                autoStart = false
+    override suspend fun deleteLatestReviewForWord(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "DELETE FROM reviews WHERE id = (SELECT id FROM reviews WHERE word_id = ? ORDER BY reviewed_at DESC, id DESC LIMIT 1)",
+                listOf(wordId)
             )
-            controller.startPack(packRepo, packId, "Test", roundSize = 2, practiceMode = true)
-            val q = withTimeout(5_000L) {
-                controller.state.first { !it.loading && it.question != null }.question!!
-            }
-            assertTrue(controller.state.value.practiceMode)
-            controller.choose(q.correctOption)
-            controller.next()
-            withTimeout(5_000L) {
-                controller.state.first { it.completed >= 1 }
-            }
-
-            val after = packRepo.getPackWordById(q.entry.id)!!
-            assertEquals(futureDue, after.dueAt)
-            assertEquals(5_000L, after.lastReviewedAt)
-            assertTrue(packStore.getAllPackReviewsOnce().isEmpty())
-        } finally {
-            scope.cancel()
         }
     }
+
+    override suspend fun incrementCorrect(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("UPDATE words SET correct_count = correct_count + 1 WHERE id = ?", listOf(wordId))
+        }
+    }
+
+    override suspend fun incrementWrong(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("UPDATE words SET wrong_count = wrong_count + 1 WHERE id = ?", listOf(wordId))
+        }
+    }
+
+    override suspend fun decrementCorrect(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "UPDATE words SET correct_count = CASE WHEN correct_count > 0 THEN correct_count - 1 ELSE 0 END WHERE id = ?",
+                listOf(wordId)
+            )
+        }
+    }
+
+    override suspend fun decrementWrong(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "UPDATE words SET wrong_count = CASE WHEN wrong_count > 0 THEN wrong_count - 1 ELSE 0 END WHERE id = ?",
+                listOf(wordId)
+            )
+        }
+    }
+
+    // --- PackStore ---
+
+    override fun observePacks(): Flow<List<Pack>> = observeQuery { conn ->
+        conn.queryList("SELECT id, name, src_lang, dst_lang, created_at FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+    }
+
+    override fun observePackWords(packId: Long): Flow<List<PackWord>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT $PACK_WORD_COLS FROM pack_words WHERE pack_id = ? ORDER BY position ASC, id ASC",
+            listOf(packId)
+        ) { it.toPackWord() }
+    }
+
+    override fun observeAllPackWords(): Flow<List<PackWord>> = observeQuery { conn ->
+        conn.queryList("SELECT $PACK_WORD_COLS FROM pack_words ORDER BY pack_id ASC, position ASC, id ASC") { it.toPackWord() }
+    }
+
+    override fun observePackReviewDays(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT DISTINCT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS d FROM pack_reviews ORDER BY d DESC"
+        ) { it.getText(0) }.filter { it.isNotEmpty() }
+    }
+
+    override suspend fun getPacksOnce(): List<Pack> = withDb { conn ->
+        conn.queryList("SELECT id, name, src_lang, dst_lang, created_at FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+    }
+
+    override suspend fun getPackById(id: Long): Pack? = withDb { conn ->
+        conn.queryOne("SELECT id, name, src_lang, dst_lang, created_at FROM packs WHERE id = ? LIMIT 1", listOf(id)) { it.toPack() }
+    }
+
+    override suspend fun findPackByName(name: String): Pack? = withDb { conn ->
+        conn.queryOne("SELECT id, name, src_lang, dst_lang, created_at FROM packs WHERE name = ? LIMIT 1", listOf(name)) { it.toPack() }
+    }
+
+    override suspend fun insertPack(pack: Pack): Long = withDb(isWrite = true) { conn ->
+        conn.execUpdate(
+            "INSERT INTO packs (name, src_lang, dst_lang, created_at) VALUES (?, ?, ?, ?)",
+            listOf(pack.name.trim(), pack.srcLang.ifBlank { "en" }, pack.dstLang.ifBlank { "tr" }, pack.createdAt)
+        )
+        conn.lastInsertRowId()
+    }
+
+    override suspend fun updatePackName(packId: Long, name: String) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("UPDATE packs SET name = ? WHERE id = ?", listOf(name.trim(), packId))
+        }
+    }
+
+    override suspend fun deletePackCascade(packId: Long) {
+        run {
+            withDb(isWrite = true) { conn ->
+                conn.execUpdate(
+                    "DELETE FROM pack_reviews WHERE pack_word_id IN (SELECT id FROM pack_words WHERE pack_id = ?)",
+                    listOf(packId)
+                )
+                conn.execUpdate("DELETE FROM pack_words WHERE pack_id = ?", listOf(packId))
+                conn.execUpdate("DELETE FROM packs WHERE id = ?", listOf(packId))
+            }
+        }
+    }
+
+    override suspend fun getPackWordsOnce(packId: Long): List<PackWord> = withDb { conn ->
+        conn.queryList(
+            "SELECT $PACK_WORD_COLS FROM pack_words WHERE pack_id = ? ORDER BY position ASC, id ASC",
+            listOf(packId)
+        ) { it.toPackWord() }
+    }
+
+    override suspend fun getPackWordById(id: Long): PackWord? = withDb { conn ->
+        conn.queryOne("SELECT $PACK_WORD_COLS FROM pack_words WHERE id = ? LIMIT 1", listOf(id)) { it.toPackWord() }
+    }
+
+    override suspend fun findPackWordByKey(packId: Long, wordKey: String): PackWord? = withDb { conn ->
+        conn.queryOne(
+            "SELECT $PACK_WORD_COLS FROM pack_words WHERE pack_id = ? AND word_key = ? LIMIT 1",
+            listOf(packId, wordKey)
+        ) { it.toPackWord() }
+    }
+
+    override suspend fun insertPackWord(word: PackWord): Long = withDb(isWrite = true) { conn ->
+        conn.execUpdate(
+            """
+            INSERT OR IGNORE INTO pack_words (
+                pack_id, position, word, word_key, meaning, phonetic, part_of_speech,
+                example_source, example_target, srs_interval, srs_ease, srs_reps,
+                due_at, last_reviewed_at, learned, correct_count, wrong_count
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """.trimIndent(),
+            packWordBindArgs(word)
+        )
+        val changed = conn.queryInt("SELECT changes()")
+        if (changed > 0) conn.lastInsertRowId() else 0L
+    }
+
+    override suspend fun insertPackWords(words: List<PackWord>) {
+        if (words.isEmpty()) return
+        withDb(isWrite = true) { conn ->
+            val stmt = conn.prepare(
+                """
+                INSERT OR IGNORE INTO pack_words (
+                    pack_id, position, word, word_key, meaning, phonetic, part_of_speech,
+                    example_source, example_target, srs_interval, srs_ease, srs_reps,
+                    due_at, last_reviewed_at, learned, correct_count, wrong_count
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """.trimIndent()
+            )
+            try {
+                for (w in words) {
+                    stmt.reset()
+                    stmt.clearBindings()
+                    bindArgs(stmt, packWordBindArgs(w))
+                    stmt.step()
+                }
+            } finally {
+                stmt.close()
+            }
+        }
+    }
+
+    override suspend fun updatePackWord(word: PackWord) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                """
+                UPDATE pack_words
+                SET position = ?, word = ?, word_key = ?, meaning = ?, phonetic = ?, part_of_speech = ?,
+                    example_source = ?, example_target = ?, srs_interval = ?, srs_ease = ?, srs_reps = ?,
+                    due_at = ?, last_reviewed_at = ?, learned = ?, correct_count = ?, wrong_count = ?
+                WHERE id = ?
+                """.trimIndent(),
+                packWordBindArgs(word).drop(1) + listOf(word.id)
+            )
+        }
+    }
+
+    override suspend fun deletePackWordById(id: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("DELETE FROM pack_reviews WHERE pack_word_id = ?", listOf(id))
+            conn.execUpdate("DELETE FROM pack_words WHERE id = ?", listOf(id))
+        }
+    }
+
+    override suspend fun resetPackProgress(packId: Long, now: Long) {
+        run {
+            withDb(isWrite = true) { conn ->
+                conn.execUpdate(
+                    "DELETE FROM pack_reviews WHERE pack_word_id IN (SELECT id FROM pack_words WHERE pack_id = ?)",
+                    listOf(packId)
+                )
+                conn.execUpdate(
+                    """
+                    UPDATE pack_words
+                    SET srs_interval = 0, srs_ease = 2.5, srs_reps = 0, due_at = 0,
+                        last_reviewed_at = 0, learned = 0, correct_count = 0, wrong_count = 0
+                    WHERE pack_id = ?
+                    """.trimIndent(),
+                    listOf(packId)
+                )
+            }
+        }
+    }
+
+    override suspend fun insertPackReview(review: PackReview): Long = withDb(isWrite = true) { conn ->
+        conn.execUpdate(
+            "INSERT INTO pack_reviews (pack_word_id, reviewed_at, correct) VALUES (?, ?, ?)",
+            listOf(review.packWordId, review.reviewedAt, if (review.correct) 1L else 0L)
+        )
+        conn.lastInsertRowId()
+    }
+
+    override suspend fun getAllPackReviewsOnce(): List<PackReview> = withDb { conn ->
+        conn.queryList("SELECT id, pack_word_id, reviewed_at, correct FROM pack_reviews ORDER BY reviewed_at DESC") { it.toPackReview() }
+    }
+
+    override suspend fun getPackReviewsForPackOnce(packId: Long): List<PackReview> = withDb { conn ->
+        conn.queryList(
+            """
+            SELECT pr.id, pr.pack_word_id, pr.reviewed_at, pr.correct
+            FROM pack_reviews pr
+            JOIN pack_words pw ON pw.id = pr.pack_word_id
+            WHERE pw.pack_id = ?
+            ORDER BY pr.reviewed_at ASC
+            """.trimIndent(),
+            listOf(packId)
+        ) { it.toPackReview() }
+    }
+
+    override suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int = withDb { conn ->
+        conn.queryInt(
+            "SELECT COUNT(*) FROM pack_reviews WHERE pack_word_id = ? AND reviewed_at = ?",
+            listOf(packWordId, reviewedAt)
+        )
+    }
+
+    // --- Helpers ---
+
+    private data class NormalizedWord(
+        val id: Long,
+        val word: String,
+        val wordLower: String,
+        val phonetic: String,
+        val partOfSpeech: String,
+        val turkish: String,
+        val exampleEn: String,
+        val exampleTr: String,
+        val synonyms: String,
+        val antonyms: String,
+        val level: String,
+        val note: String,
+        val tags: String,
+        val searchNorm: String,
+        val learned: Boolean,
+        val lookupCount: Int,
+        val createdAt: Long,
+        val updatedAt: Long,
+        val srsInterval: Int,
+        val srsEase: Double,
+        val srsReps: Int,
+        val dueAt: Long,
+        val lastReviewedAt: Long,
+        val correctCount: Int,
+        val wrongCount: Int,
+        val enrichState: String,
+        val suspended: Boolean,
+        val contextSentence: String
+    )
+
+    private fun normalize(entry: WordEntry) = NormalizedWord(
+        id = entry.id,
+        word = entry.word.trim(),
+        wordLower = SearchFold.normalizeKey(entry.word),
+        phonetic = entry.phonetic.trim(),
+        partOfSpeech = entry.partOfSpeech.trim(),
+        turkish = entry.turkish.trim(),
+        exampleEn = entry.exampleEn.trim(),
+        exampleTr = entry.exampleTr.trim(),
+        synonyms = entry.synonyms.trim(),
+        antonyms = entry.antonyms.trim(),
+        level = entry.level.trim(),
+        note = entry.note.trim(),
+        tags = entry.tags.trim(),
+        searchNorm = SearchFold.buildSearchNorm(entry.word, entry.turkish, entry.note, entry.tags, entry.synonyms),
+        learned = entry.learned,
+        lookupCount = entry.lookupCount,
+        createdAt = entry.createdAt,
+        updatedAt = entry.updatedAt,
+        srsInterval = entry.srsInterval,
+        srsEase = entry.srsEase,
+        srsReps = entry.srsReps,
+        dueAt = entry.dueAt,
+        lastReviewedAt = entry.lastReviewedAt,
+        correctCount = entry.correctCount,
+        wrongCount = entry.wrongCount,
+        enrichState = entry.enrichState,
+        suspended = entry.suspended,
+        contextSentence = entry.contextSentence.trim()
+    )
+
+    private fun wordBindArgs(n: NormalizedWord): List<Any> = listOf(
+        n.word, n.wordLower, n.phonetic, n.partOfSpeech, n.turkish,
+        n.exampleEn, n.exampleTr, n.synonyms, n.antonyms, n.level,
+        n.note, n.tags, n.searchNorm, if (n.learned) 1L else 0L, n.lookupCount.toLong(),
+        n.createdAt, n.updatedAt, n.srsInterval.toLong(), n.srsEase, n.srsReps.toLong(),
+        n.dueAt, n.lastReviewedAt, n.correctCount.toLong(), n.wrongCount.toLong(),
+        n.enrichState, if (n.suspended) 1L else 0L, n.contextSentence
+    )
+
+    private fun packWordBindArgs(w: PackWord): List<Any> = listOf(
+        w.packId, w.position.toLong(), w.word.trim(), w.wordKey, w.meaning.trim(),
+        w.phonetic.trim(), w.partOfSpeech.trim(), w.exampleSource.trim(), w.exampleTarget.trim(),
+        w.srsInterval.toLong(), w.srsEase, w.srsReps.toLong(), w.dueAt, w.lastReviewedAt,
+        if (w.learned) 1L else 0L, w.correctCount.toLong(), w.wrongCount.toLong()
+    )
+
+    private fun SQLiteStatement.toWordEntry(): WordEntry = WordEntry(
+        id = getLong(0),
+        word = getText(1),
+        phonetic = getText(2),
+        partOfSpeech = getText(3),
+        turkish = getText(4),
+        exampleEn = getText(5),
+        exampleTr = getText(6),
+        synonyms = getText(7),
+        antonyms = getText(8),
+        level = getText(9),
+        note = getText(10),
+        tags = getText(11),
+        learned = getLong(12) != 0L,
+        lookupCount = getLong(13).toInt(),
+        createdAt = getLong(14),
+        updatedAt = getLong(15),
+        srsInterval = getLong(16).toInt(),
+        srsEase = getDouble(17),
+        srsReps = getLong(18).toInt(),
+        dueAt = getLong(19),
+        lastReviewedAt = getLong(20),
+        correctCount = getLong(21).toInt(),
+        wrongCount = getLong(22).toInt(),
+        contextSentence = getText(23),
+        suspended = getLong(24) != 0L,
+        enrichState = getText(25).ifBlank { WordEntry.ENRICH_DONE }
+    )
+
+    private fun SQLiteStatement.toPack(): Pack = Pack(
+        id = getLong(0),
+        name = getText(1),
+        srcLang = getText(2),
+        dstLang = getText(3),
+        createdAt = getLong(4)
+    )
+
+    private fun SQLiteStatement.toPackWord(): PackWord = PackWord(
+        id = getLong(0),
+        packId = getLong(1),
+        position = getLong(2).toInt(),
+        word = getText(3),
+        wordKey = getText(4),
+        meaning = getText(5),
+        phonetic = getText(6),
+        partOfSpeech = getText(7),
+        exampleSource = getText(8),
+        exampleTarget = getText(9),
+        srsInterval = getLong(10).toInt(),
+        srsEase = getDouble(11),
+        srsReps = getLong(12).toInt(),
+        dueAt = getLong(13),
+        lastReviewedAt = getLong(14),
+        learned = getLong(15) != 0L,
+        correctCount = getLong(16).toInt(),
+        wrongCount = getLong(17).toInt()
+    )
+
+    private fun SQLiteStatement.toPackReview(): PackReview = PackReview(
+        id = getLong(0),
+        packWordId = getLong(1),
+        reviewedAt = getLong(2),
+        correct = getLong(3) != 0L
+    )
+
+    private fun bindArgs(stmt: SQLiteStatement, args: List<Any>) {
+        args.forEachIndexed { idx, arg ->
+            val p = idx + 1
+            when (arg) {
+                is Long -> stmt.bindLong(p, arg)
+                is Int -> stmt.bindLong(p, arg.toLong())
+                is Double -> stmt.bindDouble(p, arg)
+                is String -> stmt.bindText(p, arg)
+                else -> stmt.bindText(p, arg.toString())
+            }
+        }
+    }
+
+    private fun SQLiteConnection.execSQL(sql: String) {
+        val stmt = prepare(sql)
+        try {
+            stmt.step()
+        } finally {
+            stmt.close()
+        }
+    }
+
+    private fun SQLiteConnection.execUpdate(sql: String, args: List<Any> = emptyList()) {
+        val stmt = prepare(sql)
+        try {
+            bindArgs(stmt, args)
+            stmt.step()
+        } finally {
+            stmt.close()
+        }
+    }
+
+    private fun <T> SQLiteConnection.queryList(
+        sql: String,
+        args: List<Any> = emptyList(),
+        mapper: (SQLiteStatement) -> T
+    ): List<T> {
+        val stmt = prepare(sql)
+        return try {
+            bindArgs(stmt, args)
+            buildList {
+                while (stmt.step()) {
+                    add(mapper(stmt))
+                }
+            }
+        } finally {
+            stmt.close()
+        }
+    }
+
+    private fun <T> SQLiteConnection.queryOne(
+        sql: String,
+        args: List<Any> = emptyList(),
+        mapper: (SQLiteStatement) -> T
+    ): T? = queryList(sql, args, mapper).firstOrNull()
+
+    private fun SQLiteConnection.queryInt(sql: String, args: List<Any> = emptyList()): Int {
+        val stmt = prepare(sql)
+        return try {
+            bindArgs(stmt, args)
+            if (stmt.step()) stmt.getLong(0).toInt() else 0
+        } finally {
+            stmt.close()
+        }
+    }
+
+    private fun SQLiteConnection.lastInsertRowId(): Long {
+        val stmt = prepare("SELECT last_insert_rowid()")
+        return try {
+            if (stmt.step()) stmt.getLong(0) else 0L
+        } finally {
+            stmt.close()
+        }
+    }
+
+    companion object {
+        private const val SCHEMA_VERSION = 4
+
+        private const val WORD_COLS =
+            "id, word, phonetic, part_of_speech, turkish, example_en, example_tr, " +
+                "synonyms, antonyms, level, note, tags, learned, lookup_count, created_at, " +
+                "updated_at, srs_interval, srs_ease, srs_reps, due_at, last_reviewed_at, " +
+                "correct_count, wrong_count, context_sentence, suspended, enrich_state"
+
+        private const val WORD_COLS_PREFIXED =
+            "words.id, words.word, words.phonetic, words.part_of_speech, words.turkish, words.example_en, words.example_tr, " +
+                "words.synonyms, words.antonyms, words.level, words.note, words.tags, words.learned, words.lookup_count, words.created_at, " +
+                "words.updated_at, words.srs_interval, words.srs_ease, words.srs_reps, words.due_at, words.last_reviewed_at, " +
+                "words.correct_count, words.wrong_count, words.context_sentence, words.suspended, words.enrich_state"
+
+        private const val PACK_WORD_COLS =
+            "id, pack_id, position, word, word_key, meaning, phonetic, part_of_speech, " +
+                "example_source, example_target, srs_interval, srs_ease, srs_reps, due_at, " +
+                "last_reviewed_at, learned, correct_count, wrong_count"
+
+        private val CORE_SCHEMA_STATEMENTS = listOf(
+            "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')",
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_words_word_lower` ON `words` (`word_lower`)",
+            "CREATE INDEX IF NOT EXISTS `index_words_due_at` ON `words` (`due_at`)",
+            "CREATE INDEX IF NOT EXISTS `index_words_search_norm` ON `words` (`search_norm`)",
+            "CREATE INDEX IF NOT EXISTS `index_words_suspended_due_at` ON `words` (`suspended`, `due_at`)",
+            "CREATE TABLE IF NOT EXISTS `reviews` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word_id` INTEGER NOT NULL, `reviewed_at` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `kind` TEXT NOT NULL, `grade` TEXT NOT NULL DEFAULT '', `prev_interval` INTEGER NOT NULL DEFAULT 0, `ease` REAL NOT NULL DEFAULT 2.5)",
+            "CREATE INDEX IF NOT EXISTS `index_reviews_word_id` ON `reviews` (`word_id`)",
+            "CREATE INDEX IF NOT EXISTS `index_reviews_reviewed_at` ON `reviews` (`reviewed_at`)",
+            "CREATE INDEX IF NOT EXISTS `index_reviews_word_id_reviewed_at` ON `reviews` (`word_id`, `reviewed_at`)",
+            "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4c079d98a8d03fa6ee340d7d7c038b63')"
+        )
+
+        private val FTS_SCHEMA_STATEMENTS = listOf(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS `words_fts` USING FTS4(`search_norm` TEXT NOT NULL, content=`words`)",
+            "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_BEFORE_UPDATE BEFORE UPDATE ON `words` BEGIN DELETE FROM `words_fts` WHERE `docid`=OLD.`rowid`; END",
+            "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_BEFORE_DELETE BEFORE DELETE ON `words` BEGIN DELETE FROM `words_fts` WHERE `docid`=OLD.`rowid`; END",
+            "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_AFTER_UPDATE AFTER UPDATE ON `words` BEGIN INSERT INTO `words_fts`(`docid`, `search_norm`) VALUES (NEW.`rowid`, NEW.`search_norm`); END",
+            "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_AFTER_INSERT AFTER INSERT ON `words` BEGIN INSERT INTO `words_fts`(`docid`, `search_norm`) VALUES (NEW.`rowid`, NEW.`search_norm`); END"
+        )
+
+        private val PACK_SCHEMA_STATEMENTS = listOf(
+            """
+            CREATE TABLE IF NOT EXISTS packs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL,
+                src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL)
+            """.trimIndent(),
+            """
+            CREATE TABLE IF NOT EXISTS pack_words (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_id INTEGER NOT NULL, position INTEGER NOT NULL,
+                word TEXT NOT NULL, word_key TEXT NOT NULL, meaning TEXT NOT NULL,
+                phonetic TEXT NOT NULL, part_of_speech TEXT NOT NULL,
+                example_source TEXT NOT NULL, example_target TEXT NOT NULL,
+                srs_interval INTEGER NOT NULL, srs_ease REAL NOT NULL, srs_reps INTEGER NOT NULL,
+                due_at INTEGER NOT NULL, last_reviewed_at INTEGER NOT NULL, learned INTEGER NOT NULL,
+                correct_count INTEGER NOT NULL, wrong_count INTEGER NOT NULL)
+            """.trimIndent(),
+            "CREATE UNIQUE INDEX IF NOT EXISTS index_pack_words_pack_id_word_key ON pack_words (pack_id, word_key)",
+            """
+            CREATE TABLE IF NOT EXISTS pack_reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, pack_word_id INTEGER NOT NULL,
+                reviewed_at INTEGER NOT NULL, correct INTEGER NOT NULL)
+            """.trimIndent(),
+            "CREATE INDEX IF NOT EXISTS index_pack_reviews_reviewed_at ON pack_reviews (reviewed_at)"
+        )
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/data/IosOfflineDictionary.kt`
+```kotlin
+package com.vocabolt.ui.data
+
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.driver.bundled.SQLITE_OPEN_READONLY
+import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.local.DictionaryQueries
+import com.snapword.app.data.local.DictionaryRow
+import com.snapword.app.data.local.DictionarySqlExecutor
+import com.snapword.app.domain.CopiedText
+import platform.Foundation.NSBundle
+import platform.Foundation.NSLock
+
+/**
+ * Uygulama paketindeki açılmış `snapword_dict.db` dosyasını salt okunur açar.
+ * Hiçbir kopyalama veya çıkarma işlemi yapmaz.
+ */
+class IosOfflineDictionary(
+    explicitPath: String? = null
+) {
+    private val driver = BundledSQLiteDriver()
+    private val lock = NSLock()
+    private val connection: SQLiteConnection?
+    private val queries: DictionaryQueries?
+    val loadError: String?
+
+    init {
+        val path = explicitPath ?: NSBundle.mainBundle.pathForResource("snapword_dict", ofType = "db")
+        if (path.isNullOrBlank()) {
+            connection = null
+            queries = null
+            loadError = "snapword_dict.db bulunamadı"
+        } else {
+            var opened: SQLiteConnection? = null
+            var err: String? = null
+            try {
+                opened = driver.open(path, SQLITE_OPEN_READONLY)
+            } catch (t: Throwable) {
+                err = t.message ?: "Sözlük açılamadı"
+            }
+            connection = opened
+            loadError = err
+            queries = opened?.let { conn ->
+                DictionaryQueries(object : DictionarySqlExecutor {
+                    override fun <T> query(
+                        sql: String,
+                        args: Array<String>,
+                        mapper: (DictionaryRow) -> T
+                    ): List<T> {
+                        lock.lock()
+                        try {
+                            val stmt = conn.prepare(sql)
+                            return try {
+                                args.forEachIndexed { idx, arg -> stmt.bindText(idx + 1, arg) }
+                                val row = object : DictionaryRow {
+                                    override fun getString(index: Int): String =
+                                        if (stmt.isNull(index)) "" else stmt.getText(index)
+                                }
+                                buildList {
+                                    while (stmt.step()) {
+                                        add(mapper(row))
+                                    }
+                                }
+                            } finally {
+                                stmt.close()
+                            }
+                        } finally {
+                            lock.unlock()
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    fun getMeta(): DictMeta = queries?.getMeta() ?: DictMeta(error = loadError ?: "Sözlük yüklenmedi")
+
+    fun lookup(rawQuery: String): DictHit? {
+        val q = queries ?: return null
+        val direct = q.lookup(rawQuery)
+        if (direct != null) return direct
+        val alts = CopiedText.hyphenAlternatives(rawQuery)
+        val alt = alts[rawQuery.trim().lowercase()]
+        if (alt != null) {
+            return q.lookup(alt)
+        }
+        return null
+    }
+
+    fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> =
+        queries?.turkishCandidates(rawQuery, limit).orEmpty()
+
+    fun spellSuggestions(rawQuery: String, limit: Int = 4): List<DictHit> =
+        queries?.spellSuggestions(rawQuery, limit).orEmpty()
+
+    fun close() {
+        lock.lock()
+        try {
+            runCatching { connection?.close() }
+        } finally {
+            lock.unlock()
+        }
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosSecretStore.kt`
+```kotlin
+package com.vocabolt.ui.platform
+
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.usePinned
+import kotlinx.cinterop.value
+import platform.CoreFoundation.CFDictionaryAddValue
+import platform.CoreFoundation.CFDictionaryCreateMutable
+import platform.CoreFoundation.CFMutableDictionaryRef
+import platform.CoreFoundation.CFRelease
+import platform.CoreFoundation.CFTypeRefVar
+import platform.CoreFoundation.kCFBooleanTrue
+import platform.CoreFoundation.kCFTypeDictionaryKeyCallBacks
+import platform.CoreFoundation.kCFTypeDictionaryValueCallBacks
+import platform.Foundation.CFBridgingRelease
+import platform.Foundation.CFBridgingRetain
+import platform.Foundation.NSData
+import platform.Foundation.create
+import platform.Security.SecItemAdd
+import platform.Security.SecItemCopyMatching
+import platform.Security.SecItemDelete
+import platform.Security.SecItemUpdate
+import platform.Security.errSecItemNotFound
+import platform.Security.errSecSuccess
+import platform.Security.kSecAttrAccount
+import platform.Security.kSecAttrService
+import platform.Security.kSecClass
+import platform.Security.kSecClassGenericPassword
+import platform.Security.kSecMatchLimit
+import platform.Security.kSecMatchLimitOne
+import platform.Security.kSecReturnData
+import platform.Security.kSecValueData
+import platform.posix.memcpy
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+class IosSecretStore(
+    private val service: String = "com.vocabolt.ios",
+    private val account: String = "gemini_api_key"
+) {
+    private fun baseQuery(
+        includeData: ByteArray? = null,
+        returnData: Boolean = false,
+        matchOne: Boolean = false
+    ): CFMutableDictionaryRef? {
+        val dict = CFDictionaryCreateMutable(
+            null,
+            0,
+            kCFTypeDictionaryKeyCallBacks.ptr,
+            kCFTypeDictionaryValueCallBacks.ptr
+        ) ?: return null
+        CFDictionaryAddValue(dict, kSecClass, kSecClassGenericPassword)
+        val svcRef = CFBridgingRetain(service)
+        val accRef = CFBridgingRetain(account)
+        CFDictionaryAddValue(dict, kSecAttrService, svcRef)
+        CFDictionaryAddValue(dict, kSecAttrAccount, accRef)
+        if (svcRef != null) CFRelease(svcRef)
+        if (accRef != null) CFRelease(accRef)
+
+        if (includeData != null) {
+            val nsData = bytesToNsData(includeData)
+            val dataRef = CFBridgingRetain(nsData)
+            CFDictionaryAddValue(dict, kSecValueData, dataRef)
+            if (dataRef != null) CFRelease(dataRef)
+        }
+        if (returnData) {
+            CFDictionaryAddValue(dict, kSecReturnData, kCFBooleanTrue)
+        }
+        if (matchOne) {
+            CFDictionaryAddValue(dict, kSecMatchLimit, kSecMatchLimitOne)
+        }
+        return dict
+    }
+
+    private fun bytesToNsData(bytes: ByteArray): NSData =
+        if (bytes.isEmpty()) {
+            NSData()
+        } else {
+            bytes.usePinned { pinned ->
+                NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong())
+            }
+        }
+
+    fun getApiKey(): String = memScoped {
+        val query = baseQuery(returnData = true, matchOne = true) ?: return ""
+        val result = alloc<CFTypeRefVar>()
+        try {
+            val status = SecItemCopyMatching(query, result.ptr)
+            if (status != errSecSuccess || result.value == null) {
+                return ""
+            }
+            val data = CFBridgingRelease(result.value) as? NSData ?: return ""
+            if (data.length == 0uL) return ""
+            val bytes = ByteArray(data.length.toInt())
+            bytes.usePinned { pinned ->
+                memcpy(pinned.addressOf(0), data.bytes, data.length)
+            }
+            return bytes.decodeToString()
+        } finally {
+            CFRelease(query)
+        }
+    }
+
+    fun hasStoredKey(): Boolean = getApiKey().isNotBlank()
+
+    fun setApiKey(key: String): Boolean {
+        val clean = key.trim()
+        if (clean.isEmpty()) {
+            val delQuery = baseQuery() ?: return false
+            return try {
+                val status = SecItemDelete(delQuery)
+                status == errSecSuccess || status == errSecItemNotFound
+            } finally {
+                CFRelease(delQuery)
+            }
+        }
+        val bytes = clean.encodeToByteArray()
+        val query = baseQuery() ?: return false
+        try {
+            val updateDict = CFDictionaryCreateMutable(
+                null,
+                0,
+                kCFTypeDictionaryKeyCallBacks.ptr,
+                kCFTypeDictionaryValueCallBacks.ptr
+            ) ?: return false
+            val dataRef = CFBridgingRetain(bytesToNsData(bytes))
+            CFDictionaryAddValue(updateDict, kSecValueData, dataRef)
+            if (dataRef != null) CFRelease(dataRef)
+            val updateStatus = try {
+                SecItemUpdate(query, updateDict)
+            } finally {
+                CFRelease(updateDict)
+            }
+            if (updateStatus == errSecSuccess) return true
+            if (updateStatus != errSecItemNotFound) return false
+        } finally {
+            CFRelease(query)
+        }
+
+        val addQuery = baseQuery(includeData = bytes) ?: return false
+        return try {
+            SecItemAdd(addQuery, null) == errSecSuccess
+        } finally {
+            CFRelease(addQuery)
+        }
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosPrefsStore.kt`
+```kotlin
+package com.vocabolt.ui.platform
+
+import com.snapword.app.data.remote.ModelCatalog
+import com.snapword.app.domain.AppLanguage
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.ThemeMode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import platform.Foundation.NSUserDefaults
+
+data class IosSettings(
+    val hasApiKey: Boolean = false,
+    val model: String = ModelCatalog.DEFAULT_MODEL,
+    val onlineEnrichment: Boolean = true,
+    val autoSave: Boolean = true,
+    val autoSpeak: Boolean = false,
+    val sortMode: SortMode = SortMode.RECENT,
+    val speechRate: Float = 0.5f,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val dailyGoal: Int = 10,
+    val sessionSize: Int = 12,
+    val dailyNewLimit: Int = 0,
+    val typingQuestions: Boolean = true,
+    val packRoundSize: Int = 10,
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,
+    val lastAutoBackupAt: Long = 0L
+)
+
+class IosPrefsStore(
+    private val secretStore: IosSecretStore,
+    private val defaults: NSUserDefaults = NSUserDefaults.standardUserDefaults
+) {
+    private val _settings = MutableStateFlow(load())
+    val settings: StateFlow<IosSettings> = _settings.asStateFlow()
+
+    private fun load(): IosSettings {
+        val rawModel = defaults.stringForKey(KEY_MODEL)?.trim().orEmpty()
+        val model = if (rawModel.isEmpty() || rawModel in ModelCatalog.DEPRECATED_MODELS) {
+            ModelCatalog.DEFAULT_MODEL
+        } else rawModel
+        val sortMode = runCatching {
+            SortMode.valueOf(defaults.stringForKey(KEY_SORT) ?: SortMode.RECENT.name)
+        }.getOrDefault(SortMode.RECENT)
+        val themeMode = runCatching {
+            ThemeMode.valueOf(defaults.stringForKey(KEY_THEME) ?: ThemeMode.SYSTEM.name)
+        }.getOrDefault(ThemeMode.SYSTEM)
+        val appLanguage = AppLanguage.fromCode(defaults.stringForKey(KEY_LANG))
+        val hasKey = secretStore.hasStoredKey()
+
+        val hasGoal = defaults.objectForKey(KEY_DAILY_GOAL) != null
+        val hasSession = defaults.objectForKey(KEY_SESSION_SIZE) != null
+        val hasRate = defaults.objectForKey(KEY_SPEECH_RATE) != null
+        val hasAutoSave = defaults.objectForKey(KEY_AUTO_SAVE) != null
+        val hasOnline = defaults.objectForKey(KEY_ONLINE_ENRICH) != null
+        val hasTyping = defaults.objectForKey(KEY_TYPING) != null
+        val hasPackRound = defaults.objectForKey(KEY_PACK_ROUND) != null
+        val hasRemHour = defaults.objectForKey(KEY_REMINDER_HOUR) != null
+
+        return IosSettings(
+            hasApiKey = hasKey,
+            model = model,
+            onlineEnrichment = if (hasOnline) defaults.boolForKey(KEY_ONLINE_ENRICH) else true,
+            autoSave = if (hasAutoSave) defaults.boolForKey(KEY_AUTO_SAVE) else true,
+            autoSpeak = defaults.boolForKey(KEY_AUTO_SPEAK),
+            sortMode = sortMode,
+            speechRate = (if (hasRate) defaults.floatForKey(KEY_SPEECH_RATE) else 0.5f).coerceIn(0.35f, 0.7f),
+            themeMode = themeMode,
+            appLanguage = appLanguage,
+            dailyGoal = (if (hasGoal) defaults.integerForKey(KEY_DAILY_GOAL).toInt() else 10).coerceIn(5, 50),
+            sessionSize = (if (hasSession) defaults.integerForKey(KEY_SESSION_SIZE).toInt() else 12).coerceIn(6, 30),
+            dailyNewLimit = defaults.integerForKey(KEY_DAILY_NEW).toInt().coerceIn(0, 50),
+            typingQuestions = if (hasTyping) defaults.boolForKey(KEY_TYPING) else true,
+            packRoundSize = (if (hasPackRound) defaults.integerForKey(KEY_PACK_ROUND).toInt() else 10)
+                .let { if (it == 0 || it == 10 || it == 20) it else 10 },
+            reminderEnabled = defaults.boolForKey(KEY_REMINDER_ENABLED),
+            reminderHour = (if (hasRemHour) defaults.integerForKey(KEY_REMINDER_HOUR).toInt() else 20).coerceIn(0, 23),
+            lastAutoBackupAt = defaults.doubleForKey(KEY_LAST_BACKUP).toLong()
+        )
+    }
+
+    fun getApiKey(): String = secretStore.getApiKey()
+    fun setApiKey(key: String): Boolean {
+        val ok = secretStore.setApiKey(key)
+        _settings.update { it.copy(hasApiKey = secretStore.hasStoredKey()) }
+        return ok
+    }
+
+    fun getModel(): String = _settings.value.model
+    fun setModel(model: String) {
+        val clean = model.trim().ifEmpty { ModelCatalog.DEFAULT_MODEL }
+        defaults.setObject(clean, forKey = KEY_MODEL)
+        _settings.update { it.copy(model = clean) }
+    }
+
+    fun setOnlineEnrichment(v: Boolean) {
+        defaults.setBool(v, forKey = KEY_ONLINE_ENRICH)
+        _settings.update { it.copy(onlineEnrichment = v) }
+    }
+
+    fun setAutoSave(v: Boolean) {
+        defaults.setBool(v, forKey = KEY_AUTO_SAVE)
+        _settings.update { it.copy(autoSave = v) }
+    }
+
+    fun setAutoSpeak(v: Boolean) {
+        defaults.setBool(v, forKey = KEY_AUTO_SPEAK)
+        _settings.update { it.copy(autoSpeak = v) }
+    }
+
+    fun setSortMode(mode: SortMode) {
+        defaults.setObject(mode.name, forKey = KEY_SORT)
+        _settings.update { it.copy(sortMode = mode) }
+    }
+
+    fun setSpeechRate(rate: Float) {
+        val clamped = rate.coerceIn(0.35f, 0.7f)
+        defaults.setFloat(clamped, forKey = KEY_SPEECH_RATE)
+        _settings.update { it.copy(speechRate = clamped) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        defaults.setObject(mode.name, forKey = KEY_THEME)
+        _settings.update { it.copy(themeMode = mode) }
+    }
+
+    fun setAppLanguage(lang: AppLanguage) {
+        defaults.setObject(lang.code, forKey = KEY_LANG)
+        _settings.update { it.copy(appLanguage = lang) }
+    }
+
+    fun setDailyGoal(goal: Int) {
+        val v = goal.coerceIn(5, 50)
+        defaults.setInteger(v.toLong(), forKey = KEY_DAILY_GOAL)
+        _settings.update { it.copy(dailyGoal = v) }
+    }
+
+    fun setSessionSize(size: Int) {
+        val v = size.coerceIn(6, 30)
+        defaults.setInteger(v.toLong(), forKey = KEY_SESSION_SIZE)
+        _settings.update { it.copy(sessionSize = v) }
+    }
+
+    fun setDailyNewLimit(limit: Int) {
+        val v = limit.coerceIn(0, 50)
+        defaults.setInteger(v.toLong(), forKey = KEY_DAILY_NEW)
+        _settings.update { it.copy(dailyNewLimit = v) }
+    }
+
+    fun setTypingQuestions(v: Boolean) {
+        defaults.setBool(v, forKey = KEY_TYPING)
+        _settings.update { it.copy(typingQuestions = v) }
+    }
+
+    fun setPackRoundSize(size: Int) {
+        val v = if (size == 0 || size == 10 || size == 20) size else 10
+        defaults.setInteger(v.toLong(), forKey = KEY_PACK_ROUND)
+        _settings.update { it.copy(packRoundSize = v) }
+    }
+
+    fun setReminderEnabled(v: Boolean) {
+        defaults.setBool(v, forKey = KEY_REMINDER_ENABLED)
+        _settings.update { it.copy(reminderEnabled = v) }
+    }
+
+    fun setReminderHour(hour: Int) {
+        val v = hour.coerceIn(0, 23)
+        defaults.setInteger(v.toLong(), forKey = KEY_REMINDER_HOUR)
+        _settings.update { it.copy(reminderHour = v) }
+    }
+
+    fun setLastAutoBackupAt(ts: Long) {
+        defaults.setDouble(ts.toDouble(), forKey = KEY_LAST_BACKUP)
+        _settings.update { it.copy(lastAutoBackupAt = ts) }
+    }
+
+    companion object {
+        private const val KEY_MODEL = "vb_model"
+        private const val KEY_ONLINE_ENRICH = "vb_online_enrich"
+        private const val KEY_AUTO_SAVE = "vb_auto_save"
+        private const val KEY_AUTO_SPEAK = "vb_auto_speak"
+        private const val KEY_SORT = "vb_sort"
+        private const val KEY_SPEECH_RATE = "vb_speech_rate"
+        private const val KEY_THEME = "vb_theme"
+        private const val KEY_LANG = "vb_lang"
+        private const val KEY_DAILY_GOAL = "vb_daily_goal"
+        private const val KEY_SESSION_SIZE = "vb_session_size"
+        private const val KEY_DAILY_NEW = "vb_daily_new"
+        private const val KEY_TYPING = "vb_typing"
+        private const val KEY_PACK_ROUND = "vb_pack_round"
+        private const val KEY_REMINDER_ENABLED = "vb_reminder_enabled"
+        private const val KEY_REMINDER_HOUR = "vb_reminder_hour"
+        private const val KEY_LAST_BACKUP = "vb_last_backup"
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosSpeaker.kt`
+```kotlin
+package com.vocabolt.ui.platform
+
+import platform.AVFAudio.AVSpeechBoundaryImmediate
+import platform.AVFAudio.AVSpeechSynthesisVoice
+import platform.AVFAudio.AVSpeechSynthesizer
+import platform.AVFAudio.AVSpeechUtterance
+
+class IosSpeaker(
+    private val rateProvider: () -> Float
+) {
+    private val synthesizer = AVSpeechSynthesizer()
+    private val enVoice = AVSpeechSynthesisVoice.voiceWithLanguage("en-US")
+
+    fun speak(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        if (synthesizer.isSpeaking()) {
+            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundaryImmediate)
+        }
+        val utterance = AVSpeechUtterance.speechUtteranceWithString(clean)
+        utterance.voice = enVoice
+        utterance.rate = rateProvider().coerceIn(0.35f, 0.7f)
+        synthesizer.speakUtterance(utterance)
+    }
+
+    fun stop() {
+        if (synthesizer.isSpeaking()) {
+            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundaryImmediate)
+        }
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosReminderScheduler.kt`
+```kotlin
+package com.vocabolt.ui.platform
+
+import platform.Foundation.NSDateComponents
+import platform.UserNotifications.UNAuthorizationOptionAlert
+import platform.UserNotifications.UNAuthorizationOptionSound
+import platform.UserNotifications.UNCalendarNotificationTrigger
+import platform.UserNotifications.UNMutableNotificationContent
+import platform.UserNotifications.UNNotificationRequest
+import platform.UserNotifications.UNUserNotificationCenter
+
+class IosReminderScheduler {
+    private val center = UNUserNotificationCenter.currentNotificationCenter()
+
+    fun sync(enabled: Boolean, hour: Int, title: String, body: String, onDenied: () -> Unit = {}) {
+        center.removePendingNotificationRequestsWithIdentifiers(listOf(REMINDER_ID))
+        if (!enabled) return
+        center.requestAuthorizationWithOptions(
+            options = UNAuthorizationOptionAlert or UNAuthorizationOptionSound
+        ) { granted, _ ->
+            if (!granted) {
+                onDenied()
+                return@requestAuthorizationWithOptions
+            }
+            val content = UNMutableNotificationContent().apply {
+                setTitle(title)
+                setBody(body)
+            }
+            val components = NSDateComponents().apply {
+                setHour(hour.coerceIn(0, 23).toLong())
+                setMinute(0L)
+            }
+            val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(
+                dateComponents = components,
+                repeats = true
+            )
+            val request = UNNotificationRequest.requestWithIdentifier(
+                identifier = REMINDER_ID,
+                content = content,
+                trigger = trigger
+            )
+            center.addNotificationRequest(request, withCompletionHandler = null)
+        }
+    }
+
+    companion object {
+        private const val REMINDER_ID = "vocabolt_daily_reminder"
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosClipboard.kt`
+```kotlin
+package com.vocabolt.ui.platform
+
+import platform.UIKit.UIPasteboard
+
+/**
+ * iOS panosu YALNIZCA kullanıcı "Yapıştır ve çevir" düğmesine bastığında okunur.
+ */
+object IosClipboard {
+    fun readTextOnUserTap(): String =
+        UIPasteboard.generalPasteboard.string?.trim().orEmpty()
+
+    fun copyText(text: String) {
+        UIPasteboard.generalPasteboard.string = text
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/platform/IosBackupService.kt`
+```kotlin
+package com.vocabolt.ui.platform
+
+import com.snapword.app.data.repository.PackRepository
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.PackTextParser
+import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.nowMillis
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.useContents
+import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSData
+import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSOperationQueue
+import platform.Foundation.NSURL
+import platform.Foundation.NSUserDomainMask
+import platform.Foundation.create
+import platform.Foundation.dataWithContentsOfFile
+import platform.Foundation.writeToFile
+import platform.UIKit.UIActivityViewController
+import platform.UIKit.UIApplication
+import platform.UIKit.UIDocumentPickerDelegateProtocol
+import platform.UIKit.UIDocumentPickerViewController
+import platform.UIKit.UISceneActivationStateForegroundActive
+import platform.UIKit.UIViewController
+import platform.UIKit.UIWindow
+import platform.UIKit.UIWindowScene
+import platform.UIKit.popoverPresentationController
+import platform.UniformTypeIdentifiers.UTTypeData
+import platform.UniformTypeIdentifiers.UTTypeJSON
+import platform.UniformTypeIdentifiers.UTTypePlainText
+import platform.darwin.NSObject
+import platform.posix.memcpy
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+class IosBackupService(
+    private val wordRepository: WordRepository,
+    private val packRepository: PackRepository,
+    private val prefs: IosPrefsStore
+) {
+    private var activePickerDelegate: NSObject? = null
+
+    private fun backupDirectory(): String {
+        val fm = NSFileManager.defaultManager
+        val docs = (fm.URLsForDirectory(NSDocumentDirectory, NSUserDomainMask).firstOrNull() as? NSURL)
+            ?.path
+            ?.removeSuffix("/")
+            ?: return ""
+        val dir = "$docs/VocaBolt"
+        fm.createDirectoryAtPath(dir, withIntermediateDirectories = true, attributes = null, error = null)
+        return dir
+    }
+
+    suspend fun buildNotebookVocabolt(): String = withContext(ioDispatcher) {
+        val words = wordRepository.getAllWordsOnce()
+        val reviews = wordRepository.getBackupReviewsOnce()
+        val packs = packRepository.exportPacksForBackup()
+        BackupManager.exportJson(words = words, reviews = reviews, packs = packs)
+    }
+
+    suspend fun maybeRunWeeklyAutoBackup(): Boolean = withContext(ioDispatcher) {
+        val now = nowMillis()
+        val last = prefs.settings.value.lastAutoBackupAt
+        if (last > 0L && now - last < WEEK_MS) return@withContext false
+        runAutoBackupNow()
+    }
+
+    suspend fun runAutoBackupNow(): Boolean = withContext(ioDispatcher) {
+        runCatching {
+            val dir = backupDirectory()
+            if (dir.isEmpty()) return@runCatching false
+            val words = wordRepository.getAllWordsOnce()
+            if (words.isEmpty() && packRepository.getPacksOnce().isEmpty()) return@runCatching false
+            val content = buildNotebookVocabolt()
+            val today = Instant.fromEpochMilliseconds(nowMillis())
+                .toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+            val target = "$dir/$AUTO_PREFIX$today.vocabolt"
+            writeUtf8File(target, content)
+            pruneOldAutoBackups(dir)
+            prefs.setLastAutoBackupAt(nowMillis())
+            true
+        }.getOrDefault(false)
+    }
+
+    suspend fun takeSafetyBackup(tag: String = "guvenlik"): String? = withContext(ioDispatcher) {
+        runCatching {
+            val dir = backupDirectory()
+            if (dir.isEmpty()) return@runCatching null
+            val content = buildNotebookVocabolt()
+            val target = "$dir/vocabolt-ios-$tag-${nowMillis()}.vocabolt"
+            writeUtf8File(target, content)
+            target
+        }.getOrNull()
+    }
+
+    suspend fun readFileBytes(path: String): ByteArray = withContext(ioDispatcher) {
+        val data = NSData.dataWithContentsOfFile(path) ?: error("Dosya okunamadı: $path")
+        val len = data.length.toInt()
+        if (len == 0) return@withContext ByteArray(0)
+        val out = ByteArray(len)
+        out.usePinned { pinned ->
+            memcpy(pinned.addressOf(0), data.bytes, data.length)
+        }
+        out
+    }
+
+    suspend fun readFileDecoded(path: String): String = withContext(ioDispatcher) {
+        PackTextParser.decodePackBytes(readFileBytes(path))
+    }
+
+    suspend fun shareTextAsFile(fileName: String, content: String): Boolean {
+        val path = withContext(ioDispatcher) {
+            val dir = backupDirectory()
+            if (dir.isEmpty()) return@withContext null
+            val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+            val target = "$dir/$safeName"
+            writeUtf8File(target, content)
+            target
+        } ?: return false
+        withContext(Dispatchers.Main) {
+            presentShareSheet(path)
+        }
+        return true
+    }
+
+    private fun presentShareSheet(filePath: String) {
+        val vc = topViewController() ?: return
+        val fileUrl = NSURL.fileURLWithPath(filePath)
+        val activity = UIActivityViewController(activityItems = listOf(fileUrl), applicationActivities = null)
+        activity.popoverPresentationController?.apply {
+            sourceView = vc.view
+            val w = vc.view.bounds.useContents { size.width }
+            val h = vc.view.bounds.useContents { size.height }
+            sourceRect = CGRectMake(w / 2.0, h / 2.0, 1.0, 1.0)
+            permittedArrowDirections = 0uL
+        }
+        vc.presentViewController(activity, animated = true, completion = null)
+    }
+
+    fun pickDocument(onPicked: (fileName: String, bytes: ByteArray) -> Unit, onError: (String) -> Unit) {
+        NSOperationQueue.mainQueue.addOperationWithBlock {
+            val vc = topViewController() ?: run {
+                onError("Dosya seçici açılamadı.")
+                return@addOperationWithBlock
+            }
+            val delegate = object : NSObject(), UIDocumentPickerDelegateProtocol {
+                override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) {
+                    val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL
+                    activePickerDelegate = null
+                    if (url == null) return
+                    val scoped = url.startAccessingSecurityScopedResource()
+                    try {
+                        val path = url.path ?: return
+                        val data = NSData.dataWithContentsOfFile(path) ?: run {
+                            onError("Dosya okunamadı.")
+                            return
+                        }
+                        val len = data.length.toInt()
+                        val bytes = ByteArray(len)
+                        if (len > 0) {
+                            bytes.usePinned { pinned ->
+                                memcpy(pinned.addressOf(0), data.bytes, data.length)
+                            }
+                        }
+                        onPicked(url.lastPathComponent ?: "liste.txt", bytes)
+                    } finally {
+                        if (scoped) url.stopAccessingSecurityScopedResource()
+                    }
+                }
+
+                override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
+                    activePickerDelegate = null
+                }
+            }
+            activePickerDelegate = delegate
+            val picker = UIDocumentPickerViewController(
+                forOpeningContentTypes = listOf(UTTypeJSON, UTTypePlainText, UTTypeData),
+                asCopy = true
+            )
+            picker.delegate = delegate
+            vc.presentViewController(picker, animated = true, completion = null)
+        }
+    }
+
+    private fun topViewController(): UIViewController? {
+        val app = UIApplication.sharedApplication
+        val scenes = app.connectedScenes.filterIsInstance<UIWindowScene>()
+        val activeScene = scenes.firstOrNull { it.activationState == UISceneActivationStateForegroundActive }
+            ?: scenes.firstOrNull()
+        val sceneKeyWindow = activeScene?.windows
+            ?.filterIsInstance<UIWindow>()
+            ?.firstOrNull { it.isKeyWindow() }
+            ?: activeScene?.windows?.filterIsInstance<UIWindow>()?.firstOrNull()
+        val root = (sceneKeyWindow ?: app.keyWindow)?.rootViewController ?: return null
+        var current = root
+        while (current.presentedViewController != null) {
+            current = current.presentedViewController!!
+        }
+        return current
+    }
+
+    private fun writeUtf8File(path: String, content: String) {
+        val bytes = content.encodeToByteArray()
+        val data = if (bytes.isEmpty()) {
+            NSData()
+        } else {
+            bytes.usePinned { pinned ->
+                NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong())
+            }
+        }
+        data.writeToFile(path, atomically = true)
+    }
+
+    private fun pruneOldAutoBackups(dir: String) {
+        val fm = NSFileManager.defaultManager
+        val names = (fm.contentsOfDirectoryAtPath(dir, error = null) as? List<*>)
+            ?.filterIsInstance<String>()
+            ?.filter { it.startsWith(AUTO_PREFIX) && it.endsWith(".vocabolt") }
+            ?.sortedDescending()
+            .orEmpty()
+        names.drop(4).forEach { oldName ->
+            fm.removeItemAtPath("$dir/$oldName", error = null)
+        }
+    }
+
+    companion object {
+        private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
+        private const val AUTO_PREFIX = "vocabolt-ios-otomatik-"
+    }
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/IosAppController.kt`
+```kotlin
+package com.vocabolt.ui
+
+import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.repository.PackRepository
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.AppLanguage
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.Pack
+import com.snapword.app.domain.PackImportPreview
+import com.snapword.app.domain.PackLine
+import com.snapword.app.domain.PackSummary
+import com.snapword.app.domain.PackTextParser
+import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.VocaboltFile
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.i18n.stringsFor
+import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.nowMillis
+import com.snapword.app.ui.popup.LookupController
+import com.snapword.app.ui.popup.LookupUiState
+import com.snapword.app.ui.screens.DailySessionController
+import com.snapword.app.ui.screens.DailySessionUiState
+import com.snapword.app.ui.screens.SessionConfig
+import com.vocabolt.ui.data.IosDatabase
+import com.vocabolt.ui.data.IosOfflineDictionary
+import com.vocabolt.ui.data.defaultIosDatabasePath
+import com.vocabolt.ui.platform.IosBackupService
+import com.vocabolt.ui.platform.IosClipboard
+import com.vocabolt.ui.platform.IosPrefsStore
+import com.vocabolt.ui.platform.IosReminderScheduler
+import com.vocabolt.ui.platform.IosSecretStore
+import com.vocabolt.ui.platform.IosSettings
+import com.vocabolt.ui.platform.IosSpeaker
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
+
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalForeignApi::class)
+class IosAppController : VocaIosHost {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val db = IosDatabase(defaultIosDatabasePath())
+    private val dictionary = IosOfflineDictionary()
+    private val secretStore = IosSecretStore()
+    private val prefs = IosPrefsStore(secretStore)
+    private val speaker = IosSpeaker { prefs.settings.value.speechRate }
+    private val reminderScheduler = IosReminderScheduler()
+
+    private val packRepository = PackRepository(store = db, txRunner = db)
+    private val wordRepository = WordRepository(
+        store = db,
+        txRunner = db,
+        extraStreakDaysFlow = packRepository.observePackReviewDays()
+    )
+    private val backupService = IosBackupService(wordRepository, packRepository, prefs)
+
+    override val dictMeta: DictMeta = dictionary.getMeta()
+
+    private val pipeline = TranslationPipeline(
+        repository = wordRepository,
+        offlineLookup = { q -> dictionary.lookup(q) },
+        apiKeyProvider = { prefs.getApiKey() },
+        modelProvider = { prefs.getModel() },
+        onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+        turkishCandidates = { q -> dictionary.turkishCandidates(q) },
+        spellSuggestions = { q -> dictionary.spellSuggestions(q) }
+    )
+
+    private val lookupController = LookupController(
+        scope = scope,
+        repository = wordRepository,
+        pipeline = pipeline,
+        autoSaveProvider = { prefs.settings.value.autoSave }
+    )
+
+    private val sessionController = DailySessionController(
+        scope = scope,
+        repository = wordRepository,
+        config = {
+            val s = prefs.settings.value
+            SessionConfig(
+                size = s.sessionSize,
+                dailyNewLimit = s.dailyNewLimit,
+                typingEnabled = s.typingQuestions
+            )
+        },
+        autoStart = false
+    )
+
+    override val settings: StateFlow<IosUiSettings> = prefs.settings
+        .map { it.toUi() }
+        .stateIn(scope, SharingStarted.Eagerly, prefs.settings.value.toUi())
+
+    override val stats: StateFlow<DashboardStats> = prefs.settings
+        .map { it.dailyGoal }
+        .flatMapLatest { goal -> wordRepository.observeDashboardStats(goal) }
+        .stateIn(scope, SharingStarted.Eagerly, DashboardStats(dailyGoal = prefs.settings.value.dailyGoal))
+
+    override val statusCounts: StateFlow<WordStatusCounts> = wordRepository
+        .observeStatusCounts()
+        .stateIn(scope, SharingStarted.Eagerly, WordStatusCounts())
+
+    override val sessionCounts: StateFlow<SessionCounts> = prefs.settings
+        .map { it.sessionSize to it.dailyNewLimit }
+        .flatMapLatest { (size, newLimit) -> wordRepository.observeSessionCounts(size, newLimit) }
+        .stateIn(scope, SharingStarted.Eagerly, SessionCounts())
+
+    override val allWords: StateFlow<List<WordEntry>> = wordRepository
+        .observeAllWords()
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    override val packSummaries: StateFlow<List<PackSummary>> = packRepository
+        .observePackSummaries()
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    override val sessionState: StateFlow<DailySessionUiState> = sessionController.state
+    override val lookupState: StateFlow<LookupUiState> = lookupController.state
+
+    private val _lookupSheetOpen = MutableStateFlow(false)
+    override val lookupSheetOpen: StateFlow<Boolean> = _lookupSheetOpen.asStateFlow()
+
+    private val _toastMessage = MutableStateFlow<String?>(null)
+    override val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
+
+    private val _pendingPackFile = MutableStateFlow<VocaboltFile.PackFile?>(null)
+    override val pendingPackFile: StateFlow<VocaboltFile.PackFile?> = _pendingPackFile.asStateFlow()
+
+    private val _pendingDuplicatePack = MutableStateFlow<Pair<Pack, VocaboltFile.PackFile>?>(null)
+    override val pendingDuplicatePack: StateFlow<Pair<Pack, VocaboltFile.PackFile>?> = _pendingDuplicatePack.asStateFlow()
+
+    private val _sessionActive = MutableStateFlow(false)
+    override val sessionActive: StateFlow<Boolean> = _sessionActive.asStateFlow()
+
+    private val _selectedTab = MutableStateFlow(IosTab.TODAY)
+    override val selectedTab: StateFlow<IosTab> = _selectedTab.asStateFlow()
+
+    init {
+        println("VOCABOLT_IOS_BOOT fts4=${db.ftsAvailable} dictEntries=${dictMeta.entryCount} dictErr=${dictMeta.error}")
+        scope.launch(ioDispatcher) {
+            backupService.maybeRunWeeklyAutoBackup()
+        }
+    }
+
+    override fun selectTab(tab: IosTab) {
+        _selectedTab.value = tab
+    }
+
+    override fun clearToast() {
+        _toastMessage.value = null
+    }
+
+    override fun showToast(msg: String) {
+        _toastMessage.value = msg
+    }
+
+    // --- Deep links ---
+
+    fun handleLookupUrl(rawText: String) {
+        val clean = rawText.trim().take(500)
+        if (clean.isEmpty()) return
+        _selectedTab.value = IosTab.TODAY
+        _lookupSheetOpen.value = true
+        lookupController.startWithText(clean)
+    }
+
+    fun handleIncomingFile(path: String) {
+        scope.launch {
+            val isTempCopy = path.startsWith(NSTemporaryDirectory())
+            try {
+                val bytes = backupService.readFileBytes(path)
+                val fileName = path.substringAfterLast('/').substringAfter('_').ifBlank { "import.vocabolt" }
+                importDecodedBytes(fileName, bytes)
+            } catch (t: Throwable) {
+                showToast(t.message ?: "Dosya açılamadı.")
+            } finally {
+                if (isTempCopy) {
+                    NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+                }
+            }
+        }
+    }
+
+    private suspend fun importDecodedBytes(fileName: String, bytes: ByteArray) {
+        val decoded = try {
+            PackTextParser.decodePackBytes(bytes)
+        } catch (t: Throwable) {
+            showToast(t.message ?: "Dosya okunamadı.")
+            return
+        }
+        val trimmed = decoded.trimStart()
+        val parsedFile = try {
+            if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+                BackupManager.parseVocaboltFile(decoded)
+            } else {
+                null
+            }
+        } catch (e: IllegalArgumentException) {
+            showToast(e.message ?: "Geçersiz dosya biçimi.")
+            return
+        }
+
+        when (parsedFile) {
+            is VocaboltFile.NotebookFile -> {
+                backupService.takeSafetyBackup("import-oncesi")
+                val stats = wordRepository.importBackup(parsedFile.backup)
+                val packCount = packRepository.importPacksFromBackup(parsedFile.backup.packs)
+                showToast("Defter aktarıldı: +${stats.added} yeni, ${stats.updated} güncelleme, $packCount paket.")
+            }
+            is VocaboltFile.PackFile -> {
+                routeIncomingPack(parsedFile)
+            }
+            null -> {
+                val lines = PackTextParser.parse(decoded)
+                if (lines.isEmpty()) {
+                    showToast("Dosyada kelime bulunamadı.")
+                    return
+                }
+                val packName = fileName.substringBeforeLast('.').ifBlank { "Yeni Paket" }
+                routeIncomingPack(
+                    VocaboltFile.PackFile(
+                        name = packName,
+                        srcLang = "en",
+                        dstLang = "tr",
+                        words = lines
+                    )
+                )
+            }
+        }
+    }
+
+    private suspend fun routeIncomingPack(packFile: VocaboltFile.PackFile) {
+        val existing = packRepository.findPackByName(packFile.name)
+        if (existing != null) {
+            _pendingDuplicatePack.value = existing to packFile
+        } else {
+            _pendingPackFile.value = packFile
+            _selectedTab.value = IosTab.PACKS
+        }
+    }
+
+    // --- Lookup & Clipboard ---
+
+    override fun openManualLookup(note: String?) {
+        _lookupSheetOpen.value = true
+        lookupController.openManualSearch(note)
+    }
+
+    override fun openLookup(query: String) {
+        val clean = query.trim().take(500)
+        if (clean.isEmpty()) {
+            openManualLookup()
+            return
+        }
+        _lookupSheetOpen.value = true
+        lookupController.startWithText(clean)
+    }
+
+    override fun pasteAndTranslate() {
+        val clip = IosClipboard.readTextOnUserTap().take(500)
+        if (clip.isBlank()) {
+            openManualLookup("Pano boş.")
+        } else {
+            _lookupSheetOpen.value = true
+            lookupController.startWithText(clip)
+        }
+    }
+
+    override fun closeLookup() {
+        _lookupSheetOpen.value = false
+    }
+
+    override fun lookupSubmitManual(query: String) {
+        lookupController.submitManualQuery(query.trim().take(500))
+    }
+
+    override fun lookupSelectWord(word: String) {
+        lookupController.selectWordFromMessage(word)
+    }
+
+    override fun lookupSelectCandidate(word: String) {
+        lookupController.selectCandidate(word)
+    }
+
+    override fun lookupTranslateSentence() {
+        lookupController.translateWholeMessage()
+    }
+
+    override fun lookupRefresh() {
+        lookupController.refreshCurrent()
+    }
+
+    override fun lookupRetry() {
+        lookupController.retryCurrent()
+    }
+
+    override fun lookupSaveManual() {
+        lookupController.saveManual()
+        showToast("Deftere kaydedildi.")
+    }
+
+    override fun lookupUndo() {
+        lookupController.undo()
+        showToast("Geri alındı.")
+    }
+
+    override fun speak(text: String) {
+        speaker.speak(text)
+    }
+
+    override fun copyToClipboard(text: String) {
+        IosClipboard.copyText(text)
+        showToast("Kopyalandı.")
+    }
+
+    // --- Study session ---
+
+    override fun startDailySession() {
+        _selectedTab.value = IosTab.TODAY
+        _sessionActive.value = true
+        sessionController.start()
+    }
+
+    override fun startSelectedSession(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        _selectedTab.value = IosTab.TODAY
+        _sessionActive.value = true
+        sessionController.startSelected(ids)
+    }
+
+    override fun startPackSession(packId: Long, packName: String, roundSize: Int, practiceMode: Boolean) {
+        _selectedTab.value = IosTab.TODAY
+        _sessionActive.value = true
+        sessionController.startPack(
+            packRepository = packRepository,
+            packId = packId,
+            packName = packName,
+            roundSize = roundSize,
+            practiceMode = practiceMode
+        )
+    }
+
+    override fun exitSession() {
+        scope.launch {
+            sessionController.flushPendingReviewDirect()
+            _sessionActive.value = false
+        }
+    }
+
+    override fun sessionChoose(option: String) = sessionController.choose(option)
+    override fun sessionSubmitTyped(text: String) = sessionController.submitTyped(text)
+    override fun sessionShowHint() = sessionController.showHint()
+    override fun sessionReveal() = sessionController.reveal()
+    override fun sessionSelfGrade(knew: Boolean) = sessionController.selfGrade(knew)
+    override fun sessionDontKnow() = sessionController.dontKnow()
+    override fun sessionAlreadyKnowIt() = sessionController.alreadyKnowIt()
+    override fun sessionAcceptAnyway() = sessionController.acceptAnyway()
+    override fun sessionNext() = sessionController.next()
+
+    // --- Library ---
+
+    override fun addOrUpdateWord(entry: WordEntry) {
+        scope.launch {
+            if (entry.id > 0L) {
+                wordRepository.updateWordContent(entry)
+                showToast("Kelime güncellendi.")
+            } else {
+                val now = nowMillis()
+                wordRepository.upsertWord(
+                    entry = entry.copy(createdAt = now, updatedAt = now, dueAt = now, enrichState = WordEntry.ENRICH_DONE),
+                    overwriteContent = true,
+                    incrementLookup = false
+                )
+                showToast("Kelime eklendi.")
+            }
+        }
+    }
+
+    override fun deleteWords(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            wordRepository.deleteWords(ids)
+            showToast("${ids.size} kelime silindi.")
+        }
+    }
+
+    override fun requeueWords(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            wordRepository.requeueWords(ids)
+            showToast("${ids.size} kelime sıraya alındı.")
+        }
+    }
+
+    override fun markWordsLearned(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            wordRepository.markWordsLearned(ids)
+            showToast("${ids.size} kelime öğrenildi işaretlendi.")
+        }
+    }
+
+    override fun pauseWords(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            wordRepository.pauseWords(ids)
+            showToast("${ids.size} kelime duraklatıldı.")
+        }
+    }
+
+    override fun addTagToWords(ids: Collection<Long>, tag: String) {
+        if (ids.isEmpty() || tag.isBlank()) return
+        scope.launch {
+            wordRepository.addTagToWords(ids, tag)
+        }
+    }
+
+    override fun createPackFromWords(name: String, entries: List<WordEntry>) {
+        if (entries.isEmpty()) return
+        scope.launch {
+            packRepository.createPackFromNotebookWords(name, entries)
+            showToast("\"$name\" paketi oluşturuldu.")
+            _selectedTab.value = IosTab.PACKS
+        }
+    }
+
+    // --- Packs ---
+
+    override fun observePackWords(packId: Long): Flow<List<PackWord>> = packRepository.observePackWords(packId)
+
+    override suspend fun buildPackPreview(raw: String): PackImportPreview = withContext(ioDispatcher) {
+        val lines = PackTextParser.parse(raw)
+        PackTextParser.buildPreview(lines) { word -> dictionary.lookup(word) }
+    }
+
+    override suspend fun fillMissingWithGemini(words: List<String>): Result<Map<String, PackLine>> =
+        runCatching {
+            GeminiTranslator.translateBatch(
+                words = words,
+                apiKey = prefs.getApiKey(),
+                model = prefs.getModel()
+            )
+        }
+
+    override suspend fun savePackFromPreview(name: String, preview: PackImportPreview, targetPackId: Long?) {
+        if (targetPackId != null) {
+            val added = packRepository.addWordsToPack(targetPackId, preview.items)
+            showToast("$added kelime eklendi.")
+        } else {
+            packRepository.createPackWithPreview(name, preview.items)
+            showToast("\"$name\" kaydedildi.")
+        }
+    }
+
+    override fun renamePack(packId: Long, newName: String) {
+        scope.launch { packRepository.renamePack(packId, newName) }
+    }
+
+    override fun deletePack(packId: Long) {
+        scope.launch {
+            packRepository.deletePack(packId)
+            showToast("Paket silindi.")
+        }
+    }
+
+    override fun resetPackProgress(packId: Long) {
+        scope.launch {
+            packRepository.resetProgress(packId)
+            showToast("Paket ilerlemesi sıfırlandı.")
+        }
+    }
+
+    override fun sharePack(packId: Long) {
+        scope.launch {
+            val pack = packRepository.getPackById(packId) ?: return@launch
+            val content = packRepository.exportPackVocabolt(packId)
+            val safe = pack.name.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank { "paket" }
+            backupService.shareTextAsFile("$safe.vocabolt", content)
+        }
+    }
+
+    override fun copyPackWordToNotebook(packWord: PackWord) {
+        copyPackToNotebook(listOf(packWord))
+    }
+
+    override fun copyPackToNotebook(packWords: List<PackWord>) {
+        if (packWords.isEmpty()) return
+        scope.launch {
+            val added = packRepository.copyWordsToNotebook(packWords, wordRepository)
+            showToast("$added kelime deftere eklendi.")
+        }
+    }
+
+    override fun consumePendingPackFile() {
+        _pendingPackFile.value = null
+    }
+
+    override fun resolveDuplicatePack(updateExisting: Boolean) {
+        val pair = _pendingDuplicatePack.value ?: return
+        _pendingDuplicatePack.value = null
+        val (existing, incoming) = pair
+        scope.launch {
+            if (updateExisting) {
+                val (added, updated) = packRepository.updatePackPreservingProgress(existing.id, incoming.words)
+                showToast("\"${existing.name}\" güncellendi: +$added yeni, $updated güncelleme.")
+                _selectedTab.value = IosTab.PACKS
+            } else {
+                _pendingPackFile.value = incoming.copy(name = "${incoming.name} (2)")
+                _selectedTab.value = IosTab.PACKS
+            }
+        }
+    }
+
+    override fun dismissDuplicatePack() {
+        _pendingDuplicatePack.value = null
+    }
+
+    override fun pickImportFile() {
+        backupService.pickDocument(
+            onPicked = { fileName, bytes ->
+                scope.launch { importDecodedBytes(fileName, bytes) }
+            },
+            onError = { msg -> showToast(msg) }
+        )
+    }
+
+    override fun pickPackFileForPreview(onText: (fileName: String, text: String) -> Unit) {
+        backupService.pickDocument(
+            onPicked = { fileName, bytes ->
+                scope.launch {
+                    val decoded = runCatching { PackTextParser.decodePackBytes(bytes) }
+                        .getOrElse {
+                            showToast(it.message ?: "Dosya okunamadı.")
+                            return@launch
+                        }
+                    onText(fileName, decoded)
+                }
+            },
+            onError = { msg -> showToast(msg) }
+        )
+    }
+
+    override fun exportNotebook() {
+        scope.launch {
+            val content = backupService.buildNotebookVocabolt()
+            backupService.shareTextAsFile("vocabolt-defter.vocabolt", content)
+        }
+    }
+
+    override fun saveBackupCopy() {
+        scope.launch {
+            val content = backupService.buildNotebookVocabolt()
+            backupService.shareTextAsFile("vocabolt-yedek.vocabolt", content)
+        }
+    }
+
+    override fun runBackupNow() {
+        scope.launch {
+            val ok = backupService.runAutoBackupNow()
+            showToast(if (ok) "Yedek Dosyalar/VocaBolt klasörüne kaydedildi." else "Yedeklenecek veri yok.")
+        }
+    }
+
+    // --- Settings ---
+
+    override fun getApiKey(): String = prefs.getApiKey()
+    override fun setApiKey(key: String): Boolean = prefs.setApiKey(key)
+
+    override fun testGeminiConnection(key: String, model: String, onResult: (Result<String>) -> Unit) {
+        scope.launch {
+            val res = runCatching { GeminiTranslator.testConnection(key, model) }
+            onResult(res)
+        }
+    }
+
+    override fun setModel(model: String) = prefs.setModel(model)
+    override fun setOnlineEnrichment(v: Boolean) = prefs.setOnlineEnrichment(v)
+    override fun setAutoSave(v: Boolean) = prefs.setAutoSave(v)
+    override fun setAutoSpeak(v: Boolean) = prefs.setAutoSpeak(v)
+    override fun setSortMode(mode: SortMode) = prefs.setSortMode(mode)
+    override fun setSpeechRate(rate: Float) = prefs.setSpeechRate(rate)
+    override fun setThemeMode(mode: ThemeMode) = prefs.setThemeMode(mode)
+    override fun setAppLanguage(lang: AppLanguage) = prefs.setAppLanguage(lang)
+    override fun setDailyGoal(goal: Int) = prefs.setDailyGoal(goal)
+    override fun setSessionSize(size: Int) = prefs.setSessionSize(size)
+    override fun setDailyNewLimit(limit: Int) = prefs.setDailyNewLimit(limit)
+    override fun setTypingQuestions(v: Boolean) = prefs.setTypingQuestions(v)
+    override fun setPackRoundSize(size: Int) = prefs.setPackRoundSize(size)
+
+    override fun setReminderEnabled(v: Boolean) {
+        prefs.setReminderEnabled(v)
+        syncReminder()
+    }
+
+    override fun setReminderHour(hour: Int) {
+        prefs.setReminderHour(hour)
+        syncReminder()
+    }
+
+    private fun syncReminder() {
+        val s = prefs.settings.value
+        val strings = stringsFor(s.appLanguage)
+        reminderScheduler.sync(
+            enabled = s.reminderEnabled,
+            hour = s.reminderHour,
+            title = "VocaBolt",
+            body = strings.tabToday,
+            onDenied = {
+                prefs.setReminderEnabled(false)
+                showToast("Bildirim izni verilmedi.")
+            }
+        )
+    }
+
+    private fun IosSettings.toUi(): IosUiSettings = IosUiSettings(
+        hasApiKey = hasApiKey,
+        model = model,
+        onlineEnrichment = onlineEnrichment,
+        autoSave = autoSave,
+        autoSpeak = autoSpeak,
+        sortMode = sortMode,
+        speechRate = speechRate,
+        themeMode = themeMode,
+        appLanguage = appLanguage,
+        dailyGoal = dailyGoal,
+        sessionSize = sessionSize,
+        dailyNewLimit = dailyNewLimit,
+        typingQuestions = typingQuestions,
+        packRoundSize = packRoundSize,
+        reminderEnabled = reminderEnabled,
+        reminderHour = reminderHour,
+        lastAutoBackupAt = lastAutoBackupAt
+    )
+}
+```
+
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/MainViewController.kt`
+```kotlin
+package com.vocabolt.ui
+
+import androidx.compose.ui.window.ComposeUIViewController
+import platform.UIKit.UIViewController
+
+object IosDeepLinkBridge {
+    private var controller: IosAppController? = null
+    private val pendingLookups = mutableListOf<String>()
+    private val pendingFiles = mutableListOf<String>()
+
+    internal fun attach(target: IosAppController) {
+        controller = target
+        if (pendingLookups.isNotEmpty()) {
+            val copy = pendingLookups.toList()
+            pendingLookups.clear()
+            copy.forEach { target.handleLookupUrl(it) }
+        }
+        if (pendingFiles.isNotEmpty()) {
+            val copy = pendingFiles.toList()
+            pendingFiles.clear()
+            copy.forEach { target.handleIncomingFile(it) }
+        }
+    }
+
+    fun onLookupUrl(text: String) {
+        val clean = text.trim().take(500)
+        if (clean.isEmpty()) return
+        val target = controller
+        if (target != null) {
+            target.handleLookupUrl(clean)
+        } else {
+            pendingLookups.add(clean)
+        }
+    }
+
+    fun onFileUrl(path: String) {
+        if (path.isBlank()) return
+        val target = controller
+        if (target != null) {
+            target.handleIncomingFile(path)
+        } else {
+            pendingFiles.add(path)
+        }
+    }
+}
+
+private val sharedAppController: IosAppController by lazy {
+    IosAppController().also { IosDeepLinkBridge.attach(it) }
+}
+
+fun MainViewController(): UIViewController = ComposeUIViewController {
+    VocaBoltIosApp(sharedAppController)
+}
+```
+
+## `ui/src/iosTest/kotlin/com/vocabolt/ui/IosWordStoreContractTest.kt`
+```kotlin
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
+package com.vocabolt.ui
+
+import com.snapword.app.data.local.WordStore
+import com.snapword.app.data.local.WordStoreContractTest
+import com.snapword.app.platform.nowMillis
+import com.vocabolt.ui.data.IosDatabase
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
+
+class IosWordStoreContractTest : WordStoreContractTest() {
+    private var seq = 0
+    private var lastPath: String? = null
+
+    override fun createStore(): WordStore {
+        val path = "${NSTemporaryDirectory()}vb_word_contract_${nowMillis()}_${++seq}.db"
+        lastPath = path
+        return IosDatabase(path)
+    }
+
+    override fun closeStore(store: WordStore) {
+        (store as? IosDatabase)?.close()
+        lastPath?.let { p ->
+            NSFileManager.defaultManager.removeItemAtPath(p, error = null)
+            NSFileManager.defaultManager.removeItemAtPath("$p-wal", error = null)
+            NSFileManager.defaultManager.removeItemAtPath("$p-shm", error = null)
+        }
+        lastPath = null
+    }
+}
+```
+
+## `ui/src/iosTest/kotlin/com/vocabolt/ui/IosPackStoreContractTest.kt`
+```kotlin
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
+package com.vocabolt.ui
+
+import com.snapword.app.data.local.PackStoreContractTest
+import com.snapword.app.platform.nowMillis
+import com.vocabolt.ui.data.IosDatabase
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
+
+class IosPackStoreContractTest : PackStoreContractTest() {
+    private var seq = 0
+    private var lastPath: String? = null
+
+    override fun createStores(): StorePair {
+        val path = "${NSTemporaryDirectory()}vb_pack_contract_${nowMillis()}_${++seq}.db"
+        lastPath = path
+        val db = IosDatabase(path)
+        return StorePair(wordStore = db, packStore = db)
+    }
+
+    override fun closeStores(pair: StorePair) {
+        (pair.wordStore as? IosDatabase)?.close()
+        lastPath?.let { p ->
+            NSFileManager.defaultManager.removeItemAtPath(p, error = null)
+            NSFileManager.defaultManager.removeItemAtPath("$p-wal", error = null)
+            NSFileManager.defaultManager.removeItemAtPath("$p-shm", error = null)
+        }
+        lastPath = null
+    }
+}
+```
+
+## `iosApp/iosApp/VocaBoltApp.swift`
+```swift
+import SwiftUI
+import UIKit
+import VocaBoltUi
+
+private struct ComposeHostView: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        MainViewControllerKt.MainViewController()
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+@main
+struct VocaBoltApp: App {
+    var body: some Scene {
+        WindowGroup {
+            ComposeHostView()
+                .ignoresSafeArea()
+                .onOpenURL { url in
+                    handleIncomingUrl(url)
+                }
+        }
+    }
+
+    private func handleIncomingUrl(_ url: URL) {
+        if url.isFileURL {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer {
+                if scoped { url.stopAccessingSecurityScopedResource() }
+            }
+            let maxBytes = 6 * 1024 * 1024
+            if let values = try? url.resourceValues(forKeys: [.fileSizeKey]),
+               let fileSize = values.fileSize,
+               fileSize > maxBytes {
+                return
+            }
+            let safeName = url.lastPathComponent.isEmpty ? "import.vocabolt" : url.lastPathComponent
+            let dst = FileManager.default.temporaryDirectory
+                .appendingPathComponent("\(UUID().uuidString)_\(safeName)")
+            do {
+                if FileManager.default.fileExists(atPath: dst.path) {
+                    try FileManager.default.removeItem(at: dst)
+                }
+                try FileManager.default.copyItem(at: url, to: dst)
+                IosDeepLinkBridge.shared.onFileUrl(path: dst.path)
+            } catch {
+                // Keep app safe if file copy fails (e.g. cloud placeholder not downloaded).
+            }
+            return
+        }
+
+        if url.scheme?.lowercased() == "vocabolt",
+           url.host?.lowercased() == "lookup",
+           let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+           let rawText = components.queryItems?.first(where: { $0.name == "text" })?.value {
+            let clean = String(rawText.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))
+            if !clean.isEmpty {
+                IosDeepLinkBridge.shared.onLookupUrl(text: clean)
+            }
+        }
+    }
+}
+```
+
+## `iosApp/iosApp/Info.plist`
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>VocaBolt</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>VocaBolt File</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.vocabolt.backup</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.vocabolt.ios</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>vocabolt</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>VocaBolt Notebook or Pack</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.vocabolt.backup</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>vocabolt</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+</dict>
+</plist>
+```
+
+## `iosApp/iosApp.xcodeproj/project.pbxproj`
+```text
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000080000000000000001 /* VocaBoltApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000040000000000000001 /* VocaBoltApp.swift */; };
+		A10000090000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000060000000000000001 /* Assets.xcassets */; };
+		A100000A0000000000000001 /* snapword_dict.db in Resources */ = {isa = PBXBuildFile; fileRef = A10000070000000000000001 /* snapword_dict.db */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A10000030000000000000001 /* VocaBolt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VocaBolt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000040000000000000001 /* VocaBoltApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocaBoltApp.swift; sourceTree = "<group>"; };
+		A10000050000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000060000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A10000070000000000000001 /* snapword_dict.db */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/snapword_dict.db; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A100000F0000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A100000B0000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A100000C0000000000000001 /* iosApp */,
+				A100000D0000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A100000C0000000000000001 /* iosApp */ = {
+			isa = PBXGroup;
+			children = (
+				A10000040000000000000001 /* VocaBoltApp.swift */,
+				A10000050000000000000001 /* Info.plist */,
+				A10000060000000000000001 /* Assets.xcassets */,
+				A10000070000000000000001 /* snapword_dict.db */,
+			);
+			path = iosApp;
+			sourceTree = "<group>";
+		};
+		A100000D0000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000030000000000000001 /* VocaBolt.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000020000000000000001 /* iosApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000120000000000000001 /* Build configuration list for PBXNativeTarget "iosApp" */;
+			buildPhases = (
+				A100000E0000000000000001 /* Sources */,
+				A100000F0000000000000001 /* Frameworks */,
+				A10000100000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = iosApp;
+			productName = VocaBolt;
+			productReference = A10000030000000000000001 /* VocaBolt.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = A10000110000000000000001 /* Build configuration list for PBXProject "iosApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				tr,
+				de,
+				Base,
+			);
+			mainGroup = A100000B0000000000000001;
+			productRefGroup = A100000D0000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000020000000000000001 /* iosApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000100000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000090000000000000001 /* Assets.xcassets in Resources */,
+				A100000A0000000000000001 /* snapword_dict.db in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A100000E0000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000080000000000000001 /* VocaBoltApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A10000130000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A10000140000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		A10000150000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../ui/build/bin/iosArm64/debugFramework",
+				);
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*][arch=arm64]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../ui/build/bin/iosSimulatorArm64/debugFramework",
+				);
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*][arch=x86_64]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../ui/build/bin/iosX64/debugFramework",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = iosApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					VocaBoltUi,
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.vocabolt.ios;
+				PRODUCT_NAME = VocaBolt;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A10000160000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../ui/build/bin/iosArm64/releaseFramework",
+				);
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*][arch=arm64]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../ui/build/bin/iosSimulatorArm64/releaseFramework",
+				);
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*][arch=x86_64]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../ui/build/bin/iosX64/releaseFramework",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = iosApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					VocaBoltUi,
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.vocabolt.ios;
+				PRODUCT_NAME = VocaBolt;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000110000000000000001 /* Build configuration list for PBXProject "iosApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000130000000000000001 /* Debug */,
+				A10000140000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000120000000000000001 /* Build configuration list for PBXNativeTarget "iosApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000150000000000000001 /* Debug */,
+				A10000160000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A10000010000000000000001 /* Project object */;
 }
 ```
 
@@ -25659,7 +33844,9 @@ import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.components.VbTextButton
 import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import java.time.LocalDate
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -25851,7 +34038,7 @@ private fun DesktopHomePane(
 @Composable
 private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) {
     val c = VocaTheme.colors
-    val today = LocalDate.now()
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
     val trLocale = Locale.forLanguageTag("tr-TR")
     val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
 
@@ -28094,7 +36281,9 @@ import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordStatusCounts
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import java.time.LocalDate
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -28128,7 +36317,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
             // Son 7 gün
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("Son 7 gün", style = MaterialTheme.typography.titleMedium, color = c.text)
-                val today = LocalDate.now()
+                val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
                 val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
                 val trLocale = Locale.forLanguageTag("tr-TR")
                 Row(
@@ -29858,7 +38047,7 @@ jobs:
           }
 
       - name: Run Core & Desktop Unit Tests
-        run: .\gradlew.bat :core:test :desktop:test --stacktrace
+        run: .\gradlew.bat :core:jvmTest :desktop:test --stacktrace
 
       - name: Build Packaged App & Windows Installers (MSI + EXE)
         shell: pwsh
@@ -29929,6 +38118,131 @@ jobs:
           }
 ```
 
+## `.github/workflows/ios.yml`
+```yaml
+name: ios
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "GitHub-hosted macOS runner label"
+        required: false
+        default: "macos-15"
+        type: choice
+        options:
+          - macos-15
+          - macos-15-intel
+          - macos-latest
+          - macos-26-intel
+
+jobs:
+  ipa:
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Inspect Xcode & Simulators
+        run: |
+          uname -m
+          xcodebuild -version
+          xcrun simctl list devices available | grep -i iphone | head -n 10
+
+      - name: Unpack iOS Offline Dictionary, Run Core iOS Tests & Build Static Frameworks
+        run: |
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            SIM_TARGET="IosSimulatorArm64"
+            CORE_TEST_TASK=":core:iosSimulatorArm64Test"
+            UI_TEST_TASK=":ui:iosSimulatorArm64Test"
+          else
+            SIM_TARGET="IosX64"
+            CORE_TEST_TASK=":core:iosX64Test"
+            UI_TEST_TASK=":ui:iosX64Test"
+          fi
+          echo "Host arch=$ARCH -> SIM_TARGET=$SIM_TARGET CORE_TEST_TASK=$CORE_TEST_TASK UI_TEST_TASK=$UI_TEST_TASK"
+          ./gradlew "$CORE_TEST_TASK" "$UI_TEST_TASK" :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
+
+      - name: Archive Unsigned Device IPA
+        run: |
+          rm -rf build/ios.xcarchive build/Payload build/VocaBolt.ipa
+          xcodebuild archive \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/ios.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+          test -f build/ios.xcarchive/Products/Applications/VocaBolt.app/snapword_dict.db
+          mkdir -p build/Payload
+          cp -R build/ios.xcarchive/Products/Applications/*.app build/Payload/
+          (cd build && zip -qry VocaBolt.ipa Payload)
+          ls -lh build/VocaBolt.ipa
+
+      - name: Build, Boot, Launch & Screenshot on iOS Simulator
+        run: |
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          for runtime, devs in sorted(data["devices"].items(), reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for d in devs:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      print(d["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          ')
+          SIM_ARCH=$(uname -m)
+          echo "Using simulator UDID: $SIM_UDID (arch=$SIM_ARCH)"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcodebuild build \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/simDerivedData \
+            "ARCHS=$SIM_ARCH" \
+            ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+          APP_PATH=$(find build/simDerivedData -name "VocaBolt.app" -type d | head -n 1)
+          test -n "$APP_PATH"
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+          xcrun simctl launch "$SIM_UDID" com.vocabolt.ios
+          sleep 6
+          xcrun simctl io "$SIM_UDID" screenshot build/ios-launch-screenshot.png
+          test -s build/ios-launch-screenshot.png
+          ls -lh build/ios-launch-screenshot.png
+
+      - name: Upload Unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocaBolt-ipa
+          path: build/VocaBolt.ipa
+          if-no-files-found: error
+
+      - name: Upload Simulator Launch Screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocaBolt-iOS-Screenshot
+          path: build/ios-launch-screenshot.png
+          if-no-files-found: error
+```
+
 ## `.github/workflows/main.yml`
 ```yaml
 name: Build Android APK
@@ -29970,7 +38284,17 @@ jobs:
           fi
 
       - name: Run Unit Tests, Lint, and Build Debug APK
-        run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
+        run: |
+          cat <<'EOF' > "$RUNNER_TEMP/robolectric-mirror.gradle"
+          projectsEvaluated { gradle ->
+              gradle.allprojects { proj ->
+                  proj.tasks.withType(Test).configureEach { t ->
+                      t.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+                  }
+              }
+          }
+          EOF
+          ./gradlew -I "$RUNNER_TEMP/robolectric-mirror.gradle" :core:jvmTest :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
 
       - name: Verify APK Signature
         run: |
@@ -30210,7 +38534,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-Generates KMP-ready core/src/main/kotlin/com/snapword/app/i18n/AppStrings.kt
+Generates KMP-ready core/src/commonMain/kotlin/com/snapword/app/i18n/AppStrings.kt
 and Android app/src/main/res/values{,-en,-de}/strings.xml from tools/i18n/strings.json.
 
 Usage:
@@ -30428,7 +38752,7 @@ def main() -> int:
     validate(catalog)
 
     outputs: dict[Path, str] = {
-        repo / "core/src/main/kotlin/com/snapword/app/i18n/AppStrings.kt": render_kotlin(catalog),
+        repo / "core/src/commonMain/kotlin/com/snapword/app/i18n/AppStrings.kt": render_kotlin(catalog),
         repo / "app/src/main/res/values/strings.xml": render_xml(catalog, "tr"),
         repo / "app/src/main/res/values-en/strings.xml": render_xml(catalog, "en"),
         repo / "app/src/main/res/values-de/strings.xml": render_xml(catalog, "de"),

@@ -238,7 +238,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         for (i in chars.indices.reversed()) {
             if (chars[i] < Char.MAX_VALUE) {
                 chars[i] = (chars[i].code + 1).toChar()
-                return String(chars, 0, i + 1)
+                return chars.concatToString(0, i + 1)
             }
         }
         return null

@@ -40,12 +40,14 @@ jobs:
           if [ "$ARCH" = "arm64" ]; then
             SIM_TARGET="IosSimulatorArm64"
             CORE_TEST_TASK=":core:iosSimulatorArm64Test"
+            UI_TEST_TASK=":ui:iosSimulatorArm64Test"
           else
             SIM_TARGET="IosX64"
             CORE_TEST_TASK=":core:iosX64Test"
+            UI_TEST_TASK=":ui:iosX64Test"
           fi
-          echo "Host arch=$ARCH -> SIM_TARGET=$SIM_TARGET CORE_TEST_TASK=$CORE_TEST_TASK"
-          ./gradlew "$CORE_TEST_TASK" :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
+          echo "Host arch=$ARCH -> SIM_TARGET=$SIM_TARGET CORE_TEST_TASK=$CORE_TEST_TASK UI_TEST_TASK=$UI_TEST_TASK"
+          ./gradlew "$CORE_TEST_TASK" "$UI_TEST_TASK" :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
 
       - name: Archive Unsigned Device IPA
         run: |

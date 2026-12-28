@@ -1,0 +1,653 @@
+package com.vocabolt.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.study.Question
+import com.snapword.app.domain.study.QuestionKind
+import com.snapword.app.domain.study.Verdict
+import com.snapword.app.ui.screens.DailySessionUiState
+import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbBanner
+import com.vocabolt.ui.components.VbPrimaryButton
+import com.vocabolt.ui.components.VbSearchField
+import com.vocabolt.ui.components.VbSecondaryButton
+import com.vocabolt.ui.components.VbSectionCard
+import com.vocabolt.ui.components.VbSevenDayChart
+import com.vocabolt.ui.components.VbTextButton
+import com.vocabolt.ui.theme.VocaTheme
+
+@Composable
+fun TodayScreen(
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val sessionActive by host.sessionActive.collectAsState()
+    val sessionState by host.sessionState.collectAsState()
+    if (sessionActive) {
+        ActiveSessionView(
+            state = sessionState,
+            host = host,
+            modifier = modifier
+        )
+    } else {
+        TodayDashboard(
+            host = host,
+            modifier = modifier
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TodayDashboard(
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val stats by host.stats.collectAsState()
+    val statusCounts by host.statusCounts.collectAsState()
+    val sessionCounts by host.sessionCounts.collectAsState()
+    var quickQuery by remember { mutableStateOf("") }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        VbSearchField(
+            value = quickQuery,
+            onValueChange = { quickQuery = it },
+            placeholder = s.actionSearch,
+            onSubmit = {
+                val q = quickQuery.trim()
+                if (q.isNotEmpty()) {
+                    host.openLookup(q)
+                    quickQuery = ""
+                }
+            }
+        )
+
+        VbSecondaryButton(
+            text = "Yapıştır ve çevir",
+            onClick = { host.pasteAndTranslate() },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        VbSectionCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = s.tabToday,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = c.dim,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (sessionCounts.total > 0) {
+                            "${sessionCounts.total} kelime · ~${sessionCounts.minutes} dk"
+                        } else {
+                            "Bugünlük hazır"
+                        },
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = c.text
+                    )
+                }
+                if (stats.streak > 0) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(c.accent.copy(alpha = 0.16f))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.LocalFireDepartment,
+                            contentDescription = null,
+                            tint = c.accentText,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "${stats.streak}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = c.accentText,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                MiniStatPill(label = s.statusQueued, value = sessionCounts.reviews.toString(), accent = true, modifier = Modifier.weight(1f))
+                MiniStatPill(label = "Yeni", value = sessionCounts.fresh.toString(), accent = false, modifier = Modifier.weight(1f))
+                MiniStatPill(label = "Bugün", value = "${stats.todayCount}/${stats.dailyGoal}", accent = false, modifier = Modifier.weight(1f))
+            }
+
+            val goalFraction = (stats.todayCount.toFloat() / stats.dailyGoal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+            LinearProgressIndicator(
+                progress = { goalFraction },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
+                color = c.accent,
+                trackColor = c.line
+            )
+
+            VbPrimaryButton(
+                text = s.actionStartStudy,
+                onClick = { host.startDailySession() },
+                enabled = statusCounts.total > 0,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (statusCounts.total == 0) {
+                Text(
+                    text = "Başlamak için yukarıdan kelime ara veya yapıştır.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim
+                )
+            }
+        }
+
+        VbSectionCard {
+            Text(
+                text = s.tabLibrary,
+                style = MaterialTheme.typography.titleMedium,
+                color = c.text
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                StatusTile(label = s.statusQueued, count = statusCounts.queued, dotColor = c.accent)
+                StatusTile(label = s.statusLearning, count = statusCounts.learning, dotColor = c.dim)
+                StatusTile(label = s.statusLearned, count = statusCounts.learned, dotColor = c.ok)
+                StatusTile(label = s.statusPaused, count = statusCounts.paused, dotColor = c.dim.copy(alpha = 0.45f))
+            }
+        }
+
+        if (stats.last7Days.isNotEmpty()) {
+            VbSectionCard {
+                Text(
+                    text = "Son 7 gün",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.text
+                )
+                VbSevenDayChart(days = stats.last7Days)
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(c.panel)
+                .border(1.dp, c.line, RoundedCornerShape(12.dp))
+                .clickable { host.openManualLookup() }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(Icons.Rounded.ContentPaste, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
+            Text(
+                text = s.actionQuickLookup,
+                style = MaterialTheme.typography.labelLarge,
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun MiniStatPill(label: String, value: String, accent: Boolean, modifier: Modifier = Modifier) {
+    val c = VocaTheme.colors
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(c.raised)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = if (accent) c.accentText else c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = c.dim,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun StatusTile(label: String, count: Int, dotColor: Color) {
+    val c = VocaTheme.colors
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(c.raised)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(dotColor))
+        Text(
+            text = "$label: $count",
+            style = MaterialTheme.typography.labelMedium,
+            color = c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun ActiveSessionView(
+    state: DailySessionUiState,
+    host: VocaIosHost,
+    modifier: Modifier = Modifier
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = { host.exitSession() }) {
+                Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.text)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                val progress = if (state.planned > 0) (state.completed.toFloat() / state.planned.toFloat()).coerceIn(0f, 1f) else 0f
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
+                    color = c.accent,
+                    trackColor = c.line
+                )
+            }
+            Text(
+                text = "${state.completed}/${state.planned}",
+                style = MaterialTheme.typography.labelMedium,
+                color = c.dim,
+                maxLines = 1
+            )
+        }
+
+        if (!state.packName.isNullOrBlank()) {
+            VbBanner(
+                text = if (state.practiceMode) "${state.packName} · ${s.actionPracticeAnyway}" else state.packName,
+                dotColor = if (state.practiceMode) c.dim else c.accent
+            )
+        }
+
+        when {
+            state.loading -> {
+                Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = c.accent)
+                }
+            }
+            state.error != null -> {
+                VbSectionCard {
+                    Text(text = state.error, style = MaterialTheme.typography.bodyMedium, color = c.bad)
+                    VbPrimaryButton(text = s.actionClose, onClick = { host.exitSession() }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+            state.finished -> {
+                SessionSummaryCard(state = state, onClose = { host.exitSession() })
+            }
+            state.question != null -> {
+                QuestionCard(
+                    question = state.question,
+                    state = state,
+                    host = host
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionSummaryCard(
+    state: DailySessionUiState,
+    onClose: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    VbSectionCard {
+        Text(
+            text = "Oturum tamamlandı",
+            style = MaterialTheme.typography.headlineMedium,
+            color = c.text
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            MiniStatPill(label = "Tamamlanan", value = state.completed.toString(), accent = true, modifier = Modifier.weight(1f))
+            MiniStatPill(label = "İlk deneme", value = state.firstTryCorrect.toString(), accent = false, modifier = Modifier.weight(1f))
+            MiniStatPill(label = "Yeni", value = state.newWords.toString(), accent = false, modifier = Modifier.weight(1f))
+        }
+        if (state.struggled.isNotEmpty()) {
+            HorizontalDivider(color = c.line)
+            Text(text = "Zorlanılanlar", style = MaterialTheme.typography.titleSmall, color = c.dim)
+            state.struggled.forEach { w ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(w.word, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = c.text)
+                    Text(w.turkish, style = MaterialTheme.typography.bodyMedium, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        VbPrimaryButton(text = s.actionClose, onClick = onClose, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun QuestionCard(
+    question: Question,
+    state: DailySessionUiState,
+    host: VocaIosHost
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val entry = question.entry
+    var typed by remember(state.questionSeq) { mutableStateOf("") }
+
+    LaunchedEffect(state.questionSeq, state.verdict) {
+        if (state.verdict != null && question.kind == QuestionKind.WORD_CHOICE) {
+            // Keep UI clean; auto-speak is handled inside controller if desired.
+        }
+    }
+
+    VbSectionCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (state.isNew) {
+                    Text(
+                        text = "Yeni",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.accentText
+                    )
+                }
+                val prompt = when (question.kind) {
+                    QuestionKind.MEANING_CHOICE, QuestionKind.SELF -> entry.word
+                    QuestionKind.WORD_CHOICE, QuestionKind.TYPE_WORD -> entry.turkish
+                    QuestionKind.CLOZE_CHOICE, QuestionKind.TYPE_CLOZE -> question.cloze?.masked ?: entry.word
+                }
+                Text(
+                    text = prompt,
+                    style = if (question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE) {
+                        MaterialTheme.typography.headlineSmall
+                    } else {
+                        MaterialTheme.typography.headlineLarge
+                    },
+                    color = c.text
+                )
+                if ((question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE) &&
+                    !question.cloze?.translation.isNullOrBlank()
+                ) {
+                    Text(
+                        text = question.cloze?.translation.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                } else if (question.kind == QuestionKind.MEANING_CHOICE && entry.phonetic.isNotBlank()) {
+                    Text(text = entry.phonetic, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+            }
+            if (question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF) {
+                IconButton(onClick = { host.speak(entry.word) }) {
+                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                }
+            }
+        }
+
+        if (question.kind.isChoice) {
+            Spacer(Modifier.height(4.dp))
+            question.options.forEach { option ->
+                val chosen = state.answer == option
+                val isCorrect = option == question.correctOption
+                val revealed = state.verdict != null
+                val bg = when {
+                    revealed && isCorrect -> c.okSoft
+                    revealed && chosen && !isCorrect -> c.badSoft
+                    else -> c.raised
+                }
+                val border = when {
+                    revealed && isCorrect -> c.ok
+                    revealed && chosen && !isCorrect -> c.bad
+                    else -> c.line
+                }
+                val fg = when {
+                    revealed && isCorrect -> c.ok
+                    revealed && chosen && !isCorrect -> c.bad
+                    else -> c.text
+                }
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !revealed) { host.sessionChoose(option) },
+                    shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                    color = bg,
+                    border = BorderStroke(1.dp, border)
+                ) {
+                    Text(
+                        text = option,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        color = fg,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                    )
+                }
+            }
+        } else if (question.kind.isTyped) {
+            if (state.hintShown) {
+                val hintWord = question.accepted.firstOrNull() ?: entry.word
+                val masked = if (hintWord.length <= 2) hintWord else "${hintWord.take(2)}${"_".repeat((hintWord.length - 2).coerceAtMost(8))}"
+                Text(text = "İpucu: $masked", style = MaterialTheme.typography.bodySmall, color = c.accentText)
+            }
+            OutlinedTextField(
+                value = typed,
+                onValueChange = { typed = it },
+                enabled = state.verdict == null,
+                singleLine = true,
+                placeholder = { Text("Cevabı yaz…") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = {
+                    if (typed.isNotBlank()) host.sessionSubmitTyped(typed)
+                }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = c.accent,
+                    unfocusedBorderColor = c.line,
+                    focusedTextColor = c.text,
+                    unfocusedTextColor = c.text
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (state.verdict == null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    VbSecondaryButton(text = "İpucu", onClick = { host.sessionShowHint() })
+                    VbPrimaryButton(
+                        text = "Kontrol et",
+                        onClick = { host.sessionSubmitTyped(typed) },
+                        enabled = typed.isNotBlank(),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        } else if (question.kind == QuestionKind.SELF) {
+            if (!state.revealed) {
+                VbPrimaryButton(
+                    text = "Anlamı göster",
+                    onClick = { host.sessionReveal() },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                HorizontalDivider(color = c.line)
+                Text(
+                    text = entry.turkish,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = c.accentText
+                )
+                if (entry.exampleEn.isNotBlank()) {
+                    Text(text = entry.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                }
+                if (entry.exampleTr.isNotBlank()) {
+                    Text(text = entry.exampleTr, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    VbSecondaryButton(
+                        text = "Hatırlamadım",
+                        onClick = { host.sessionSelfGrade(false) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    VbPrimaryButton(
+                        text = "Hatırladım",
+                        onClick = { host.sessionSelfGrade(true) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        if (state.verdict == null && question.kind != QuestionKind.SELF) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                VbTextButton(text = "Bilmiyorum", onClick = { host.sessionDontKnow() })
+                if (state.isNew) {
+                    VbTextButton(text = "Zaten biliyorum", onClick = { host.sessionAlreadyKnowIt() }, accent = true)
+                }
+            }
+        }
+
+        val verdict = state.verdict
+        if (verdict != null && question.kind != QuestionKind.SELF) {
+            HorizontalDivider(color = c.line)
+            val verdictColor = when (verdict) {
+                Verdict.CORRECT -> c.ok
+                Verdict.TYPO -> c.accentText
+                Verdict.WRONG -> c.bad
+            }
+            val verdictLabel = when (verdict) {
+                Verdict.CORRECT -> "Doğru"
+                Verdict.TYPO -> "Küçük yazım hatası — Doğru sayıldı"
+                Verdict.WRONG -> "Yanlış"
+            }
+            Text(text = verdictLabel, style = MaterialTheme.typography.titleMedium, color = verdictColor)
+            Text(
+                text = "${entry.word} — ${entry.turkish}",
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = c.text
+            )
+            if (entry.exampleEn.isNotBlank()) {
+                Text(text = entry.exampleEn, style = MaterialTheme.typography.bodySmall, color = c.dim)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (verdict == Verdict.WRONG && question.kind.isTyped && state.answer.isNotBlank()) {
+                    VbSecondaryButton(text = "Doğru say", onClick = { host.sessionAcceptAnyway() })
+                }
+                Spacer(Modifier.weight(1f))
+                VbPrimaryButton(text = "Devam", onClick = { host.sessionNext() })
+            }
+        }
+    }
+}

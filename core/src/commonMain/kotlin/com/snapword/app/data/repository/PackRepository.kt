@@ -31,7 +31,7 @@ class PackRepository(
 ) {
     fun observePackReviewDays(): Flow<List<String>> = store.observePackReviewDays()
 
-    fun observePackSummaries(nowProvider: () -> Long = System::currentTimeMillis): Flow<List<PackSummary>> =
+    fun observePackSummaries(nowProvider: () -> Long = { nowMillis() }): Flow<List<PackSummary>> =
         combine(store.observePacks(), store.observeAllPackWords()) { packs, allWords ->
             val now = nowProvider()
             val byPack = allWords.groupBy { it.packId }

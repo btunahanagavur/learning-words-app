@@ -1,0 +1,654 @@
+package com.vocabolt.ui
+
+import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.repository.PackRepository
+import com.snapword.app.data.repository.TranslationPipeline
+import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.AppLanguage
+import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.Pack
+import com.snapword.app.domain.PackImportPreview
+import com.snapword.app.domain.PackLine
+import com.snapword.app.domain.PackSummary
+import com.snapword.app.domain.PackTextParser
+import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.SortMode
+import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.VocaboltFile
+import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.i18n.stringsFor
+import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.nowMillis
+import com.snapword.app.ui.popup.LookupController
+import com.snapword.app.ui.popup.LookupUiState
+import com.snapword.app.ui.screens.DailySessionController
+import com.snapword.app.ui.screens.DailySessionUiState
+import com.snapword.app.ui.screens.SessionConfig
+import com.vocabolt.ui.data.IosDatabase
+import com.vocabolt.ui.data.IosOfflineDictionary
+import com.vocabolt.ui.data.defaultIosDatabasePath
+import com.vocabolt.ui.platform.IosBackupService
+import com.vocabolt.ui.platform.IosClipboard
+import com.vocabolt.ui.platform.IosPrefsStore
+import com.vocabolt.ui.platform.IosReminderScheduler
+import com.vocabolt.ui.platform.IosSecretStore
+import com.vocabolt.ui.platform.IosSettings
+import com.vocabolt.ui.platform.IosSpeaker
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
+
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalForeignApi::class)
+class IosAppController : VocaIosHost {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val db = IosDatabase(defaultIosDatabasePath())
+    private val dictionary = IosOfflineDictionary()
+    private val secretStore = IosSecretStore()
+    private val prefs = IosPrefsStore(secretStore)
+    private val speaker = IosSpeaker { prefs.settings.value.speechRate }
+    private val reminderScheduler = IosReminderScheduler()
+
+    private val packRepository = PackRepository(store = db, txRunner = db)
+    private val wordRepository = WordRepository(
+        store = db,
+        txRunner = db,
+        extraStreakDaysFlow = packRepository.observePackReviewDays()
+    )
+    private val backupService = IosBackupService(wordRepository, packRepository, prefs)
+
+    override val dictMeta: DictMeta = dictionary.getMeta()
+
+    private val pipeline = TranslationPipeline(
+        repository = wordRepository,
+        offlineLookup = { q -> dictionary.lookup(q) },
+        apiKeyProvider = { prefs.getApiKey() },
+        modelProvider = { prefs.getModel() },
+        onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+        turkishCandidates = { q -> dictionary.turkishCandidates(q) },
+        spellSuggestions = { q -> dictionary.spellSuggestions(q) }
+    )
+
+    private val lookupController = LookupController(
+        scope = scope,
+        repository = wordRepository,
+        pipeline = pipeline,
+        autoSaveProvider = { prefs.settings.value.autoSave }
+    )
+
+    private val sessionController = DailySessionController(
+        scope = scope,
+        repository = wordRepository,
+        config = {
+            val s = prefs.settings.value
+            SessionConfig(
+                size = s.sessionSize,
+                dailyNewLimit = s.dailyNewLimit,
+                typingEnabled = s.typingQuestions
+            )
+        },
+        autoStart = false
+    )
+
+    override val settings: StateFlow<IosUiSettings> = prefs.settings
+        .map { it.toUi() }
+        .stateIn(scope, SharingStarted.Eagerly, prefs.settings.value.toUi())
+
+    override val stats: StateFlow<DashboardStats> = prefs.settings
+        .map { it.dailyGoal }
+        .flatMapLatest { goal -> wordRepository.observeDashboardStats(goal) }
+        .stateIn(scope, SharingStarted.Eagerly, DashboardStats(dailyGoal = prefs.settings.value.dailyGoal))
+
+    override val statusCounts: StateFlow<WordStatusCounts> = wordRepository
+        .observeStatusCounts()
+        .stateIn(scope, SharingStarted.Eagerly, WordStatusCounts())
+
+    override val sessionCounts: StateFlow<SessionCounts> = prefs.settings
+        .map { it.sessionSize to it.dailyNewLimit }
+        .flatMapLatest { (size, newLimit) -> wordRepository.observeSessionCounts(size, newLimit) }
+        .stateIn(scope, SharingStarted.Eagerly, SessionCounts())
+
+    override val allWords: StateFlow<List<WordEntry>> = wordRepository
+        .observeAllWords()
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    override val packSummaries: StateFlow<List<PackSummary>> = packRepository
+        .observePackSummaries()
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    override val sessionState: StateFlow<DailySessionUiState> = sessionController.state
+    override val lookupState: StateFlow<LookupUiState> = lookupController.state
+
+    private val _lookupSheetOpen = MutableStateFlow(false)
+    override val lookupSheetOpen: StateFlow<Boolean> = _lookupSheetOpen.asStateFlow()
+
+    private val _toastMessage = MutableStateFlow<String?>(null)
+    override val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
+
+    private val _pendingPackFile = MutableStateFlow<VocaboltFile.PackFile?>(null)
+    override val pendingPackFile: StateFlow<VocaboltFile.PackFile?> = _pendingPackFile.asStateFlow()
+
+    private val _pendingDuplicatePack = MutableStateFlow<Pair<Pack, VocaboltFile.PackFile>?>(null)
+    override val pendingDuplicatePack: StateFlow<Pair<Pack, VocaboltFile.PackFile>?> = _pendingDuplicatePack.asStateFlow()
+
+    private val _sessionActive = MutableStateFlow(false)
+    override val sessionActive: StateFlow<Boolean> = _sessionActive.asStateFlow()
+
+    private val _selectedTab = MutableStateFlow(IosTab.TODAY)
+    override val selectedTab: StateFlow<IosTab> = _selectedTab.asStateFlow()
+
+    init {
+        println("VOCABOLT_IOS_BOOT fts4=${db.ftsAvailable} dictEntries=${dictMeta.entryCount} dictErr=${dictMeta.error}")
+        scope.launch(ioDispatcher) {
+            backupService.maybeRunWeeklyAutoBackup()
+        }
+    }
+
+    override fun selectTab(tab: IosTab) {
+        _selectedTab.value = tab
+    }
+
+    override fun clearToast() {
+        _toastMessage.value = null
+    }
+
+    override fun showToast(msg: String) {
+        _toastMessage.value = msg
+    }
+
+    // --- Deep links ---
+
+    fun handleLookupUrl(rawText: String) {
+        val clean = rawText.trim().take(500)
+        if (clean.isEmpty()) return
+        _selectedTab.value = IosTab.TODAY
+        _lookupSheetOpen.value = true
+        lookupController.startWithText(clean)
+    }
+
+    fun handleIncomingFile(path: String) {
+        scope.launch {
+            val isTempCopy = path.startsWith(NSTemporaryDirectory())
+            try {
+                val bytes = backupService.readFileBytes(path)
+                val fileName = path.substringAfterLast('/').substringAfter('_').ifBlank { "import.vocabolt" }
+                importDecodedBytes(fileName, bytes)
+            } catch (t: Throwable) {
+                showToast(t.message ?: "Dosya açılamadı.")
+            } finally {
+                if (isTempCopy) {
+                    NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+                }
+            }
+        }
+    }
+
+    private suspend fun importDecodedBytes(fileName: String, bytes: ByteArray) {
+        val decoded = try {
+            PackTextParser.decodePackBytes(bytes)
+        } catch (t: Throwable) {
+            showToast(t.message ?: "Dosya okunamadı.")
+            return
+        }
+        val trimmed = decoded.trimStart()
+        val parsedFile = try {
+            if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+                BackupManager.parseVocaboltFile(decoded)
+            } else {
+                null
+            }
+        } catch (e: IllegalArgumentException) {
+            showToast(e.message ?: "Geçersiz dosya biçimi.")
+            return
+        }
+
+        when (parsedFile) {
+            is VocaboltFile.NotebookFile -> {
+                backupService.takeSafetyBackup("import-oncesi")
+                val stats = wordRepository.importBackup(parsedFile.backup)
+                val packCount = packRepository.importPacksFromBackup(parsedFile.backup.packs)
+                showToast("Defter aktarıldı: +${stats.added} yeni, ${stats.updated} güncelleme, $packCount paket.")
+            }
+            is VocaboltFile.PackFile -> {
+                routeIncomingPack(parsedFile)
+            }
+            null -> {
+                val lines = PackTextParser.parse(decoded)
+                if (lines.isEmpty()) {
+                    showToast("Dosyada kelime bulunamadı.")
+                    return
+                }
+                val packName = fileName.substringBeforeLast('.').ifBlank { "Yeni Paket" }
+                routeIncomingPack(
+                    VocaboltFile.PackFile(
+                        name = packName,
+                        srcLang = "en",
+                        dstLang = "tr",
+                        words = lines
+                    )
+                )
+            }
+        }
+    }
+
+    private suspend fun routeIncomingPack(packFile: VocaboltFile.PackFile) {
+        val existing = packRepository.findPackByName(packFile.name)
+        if (existing != null) {
+            _pendingDuplicatePack.value = existing to packFile
+        } else {
+            _pendingPackFile.value = packFile
+            _selectedTab.value = IosTab.PACKS
+        }
+    }
+
+    // --- Lookup & Clipboard ---
+
+    override fun openManualLookup(note: String?) {
+        _lookupSheetOpen.value = true
+        lookupController.openManualSearch(note)
+    }
+
+    override fun openLookup(query: String) {
+        val clean = query.trim().take(500)
+        if (clean.isEmpty()) {
+            openManualLookup()
+            return
+        }
+        _lookupSheetOpen.value = true
+        lookupController.startWithText(clean)
+    }
+
+    override fun pasteAndTranslate() {
+        val clip = IosClipboard.readTextOnUserTap().take(500)
+        if (clip.isBlank()) {
+            openManualLookup("Pano boş.")
+        } else {
+            _lookupSheetOpen.value = true
+            lookupController.startWithText(clip)
+        }
+    }
+
+    override fun closeLookup() {
+        _lookupSheetOpen.value = false
+    }
+
+    override fun lookupSubmitManual(query: String) {
+        lookupController.submitManualQuery(query.trim().take(500))
+    }
+
+    override fun lookupSelectWord(word: String) {
+        lookupController.selectWordFromMessage(word)
+    }
+
+    override fun lookupSelectCandidate(word: String) {
+        lookupController.selectCandidate(word)
+    }
+
+    override fun lookupTranslateSentence() {
+        lookupController.translateWholeMessage()
+    }
+
+    override fun lookupRefresh() {
+        lookupController.refreshCurrent()
+    }
+
+    override fun lookupRetry() {
+        lookupController.retryCurrent()
+    }
+
+    override fun lookupSaveManual() {
+        lookupController.saveManual()
+        showToast("Deftere kaydedildi.")
+    }
+
+    override fun lookupUndo() {
+        lookupController.undo()
+        showToast("Geri alındı.")
+    }
+
+    override fun speak(text: String) {
+        speaker.speak(text)
+    }
+
+    override fun copyToClipboard(text: String) {
+        IosClipboard.copyText(text)
+        showToast("Kopyalandı.")
+    }
+
+    // --- Study session ---
+
+    override fun startDailySession() {
+        _selectedTab.value = IosTab.TODAY
+        _sessionActive.value = true
+        sessionController.start()
+    }
+
+    override fun startSelectedSession(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        _selectedTab.value = IosTab.TODAY
+        _sessionActive.value = true
+        sessionController.startSelected(ids)
+    }
+
+    override fun startPackSession(packId: Long, packName: String, roundSize: Int, practiceMode: Boolean) {
+        _selectedTab.value = IosTab.TODAY
+        _sessionActive.value = true
+        sessionController.startPack(
+            packRepository = packRepository,
+            packId = packId,
+            packName = packName,
+            roundSize = roundSize,
+            practiceMode = practiceMode
+        )
+    }
+
+    override fun exitSession() {
+        scope.launch {
+            sessionController.flushPendingReviewDirect()
+            _sessionActive.value = false
+        }
+    }
+
+    override fun sessionChoose(option: String) = sessionController.choose(option)
+    override fun sessionSubmitTyped(text: String) = sessionController.submitTyped(text)
+    override fun sessionShowHint() = sessionController.showHint()
+    override fun sessionReveal() = sessionController.reveal()
+    override fun sessionSelfGrade(knew: Boolean) = sessionController.selfGrade(knew)
+    override fun sessionDontKnow() = sessionController.dontKnow()
+    override fun sessionAlreadyKnowIt() = sessionController.alreadyKnowIt()
+    override fun sessionAcceptAnyway() = sessionController.acceptAnyway()
+    override fun sessionNext() = sessionController.next()
+
+    // --- Library ---
+
+    override fun addOrUpdateWord(entry: WordEntry) {
+        scope.launch {
+            if (entry.id > 0L) {
+                wordRepository.updateWordContent(entry)
+                showToast("Kelime güncellendi.")
+            } else {
+                val now = nowMillis()
+                wordRepository.upsertWord(
+                    entry = entry.copy(createdAt = now, updatedAt = now, dueAt = now, enrichState = WordEntry.ENRICH_DONE),
+                    overwriteContent = true,
+                    incrementLookup = false
+                )
+                showToast("Kelime eklendi.")
+            }
+        }
+    }
+
+    override fun deleteWords(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            wordRepository.deleteWords(ids)
+            showToast("${ids.size} kelime silindi.")
+        }
+    }
+
+    override fun requeueWords(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            wordRepository.requeueWords(ids)
+            showToast("${ids.size} kelime sıraya alındı.")
+        }
+    }
+
+    override fun markWordsLearned(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            wordRepository.markWordsLearned(ids)
+            showToast("${ids.size} kelime öğrenildi işaretlendi.")
+        }
+    }
+
+    override fun pauseWords(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            wordRepository.pauseWords(ids)
+            showToast("${ids.size} kelime duraklatıldı.")
+        }
+    }
+
+    override fun addTagToWords(ids: Collection<Long>, tag: String) {
+        if (ids.isEmpty() || tag.isBlank()) return
+        scope.launch {
+            wordRepository.addTagToWords(ids, tag)
+        }
+    }
+
+    override fun createPackFromWords(name: String, entries: List<WordEntry>) {
+        if (entries.isEmpty()) return
+        scope.launch {
+            packRepository.createPackFromNotebookWords(name, entries)
+            showToast("\"$name\" paketi oluşturuldu.")
+            _selectedTab.value = IosTab.PACKS
+        }
+    }
+
+    // --- Packs ---
+
+    override fun observePackWords(packId: Long): Flow<List<PackWord>> = packRepository.observePackWords(packId)
+
+    override suspend fun buildPackPreview(raw: String): PackImportPreview = withContext(ioDispatcher) {
+        val lines = PackTextParser.parse(raw)
+        PackTextParser.buildPreview(lines) { word -> dictionary.lookup(word) }
+    }
+
+    override suspend fun fillMissingWithGemini(words: List<String>): Result<Map<String, PackLine>> =
+        runCatching {
+            GeminiTranslator.translateBatch(
+                words = words,
+                apiKey = prefs.getApiKey(),
+                model = prefs.getModel()
+            )
+        }
+
+    override suspend fun savePackFromPreview(name: String, preview: PackImportPreview, targetPackId: Long?) {
+        if (targetPackId != null) {
+            val added = packRepository.addWordsToPack(targetPackId, preview.items)
+            showToast("$added kelime eklendi.")
+        } else {
+            packRepository.createPackWithPreview(name, preview.items)
+            showToast("\"$name\" kaydedildi.")
+        }
+    }
+
+    override fun renamePack(packId: Long, newName: String) {
+        scope.launch { packRepository.renamePack(packId, newName) }
+    }
+
+    override fun deletePack(packId: Long) {
+        scope.launch {
+            packRepository.deletePack(packId)
+            showToast("Paket silindi.")
+        }
+    }
+
+    override fun resetPackProgress(packId: Long) {
+        scope.launch {
+            packRepository.resetProgress(packId)
+            showToast("Paket ilerlemesi sıfırlandı.")
+        }
+    }
+
+    override fun sharePack(packId: Long) {
+        scope.launch {
+            val pack = packRepository.getPackById(packId) ?: return@launch
+            val content = packRepository.exportPackVocabolt(packId)
+            val safe = pack.name.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank { "paket" }
+            backupService.shareTextAsFile("$safe.vocabolt", content)
+        }
+    }
+
+    override fun copyPackWordToNotebook(packWord: PackWord) {
+        copyPackToNotebook(listOf(packWord))
+    }
+
+    override fun copyPackToNotebook(packWords: List<PackWord>) {
+        if (packWords.isEmpty()) return
+        scope.launch {
+            val added = packRepository.copyWordsToNotebook(packWords, wordRepository)
+            showToast("$added kelime deftere eklendi.")
+        }
+    }
+
+    override fun consumePendingPackFile() {
+        _pendingPackFile.value = null
+    }
+
+    override fun resolveDuplicatePack(updateExisting: Boolean) {
+        val pair = _pendingDuplicatePack.value ?: return
+        _pendingDuplicatePack.value = null
+        val (existing, incoming) = pair
+        scope.launch {
+            if (updateExisting) {
+                val (added, updated) = packRepository.updatePackPreservingProgress(existing.id, incoming.words)
+                showToast("\"${existing.name}\" güncellendi: +$added yeni, $updated güncelleme.")
+                _selectedTab.value = IosTab.PACKS
+            } else {
+                _pendingPackFile.value = incoming.copy(name = "${incoming.name} (2)")
+                _selectedTab.value = IosTab.PACKS
+            }
+        }
+    }
+
+    override fun dismissDuplicatePack() {
+        _pendingDuplicatePack.value = null
+    }
+
+    override fun pickImportFile() {
+        backupService.pickDocument(
+            onPicked = { fileName, bytes ->
+                scope.launch { importDecodedBytes(fileName, bytes) }
+            },
+            onError = { msg -> showToast(msg) }
+        )
+    }
+
+    override fun pickPackFileForPreview(onText: (fileName: String, text: String) -> Unit) {
+        backupService.pickDocument(
+            onPicked = { fileName, bytes ->
+                scope.launch {
+                    val decoded = runCatching { PackTextParser.decodePackBytes(bytes) }
+                        .getOrElse {
+                            showToast(it.message ?: "Dosya okunamadı.")
+                            return@launch
+                        }
+                    onText(fileName, decoded)
+                }
+            },
+            onError = { msg -> showToast(msg) }
+        )
+    }
+
+    override fun exportNotebook() {
+        scope.launch {
+            val content = backupService.buildNotebookVocabolt()
+            backupService.shareTextAsFile("vocabolt-defter.vocabolt", content)
+        }
+    }
+
+    override fun saveBackupCopy() {
+        scope.launch {
+            val content = backupService.buildNotebookVocabolt()
+            backupService.shareTextAsFile("vocabolt-yedek.vocabolt", content)
+        }
+    }
+
+    override fun runBackupNow() {
+        scope.launch {
+            val ok = backupService.runAutoBackupNow()
+            showToast(if (ok) "Yedek Dosyalar/VocaBolt klasörüne kaydedildi." else "Yedeklenecek veri yok.")
+        }
+    }
+
+    // --- Settings ---
+
+    override fun getApiKey(): String = prefs.getApiKey()
+    override fun setApiKey(key: String): Boolean = prefs.setApiKey(key)
+
+    override fun testGeminiConnection(key: String, model: String, onResult: (Result<String>) -> Unit) {
+        scope.launch {
+            val res = runCatching { GeminiTranslator.testConnection(key, model) }
+            onResult(res)
+        }
+    }
+
+    override fun setModel(model: String) = prefs.setModel(model)
+    override fun setOnlineEnrichment(v: Boolean) = prefs.setOnlineEnrichment(v)
+    override fun setAutoSave(v: Boolean) = prefs.setAutoSave(v)
+    override fun setAutoSpeak(v: Boolean) = prefs.setAutoSpeak(v)
+    override fun setSortMode(mode: SortMode) = prefs.setSortMode(mode)
+    override fun setSpeechRate(rate: Float) = prefs.setSpeechRate(rate)
+    override fun setThemeMode(mode: ThemeMode) = prefs.setThemeMode(mode)
+    override fun setAppLanguage(lang: AppLanguage) = prefs.setAppLanguage(lang)
+    override fun setDailyGoal(goal: Int) = prefs.setDailyGoal(goal)
+    override fun setSessionSize(size: Int) = prefs.setSessionSize(size)
+    override fun setDailyNewLimit(limit: Int) = prefs.setDailyNewLimit(limit)
+    override fun setTypingQuestions(v: Boolean) = prefs.setTypingQuestions(v)
+    override fun setPackRoundSize(size: Int) = prefs.setPackRoundSize(size)
+
+    override fun setReminderEnabled(v: Boolean) {
+        prefs.setReminderEnabled(v)
+        syncReminder()
+    }
+
+    override fun setReminderHour(hour: Int) {
+        prefs.setReminderHour(hour)
+        syncReminder()
+    }
+
+    private fun syncReminder() {
+        val s = prefs.settings.value
+        val strings = stringsFor(s.appLanguage)
+        reminderScheduler.sync(
+            enabled = s.reminderEnabled,
+            hour = s.reminderHour,
+            title = "VocaBolt",
+            body = strings.tabToday,
+            onDenied = {
+                prefs.setReminderEnabled(false)
+                showToast("Bildirim izni verilmedi.")
+            }
+        )
+    }
+
+    private fun IosSettings.toUi(): IosUiSettings = IosUiSettings(
+        hasApiKey = hasApiKey,
+        model = model,
+        onlineEnrichment = onlineEnrichment,
+        autoSave = autoSave,
+        autoSpeak = autoSpeak,
+        sortMode = sortMode,
+        speechRate = speechRate,
+        themeMode = themeMode,
+        appLanguage = appLanguage,
+        dailyGoal = dailyGoal,
+        sessionSize = sessionSize,
+        dailyNewLimit = dailyNewLimit,
+        typingQuestions = typingQuestions,
+        packRoundSize = packRoundSize,
+        reminderEnabled = reminderEnabled,
+        reminderHour = reminderHour,
+        lastAutoBackupAt = lastAutoBackupAt
+    )
+}

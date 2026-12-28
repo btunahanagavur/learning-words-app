@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates KMP-ready core/src/main/kotlin/com/snapword/app/i18n/AppStrings.kt
+Generates KMP-ready core/src/commonMain/kotlin/com/snapword/app/i18n/AppStrings.kt
 and Android app/src/main/res/values{,-en,-de}/strings.xml from tools/i18n/strings.json.
 
 Usage:
@@ -218,7 +218,7 @@ def main() -> int:
     validate(catalog)
 
     outputs: dict[Path, str] = {
-        repo / "core/src/main/kotlin/com/snapword/app/i18n/AppStrings.kt": render_kotlin(catalog),
+        repo / "core/src/commonMain/kotlin/com/snapword/app/i18n/AppStrings.kt": render_kotlin(catalog),
         repo / "app/src/main/res/values/strings.xml": render_xml(catalog, "tr"),
         repo / "app/src/main/res/values-en/strings.xml": render_xml(catalog, "en"),
         repo / "app/src/main/res/values-de/strings.xml": render_xml(catalog, "de"),

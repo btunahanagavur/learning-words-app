@@ -28,7 +28,24 @@ struct VocaBoltApp: App {
             defer {
                 if scoped { url.stopAccessingSecurityScopedResource() }
             }
-            IosDeepLinkBridge.shared.onFileUrl(path: url.path)
+            let maxBytes = 6 * 1024 * 1024
+            if let values = try? url.resourceValues(forKeys: [.fileSizeKey]),
+               let fileSize = values.fileSize,
+               fileSize > maxBytes {
+                return
+            }
+            let safeName = url.lastPathComponent.isEmpty ? "import.vocabolt" : url.lastPathComponent
+            let dst = FileManager.default.temporaryDirectory
+                .appendingPathComponent("\(UUID().uuidString)_\(safeName)")
+            do {
+                if FileManager.default.fileExists(atPath: dst.path) {
+                    try FileManager.default.removeItem(at: dst)
+                }
+                try FileManager.default.copyItem(at: url, to: dst)
+                IosDeepLinkBridge.shared.onFileUrl(path: dst.path)
+            } catch {
+                // Keep app safe if file copy fails (e.g. cloud placeholder not downloaded).
+            }
             return
         }
 
