@@ -7,10 +7,14 @@
 /app/build
 /core/build
 /desktop/build
+/ui/build
+/core-test/build
 /dist
 /captures
 .externalNativeBuild
 .cxx
+iosApp/build
+iosApp/iosApp/Resources/snapword_dict.db
 
 __pycache__/
 *.pyc

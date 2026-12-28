@@ -37,7 +37,17 @@ jobs:
           fi
 
       - name: Run Unit Tests, Lint, and Build Debug APK
-        run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
+        run: |
+          cat <<'EOF' > "$RUNNER_TEMP/robolectric-mirror.gradle"
+          projectsEvaluated { gradle ->
+              gradle.allprojects { proj ->
+                  proj.tasks.withType(Test).configureEach { t ->
+                      t.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+                  }
+              }
+          }
+          EOF
+          ./gradlew -I "$RUNNER_TEMP/robolectric-mirror.gradle" :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
 
       - name: Verify APK Signature
         run: |
