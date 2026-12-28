@@ -136,7 +136,11 @@ class ProcessTextActivity : ComponentActivity() {
                 }
             }
 
-            SnapWordTheme(themeMode = settings.themeMode, updateSystemBars = false) {
+            SnapWordTheme(
+                themeMode = settings.themeMode,
+                appLanguage = settings.appLanguage,
+                updateSystemBars = false
+            ) {
                 PopupSheetContent(
                     uiState = uiState,
                     autoSave = settings.autoSave,
@@ -388,7 +392,7 @@ private fun PopupSheetContent(
                                 }
                                 is SentenceLookupEvent.Glossary -> {
                                     Text(
-                                        text = "Cümle çevrilemedi, kelimelerin anlamları",
+                                        text = SnapTheme.strings.popupGlossaryTitle,
                                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                         color = colors.text
                                     )
@@ -439,7 +443,7 @@ private fun PopupSheetContent(
                                                 modifier = Modifier.weight(1f)
                                             ) {
                                                 Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Gemini anahtarı ekle")
+                                                Text(SnapTheme.strings.actionAddGeminiKey)
                                             }
                                         }
                                         TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
@@ -452,7 +456,7 @@ private fun PopupSheetContent(
                                     val res = sev.result
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         PillBadge(
-                                            text = sev.source.badge,
+                                            text = SnapTheme.strings.badge(sev.source),
                                             backgroundColor = if (sev.source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
                                             contentColor = if (sev.source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
                                         )
@@ -669,7 +673,7 @@ private fun PopupWordDetails(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         PillBadge(
-            text = source.badge,
+            text = SnapTheme.strings.badge(source),
             backgroundColor = if (source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
             contentColor = if (source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
         )

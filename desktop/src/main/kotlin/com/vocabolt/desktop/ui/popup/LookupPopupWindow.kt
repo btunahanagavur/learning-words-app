@@ -314,7 +314,7 @@ private fun PopupContent(
                             }
                         }
                         is SentenceLookupEvent.Ready -> {
-                            Text(sev.source.badge, style = MaterialTheme.typography.labelMedium, color = c.dim)
+                            Text(VocaTheme.strings.badge(sev.source), style = MaterialTheme.typography.labelMedium, color = c.dim)
                             Text(sev.result.translation, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.text)
                             if (sev.result.keyWords.isNotEmpty()) {
                                 HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
@@ -337,7 +337,7 @@ private fun PopupContent(
                         }
                         is SentenceLookupEvent.Glossary -> {
                             Text(
-                                "Cümle çevrilemedi, kelimelerin anlamları",
+                                VocaTheme.strings.popupGlossaryTitle,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = c.text
                             )

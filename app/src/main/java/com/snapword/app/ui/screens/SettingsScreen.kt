@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.TableView
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -309,13 +310,13 @@ fun SettingsScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Geri",
+                        contentDescription = SnapTheme.strings.actionBack,
                         tint = colors.text
                     )
                 }
             }
             Text(
-                text = "Ayarlar",
+                text = SnapTheme.strings.tabSettings,
                 style = MaterialTheme.typography.headlineMedium
             )
         }
@@ -323,14 +324,29 @@ fun SettingsScreen(
         CrashLogCard()
         SessionSettingsCard(settings = settings, prefs = prefs)
 
+        // App Language Picker
+        SnapCard(contentPadding = PaddingValues(16.dp)) {
+            SectionHeader(icon = Icons.Rounded.Translate, title = SnapTheme.strings.settingsLanguageTitle)
+            Spacer(Modifier.height(10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.snapword.app.domain.AppLanguage.entries.forEach { lang ->
+                    VbChoicePill(
+                        text = SnapTheme.strings.label(lang),
+                        selected = settings.appLanguage == lang,
+                        onClick = { prefs.setAppLanguage(lang) }
+                    )
+                }
+            }
+        }
+
         // Theme Picker
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Palette, title = "Tema Görünümü")
+            SectionHeader(icon = Icons.Rounded.Palette, title = SnapTheme.strings.settingsThemeTitle)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     VbChoicePill(
-                        text = mode.label,
+                        text = SnapTheme.strings.label(mode),
                         selected = settings.themeMode == mode,
                         onClick = { prefs.setThemeMode(mode) }
                     )

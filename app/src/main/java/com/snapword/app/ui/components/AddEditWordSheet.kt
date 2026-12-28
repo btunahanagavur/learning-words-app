@@ -343,7 +343,7 @@ fun AddEditWordSheet(
                         // In-app popup-style preview right inside the sheet!
                         WordPreviewCard(
                             entry = activePreview,
-                            sourceLabel = previewSource?.badge ?: "Kaydedildi",
+                            sourceLabel = previewSource?.let { SnapTheme.strings.badge(it) } ?: SnapTheme.strings.sourceSaved,
                             isAiSource = previewSource == LookupSource.AI,
                             isEnriching = previewEnriching,
                             enrichingWithAi = previewEnrichingWithAi,

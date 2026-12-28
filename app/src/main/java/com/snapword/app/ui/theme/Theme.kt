@@ -153,15 +153,19 @@ private val AmoledScheme = DarkScheme.copy(
 )
 
 val LocalSnapColors = staticCompositionLocalOf { DarkSnapColors }
+val LocalSnapStrings = staticCompositionLocalOf { com.snapword.app.i18n.TurkishStrings }
 
 object SnapTheme {
     val colors: SnapColors
         @Composable get() = LocalSnapColors.current
+    val strings: com.snapword.app.i18n.AppStrings
+        @Composable get() = LocalSnapStrings.current
 }
 
 @Composable
 fun SnapWordTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM,
     updateSystemBars: Boolean = true,
     content: @Composable () -> Unit
 ) {
@@ -180,6 +184,7 @@ fun SnapWordTheme(
         themeMode == ThemeMode.AMOLED -> AmoledSnapColors
         else -> DarkSnapColors
     }
+    val resolvedStrings = com.snapword.app.i18n.stringsFor(appLanguage)
 
     val view = LocalView.current
     if (updateSystemBars && !view.isInEditMode) {
@@ -191,7 +196,10 @@ fun SnapWordTheme(
         }
     }
 
-    CompositionLocalProvider(LocalSnapColors provides snapColors) {
+    CompositionLocalProvider(
+        LocalSnapColors provides snapColors,
+        LocalSnapStrings provides resolvedStrings
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = SnapTypography,

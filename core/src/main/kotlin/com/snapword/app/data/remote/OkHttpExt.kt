@@ -20,7 +20,8 @@ class LookupException(
     val isConfigError: Boolean = false,
     val isNetworkOffline: Boolean = false,
     val isRateLimit: Boolean = false,
-    val isTransient: Boolean = false
+    val isTransient: Boolean = false,
+    val uiMessage: com.snapword.app.i18n.UiMessage? = null
 ) : Exception(message)
 
 data class KeyWordHint(

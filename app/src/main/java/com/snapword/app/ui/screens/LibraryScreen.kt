@@ -229,7 +229,7 @@ fun LibraryScreen(
                         FilterMode.LEARNED -> statusCounts.learned
                         FilterMode.PAUSED -> statusCounts.paused
                     }
-                    VbTabItem(mode.label, count)
+                    VbTabItem(SnapTheme.strings.label(mode), count)
                 }
                 VbTabs(
                     items = tabItems,
@@ -525,7 +525,7 @@ fun LibraryScreen(
                     ) {
                         RadioButton(selected = sortMode == mode, onClick = null)
                         Spacer(Modifier.width(10.dp))
-                        Text(mode.label, style = MaterialTheme.typography.bodyLarge)
+                        Text(SnapTheme.strings.label(mode), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }

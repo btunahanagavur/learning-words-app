@@ -35,7 +35,8 @@ private data class DesktopPrefsDto(
     val hotkeySpec: String = HotkeySpec.DEFAULT,
     val launchOnStartup: Boolean = false,
     val trayNoticeShown: Boolean = false,
-    val packRoundSize: Int = 10
+    val packRoundSize: Int = 10,
+    val appLanguage: String = com.snapword.app.domain.AppLanguage.SYSTEM.code
 )
 
 data class DesktopSettings(
@@ -60,7 +61,8 @@ data class DesktopSettings(
     val hotkeySpec: String = HotkeySpec.DEFAULT,
     val launchOnStartup: Boolean = false,
     val trayNoticeShown: Boolean = false,
-    val packRoundSize: Int = 10
+    val packRoundSize: Int = 10,
+    val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM
 )
 
 class DesktopPrefsStore(
@@ -119,7 +121,8 @@ class DesktopPrefsStore(
             hotkeySpec = parsedHotkey,
             launchOnStartup = dto.launchOnStartup,
             trayNoticeShown = dto.trayNoticeShown,
-            packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20) dto.packRoundSize else 10
+            packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20) dto.packRoundSize else 10,
+            appLanguage = com.snapword.app.domain.AppLanguage.fromCode(dto.appLanguage)
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -156,7 +159,8 @@ class DesktopPrefsStore(
             hotkeySpec = s.hotkeySpec,
             launchOnStartup = s.launchOnStartup,
             trayNoticeShown = s.trayNoticeShown,
-            packRoundSize = s.packRoundSize
+            packRoundSize = s.packRoundSize,
+            appLanguage = s.appLanguage.code
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -218,5 +222,8 @@ class DesktopPrefsStore(
     fun setTrayNoticeShown(v: Boolean) = updateAndPersist { it.copy(trayNoticeShown = v) }
     fun setPackRoundSize(size: Int) = updateAndPersist {
         it.copy(packRoundSize = if (size == 0 || size == 10 || size == 20) size else 10)
+    }
+    fun setAppLanguage(language: com.snapword.app.domain.AppLanguage) = updateAndPersist {
+        it.copy(appLanguage = language)
     }
 }

@@ -140,10 +140,13 @@ private val VocaTypography = Typography(
 )
 
 val LocalVocaColors = staticCompositionLocalOf { DarkVocaColors }
+val LocalVocaStrings = staticCompositionLocalOf { com.snapword.app.i18n.TurkishStrings }
 
 object VocaTheme {
     val colors: VocaColors
         @Composable get() = LocalVocaColors.current
+    val strings: com.snapword.app.i18n.AppStrings
+        @Composable get() = LocalVocaStrings.current
 }
 
 fun resolveIsDark(themeMode: ThemeMode, systemDark: Boolean): Boolean = when (themeMode) {
@@ -155,6 +158,7 @@ fun resolveIsDark(themeMode: ThemeMode, systemDark: Boolean): Boolean = when (th
 @Composable
 fun VocaBoltTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM,
     content: @Composable () -> Unit
 ) {
     val dark = resolveIsDark(themeMode, isSystemInDarkTheme())
@@ -168,7 +172,11 @@ fun VocaBoltTheme(
         themeMode == ThemeMode.AMOLED -> AmoledVocaColors
         else -> DarkVocaColors
     }
-    CompositionLocalProvider(LocalVocaColors provides colors) {
+    val resolvedStrings = com.snapword.app.i18n.stringsFor(appLanguage)
+    CompositionLocalProvider(
+        LocalVocaColors provides colors,
+        LocalVocaStrings provides resolvedStrings
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = VocaTypography,

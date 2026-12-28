@@ -83,7 +83,7 @@ fun main(args: Array<String>) {
 
     application(exitProcessOnExit = true) {
         val settings by appState.prefs.settings.collectAsState()
-        VocaBoltTheme(themeMode = settings.themeMode) {
+        VocaBoltTheme(themeMode = settings.themeMode, appLanguage = settings.appLanguage) {
             VocaBoltMainWindowAndTray(
                 appState = appState,
                 onExitCompletely = { appState.close() }

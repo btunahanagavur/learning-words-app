@@ -32,7 +32,8 @@ data class AppSettings(
     val lastBackupAt: Long = 0L,
     val backupError: String = "",
     val mlKitOfflineTranslate: Boolean = false,
-    val packRoundSize: Int = 10
+    val packRoundSize: Int = 10,
+    val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM
 )
 
 class PrefsStore(
@@ -83,7 +84,8 @@ class PrefsStore(
             lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
             backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty(),
             mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false),
-            packRoundSize = sp.getInt(KEY_PACK_ROUND_SIZE, 10).let { if (it == 0 || it == 10 || it == 20) it else 10 }
+            packRoundSize = sp.getInt(KEY_PACK_ROUND_SIZE, 10).let { if (it == 0 || it == 10 || it == 20) it else 10 },
+            appLanguage = com.snapword.app.domain.AppLanguage.fromCode(sp.getString(KEY_APP_LANGUAGE, null))
         )
     }
 
@@ -221,6 +223,11 @@ class PrefsStore(
         _settings.update { it.copy(packRoundSize = valid) }
     }
 
+    fun setAppLanguage(language: com.snapword.app.domain.AppLanguage) {
+        sp.edit().putString(KEY_APP_LANGUAGE, language.code).apply()
+        _settings.update { it.copy(appLanguage = language) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -244,6 +251,7 @@ class PrefsStore(
         private const val KEY_BACKUP_ERROR = "backup_error"
         private const val KEY_MLKIT_OFFLINE_TRANSLATE = "mlkit_offline_translate"
         private const val KEY_PACK_ROUND_SIZE = "pack_round_size"
+        private const val KEY_APP_LANGUAGE = "app_language"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val settings by container.prefs.settings.collectAsStateWithLifecycle()
-            SnapWordTheme(themeMode = settings.themeMode) {
+            SnapWordTheme(themeMode = settings.themeMode, appLanguage = settings.appLanguage) {
                 SnapWordRoot(
                     app = application as SnapWordApp,
                     speaker = speaker,
@@ -672,8 +672,16 @@ private fun CleanTextBottomBar(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val strings = SnapTheme.strings
             BOTTOM_TABS.forEach { tab ->
                 val selected = currentRoute == tab.route
+                val tabLabel = when (tab.route) {
+                    MainActivity.ROUTE_STUDY -> strings.tabToday
+                    MainActivity.ROUTE_LIBRARY -> strings.tabLibrary
+                    MainActivity.ROUTE_PACKS -> strings.tabPacks
+                    MainActivity.ROUTE_STATS -> strings.tabStats
+                    else -> tab.label
+                }
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -683,12 +691,14 @@ private fun CleanTextBottomBar(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = tab.label,
+                        text = tabLabel,
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontSize = 13.5.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                         ),
-                        color = if (selected) c.text else c.dim
+                        color = if (selected) c.text else c.dim,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Box(
                         modifier = Modifier

@@ -623,19 +623,19 @@ private fun DesktopPackDetail(
                     Icon(Icons.Rounded.MoreHoriz, contentDescription = "Menü", tint = c.text)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(text = { Text("Yeniden adlandır") }, onClick = {
+                    DropdownMenuItem(text = { Text(VocaTheme.strings.packsRename) }, onClick = {
                         menuOpen = false; renameInput = summary.pack.name; renameOpen = true
                     })
-                    DropdownMenuItem(text = { Text("Kelime ekle") }, onClick = {
+                    DropdownMenuItem(text = { Text(VocaTheme.strings.packsAddWords) }, onClick = {
                         menuOpen = false; onAddWords()
                     })
-                    DropdownMenuItem(text = { Text("Paylaş (.vocabolt)") }, onClick = {
+                    DropdownMenuItem(text = { Text(VocaTheme.strings.packsShare) }, onClick = {
                         menuOpen = false; onShare()
                     })
-                    DropdownMenuItem(text = { Text("İlerlemeyi sıfırla") }, onClick = {
+                    DropdownMenuItem(text = { Text(VocaTheme.strings.packsReset) }, onClick = {
                         menuOpen = false; resetConfirm = true
                     })
-                    DropdownMenuItem(text = { Text("Sil", color = c.bad) }, onClick = {
+                    DropdownMenuItem(text = { Text(VocaTheme.strings.actionDelete, color = c.bad) }, onClick = {
                         menuOpen = false; deleteConfirm = true
                     })
                 }

@@ -188,10 +188,11 @@ fun VbStatus(status: WordStatus, modifier: Modifier = Modifier) {
     ) {
         Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(dotColor))
         Text(
-            text = status.label,
+            text = VocaTheme.strings.label(status),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
             color = labelColor,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -236,7 +237,8 @@ fun VbTabs(
                                 hovered -> c.text.copy(alpha = 0.85f)
                                 else -> c.dim
                             },
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         if (item.count != null) {
                             Text(

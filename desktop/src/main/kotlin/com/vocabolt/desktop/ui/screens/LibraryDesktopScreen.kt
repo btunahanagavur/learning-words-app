@@ -273,7 +273,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         FilterMode.LEARNED -> statusCounts.learned
                         FilterMode.PAUSED -> statusCounts.paused
                     }
-                    VbTabItem(mode.label, count)
+                    VbTabItem(VocaTheme.strings.label(mode), count)
                 }
                 VbTabs(
                     items = tabItems,
@@ -292,11 +292,14 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         VbTextButton("Etiket: $selectedTag ×", onClick = { selectedTag = null }, accent = true)
                     }
                     Box {
-                        VbTextButton("Sırala: ${settings.sortMode.label}", onClick = { sortMenuOpen = true })
+                        VbTextButton(
+                            "${VocaTheme.strings.actionSortPrefix} ${VocaTheme.strings.label(settings.sortMode)}",
+                            onClick = { sortMenuOpen = true }
+                        )
                         DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
                             SortMode.entries.forEach { mode ->
                                 DropdownMenuItem(
-                                    text = { Text(mode.label) },
+                                    text = { Text(VocaTheme.strings.label(mode)) },
                                     onClick = {
                                         appState.prefs.setSortMode(mode)
                                         sortMenuOpen = false

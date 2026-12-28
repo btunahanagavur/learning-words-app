@@ -103,6 +103,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
         appState.statusMessage = null
     }
 
+    val strings = VocaTheme.strings
     if (trayIcon != null) {
         Tray(
             state = trayState,
@@ -110,10 +111,10 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
             tooltip = "VocaBolt",
             onAction = { appState.showMainWindow() },
             menu = {
-                Item("VocaBolt'u Aç", onClick = { appState.showMainWindow() })
-                Item("Hızlı Çeviri", onClick = { appState.openQuickLookupManual() })
+                Item(strings.trayOpen, onClick = { appState.showMainWindow() })
+                Item(strings.trayLookup, onClick = { appState.openQuickLookupManual() })
                 Separator()
-                Item("Tam Çıkış", onClick = {
+                Item(strings.trayExit, onClick = {
                     if (exiting.compareAndSet(false, true)) {
                         appState.scope.launch {
                             appState.flushBeforeClose()
@@ -249,8 +250,15 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                         Spacer(Modifier.height(10.dp))
 
                         DesktopTab.entries.forEach { tab ->
+                            val tabLabel = when (tab) {
+                                DesktopTab.TODAY -> strings.tabToday
+                                DesktopTab.LIBRARY -> strings.tabLibrary
+                                DesktopTab.PACKS -> strings.tabPacks
+                                DesktopTab.STATS -> strings.tabStats
+                                DesktopTab.SETTINGS -> strings.tabSettings
+                            }
                             SidebarTabItem(
-                                label = tab.label,
+                                label = tabLabel,
                                 selected = appState.selectedTab == tab,
                                 onClick = {
                                     if (tab != DesktopTab.TODAY && appState.sessionActive) {
@@ -276,12 +284,14 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                "Hızlı çeviri",
+                                strings.actionQuickLookup,
                                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                                color = c.accentText
+                                color = c.accentText,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             Text(
-                                "İngilizce → Türkçe",
+                                "EN → TR",
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                                 color = c.dim
                             )
@@ -404,7 +414,9 @@ private fun SidebarTabItem(
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 fontSize = 14.sp
             ),
-            color = if (selected) c.text else if (hovered) c.text.copy(alpha = 0.9f) else c.dim
+            color = if (selected) c.text else if (hovered) c.text.copy(alpha = 0.9f) else c.dim,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }

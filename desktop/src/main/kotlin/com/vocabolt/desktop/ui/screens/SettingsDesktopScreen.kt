@@ -382,10 +382,24 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
 
             SettingsSection("Sistem ve görünüm") {
                 ToggleRow("Windows ile başlat", "Oturum açınca tepside sessizce hazır bekler", settings.launchOnStartup, appState::setLaunchOnStartup)
-                Text("Tema", style = MaterialTheme.typography.labelMedium, color = c.dim)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(VocaTheme.strings.settingsLanguageTitle, style = MaterialTheme.typography.labelMedium, color = c.dim)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.snapword.app.domain.AppLanguage.entries.forEach { lang ->
+                        VbChoicePill(
+                            text = VocaTheme.strings.label(lang),
+                            selected = settings.appLanguage == lang,
+                            onClick = { appState.prefs.setAppLanguage(lang) }
+                        )
+                    }
+                }
+                Text(VocaTheme.strings.settingsThemeTitle, style = MaterialTheme.typography.labelMedium, color = c.dim)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemeMode.entries.forEach { mode ->
-                        VbChoicePill(mode.label, selected = settings.themeMode == mode, onClick = { appState.prefs.setThemeMode(mode) })
+                        VbChoicePill(
+                            text = VocaTheme.strings.label(mode),
+                            selected = settings.themeMode == mode,
+                            onClick = { appState.prefs.setThemeMode(mode) }
+                        )
                     }
                 }
                 dictMeta?.let { meta ->
