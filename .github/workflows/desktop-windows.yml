@@ -29,8 +29,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.8'
 
       - name: Ensure WiX Toolset v3 is available
         shell: pwsh
@@ -58,11 +56,11 @@ jobs:
           }
 
       - name: Run Core & Desktop Unit Tests
-        run: gradle :core:test :desktop:test --stacktrace
+        run: .\gradlew.bat :core:test :desktop:test --stacktrace
 
       - name: Build Packaged App & Windows Installers (MSI + EXE)
         shell: pwsh
-        run: gradle :desktop:suggestRuntimeModules :desktop:createDistributable :desktop:packageMsi :desktop:packageExe "-PdesktopVersion=1.0.${{ github.run_number }}" --stacktrace
+        run: .\gradlew.bat :desktop:suggestRuntimeModules :desktop:createDistributable :desktop:packageMsi :desktop:packageExe "-PdesktopVersion=1.0.${{ github.run_number }}" --stacktrace
 
       - name: Run Packaged Runtime Smoke Test
         shell: pwsh
