@@ -356,8 +356,7 @@ private fun PackDetailPane(
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf(10 to "10", 20 to "20", 0 to s.packsAllRound).forEach { (size, label) ->
                 VbChoicePill(

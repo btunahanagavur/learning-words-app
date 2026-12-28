@@ -1,6 +1,6 @@
 package com.vocabolt.ui.platform
 
-import platform.AVFAudio.AVSpeechBoundaryImmediate
+import platform.AVFAudio.AVSpeechBoundary
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
 import platform.AVFAudio.AVSpeechUtterance
@@ -15,7 +15,7 @@ class IosSpeaker(
         val clean = text.trim()
         if (clean.isEmpty()) return
         if (synthesizer.isSpeaking()) {
-            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundaryImmediate)
+            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
         }
         val utterance = AVSpeechUtterance.speechUtteranceWithString(clean)
         utterance.voice = enVoice
@@ -25,7 +25,7 @@ class IosSpeaker(
 
     fun stop() {
         if (synthesizer.isSpeaking()) {
-            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundaryImmediate)
+            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
         }
     }
 }

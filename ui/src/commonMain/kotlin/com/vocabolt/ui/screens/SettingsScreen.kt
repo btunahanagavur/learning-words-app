@@ -50,7 +50,7 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, kotlin.time.ExperimentalTime::class)
 @Composable
 fun SettingsScreen(
     host: VocaIosHost,

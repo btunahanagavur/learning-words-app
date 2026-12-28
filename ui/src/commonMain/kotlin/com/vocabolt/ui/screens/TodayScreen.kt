@@ -355,31 +355,34 @@ private fun ActiveSessionView(
             )
         }
 
-        if (!state.packName.isNullOrBlank()) {
+        val packName = state.packName
+        if (!packName.isNullOrBlank()) {
             VbBanner(
-                text = if (state.practiceMode) "${state.packName} · ${s.actionPracticeAnyway}" else state.packName,
+                text = if (state.practiceMode) "$packName · ${s.actionPracticeAnyway}" else packName,
                 dotColor = if (state.practiceMode) c.dim else c.accent
             )
         }
 
+        val errorMsg = state.error
+        val currentQuestion = state.question
         when {
             state.loading -> {
                 Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = c.accent)
                 }
             }
-            state.error != null -> {
+            errorMsg != null -> {
                 VbSectionCard {
-                    Text(text = state.error, style = MaterialTheme.typography.bodyMedium, color = c.bad)
+                    Text(text = errorMsg, style = MaterialTheme.typography.bodyMedium, color = c.bad)
                     VbPrimaryButton(text = s.actionClose, onClick = { host.exitSession() }, modifier = Modifier.fillMaxWidth())
                 }
             }
             state.finished -> {
                 SessionSummaryCard(state = state, onClose = { host.exitSession() })
             }
-            state.question != null -> {
+            currentQuestion != null -> {
                 QuestionCard(
-                    question = state.question,
+                    question = currentQuestion,
                     state = state,
                     host = host
                 )

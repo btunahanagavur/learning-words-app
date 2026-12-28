@@ -50,8 +50,9 @@ import androidx.compose.ui.unit.sp
 import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.DayActivity
 import com.snapword.app.domain.WordStatus
+import com.snapword.app.platform.nowMillis
 import com.vocabolt.ui.theme.VocaTheme
-import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -365,13 +366,14 @@ fun VbSectionCard(
     }
 }
 
+@OptIn(kotlin.time.ExperimentalTime::class)
 @Composable
 fun VbSevenDayChart(
     days: List<DayActivity>,
     modifier: Modifier = Modifier
 ) {
     val c = VocaTheme.colors
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val today = Instant.fromEpochMilliseconds(nowMillis()).toLocalDateTime(TimeZone.currentSystemDefault()).date
     val maxCount = (days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
     val todayLabel = VocaTheme.strings.tabToday
     val labels = when (todayLabel) {

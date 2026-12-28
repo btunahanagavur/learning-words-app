@@ -41,7 +41,7 @@ import platform.UniformTypeIdentifiers.UTTypePlainText
 import platform.darwin.NSObject
 import platform.posix.memcpy
 
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class, kotlin.time.ExperimentalTime::class)
 class IosBackupService(
     private val wordRepository: WordRepository,
     private val packRepository: PackRepository,

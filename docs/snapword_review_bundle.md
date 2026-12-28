@@ -10905,8 +10905,9 @@ import androidx.compose.ui.unit.sp
 import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.DayActivity
 import com.snapword.app.domain.WordStatus
+import com.snapword.app.platform.nowMillis
 import com.vocabolt.ui.theme.VocaTheme
-import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -11220,13 +11221,14 @@ fun VbSectionCard(
     }
 }
 
+@OptIn(kotlin.time.ExperimentalTime::class)
 @Composable
 fun VbSevenDayChart(
     days: List<DayActivity>,
     modifier: Modifier = Modifier
 ) {
     val c = VocaTheme.colors
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val today = Instant.fromEpochMilliseconds(nowMillis()).toLocalDateTime(TimeZone.currentSystemDefault()).date
     val maxCount = (days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
     val todayLabel = VocaTheme.strings.tabToday
     val labels = when (todayLabel) {
@@ -12101,31 +12103,34 @@ private fun ActiveSessionView(
             )
         }
 
-        if (!state.packName.isNullOrBlank()) {
+        val packName = state.packName
+        if (!packName.isNullOrBlank()) {
             VbBanner(
-                text = if (state.practiceMode) "${state.packName} · ${s.actionPracticeAnyway}" else state.packName,
+                text = if (state.practiceMode) "$packName · ${s.actionPracticeAnyway}" else packName,
                 dotColor = if (state.practiceMode) c.dim else c.accent
             )
         }
 
+        val errorMsg = state.error
+        val currentQuestion = state.question
         when {
             state.loading -> {
                 Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = c.accent)
                 }
             }
-            state.error != null -> {
+            errorMsg != null -> {
                 VbSectionCard {
-                    Text(text = state.error, style = MaterialTheme.typography.bodyMedium, color = c.bad)
+                    Text(text = errorMsg, style = MaterialTheme.typography.bodyMedium, color = c.bad)
                     VbPrimaryButton(text = s.actionClose, onClick = { host.exitSession() }, modifier = Modifier.fillMaxWidth())
                 }
             }
             state.finished -> {
                 SessionSummaryCard(state = state, onClose = { host.exitSession() })
             }
-            state.question != null -> {
+            currentQuestion != null -> {
                 QuestionCard(
-                    question = state.question,
+                    question = currentQuestion,
                     state = state,
                     host = host
                 )
@@ -13658,8 +13663,7 @@ private fun PackDetailPane(
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf(10 to "10", 20 to "20", 0 to s.packsAllRound).forEach { (size, label) ->
                 VbChoicePill(
@@ -14332,7 +14336,7 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, kotlin.time.ExperimentalTime::class)
 @Composable
 fun SettingsScreen(
     host: VocaIosHost,
@@ -16063,7 +16067,7 @@ class IosPrefsStore(
 ```kotlin
 package com.vocabolt.ui.platform
 
-import platform.AVFAudio.AVSpeechBoundaryImmediate
+import platform.AVFAudio.AVSpeechBoundary
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
 import platform.AVFAudio.AVSpeechUtterance
@@ -16078,7 +16082,7 @@ class IosSpeaker(
         val clean = text.trim()
         if (clean.isEmpty()) return
         if (synthesizer.isSpeaking()) {
-            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundaryImmediate)
+            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
         }
         val utterance = AVSpeechUtterance.speechUtteranceWithString(clean)
         utterance.voice = enVoice
@@ -16088,7 +16092,7 @@ class IosSpeaker(
 
     fun stop() {
         if (synthesizer.isSpeaking()) {
-            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundaryImmediate)
+            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
         }
     }
 }
@@ -16210,7 +16214,7 @@ import platform.UniformTypeIdentifiers.UTTypePlainText
 import platform.darwin.NSObject
 import platform.posix.memcpy
 
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class, kotlin.time.ExperimentalTime::class)
 class IosBackupService(
     private val wordRepository: WordRepository,
     private val packRepository: PackRepository,
