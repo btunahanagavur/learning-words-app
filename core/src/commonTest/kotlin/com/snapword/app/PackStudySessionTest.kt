@@ -25,12 +25,11 @@ import kotlinx.coroutines.withTimeout
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.Test
-import java.util.concurrent.atomic.AtomicLong
 
 private class InMemoryPackStore : PackStore {
-    private val pSeq = AtomicLong(1L)
-    private val wSeq = AtomicLong(1L)
-    private val rSeq = AtomicLong(1L)
+    private var pSeq = 1L
+    private var wSeq = 1L
+    private var rSeq = 1L
     private val packs = MutableStateFlow<List<Pack>>(emptyList())
     private val words = MutableStateFlow<List<PackWord>>(emptyList())
     private val reviews = MutableStateFlow<List<PackReview>>(emptyList())
@@ -44,7 +43,7 @@ private class InMemoryPackStore : PackStore {
     override suspend fun getPackById(id: Long): Pack? = packs.value.firstOrNull { it.id == id }
     override suspend fun findPackByName(name: String): Pack? = packs.value.firstOrNull { it.name == name }
     override suspend fun insertPack(pack: Pack): Long {
-        val id = pSeq.getAndIncrement()
+        val id = pSeq++
         packs.value = packs.value + pack.copy(id = id)
         return id
     }
@@ -65,7 +64,7 @@ private class InMemoryPackStore : PackStore {
     override suspend fun insertPackWord(word: PackWord): Long {
         val existing = words.value.firstOrNull { it.packId == word.packId && it.wordKey == word.wordKey }
         if (existing != null) return existing.id
-        val id = wSeq.getAndIncrement()
+        val id = wSeq++
         words.value = words.value + word.copy(id = id)
         return id
     }
@@ -84,7 +83,7 @@ private class InMemoryPackStore : PackStore {
         }
     }
     override suspend fun insertPackReview(review: PackReview): Long {
-        val id = rSeq.getAndIncrement()
+        val id = rSeq++
         reviews.value = reviews.value + review.copy(id = id)
         return id
     }
@@ -98,7 +97,7 @@ private class InMemoryPackStore : PackStore {
 }
 
 private class MinimalWordStore : WordStore {
-    private val seq = AtomicLong(1L)
+    private var seq = 1L
     private val data = MutableStateFlow<List<WordEntry>>(emptyList())
     override fun observeAllWords() = data
     override fun observeById(id: Long) = data.map { l -> l.firstOrNull { it.id == id } }
@@ -124,7 +123,7 @@ private class MinimalWordStore : WordStore {
     override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = null
     override suspend fun getAnyRandomWord(): WordEntry? = null
     override suspend fun insertWord(entry: WordEntry): Long {
-        val id = seq.getAndIncrement()
+        val id = seq++
         data.value = data.value + entry.copy(id = id)
         return id
     }

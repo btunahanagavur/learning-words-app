@@ -11,7 +11,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.Test
-import java.nio.charset.Charset
 
 class PackTextParserTest {
 
@@ -83,15 +82,26 @@ class PackTextParserTest {
     @Test
     fun decodePackBytesSupportsUtf8AndWindows1254FallbackAndSizeLimit() {
         val trText = "şeker = tatlı\nöğrenci = talebe\nçığlık = feryat"
-        val utf8 = trText.toByteArray(Charsets.UTF_8)
+        val utf8 = trText.encodeToByteArray()
         assertEquals(trText, PackTextParser.decodePackBytes(utf8))
 
-        val cp1254 = trText.toByteArray(Charset.forName("windows-1254"))
+        val cp1254 = encodeWindows1254(trText)
         assertEquals(trText, PackTextParser.decodePackBytes(cp1254))
 
         val oversized = ByteArray(PackTextParser.MAX_FILE_BYTES + 1)
         val threw = runCatching { PackTextParser.decodePackBytes(oversized) }.isFailure
         assertTrue(threw)
+    }
+
+    private fun encodeWindows1254(text: String): ByteArray = ByteArray(text.length) { i ->
+        when (val ch = text[i]) {
+            'ş' -> 0xFE.toByte()
+            'ö' -> 0xF6.toByte()
+            'ğ' -> 0xF0.toByte()
+            'ç' -> 0xE7.toByte()
+            'ı' -> 0xFD.toByte()
+            else -> ch.code.toByte()
+        }
     }
 
     @Test

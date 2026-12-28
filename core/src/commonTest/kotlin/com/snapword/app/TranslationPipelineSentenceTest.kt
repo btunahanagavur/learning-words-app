@@ -46,9 +46,9 @@ class TranslationPipelineSentenceTest {
             freeServerCooldown = cooldown
         )
 
-        val startMs = System.currentTimeMillis()
+        val startMs = com.snapword.app.platform.nowMillis()
         val firstEvents = pipeline.translateSentence("The resilient systems of nature adapt").toList()
-        val elapsedMs = System.currentTimeMillis() - startMs
+        val elapsedMs = com.snapword.app.platform.nowMillis() - startMs
         val glossary1 = firstEvents.filterIsInstance<SentenceLookupEvent.Glossary>().single()
 
         assertTrue(elapsedMs < 1_000L, "Glossary fallback must return in <1s, took ${elapsedMs}ms")

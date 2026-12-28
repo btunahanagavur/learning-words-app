@@ -9192,7 +9192,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.Test
-import java.nio.charset.Charset
 
 class PackTextParserTest {
 
@@ -9264,15 +9263,26 @@ class PackTextParserTest {
     @Test
     fun decodePackBytesSupportsUtf8AndWindows1254FallbackAndSizeLimit() {
         val trText = "şeker = tatlı\nöğrenci = talebe\nçığlık = feryat"
-        val utf8 = trText.toByteArray(Charsets.UTF_8)
+        val utf8 = trText.encodeToByteArray()
         assertEquals(trText, PackTextParser.decodePackBytes(utf8))
 
-        val cp1254 = trText.toByteArray(Charset.forName("windows-1254"))
+        val cp1254 = encodeWindows1254(trText)
         assertEquals(trText, PackTextParser.decodePackBytes(cp1254))
 
         val oversized = ByteArray(PackTextParser.MAX_FILE_BYTES + 1)
         val threw = runCatching { PackTextParser.decodePackBytes(oversized) }.isFailure
         assertTrue(threw)
+    }
+
+    private fun encodeWindows1254(text: String): ByteArray = ByteArray(text.length) { i ->
+        when (val ch = text[i]) {
+            'ş' -> 0xFE.toByte()
+            'ö' -> 0xF6.toByte()
+            'ğ' -> 0xF0.toByte()
+            'ç' -> 0xE7.toByte()
+            'ı' -> 0xFD.toByte()
+            else -> ch.code.toByte()
+        }
     }
 
     @Test
@@ -9350,12 +9360,11 @@ import kotlinx.coroutines.withTimeout
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.Test
-import java.util.concurrent.atomic.AtomicLong
 
 private class InMemoryPackStore : PackStore {
-    private val pSeq = AtomicLong(1L)
-    private val wSeq = AtomicLong(1L)
-    private val rSeq = AtomicLong(1L)
+    private var pSeq = 1L
+    private var wSeq = 1L
+    private var rSeq = 1L
     private val packs = MutableStateFlow<List<Pack>>(emptyList())
     private val words = MutableStateFlow<List<PackWord>>(emptyList())
     private val reviews = MutableStateFlow<List<PackReview>>(emptyList())
@@ -9369,7 +9378,7 @@ private class InMemoryPackStore : PackStore {
     override suspend fun getPackById(id: Long): Pack? = packs.value.firstOrNull { it.id == id }
     override suspend fun findPackByName(name: String): Pack? = packs.value.firstOrNull { it.name == name }
     override suspend fun insertPack(pack: Pack): Long {
-        val id = pSeq.getAndIncrement()
+        val id = pSeq++
         packs.value = packs.value + pack.copy(id = id)
         return id
     }
@@ -9390,7 +9399,7 @@ private class InMemoryPackStore : PackStore {
     override suspend fun insertPackWord(word: PackWord): Long {
         val existing = words.value.firstOrNull { it.packId == word.packId && it.wordKey == word.wordKey }
         if (existing != null) return existing.id
-        val id = wSeq.getAndIncrement()
+        val id = wSeq++
         words.value = words.value + word.copy(id = id)
         return id
     }
@@ -9409,7 +9418,7 @@ private class InMemoryPackStore : PackStore {
         }
     }
     override suspend fun insertPackReview(review: PackReview): Long {
-        val id = rSeq.getAndIncrement()
+        val id = rSeq++
         reviews.value = reviews.value + review.copy(id = id)
         return id
     }
@@ -9423,7 +9432,7 @@ private class InMemoryPackStore : PackStore {
 }
 
 private class MinimalWordStore : WordStore {
-    private val seq = AtomicLong(1L)
+    private var seq = 1L
     private val data = MutableStateFlow<List<WordEntry>>(emptyList())
     override fun observeAllWords() = data
     override fun observeById(id: Long) = data.map { l -> l.firstOrNull { it.id == id } }
@@ -9449,7 +9458,7 @@ private class MinimalWordStore : WordStore {
     override suspend fun getRandomWordExcluding(excludeId: Long): WordEntry? = null
     override suspend fun getAnyRandomWord(): WordEntry? = null
     override suspend fun insertWord(entry: WordEntry): Long {
-        val id = seq.getAndIncrement()
+        val id = seq++
         data.value = data.value + entry.copy(id = id)
         return id
     }
@@ -9834,9 +9843,9 @@ class TranslationPipelineSentenceTest {
             freeServerCooldown = cooldown
         )
 
-        val startMs = System.currentTimeMillis()
+        val startMs = com.snapword.app.platform.nowMillis()
         val firstEvents = pipeline.translateSentence("The resilient systems of nature adapt").toList()
-        val elapsedMs = System.currentTimeMillis() - startMs
+        val elapsedMs = com.snapword.app.platform.nowMillis() - startMs
         val glossary1 = firstEvents.filterIsInstance<SentenceLookupEvent.Glossary>().single()
 
         assertTrue(elapsedMs < 1_000L, "Glossary fallback must return in <1s, took ${elapsedMs}ms")
