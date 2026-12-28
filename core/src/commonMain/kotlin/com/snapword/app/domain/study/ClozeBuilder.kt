@@ -58,9 +58,23 @@ object ClozeBuilder {
         val base = word.trim()
         if (base.isEmpty()) return null
         val alternatives = forms(base).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
-        val regex = Regex("(?i)(?<![\\p{L}\\p{N}])(?:$alternatives)(?![\\p{L}\\p{N}])")
-        val first = regex.find(sentence) ?: return null
-        val masked = regex.replace(sentence, BLANK)
+        val regex = Regex("(?:$alternatives)", RegexOption.IGNORE_CASE)
+        val matches = regex.findAll(sentence).filter { m ->
+            val before = sentence.getOrNull(m.range.first - 1)
+            val after = sentence.getOrNull(m.range.last + 1)
+            (before == null || !before.isLetterOrDigit()) && (after == null || !after.isLetterOrDigit())
+        }.toList()
+        val first = matches.firstOrNull() ?: return null
+        val masked = buildString(sentence.length) {
+            var cursor = 0
+            for (m in matches) {
+                if (m.range.first < cursor) continue
+                append(sentence, cursor, m.range.first)
+                append(BLANK)
+                cursor = m.range.last + 1
+            }
+            append(sentence, cursor, sentence.length)
+        }
         if (WORD.findAll(masked).count() < MIN_OTHER_WORDS) return null
         return masked to first.value
     }

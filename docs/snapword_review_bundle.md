@@ -2135,11 +2135,16 @@ object TextTokenizer {
             .map { it.replace(Regex("\\s+"), " ").trim() }
             .filter { it.isNotEmpty() }
 
-        val boundaryRegex = Regex("(?i)(?<!\\p{L})${Regex.escape(cleanToken)}(?!\\p{L})")
-        val matched = sentences.firstOrNull { boundaryRegex.containsMatchIn(it) } ?: return ""
+        val tokenRegex = Regex(Regex.escape(cleanToken), RegexOption.IGNORE_CASE)
+        fun findBounded(text: String): MatchResult? = tokenRegex.findAll(text).firstOrNull { m ->
+            val before = text.getOrNull(m.range.first - 1)
+            val after = text.getOrNull(m.range.last + 1)
+            (before == null || !before.isLetter()) && (after == null || !after.isLetter())
+        }
+        val matched = sentences.firstOrNull { findBounded(it) != null } ?: return ""
 
         if (matched.length <= maxLen) return matched
-        val match = boundaryRegex.find(matched) ?: return ""
+        val match = findBounded(matched) ?: return ""
         val center = (match.range.first + match.range.last + 1) / 2
         val start = (center - maxLen / 2).coerceIn(0, matched.length - maxLen)
         val end = (start + maxLen).coerceAtMost(matched.length)
@@ -3476,9 +3481,23 @@ object ClozeBuilder {
         val base = word.trim()
         if (base.isEmpty()) return null
         val alternatives = forms(base).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
-        val regex = Regex("(?i)(?<![\\p{L}\\p{N}])(?:$alternatives)(?![\\p{L}\\p{N}])")
-        val first = regex.find(sentence) ?: return null
-        val masked = regex.replace(sentence, BLANK)
+        val regex = Regex("(?:$alternatives)", RegexOption.IGNORE_CASE)
+        val matches = regex.findAll(sentence).filter { m ->
+            val before = sentence.getOrNull(m.range.first - 1)
+            val after = sentence.getOrNull(m.range.last + 1)
+            (before == null || !before.isLetterOrDigit()) && (after == null || !after.isLetterOrDigit())
+        }.toList()
+        val first = matches.firstOrNull() ?: return null
+        val masked = buildString(sentence.length) {
+            var cursor = 0
+            for (m in matches) {
+                if (m.range.first < cursor) continue
+                append(sentence, cursor, m.range.first)
+                append(BLANK)
+                cursor = m.range.last + 1
+            }
+            append(sentence, cursor, sentence.length)
+        }
         if (WORD.findAll(masked).count() < MIN_OTHER_WORDS) return null
         return masked to first.value
     }

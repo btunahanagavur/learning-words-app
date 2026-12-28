@@ -65,11 +65,16 @@ object TextTokenizer {
             .map { it.replace(Regex("\\s+"), " ").trim() }
             .filter { it.isNotEmpty() }
 
-        val boundaryRegex = Regex("(?i)(?<!\\p{L})${Regex.escape(cleanToken)}(?!\\p{L})")
-        val matched = sentences.firstOrNull { boundaryRegex.containsMatchIn(it) } ?: return ""
+        val tokenRegex = Regex(Regex.escape(cleanToken), RegexOption.IGNORE_CASE)
+        fun findBounded(text: String): MatchResult? = tokenRegex.findAll(text).firstOrNull { m ->
+            val before = text.getOrNull(m.range.first - 1)
+            val after = text.getOrNull(m.range.last + 1)
+            (before == null || !before.isLetter()) && (after == null || !after.isLetter())
+        }
+        val matched = sentences.firstOrNull { findBounded(it) != null } ?: return ""
 
         if (matched.length <= maxLen) return matched
-        val match = boundaryRegex.find(matched) ?: return ""
+        val match = findBounded(matched) ?: return ""
         val center = (match.range.first + match.range.last + 1) / 2
         val start = (center - maxLen / 2).coerceIn(0, matched.length - maxLen)
         val end = (start + maxLen).coerceAtMost(matched.length)
