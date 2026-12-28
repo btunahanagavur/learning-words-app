@@ -7,14 +7,12 @@ plugins {
 }
 
 kotlin {
-    iosArm64 {
-        binaries.framework {
-            baseName = "VocaBoltUi"
-            isStatic = true
-        }
-    }
-    iosSimulatorArm64 {
-        binaries.framework {
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64(),
+        iosX64()
+    ).forEach { target ->
+        target.binaries.framework {
             baseName = "VocaBoltUi"
             isStatic = true
         }

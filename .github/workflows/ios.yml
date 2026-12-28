@@ -1,11 +1,22 @@
 name: ios
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "GitHub-hosted macOS runner label"
+        required: false
+        default: "macos-15"
+        type: choice
+        options:
+          - macos-15
+          - macos-15-intel
+          - macos-latest
+          - macos-26-intel
 
 jobs:
   ipa:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -19,11 +30,20 @@ jobs:
 
       - name: Inspect Xcode & Simulators
         run: |
+          uname -m
           xcodebuild -version
           xcrun simctl list devices available | grep -i iphone | head -n 10
 
       - name: Unpack iOS Offline Dictionary & Build Static Frameworks
-        run: ./gradlew :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 :ui:linkDebugFrameworkIosSimulatorArm64 --stacktrace
+        run: |
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            SIM_TASK="IosSimulatorArm64"
+          else
+            SIM_TASK="IosX64"
+          fi
+          echo "Host arch=$ARCH -> SIM_TASK=$SIM_TASK"
+          ./gradlew :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 ":ui:linkDebugFramework${SIM_TASK}" --stacktrace
 
       - name: Archive Unsigned Device IPA
         run: |
