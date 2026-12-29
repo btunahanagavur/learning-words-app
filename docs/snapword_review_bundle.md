@@ -10857,7 +10857,6 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSBundle
 import platform.Foundation.NSData
-import platform.Foundation.NSLog
 import platform.Foundation.dataWithContentsOfFile
 import platform.posix.memcpy
 
@@ -10878,16 +10877,17 @@ private val cachedFigtreeFamily: FontFamily by lazy {
             val len = data.length.toInt()
             val bytes = ByteArray(len)
             if (len > 0) {
+                val src = data.bytes ?: error("Font verisi boş: $path")
                 bytes.usePinned { pinned ->
-                    memcpy(pinned.addressOf(0), data.bytes, data.length)
+                    memcpy(pinned.addressOf(0), src, data.length)
                 }
             }
             Font(identity = name, data = bytes, weight = weight)
         }
-        NSLog("%@", "VOCABOLT_IOS_FONTS_LOADED count=${fonts.size}")
+        println("VOCABOLT_IOS_FONTS_LOADED count=${fonts.size}")
         FontFamily(fonts)
     }.getOrElse { err ->
-        NSLog("%@", "VOCABOLT_IOS_FONT_FALLBACK: ${err.message}")
+        println("VOCABOLT_IOS_FONT_FALLBACK: ${err.message}")
         FontFamily.SansSerif
     }
 }
@@ -16997,7 +16997,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSFileManager
-import platform.Foundation.NSLog
 import platform.Foundation.NSTemporaryDirectory
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalForeignApi::class)
@@ -17102,7 +17101,6 @@ class IosAppController : VocaIosHost {
     init {
         val bootMsg = "VOCABOLT_IOS_BOOT fts4=${db.ftsAvailable} dictEntries=${dictMeta.entryCount} dictErr=${dictMeta.error}"
         println(bootMsg)
-        NSLog("%@", bootMsg)
         scope.launch(ioDispatcher) {
             backupService.maybeRunWeeklyAutoBackup()
         }
@@ -38892,12 +38890,12 @@ jobs:
             fi
             if grep -q "VOCABOLT_IOS_BOOT" "$OUT_LOG" 2>/dev/null; then
               BOOT_SEEN=1
-              sleep 4
+              sleep 5
               break
             fi
             if xcrun simctl spawn "$SIM_UDID" log show --last 2m --style compact --predicate 'process == "VocaBolt"' 2>/dev/null | grep -q "VOCABOLT_IOS_BOOT"; then
               BOOT_SEEN=1
-              sleep 4
+              sleep 5
               break
             fi
           done
@@ -38912,6 +38910,13 @@ jobs:
           echo "=== Unified Log (VocaBolt / SpringBoard) ==="
           xcrun simctl spawn "$SIM_UDID" log show --last 3m --style compact --predicate 'process == "VocaBolt" OR (process == "SpringBoard" AND eventMessage CONTAINS[c] "vocabolt")' | tail -n 120 || true
           LATEST_CRASH=$(ls -t ~/Library/Logs/DiagnosticReports/VocaBolt* 2>/dev/null | head -n 1 || true)
+          if [ -z "$LATEST_CRASH" ] && ! kill -0 "$APP_PID" 2>/dev/null; then
+            for w in $(seq 1 15); do
+              sleep 1
+              LATEST_CRASH=$(ls -t ~/Library/Logs/DiagnosticReports/VocaBolt* 2>/dev/null | head -n 1 || true)
+              [ -n "$LATEST_CRASH" ] && break
+            done
+          fi
           if [ -n "$LATEST_CRASH" ]; then
             echo "=== Crash Report: $LATEST_CRASH ==="
             head -n 120 "$LATEST_CRASH" || true

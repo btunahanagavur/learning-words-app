@@ -9,7 +9,6 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSBundle
 import platform.Foundation.NSData
-import platform.Foundation.NSLog
 import platform.Foundation.dataWithContentsOfFile
 import platform.posix.memcpy
 
@@ -30,16 +29,17 @@ private val cachedFigtreeFamily: FontFamily by lazy {
             val len = data.length.toInt()
             val bytes = ByteArray(len)
             if (len > 0) {
+                val src = data.bytes ?: error("Font verisi boş: $path")
                 bytes.usePinned { pinned ->
-                    memcpy(pinned.addressOf(0), data.bytes, data.length)
+                    memcpy(pinned.addressOf(0), src, data.length)
                 }
             }
             Font(identity = name, data = bytes, weight = weight)
         }
-        NSLog("%@", "VOCABOLT_IOS_FONTS_LOADED count=${fonts.size}")
+        println("VOCABOLT_IOS_FONTS_LOADED count=${fonts.size}")
         FontFamily(fonts)
     }.getOrElse { err ->
-        NSLog("%@", "VOCABOLT_IOS_FONT_FALLBACK: ${err.message}")
+        println("VOCABOLT_IOS_FONT_FALLBACK: ${err.message}")
         FontFamily.SansSerif
     }
 }

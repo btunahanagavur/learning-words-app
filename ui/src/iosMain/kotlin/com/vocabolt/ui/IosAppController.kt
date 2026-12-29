@@ -54,7 +54,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSFileManager
-import platform.Foundation.NSLog
 import platform.Foundation.NSTemporaryDirectory
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalForeignApi::class)
@@ -159,7 +158,6 @@ class IosAppController : VocaIosHost {
     init {
         val bootMsg = "VOCABOLT_IOS_BOOT fts4=${db.ftsAvailable} dictEntries=${dictMeta.entryCount} dictErr=${dictMeta.error}"
         println(bootMsg)
-        NSLog("%@", bootMsg)
         scope.launch(ioDispatcher) {
             backupService.maybeRunWeeklyAutoBackup()
         }
