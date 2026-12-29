@@ -42,7 +42,7 @@ import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.theme.SnapTheme
-import java.time.DayOfWeek
+import kotlinx.datetime.DayOfWeek
 
 @Composable
 fun StatsScreen(

@@ -43,7 +43,7 @@ import com.vocabolt.ui.components.VbPrimaryButton
 import com.vocabolt.ui.components.VbSecondaryButton
 import com.vocabolt.ui.components.VbSectionCard
 import com.vocabolt.ui.theme.VocaTheme
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 

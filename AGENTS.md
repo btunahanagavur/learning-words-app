@@ -1,7 +1,7 @@
 # VocaBolt (formerly SnapWord) — Workspace Rules (AG)
 
 - **State:** VocaBolt multi-module monorepo on `main`:
-  - **Toolchain (Stage 4A):** Gradle **`8.11.1`** wrapper (`./gradlew`), `AGP 8.9.1`, `Kotlin 2.2.21`, `Compose Multiplatform 1.9.3`, `KSP 2.2.21-2.0.5`, `Room 2.7.2`, `kotlinx-coroutines 1.10.2`, `kotlinx-serialization-json 1.8.1`, `kotlinx-datetime 0.6.2`.
+  - **Toolchain (Stage 4A):** Gradle **`8.11.1`** wrapper (`./gradlew`), `AGP 8.9.1`, `Kotlin 2.2.21`, `Compose Multiplatform 1.9.3`, `KSP 2.2.21-2.0.5`, `Room 2.7.2`, `kotlinx-coroutines 1.10.2`, `kotlinx-serialization-json 1.8.1`, `kotlinx-datetime 0.7.1`.
   - **`:core`** — Kotlin Multiplatform shared engine (`jvm`, `iosArm64`, `iosSimulatorArm64`, `iosX64`; zero `android.`/`androidx.` or JVM-only imports in `commonMain`).
   - **`:core-test`** — KMP shared store contract test suite (`WordStoreContractTest`, `PackStoreContractTest`).
   - **`:app`** — Android **v5.1** (`applicationId = "com.vocabolt.app"`, `namespace = "com.snapword.app"` preserved for Room v1–v4 schemas/migrations, `minSdk 26`, `compileSdk/targetSdk 35`, Icon #3 tabbed vocabulary notebook + faceted golden lightning bolt, optional ML Kit translate `17.0.3`).

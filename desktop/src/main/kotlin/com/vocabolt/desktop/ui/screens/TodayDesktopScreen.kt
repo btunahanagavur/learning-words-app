@@ -70,8 +70,10 @@ import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.components.VbTextButton
 import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toJavaDayOfWeek
 import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
@@ -261,6 +263,7 @@ private fun DesktopHomePane(
     }
 }
 
+@OptIn(ExperimentalTime::class)
 @Composable
 private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) {
     val c = VocaTheme.colors
@@ -304,7 +307,7 @@ private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) 
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale).take(3),
+                        day.date.dayOfWeek.toJavaDayOfWeek().getDisplayName(TextStyle.SHORT, trLocale).take(3),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isToday) c.text else c.dim
                     )

@@ -49,7 +49,7 @@ import com.snapword.app.domain.DayActivity
 import com.snapword.app.domain.WordStatus
 import com.snapword.app.platform.nowMillis
 import com.vocabolt.ui.theme.VocaTheme
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 

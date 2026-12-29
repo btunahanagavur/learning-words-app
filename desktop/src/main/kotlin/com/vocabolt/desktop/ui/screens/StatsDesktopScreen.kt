@@ -33,12 +33,15 @@ import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordStatusCounts
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toJavaDayOfWeek
 import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun StatsDesktopScreen(appState: DesktopAppState) {
     val c = VocaTheme.colors
@@ -100,7 +103,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale),
+                                day.date.dayOfWeek.toJavaDayOfWeek().getDisplayName(TextStyle.SHORT, trLocale),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isToday) c.text else c.dim
                             )

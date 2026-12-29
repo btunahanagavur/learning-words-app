@@ -257,7 +257,7 @@ kotlin {
         commonMain.dependencies {
             api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
             api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
-            api("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
         }
         jvmMain.dependencies {
             api("com.squareup.okhttp3:okhttp:4.12.0")
@@ -338,7 +338,7 @@ kotlin {
             implementation(compose.ui)
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
-            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
         }
         iosMain.dependencies {
             implementation("androidx.sqlite:sqlite-bundled:2.6.2")
@@ -4111,6 +4111,8 @@ interface PackStore {
 
 ## `core/src/commonMain/kotlin/com/snapword/app/data/repository/WordRepository.kt`
 ```kotlin
+@file:OptIn(kotlin.time.ExperimentalTime::class)
+
 package com.snapword.app.data.repository
 
 import com.snapword.app.data.local.DailyReviewStat
@@ -4151,9 +4153,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -11464,7 +11466,7 @@ import com.snapword.app.domain.DayActivity
 import com.snapword.app.domain.WordStatus
 import com.snapword.app.platform.nowMillis
 import com.vocabolt.ui.theme.VocaTheme
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -14856,7 +14858,7 @@ import com.vocabolt.ui.components.VbPrimaryButton
 import com.vocabolt.ui.components.VbSecondaryButton
 import com.vocabolt.ui.components.VbSectionCard
 import com.vocabolt.ui.theme.VocaTheme
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -16711,7 +16713,7 @@ import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import platform.CoreGraphics.CGRectMake
@@ -17663,10 +17665,15 @@ package com.vocabolt.ui
 
 import com.snapword.app.data.local.WordStore
 import com.snapword.app.data.local.WordStoreContractTest
+import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.platform.nowMillis
 import com.vocabolt.ui.data.IosDatabase
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class IosWordStoreContractTest : WordStoreContractTest() {
     private var seq = 0
@@ -17686,6 +17693,21 @@ class IosWordStoreContractTest : WordStoreContractTest() {
             NSFileManager.defaultManager.removeItemAtPath("$p-shm", error = null)
         }
         lastPath = null
+    }
+
+    @Test
+    fun repositoryDatetimeFlowsEmitWithoutLinkageError() = runBlocking {
+        val db = createStore() as IosDatabase
+        try {
+            val repo = WordRepository(store = db, txRunner = db)
+            val counts = repo.observeSessionCounts(size = 12, dailyNewLimit = 0).first()
+            val stats = repo.observeDashboardStats(dailyGoal = 10).first()
+            assertEquals(0, counts.total)
+            assertEquals(10, stats.dailyGoal)
+            assertEquals(7, stats.last7Days.size)
+        } finally {
+            closeStore(db)
+        }
     }
 }
 ```
@@ -24290,7 +24312,7 @@ import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.theme.SnapTheme
-import java.time.DayOfWeek
+import kotlinx.datetime.DayOfWeek
 
 @Composable
 fun StatsScreen(
@@ -34431,8 +34453,10 @@ import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.components.VbTextButton
 import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toJavaDayOfWeek
 import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
@@ -34622,6 +34646,7 @@ private fun DesktopHomePane(
     }
 }
 
+@OptIn(ExperimentalTime::class)
 @Composable
 private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) {
     val c = VocaTheme.colors
@@ -34665,7 +34690,7 @@ private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) 
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale).take(3),
+                        day.date.dayOfWeek.toJavaDayOfWeek().getDisplayName(TextStyle.SHORT, trLocale).take(3),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isToday) c.text else c.dim
                     )
@@ -36868,12 +36893,15 @@ import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordStatusCounts
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.theme.VocaTheme
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toJavaDayOfWeek
 import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun StatsDesktopScreen(appState: DesktopAppState) {
     val c = VocaTheme.colors
@@ -36935,7 +36963,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, trLocale),
+                                day.date.dayOfWeek.toJavaDayOfWeek().getDisplayName(TextStyle.SHORT, trLocale),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isToday) c.text else c.dim
                             )
