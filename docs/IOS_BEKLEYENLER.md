@@ -15,3 +15,5 @@
    - API anahtarı son-4 maskeleme ve "Anahtarım çalındıysa" yardım ekranı.
    - Dosya içe aktarmada akış bazlı (`readAtMost`) boyut sınırı ve kısaltılan alan bildirimi.
    - `IosHttpTransport` üzerinde izinli host ve cevap boyutu sınırı doğrulaması (iOS yeniden açılınca `:core` ile eşitlenecek).
+3. **Aşama 2 (Sözlük v4 & `WordForms`):** `:core` içindeki `DictionaryQueries` (indeksli `tr_index`) ve `WordForms` otomatik olarak `IosOfflineDictionary` tarafından devralındı; `iosApp/iosApp/Resources/snapword_dict.db` gitignored olduğu için bir sonraki elle `sim-only` `ios.yml` derlemesi yeni `app/src/main/assets/snapword_dict.db.bin` (v4 `2026.12.4`) dosyasını açarak kontrol edilmeli.
+

@@ -1,0 +1,849 @@
+﻿word,turkish,field
+alignment,hizalama,mühendislik
+axle,"dingil, aks",mühendislik
+ball bearing,bilyalı rulman,mühendislik
+beam,kiriş,mühendislik
+bearing,"rulman, yatak",mühendislik
+bending moment,eğilme momenti,mühendislik
+blueprint,"teknik çizim, ozalit",mühendislik
+boiler,kazan,mühendislik
+bolt,cıvata,mühendislik
+brittle,gevrek,mühendislik
+casting,döküm,mühendislik
+cement,çimento,mühendislik
+civil engineering,inşaat mühendisliği,mühendislik
+clutch,"debriyaj, kavrama",mühendislik
+column,"kolon, sütun",mühendislik
+combustion engine,içten yanmalı motor,mühendislik
+compressive strength,basınç dayanımı,mühendislik
+compressor,kompresör,mühendislik
+concrete,beton,mühendislik
+conveyor belt,taşıma bandı,mühendislik
+corrosion resistance,korozyon direnci,mühendislik
+crane,vinç,mühendislik
+cross section,kesit,mühendislik
+cylinder,silindir,mühendislik
+damping,sönümleme,mühendislik
+deflection,"sehim, sapma",mühendislik
+drill,"matkap, delmek",mühendislik
+durability,dayanıklılık,mühendislik
+dynamics,dinamik,mühendislik
+efficiency,verim,mühendislik
+electrical engineering,elektrik mühendisliği,mühendislik
+excavation,kazı,mühendislik
+fatigue,yorulma,mühendislik
+feedback,geri besleme,mühendislik
+flange,flanş,mühendislik
+fluid mechanics,akışkanlar mekaniği,mühendislik
+flywheel,volan,mühendislik
+foundation,temel,mühendislik
+gasket,conta,mühendislik
+gear,"dişli, vites",mühendislik
+generator,jeneratör,mühendislik
+girder,ana kiriş,mühendislik
+grinding,taşlama,mühendislik
+hydraulic,hidrolik,mühendislik
+lathe,torna tezgâhı,mühendislik
+lever,kaldıraç,mühendislik
+load-bearing,"taşıyıcı, yük taşıyan",mühendislik
+lubricant,yağlayıcı,mühendislik
+machining,talaşlı imalat,mühendislik
+maintenance,bakım,mühendislik
+manufacturing,"imalat, üretim",mühendislik
+mechanical engineering,makine mühendisliği,mühendislik
+milling machine,freze tezgâhı,mühendislik
+nozzle,"meme, lüle",mühendislik
+nut,somun,mühendislik
+pipeline,boru hattı,mühendislik
+piston,piston,mühendislik
+pneumatic,"pnömatik, havalı",mühendislik
+power supply,güç kaynağı,mühendislik
+prototype,"prototip, ilk örnek",mühendislik
+pump,pompa,mühendislik
+quality control,kalite kontrol,mühendislik
+rebar,inşaat demiri,mühendislik
+reinforced concrete,betonarme,mühendislik
+relay,röle,mühendislik
+rivet,perçin,mühendislik
+robotics,robotik,mühendislik
+scaffold,iskele,mühendislik
+screw,vida,mühendislik
+sensor,"sensör, algılayıcı",mühendislik
+shaft,"mil, şaft",mühendislik
+shear stress,kayma gerilmesi,mühendislik
+shock absorber,amortisör,mühendislik
+soldering,lehimleme,mühendislik
+spring,yay,mühendislik
+stainless steel,paslanmaz çelik,mühendislik
+steel,çelik,mühendislik
+strain,"gerinim, birim şekil değiştirme",mühendislik
+stress,gerilme,mühendislik
+structural integrity,yapısal bütünlük,mühendislik
+tensile strength,çekme dayanımı,mühendislik
+tolerance,tolerans,mühendislik
+truss,kafes sistem,mühendislik
+turbine,türbin,mühendislik
+vibration,titreşim,mühendislik
+washer,"pul, rondela",mühendislik
+wear,aşınma,mühendislik
+welding,kaynak,mühendislik
+wiring,kablo tesisatı,mühendislik
+wrench,somun anahtarı,mühendislik
+yield strength,akma dayanımı,mühendislik
+abolish,yürürlükten kaldırmak,hukuk
+accomplice,suç ortağı,hukuk
+acquit,beraat ettirmek,hukuk
+acquittal,beraat,hukuk
+adjourn,duruşmayı ertelemek,hukuk
+affidavit,yeminli yazılı beyan,hukuk
+allegation,iddia,hukuk
+amendment,değişiklik,hukuk
+annulment,"iptal, fesih",hukuk
+appeal,"temyiz, üst mahkemeye başvuru",hukuk
+arbitration,tahkim,hukuk
+attorney,avukat,hukuk
+bail,kefalet,hukuk
+bankruptcy,iflas,hukuk
+bar association,baro,hukuk
+binding,bağlayıcı,hukuk
+breach of contract,sözleşme ihlali,hukuk
+bribery,rüşvet,hukuk
+burden of proof,ispat yükü,hukuk
+case law,içtihat hukuku,hukuk
+civil law,medeni hukuk,hukuk
+clause,"madde, hüküm",hukuk
+compensation,tazminat,hukuk
+confiscate,el koymak,hukuk
+constitution,anayasa,hukuk
+contract,sözleşme,hukuk
+conviction,mahkûmiyet,hukuk
+copyright,telif hakkı,hukuk
+court,mahkeme,hukuk
+crime,suç,hukuk
+criminal law,ceza hukuku,hukuk
+cross-examination,çapraz sorgu,hukuk
+custody,"velayet, gözaltı",hukuk
+damages,tazminat,hukuk
+defamation,"hakaret, iftira",hukuk
+defendant,"davalı, sanık",hukuk
+deposit,"depozito, kapora",hukuk
+dismissal,"davanın reddi, işten çıkarma",hukuk
+divorce,boşanma,hukuk
+embezzlement,zimmet,hukuk
+enforcement,"icra, uygulama",hukuk
+evidence,delil,hukuk
+extradition,suçlu iadesi,hukuk
+felony,ağır suç,hukuk
+fine,para cezası,hukuk
+forgery,sahtecilik,hukuk
+fraud,dolandırıcılık,hukuk
+guardian,vasi,hukuk
+guilty,suçlu,hukuk
+hearing,duruşma,hukuk
+heir,mirasçı,hukuk
+homicide,adam öldürme,hukuk
+human rights,insan hakları,hukuk
+immunity,dokunulmazlık,hukuk
+imprisonment,hapis cezası,hukuk
+indictment,iddianame,hukuk
+infringement,ihlal,hukuk
+injunction,ihtiyati tedbir,hukuk
+innocent,masum,hukuk
+insolvency,ödeme aczi,hukuk
+intellectual property,fikri mülkiyet,hukuk
+interrogation,sorgu,hukuk
+judge,"hâkim, yargıç",hukuk
+judgment,"hüküm, karar",hukuk
+jurisdiction,yargı yetkisi,hukuk
+jury,jüri,hukuk
+larceny,hırsızlık,hukuk
+lawsuit,dava,hukuk
+lawyer,avukat,hukuk
+lease,kira sözleşmesi,hukuk
+legislation,"mevzuat, yasama",hukuk
+liability,sorumluluk,hukuk
+litigation,dava süreci,hukuk
+mediation,arabuluculuk,hukuk
+misdemeanor,hafif suç,hukuk
+negligence,ihmal,hukuk
+negotiation,müzakere,hukuk
+notary,noter,hukuk
+oath,yemin,hukuk
+objection,itiraz,hukuk
+offender,"suçlu, fail",hukuk
+ordinance,yönetmelik,hukuk
+parole,şartlı tahliye,hukuk
+patent,patent,hukuk
+penalty,ceza,hukuk
+perjury,yalan yere yemin,hukuk
+plaintiff,davacı,hukuk
+plea,"savunma, beyan",hukuk
+power of attorney,vekâletname,hukuk
+precedent,emsal karar,hukuk
+probation,denetimli serbestlik,hukuk
+prosecution,"savcılık, kovuşturma",hukuk
+prosecutor,savcı,hukuk
+provision,hüküm,hukuk
+ratify,onaylamak,hukuk
+rebuttal,"karşı delil, çürütme",hukuk
+repeal,yürürlükten kaldırmak,hukuk
+search warrant,arama emri,hukuk
+sentence,"ceza, hüküm",hukuk
+settlement,uzlaşma,hukuk
+statute,kanun,hukuk
+statute of limitations,zaman aşımı,hukuk
+subpoena,"celp, mahkeme çağrısı",hukuk
+sue,dava açmak,hukuk
+supreme court,yüksek mahkeme,hukuk
+testify,tanıklık etmek,hukuk
+testimony,tanık ifadesi,hukuk
+tort,haksız fiil,hukuk
+treaty,antlaşma,hukuk
+trial,"yargılama, dava",hukuk
+verdict,"jüri kararı, hüküm",hukuk
+violation,ihlal,hukuk
+warrant,"müzekkere, emir",hukuk
+will,vasiyetname,hukuk
+witness,tanık,hukuk
+abscess,apse,tıp
+acute,"akut, ani gelişen",tıp
+admission,yatış,tıp
+allergy,alerji,tıp
+ambulance,ambulans,tıp
+amputation,ampütasyon,tıp
+anemia,"kansızlık, anemi",tıp
+anesthesia,anestezi,tıp
+anesthesiologist,anestezi uzmanı,tıp
+antidote,panzehir,tıp
+arrhythmia,ritim bozukluğu,tıp
+arthritis,eklem iltihabı,tıp
+asthma,astım,tıp
+bandage,"sargı bezi, bandaj",tıp
+benign,iyi huylu,tıp
+biopsy,biyopsi,tıp
+bleeding,kanama,tıp
+blood clot,kan pıhtısı,tıp
+blood test,kan testi,tıp
+blood transfusion,kan nakli,tıp
+bone fracture,kemik kırığı,tıp
+bruise,"çürük, morluk",tıp
+cardiac arrest,kalp durması,tıp
+cardiologist,kardiyolog,tıp
+cardiology,kardiyoloji,tıp
+cast,alçı,tıp
+cataract,katarakt,tıp
+checkup,sağlık kontrolü,tıp
+chemotherapy,kemoterapi,tıp
+chronic,"kronik, süreğen",tıp
+clinical trial,klinik araştırma,tıp
+coma,koma,tıp
+concussion,beyin sarsıntısı,tıp
+contagious,bulaşıcı,tıp
+contraindication,kullanılmaması gereken durum,tıp
+cough,öksürük,tıp
+dehydration,su kaybı,tıp
+dentist,diş hekimi,tıp
+dermatology,"dermatoloji, cildiye",tıp
+diabetes,"diyabet, şeker hastalığı",tıp
+diagnose,teşhis etmek,tıp
+diagnosis,"teşhis, tanı",tıp
+diarrhea,ishal,tıp
+discharge,"taburcu etmek, akıntı",tıp
+disease,hastalık,tıp
+dizziness,baş dönmesi,tıp
+dosage,"doz, dozaj",tıp
+edema,ödem,tıp
+emergency room,acil servis,tıp
+epidemic,salgın,tıp
+epidemiology,epidemiyoloji,tıp
+epilepsy,"epilepsi, sara",tıp
+fever,ateş,tıp
+first aid,ilk yardım,tıp
+general practitioner,pratisyen hekim,tıp
+geriatrics,geriatri,tıp
+hallucination,"halüsinasyon, sanrı",tıp
+heart attack,kalp krizi,tıp
+heart failure,kalp yetmezliği,tıp
+heartburn,mide yanması,tıp
+hepatitis,hepatit,tıp
+hereditary,kalıtsal,tıp
+hernia,fıtık,tıp
+hypertension,yüksek tansiyon,tıp
+hypotension,düşük tansiyon,tıp
+immunization,"bağışıklama, aşılama",tıp
+incision,kesi,tıp
+infection,enfeksiyon,tıp
+inflammation,"iltihap, yangı",tıp
+influenza,grip,tıp
+injection,"iğne, enjeksiyon",tıp
+injury,yaralanma,tıp
+insomnia,uykusuzluk,tıp
+intensive care unit,yoğun bakım ünitesi,tıp
+intravenous,damar içi,tıp
+jaundice,sarılık,tıp
+lesion,lezyon,tıp
+leukemia,"lösemi, kan kanseri",tıp
+malignant,kötü huylu,tıp
+malnutrition,yetersiz beslenme,tıp
+measles,kızamık,tıp
+medical history,tıbbi özgeçmiş,tıp
+medication,ilaç,tıp
+metastasis,metastaz,tıp
+migraine,migren,tıp
+nausea,mide bulantısı,tıp
+neurologist,nörolog,tıp
+neurology,nöroloji,tıp
+nurse,hemşire,tıp
+obesity,obezite,tıp
+oncology,onkoloji,tıp
+operating room,ameliyathane,tıp
+outpatient,ayakta tedavi gören hasta,tıp
+overdose,aşırı doz,tıp
+painkiller,ağrı kesici,tıp
+pandemic,"pandemi, küresel salgın",tıp
+paralysis,felç,tıp
+paramedic,paramedik,tıp
+patient,hasta,tıp
+pediatrician,çocuk doktoru,tıp
+pediatrics,pediatri,tıp
+pharmacist,eczacı,tıp
+pharmacology,farmakoloji,tıp
+physical therapy,fizik tedavi,tıp
+plaster,"yara bandı, alçı",tıp
+pneumonia,zatürre,tıp
+pregnancy,gebelik,tıp
+prescription,reçete,tıp
+prognosis,"prognoz, hastalığın gidişi",tıp
+prosthesis,protez,tıp
+psychiatrist,psikiyatrist,tıp
+pulse,nabız,tıp
+quarantine,karantina,tıp
+radiology,radyoloji,tıp
+rash,döküntü,tıp
+recovery,iyileşme,tıp
+rehabilitation,rehabilitasyon,tıp
+relapse,nüks,tıp
+scar,yara izi,tıp
+seizure,nöbet,tıp
+side effect,yan etki,tıp
+smallpox,çiçek hastalığı,tıp
+sore throat,boğaz ağrısı,tıp
+sprain,burkulma,tıp
+sterile,steril,tıp
+stethoscope,stetoskop,tıp
+stitch,dikiş,tıp
+stroke,"inme, felç",tıp
+surgeon,cerrah,tıp
+surgery,"ameliyat, cerrahi",tıp
+swelling,şişlik,tıp
+symptom,"belirti, semptom",tıp
+syndrome,sendrom,tıp
+syringe,şırınga,tıp
+terminal illness,ölümcül hastalık,tıp
+therapy,"terapi, tedavi",tıp
+thermometer,termometre,tıp
+transplant,organ nakli,tıp
+treatment,tedavi,tıp
+tuberculosis,"verem, tüberküloz",tıp
+ulcer,ülser,tıp
+ultrasound,ultrason,tıp
+vaccination,aşılama,tıp
+vomiting,kusma,tıp
+wound,yara,tıp
+X-ray,röntgen,tıp
+absolute value,mutlak değer,matematik
+acute angle,dar açı,matematik
+addition,toplama,matematik
+algebra,cebir,matematik
+algorithm,algoritma,matematik
+altitude,yükseklik,matematik
+angle,açı,matematik
+approximation,yaklaşık değer,matematik
+arc,yay,matematik
+area,alan,matematik
+arithmetic mean,aritmetik ortalama,matematik
+asymptote,asimptot,matematik
+average,ortalama,matematik
+axiom,aksiyom,matematik
+axis,eksen,matematik
+binomial,"binom, iki terimli",matematik
+bisector,açıortay,matematik
+calculus,"kalkülüs, diferansiyel ve integral hesap",matematik
+Cartesian plane,kartezyen düzlem,matematik
+circle,"çember, daire",matematik
+circumference,çevre uzunluğu,matematik
+combination,kombinasyon,matematik
+common denominator,ortak payda,matematik
+complex number,karmaşık sayı,matematik
+cone,koni,matematik
+congruent,eş,matematik
+conjecture,"varsayım, sanı",matematik
+constant,sabit,matematik
+continuity,süreklilik,matematik
+coordinate,koordinat,matematik
+corollary,sonuç,matematik
+cosine,kosinüs,matematik
+cube,küp,matematik
+cube root,küpkök,matematik
+curve,eğri,matematik
+decimal,ondalık,matematik
+definite integral,belirli integral,matematik
+degree,derece,matematik
+denominator,payda,matematik
+dependent variable,bağımlı değişken,matematik
+derivative,türev,matematik
+determinant,determinant,matematik
+diagonal,köşegen,matematik
+diameter,çap,matematik
+differential equation,diferansiyel denklem,matematik
+digit,"rakam, basamak",matematik
+dimension,boyut,matematik
+distributive property,dağılma özelliği,matematik
+divisible,bölünebilir,matematik
+division,bölme,matematik
+divisor,bölen,matematik
+domain,tanım kümesi,matematik
+eigenvalue,özdeğer,matematik
+ellipse,elips,matematik
+equation,denklem,matematik
+equilateral triangle,eşkenar üçgen,matematik
+even number,çift sayı,matematik
+exponent,"üs, kuvvet",matematik
+expression,ifade,matematik
+factor,çarpan,matematik
+factorial,faktöriyel,matematik
+finite,sonlu,matematik
+fraction,kesir,matematik
+function,fonksiyon,matematik
+geometry,geometri,matematik
+graph,grafik,matematik
+greatest common divisor,en büyük ortak bölen,matematik
+hyperbola,hiperbol,matematik
+hypotenuse,hipotenüs,matematik
+identity,özdeşlik,matematik
+independent variable,bağımsız değişken,matematik
+inequality,eşitsizlik,matematik
+infinite,sonsuz,matematik
+infinity,sonsuzluk,matematik
+integer,tam sayı,matematik
+integral,integral,matematik
+intersection,kesişim,matematik
+inverse function,ters fonksiyon,matematik
+irrational number,irrasyonel sayı,matematik
+isosceles triangle,ikizkenar üçgen,matematik
+least common multiple,en küçük ortak kat,matematik
+limit,limit,matematik
+line segment,doğru parçası,matematik
+linear equation,doğrusal denklem,matematik
+logarithm,logaritma,matematik
+matrix,matris,matematik
+mean,ortalama,matematik
+median,"ortanca, medyan",matematik
+mode,"tepe değer, mod",matematik
+multiplication,çarpma,matematik
+natural number,doğal sayı,matematik
+numerator,pay,matematik
+obtuse angle,geniş açı,matematik
+odd number,tek sayı,matematik
+parabola,parabol,matematik
+parallel,paralel,matematik
+parallelogram,paralelkenar,matematik
+percentage,yüzde,matematik
+perimeter,çevre,matematik
+permutation,permütasyon,matematik
+perpendicular,dik,matematik
+plane,düzlem,matematik
+polygon,çokgen,matematik
+polynomial,polinom,matematik
+prime number,asal sayı,matematik
+probability,olasılık,matematik
+product,çarpım,matematik
+proof,ispat,matematik
+proportion,orantı,matematik
+Pythagorean theorem,Pisagor teoremi,matematik
+quadratic equation,ikinci dereceden denklem,matematik
+quotient,bölüm,matematik
+radius,yarıçap,matematik
+random variable,rastgele değişken,matematik
+range,"görüntü kümesi, açıklık",matematik
+ratio,oran,matematik
+rational number,rasyonel sayı,matematik
+ray,ışın,matematik
+real number,"reel sayı, gerçek sayı",matematik
+rectangle,dikdörtgen,matematik
+remainder,kalan,matematik
+right angle,dik açı,matematik
+root,kök,matematik
+sequence,dizi,matematik
+series,seri,matematik
+set,küme,matematik
+set theory,kümeler teorisi,matematik
+sine,sinüs,matematik
+slope,eğim,matematik
+sphere,küre,matematik
+square,kare,matematik
+square root,karekök,matematik
+standard deviation,standart sapma,matematik
+statistics,istatistik,matematik
+subset,alt küme,matematik
+subtraction,çıkarma,matematik
+sum,toplam,matematik
+surface area,yüzey alanı,matematik
+symmetry,simetri,matematik
+tangent,"teğet, tanjant",matematik
+theorem,teorem,matematik
+trapezoid,yamuk,matematik
+triangle,üçgen,matematik
+trigonometry,trigonometri,matematik
+union,birleşim,matematik
+unknown,bilinmeyen,matematik
+variable,değişken,matematik
+variance,varyans,matematik
+vertex,köşe,matematik
+volume,hacim,matematik
+x-intercept,x eksenini kestiği nokta,matematik
+aboard,gemide,denizcilik
+adrift,akıntıya kapılmış,denizcilik
+aft,kıç tarafı,denizcilik
+aground,karaya oturmuş,denizcilik
+anchor,"çapa, demir",denizcilik
+anchorage,demirleme yeri,denizcilik
+ashore,"karada, kıyıya",denizcilik
+ballast,"safra, balast",denizcilik
+bay,"koy, körfez",denizcilik
+beacon,"fener, işaret",denizcilik
+berth,"rıhtım yeri, ranza",denizcilik
+bilge,sintine,denizcilik
+boatswain,lostromo,denizcilik
+bow,"pruva, baş",denizcilik
+bridge,köprüüstü,denizcilik
+bulkhead,"perde, bölme",denizcilik
+buoy,şamandıra,denizcilik
+cabin,kamara,denizcilik
+captain,kaptan,denizcilik
+cargo,"yük, kargo",denizcilik
+chart,deniz haritası,denizcilik
+coast guard,sahil güvenlik,denizcilik
+compass,pusula,denizcilik
+container ship,konteyner gemisi,denizcilik
+coral reef,mercan resifi,denizcilik
+crew,mürettebat,denizcilik
+current,akıntı,denizcilik
+deck,güverte,denizcilik
+displacement,deplasman,denizcilik
+dock,"rıhtım, iskele",denizcilik
+draft,su çekimi,denizcilik
+dredge,"tarama gemisi, dip taramak",denizcilik
+ebb,gelgitte çekilme,denizcilik
+ferry,"feribot, vapur",denizcilik
+fishing vessel,balıkçı gemisi,denizcilik
+fleet,filo,denizcilik
+flood tide,kabaran gelgit,denizcilik
+gale,fırtına,denizcilik
+galley,gemi mutfağı,denizcilik
+gangway,iskele köprüsü,denizcilik
+harbor,liman,denizcilik
+hatch,ambar kapağı,denizcilik
+helm,dümen,denizcilik
+hold,ambar,denizcilik
+hull,"gemi gövdesi, tekne",denizcilik
+keel,omurga,denizcilik
+knot,"deniz mili hızı, düğüm",denizcilik
+latitude,enlem,denizcilik
+leeward,rüzgâr altı,denizcilik
+lifeboat,"cankurtaran botu, filika",denizcilik
+life jacket,can yeleği,denizcilik
+lighthouse,deniz feneri,denizcilik
+longitude,boylam,denizcilik
+maritime,denizcilikle ilgili,denizcilik
+mast,direk,denizcilik
+mooring,"bağlama, şamandıraya bağlama",denizcilik
+nautical mile,deniz mili,denizcilik
+naval,deniz kuvvetlerine ait,denizcilik
+navigation,"seyir, navigasyon",denizcilik
+navigator,seyir subayı,denizcilik
+oar,kürek,denizcilik
+oceanography,okyanus bilimi,denizcilik
+offshore,açık deniz,denizcilik
+overboard,güverteden denize,denizcilik
+pier,iskele,denizcilik
+port,"liman, iskele tarafı (sol)",denizcilik
+porthole,lomboz,denizcilik
+propeller,pervane,denizcilik
+quay,rıhtım,denizcilik
+rudder,dümen palası,denizcilik
+sail,yelken,denizcilik
+sailor,denizci,denizcilik
+salvage,kurtarma,denizcilik
+seasickness,deniz tutması,denizcilik
+seaworthy,denize elverişli,denizcilik
+shipment,sevkiyat,denizcilik
+shipwreck,gemi enkazı,denizcilik
+shipyard,tersane,denizcilik
+shoal,sığlık,denizcilik
+starboard,sancak (sağ),denizcilik
+stern,"kıç, pupa",denizcilik
+strait,boğaz,denizcilik
+submarine,denizaltı,denizcilik
+swell,ölü dalga,denizcilik
+tanker,tanker,denizcilik
+tide,gelgit,denizcilik
+tonnage,tonaj,denizcilik
+tow,yedekte çekmek,denizcilik
+trawler,trol teknesi,denizcilik
+tugboat,römorkör,denizcilik
+vessel,"gemi, tekne",denizcilik
+voyage,deniz yolculuğu,denizcilik
+wharf,"iskele, rıhtım",denizcilik
+windward,rüzgâr üstü,denizcilik
+yacht,yat,denizcilik
+aphelion,günöte,uzay
+asteroid,asteroit,uzay
+asteroid belt,asteroit kuşağı,uzay
+astronaut,astronot,uzay
+astronomer,gök bilimci,uzay
+astronomy,"astronomi, gök bilimi",uzay
+astrophysics,astrofizik,uzay
+atmosphere,atmosfer,uzay
+aurora,kutup ışıkları,uzay
+Big Bang,Büyük Patlama,uzay
+binary star,çift yıldız,uzay
+black hole,kara delik,uzay
+celestial body,gök cismi,uzay
+comet,kuyruklu yıldız,uzay
+constellation,takımyıldız,uzay
+corona,güneş tacı,uzay
+cosmic radiation,kozmik ışınım,uzay
+cosmology,kozmoloji,uzay
+cosmos,evren,uzay
+countdown,geri sayım,uzay
+crater,krater,uzay
+dark energy,karanlık enerji,uzay
+dark matter,karanlık madde,uzay
+docking,kenetlenme,uzay
+dwarf planet,cüce gezegen,uzay
+eclipse,tutulma,uzay
+equinox,"ekinoks, gece gündüz eşitliği",uzay
+escape velocity,kaçış hızı,uzay
+event horizon,olay ufku,uzay
+exoplanet,ötegezegen,uzay
+extraterrestrial,dünya dışı,uzay
+full moon,dolunay,uzay
+galaxy,"galaksi, gök ada",uzay
+gravitational wave,kütle çekim dalgası,uzay
+ground control,yer kontrol,uzay
+heliocentric,güneş merkezli,uzay
+intergalactic,galaksiler arası,uzay
+interstellar,yıldızlar arası,uzay
+launch pad,fırlatma rampası,uzay
+light year,ışık yılı,uzay
+lunar,Ay'a ait,uzay
+lunar eclipse,Ay tutulması,uzay
+meteor,"göktaşı, meteor",uzay
+meteor shower,meteor yağmuru,uzay
+meteorite,gök taşı,uzay
+microgravity,mikro yer çekimi,uzay
+Milky Way,Samanyolu,uzay
+module,modül,uzay
+moon landing,Ay'a iniş,uzay
+nebula,bulutsu,uzay
+neutron star,nötron yıldızı,uzay
+observatory,gözlemevi,uzay
+orbit,yörünge,uzay
+orbital period,yörünge süresi,uzay
+payload,faydalı yük,uzay
+perihelion,günberi,uzay
+planet,gezegen,uzay
+planetary,gezegensel,uzay
+probe,uzay sondası,uzay
+propellant,itici yakıt,uzay
+propulsion,itki,uzay
+pulsar,"pulsar, atarca",uzay
+quasar,kuasar,uzay
+red dwarf,kırmızı cüce,uzay
+red giant,kırmızı dev,uzay
+redshift,kırmızıya kayma,uzay
+reentry,atmosfere yeniden giriş,uzay
+rocket,roket,uzay
+rover,gezgin araç,uzay
+satellite,uydu,uzay
+solar eclipse,Güneş tutulması,uzay
+solar flare,Güneş patlaması,uzay
+solar panel,güneş paneli,uzay
+solar system,Güneş sistemi,uzay
+solar wind,güneş rüzgârı,uzay
+solstice,gün dönümü,uzay
+space debris,uzay çöpü,uzay
+space probe,uzay sondası,uzay
+space shuttle,uzay mekiği,uzay
+space station,uzay istasyonu,uzay
+spacecraft,uzay aracı,uzay
+spacesuit,uzay giysisi,uzay
+spacewalk,uzay yürüyüşü,uzay
+star,yıldız,uzay
+starlight,yıldız ışığı,uzay
+stellar,yıldızlara ait,uzay
+sunspot,Güneş lekesi,uzay
+supernova,süpernova,uzay
+telescope,teleskop,uzay
+thrust,itme kuvveti,uzay
+thruster,itici,uzay
+touchdown,iniş anı,uzay
+trajectory,"yörünge, izlenen yol",uzay
+universe,evren,uzay
+weightlessness,ağırlıksızlık,uzay
+white dwarf,beyaz cüce,uzay
+wormhole,solucan deliği,uzay
+access control,erişim denetimi,bilişim
+array,dizi,bilişim
+artificial intelligence,yapay zekâ,bilişim
+authentication,kimlik doğrulama,bilişim
+authorization,yetkilendirme,bilişim
+backend,arka uç,bilişim
+backup,"yedek, yedekleme",bilişim
+bandwidth,bant genişliği,bilişim
+browser,tarayıcı,bilişim
+bug,yazılım hatası,bilişim
+cache,önbellek,bilişim
+clipboard,pano,bilişim
+cloud computing,bulut bilişim,bilişim
+code review,kod incelemesi,bilişim
+command line,komut satırı,bilişim
+compiler,derleyici,bilişim
+computer network,bilgisayar ağı,bilişim
+cybersecurity,siber güvenlik,bilişim
+data breach,veri ihlali,bilişim
+data structure,veri yapısı,bilişim
+database,veritabanı,bilişim
+debugging,hata ayıklama,bilişim
+decryption,şifre çözme,bilişim
+deployment,"dağıtım, yayına alma",bilişim
+device driver,aygıt sürücüsü,bilişim
+download,indirmek,bilişim
+encryption,şifreleme,bilişim
+firewall,güvenlik duvarı,bilişim
+firmware,donanım yazılımı,bilişim
+frontend,ön uç,bilişim
+hacker,bilgisayar korsanı,bilişim
+hardware,donanım,bilişim
+image processing,görüntü işleme,bilişim
+interface,arayüz,bilişim
+keyboard,klavye,bilişim
+latency,gecikme,bilişim
+library,kütüphane,bilişim
+loop,döngü,bilişim
+machine learning,makine öğrenmesi,bilişim
+malware,kötü amaçlı yazılım,bilişim
+memory leak,bellek sızıntısı,bilişim
+neural network,yapay sinir ağı,bilişim
+notification,bildirim,bilişim
+open source,açık kaynak,bilişim
+operating system,işletim sistemi,bilişim
+password,"parola, şifre",bilişim
+phishing,oltalama,bilişim
+plugin,eklenti,bilişim
+privacy,gizlilik,bilişim
+processor,işlemci,bilişim
+programming language,programlama dili,bilişim
+query,sorgu,bilişim
+ransomware,fidye yazılımı,bilişim
+recursion,özyineleme,bilişim
+repository,depo,bilişim
+router,yönlendirici,bilişim
+scalability,ölçeklenebilirlik,bilişim
+screenshot,ekran görüntüsü,bilişim
+search engine,arama motoru,bilişim
+server,sunucu,bilişim
+shortcut,kısayol,bilişim
+software,yazılım,bilişim
+source code,kaynak kod,bilişim
+spreadsheet,hesap tablosu,bilişim
+storage,depolama,bilişim
+string,metin dizisi,bilişim
+throughput,iş hacmi,bilişim
+two-factor authentication,iki adımlı doğrulama,bilişim
+update,güncelleme,bilişim
+upload,yüklemek,bilişim
+user interface,kullanıcı arayüzü,bilişim
+username,kullanıcı adı,bilişim
+virtual machine,sanal makine,bilişim
+vulnerability,güvenlik açığı,bilişim
+warning,uyarı,bilişim
+web page,web sayfası,bilişim
+accountant,muhasebeci,ekonomi
+accounting,muhasebe,ekonomi
+annual report,yıllık rapor,ekonomi
+asset,varlık,ekonomi
+auction,açık artırma,ekonomi
+audit,denetim,ekonomi
+balance sheet,bilanço,ekonomi
+bear market,düşüş piyasası,ekonomi
+bond market,tahvil piyasası,ekonomi
+budget,bütçe,ekonomi
+budget deficit,bütçe açığı,ekonomi
+bull market,yükseliş piyasası,ekonomi
+capital,sermaye,ekonomi
+cash flow,nakit akışı,ekonomi
+central bank,merkez bankası,ekonomi
+commodity,"emtia, mal",ekonomi
+competition,rekabet,ekonomi
+creditor,alacaklı,ekonomi
+currency,para birimi,ekonomi
+debt,borç,ekonomi
+debtor,borçlu,ekonomi
+deflation,deflasyon,ekonomi
+demand,talep,ekonomi
+depreciation,"amortisman, değer kaybı",ekonomi
+dividend,"temettü, kâr payı",ekonomi
+economy,ekonomi,ekonomi
+employee,çalışan,ekonomi
+employer,işveren,ekonomi
+entrepreneur,girişimci,ekonomi
+exchange rate,döviz kuru,ekonomi
+expenditure,harcama,ekonomi
+export,ihracat,ekonomi
+fiscal policy,maliye politikası,ekonomi
+fixed cost,sabit maliyet,ekonomi
+free trade,serbest ticaret,ekonomi
+gross domestic product,gayrisafi yurt içi hasıla,ekonomi
+income,gelir,ekonomi
+inflation,enflasyon,ekonomi
+interest rate,faiz oranı,ekonomi
+investment,yatırım,ekonomi
+investor,yatırımcı,ekonomi
+invoice,fatura,ekonomi
+labor market,iş gücü piyasası,ekonomi
+loan,"kredi, borç",ekonomi
+loss,zarar,ekonomi
+macroeconomics,makroekonomi,ekonomi
+market share,pazar payı,ekonomi
+merger,birleşme,ekonomi
+microeconomics,mikroekonomi,ekonomi
+monopoly,tekel,ekonomi
+mortgage,"ipotek, konut kredisi",ekonomi
+opportunity cost,fırsat maliyeti,ekonomi
+partnership,ortaklık,ekonomi
+profit,kâr,ekonomi
+profit margin,kâr marjı,ekonomi
+property tax,emlak vergisi,ekonomi
+purchasing power,satın alma gücü,ekonomi
+recession,durgunluk,ekonomi
+retail,perakende,ekonomi
+revenue,"gelir, hasılat",ekonomi
+salary,maaş,ekonomi
+savings,"tasarruf, birikim",ekonomi
+shareholder,hissedar,ekonomi
+stock exchange,borsa,ekonomi
+subsidy,"sübvansiyon, destek",ekonomi
+supplier,tedarikçi,ekonomi
+supply,arz,ekonomi
+supply chain,tedarik zinciri,ekonomi
+tariff,gümrük vergisi,ekonomi
+tax,vergi,ekonomi
+trade deficit,dış ticaret açığı,ekonomi
+turnover,ciro,ekonomi
+unemployment,işsizlik,ekonomi
+venture capital,girişim sermayesi,ekonomi
+wage,ücret,ekonomi
+warehouse,"depo, ambar",ekonomi
+wholesale,toptan,ekonomi

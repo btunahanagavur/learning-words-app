@@ -404,11 +404,21 @@ class SnapWordDatabaseMigrationTest {
         assertEquals("pen", penHit?.word)
         assertFalse(penHit!!.viaTurkish)
 
-        // Stage 2.1 required probes against patched v3 dictionary
+        // Stage 2.1 required probes against v4 dictionary
         listOf("involve", "involves", "require", "provide", "although").forEach { probe ->
             val hit = dict.lookup(probe)
             assertTrue("Expected offline hit for '$probe'", hit != null && hit.turkish.isNotBlank())
         }
+        assertEquals("2026.12.4", dict.getMeta().version)
+        assertEquals("cat", dict.lookup("cats")?.word)
+        assertEquals("eat", dict.lookup("ate")?.word)
+        assertTrue(dict.lookup("mild")!!.turkish.contains("hafif"))
+        assertTrue(dict.lookup("prey")!!.turkish.contains("av"))
+        assertTrue(dict.lookup("compound")!!.turkish.contains("bileşik"))
+        assertEquals("cell membrane", dict.lookup("cell membranes")?.word)
+        assertEquals("clothe", dict.lookup("clothed")?.word)
+        assertEquals("gape", dict.lookup("gaping")?.word)
+        assertEquals("run", dict.turkishCandidates("kosmak").first().word)
     }
 
     @Test

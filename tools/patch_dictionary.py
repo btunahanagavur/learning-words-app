@@ -75,6 +75,13 @@ def clean_wikdict_gloss(raw: str) -> str:
 
 
 def main() -> int:
+    import sys
+    print(
+        "[DEPRECATED] tools/patch_dictionary.py targets the old v3 dictionary schema and must not be run on v4. "
+        "Update CSV files under tools/dictionary/ and run tools/dictionary/dict_upgrade.py --base tools/dictionary/base_v3.db.bin instead.",
+        file=sys.stderr,
+    )
+    return 1
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-db", default="app/src/main/assets/snapword_dict.db.bin")
     parser.add_argument("--wikdict", required=True, help="Path to WikDict en-tr.sqlite3 (CC-BY-SA 4.0)")

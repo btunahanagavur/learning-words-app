@@ -45,6 +45,9 @@ jobs:
       - name: Verify i18n catalog
         run: python3 tools/gen_i18n.py --check
 
+      - name: Verify dictionary coverage
+        run: python3 tools/dict_coverage.py
+
       - name: Run Unit Tests and Lint
         run: |
           cat <<'EOF' > "$RUNNER_TEMP/robolectric-mirror.gradle"

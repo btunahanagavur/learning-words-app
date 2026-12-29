@@ -1,8 +1,7 @@
 package com.snapword.app.data.local
 
 import com.snapword.app.domain.SearchFold
-import com.snapword.app.domain.TurkishRanker
-import com.snapword.app.platform.lowercaseTr
+import com.snapword.app.domain.WordForms
 
 interface DictionaryRow {
     fun getString(index: Int): String
@@ -22,13 +21,13 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
             }.forEach { (k, v) -> map[k] = v }
         }
         return DictMeta(
-            version = map["version"] ?: "2026.10.2",
+            version = map["version"] ?: "2026.12.4",
             entryCount = map["entry_count"]?.toIntOrNull() ?: 0,
             lemmaCount = map["lemma_count"]?.toIntOrNull() ?: 0,
             trIndexCount = map["tr_index_count"]?.toIntOrNull() ?: 0,
             exampleCount = map["example_count"]?.toIntOrNull() ?: 0,
             bilingualExampleCount = map["bilingual_example_count"]?.toIntOrNull() ?: 0,
-            source = map["source"] ?: "Wiktionary (Kaikki.org, CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"
+            source = map["source"] ?: "Wiktionary (Kaikki.org, CC-BY-SA 4.0), WikDict (CC-BY-SA 4.0) & Tatoeba (CC-BY 2.0)"
         )
     }
 
@@ -43,7 +42,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
             queryEntry(base)?.let { return it.copy(matchedFromLemma = lower) }
         }
 
-        for (stem in candidateStems(lower)) {
+        for (stem in WordForms.candidates(lower)) {
             queryEntry(stem)?.let { return it.copy(matchedFromLemma = lower) }
         }
 
@@ -55,71 +54,25 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         return null
     }
 
-    /** Türkçe bir sözcüğün İngilizce karşılıkları, en olası başta.
-     *  `tr_index` tablosunda `tr_fold` PRIMARY KEY olduğu için tek satır döner; bu yüzden
-     *  diakritik işaretlerini `tr_index` + ham girdiden toplayıp `entries.turkish` üzerinde
-     *  virgül/noktalı virgül sınırlarıyla tüm eşleşenleri tararız. */
+    /** Türkçe bir sözcüğün İngilizce karşılıkları — v4 sözlükte `tr_index(tr_fold, rank, word_lower)` sıralıdır. */
     fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> {
         val key = SearchFold.fold(rawQuery).trim()
         if (key.isEmpty()) return emptyList()
-        val trHits = runCatching {
+        val fetchLimit = limit.coerceIn(1, 20)
+        return runCatching {
             executor.query(
                 """
                 SELECT e.word, e.ipa, e.pos, e.turkish, e.example_en, e.example_tr, e.synonyms, e.antonyms
-                FROM tr_index t
-                JOIN entries e ON t.word_lower = e.word_lower
+                FROM tr_index t JOIN entries e ON e.word_lower = t.word_lower
                 WHERE t.tr_fold = ?
-                LIMIT 40
+                ORDER BY t.rank ASC
+                LIMIT 20
                 """.trimIndent(),
                 arrayOf(key)
             ) { row -> row.toDictHit(0) }
+                .distinctBy { it.word.lowercase() }
+                .take(fetchLimit)
         }.getOrDefault(emptyList())
-
-                val canonicalTerms = LinkedHashSet<String>()
-        rawQuery.trim().lowercaseTr().takeIf { it.isNotEmpty() }?.let { canonicalTerms.add(it) }
-        for (hit in trHits) {
-            hit.turkish.split(',', ';').forEach { part ->
-                val cleanPart = part.trim()
-                if (cleanPart.isNotEmpty() && SearchFold.fold(cleanPart) == key) {
-                    canonicalTerms.add(cleanPart.lowercaseTr())
-                }
-            }
-        }
-
-        val entryHits = mutableListOf<DictHit>()
-        for (term in canonicalTerms) {
-            val escaped = term
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_")
-            val rows = runCatching {
-                executor.query(
-                    """
-                    SELECT word, ipa, pos, turkish, example_en, example_tr, synonyms, antonyms
-                    FROM entries
-                    WHERE turkish = ?1
-                       OR turkish LIKE ?2 || ',%' ESCAPE '\'
-                       OR turkish LIKE '%, ' || ?2 ESCAPE '\'
-                       OR turkish LIKE '%, ' || ?2 || ',%' ESCAPE '\'
-                       OR turkish LIKE ?2 || ';%' ESCAPE '\'
-                       OR turkish LIKE '%; ' || ?2 ESCAPE '\'
-                       OR turkish LIKE '%; ' || ?2 || ';%' ESCAPE '\'
-                    LIMIT 60
-                    """.trimIndent(),
-                    arrayOf(term, escaped)
-                ) { row -> row.toDictHit(0) }
-            }.getOrDefault(emptyList())
-            entryHits.addAll(rows)
-        }
-
-        return TurkishRanker.rank(
-            query = rawQuery,
-            hits = trHits + entryHits,
-            limit = limit,
-            word = { it.word },
-            turkish = { it.turkish },
-            hasExample = { it.exampleEn.isNotBlank() }
-        )
     }
 
     fun autocomplete(rawPrefix: String, limit: Int = 6): List<DictHit> {
@@ -156,7 +109,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
                         FROM tr_index t
                         JOIN entries e ON t.word_lower = e.word_lower
                         WHERE t.tr_fold >= ? AND t.tr_fold < ?
-                        ORDER BY LENGTH(t.tr_fold) ASC
+                        ORDER BY LENGTH(t.tr_fold) ASC, t.rank ASC
                         LIMIT ?
                         """.trimIndent(),
                         arrayOf(trFold, trUpper, limit.toString())
@@ -216,7 +169,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
     private fun queryTrIndex(trFold: String): String? =
         runCatching {
             executor.query(
-                "SELECT word_lower FROM tr_index WHERE tr_fold = ? LIMIT 1",
+                "SELECT word_lower FROM tr_index WHERE tr_fold = ? ORDER BY rank ASC LIMIT 1",
                 arrayOf(trFold)
             ) { row -> row.getString(0) }.firstOrNull()
         }.getOrNull()
@@ -242,30 +195,5 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
             }
         }
         return null
-    }
-
-    private fun candidateStems(lower: String): List<String> {
-        if (lower.contains(' ') || lower.length < 4) return emptyList()
-        val stems = LinkedHashSet<String>()
-        if (lower.endsWith("ies") && lower.length > 4) stems.add(lower.dropLast(3) + "y")
-        if (lower.endsWith("es") && lower.length > 4) stems.add(lower.dropLast(2))
-        if (lower.endsWith("s") && !lower.endsWith("ss")) stems.add(lower.dropLast(1))
-        if (lower.endsWith("ied") && lower.length > 4) stems.add(lower.dropLast(3) + "y")
-        if (lower.endsWith("ed") && lower.length > 4) {
-            val base = lower.dropLast(2)
-            stems.add(base)
-            stems.add(base + "e")
-            if (base.length >= 3 && base.last() == base[base.length - 2]) stems.add(base.dropLast(1))
-        }
-        if (lower.endsWith("ing") && lower.length > 5) {
-            val base = lower.dropLast(3)
-            stems.add(base)
-            stems.add(base + "e")
-            if (base.length >= 3 && base.last() == base[base.length - 2]) stems.add(base.dropLast(1))
-        }
-        if (lower.endsWith("er") && lower.length > 4) stems.add(lower.dropLast(2))
-        if (lower.endsWith("est") && lower.length > 5) stems.add(lower.dropLast(3))
-        if (lower.endsWith("ly") && lower.length > 4) stems.add(lower.dropLast(2))
-        return stems.toList()
     }
 }

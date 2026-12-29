@@ -72,9 +72,9 @@ class OfflineDictionary(context: Context) {
             runCatching {
                 val targetDir = appContext.noBackupFilesDir
                 val targetFile = File(targetDir, DB_FILE_NAME)
+                targetDir.listFiles { f -> f.name.startsWith("snapword_dict_") && f.name != DB_FILE_NAME }
+                    ?.forEach { it.delete() }
                 if (!targetFile.exists() || targetFile.length() < 10_000L) {
-                    targetDir.listFiles { f -> f.name.startsWith("snapword_dict_") && f.name != DB_FILE_NAME }
-                        ?.forEach { it.delete() }
                     val tmpFile = File(targetDir, "$DB_FILE_NAME.tmp")
                     BufferedInputStream(appContext.assets.open(ASSET_NAME), 32 * 1024).use { bis ->
                         bis.mark(4)
@@ -126,6 +126,6 @@ class OfflineDictionary(context: Context) {
 
     companion object {
         private const val ASSET_NAME = "snapword_dict.db.bin"
-        private const val DB_FILE_NAME = "snapword_dict_2026_12_v3.db"
+        private const val DB_FILE_NAME = "snapword_dict_2026_12_v4.db"
     }
 }

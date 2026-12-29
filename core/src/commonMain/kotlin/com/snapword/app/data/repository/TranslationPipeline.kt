@@ -147,7 +147,7 @@ class TranslationPipeline(
         var baselineSource: LookupSource = LookupSource.OFFLINE_DICT
 
         if (!forceRefresh) {
-            val saved = repository.findByWord(clean)
+            val saved = repository.findByWordOrForm(clean)
             if (saved != null) {
                 val withContext = saved.copy(
                     tags = if (initialTags.isNotBlank()) WordFormat.mergeTags(saved.tags, initialTags) else saved.tags,

@@ -1,0 +1,242 @@
+﻿word,kind,turkish_lookalike,real_meaning,use_instead
+academy,same,akademi,,
+actor,same,aktör,,
+actual,trap,aktüel,"gerçek, asıl",current
+admiral,same,amiral,,
+agenda,trap,ajanda,gündem,planner
+album,same,albüm,,
+alcohol,same,alkol,,
+anonymous,same,anonim,,
+apartment,trap,apartman,daire,apartment building
+artery,same,arter,,
+artist,trap,artist,sanatçı,actor
+asthma,same,astım,,
+astronaut,same,astronot,,
+athlete,same,atlet,,
+athletic,same,atletik,,
+atmosphere,same,atmosfer,,
+atomic,same,atomik,,
+automatic,same,otomatik,,
+automobile,same,otomobil,,
+balcony,same,balkon,,
+balloon,same,balon,,
+bank,trap,bank,banka; nehir kıyısı,bench
+beer,same,bira,,
+biology,same,biyoloji,,
+biscuit,same,bisküvi,,
+bomb,same,bomba,,
+bone,trap,bone,kemik,cap
+bouquet,same,buket,,
+cabin,same,kabin,,
+cable,same,kablo,,
+cafeteria,same,kafeterya,,
+canal,same,kanal,,
+cancer,same,kanser,,
+capsule,same,kapsül,,
+captain,same,kaptan,,
+carbon,same,karbon,,
+cargo,same,kargo,,
+carnival,same,karnaval,,
+cartel,same,kartel,,
+cartoon,trap,karton,"çizgi film, karikatür",cardboard
+category,same,kategori,,
+cathedral,same,katedral,,
+certificate,same,sertifika,,
+champion,same,şampiyon,,
+character,same,karakter,,
+chef,trap,şef,"aşçı, aşçıbaşı","chief, manager"
+cinema,same,sinema,,
+civil,same,sivil,,
+classic,same,klasik,,
+clinic,same,klinik,,
+cocktail,same,kokteyl,,
+collection,same,koleksiyon,,
+college,trap,kolej,"üniversite, yüksekokul",private school
+colon,trap,kolon,iki nokta (:); kalın bağırsak,column
+colony,same,koloni,,
+comedian,same,komedyen,,
+comedy,same,komedi,,
+comic,same,komik,,
+complex,same,kompleks,,
+compliment,same,kompliman,,
+console,same,konsol,,
+contract,same,kontrat,,
+control,trap,kontrol etmek,"yönetmek, denetim altında tutmak",check
+copy,same,kopya,,
+corridor,same,koridor,,
+costume,same,kostüm,,
+cream,same,krem,,
+credit,same,kredi,,
+critic,trap,kritik,eleştirmen,critical
+crystal,same,kristal,,
+culture,same,kültür,,
+dean,same,dekan,,
+democracy,same,demokrasi,,
+deposit,same,depozito,,
+detector,same,dedektör,,
+diabetes,same,diyabet,,
+dinosaur,same,dinozor,,
+diplomatic,same,diplomatik,,
+director,same,direktör,,
+discipline,same,disiplin,,
+dynamic,same,dinamik,,
+dynamite,same,dinamit,,
+economic,same,ekonomik,,
+editor,same,editör,,
+electricity,same,elektrik,,
+energy,same,enerji,,
+etiquette,trap,etiket,görgü kuralları,label
+fabric,trap,fabrika,kumaş,factory
+fare,trap,fare,yol ücreti,mouse
+federation,same,federasyon,,
+file,trap,file,dosya,net
+flute,same,flüt,,
+football,same,futbol,,
+function,same,fonksiyon,,
+gallery,same,galeri,,
+garage,same,garaj,,
+generator,same,jeneratör,,
+gorilla,same,goril,,
+grip,trap,grip,"kavrama, tutuş",flu
+guarantee,same,garanti,,
+guitar,same,gitar,,
+harmony,same,harmoni,,
+helicopter,same,helikopter,,
+hostess,trap,hostes,ev sahibesi,flight attendant
+hotel,same,otel,,
+hydrogen,same,hidrojen,,
+industrial,same,endüstriyel,,
+industry,same,endüstri,,
+injection,same,enjeksiyon,,
+institute,same,enstitü,,
+jury,same,jüri,,
+lamb,trap,lamba,kuzu,lamp
+lemon,same,limon,,
+license,trap,lisans,"ruhsat, izin",bachelor's degree
+magazine,trap,magazin,dergi,celebrity news
+magnetic,same,manyetik,,
+marathon,same,maraton,,
+marmalade,trap,marmelat,turunçgil reçeli,jam
+massage,same,masaj,,
+mathematics,same,matematik,,
+maximum,same,maksimum,,
+mechanic,same,mekanik,,
+melody,same,melodi,,
+menu,same,menü,,
+message,same,mesaj,,
+method,same,metot,,
+microphone,same,mikrofon,,
+million,same,milyon,,
+millionaire,same,milyoner,,
+mission,same,misyon,,
+moral,trap,moral,ahlaki; kıssadan hisse,morale
+mummy,same,mumya,,
+negative,same,negatif,,
+objective,same,objektif,,
+occasion,trap,okazyon,"özel gün, durum",bargain
+orchestra,same,orkestra,,
+organic,same,organik,,
+pact,same,pakt,,
+panic,same,panik,,
+parachute,same,paraşüt,,
+parallel,same,paralel,,
+parliament,same,parlamento,,
+parole,trap,parola,şartlı tahliye,password
+party,same,parti,,
+passport,same,pasaport,,
+pasta,trap,pasta,makarna,cake
+patron,trap,patron,destekçi; müşteri,boss
+penalty,same,penaltı,,
+penguin,same,penguen,,
+pension,trap,pansiyon,emekli maaşı,guesthouse
+perfume,same,parfüm,,
+personnel,same,personel,,
+perspective,same,perspektif,,
+pet,trap,pet (şişe),evcil hayvan,plastic bottle
+petrol,trap,petrol,benzin (İngiltere),oil
+phenomenon,same,fenomen,,
+photograph,same,fotoğraf,,
+physician,trap,fizikçi,"doktor, hekim",physicist
+piano,same,piyano,,
+picnic,same,piknik,,
+plastic,same,plastik,,
+politician,same,politikacı,,
+politics,same,politika,,
+popular,same,popüler,,
+portion,same,porsiyon,,
+practical,same,pratik,,
+preservative,trap,prezervatif,koruyucu madde,condom
+professional,same,profesyonel,,
+professor,same,profesör,,
+profile,same,profil,,
+promotion,trap,promosyon,terfi; tanıtım,giveaway
+protest,same,protesto,,
+protocol,same,protokol,,
+psychopath,same,psikopat,,
+pyramid,same,piramit,,
+quarantine,same,karantina,,
+rapport,trap,rapor,"iyi ilişki, uyum",report
+rational,same,rasyonel,,
+ray,trap,ray,ışın,rail
+realize,trap,realize etmek,farkına varmak,carry out
+receipt,trap,reçete,"fiş, makbuz",prescription
+recipe,trap,reçete,yemek tarifi,prescription
+regime,same,rejim,,
+residence,trap,rezidans,"ikamet, konut",luxury apartment block
+rhythm,same,ritim,,
+rocket,same,roket,,
+role,same,rol,,
+romantic,same,romantik,,
+sabotage,same,sabotaj,,
+salon,trap,salon,kuaför salonu,living room
+sandwich,same,sandviç,,
+scandal,same,skandal,,
+scenario,same,senaryo,,
+secretary,same,sekreter,,
+sector,same,sektör,,
+semester,same,sömestir,,
+seminar,same,seminer,,
+senate,same,senato,,
+senator,same,senatör,,
+sensational,same,sansasyonel,,
+series,same,seri,,
+shampoo,same,şampuan,,
+skeleton,same,iskelet,,
+slip,trap,slip,kaymak,briefs
+smoking,trap,smokin,sigara içme,tuxedo
+social,same,sosyal,,
+spaghetti,same,spagetti,,
+speaker,trap,spiker,konuşmacı; hoparlör,newsreader
+specific,same,spesifik,,
+speculation,same,spekülasyon,,
+stadium,same,stadyum,,
+stage,trap,staj,sahne; aşama,internship
+station,same,istasyon,,
+stock,same,stok,,
+strategic,same,stratejik,,
+studio,same,stüdyo,,
+surprise,same,sürpriz,,
+symbol,same,sembol,,
+sympathetic,trap,sempatik,"anlayışlı, halden anlayan",likeable
+tape,trap,teyp,bant,tape recorder
+technique,same,teknik,,
+telephone,same,telefon,,
+television,same,televizyon,,
+tension,trap,tansiyon,gerginlik,blood pressure
+theory,same,teori,,
+therapy,same,terapi,,
+ticket,trap,etiket,bilet,label
+tourist,same,turist,,
+tractor,same,traktör,,
+traffic,same,trafik,,
+tragedy,same,trajedi,,
+trauma,same,travma,,
+tunnel,same,tünel,,
+typical,same,tipik,,
+unit,same,ünite,,
+university,same,üniversite,,
+vacuum,same,vakum,,
+vampire,same,vampir,,
+virus,same,virüs,,
+volcano,same,volkan,,
+yogurt,same,yoğurt,,

@@ -73,6 +73,50 @@ class DesktopOfflineDictionaryTest {
                 assertNotNull("Expected offline hit for '$probe'", hitProbe)
                 assertTrue("Expected Turkish meaning for '$probe'", hitProbe!!.turkish.isNotBlank())
             }
+
+            // Stage 2 v4 dictionary checks
+            assertEquals("2026.12.4", meta.version)
+            assertTrue("Expected >= 56000 entries, got ${meta.entryCount}", meta.entryCount >= 56_000)
+            assertEquals("cat", dict.lookup("cats")?.word)
+            assertFalse(dict.lookup("cats")!!.turkish.contains("Airborne", ignoreCase = true))
+            assertEquals("eat", dict.lookup("ate")?.word)
+            val mild = dict.lookup("mild")!!
+            assertTrue(mild.turkish.contains("hafif"))
+            assertFalse(mild.turkish.contains("Missile", ignoreCase = true))
+            val gate = dict.lookup("gate")!!
+            assertTrue(gate.turkish.contains("kapı"))
+            assertFalse(gate.turkish.contains("Aviation", ignoreCase = true))
+            assertTrue(dict.lookup("prey")!!.turkish.contains("av"))
+            assertTrue(dict.lookup("compound")!!.turkish.contains("bileşik"))
+
+            assertEquals("cell membrane", dict.lookup("cell membranes")?.word)
+            assertEquals("amino acid", dict.lookup("amino acids")?.word)
+            assertEquals("black hole", dict.lookup("black holes")?.word)
+            assertEquals("cell", dict.lookup("cell's")?.word)
+            assertEquals("sulfate", dict.lookup("sulphate")?.word)
+            assertEquals("clothe", dict.lookup("clothed")?.word)
+            assertEquals("gape", dict.lookup("gaping")?.word)
+
+            val ev = dict.turkishCandidates("ev")
+            assertEquals("home", ev.first().word)
+            assertTrue(ev.any { it.word == "house" })
+            assertEquals("run", dict.turkishCandidates("koşmak").first().word)
+            assertEquals("run", dict.turkishCandidates("kosmak").first().word)
+        } finally {
+            dict.close()
+        }
+    }
+
+    @Test
+    fun removesStaleDictionaryFilesWhenOpeningV4() = runBlocking {
+        val dir = temp.newFolder("dict-stale")
+        val staleV3 = java.io.File(dir, "snapword_dict_2026_12_v3.db")
+        staleV3.writeText("old-v3-content")
+        val dict = DesktopOfflineDictionary(dir)
+        try {
+            dict.warmUp()
+            assertTrue(java.io.File(dir, "snapword_dict_2026_12_v4.db").exists())
+            assertFalse("Stale v3 dictionary file must be deleted", staleV3.exists())
         } finally {
             dict.close()
         }

@@ -17,6 +17,7 @@ import com.snapword.app.domain.Srs
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
+import com.snapword.app.domain.WordForms
 import com.snapword.app.domain.WordStatus
 import com.snapword.app.domain.WordStatusCounts
 import com.snapword.app.domain.markedLearned
@@ -256,6 +257,15 @@ class WordRepository(
 
     suspend fun findByWord(word: String): WordEntry? =
         store.findByWordLower(SearchFold.normalizeKey(word))
+
+    /** Defterde tam eşleşme yoksa WordForms kök adaylarıyla (ör. involves -> involve, cell membranes -> cell membrane) arar. */
+    suspend fun findByWordOrForm(word: String): WordEntry? {
+        findByWord(word)?.let { return it }
+        for (candidate in WordForms.candidates(word)) {
+            store.findByWordLower(SearchFold.normalizeKey(candidate))?.let { return it }
+        }
+        return null
+    }
 
     override suspend fun getById(id: Long): WordEntry? = store.getById(id)
 
