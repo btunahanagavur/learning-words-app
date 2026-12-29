@@ -24,16 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CheckBox
-import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -321,7 +312,7 @@ private fun PackDetailPane(
         ) {
             if (showBack) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s.actionBack, tint = c.text)
+                    Icon(VbIcons.ArrowBack, contentDescription = s.actionBack, tint = c.text)
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -342,7 +333,7 @@ private fun PackDetailPane(
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = c.text)
+                    Icon(VbIcons.MoreVert, contentDescription = null, tint = c.text)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.panel) {
                     DropdownMenuItem(text = { Text(s.packsRename, color = c.text) }, onClick = { menuOpen = false; renameOpen = true })
@@ -450,7 +441,7 @@ private fun PackDetailPane(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            if (checked) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                            if (checked) VbIcons.CheckBox else VbIcons.CheckBoxOutlineBlank,
                             contentDescription = null,
                             tint = if (checked) c.accentText else c.dim,
                             modifier = Modifier.size(20.dp)
@@ -472,7 +463,7 @@ private fun PackDetailPane(
                             )
                         }
                         IconButton(onClick = { host.speak(pw.word) }, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+                            Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -579,7 +570,7 @@ private fun PackImportDialog(
             ) {
                 Text(if (targetPackId == null) s.packsAdd else s.packsAddWords, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                    Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.dim)
                 }
             }
         },
@@ -749,7 +740,7 @@ private fun PackImportDialog(
                                     },
                                     modifier = Modifier.size(24.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Close, contentDescription = s.actionDelete, tint = c.dim, modifier = Modifier.size(14.dp))
+                                    Icon(VbIcons.Close, contentDescription = s.actionDelete, tint = c.dim, modifier = Modifier.size(14.dp))
                                 }
                             }
                             Text(

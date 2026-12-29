@@ -8,6 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -20,13 +21,6 @@ import com.snapword.app.domain.ThemeMode
 import com.snapword.app.i18n.AppStrings
 import com.snapword.app.i18n.TurkishStrings
 import com.snapword.app.i18n.stringsFor
-import com.vocabolt.ui.resources.Res
-import com.vocabolt.ui.resources.figtree_bold
-import com.vocabolt.ui.resources.figtree_extrabold
-import com.vocabolt.ui.resources.figtree_medium
-import com.vocabolt.ui.resources.figtree_regular
-import com.vocabolt.ui.resources.figtree_semibold
-import org.jetbrains.compose.resources.Font
 
 @Immutable
 data class VocaColors(
@@ -121,15 +115,11 @@ object VocaTheme {
         @Composable get() = LocalVocaStrings.current
 }
 
+expect fun loadBundledFigtreeFontFamily(): FontFamily
+
 @Composable
 private fun rememberFigtreeTypography(): Typography {
-    val family = FontFamily(
-        Font(Res.font.figtree_regular, FontWeight.Normal),
-        Font(Res.font.figtree_medium, FontWeight.Medium),
-        Font(Res.font.figtree_semibold, FontWeight.SemiBold),
-        Font(Res.font.figtree_bold, FontWeight.Bold),
-        Font(Res.font.figtree_extrabold, FontWeight.ExtraBold)
-    )
+    val family = remember { loadBundledFigtreeFontFamily() }
     return Typography(
         displayLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 60.sp, lineHeight = 64.sp, letterSpacing = (-2).sp),
         displaySmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.5).sp),

@@ -81,6 +81,8 @@
 - `core-test/src/commonMain/kotlin/com/snapword/app/data/local/WordStoreContractTest.kt`
 - `core-test/src/commonMain/kotlin/com/snapword/app/data/local/PackStoreContractTest.kt`
 - `ui/src/commonMain/kotlin/com/vocabolt/ui/theme/VocaIosTheme.kt`
+- `ui/src/iosMain/kotlin/com/vocabolt/ui/theme/IosFonts.kt`
+- `ui/src/commonMain/kotlin/com/vocabolt/ui/components/VbIcons.kt`
 - `ui/src/commonMain/kotlin/com/vocabolt/ui/components/VbComponents.kt`
 - `ui/src/commonMain/kotlin/com/vocabolt/ui/IosUiContracts.kt`
 - `ui/src/commonMain/kotlin/com/vocabolt/ui/VocaBoltIosApp.kt`
@@ -334,8 +336,6 @@ kotlin {
             implementation(compose.foundation)
             implementation(compose.material3)
             implementation(compose.ui)
-            implementation(compose.components.resources)
-            implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
             implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
@@ -353,10 +353,11 @@ kotlin {
     }
 }
 
-compose.resources {
-    publicResClass = false
-    packageOfResClass = "com.vocabolt.ui.resources"
-    generateResClass = always
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest>().configureEach {
+    testLogging {
+        showStandardStreams = true
+        events("passed", "skipped", "failed")
+    }
 }
 
 val unpackIosDictionary = tasks.register("unpackIosDictionary") {
@@ -10674,6 +10675,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -10686,13 +10688,6 @@ import com.snapword.app.domain.ThemeMode
 import com.snapword.app.i18n.AppStrings
 import com.snapword.app.i18n.TurkishStrings
 import com.snapword.app.i18n.stringsFor
-import com.vocabolt.ui.resources.Res
-import com.vocabolt.ui.resources.figtree_bold
-import com.vocabolt.ui.resources.figtree_extrabold
-import com.vocabolt.ui.resources.figtree_medium
-import com.vocabolt.ui.resources.figtree_regular
-import com.vocabolt.ui.resources.figtree_semibold
-import org.jetbrains.compose.resources.Font
 
 @Immutable
 data class VocaColors(
@@ -10787,15 +10782,11 @@ object VocaTheme {
         @Composable get() = LocalVocaStrings.current
 }
 
+expect fun loadBundledFigtreeFontFamily(): FontFamily
+
 @Composable
 private fun rememberFigtreeTypography(): Typography {
-    val family = FontFamily(
-        Font(Res.font.figtree_regular, FontWeight.Normal),
-        Font(Res.font.figtree_medium, FontWeight.Medium),
-        Font(Res.font.figtree_semibold, FontWeight.SemiBold),
-        Font(Res.font.figtree_bold, FontWeight.Bold),
-        Font(Res.font.figtree_extrabold, FontWeight.ExtraBold)
-    )
+    val family = remember { loadBundledFigtreeFontFamily() }
     return Typography(
         displayLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 60.sp, lineHeight = 64.sp, letterSpacing = (-2).sp),
         displaySmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.5).sp),
@@ -10851,6 +10842,570 @@ fun VocaIosTheme(
 }
 ```
 
+## `ui/src/iosMain/kotlin/com/vocabolt/ui/theme/IosFonts.kt`
+```kotlin
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
+package com.vocabolt.ui.theme
+
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.platform.Font
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.Foundation.NSBundle
+import platform.Foundation.NSData
+import platform.Foundation.dataWithContentsOfFile
+import platform.posix.memcpy
+
+private val cachedFigtreeFamily: FontFamily by lazy {
+    runCatching {
+        val specs = listOf(
+            "figtree_regular" to FontWeight.Normal,
+            "figtree_medium" to FontWeight.Medium,
+            "figtree_semibold" to FontWeight.SemiBold,
+            "figtree_bold" to FontWeight.Bold,
+            "figtree_extrabold" to FontWeight.ExtraBold
+        )
+        val fonts = specs.map { (name, weight) ->
+            val path = NSBundle.mainBundle.pathForResource(name, ofType = "ttf")
+                ?: error("Font bulunamadı: $name.ttf")
+            val data = NSData.dataWithContentsOfFile(path)
+                ?: error("Font okunamadı: $path")
+            val len = data.length.toInt()
+            val bytes = ByteArray(len)
+            if (len > 0) {
+                bytes.usePinned { pinned ->
+                    memcpy(pinned.addressOf(0), data.bytes, data.length)
+                }
+            }
+            Font(identity = name, data = bytes, weight = weight)
+        }
+        FontFamily(fonts)
+    }.getOrElse { FontFamily.SansSerif }
+}
+
+actual fun loadBundledFigtreeFontFamily(): FontFamily = cachedFigtreeFamily
+```
+
+## `ui/src/commonMain/kotlin/com/vocabolt/ui/components/VbIcons.kt`
+```kotlin
+package com.vocabolt.ui.components
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+/**
+ * Lightweight Material-style 24dp vector icons replacing `material-icons-extended`
+ * so iOS static framework linking stays fast and small.
+ */
+object VbIcons {
+
+    private inline fun icon(name: String, block: PathBuilder.() -> Unit): ImageVector =
+        ImageVector.Builder(
+            name = name,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(fill = SolidColor(Color.Black), pathBuilder = block)
+        }.build()
+
+    val Search: ImageVector by lazy {
+        icon("Search") {
+            moveTo(15.5f, 14.0f)
+            horizontalLineToRelative(-0.79f)
+            lineToRelative(-0.28f, -0.27f)
+            curveTo(15.41f, 12.59f, 16.0f, 11.11f, 16.0f, 9.5f)
+            curveTo(16.0f, 5.91f, 13.09f, 3.0f, 9.5f, 3.0f)
+            reflectiveCurveTo(3.0f, 5.91f, 3.0f, 9.5f)
+            reflectiveCurveTo(5.91f, 16.0f, 9.5f, 16.0f)
+            curveToRelative(1.61f, 0.0f, 3.09f, -0.59f, 4.23f, -1.57f)
+            lineToRelative(0.27f, 0.28f)
+            verticalLineToRelative(0.79f)
+            lineToRelative(5.0f, 4.99f)
+            lineTo(20.49f, 19.0f)
+            lineToRelative(-4.99f, -5.0f)
+            close()
+            moveTo(9.5f, 14.0f)
+            curveTo(7.01f, 14.0f, 5.0f, 11.99f, 5.0f, 9.5f)
+            reflectiveCurveTo(7.01f, 5.0f, 9.5f, 5.0f)
+            reflectiveCurveTo(14.0f, 7.01f, 14.0f, 9.5f)
+            reflectiveCurveTo(11.99f, 14.0f, 9.5f, 14.0f)
+            close()
+        }
+    }
+
+    val Close: ImageVector by lazy {
+        icon("Close") {
+            moveTo(19.0f, 6.41f)
+            lineTo(17.59f, 5.0f)
+            lineTo(12.0f, 10.59f)
+            lineTo(6.41f, 5.0f)
+            lineTo(5.0f, 6.41f)
+            lineTo(10.59f, 12.0f)
+            lineTo(5.0f, 17.59f)
+            lineTo(6.41f, 19.0f)
+            lineTo(12.0f, 13.41f)
+            lineTo(17.59f, 19.0f)
+            lineTo(19.0f, 17.59f)
+            lineTo(13.41f, 12.0f)
+            close()
+        }
+    }
+
+    val ArrowBack: ImageVector by lazy {
+        icon("ArrowBack") {
+            moveTo(20.0f, 11.0f)
+            horizontalLineTo(7.83f)
+            lineToRelative(5.59f, -5.59f)
+            lineTo(12.0f, 4.0f)
+            lineToRelative(-8.0f, 8.0f)
+            lineToRelative(8.0f, 8.0f)
+            lineToRelative(1.41f, -1.41f)
+            lineTo(7.83f, 13.0f)
+            horizontalLineTo(20.0f)
+            verticalLineToRelative(-2.0f)
+            close()
+        }
+    }
+
+    val Settings: ImageVector by lazy {
+        icon("Settings") {
+            moveTo(19.14f, 12.94f)
+            curveToRelative(0.04f, -0.3f, 0.06f, -0.61f, 0.06f, -0.94f)
+            curveToRelative(0.0f, -0.32f, -0.02f, -0.64f, -0.07f, -0.94f)
+            lineToRelative(2.03f, -1.58f)
+            curveToRelative(0.18f, -0.14f, 0.23f, -0.41f, 0.12f, -0.61f)
+            lineToRelative(-1.92f, -3.32f)
+            curveToRelative(-0.12f, -0.22f, -0.37f, -0.29f, -0.59f, -0.22f)
+            lineToRelative(-2.39f, 0.96f)
+            curveToRelative(-0.5f, -0.38f, -1.03f, -0.7f, -1.62f, -0.94f)
+            lineTo(14.4f, 2.81f)
+            curveToRelative(-0.04f, -0.24f, -0.24f, -0.41f, -0.48f, -0.41f)
+            horizontalLineToRelative(-3.84f)
+            curveToRelative(-0.24f, 0.0f, -0.43f, 0.17f, -0.47f, 0.41f)
+            lineTo(9.25f, 5.35f)
+            curveTo(8.66f, 5.59f, 8.12f, 5.92f, 7.63f, 6.29f)
+            lineTo(5.24f, 5.33f)
+            curveToRelative(-0.22f, -0.08f, -0.47f, 0.0f, -0.59f, 0.22f)
+            lineTo(2.74f, 8.87f)
+            curveTo(2.62f, 9.08f, 2.66f, 9.34f, 2.86f, 9.48f)
+            lineToRelative(2.03f, 1.58f)
+            curveTo(4.84f, 11.36f, 4.8f, 11.69f, 4.8f, 12.0f)
+            reflectiveCurveToRelative(0.02f, 0.64f, 0.07f, 0.94f)
+            lineToRelative(-2.03f, 1.58f)
+            curveToRelative(-0.18f, 0.14f, -0.23f, 0.41f, -0.12f, 0.61f)
+            lineToRelative(1.92f, 3.32f)
+            curveToRelative(0.12f, 0.22f, 0.37f, 0.29f, 0.59f, 0.22f)
+            lineToRelative(2.39f, -0.96f)
+            curveToRelative(0.5f, 0.38f, 1.03f, 0.7f, 1.62f, 0.94f)
+            lineToRelative(0.36f, 2.54f)
+            curveToRelative(0.05f, 0.24f, 0.24f, 0.41f, 0.48f, 0.41f)
+            horizontalLineToRelative(3.84f)
+            curveToRelative(0.24f, 0.0f, 0.44f, -0.17f, 0.47f, -0.41f)
+            lineToRelative(0.36f, -2.54f)
+            curveToRelative(0.59f, -0.24f, 1.13f, -0.56f, 1.62f, -0.94f)
+            lineToRelative(2.39f, 0.96f)
+            curveToRelative(0.22f, 0.08f, 0.47f, 0.0f, 0.59f, -0.22f)
+            lineToRelative(1.92f, -3.32f)
+            curveToRelative(0.12f, -0.22f, 0.07f, -0.47f, -0.12f, -0.61f)
+            lineToRelative(-2.01f, -1.58f)
+            close()
+            moveTo(12.0f, 15.6f)
+            curveToRelative(-1.98f, 0.0f, -3.6f, -1.62f, -3.6f, -3.6f)
+            reflectiveCurveToRelative(1.62f, -3.6f, 3.6f, -3.6f)
+            reflectiveCurveToRelative(3.6f, 1.62f, 3.6f, 3.6f)
+            reflectiveCurveToRelative(-1.62f, 3.6f, -3.6f, 3.6f)
+            close()
+        }
+    }
+
+    val Add: ImageVector by lazy {
+        icon("Add") {
+            moveTo(19.0f, 13.0f)
+            horizontalLineToRelative(-6.0f)
+            verticalLineToRelative(6.0f)
+            horizontalLineToRelative(-2.0f)
+            verticalLineToRelative(-6.0f)
+            horizontalLineTo(5.0f)
+            verticalLineToRelative(-2.0f)
+            horizontalLineToRelative(6.0f)
+            verticalLineTo(5.0f)
+            horizontalLineToRelative(2.0f)
+            verticalLineToRelative(6.0f)
+            horizontalLineToRelative(6.0f)
+            verticalLineToRelative(2.0f)
+            close()
+        }
+    }
+
+    val Checklist: ImageVector by lazy {
+        icon("Checklist") {
+            moveTo(22.0f, 7.0f)
+            horizontalLineToRelative(-9.0f)
+            verticalLineToRelative(2.0f)
+            horizontalLineToRelative(9.0f)
+            verticalLineTo(7.0f)
+            close()
+            moveTo(22.0f, 15.0f)
+            horizontalLineToRelative(-9.0f)
+            verticalLineToRelative(2.0f)
+            horizontalLineToRelative(9.0f)
+            verticalLineToRelative(-2.0f)
+            close()
+            moveTo(5.54f, 11.0f)
+            lineTo(2.0f, 7.46f)
+            lineToRelative(1.41f, -1.41f)
+            lineToRelative(2.12f, 2.12f)
+            lineToRelative(4.24f, -4.24f)
+            lineToRelative(1.41f, 1.41f)
+            lineTo(5.54f, 11.0f)
+            close()
+            moveTo(5.54f, 19.0f)
+            lineTo(2.0f, 15.46f)
+            lineToRelative(1.41f, -1.41f)
+            lineToRelative(2.12f, 2.12f)
+            lineToRelative(4.24f, -4.24f)
+            lineToRelative(1.41f, 1.41f)
+            lineTo(5.54f, 19.0f)
+            close()
+        }
+    }
+
+    val Sort: ImageVector by lazy {
+        icon("Sort") {
+            moveTo(3.0f, 18.0f)
+            horizontalLineToRelative(6.0f)
+            verticalLineToRelative(-2.0f)
+            horizontalLineTo(3.0f)
+            verticalLineToRelative(2.0f)
+            close()
+            moveTo(3.0f, 6.0f)
+            verticalLineToRelative(2.0f)
+            horizontalLineToRelative(18.0f)
+            verticalLineTo(6.0f)
+            horizontalLineTo(3.0f)
+            close()
+            moveTo(3.0f, 13.0f)
+            horizontalLineToRelative(12.0f)
+            verticalLineToRelative(-2.0f)
+            horizontalLineTo(3.0f)
+            verticalLineToRelative(2.0f)
+            close()
+        }
+    }
+
+    val CheckBox: ImageVector by lazy {
+        icon("CheckBox") {
+            moveTo(19.0f, 3.0f)
+            horizontalLineTo(5.0f)
+            curveToRelative(-1.11f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
+            verticalLineToRelative(14.0f)
+            curveToRelative(0.0f, 1.1f, 0.89f, 2.0f, 2.0f, 2.0f)
+            horizontalLineToRelative(14.0f)
+            curveToRelative(1.11f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+            verticalLineTo(5.0f)
+            curveToRelative(0.0f, -1.1f, -0.89f, -2.0f, -2.0f, -2.0f)
+            close()
+            moveTo(10.0f, 17.0f)
+            lineToRelative(-5.0f, -5.0f)
+            lineToRelative(1.41f, -1.41f)
+            lineTo(10.0f, 14.17f)
+            lineToRelative(7.59f, -7.59f)
+            lineTo(19.0f, 8.0f)
+            lineToRelative(-9.0f, 9.0f)
+            close()
+        }
+    }
+
+    val CheckBoxOutlineBlank: ImageVector by lazy {
+        icon("CheckBoxOutlineBlank") {
+            moveTo(19.0f, 5.0f)
+            verticalLineToRelative(14.0f)
+            horizontalLineTo(5.0f)
+            verticalLineTo(5.0f)
+            horizontalLineToRelative(14.0f)
+            moveToRelative(0.0f, -2.0f)
+            horizontalLineTo(5.0f)
+            curveToRelative(-1.1f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
+            verticalLineToRelative(14.0f)
+            curveToRelative(0.0f, 1.1f, 0.9f, 2.0f, 2.0f, 2.0f)
+            horizontalLineToRelative(14.0f)
+            curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+            verticalLineTo(5.0f)
+            curveToRelative(0.0f, -1.1f, -0.9f, -2.0f, -2.0f, -2.0f)
+            close()
+        }
+    }
+
+    val VolumeUp: ImageVector by lazy {
+        icon("VolumeUp") {
+            moveTo(3.0f, 9.0f)
+            verticalLineToRelative(6.0f)
+            horizontalLineToRelative(4.0f)
+            lineToRelative(5.0f, 5.0f)
+            verticalLineTo(4.0f)
+            lineTo(7.0f, 9.0f)
+            horizontalLineTo(3.0f)
+            close()
+            moveTo(16.5f, 12.0f)
+            curveToRelative(0.0f, -1.77f, -1.02f, -3.29f, -2.5f, -4.03f)
+            verticalLineToRelative(8.05f)
+            curveToRelative(1.48f, -0.73f, 2.5f, -2.25f, 2.5f, -4.02f)
+            close()
+            moveTo(14.0f, 3.23f)
+            verticalLineToRelative(2.06f)
+            curveToRelative(2.89f, 0.86f, 5.0f, 3.54f, 5.0f, 6.71f)
+            reflectiveCurveToRelative(-2.11f, 5.85f, -5.0f, 6.71f)
+            verticalLineToRelative(2.06f)
+            curveToRelative(4.01f, -0.91f, 7.0f, -4.49f, 7.0f, -8.77f)
+            reflectiveCurveToRelative(-2.99f, -7.86f, -7.0f, -8.77f)
+            close()
+        }
+    }
+
+    val Refresh: ImageVector by lazy {
+        icon("Refresh") {
+            moveTo(17.65f, 6.35f)
+            curveTo(16.2f, 4.9f, 14.21f, 4.0f, 12.0f, 4.0f)
+            curveToRelative(-4.42f, 0.0f, -7.99f, 3.58f, -7.99f, 8.0f)
+            reflectiveCurveToRelative(3.57f, 8.0f, 7.99f, 8.0f)
+            curveToRelative(3.73f, 0.0f, 6.84f, -2.55f, 7.73f, -6.0f)
+            horizontalLineToRelative(-2.08f)
+            curveToRelative(-0.82f, 2.33f, -3.04f, 4.0f, -5.65f, 4.0f)
+            curveToRelative(-3.31f, 0.0f, -6.0f, -2.69f, -6.0f, -6.0f)
+            reflectiveCurveToRelative(2.69f, -6.0f, 6.0f, -6.0f)
+            curveToRelative(1.66f, 0.0f, 3.14f, 0.69f, 4.22f, 1.78f)
+            lineTo(13.0f, 11.0f)
+            horizontalLineToRelative(7.0f)
+            verticalLineTo(4.0f)
+            lineToRelative(-2.35f, 2.35f)
+            close()
+        }
+    }
+
+    val ContentCopy: ImageVector by lazy {
+        icon("ContentCopy") {
+            moveTo(16.0f, 1.0f)
+            horizontalLineTo(4.0f)
+            curveToRelative(-1.1f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
+            verticalLineToRelative(14.0f)
+            horizontalLineToRelative(2.0f)
+            verticalLineTo(3.0f)
+            horizontalLineToRelative(12.0f)
+            verticalLineTo(1.0f)
+            close()
+            moveTo(19.0f, 5.0f)
+            horizontalLineTo(8.0f)
+            curveToRelative(-1.1f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
+            verticalLineToRelative(14.0f)
+            curveToRelative(0.0f, 1.1f, 0.9f, 2.0f, 2.0f, 2.0f)
+            horizontalLineToRelative(11.0f)
+            curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+            verticalLineTo(7.0f)
+            curveToRelative(0.0f, -1.1f, -0.9f, -2.0f, -2.0f, -2.0f)
+            close()
+            moveTo(19.0f, 21.0f)
+            horizontalLineTo(8.0f)
+            verticalLineTo(7.0f)
+            horizontalLineToRelative(11.0f)
+            verticalLineToRelative(14.0f)
+            close()
+        }
+    }
+
+    val BookmarkAdd: ImageVector by lazy {
+        icon("BookmarkAdd") {
+            moveTo(21.0f, 7.0f)
+            horizontalLineToRelative(-2.0f)
+            verticalLineToRelative(2.0f)
+            horizontalLineToRelative(-2.0f)
+            verticalLineTo(7.0f)
+            horizontalLineToRelative(-2.0f)
+            verticalLineTo(5.0f)
+            horizontalLineToRelative(2.0f)
+            verticalLineTo(3.0f)
+            horizontalLineToRelative(2.0f)
+            verticalLineToRelative(2.0f)
+            horizontalLineToRelative(2.0f)
+            verticalLineTo(7.0f)
+            close()
+            moveTo(19.0f, 21.0f)
+            lineToRelative(-7.0f, -3.0f)
+            lineToRelative(-7.0f, 3.0f)
+            verticalLineTo(5.0f)
+            curveToRelative(0.0f, -1.1f, 0.9f, -2.0f, 2.0f, -2.0f)
+            horizontalLineToRelative(7.0f)
+            curveToRelative(-0.63f, 0.84f, -1.0f, 1.87f, -1.0f, 3.0f)
+            curveToRelative(0.0f, 2.76f, 2.24f, 5.0f, 5.0f, 5.0f)
+            curveToRelative(0.34f, 0.0f, 0.68f, -0.03f, 1.0f, -0.1f)
+            verticalLineTo(21.0f)
+            close()
+        }
+    }
+
+    val MoreVert: ImageVector by lazy {
+        icon("MoreVert") {
+            moveTo(12.0f, 8.0f)
+            curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+            reflectiveCurveToRelative(-0.9f, -2.0f, -2.0f, -2.0f)
+            reflectiveCurveToRelative(-2.0f, 0.9f, -2.0f, 2.0f)
+            reflectiveCurveToRelative(0.9f, 2.0f, 2.0f, 2.0f)
+            close()
+            moveTo(12.0f, 10.0f)
+            curveToRelative(-1.1f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
+            reflectiveCurveToRelative(0.9f, 2.0f, 2.0f, 2.0f)
+            reflectiveCurveToRelative(2.0f, -0.9f, 2.0f, -2.0f)
+            reflectiveCurveToRelative(-0.9f, -2.0f, -2.0f, -2.0f)
+            close()
+            moveTo(12.0f, 16.0f)
+            curveToRelative(-1.1f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
+            reflectiveCurveToRelative(0.9f, 2.0f, 2.0f, 2.0f)
+            reflectiveCurveToRelative(2.0f, -0.9f, 2.0f, -2.0f)
+            reflectiveCurveToRelative(-0.9f, -2.0f, -2.0f, -2.0f)
+            close()
+        }
+    }
+
+    val Visibility: ImageVector by lazy {
+        icon("Visibility") {
+            moveTo(12.0f, 4.5f)
+            curveTo(7.0f, 4.5f, 2.73f, 7.61f, 1.0f, 12.0f)
+            curveToRelative(1.73f, 4.39f, 6.0f, 7.5f, 11.0f, 7.5f)
+            reflectiveCurveToRelative(9.27f, -3.11f, 11.0f, -7.5f)
+            curveToRelative(-1.73f, -4.39f, -6.0f, -7.5f, -11.0f, -7.5f)
+            close()
+            moveTo(12.0f, 17.0f)
+            curveToRelative(-2.76f, 0.0f, -5.0f, -2.24f, -5.0f, -5.0f)
+            reflectiveCurveToRelative(2.24f, -5.0f, 5.0f, -5.0f)
+            reflectiveCurveToRelative(5.0f, 2.24f, 5.0f, 5.0f)
+            reflectiveCurveToRelative(-2.24f, 5.0f, -5.0f, 5.0f)
+            close()
+            moveTo(12.0f, 9.0f)
+            curveToRelative(-1.66f, 0.0f, -3.0f, 1.34f, -3.0f, 3.0f)
+            reflectiveCurveToRelative(1.34f, 3.0f, 3.0f, 3.0f)
+            reflectiveCurveToRelative(3.0f, -1.34f, 3.0f, -3.0f)
+            reflectiveCurveToRelative(-1.34f, -3.0f, -3.0f, -3.0f)
+            close()
+        }
+    }
+
+    val VisibilityOff: ImageVector by lazy {
+        icon("VisibilityOff") {
+            moveTo(12.0f, 7.0f)
+            curveToRelative(2.76f, 0.0f, 5.0f, 2.24f, 5.0f, 5.0f)
+            curveToRelative(0.0f, 0.65f, -0.13f, 1.26f, -0.36f, 1.83f)
+            lineToRelative(2.92f, 2.92f)
+            curveToRelative(1.51f, -1.26f, 2.7f, -2.89f, 3.43f, -4.75f)
+            curveToRelative(-1.73f, -4.39f, -6.0f, -7.5f, -11.0f, -7.5f)
+            curveToRelative(-1.4f, 0.0f, -2.74f, 0.25f, -3.98f, 0.7f)
+            lineToRelative(2.16f, 2.16f)
+            curveTo(10.74f, 7.13f, 11.35f, 7.0f, 12.0f, 7.0f)
+            close()
+            moveTo(2.0f, 4.27f)
+            lineToRelative(2.28f, 2.28f)
+            lineToRelative(0.46f, 0.46f)
+            curveTo(3.08f, 8.3f, 1.78f, 10.02f, 1.0f, 12.0f)
+            curveToRelative(1.73f, 4.39f, 6.0f, 7.5f, 11.0f, 7.5f)
+            curveToRelative(1.55f, 0.0f, 3.03f, -0.3f, 4.38f, -0.84f)
+            lineToRelative(0.42f, 0.42f)
+            lineTo(19.73f, 22.0f)
+            lineTo(21.0f, 20.73f)
+            lineTo(3.27f, 3.0f)
+            lineTo(2.0f, 4.27f)
+            close()
+            moveTo(7.53f, 9.8f)
+            lineToRelative(1.55f, 1.55f)
+            curveToRelative(-0.05f, 0.21f, -0.08f, 0.43f, -0.08f, 0.65f)
+            curveToRelative(0.0f, 1.66f, 1.34f, 3.0f, 3.0f, 3.0f)
+            curveToRelative(0.22f, 0.0f, 0.44f, -0.03f, 0.65f, -0.08f)
+            lineToRelative(1.55f, 1.55f)
+            curveToRelative(-0.67f, 0.33f, -1.41f, 0.53f, -2.2f, 0.53f)
+            curveToRelative(-2.76f, 0.0f, -5.0f, -2.24f, -5.0f, -5.0f)
+            curveToRelative(0.0f, -0.79f, 0.2f, -1.53f, 0.53f, -2.2f)
+            close()
+        }
+    }
+
+    val LocalFireDepartment: ImageVector by lazy {
+        icon("LocalFireDepartment") {
+            moveTo(12.0f, 12.9f)
+            lineToRelative(-2.13f, 2.09f)
+            curveTo(9.31f, 15.55f, 9.0f, 16.28f, 9.0f, 17.06f)
+            curveTo(9.0f, 18.68f, 10.35f, 20.0f, 12.0f, 20.0f)
+            reflectiveCurveToRelative(3.0f, -1.32f, 3.0f, -2.94f)
+            curveToRelative(0.0f, -0.78f, -0.31f, -1.52f, -0.87f, -2.07f)
+            lineTo(12.0f, 12.9f)
+            close()
+            moveTo(16.0f, 6.0f)
+            lineToRelative(-0.44f, 0.55f)
+            curveTo(14.38f, 8.02f, 12.0f, 7.19f, 12.0f, 5.3f)
+            verticalLineTo(2.0f)
+            curveToRelative(0.0f, 0.0f, -8.0f, 4.0f, -8.0f, 11.0f)
+            curveToRelative(0.0f, 2.92f, 1.56f, 5.47f, 3.89f, 6.86f)
+            curveTo(7.33f, 19.07f, 7.0f, 18.1f, 7.0f, 17.06f)
+            curveToRelative(0.0f, -1.32f, 0.52f, -2.56f, 1.47f, -3.5f)
+            lineTo(12.0f, 10.1f)
+            lineToRelative(3.53f, 3.47f)
+            curveToRelative(0.95f, 0.93f, 1.47f, 2.17f, 1.47f, 3.5f)
+            curveToRelative(0.0f, 1.02f, -0.31f, 1.96f, -0.85f, 2.75f)
+            curveToRelative(1.89f, -1.15f, 3.29f, -3.06f, 3.71f, -5.3f)
+            curveTo(20.52f, 10.97f, 18.79f, 7.62f, 16.0f, 6.0f)
+            close()
+        }
+    }
+
+    val ContentPaste: ImageVector by lazy {
+        icon("ContentPaste") {
+            moveTo(19.0f, 2.0f)
+            horizontalLineToRelative(-4.18f)
+            curveTo(14.4f, 0.84f, 13.3f, 0.0f, 12.0f, 0.0f)
+            curveToRelative(-1.3f, 0.0f, -2.4f, 0.84f, -2.82f, 2.0f)
+            horizontalLineTo(5.0f)
+            curveToRelative(-1.1f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
+            verticalLineToRelative(16.0f)
+            curveToRelative(0.0f, 1.1f, 0.9f, 2.0f, 2.0f, 2.0f)
+            horizontalLineToRelative(14.0f)
+            curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+            verticalLineTo(4.0f)
+            curveToRelative(0.0f, -1.1f, -0.9f, -2.0f, -2.0f, -2.0f)
+            close()
+            moveTo(12.0f, 2.0f)
+            curveToRelative(0.55f, 0.0f, 1.0f, 0.45f, 1.0f, 1.0f)
+            reflectiveCurveToRelative(-0.45f, 1.0f, -1.0f, 1.0f)
+            reflectiveCurveToRelative(-1.0f, -0.45f, -1.0f, -1.0f)
+            reflectiveCurveToRelative(0.45f, -1.0f, 1.0f, -1.0f)
+            close()
+            moveTo(19.0f, 20.0f)
+            horizontalLineTo(5.0f)
+            verticalLineTo(4.0f)
+            horizontalLineToRelative(2.0f)
+            verticalLineToRelative(3.0f)
+            horizontalLineToRelative(10.0f)
+            verticalLineTo(4.0f)
+            horizontalLineToRelative(2.0f)
+            verticalLineToRelative(16.0f)
+            close()
+        }
+    }
+
+    val PlayArrow: ImageVector by lazy {
+        icon("PlayArrow") {
+            moveTo(8.0f, 5.0f)
+            verticalLineToRelative(14.0f)
+            lineToRelative(11.0f, -7.0f)
+            close()
+        }
+    }
+}
+```
+
 ## `ui/src/commonMain/kotlin/com/vocabolt/ui/components/VbComponents.kt`
 ```kotlin
 package com.vocabolt.ui.components
@@ -10879,9 +11434,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -11151,7 +11703,7 @@ fun VbSearchField(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(Icons.Rounded.Search, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+        Icon(VbIcons.Search, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
         Box(modifier = Modifier.weight(1f)) {
             if (value.isEmpty()) {
                 Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -11169,7 +11721,7 @@ fun VbSearchField(
         }
         if (value.isNotEmpty()) {
             IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(28.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = VocaTheme.strings.actionClear, tint = c.dim, modifier = Modifier.size(16.dp))
+                Icon(VbIcons.Close, contentDescription = VocaTheme.strings.actionClear, tint = c.dim, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -11457,10 +12009,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -11571,7 +12120,7 @@ fun VocaBoltIosApp(host: VocaIosHost) {
                         ) {
                             if (selectedTab == IosTab.SETTINGS) {
                                 IconButton(onClick = { host.selectTab(IosTab.TODAY) }) {
-                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s.actionBack, tint = c.text)
+                                    Icon(VbIcons.ArrowBack, contentDescription = s.actionBack, tint = c.text)
                                 }
                             }
                             Text(
@@ -11589,11 +12138,11 @@ fun VocaBoltIosApp(host: VocaIosHost) {
                                 modifier = Modifier.weight(1f).padding(start = 4.dp)
                             )
                             IconButton(onClick = { host.openManualLookup() }) {
-                                Icon(Icons.Rounded.Search, contentDescription = s.actionQuickLookup, tint = c.text)
+                                Icon(VbIcons.Search, contentDescription = s.actionQuickLookup, tint = c.text)
                             }
                             if (selectedTab != IosTab.SETTINGS) {
                                 IconButton(onClick = { host.selectTab(IosTab.SETTINGS) }) {
-                                    Icon(Icons.Rounded.Settings, contentDescription = s.tabSettings, tint = c.text)
+                                    Icon(VbIcons.Settings, contentDescription = s.tabSettings, tint = c.text)
                                 }
                             }
                         }
@@ -11771,12 +12320,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -11912,7 +12456,7 @@ private fun TodayDashboard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            Icons.Rounded.LocalFireDepartment,
+                            VbIcons.LocalFireDepartment,
                             contentDescription = null,
                             tint = c.accentText,
                             modifier = Modifier.size(16.dp)
@@ -11999,7 +12543,7 @@ private fun TodayDashboard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(Icons.Rounded.ContentPaste, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
+            Icon(VbIcons.ContentPaste, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
             Text(
                 text = s.actionQuickLookup,
                 style = MaterialTheme.typography.labelLarge,
@@ -12008,7 +12552,7 @@ private fun TodayDashboard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+            Icon(VbIcons.PlayArrow, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -12084,7 +12628,7 @@ private fun ActiveSessionView(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             IconButton(onClick = { host.exitSession() }) {
-                Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.text)
+                Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.text)
             }
             Column(modifier = Modifier.weight(1f)) {
                 val progress = if (state.planned > 0) (state.completed.toFloat() / state.planned.toFloat()).coerceIn(0f, 1f) else 0f
@@ -12236,7 +12780,7 @@ private fun QuestionCard(
             }
             if (question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF) {
                 IconButton(onClick = { host.speak(entry.word) }) {
-                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                    Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText)
                 }
             }
         }
@@ -12427,13 +12971,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Undo
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -12519,7 +13057,7 @@ fun LookupSheet(
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { host.closeLookup() }) {
-                        Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                        Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.dim)
                     }
                 }
 
@@ -12662,7 +13200,7 @@ fun LookupSheet(
                                         Text(hit.word, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = c.text)
                                         Text(hit.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
-                                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
+                                    Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -12690,7 +13228,7 @@ fun LookupSheet(
                                     }
                                 }
                                 IconButton(onClick = { host.speak(e.word) }) {
-                                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                                    Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText)
                                 }
                             }
                             Text(text = e.turkish, style = MaterialTheme.typography.titleLarge, color = c.accentText)
@@ -12734,14 +13272,14 @@ fun LookupSheet(
                                     VbSecondaryButton(text = s.actionUndo, onClick = { host.lookupUndo() })
                                 }
                                 IconButton(onClick = { host.lookupRefresh() }) {
-                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile", tint = c.dim)
+                                    Icon(VbIcons.Refresh, contentDescription = "Yenile", tint = c.dim)
                                 }
                                 IconButton(onClick = { host.copyToClipboard("${e.word} — ${e.turkish}") }) {
-                                    Icon(Icons.Rounded.ContentCopy, contentDescription = s.actionCopy, tint = c.dim)
+                                    Icon(VbIcons.ContentCopy, contentDescription = s.actionCopy, tint = c.dim)
                                 }
                                 if (state.undone) {
                                     IconButton(onClick = { host.lookupSaveManual() }) {
-                                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = s.actionSave, tint = c.accentText)
+                                        Icon(VbIcons.BookmarkAdd, contentDescription = s.actionSave, tint = c.accentText)
                                     }
                                 }
                                 Spacer(Modifier.size(1.dp))
@@ -12813,14 +13351,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CheckBox
-import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Sort
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -12932,13 +13463,13 @@ fun LibraryScreen(
                 }
             ) {
                 Icon(
-                    Icons.Rounded.Checklist,
+                    VbIcons.Checklist,
                     contentDescription = "Seç",
                     tint = if (selectMode) c.accentText else c.dim
                 )
             }
             IconButton(onClick = { creatingWord = true }) {
-                Icon(Icons.Rounded.Add, contentDescription = "Kelime ekle", tint = c.accentText)
+                Icon(VbIcons.Add, contentDescription = "Kelime ekle", tint = c.accentText)
             }
         }
 
@@ -12976,7 +13507,7 @@ fun LibraryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Rounded.Sort, contentDescription = null, tint = c.dim, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Sort, contentDescription = null, tint = c.dim, modifier = Modifier.size(16.dp))
                     Text(
                         text = "${s.actionSortPrefix} ${s.label(settings.sortMode)}",
                         style = MaterialTheme.typography.labelMedium,
@@ -13121,7 +13652,7 @@ fun LibraryScreen(
                         ) {
                             if (selectMode) {
                                 Icon(
-                                    imageVector = if (isSelected) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                                    imageVector = if (isSelected) VbIcons.CheckBox else VbIcons.CheckBoxOutlineBlank,
                                     contentDescription = null,
                                     tint = if (isSelected) c.accentText else c.dim
                                 )
@@ -13150,7 +13681,7 @@ fun LibraryScreen(
                                 )
                             }
                             IconButton(onClick = { host.speak(word.word) }, modifier = Modifier.size(34.dp)) {
-                                Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+                                Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -13255,7 +13786,7 @@ private fun WordEditorDialog(
             ) {
                 Text(if (initial == null) "Kelime ekle" else "Kelimeyi düzenle", color = c.text)
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                    Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.dim)
                 }
             }
         },
@@ -13331,16 +13862,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CheckBox
-import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -13628,7 +14150,7 @@ private fun PackDetailPane(
         ) {
             if (showBack) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s.actionBack, tint = c.text)
+                    Icon(VbIcons.ArrowBack, contentDescription = s.actionBack, tint = c.text)
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -13649,7 +14171,7 @@ private fun PackDetailPane(
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = c.text)
+                    Icon(VbIcons.MoreVert, contentDescription = null, tint = c.text)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.panel) {
                     DropdownMenuItem(text = { Text(s.packsRename, color = c.text) }, onClick = { menuOpen = false; renameOpen = true })
@@ -13757,7 +14279,7 @@ private fun PackDetailPane(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            if (checked) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                            if (checked) VbIcons.CheckBox else VbIcons.CheckBoxOutlineBlank,
                             contentDescription = null,
                             tint = if (checked) c.accentText else c.dim,
                             modifier = Modifier.size(20.dp)
@@ -13779,7 +14301,7 @@ private fun PackDetailPane(
                             )
                         }
                         IconButton(onClick = { host.speak(pw.word) }, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+                            Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -13886,7 +14408,7 @@ private fun PackImportDialog(
             ) {
                 Text(if (targetPackId == null) s.packsAdd else s.packsAddWords, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                    Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.dim)
                 }
             }
         },
@@ -14056,7 +14578,7 @@ private fun PackImportDialog(
                                     },
                                     modifier = Modifier.size(24.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Close, contentDescription = s.actionDelete, tint = c.dim, modifier = Modifier.size(14.dp))
+                                    Icon(VbIcons.Close, contentDescription = s.actionDelete, tint = c.dim, modifier = Modifier.size(14.dp))
                                 }
                             }
                             Text(
@@ -14296,10 +14818,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -14431,7 +14950,7 @@ fun SettingsScreen(
             ) {
                 Text("Konuşma hızı", style = MaterialTheme.typography.labelLarge, color = c.text)
                 IconButton(onClick = { host.speak("vocabulary") }) {
-                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                    Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText)
                 }
             }
             Slider(
@@ -14465,7 +14984,7 @@ fun SettingsScreen(
                 trailingIcon = {
                     IconButton(onClick = { showKey = !showKey }) {
                         Icon(
-                            if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            if (showKey) VbIcons.VisibilityOff else VbIcons.Visibility,
                             contentDescription = null,
                             tint = c.dim
                         )
@@ -16111,7 +16630,8 @@ import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNUserNotificationCenter
 
 class IosReminderScheduler {
-    private val center = UNUserNotificationCenter.currentNotificationCenter()
+    private val center: UNUserNotificationCenter
+        get() = UNUserNotificationCenter.currentNotificationCenter()
 
     fun sync(enabled: Boolean, hour: Int, title: String, body: String, onDenied: () -> Unit = {}) {
         center.removePendingNotificationRequestsWithIdentifiers(listOf(REMINDER_ID))
@@ -17373,6 +17893,11 @@ struct VocaBoltApp: App {
 		A10000080000000000000001 /* VocaBoltApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000040000000000000001 /* VocaBoltApp.swift */; };
 		A10000090000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000060000000000000001 /* Assets.xcassets */; };
 		A100000A0000000000000001 /* snapword_dict.db in Resources */ = {isa = PBXBuildFile; fileRef = A10000070000000000000001 /* snapword_dict.db */; };
+		A10000170000000000000001 /* figtree_regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000210000000000000001 /* figtree_regular.ttf */; };
+		A10000180000000000000001 /* figtree_medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000220000000000000001 /* figtree_medium.ttf */; };
+		A10000190000000000000001 /* figtree_semibold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000230000000000000001 /* figtree_semibold.ttf */; };
+		A100001A0000000000000001 /* figtree_bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000240000000000000001 /* figtree_bold.ttf */; };
+		A100001B0000000000000001 /* figtree_extrabold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000250000000000000001 /* figtree_extrabold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -17381,6 +17906,11 @@ struct VocaBoltApp: App {
 		A10000050000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A10000060000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000070000000000000001 /* snapword_dict.db */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/snapword_dict.db; sourceTree = "<group>"; };
+		A10000210000000000000001 /* figtree_regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_regular.ttf; sourceTree = "<group>"; };
+		A10000220000000000000001 /* figtree_medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_medium.ttf; sourceTree = "<group>"; };
+		A10000230000000000000001 /* figtree_semibold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_semibold.ttf; sourceTree = "<group>"; };
+		A10000240000000000000001 /* figtree_bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_bold.ttf; sourceTree = "<group>"; };
+		A10000250000000000000001 /* figtree_extrabold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_extrabold.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -17409,6 +17939,11 @@ struct VocaBoltApp: App {
 				A10000050000000000000001 /* Info.plist */,
 				A10000060000000000000001 /* Assets.xcassets */,
 				A10000070000000000000001 /* snapword_dict.db */,
+				A10000210000000000000001 /* figtree_regular.ttf */,
+				A10000220000000000000001 /* figtree_medium.ttf */,
+				A10000230000000000000001 /* figtree_semibold.ttf */,
+				A10000240000000000000001 /* figtree_bold.ttf */,
+				A10000250000000000000001 /* figtree_extrabold.ttf */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -17478,6 +18013,11 @@ struct VocaBoltApp: App {
 			files = (
 				A10000090000000000000001 /* Assets.xcassets in Resources */,
 				A100000A0000000000000001 /* snapword_dict.db in Resources */,
+				A10000170000000000000001 /* figtree_regular.ttf in Resources */,
+				A10000180000000000000001 /* figtree_medium.ttf in Resources */,
+				A10000190000000000000001 /* figtree_semibold.ttf in Resources */,
+				A100001A0000000000000001 /* figtree_bold.ttf in Resources */,
+				A100001B0000000000000001 /* figtree_extrabold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -38171,7 +38711,7 @@ on:
 jobs:
   ipa:
     runs-on: ${{ inputs.runner || 'macos-15' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -38188,20 +38728,31 @@ jobs:
           xcodebuild -version
           xcrun simctl list devices available | grep -i iphone | head -n 10
 
-      - name: Unpack iOS Offline Dictionary, Run Core iOS Tests & Build Static Frameworks
+      - name: Run Core & UI iOS Tests
+        run: |
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            CORE_TEST_TASK=":core:iosSimulatorArm64Test"
+            UI_TEST_TASK=":ui:iosSimulatorArm64Test"
+          else
+            CORE_TEST_TASK=":core:iosX64Test"
+            UI_TEST_TASK=":ui:iosX64Test"
+          fi
+          ./gradlew "$CORE_TEST_TASK" "$UI_TEST_TASK" :ui:unpackIosDictionary --stacktrace
+
+      - name: Link Device Release Static Framework (iosArm64)
+        run: |
+          ./gradlew :ui:linkReleaseFrameworkIosArm64 --stacktrace
+
+      - name: Link Simulator Debug Static Framework
         run: |
           ARCH=$(uname -m)
           if [ "$ARCH" = "arm64" ]; then
             SIM_TARGET="IosSimulatorArm64"
-            CORE_TEST_TASK=":core:iosSimulatorArm64Test"
-            UI_TEST_TASK=":ui:iosSimulatorArm64Test"
           else
             SIM_TARGET="IosX64"
-            CORE_TEST_TASK=":core:iosX64Test"
-            UI_TEST_TASK=":ui:iosX64Test"
           fi
-          echo "Host arch=$ARCH -> SIM_TARGET=$SIM_TARGET CORE_TEST_TASK=$CORE_TEST_TASK UI_TEST_TASK=$UI_TEST_TASK"
-          ./gradlew "$CORE_TEST_TASK" "$UI_TEST_TASK" :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
+          ./gradlew ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
 
       - name: Archive Unsigned Device IPA
         run: |
@@ -38216,6 +38767,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
           test -f build/ios.xcarchive/Products/Applications/VocaBolt.app/snapword_dict.db
+          test -f build/ios.xcarchive/Products/Applications/VocaBolt.app/figtree_regular.ttf
           mkdir -p build/Payload
           cp -R build/ios.xcarchive/Products/Applications/*.app build/Payload/
           (cd build && zip -qry VocaBolt.ipa Payload)
@@ -38226,19 +38778,30 @@ jobs:
           SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           data = json.load(sys.stdin)
-          for runtime, devs in sorted(data["devices"].items(), reverse=True):
+          candidates = []
+          for runtime, devs in data["devices"].items():
               if "iOS" not in runtime:
                   continue
+              is_18 = "iOS-18" in runtime
               for d in devs:
-                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
-                      print(d["udid"])
-                      sys.exit(0)
-          sys.exit(1)
+                  name = d.get("name", "")
+                  if d.get("isAvailable") and "iPhone" in name:
+                      score = (
+                          1 if is_18 else 0,
+                          1 if name == "iPhone 16" else (0.5 if "iPhone 16" in name else 0),
+                          runtime,
+                      )
+                      candidates.append((score, d["udid"], runtime, name))
+          if not candidates:
+              sys.exit(1)
+          candidates.sort(reverse=True)
+          _, udid, runtime, name = candidates[0]
+          print(f"Selected simulator: {name} ({runtime})", file=sys.stderr)
+          print(udid)
           ')
           SIM_ARCH=$(uname -m)
           echo "Using simulator UDID: $SIM_UDID (arch=$SIM_ARCH)"
           xcrun simctl boot "$SIM_UDID" || true
-          xcrun simctl bootstatus "$SIM_UDID" -b
           xcodebuild build \
             -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \
@@ -38253,9 +38816,26 @@ jobs:
             CODE_SIGN_IDENTITY=""
           APP_PATH=$(find build/simDerivedData -name "VocaBolt.app" -type d | head -n 1)
           test -n "$APP_PATH"
+          test -f "$APP_PATH/figtree_regular.ttf"
+          xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl install "$SIM_UDID" "$APP_PATH"
-          xcrun simctl launch "$SIM_UDID" com.vocabolt.ios
-          sleep 6
+          OUT_LOG=/tmp/vb-sim-out.log
+          ERR_LOG=/tmp/vb-sim-err.log
+          rm -f "$OUT_LOG" "$ERR_LOG"
+          LAUNCH_OUT=$(xcrun simctl launch --stdout="$OUT_LOG" --stderr="$ERR_LOG" "$SIM_UDID" com.vocabolt.ios)
+          echo "$LAUNCH_OUT"
+          APP_PID=$(echo "$LAUNCH_OUT" | awk '{print $2}')
+          sleep 8
+          echo "=== VocaBolt stdout ==="
+          cat "$OUT_LOG" || true
+          echo "=== VocaBolt stderr ==="
+          cat "$ERR_LOG" || true
+          if ! kill -0 "$APP_PID" 2>/dev/null; then
+            echo "ERROR: VocaBolt exited/crashed after launch (PID $APP_PID)"
+            LATEST_CRASH=$(ls -t ~/Library/Logs/DiagnosticReports/VocaBolt* 2>/dev/null | head -n 1 || true)
+            if [ -n "$LATEST_CRASH" ]; then head -n 100 "$LATEST_CRASH"; fi
+            exit 1
+          fi
           xcrun simctl io "$SIM_UDID" screenshot build/ios-launch-screenshot.png
           test -s build/ios-launch-screenshot.png
           ls -lh build/ios-launch-screenshot.png

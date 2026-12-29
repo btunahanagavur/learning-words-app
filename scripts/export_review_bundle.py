@@ -92,6 +92,8 @@ CORE_FILES = [
     ("kotlin", "core-test/src/commonMain/kotlin/com/snapword/app/data/local/PackStoreContractTest.kt"),
     # :ui + iosApp (iOS)
     ("kotlin", "ui/src/commonMain/kotlin/com/vocabolt/ui/theme/VocaIosTheme.kt"),
+    ("kotlin", "ui/src/iosMain/kotlin/com/vocabolt/ui/theme/IosFonts.kt"),
+    ("kotlin", "ui/src/commonMain/kotlin/com/vocabolt/ui/components/VbIcons.kt"),
     ("kotlin", "ui/src/commonMain/kotlin/com/vocabolt/ui/components/VbComponents.kt"),
     ("kotlin", "ui/src/commonMain/kotlin/com/vocabolt/ui/IosUiContracts.kt"),
     ("kotlin", "ui/src/commonMain/kotlin/com/vocabolt/ui/VocaBoltIosApp.kt"),

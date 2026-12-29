@@ -9,7 +9,8 @@ import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNUserNotificationCenter
 
 class IosReminderScheduler {
-    private val center = UNUserNotificationCenter.currentNotificationCenter()
+    private val center: UNUserNotificationCenter
+        get() = UNUserNotificationCenter.currentNotificationCenter()
 
     fun sync(enabled: Boolean, hour: Int, title: String, body: String, onDenied: () -> Unit = {}) {
         center.removePendingNotificationRequestsWithIdentifiers(listOf(REMINDER_ID))

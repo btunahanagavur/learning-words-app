@@ -19,13 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Undo
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -111,7 +105,7 @@ fun LookupSheet(
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { host.closeLookup() }) {
-                        Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                        Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.dim)
                     }
                 }
 
@@ -254,7 +248,7 @@ fun LookupSheet(
                                         Text(hit.word, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = c.text)
                                         Text(hit.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
-                                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
+                                    Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -282,7 +276,7 @@ fun LookupSheet(
                                     }
                                 }
                                 IconButton(onClick = { host.speak(e.word) }) {
-                                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                                    Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText)
                                 }
                             }
                             Text(text = e.turkish, style = MaterialTheme.typography.titleLarge, color = c.accentText)
@@ -326,14 +320,14 @@ fun LookupSheet(
                                     VbSecondaryButton(text = s.actionUndo, onClick = { host.lookupUndo() })
                                 }
                                 IconButton(onClick = { host.lookupRefresh() }) {
-                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile", tint = c.dim)
+                                    Icon(VbIcons.Refresh, contentDescription = "Yenile", tint = c.dim)
                                 }
                                 IconButton(onClick = { host.copyToClipboard("${e.word} — ${e.turkish}") }) {
-                                    Icon(Icons.Rounded.ContentCopy, contentDescription = s.actionCopy, tint = c.dim)
+                                    Icon(VbIcons.ContentCopy, contentDescription = s.actionCopy, tint = c.dim)
                                 }
                                 if (state.undone) {
                                     IconButton(onClick = { host.lookupSaveManual() }) {
-                                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = s.actionSave, tint = c.accentText)
+                                        Icon(VbIcons.BookmarkAdd, contentDescription = s.actionSave, tint = c.accentText)
                                     }
                                 }
                                 Spacer(Modifier.size(1.dp))

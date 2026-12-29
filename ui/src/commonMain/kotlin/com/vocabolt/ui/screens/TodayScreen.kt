@@ -23,12 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -164,7 +159,7 @@ private fun TodayDashboard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            Icons.Rounded.LocalFireDepartment,
+                            VbIcons.LocalFireDepartment,
                             contentDescription = null,
                             tint = c.accentText,
                             modifier = Modifier.size(16.dp)
@@ -251,7 +246,7 @@ private fun TodayDashboard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(Icons.Rounded.ContentPaste, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
+            Icon(VbIcons.ContentPaste, contentDescription = null, tint = c.accentText, modifier = Modifier.size(18.dp))
             Text(
                 text = s.actionQuickLookup,
                 style = MaterialTheme.typography.labelLarge,
@@ -260,7 +255,7 @@ private fun TodayDashboard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+            Icon(VbIcons.PlayArrow, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -336,7 +331,7 @@ private fun ActiveSessionView(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             IconButton(onClick = { host.exitSession() }) {
-                Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.text)
+                Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.text)
             }
             Column(modifier = Modifier.weight(1f)) {
                 val progress = if (state.planned > 0) (state.completed.toFloat() / state.planned.toFloat()).coerceIn(0f, 1f) else 0f
@@ -488,7 +483,7 @@ private fun QuestionCard(
             }
             if (question.kind == QuestionKind.MEANING_CHOICE || question.kind == QuestionKind.SELF) {
                 IconButton(onClick = { host.speak(entry.word) }) {
-                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                    Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText)
                 }
             }
         }

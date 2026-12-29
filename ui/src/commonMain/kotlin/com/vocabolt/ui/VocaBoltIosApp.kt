@@ -20,10 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -134,7 +131,7 @@ fun VocaBoltIosApp(host: VocaIosHost) {
                         ) {
                             if (selectedTab == IosTab.SETTINGS) {
                                 IconButton(onClick = { host.selectTab(IosTab.TODAY) }) {
-                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s.actionBack, tint = c.text)
+                                    Icon(VbIcons.ArrowBack, contentDescription = s.actionBack, tint = c.text)
                                 }
                             }
                             Text(
@@ -152,11 +149,11 @@ fun VocaBoltIosApp(host: VocaIosHost) {
                                 modifier = Modifier.weight(1f).padding(start = 4.dp)
                             )
                             IconButton(onClick = { host.openManualLookup() }) {
-                                Icon(Icons.Rounded.Search, contentDescription = s.actionQuickLookup, tint = c.text)
+                                Icon(VbIcons.Search, contentDescription = s.actionQuickLookup, tint = c.text)
                             }
                             if (selectedTab != IosTab.SETTINGS) {
                                 IconButton(onClick = { host.selectTab(IosTab.SETTINGS) }) {
-                                    Icon(Icons.Rounded.Settings, contentDescription = s.tabSettings, tint = c.text)
+                                    Icon(VbIcons.Settings, contentDescription = s.tabSettings, tint = c.text)
                                 }
                             }
                         }

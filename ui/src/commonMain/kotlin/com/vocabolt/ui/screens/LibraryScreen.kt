@@ -21,14 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CheckBox
-import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Sort
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -140,13 +133,13 @@ fun LibraryScreen(
                 }
             ) {
                 Icon(
-                    Icons.Rounded.Checklist,
+                    VbIcons.Checklist,
                     contentDescription = "Seç",
                     tint = if (selectMode) c.accentText else c.dim
                 )
             }
             IconButton(onClick = { creatingWord = true }) {
-                Icon(Icons.Rounded.Add, contentDescription = "Kelime ekle", tint = c.accentText)
+                Icon(VbIcons.Add, contentDescription = "Kelime ekle", tint = c.accentText)
             }
         }
 
@@ -184,7 +177,7 @@ fun LibraryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Rounded.Sort, contentDescription = null, tint = c.dim, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Sort, contentDescription = null, tint = c.dim, modifier = Modifier.size(16.dp))
                     Text(
                         text = "${s.actionSortPrefix} ${s.label(settings.sortMode)}",
                         style = MaterialTheme.typography.labelMedium,
@@ -329,7 +322,7 @@ fun LibraryScreen(
                         ) {
                             if (selectMode) {
                                 Icon(
-                                    imageVector = if (isSelected) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                                    imageVector = if (isSelected) VbIcons.CheckBox else VbIcons.CheckBoxOutlineBlank,
                                     contentDescription = null,
                                     tint = if (isSelected) c.accentText else c.dim
                                 )
@@ -358,7 +351,7 @@ fun LibraryScreen(
                                 )
                             }
                             IconButton(onClick = { host.speak(word.word) }, modifier = Modifier.size(34.dp)) {
-                                Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+                                Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -463,7 +456,7 @@ private fun WordEditorDialog(
             ) {
                 Text(if (initial == null) "Kelime ekle" else "Kelimeyi düzenle", color = c.text)
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = s.actionClose, tint = c.dim)
+                    Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.dim)
                 }
             }
         },

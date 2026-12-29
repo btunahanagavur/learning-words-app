@@ -10,6 +10,11 @@
 		A10000080000000000000001 /* VocaBoltApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000040000000000000001 /* VocaBoltApp.swift */; };
 		A10000090000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000060000000000000001 /* Assets.xcassets */; };
 		A100000A0000000000000001 /* snapword_dict.db in Resources */ = {isa = PBXBuildFile; fileRef = A10000070000000000000001 /* snapword_dict.db */; };
+		A10000170000000000000001 /* figtree_regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000210000000000000001 /* figtree_regular.ttf */; };
+		A10000180000000000000001 /* figtree_medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000220000000000000001 /* figtree_medium.ttf */; };
+		A10000190000000000000001 /* figtree_semibold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000230000000000000001 /* figtree_semibold.ttf */; };
+		A100001A0000000000000001 /* figtree_bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000240000000000000001 /* figtree_bold.ttf */; };
+		A100001B0000000000000001 /* figtree_extrabold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000250000000000000001 /* figtree_extrabold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -18,6 +23,11 @@
 		A10000050000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A10000060000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000070000000000000001 /* snapword_dict.db */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/snapword_dict.db; sourceTree = "<group>"; };
+		A10000210000000000000001 /* figtree_regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_regular.ttf; sourceTree = "<group>"; };
+		A10000220000000000000001 /* figtree_medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_medium.ttf; sourceTree = "<group>"; };
+		A10000230000000000000001 /* figtree_semibold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_semibold.ttf; sourceTree = "<group>"; };
+		A10000240000000000000001 /* figtree_bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_bold.ttf; sourceTree = "<group>"; };
+		A10000250000000000000001 /* figtree_extrabold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/figtree_extrabold.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,6 +56,11 @@
 				A10000050000000000000001 /* Info.plist */,
 				A10000060000000000000001 /* Assets.xcassets */,
 				A10000070000000000000001 /* snapword_dict.db */,
+				A10000210000000000000001 /* figtree_regular.ttf */,
+				A10000220000000000000001 /* figtree_medium.ttf */,
+				A10000230000000000000001 /* figtree_semibold.ttf */,
+				A10000240000000000000001 /* figtree_bold.ttf */,
+				A10000250000000000000001 /* figtree_extrabold.ttf */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -115,6 +130,11 @@
 			files = (
 				A10000090000000000000001 /* Assets.xcassets in Resources */,
 				A100000A0000000000000001 /* snapword_dict.db in Resources */,
+				A10000170000000000000001 /* figtree_regular.ttf in Resources */,
+				A10000180000000000000001 /* figtree_medium.ttf in Resources */,
+				A10000190000000000000001 /* figtree_semibold.ttf in Resources */,
+				A100001A0000000000000001 /* figtree_bold.ttf in Resources */,
+				A100001B0000000000000001 /* figtree_extrabold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

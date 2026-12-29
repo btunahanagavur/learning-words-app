@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.VolumeUp
+import com.vocabolt.ui.components.VbIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -145,7 +142,7 @@ fun SettingsScreen(
             ) {
                 Text("Konuşma hızı", style = MaterialTheme.typography.labelLarge, color = c.text)
                 IconButton(onClick = { host.speak("vocabulary") }) {
-                    Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = c.accentText)
+                    Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText)
                 }
             }
             Slider(
@@ -179,7 +176,7 @@ fun SettingsScreen(
                 trailingIcon = {
                     IconButton(onClick = { showKey = !showKey }) {
                         Icon(
-                            if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            if (showKey) VbIcons.VisibilityOff else VbIcons.Visibility,
                             contentDescription = null,
                             tint = c.dim
                         )

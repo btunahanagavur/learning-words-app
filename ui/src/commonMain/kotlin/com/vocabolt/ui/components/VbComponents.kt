@@ -24,9 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -296,7 +293,7 @@ fun VbSearchField(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(Icons.Rounded.Search, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+        Icon(VbIcons.Search, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
         Box(modifier = Modifier.weight(1f)) {
             if (value.isEmpty()) {
                 Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -314,7 +311,7 @@ fun VbSearchField(
         }
         if (value.isNotEmpty()) {
             IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(28.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = VocaTheme.strings.actionClear, tint = c.dim, modifier = Modifier.size(16.dp))
+                Icon(VbIcons.Close, contentDescription = VocaTheme.strings.actionClear, tint = c.dim, modifier = Modifier.size(16.dp))
             }
         }
     }
