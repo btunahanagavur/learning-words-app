@@ -16,13 +16,36 @@ data class PackEntity(
     @ColumnInfo(name = "name") val name: String,
     @ColumnInfo(name = "src_lang") val srcLang: String = "en",
     @ColumnInfo(name = "dst_lang") val dstLang: String = "tr",
-    @ColumnInfo(name = "created_at") val createdAt: Long = 0L
+    @ColumnInfo(name = "created_at") val createdAt: Long = 0L,
+    @ColumnInfo(name = "exam_day", defaultValue = "0") val examDay: Long = 0L,
+    @ColumnInfo(name = "exam_start_day", defaultValue = "0") val examStartDay: Long = 0L,
+    @ColumnInfo(name = "class_id", defaultValue = "''") val classId: String = "",
+    @ColumnInfo(name = "uid", defaultValue = "''") val uid: String = ""
 ) {
-    fun toDomain(): Pack = Pack(id = id, name = name, srcLang = srcLang, dstLang = dstLang, createdAt = createdAt)
+    fun toDomain(): Pack = Pack(
+        id = id,
+        name = name,
+        srcLang = srcLang,
+        dstLang = dstLang,
+        createdAt = createdAt,
+        examDay = examDay,
+        examStartDay = examStartDay,
+        classId = classId,
+        uid = uid
+    )
 }
 
-fun Pack.toEntity(): PackEntity =
-    PackEntity(id = id, name = name, srcLang = srcLang, dstLang = dstLang, createdAt = createdAt)
+fun Pack.toEntity(): PackEntity = PackEntity(
+    id = id,
+    name = name,
+    srcLang = srcLang,
+    dstLang = dstLang,
+    createdAt = createdAt,
+    examDay = examDay,
+    examStartDay = examStartDay,
+    classId = classId,
+    uid = uid
+)
 
 @Entity(
     tableName = "pack_words",

@@ -11,6 +11,8 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -66,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.FilterMode
@@ -88,12 +92,16 @@ import com.vocabolt.desktop.ui.components.VbTabs
 import com.vocabolt.desktop.ui.components.VbTextButton
 import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.toList
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryDesktopScreen(appState: DesktopAppState) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     val settings by appState.prefs.settings.collectAsState()
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(FilterMode.ALL) }
@@ -107,12 +115,16 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     var tagDialogOpen by remember { mutableStateOf(false) }
     var tagInput by remember { mutableStateOf("") }
     var deleteConfirmIds by remember { mutableStateOf<Set<Long>?>(null) }
+    var missingExpanded by remember { mutableStateOf(false) }
+    var fillingMissing by remember { mutableStateOf(false) }
 
     val searchFocus = remember { FocusRequester() }
     val statusCountsFlow = remember { appState.repository.observeStatusCounts() }
     val statusCounts by statusCountsFlow.collectAsState(initial = WordStatusCounts())
     val allWordIdsFlow = remember { appState.repository.observeAllWordIds() }
     val allWordIds by allWordIdsFlow.collectAsState(initial = emptySet())
+    val missingWordsFlow = remember { appState.repository.observeMissingLookupWords() }
+    val missingWords by missingWordsFlow.collectAsState(initial = emptyList())
 
     LaunchedEffect(appState.libraryFocusRequest) {
         if (appState.libraryFocusRequest > 0) {
@@ -314,6 +326,119 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     }
                 }
 
+                if (missingWords.isNotEmpty()) {
+                    val copiedText = s.missingCopied
+                    Surface(
+                        shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                        color = c.panel,
+                        border = BorderStroke(1.dp, c.line),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { missingExpanded = !missingExpanded },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    "${s.missingTitle} (${missingWords.size})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = c.accentText
+                                )
+                                Text(
+                                    if (missingExpanded) "▲" else "▼",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.dim
+                                )
+                            }
+                            if (missingExpanded) {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    VbButton(
+                                        text = s.missingFillAll,
+                                        primary = true,
+                                        enabled = !fillingMissing,
+                                        onClick = {
+                                            if (!settings.effectiveOnlineEnrichment || !settings.hasApiKey) {
+                                                appState.showToast("Önce Ayarlar'dan çevrimiçi zenginleştirmeyi açıp Gemini anahtarı ekle.")
+                                            } else {
+                                                fillingMissing = true
+                                                appState.launchAction("Eksik kelimeler doldurulamadı.") {
+                                                    try {
+                                                        val count = appState.fillMissingWordsWithGemini(missingWords)
+                                                        appState.showToast(
+                                                            if (count > 0) "$count kelime eklendi." else "Eklenecek uygun kelime bulunamadı."
+                                                        )
+                                                    } finally {
+                                                        fillingMissing = false
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    )
+                                    VbButton(
+                                        text = s.missingCopyList,
+                                        primary = false,
+                                        onClick = {
+                                            runCatching {
+                                                val clip = Toolkit.getDefaultToolkit().systemClipboard
+                                                clip.setContents(StringSelection(missingWords.joinToString("\n")), null)
+                                                appState.showToast(copiedText)
+                                            }
+                                        }
+                                    )
+                                }
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    missingWords.forEach { w ->
+                                        Surface(
+                                            shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                                            color = c.bg,
+                                            border = BorderStroke(1.dp, c.line)
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Text(
+                                                    w,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = c.text,
+                                                    modifier = Modifier.clickable {
+                                                        editorMode = EditorState.empty().copy(word = w)
+                                                    }
+                                                )
+                                                Text(
+                                                    "×",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = c.dim,
+                                                    modifier = Modifier
+                                                        .clickable {
+                                                            appState.launchAction("Kayıt kaldırılamadı.") {
+                                                                appState.repository.clearMissingLookupWords(w)
+                                                            }
+                                                        }
+                                                        .padding(horizontal = 3.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 if (words.isEmpty()) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text(
@@ -424,6 +549,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     selectedWord != null -> WordDetailPane(
                         entry = selectedWord,
                         status = selectedWord.status(now),
+                        trLinkLookup = { w -> appState.dictionary.lookupTrLink(w) },
                         onSpeak = { appState.speaker.speak(selectedWord.word) },
                         onRequeue = { applyRequeue(setOf(selectedWord.id)) },
                         onMarkLearned = { applyLearned(setOf(selectedWord.id)) },
@@ -691,6 +817,7 @@ private fun LibraryWordRow(
 private fun WordDetailPane(
     entry: WordEntry,
     status: WordStatus,
+    trLinkLookup: suspend (String) -> TrLink?,
     onSpeak: () -> Unit,
     onRequeue: () -> Unit,
     onMarkLearned: () -> Unit,
@@ -700,7 +827,11 @@ private fun WordDetailPane(
     onDelete: () -> Unit
 ) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     var menuOpen by remember { mutableStateOf(false) }
+    val trLink by produceState<TrLink?>(initialValue = null, entry.word) {
+        value = trLinkLookup(entry.word)
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -745,7 +876,28 @@ private fun WordDetailPane(
 
         HorizontalDivider(color = c.line, thickness = 1.dp)
 
-        Text(entry.turkish, style = MaterialTheme.typography.titleLarge, color = c.text)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(entry.turkish, style = MaterialTheme.typography.titleLarge, color = c.text)
+            trLink?.let { link ->
+                if (link.isSame) {
+                    Text(
+                        s.trLinkSame.replace("{word}", TrLink.capitalizeTr(link.lookalike)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim
+                    )
+                } else if (link.isTrap) {
+                    val prefix = s.trLinkTrapPrefix
+                        .replace("{lookalike}", link.lookalike)
+                        .replace("{meaning}", link.realMeaning)
+                    val suffix = if (link.useInstead.isNotBlank()) {
+                        " " + s.trLinkTrapUse
+                            .replace("{lookalike}", link.lookalike)
+                            .replace("{instead}", link.useInstead)
+                    } else ""
+                    Text(prefix + suffix, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                }
+            }
+        }
 
         val examples = WordFormat.examples(entry)
         if (examples.isNotEmpty()) {

@@ -46,7 +46,10 @@ data class WordEntity(
     @ColumnInfo(name = "wrong_count") val wrongCount: Int = 0,
     @ColumnInfo(name = "enrich_state", defaultValue = "'DONE'") val enrichState: String = WordEntry.ENRICH_DONE,
     @ColumnInfo(name = "suspended", defaultValue = "0") val suspended: Boolean = false,
-    @ColumnInfo(name = "context_sentence", defaultValue = "''") val contextSentence: String = ""
+    @ColumnInfo(name = "context_sentence", defaultValue = "''") val contextSentence: String = "",
+    @ColumnInfo(name = "content_at", defaultValue = "0") val contentAt: Long = 0L,
+    @ColumnInfo(name = "personal_at", defaultValue = "0") val personalAt: Long = 0L,
+    @ColumnInfo(name = "srs_at", defaultValue = "0") val srsAt: Long = 0L
 ) {
     fun toDomain(): WordEntry = WordEntry(
         id = id,
@@ -74,7 +77,10 @@ data class WordEntity(
         wrongCount = wrongCount,
         contextSentence = contextSentence,
         suspended = suspended,
-        enrichState = enrichState
+        enrichState = enrichState,
+        contentAt = contentAt,
+        personalAt = personalAt,
+        srsAt = srsAt
     )
 }
 
@@ -106,5 +112,8 @@ fun WordEntry.toEntity(): WordEntity = WordEntity(
     wrongCount = wrongCount,
     enrichState = enrichState,
     suspended = suspended,
-    contextSentence = contextSentence.trim()
+    contextSentence = contextSentence.trim(),
+    contentAt = contentAt,
+    personalAt = personalAt,
+    srsAt = srsAt
 )

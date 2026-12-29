@@ -21,5 +21,7 @@ fun createTranslationPipeline(
     onScheduleDeferredEnrich = onScheduleDeferredEnrich,
     onScheduleDelayedSweep = onScheduleDelayedSweep,
     turkishCandidates = { offlineDictionary.turkishCandidates(it) },
-    spellSuggestions = { offlineDictionary.spellSuggestions(it) }
+    spellSuggestions = { offlineDictionary.spellSuggestions(it) },
+    recallGateEnabled = { prefs.settings.value.recallGateEnabled },
+    trLinkLookup = { offlineDictionary.lookupTrLink(it) }
 )

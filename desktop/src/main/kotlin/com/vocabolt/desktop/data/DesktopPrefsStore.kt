@@ -37,7 +37,9 @@ private data class DesktopPrefsDto(
     val launchOnStartup: Boolean = false,
     val trayNoticeShown: Boolean = false,
     val packRoundSize: Int = 10,
-    val appLanguage: String = com.snapword.app.domain.AppLanguage.SYSTEM.code
+    val appLanguage: String = com.snapword.app.domain.AppLanguage.SYSTEM.code,
+    val recallGateEnabled: Boolean = true,
+    val recallGateIntroSeen: Boolean = false
 )
 
 data class DesktopSettings(
@@ -64,7 +66,9 @@ data class DesktopSettings(
     val launchOnStartup: Boolean = false,
     val trayNoticeShown: Boolean = false,
     val packRoundSize: Int = 10,
-    val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM
+    val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM,
+    val recallGateEnabled: Boolean = true,
+    val recallGateIntroSeen: Boolean = false
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -127,7 +131,9 @@ class DesktopPrefsStore(
             launchOnStartup = dto.launchOnStartup,
             trayNoticeShown = dto.trayNoticeShown,
             packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20) dto.packRoundSize else 10,
-            appLanguage = com.snapword.app.domain.AppLanguage.fromCode(dto.appLanguage)
+            appLanguage = com.snapword.app.domain.AppLanguage.fromCode(dto.appLanguage),
+            recallGateEnabled = dto.recallGateEnabled,
+            recallGateIntroSeen = dto.recallGateIntroSeen
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -166,7 +172,9 @@ class DesktopPrefsStore(
             launchOnStartup = s.launchOnStartup,
             trayNoticeShown = s.trayNoticeShown,
             packRoundSize = s.packRoundSize,
-            appLanguage = s.appLanguage.code
+            appLanguage = s.appLanguage.code,
+            recallGateEnabled = s.recallGateEnabled,
+            recallGateIntroSeen = s.recallGateIntroSeen
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -242,4 +250,6 @@ class DesktopPrefsStore(
     fun setAppLanguage(language: com.snapword.app.domain.AppLanguage) = updateAndPersist {
         it.copy(appLanguage = language)
     }
+    fun setRecallGateEnabled(v: Boolean) = updateAndPersist { it.copy(recallGateEnabled = v) }
+    fun setRecallGateIntroSeen(v: Boolean) = updateAndPersist { it.copy(recallGateIntroSeen = v) }
 }

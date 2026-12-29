@@ -26,6 +26,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -52,7 +55,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
+import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.repository.LookupEvent
+import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.SentenceLookupEvent
 import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.WordFormat
@@ -73,6 +78,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
     val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
     val uiState by appState.lookupController.state.collectAsState()
+    var searchFocused by remember { mutableStateOf(false) }
     val windowState = rememberWindowState(
         size = appState.popupSize,
         position = WindowPosition(appState.popupOrigin.first.dp, appState.popupOrigin.second.dp)
@@ -110,6 +116,13 @@ fun LookupPopupWindow(appState: DesktopAppState) {
                     Key.Escape -> {
                         appState.dismissPopup()
                         true
+                    }
+                    Key.Spacebar -> {
+                        val ready = uiState.event as? LookupEvent.Ready
+                        if (!searchFocused && ready?.recallGate == true && !uiState.recallRevealed) {
+                            appState.lookupController.revealRecall()
+                            true
+                        } else false
                     }
                     Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six,
                     Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4, Key.NumPad5, Key.NumPad6 -> {
@@ -175,7 +188,9 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             uiState = uiState,
             autoSave = settings.autoSave,
             hasApiKey = settings.hasApiKey,
+            recallGateIntroSeen = settings.recallGateIntroSeen,
             popupToast = appState.popupToast,
+            onSearchFocusChanged = { searchFocused = it },
             onSubmit = { appState.submitPopupManualQuery(it) },
             onSelectWord = { appState.lookupController.selectWordFromMessage(it) },
             onSelectCandidate = { appState.lookupController.selectCandidate(it) },
@@ -185,6 +200,19 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             onRetry = { appState.lookupController.retryCurrent() },
             onSaveManual = { appState.lookupController.saveManual() },
             onUndo = { appState.lookupController.undo() },
+            onRevealRecall = { appState.lookupController.revealRecall() },
+            onAnswerRecall = { remembered ->
+                appState.prefs.setRecallGateIntroSeen(true)
+                appState.lookupController.answerRecall(remembered)
+            },
+            onDisableRecallGate = {
+                appState.prefs.setRecallGateEnabled(false)
+                appState.prefs.setRecallGateIntroSeen(true)
+                appState.lookupController.disableRecallGateAndReveal()
+            },
+            onSaveCustomMeaning = { word, meaning ->
+                appState.lookupController.saveCustomMeaning(word, meaning)
+            },
             onOpenInMain = { wordId -> appState.openWordInLibrary(wordId) },
             onOpenSettings = {
                 appState.dismissPopup()
@@ -203,7 +231,9 @@ private fun PopupContent(
     uiState: LookupUiState,
     autoSave: Boolean,
     hasApiKey: Boolean,
+    recallGateIntroSeen: Boolean,
     popupToast: String?,
+    onSearchFocusChanged: (Boolean) -> Unit,
     onSubmit: (String) -> Unit,
     onSelectWord: (String) -> Unit,
     onSelectCandidate: (String) -> Unit,
@@ -213,6 +243,10 @@ private fun PopupContent(
     onRetry: () -> Unit,
     onSaveManual: () -> Unit,
     onUndo: () -> Unit,
+    onRevealRecall: () -> Unit,
+    onAnswerRecall: (Boolean) -> Unit,
+    onDisableRecallGate: () -> Unit,
+    onSaveCustomMeaning: (String, String) -> Unit,
     onOpenInMain: (Long?) -> Unit,
     onOpenSettings: () -> Unit,
     onConfirmSensitive: () -> Unit,
@@ -220,7 +254,10 @@ private fun PopupContent(
     onDismiss: () -> Unit
 ) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     var queryText by remember(uiState.requestSeq) { mutableStateOf(uiState.activeQuery) }
+    var writingCustomMeaning by remember(uiState.requestSeq, uiState.event) { mutableStateOf(false) }
+    var customMeaningInput by remember(uiState.requestSeq, uiState.event) { mutableStateOf("") }
     val searchFocus = remember { FocusRequester() }
 
     LaunchedEffect(uiState.requestSeq, uiState.event == null && uiState.pickableWords.isEmpty()) {
@@ -250,7 +287,7 @@ private fun PopupContent(
                     focusRequester = searchFocus,
                     backgroundColor = c.bg,
                     onSubmit = { onSubmit(queryText) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).onFocusChanged { onSearchFocusChanged(it.hasFocus) }
                 )
                 IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
                     Icon(VbIcons.Close, contentDescription = "Kapat", tint = c.dim, modifier = Modifier.size(16.dp))
@@ -459,10 +496,58 @@ private fun PopupContent(
                         }
                         is LookupEvent.Error -> {
                             Text(ev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
-                            VbButton(VocaTheme.strings.actionRetry, primary = false, onClick = onRetry)
+                            if (writingCustomMeaning) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = customMeaningInput,
+                                        onValueChange = { customMeaningInput = it },
+                                        label = { Text(s.popupWriteMeaning) },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = c.accent,
+                                            unfocusedBorderColor = c.line,
+                                            focusedTextColor = c.text,
+                                            unfocusedTextColor = c.text,
+                                            cursorColor = c.accent
+                                        ),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        VbButton(
+                                            text = s.actionSave,
+                                            primary = true,
+                                            enabled = customMeaningInput.isNotBlank(),
+                                            onClick = {
+                                                val targetWord = uiState.activeQuery.ifBlank { queryText }
+                                                onSaveCustomMeaning(targetWord, customMeaningInput)
+                                                writingCustomMeaning = false
+                                                customMeaningInput = ""
+                                            }
+                                        )
+                                        VbTextButton(s.actionCancel, onClick = { writingCustomMeaning = false })
+                                    }
+                                }
+                            } else {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    VbButton(
+                                        text = s.popupWriteMeaning,
+                                        primary = true,
+                                        onClick = { writingCustomMeaning = true }
+                                    )
+                                    VbButton(s.actionRetry, primary = false, onClick = onRetry)
+                                    if (!hasApiKey || ev.isConfigError) {
+                                        VbTextButton(s.actionAddGeminiKey, accent = true, onClick = onOpenSettings)
+                                    }
+                                }
+                            }
                         }
                         is LookupEvent.Ready -> {
                             val entry = ev.entry
+                            val showMeaning = !ev.recallGate || uiState.recallRevealed
                             Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
@@ -484,35 +569,85 @@ private fun PopupContent(
                                 IconButton(onClick = { onSpeak(entry.word) }, modifier = Modifier.size(32.dp)) {
                                     Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = c.dim, modifier = Modifier.size(18.dp))
                                 }
-                                IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
-                                    Icon(VbIcons.Refresh, contentDescription = "Yenile", tint = c.dim, modifier = Modifier.size(18.dp))
+                                if (showMeaning) {
+                                    IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
+                                        Icon(VbIcons.Refresh, contentDescription = "Yenile", tint = c.dim, modifier = Modifier.size(18.dp))
+                                    }
                                 }
                             }
 
-                            Text(
-                                entry.turkish,
-                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
-                                color = c.text
-                            )
-
-                            if (ev.isEnriching) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.8.dp, color = c.accent)
-                                    Text("Detaylar tamamlanıyor…", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            if (!showMeaning) {
+                                val promptText = if (ev.recallDaysAgo > 0) {
+                                    s.recallPromptDays.replace("{days}", ev.recallDaysAgo.toString())
+                                } else {
+                                    s.recallPromptToday
                                 }
-                            }
-                            ev.enrichmentNote?.let { note ->
-                                Text(note, style = MaterialTheme.typography.bodySmall, color = if (ev.isConfigWarning) c.bad else c.accentText)
-                            }
+                                Text(promptText, style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    VbButton(s.recallRevealDesktop, primary = true, onClick = onRevealRecall)
+                                    if (!recallGateIntroSeen) {
+                                        VbTextButton(s.recallDisableLink, onClick = onDisableRecallGate)
+                                    }
+                                }
+                            } else {
+                                Text(
+                                    entry.turkish,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
+                                    color = c.text
+                                )
+                                ev.trLink?.let { link ->
+                                    if (link.isSame) {
+                                        Text(
+                                            s.trLinkSame.replace("{word}", TrLink.capitalizeTr(link.lookalike)),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = c.dim
+                                        )
+                                    } else if (link.isTrap) {
+                                        val prefix = s.trLinkTrapPrefix
+                                            .replace("{lookalike}", link.lookalike)
+                                            .replace("{meaning}", link.realMeaning)
+                                        val suffix = if (link.useInstead.isNotBlank()) {
+                                            " " + s.trLinkTrapUse
+                                                .replace("{lookalike}", link.lookalike)
+                                                .replace("{instead}", link.useInstead)
+                                        } else ""
+                                        Text(prefix + suffix, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                                    }
+                                }
 
-                            val examples = WordFormat.examples(entry)
-                            if (examples.isNotEmpty()) {
-                                HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
-                                examples.take(2).forEach { ex ->
-                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(ex.en, style = MaterialTheme.typography.bodyMedium, color = c.text)
-                                        if (ex.tr.isNotBlank()) {
-                                            Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = c.dim)
+                                if (ev.recallGate) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    ) {
+                                        VbButton(s.recallKnew, primary = true, onClick = { onAnswerRecall(true) })
+                                        VbButton(s.recallForgot, primary = false, onClick = { onAnswerRecall(false) })
+                                    }
+                                }
+
+                                if (ev.isEnriching) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.8.dp, color = c.accent)
+                                        Text("Detaylar tamamlanıyor…", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                    }
+                                }
+                                ev.enrichmentNote?.let { note ->
+                                    Text(note, style = MaterialTheme.typography.bodySmall, color = if (ev.isConfigWarning) c.bad else c.accentText)
+                                }
+
+                                val examples = WordFormat.examples(entry)
+                                if (examples.isNotEmpty()) {
+                                    HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
+                                    examples.take(2).forEach { ex ->
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(ex.en, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                                            if (ex.tr.isNotBlank()) {
+                                                Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = c.dim)
+                                            }
                                         }
                                     }
                                 }
@@ -524,7 +659,7 @@ private fun PopupContent(
 
             // Sabit alt çubuk: ● Sıraya eklendi / Geri al / Kaydet / Defterde aç
             val ready = uiState.event as? LookupEvent.Ready
-            if (ready != null && !uiState.sentenceMode) {
+            if (ready != null && !ready.recallGate && !uiState.sentenceMode) {
                 HorizontalDivider(color = c.line, thickness = 1.dp)
                 Row(
                     modifier = Modifier
@@ -544,6 +679,10 @@ private fun PopupContent(
                                 color = c.dim
                             )
                             VbTextButton("Geri al", onClick = onUndo)
+                        }
+                        ready.source == LookupSource.SAVED && !uiState.undone -> {
+                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(c.ok))
+                            Text("Defterde", style = MaterialTheme.typography.labelMedium, color = c.dim)
                         }
                         !uiState.undone && (!autoSave || ready.skippedAutoSave) -> {
                             if (ready.skippedAutoSave) {

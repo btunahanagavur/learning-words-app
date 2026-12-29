@@ -5,9 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.SensitiveText
 import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.ui.popup.LookupController
@@ -117,7 +120,9 @@ class DesktopAppState(
         onScheduleDelayedSweep = { enrichScheduler.triggerSweep(includeRecent = false) },
         turkishCandidates = { q -> dictionary.turkishCandidates(q) },
         spellSuggestions = { q -> dictionary.spellSuggestions(q) },
-        onRateLimited = { enrichScheduler.notifyRateLimited() }
+        onRateLimited = { enrichScheduler.notifyRateLimited() },
+        recallGateEnabled = { prefs.settings.value.recallGateEnabled },
+        trLinkLookup = { q -> dictionary.lookupTrLink(q) }
     )
 
     val lookupController = LookupController(
@@ -136,7 +141,8 @@ class DesktopAppState(
             val s = prefs.settings.value
             SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
         },
-        autoStart = false
+        autoStart = false,
+        trLinkLookup = { q -> dictionary.lookupTrLink(q) }
     )
 
     var selectedTab by mutableStateOf(DesktopTab.TODAY)
@@ -259,9 +265,61 @@ class DesktopAppState(
 
     fun dismissPopup() {
         if (!popupVisible) return
+        lookupController.onDismissed()
         popupVisible = false
         popupToast = null
         lastHyphenAlternatives.set(emptyMap())
+    }
+
+    suspend fun fillMissingWordsWithGemini(missing: List<String>): Int {
+        val settings = prefs.settings.value
+        val apiKey = prefs.getApiKey()
+        if (!settings.effectiveOnlineEnrichment || apiKey.isBlank()) return 0
+        val safeWords = missing
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && SensitiveText.find(it) == null }
+            .distinctBy { SearchFold.normalizeKey(it) }
+            .take(20)
+        if (safeWords.isEmpty()) return 0
+        val translated = GeminiTranslator.translateBatch(safeWords, apiKey, settings.model)
+        var added = 0
+        for (original in safeWords) {
+            val origKey = SearchFold.normalizeKey(original)
+            val line = translated[origKey] ?: continue
+            val entry = WordEntry(
+                word = line.word.ifBlank { original },
+                turkish = line.meaning,
+                exampleEn = line.example,
+                exampleTr = line.exampleMeaning,
+                enrichState = WordEntry.ENRICH_DONE
+            )
+            repository.upsertWord(entry, overwriteContent = false, incrementLookup = false)
+            repository.clearMissingLookupWords(origKey)
+            val lineKey = SearchFold.normalizeKey(line.word)
+            if (lineKey.isNotEmpty() && lineKey != origKey) {
+                repository.clearMissingLookupWords(lineKey)
+            }
+            added++
+        }
+        // Also clear any returned key that may have differed from original casing/lemma
+        for ((k, line) in translated) {
+            if (k !in safeWords.map { SearchFold.normalizeKey(it) }) {
+                repository.upsertWord(
+                    WordEntry(
+                        word = line.word,
+                        turkish = line.meaning,
+                        exampleEn = line.example,
+                        exampleTr = line.exampleMeaning,
+                        enrichState = WordEntry.ENRICH_DONE
+                    ),
+                    overwriteContent = false,
+                    incrementLookup = false
+                )
+                repository.clearMissingLookupWords(k)
+                added++
+            }
+        }
+        return added
     }
 
     fun openWordInLibrary(wordId: Long?) {

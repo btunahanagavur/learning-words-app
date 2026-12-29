@@ -167,9 +167,14 @@ class SnapWordDatabaseMigrationTest {
             )
         }
 
-        // Opening via Room executes MIGRATION_1_2 -> MIGRATION_2_3 AND Room's strict onValidateSchema()!
+        // Opening via Room executes MIGRATION_1_2 -> MIGRATION_2_3 -> MIGRATION_3_4 -> MIGRATION_4_5 AND Room's strict onValidateSchema()!
         val migratedDb = Room.databaseBuilder(ctx, SnapWordDatabase::class.java, dbName)
-            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3, SnapWordDatabase.MIGRATION_3_4)
+            .addMigrations(
+                SnapWordDatabase.MIGRATION_1_2,
+                SnapWordDatabase.MIGRATION_2_3,
+                SnapWordDatabase.MIGRATION_3_4,
+                SnapWordDatabase.MIGRATION_4_5
+            )
             .allowMainThreadQueries()
             .build()
         try {
@@ -246,7 +251,12 @@ class SnapWordDatabaseMigrationTest {
         }
 
         val migratedDb = Room.databaseBuilder(ctx, SnapWordDatabase::class.java, dbName)
-            .addMigrations(SnapWordDatabase.MIGRATION_1_2, SnapWordDatabase.MIGRATION_2_3, SnapWordDatabase.MIGRATION_3_4)
+            .addMigrations(
+                SnapWordDatabase.MIGRATION_1_2,
+                SnapWordDatabase.MIGRATION_2_3,
+                SnapWordDatabase.MIGRATION_3_4,
+                SnapWordDatabase.MIGRATION_4_5
+            )
             .allowMainThreadQueries()
             .build()
         try {
@@ -454,5 +464,115 @@ class SnapWordDatabaseMigrationTest {
         rawDb.close()
         helper.close()
         context.deleteDatabase(dbName)
+    }
+
+    @Test
+    fun migration4To5AddsV5TablesAndBackfillsTimestampsAndPackUid() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val dbName = "migration-4-to-5-${UUID.randomUUID()}.db"
+        createDatabaseFromExportedSchema(dbName, 4) { db ->
+            db.insert(
+                "words",
+                SQLiteDatabase.CONFLICT_ABORT,
+                ContentValues().apply {
+                    put("id", 1L)
+                    put("word", "focus")
+                    put("word_lower", "focus")
+                    put("phonetic", "")
+                    put("part_of_speech", "isim")
+                    put("turkish", "odak")
+                    put("example_en", "")
+                    put("example_tr", "")
+                    put("synonyms", "")
+                    put("antonyms", "")
+                    put("level", "B1")
+                    put("note", "")
+                    put("tags", "")
+                    put("search_norm", "focus odak")
+                    put("learned", 1)
+                    put("lookup_count", 2)
+                    put("created_at", 1000L)
+                    put("updated_at", 2500L)
+                    put("srs_interval", 21)
+                    put("srs_ease", 2.5)
+                    put("srs_reps", 3)
+                    put("due_at", 9_000_000L)
+                    put("last_reviewed_at", 1800L)
+                    put("correct_count", 3)
+                    put("wrong_count", 0)
+                    put("enrich_state", "DONE")
+                    put("suspended", 0)
+                    put("context_sentence", "")
+                }
+            )
+            db.insert(
+                "reviews",
+                SQLiteDatabase.CONFLICT_ABORT,
+                ContentValues().apply {
+                    put("word_id", 1L)
+                    put("reviewed_at", 1800L)
+                    put("correct", 1)
+                    put("kind", "review")
+                    put("grade", "GOOD")
+                    put("prev_interval", 6)
+                    put("ease", 2.5)
+                }
+            )
+            db.insert(
+                "packs",
+                SQLiteDatabase.CONFLICT_ABORT,
+                ContentValues().apply {
+                    put("id", 1L)
+                    put("name", "YDS")
+                    put("src_lang", "en")
+                    put("dst_lang", "tr")
+                    put("created_at", 1000L)
+                }
+            )
+        }
+
+        val migrated = Room.databaseBuilder(ctx, SnapWordDatabase::class.java, dbName)
+            .addMigrations(
+                SnapWordDatabase.MIGRATION_1_2,
+                SnapWordDatabase.MIGRATION_2_3,
+                SnapWordDatabase.MIGRATION_3_4,
+                SnapWordDatabase.MIGRATION_4_5
+            )
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val w = migrated.wordDao().findByWordLower("focus")!!
+            assertEquals(2500L, w.contentAt)
+            assertEquals(2500L, w.personalAt)
+            assertEquals(1800L, w.srsAt)
+
+            val pack = migrated.packDao().getPackById(1L)!!
+            assertEquals(16, pack.uid.length)
+            assertEquals(0L, pack.examDay)
+            assertEquals("", pack.classId)
+
+            val counts = migrated.wordDao().observeStatusCounts(5000L).first()
+            assertEquals(1, counts.total)
+            assertEquals(1, counts.learned)
+            assertEquals(0, counts.queued)
+            assertEquals(0, counts.learning)
+            assertEquals(0, counts.paused)
+            assertEquals(0, migrated.wordDao().observePausedUnseenCount().first())
+
+            val rev = migrated.wordDao().getAllReviewsOnce().single()
+            assertFalse(rev.undone)
+
+            // Verify new v5 tables exist and accept writes
+            val sqlDb = migrated.openHelper.writableDatabase
+            sqlDb.execSQL("INSERT INTO deleted_words (word_lower, deleted_at) VALUES ('old', 1234)")
+            sqlDb.execSQL("INSERT INTO lookup_events (word_lower, at, source, result) VALUES ('missingword', 2000, 'popup', 'missing')")
+            sqlDb.execSQL("INSERT INTO class_results (class_id, number, payload, scanned_at) VALUES ('10A', '42', '{}', 3000)")
+            assertEquals(listOf("missingword"), migrated.wordDao().observeMissingLookupWords().first())
+            migrated.wordDao().clearMissingLookupWords("missingword")
+            assertTrue(migrated.wordDao().observeMissingLookupWords().first().isEmpty())
+        } finally {
+            migrated.close()
+            ctx.deleteDatabase(dbName)
+        }
     }
 }

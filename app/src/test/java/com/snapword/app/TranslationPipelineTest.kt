@@ -50,6 +50,8 @@ internal class FakeWordDao(
     private val seq = AtomicLong(1L)
     private val words = linkedMapOf<Long, WordEntity>()
     private val reviews = mutableListOf<ReviewLogEntity>()
+    private val lookupEvents = mutableListOf<com.snapword.app.data.local.LookupEventEntity>()
+    private val deletedWords = linkedMapOf<String, com.snapword.app.data.local.DeletedWordEntity>()
     private val wordsFlow = MutableStateFlow<List<WordEntity>>(emptyList())
 
     private fun publish() {
@@ -76,6 +78,20 @@ internal class FakeWordDao(
     override fun observeDueCount(now: Long): Flow<Int> =
         wordsFlow.map { l -> l.count { !it.suspended && it.dueAt <= now } }
 
+    override fun observeStatusCounts(now: Long): Flow<com.snapword.app.data.local.WordStatusCountsRow> =
+        wordsFlow.map { l ->
+            com.snapword.app.data.local.WordStatusCountsRow(
+                total = l.size,
+                queued = l.count { !it.suspended && it.dueAt <= now },
+                learning = l.count { !it.suspended && it.dueAt > now && !it.learned },
+                learned = l.count { !it.suspended && it.dueAt > now && it.learned },
+                paused = l.count { it.suspended }
+            )
+        }
+
+    override fun observePausedUnseenCount(): Flow<Int> =
+        wordsFlow.map { l -> l.count { it.suspended && it.lastReviewedAt == 0L } }
+
     override fun observeDueReviewCount(now: Long): Flow<Int> =
         wordsFlow.map { l -> l.count { !it.suspended && it.dueAt <= now && !isUnseen(it) } }
 
@@ -84,10 +100,48 @@ internal class FakeWordDao(
 
     override fun observeIntroducedSince(since: Long): Flow<Int> =
         kotlinx.coroutines.flow.flowOf(
-            reviews.filter { it.kind == "review" }
+            reviews.filter { it.kind == "review" && !it.undone }
                 .groupBy { it.wordId }
                 .count { (_, r) -> r.minOf { it.reviewedAt } >= since }
         )
+
+    override suspend fun insertLookupEvent(event: com.snapword.app.data.local.LookupEventEntity): Long {
+        val id = lookupEvents.size + 1L
+        lookupEvents += event.copy(id = id)
+        return id
+    }
+
+    override suspend fun getLastLookupEventAt(wordLower: String): Long =
+        lookupEvents.filter { it.wordLower == wordLower && it.result != "missing" }.maxOfOrNull { it.at } ?: 0L
+
+    override suspend fun getLookupEventsSince(since: Long): List<com.snapword.app.data.local.LookupEventEntity> =
+        lookupEvents.filter { it.at >= since }
+
+    override fun observeLookupEventsSince(since: Long): Flow<List<com.snapword.app.data.local.LookupEventEntity>> =
+        kotlinx.coroutines.flow.flowOf(lookupEvents.filter { it.at >= since })
+
+    override fun observeMissingLookupWords(): Flow<List<String>> =
+        kotlinx.coroutines.flow.flowOf(
+            lookupEvents.filter { it.result == "missing" }
+                .groupBy { it.wordLower }
+                .entries.sortedByDescending { e -> e.value.maxOf { it.at } }
+                .map { it.key }
+        )
+
+    override suspend fun clearMissingLookupWords(wordLower: String) {
+        lookupEvents.removeAll { it.wordLower == wordLower && it.result == "missing" }
+    }
+
+    override suspend fun upsertDeletedWord(entity: com.snapword.app.data.local.DeletedWordEntity) {
+        deletedWords[entity.wordLower] = entity
+    }
+
+    override suspend fun removeDeletedWord(wordLower: String) {
+        deletedWords.remove(wordLower)
+    }
+
+    override suspend fun getDeletedWordsOnce(): List<com.snapword.app.data.local.DeletedWordEntity> =
+        deletedWords.values.toList()
 
     override fun observeMostLooked(): Flow<List<WordEntity>> =
         wordsFlow.map { l -> l.sortedByDescending { it.lookupCount }.take(5) }

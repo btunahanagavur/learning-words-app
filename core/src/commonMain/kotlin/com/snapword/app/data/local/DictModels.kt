@@ -2,6 +2,33 @@ package com.snapword.app.data.local
 
 import com.snapword.app.domain.WordEntry
 
+data class TrLink(
+    val wordLower: String,
+    val kind: String,
+    val lookalike: String,
+    val realMeaning: String = "",
+    val useInstead: String = ""
+) {
+    val isTrap: Boolean get() = kind == KIND_TRAP
+    val isSame: Boolean get() = kind == KIND_SAME
+
+    companion object {
+        const val KIND_TRAP = "trap"
+        const val KIND_SAME = "same"
+
+        fun capitalizeTr(text: String): String {
+            if (text.isEmpty()) return text
+            val first = text[0]
+            val upper = when (first) {
+                'i' -> "İ"
+                'ı' -> "I"
+                else -> first.uppercase()
+            }
+            return upper + text.substring(1)
+        }
+    }
+}
+
 data class DictHit(
     val word: String,
     val ipa: String = "",
@@ -13,7 +40,8 @@ data class DictHit(
     val antonyms: String = "",
     val matchedFromLemma: String? = null,
     /** true ise eşleşme Türkçe dizinden geldi; birden fazla İngilizce karşılık olabilir. */
-    val viaTurkish: Boolean = false
+    val viaTurkish: Boolean = false,
+    val trLink: TrLink? = null
 ) {
     fun toWordEntry(): WordEntry = WordEntry(
         word = word,

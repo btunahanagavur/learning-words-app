@@ -102,6 +102,25 @@ class DesktopOfflineDictionaryTest {
             assertTrue(ev.any { it.word == "house" })
             assertEquals("run", dict.turkishCandidates("koşmak").first().word)
             assertEquals("run", dict.turkishCandidates("kosmak").first().word)
+
+            // Stage 3 tr_links checks
+            val panic = dict.lookup("panic")!!
+            assertNotNull(panic.trLink)
+            assertTrue(panic.trLink!!.isSame)
+            assertEquals("panik", panic.trLink!!.lookalike)
+
+            val receipt = dict.lookup("receipt")!!
+            assertNotNull(receipt.trLink)
+            assertTrue(receipt.trLink!!.isTrap)
+            assertEquals("reçete", receipt.trLink!!.lookalike)
+            assertEquals("prescription", receipt.trLink!!.useInstead)
+
+            val receipts = dict.lookup("receipts")!!
+            assertEquals("receipt", receipts.word)
+            assertNotNull(receipts.trLink)
+            assertTrue(receipts.trLink!!.isTrap)
+            assertEquals("reçete", receipts.trLink!!.lookalike)
+            assertEquals("prescription", dict.lookupTrLink("receipts")?.useInstead)
         } finally {
             dict.close()
         }

@@ -5,6 +5,7 @@ import com.snapword.app.data.local.DictMeta
 import com.snapword.app.data.local.DictionaryQueries
 import com.snapword.app.data.local.DictionaryRow
 import com.snapword.app.data.local.DictionarySqlExecutor
+import com.snapword.app.data.local.TrLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -46,6 +47,11 @@ class DesktopOfflineDictionary(
     suspend fun lookup(rawQuery: String): DictHit? = withContext(Dispatchers.IO) {
         val q = ensureQueries() ?: return@withContext null
         q.lookup(rawQuery)
+    }
+
+    suspend fun lookupTrLink(word: String): TrLink? = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext null
+        q.lookupTrLink(word)
     }
 
     suspend fun lookupWithHyphenFallback(cleanedQuery: String, hyphenatedFallback: String?): DictHit? =

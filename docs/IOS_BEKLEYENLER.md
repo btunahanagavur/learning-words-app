@@ -16,4 +16,9 @@
    - Dosya içe aktarmada akış bazlı (`readAtMost`) boyut sınırı ve kısaltılan alan bildirimi.
    - `IosHttpTransport` üzerinde izinli host ve cevap boyutu sınırı doğrulaması (iOS yeniden açılınca `:core` ile eşitlenecek).
 3. **Aşama 2 (Sözlük v4 & `WordForms`):** `:core` içindeki `DictionaryQueries` (indeksli `tr_index`) ve `WordForms` otomatik olarak `IosOfflineDictionary` tarafından devralındı; `iosApp/iosApp/Resources/snapword_dict.db` gitignored olduğu için bir sonraki elle `sim-only` `ios.yml` derlemesi yeni `app/src/main/assets/snapword_dict.db.bin` (v4 `2026.12.4`) dosyasını açarak kontrol edilmeli.
-
+4. **Aşama 3 (Aktif Hatırlama, Öğrenme Karnesi, Çıkmayanlar & Türkçe Köprüleri):** `IosDatabase.kt` yalnızca derleme ve şema uyumluluğu için Room **v5** şema/migrasyon karşılığına yükseltildi (`identity_hash: 7307fe719a476eaca5e5ff464fa6ed85`); aşağıdakiler iOS dondurulduğu için **uygulanmadı**:
+   - `RecallGate` aktif hatırlama akışı ("Anlamı göster", "Biliyordum / Unutmuşum", "Bunu kapat" bağlantısı ve `recallGateEnabled` / `recallGateIntroSeen` ayarları).
+   - İstatistik ekranında 30 günlük `LearningReport` ("Öğrenme karnesi") kartı ve sık unutulanları çalışma düğmesi.
+   - Defter ekranında "Çıkmayanlar" katlanabilir satırı, Gemini toplu tamamlama ve liste kopyalama.
+   - Lookup/Defter ekranlarında `TrLink` ("Türkçedeki ... ile aynı" / yanlış arkadaş uyarısı) satırı.
+   - `LookupEvent.Error` altında satır içi "Anlamını yaz" akışı ve `DailySessionController`'a `trLinkLookup` bağlantısı.

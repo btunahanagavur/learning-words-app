@@ -83,7 +83,8 @@ class PackRepository(
                     name = cleanName,
                     srcLang = srcLang.ifBlank { "en" },
                     dstLang = dstLang.ifBlank { "tr" },
-                    createdAt = now
+                    createdAt = now,
+                    uid = generatePackUid()
                 )
             )
             val seen = HashSet<String>()
@@ -372,6 +373,10 @@ class PackRepository(
                 srcLang = pack.srcLang,
                 dstLang = pack.dstLang,
                 createdAt = pack.createdAt,
+                examDay = pack.examDay,
+                examStartDay = pack.examStartDay,
+                classId = pack.classId,
+                uid = pack.uid,
                 words = words.map { w ->
                     BackupPackWord(
                         word = w.word,
@@ -409,7 +414,11 @@ class PackRepository(
                         name = cleanName,
                         srcLang = bp.srcLang.ifBlank { "en" },
                         dstLang = bp.dstLang.ifBlank { "tr" },
-                        createdAt = bp.createdAt
+                        createdAt = bp.createdAt,
+                        examDay = bp.examDay,
+                        examStartDay = bp.examStartDay,
+                        classId = bp.classId,
+                        uid = bp.uid.ifBlank { generatePackUid() }
                     )
                 )
                 val existingWords = store.getPackWordsOnce(packId).associateBy { it.wordKey }.toMutableMap()
@@ -474,4 +483,9 @@ class PackRepository(
             imported
         }
     }
+
+    private fun generatePackUid(): String =
+        kotlin.random.Random.nextBytes(8).joinToString("") { byte ->
+            (byte.toInt() and 0xFF).toString(16).padStart(2, '0')
+        }
 }

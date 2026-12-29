@@ -69,21 +69,67 @@ class SqliteWordStoreTest {
             assertEquals("resilient", hits.single().word)
         }
 
-        // Bump user_version to 5 directly -> opening must fail and leave version as 5
+        // Bump user_version to 6 directly -> opening must fail and leave version as 6
         DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
-            conn.createStatement().use { it.execute("PRAGMA user_version = 5") }
+            conn.createStatement().use { it.execute("PRAGMA user_version = 6") }
         }
         try {
             SqliteWordStore(file).close()
-            fail("Expected IllegalStateException for schema v5")
+            fail("Expected IllegalStateException for schema v6")
         } catch (e: IllegalStateException) {
-            assertTrue(e.message.orEmpty().contains("v5"))
+            assertTrue(e.message.orEmpty().contains("v6"))
         }
         DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
             val v = conn.createStatement().use { st ->
                 st.executeQuery("PRAGMA user_version").use { rs -> rs.getInt(1) }
             }
-            assertEquals(5, v)
+            assertEquals(6, v)
+        }
+    }
+
+    @Test
+    fun v4ToV5MigrationCreatesBackupBackfillsAndSupportsV5Queries() = runBlocking {
+        val file = File(temp.root, "v4.db")
+        DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { conn ->
+            conn.createStatement().use { st ->
+                st.execute("CREATE TABLE `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')")
+                st.execute("CREATE UNIQUE INDEX `index_words_word_lower` ON `words` (`word_lower`)")
+                st.execute("CREATE VIRTUAL TABLE `words_fts` USING FTS4(`search_norm` TEXT NOT NULL, content=`words`)")
+                st.execute("CREATE TABLE `reviews` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word_id` INTEGER NOT NULL, `reviewed_at` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `kind` TEXT NOT NULL, `grade` TEXT NOT NULL DEFAULT '', `prev_interval` INTEGER NOT NULL DEFAULT 0, `ease` REAL NOT NULL DEFAULT 2.5)")
+                st.execute("CREATE TABLE packs (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL)")
+                st.execute("INSERT INTO words (word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr, synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count, created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at, last_reviewed_at, correct_count, wrong_count) VALUES ('focus','focus','','','odak','','','','','','','','focus',1,1,1000,2000,21,2.5,3,9000000,1500,3,0)")
+                st.execute("INSERT INTO packs (name, src_lang, dst_lang, created_at) VALUES ('YDS','en','tr',1000)")
+                st.execute("PRAGMA user_version = 4")
+            }
+        }
+
+        SqliteWordStore(file).use { db ->
+            assertTrue("Expected .v4.bak safety copy", File("${file.absolutePath}.v4.bak").exists())
+            val w = db.findByWordLower("focus")!!
+            assertEquals(2000L, w.contentAt)
+            assertEquals(2000L, w.personalAt)
+            assertEquals(1500L, w.srsAt)
+
+            val pack = db.findPackByName("YDS")!!
+            assertEquals(16, pack.uid.length)
+
+            val now = 5000L
+            db.insertWord(WordEntry(word = "queued1", turkish = "sırada", dueAt = 4000L, lastReviewedAt = 0L, suspended = false, learned = false))
+            db.insertWord(WordEntry(word = "learning1", turkish = "öğreniliyor", dueAt = 9000L, lastReviewedAt = 1000L, suspended = false, learned = false))
+            db.insertWord(WordEntry(word = "paused1", turkish = "duraklatıldı", dueAt = 1000L, lastReviewedAt = 0L, suspended = true, learned = false))
+            val counts = db.observeStatusCounts(now).first()
+            assertEquals(4, counts.total)
+            assertEquals(1, counts.queued)
+            assertEquals(1, counts.learning)
+            assertEquals(1, counts.learned)
+            assertEquals(1, counts.paused)
+            assertEquals(1, db.observePausedUnseenCount().first())
+
+            db.insertLookupEvent(com.snapword.app.data.local.LookupEventRecord(wordLower = "missingword", at = 1000L, source = "popup", result = "missing"))
+            db.insertLookupEvent(com.snapword.app.data.local.LookupEventRecord(wordLower = "newerword", at = 2000L, source = "popup", result = "missing"))
+            assertEquals(listOf("newerword", "missingword"), db.observeMissingLookupWords().first())
+            db.clearMissingLookupWords("missingword")
+            assertEquals(listOf("newerword"), db.observeMissingLookupWords().first())
         }
     }
 

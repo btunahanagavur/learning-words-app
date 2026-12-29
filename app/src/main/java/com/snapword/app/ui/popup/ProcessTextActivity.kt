@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapword.app.SnapWordApp
+import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.SentenceLookupEvent
@@ -136,6 +137,7 @@ class ProcessTextActivity : ComponentActivity() {
                     uiState = uiState,
                     autoSave = settings.autoSave,
                     hasApiKey = settings.hasApiKey,
+                    recallGateIntroSeen = settings.recallGateIntroSeen,
                     onSpeak = { speaker.speak(it) },
                     onSelectWord = vm::selectWordFromMessage,
                     onSelectCandidate = vm::selectCandidate,
@@ -145,9 +147,21 @@ class ProcessTextActivity : ComponentActivity() {
                     onRetry = vm::retryCurrent,
                     onSaveManual = vm::saveManual,
                     onUndo = vm::undo,
+                    onRevealRecall = vm::revealRecall,
+                    onAnswerRecall = { remembered ->
+                        container.prefs.setRecallGateIntroSeen(true)
+                        vm.answerRecall(remembered)
+                    },
+                    onDisableRecallGate = {
+                        container.prefs.setRecallGateEnabled(false)
+                        container.prefs.setRecallGateIntroSeen(true)
+                        vm.disableRecallGateAndReveal()
+                    },
+                    onSaveCustomMeaning = vm::saveCustomMeaning,
                     onConfirmSensitive = vm::confirmSensitiveLookup,
                     onDeclineSensitive = vm::declineSensitiveLookup,
                     onOpenSettings = {
+                        vm.onDismissed()
                         startActivity(
                             Intent(this, MainActivity::class.java).apply {
                                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -156,7 +170,10 @@ class ProcessTextActivity : ComponentActivity() {
                         )
                         finish()
                     },
-                    onDismiss = { finish() }
+                    onDismiss = {
+                        vm.onDismissed()
+                        finish()
+                    }
                 )
             }
         }
@@ -213,6 +230,7 @@ private fun PopupSheetContent(
     uiState: LookupUiState,
     autoSave: Boolean,
     hasApiKey: Boolean,
+    recallGateIntroSeen: Boolean,
     onSpeak: (String) -> Unit,
     onSelectWord: (String) -> Unit,
     onSelectCandidate: (String) -> Unit,
@@ -222,19 +240,26 @@ private fun PopupSheetContent(
     onRetry: () -> Unit,
     onSaveManual: () -> Unit,
     onUndo: () -> Unit,
+    onRevealRecall: () -> Unit,
+    onAnswerRecall: (Boolean) -> Unit,
+    onDisableRecallGate: () -> Unit,
+    onSaveCustomMeaning: (String, String) -> Unit,
     onConfirmSensitive: () -> Unit,
     onDeclineSensitive: () -> Unit,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = SnapTheme.colors
+    val s = SnapTheme.strings
     var manualBoxText by remember(uiState.requestSeq) { mutableStateOf("") }
+    var writingCustomMeaning by remember(uiState.requestSeq, uiState.event) { mutableStateOf(false) }
+    var customMeaningInput by remember(uiState.requestSeq, uiState.event) { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { visible = true }
 
     val readyEvent = uiState.event as? LookupEvent.Ready
-    val showStickyWordFooter = readyEvent != null
+    val showStickyWordFooter = readyEvent != null && !readyEvent.recallGate
 
     Box(
         modifier = Modifier
@@ -593,19 +618,59 @@ private fun PopupSheetContent(
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = colors.dangerRed
                                     )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (state.isConfigError) {
-                                            TactileSecondaryButton(
-                                                onClick = onOpenSettings,
-                                                modifier = Modifier.weight(1f)
-                                            ) {
-                                                Icon(VbIcons.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Ayarlar")
+                                    if (writingCustomMeaning) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            OutlinedTextField(
+                                                value = customMeaningInput,
+                                                onValueChange = { customMeaningInput = it },
+                                                label = { Text(s.popupWriteMeaning) },
+                                                singleLine = true,
+                                                shape = RoundedCornerShape(6.dp),
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                TactileButton(
+                                                    onClick = {
+                                                        val targetWord = uiState.activeQuery.ifBlank { uiState.rawInput }
+                                                        onSaveCustomMeaning(targetWord, customMeaningInput)
+                                                        writingCustomMeaning = false
+                                                        customMeaningInput = ""
+                                                    },
+                                                    enabled = customMeaningInput.isNotBlank(),
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    Text(s.actionSave)
+                                                }
+                                                TactileSecondaryButton(
+                                                    onClick = { writingCustomMeaning = false },
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    Text(s.actionCancel)
+                                                }
                                             }
                                         }
-                                        TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                                            Icon(VbIcons.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Text("Tekrar Dene")
+                                    } else {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            TactileButton(
+                                                onClick = { writingCustomMeaning = true },
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text(s.popupWriteMeaning)
+                                            }
+                                            TactileSecondaryButton(
+                                                onClick = onRetry,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(VbIcons.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text(s.actionRetry)
+                                            }
+                                        }
+                                        if (!hasApiKey || state.isConfigError) {
+                                            TextButton(onClick = onOpenSettings) {
+                                                Icon(VbIcons.Settings, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                Spacer(Modifier.width(6.dp))
+                                                Text(s.actionAddGeminiKey)
+                                            }
                                         }
                                     }
                                 }
@@ -618,10 +683,18 @@ private fun PopupSheetContent(
                                         enrichingWithAi = state.enrichingWithAi,
                                         enrichmentNote = state.enrichmentNote,
                                         isConfigWarning = state.isConfigWarning,
+                                        recallGate = state.recallGate,
+                                        recallDaysAgo = state.recallDaysAgo,
+                                        recallRevealed = uiState.recallRevealed,
+                                        recallGateIntroSeen = recallGateIntroSeen,
+                                        trLink = state.trLink,
                                         showCloseIcon = uiState.pickableWords.isEmpty(),
                                         canRefresh = !uiState.undone,
                                         onSpeak = onSpeak,
                                         onRefresh = onRefresh,
+                                        onRevealRecall = onRevealRecall,
+                                        onAnswerRecall = onAnswerRecall,
+                                        onDisableRecallGate = onDisableRecallGate,
                                         onOpenSettings = onOpenSettings,
                                         onDismiss = onDismiss
                                     )
@@ -637,6 +710,10 @@ private fun PopupSheetContent(
                         PopupStickyFooter(
                             autoSave = autoSave,
                             skippedAutoSave = readyEvent?.skippedAutoSave == true,
+                            alreadyInNotebook = readyEvent?.source == LookupSource.SAVED &&
+                                uiState.lastUpsert == null &&
+                                !uiState.savedManually &&
+                                !uiState.undone,
                             savedManually = uiState.savedManually,
                             undone = uiState.undone,
                             onSaveManual = onSaveManual,
@@ -658,14 +735,24 @@ private fun PopupWordDetails(
     enrichingWithAi: Boolean,
     enrichmentNote: String?,
     isConfigWarning: Boolean,
+    recallGate: Boolean,
+    recallDaysAgo: Int,
+    recallRevealed: Boolean,
+    recallGateIntroSeen: Boolean,
+    trLink: TrLink?,
     showCloseIcon: Boolean,
     canRefresh: Boolean,
     onSpeak: (String) -> Unit,
     onRefresh: () -> Unit,
+    onRevealRecall: () -> Unit,
+    onAnswerRecall: (Boolean) -> Unit,
+    onDisableRecallGate: () -> Unit,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = SnapTheme.colors
+    val s = SnapTheme.strings
+    val showMeaning = !recallGate || recallRevealed
     val examples = remember(entry.exampleEn, entry.exampleTr) { WordFormat.examples(entry) }
 
     Row(
@@ -695,7 +782,7 @@ private fun PopupWordDetails(
         IconButton(onClick = { onSpeak(entry.word) }) {
             Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
         }
-        if (canRefresh) {
+        if (canRefresh && showMeaning) {
             IconButton(onClick = onRefresh) {
                 Icon(VbIcons.Refresh, contentDescription = "Yenile")
             }
@@ -707,12 +794,34 @@ private fun PopupWordDetails(
         }
     }
 
+    if (!showMeaning) {
+        val promptText = if (recallDaysAgo > 0) {
+            s.recallPromptDays.replace("{days}", recallDaysAgo.toString())
+        } else {
+            s.recallPromptToday
+        }
+        Text(
+            text = promptText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        TactileButton(onClick = onRevealRecall, modifier = Modifier.fillMaxWidth()) {
+            Text(s.recallRevealTap)
+        }
+        if (!recallGateIntroSeen) {
+            TextButton(onClick = onDisableRecallGate) {
+                Text(s.recallDisableLink, style = MaterialTheme.typography.labelMedium)
+            }
+        }
+        return
+    }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         PillBadge(
-            text = SnapTheme.strings.badge(source),
+            text = s.badge(source),
             backgroundColor = if (source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
             contentColor = if (source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
         )
@@ -744,6 +853,44 @@ private fun PopupWordDetails(
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.primary
     )
+
+    trLink?.let { link ->
+        if (link.isSame) {
+            Text(
+                text = s.trLinkSame.replace("{word}", TrLink.capitalizeTr(link.lookalike)),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.dim
+            )
+        } else if (link.isTrap) {
+            val prefix = s.trLinkTrapPrefix
+                .replace("{lookalike}", link.lookalike)
+                .replace("{meaning}", link.realMeaning)
+            val suffix = if (link.useInstead.isNotBlank()) {
+                " " + s.trLinkTrapUse
+                    .replace("{lookalike}", link.lookalike)
+                    .replace("{instead}", link.useInstead)
+            } else ""
+            Text(
+                text = prefix + suffix,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.streakOrange
+            )
+        }
+    }
+
+    if (recallGate) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            TactileButton(onClick = { onAnswerRecall(true) }, modifier = Modifier.weight(1f)) {
+                Text(s.recallKnew)
+            }
+            TactileSecondaryButton(onClick = { onAnswerRecall(false) }, modifier = Modifier.weight(1f)) {
+                Text(s.recallForgot)
+            }
+        }
+    }
 
     if (entry.contextSentence.isNotBlank()) {
         Surface(
@@ -814,6 +961,7 @@ private fun PopupWordDetails(
 private fun PopupStickyFooter(
     autoSave: Boolean,
     skippedAutoSave: Boolean,
+    alreadyInNotebook: Boolean,
     savedManually: Boolean,
     undone: Boolean,
     onSaveManual: () -> Unit,
@@ -829,7 +977,27 @@ private fun PopupStickyFooter(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (effectivelySaved) {
+        if (alreadyInNotebook) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    VbIcons.CheckCircle,
+                    contentDescription = null,
+                    tint = colors.successGreen,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = SnapTheme.strings.badge(LookupSource.SAVED),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.successGreen
+                )
+            }
+            TactileButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                Text("Tamam")
+            }
+        } else if (effectivelySaved) {
             if (!undone) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

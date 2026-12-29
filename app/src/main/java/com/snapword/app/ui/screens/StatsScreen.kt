@@ -35,16 +35,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.ui.components.SnapCard
+import com.snapword.app.ui.components.VbButton
 import com.snapword.app.ui.theme.SnapTheme
 import kotlinx.datetime.DayOfWeek
+import kotlin.math.roundToInt
 
 @Composable
 fun StatsScreen(
     stats: DashboardStats,
-    onSpeak: (String) -> Unit
+    onSpeak: (String) -> Unit,
+    learningReport: LearningReport = LearningReport(),
+    onStudyWords: (Set<Long>) -> Unit = {}
 ) {
     val colors = SnapTheme.colors
+    val s = SnapTheme.strings
 
     Column(
         modifier = Modifier
@@ -95,6 +101,100 @@ fun StatsScreen(
                 bg = colors.infoSoftBg,
                 modifier = Modifier.weight(1f)
             )
+        }
+
+        // Öğrenme karnesi (RecallGate 30 günlük rapor)
+        SnapCard(contentPadding = PaddingValues(18.dp)) {
+            Text(
+                text = s.reportTitle,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            )
+            Spacer(Modifier.height(10.dp))
+            if (!learningReport.hasEnoughData) {
+                Text(
+                    text = s.reportNotEnough
+                        .replace("{count}", learningReport.answerCount.toString())
+                        .replace("{min}", LearningReport.MIN_ANSWERS.toString()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "%${learningReport.recallRatePct ?: 0}",
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = s.reportRecallRate,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        val medianText = learningReport.medianForgetDays?.let { days ->
+                            val rounded = (days * 10.0).roundToInt() / 10.0
+                            "$rounded gün"
+                        } ?: "—"
+                        Text(
+                            text = medianText,
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = colors.text
+                        )
+                        Text(
+                            text = s.reportForgetMedian,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                if (learningReport.stubbornWords.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider(color = colors.line.copy(alpha = 0.6f))
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = s.reportStubbornTitle,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                        )
+                        VbButton(
+                            text = s.reportStudyStubborn,
+                            primary = false,
+                            onClick = {
+                                onStudyWords(learningReport.stubbornWords.map { it.entry.id }.toSet())
+                            }
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    learningReport.stubbornWords.forEachIndexed { idx, sw ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { onSpeak(sw.entry.word) }
+                                .padding(vertical = 6.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(sw.entry.word, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                                Text(sw.entry.turkish, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            }
+                            Text("${sw.forgotCount}×", style = MaterialTheme.typography.labelMedium, color = colors.accentText)
+                        }
+                        if (idx < learningReport.stubbornWords.lastIndex) {
+                            HorizontalDivider(color = colors.line.copy(alpha = 0.45f))
+                        }
+                    }
+                }
+            }
         }
 
         // 7-day bar chart

@@ -1,6 +1,7 @@
 package com.snapword.app.data.local
 
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatusCounts
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -20,6 +21,19 @@ class RoomWordStore(private val dao: WordDao) : WordStore {
     override fun observeLearnedCount(): Flow<Int> = dao.observeLearnedCount()
 
     override fun observeDueCount(now: Long): Flow<Int> = dao.observeDueCount(now)
+
+    override fun observeStatusCounts(now: Long): Flow<WordStatusCounts> =
+        dao.observeStatusCounts(now).map { r ->
+            WordStatusCounts(
+                total = r.total,
+                queued = r.queued,
+                learning = r.learning,
+                learned = r.learned,
+                paused = r.paused
+            )
+        }
+
+    override fun observePausedUnseenCount(): Flow<Int> = dao.observePausedUnseenCount()
 
     override fun observeDueReviewCount(now: Long): Flow<Int> = dao.observeDueReviewCount(now)
 
@@ -83,7 +97,8 @@ class RoomWordStore(private val dao: WordDao) : WordStore {
                 kind = r.kind,
                 grade = r.grade,
                 prevInterval = r.prevInterval,
-                ease = r.ease
+                ease = r.ease,
+                undone = r.undone
             )
         }
 
@@ -100,11 +115,63 @@ class RoomWordStore(private val dao: WordDao) : WordStore {
                 kind = review.kind,
                 grade = review.grade,
                 prevInterval = review.prevInterval,
-                ease = review.ease
+                ease = review.ease,
+                undone = review.undone
             )
         )
 
     override suspend fun deleteLatestReviewForWord(wordId: Long) = dao.deleteLatestReviewForWord(wordId)
+
+    override suspend fun insertLookupEvent(event: LookupEventRecord): Long =
+        dao.insertLookupEvent(
+            LookupEventEntity(
+                id = event.id,
+                wordLower = event.wordLower,
+                at = event.at,
+                source = event.source,
+                result = event.result
+            )
+        )
+
+    override suspend fun getLastLookupEventAt(wordLower: String): Long =
+        dao.getLastLookupEventAt(wordLower)
+
+    override suspend fun getLookupEventsSince(since: Long): List<LookupEventRecord> =
+        dao.getLookupEventsSince(since).map { e ->
+            LookupEventRecord(
+                id = e.id,
+                wordLower = e.wordLower,
+                at = e.at,
+                source = e.source,
+                result = e.result
+            )
+        }
+
+    override fun observeLookupEventsSince(since: Long): Flow<List<LookupEventRecord>> =
+        dao.observeLookupEventsSince(since).map { list ->
+            list.map { e ->
+                LookupEventRecord(
+                    id = e.id,
+                    wordLower = e.wordLower,
+                    at = e.at,
+                    source = e.source,
+                    result = e.result
+                )
+            }
+        }
+
+    override fun observeMissingLookupWords(): Flow<List<String>> = dao.observeMissingLookupWords()
+
+    override suspend fun clearMissingLookupWords(wordLower: String) =
+        dao.clearMissingLookupWords(wordLower)
+
+    override suspend fun recordDeletedWord(wordLower: String, deletedAt: Long) =
+        dao.upsertDeletedWord(DeletedWordEntity(wordLower = wordLower, deletedAt = deletedAt))
+
+    override suspend fun removeDeletedWord(wordLower: String) = dao.removeDeletedWord(wordLower)
+
+    override suspend fun getDeletedWordsOnce(): List<DeletedWordRecord> =
+        dao.getDeletedWordsOnce().map { DeletedWordRecord(wordLower = it.wordLower, deletedAt = it.deletedAt) }
 
     override suspend fun incrementCorrect(wordId: Long) = dao.incrementCorrect(wordId)
 

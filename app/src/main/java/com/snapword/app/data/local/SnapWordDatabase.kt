@@ -1,11 +1,13 @@
 package com.snapword.app.data.local
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import java.io.File
 
 @Database(
     entities = [
@@ -14,9 +16,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ReviewLogEntity::class,
         PackEntity::class,
         PackWordEntity::class,
-        PackReviewEntity::class
+        PackReviewEntity::class,
+        DeletedWordEntity::class,
+        LookupEventEntity::class,
+        ClassResultEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class SnapWordDatabase : RoomDatabase() {
@@ -85,19 +90,68 @@ abstract class SnapWordDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE words ADD COLUMN content_at INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE words ADD COLUMN personal_at INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE words ADD COLUMN srs_at INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE words SET content_at = updated_at, personal_at = updated_at, srs_at = MAX(last_reviewed_at, created_at)")
+                db.execSQL("ALTER TABLE reviews ADD COLUMN undone INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE packs ADD COLUMN exam_day INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE packs ADD COLUMN exam_start_day INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE packs ADD COLUMN class_id TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE packs ADD COLUMN uid TEXT NOT NULL DEFAULT ''")
+                db.execSQL("UPDATE packs SET uid = lower(hex(randomblob(8))) WHERE uid = ''")
+                db.execSQL("CREATE TABLE IF NOT EXISTS deleted_words (word_lower TEXT NOT NULL PRIMARY KEY, deleted_at INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS lookup_events (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, word_lower TEXT NOT NULL, at INTEGER NOT NULL, source TEXT NOT NULL, result TEXT NOT NULL DEFAULT '')")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_lookup_events_word_lower_at ON lookup_events (word_lower, at)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS class_results (class_id TEXT NOT NULL, number TEXT NOT NULL, payload TEXT NOT NULL, scanned_at INTEGER NOT NULL, PRIMARY KEY (class_id, number))")
+            }
+        }
+
+        private fun backupIfV4(context: Context) {
+            runCatching {
+                val dbFile = context.getDatabasePath(DB_NAME)
+                if (!dbFile.exists()) return
+                val version = SQLiteDatabase.openDatabase(
+                    dbFile.absolutePath,
+                    null,
+                    SQLiteDatabase.OPEN_READONLY
+                ).use { db ->
+                    db.rawQuery("PRAGMA user_version", null).use { c ->
+                        if (c.moveToFirst()) c.getInt(0) else 0
+                    }
+                }
+                if (version == 4) {
+                    val backupFile = File("${dbFile.absolutePath}.v4.bak")
+                    dbFile.copyTo(backupFile, overwrite = true)
+                    for (suffix in listOf("-wal", "-shm")) {
+                        val sidecar = File("${dbFile.absolutePath}$suffix")
+                        if (sidecar.exists()) {
+                            sidecar.copyTo(File("${backupFile.absolutePath}$suffix"), overwrite = true)
+                        }
+                    }
+                }
+            }
+        }
+
         @Volatile
         private var instance: SnapWordDatabase? = null
 
         fun getInstance(context: Context): SnapWordDatabase =
             instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    SnapWordDatabase::class.java,
-                    DB_NAME
-                )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
-                    .build()
-                    .also { instance = it }
+                instance ?: run {
+                    val appContext = context.applicationContext
+                    backupIfV4(appContext)
+                    Room.databaseBuilder(
+                        appContext,
+                        SnapWordDatabase::class.java,
+                        DB_NAME
+                    )
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                        .build()
+                        .also { instance = it }
+                }
             }
     }
 }

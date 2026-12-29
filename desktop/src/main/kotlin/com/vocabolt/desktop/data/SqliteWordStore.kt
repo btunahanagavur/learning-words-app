@@ -1,6 +1,8 @@
 package com.vocabolt.desktop.data
 
 import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.DeletedWordRecord
+import com.snapword.app.data.local.LookupEventRecord
 import com.snapword.app.data.local.PackStore
 import com.snapword.app.data.local.ReviewRecord
 import com.snapword.app.data.local.WordStore
@@ -11,6 +13,7 @@ import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.WordStatusCounts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -31,7 +34,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 
 /**
- * Room v4 şemasının SQLite JDBC karşılığı.
+ * Room v5 şemasının SQLite JDBC karşılığı.
  * Tek bağlantı + re-entrant `TxContext` + `Mutex` ile güvenli eşzamanlı yazma,
  * `dataVersion` sayacı ile reaktif Flow güncellemeleri sağlar.
  */
@@ -81,6 +84,7 @@ class SqliteWordStore(
             when {
                 version == 0 -> {
                     SCHEMA_STATEMENTS.forEach { st.execute(it) }
+                    V5_TABLES_STATEMENTS.forEach { st.execute(it) }
                     PACK_SCHEMA_STATEMENTS.forEach { st.execute(it) }
                     st.execute("PRAGMA user_version = $SCHEMA_VERSION")
                 }
@@ -93,6 +97,23 @@ class SqliteWordStore(
                     st.execute("BEGIN IMMEDIATE")
                     try {
                         PACK_SCHEMA_STATEMENTS.forEach { st.execute(it) }
+                        V4_TO_V5_MIGRATION_STATEMENTS.forEach { st.execute(it) }
+                        st.execute("PRAGMA user_version = $SCHEMA_VERSION")
+                        st.execute("COMMIT")
+                    } catch (t: Throwable) {
+                        runCatching { st.execute("ROLLBACK") }
+                        throw t
+                    }
+                }
+                version == 4 -> {
+                    if (dbFile != null && dbFile.exists()) {
+                        runCatching { st.execute("PRAGMA wal_checkpoint(TRUNCATE)") }
+                        val backupFile = File("${dbFile.absolutePath}.v4.bak")
+                        dbFile.copyTo(backupFile, overwrite = true)
+                    }
+                    st.execute("BEGIN IMMEDIATE")
+                    try {
+                        V4_TO_V5_MIGRATION_STATEMENTS.forEach { st.execute(it) }
                         st.execute("PRAGMA user_version = $SCHEMA_VERSION")
                         st.execute("COMMIT")
                     } catch (t: Throwable) {
@@ -185,6 +206,35 @@ class SqliteWordStore(
         conn.queryInt("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= ?", now)
     }
 
+    override fun observeStatusCounts(now: Long): Flow<WordStatusCounts> = observeQuery { conn ->
+        conn.queryOne(
+            """
+            SELECT
+                COUNT(*) AS total,
+                COALESCE(SUM(CASE WHEN suspended = 0 AND due_at <= ? THEN 1 ELSE 0 END), 0) AS queued,
+                COALESCE(SUM(CASE WHEN suspended = 0 AND due_at > ? AND learned = 0 THEN 1 ELSE 0 END), 0) AS learning,
+                COALESCE(SUM(CASE WHEN suspended = 0 AND due_at > ? AND learned = 1 THEN 1 ELSE 0 END), 0) AS learned,
+                COALESCE(SUM(CASE WHEN suspended = 1 THEN 1 ELSE 0 END), 0) AS paused
+            FROM words
+            """.trimIndent(),
+            now,
+            now,
+            now
+        ) { rs ->
+            WordStatusCounts(
+                total = rs.getInt(1),
+                queued = rs.getInt(2),
+                learning = rs.getInt(3),
+                learned = rs.getInt(4),
+                paused = rs.getInt(5)
+            )
+        } ?: WordStatusCounts()
+    }
+
+    override fun observePausedUnseenCount(): Flow<Int> = observeQuery { conn ->
+        conn.queryInt("SELECT COUNT(*) FROM words WHERE suspended = 1 AND last_reviewed_at = 0")
+    }
+
     override fun observeDueReviewCount(now: Long): Flow<Int> = observeQuery { conn ->
         conn.queryInt(
             """
@@ -211,7 +261,7 @@ class SqliteWordStore(
         conn.queryInt(
             """
             SELECT COUNT(*) FROM (
-                SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
+                SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' AND undone = 0 GROUP BY word_id
             ) WHERE first_at >= ?
             """.trimIndent(),
             since
@@ -237,6 +287,7 @@ class SqliteWordStore(
                    COUNT(*) AS total,
                    SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
             FROM reviews
+            WHERE undone = 0
             GROUP BY day
             ORDER BY day DESC
             """.trimIndent()
@@ -316,8 +367,9 @@ class SqliteWordStore(
                 id, word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
                 synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
                 created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
-                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence,
+                content_at, personal_at, srs_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """.trimIndent()
         } else {
             """
@@ -325,8 +377,9 @@ class SqliteWordStore(
                 word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
                 synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
                 created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
-                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence,
+                content_at, personal_at, srs_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """.trimIndent()
         }
         conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS).use { ps ->
@@ -352,8 +405,9 @@ class SqliteWordStore(
                 id, word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
                 synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
                 created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
-                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence,
+                content_at, personal_at, srs_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(id) DO UPDATE SET
                 word = excluded.word,
                 word_lower = excluded.word_lower,
@@ -381,7 +435,10 @@ class SqliteWordStore(
                 wrong_count = excluded.wrong_count,
                 enrich_state = excluded.enrich_state,
                 suspended = excluded.suspended,
-                context_sentence = excluded.context_sentence
+                context_sentence = excluded.context_sentence,
+                content_at = excluded.content_at,
+                personal_at = excluded.personal_at,
+                srs_at = excluded.srs_at
         """.trimIndent()
         conn.prepareStatement(sql).use { ps ->
             ps.setLong(1, normalized.id)
@@ -397,8 +454,9 @@ class SqliteWordStore(
                 word, word_lower, phonetic, part_of_speech, turkish, example_en, example_tr,
                 synonyms, antonyms, level, note, tags, search_norm, learned, lookup_count,
                 created_at, updated_at, srs_interval, srs_ease, srs_reps, due_at,
-                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                last_reviewed_at, correct_count, wrong_count, enrich_state, suspended, context_sentence,
+                content_at, personal_at, srs_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """.trimIndent()
         return conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS).use { ps ->
             bindWordFields(ps, 1, normalized)
@@ -417,7 +475,8 @@ class SqliteWordStore(
                     note = ?, tags = ?, search_norm = ?, learned = ?, lookup_count = ?,
                     created_at = ?, updated_at = ?, srs_interval = ?, srs_ease = ?, srs_reps = ?,
                     due_at = ?, last_reviewed_at = ?, correct_count = ?, wrong_count = ?,
-                    enrich_state = ?, suspended = ?, context_sentence = ?
+                    enrich_state = ?, suspended = ?, context_sentence = ?,
+                    content_at = ?, personal_at = ?, srs_at = ?
                 WHERE id = ?
             """.trimIndent()
             conn.prepareStatement(sql).use { ps ->
@@ -438,7 +497,7 @@ class SqliteWordStore(
     }
 
     override suspend fun getAllReviewsOnce(): List<ReviewRecord> = withDb { conn ->
-        conn.queryList("SELECT id, word_id, reviewed_at, correct, kind, grade, prev_interval, ease FROM reviews ORDER BY reviewed_at ASC") { rs ->
+        conn.queryList("SELECT id, word_id, reviewed_at, correct, kind, grade, prev_interval, ease, undone FROM reviews ORDER BY reviewed_at ASC") { rs ->
             ReviewRecord(
                 id = rs.getLong(1),
                 wordId = rs.getLong(2),
@@ -447,7 +506,8 @@ class SqliteWordStore(
                 kind = rs.getString(5).orEmpty(),
                 grade = rs.getString(6).orEmpty(),
                 prevInterval = rs.getInt(7),
-                ease = rs.getDouble(8)
+                ease = rs.getDouble(8),
+                undone = rs.getInt(9) != 0
             )
         }
     }
@@ -463,8 +523,8 @@ class SqliteWordStore(
 
     override suspend fun insertReview(review: ReviewRecord): Long = withDb(isWrite = true) { conn ->
         val sql = """
-            INSERT INTO reviews (word_id, reviewed_at, correct, kind, grade, prev_interval, ease)
-            VALUES (?,?,?,?,?,?,?)
+            INSERT INTO reviews (word_id, reviewed_at, correct, kind, grade, prev_interval, ease, undone)
+            VALUES (?,?,?,?,?,?,?,?)
         """.trimIndent()
         conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS).use { ps ->
             ps.setLong(1, review.wordId)
@@ -474,6 +534,7 @@ class SqliteWordStore(
             ps.setString(5, review.grade)
             ps.setInt(6, review.prevInterval)
             ps.setDouble(7, review.ease)
+            ps.setInt(8, if (review.undone) 1 else 0)
             ps.executeUpdate()
             ps.generatedKeys.use { gk -> if (gk.next()) gk.getLong(1) else conn.lastInsertRowId() }
         }
@@ -491,6 +552,96 @@ class SqliteWordStore(
                 ps.setLong(1, wordId)
                 ps.executeUpdate()
             }
+        }
+    }
+
+    override suspend fun insertLookupEvent(event: LookupEventRecord): Long = withDb(isWrite = true) { conn ->
+        conn.executeUpdate(
+            "INSERT INTO lookup_events (word_lower, at, source, result) VALUES (?,?,?,?)",
+            event.wordLower,
+            event.at,
+            event.source,
+            event.result
+        )
+        conn.lastInsertRowId()
+    }
+
+    override suspend fun getLastLookupEventAt(wordLower: String): Long = withDb { conn ->
+        conn.prepareStatement(
+            "SELECT COALESCE(MAX(at), 0) FROM lookup_events WHERE word_lower = ? AND result != 'missing'"
+        ).use { ps ->
+            ps.setString(1, wordLower)
+            ps.executeQuery().use { rs -> if (rs.next()) rs.getLong(1) else 0L }
+        }
+    }
+
+    override suspend fun getLookupEventsSince(since: Long): List<LookupEventRecord> = withDb { conn ->
+        conn.queryList(
+            "SELECT id, word_lower, at, source, result FROM lookup_events WHERE at >= ? ORDER BY at ASC, id ASC",
+            since
+        ) { rs ->
+            LookupEventRecord(
+                id = rs.getLong(1),
+                wordLower = rs.getString(2).orEmpty(),
+                at = rs.getLong(3),
+                source = rs.getString(4).orEmpty(),
+                result = rs.getString(5).orEmpty()
+            )
+        }
+    }
+
+    override fun observeLookupEventsSince(since: Long): Flow<List<LookupEventRecord>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT id, word_lower, at, source, result FROM lookup_events WHERE at >= ? ORDER BY at ASC, id ASC",
+            since
+        ) { rs ->
+            LookupEventRecord(
+                id = rs.getLong(1),
+                wordLower = rs.getString(2).orEmpty(),
+                at = rs.getLong(3),
+                source = rs.getString(4).orEmpty(),
+                result = rs.getString(5).orEmpty()
+            )
+        }
+    }
+
+    override fun observeMissingLookupWords(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT word_lower FROM lookup_events WHERE result = 'missing' GROUP BY word_lower ORDER BY MAX(at) DESC"
+        ) { rs -> rs.getString(1).orEmpty() }
+    }
+
+    override suspend fun clearMissingLookupWords(wordLower: String) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate(
+                "DELETE FROM lookup_events WHERE word_lower = ? AND result = 'missing'",
+                wordLower
+            )
+        }
+    }
+
+    override suspend fun recordDeletedWord(wordLower: String, deletedAt: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate(
+                "INSERT OR REPLACE INTO deleted_words (word_lower, deleted_at) VALUES (?, ?)",
+                wordLower,
+                deletedAt
+            )
+        }
+    }
+
+    override suspend fun removeDeletedWord(wordLower: String) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate("DELETE FROM deleted_words WHERE word_lower = ?", wordLower)
+        }
+    }
+
+    override suspend fun getDeletedWordsOnce(): List<DeletedWordRecord> = withDb { conn ->
+        conn.queryList("SELECT word_lower, deleted_at FROM deleted_words ORDER BY deleted_at DESC") { rs ->
+            DeletedWordRecord(
+                wordLower = rs.getString(1).orEmpty(),
+                deletedAt = rs.getLong(2)
+            )
         }
     }
 
@@ -561,11 +712,15 @@ class SqliteWordStore(
 
     override suspend fun insertPack(pack: Pack): Long = withDb(isWrite = true) { conn ->
         conn.executeUpdate(
-            "INSERT INTO packs (name, src_lang, dst_lang, created_at) VALUES (?, ?, ?, ?)",
+            "INSERT INTO packs (name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             pack.name.trim(),
             pack.srcLang.ifBlank { "en" },
             pack.dstLang.ifBlank { "tr" },
-            pack.createdAt
+            pack.createdAt,
+            pack.examDay,
+            pack.examStartDay,
+            pack.classId,
+            pack.uid
         )
         conn.lastInsertRowId()
     }
@@ -772,7 +927,11 @@ class SqliteWordStore(
         name = getString("name").orEmpty(),
         srcLang = getString("src_lang").orEmpty(),
         dstLang = getString("dst_lang").orEmpty(),
-        createdAt = getLong("created_at")
+        createdAt = getLong("created_at"),
+        examDay = getLong("exam_day"),
+        examStartDay = getLong("exam_start_day"),
+        classId = getString("class_id").orEmpty(),
+        uid = getString("uid").orEmpty()
     )
 
     private fun ResultSet.toPackWord(): PackWord = PackWord(
@@ -835,7 +994,10 @@ class SqliteWordStore(
         val wrongCount: Int,
         val enrichState: String,
         val suspended: Boolean,
-        val contextSentence: String
+        val contextSentence: String,
+        val contentAt: Long,
+        val personalAt: Long,
+        val srsAt: Long
     )
 
     private fun normalizeForWrite(entry: WordEntry): NormalizedWord = NormalizedWord(
@@ -866,7 +1028,10 @@ class SqliteWordStore(
         wrongCount = entry.wrongCount,
         enrichState = entry.enrichState,
         suspended = entry.suspended,
-        contextSentence = entry.contextSentence.trim()
+        contextSentence = entry.contextSentence.trim(),
+        contentAt = entry.contentAt,
+        personalAt = entry.personalAt,
+        srsAt = entry.srsAt
     )
 
     private fun bindWordFields(ps: PreparedStatement, startIndex: Int, n: NormalizedWord): Int {
@@ -898,6 +1063,9 @@ class SqliteWordStore(
         ps.setString(i++, n.enrichState)
         ps.setInt(i++, if (n.suspended) 1 else 0)
         ps.setString(i++, n.contextSentence)
+        ps.setLong(i++, n.contentAt)
+        ps.setLong(i++, n.personalAt)
+        ps.setLong(i++, n.srsAt)
         return i
     }
 
@@ -927,7 +1095,10 @@ class SqliteWordStore(
         wrongCount = getInt("wrong_count"),
         contextSentence = getString("context_sentence").orEmpty(),
         suspended = getInt("suspended") != 0,
-        enrichState = getString("enrich_state").orEmpty().ifBlank { WordEntry.ENRICH_DONE }
+        enrichState = getString("enrich_state").orEmpty().ifBlank { WordEntry.ENRICH_DONE },
+        contentAt = getLong("content_at"),
+        personalAt = getLong("personal_at"),
+        srsAt = getLong("srs_at")
     )
 
     private fun PreparedStatement.bindArgs(args: Array<out Any>) {
@@ -971,8 +1142,9 @@ class SqliteWordStore(
         }
 
     companion object {
-        private const val SCHEMA_VERSION = 4
+        private const val SCHEMA_VERSION = 5
 
+        // Room 4.json şemasından v4 baz tabloları (version 3 -> 4 -> 5 geçişinde tekrar sütun hatası olmaz).
         private val PACK_SCHEMA_STATEMENTS = listOf(
             """
             CREATE TABLE IF NOT EXISTS packs (
@@ -998,9 +1170,9 @@ class SqliteWordStore(
             "CREATE INDEX IF NOT EXISTS index_pack_reviews_reviewed_at ON pack_reviews (reviewed_at)"
         )
 
-        // Room 3.json şemasından birebir alındı (FTS4 + içerik senkronizasyon tetikleyicileri dahil).
+        // Room v5 şemasından birebir alındı (FTS4 + içerik senkronizasyon tetikleyicileri dahil).
         private val SCHEMA_STATEMENTS = listOf(
-            "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')",
+            "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '', `content_at` INTEGER NOT NULL DEFAULT 0, `personal_at` INTEGER NOT NULL DEFAULT 0, `srs_at` INTEGER NOT NULL DEFAULT 0)",
             "CREATE UNIQUE INDEX IF NOT EXISTS `index_words_word_lower` ON `words` (`word_lower`)",
             "CREATE INDEX IF NOT EXISTS `index_words_due_at` ON `words` (`due_at`)",
             "CREATE INDEX IF NOT EXISTS `index_words_search_norm` ON `words` (`search_norm`)",
@@ -1010,12 +1182,37 @@ class SqliteWordStore(
             "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_BEFORE_DELETE BEFORE DELETE ON `words` BEGIN DELETE FROM `words_fts` WHERE `docid`=OLD.`rowid`; END",
             "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_AFTER_UPDATE AFTER UPDATE ON `words` BEGIN INSERT INTO `words_fts`(`docid`, `search_norm`) VALUES (NEW.`rowid`, NEW.`search_norm`); END",
             "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_words_fts_AFTER_INSERT AFTER INSERT ON `words` BEGIN INSERT INTO `words_fts`(`docid`, `search_norm`) VALUES (NEW.`rowid`, NEW.`search_norm`); END",
-            "CREATE TABLE IF NOT EXISTS `reviews` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word_id` INTEGER NOT NULL, `reviewed_at` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `kind` TEXT NOT NULL, `grade` TEXT NOT NULL DEFAULT '', `prev_interval` INTEGER NOT NULL DEFAULT 0, `ease` REAL NOT NULL DEFAULT 2.5)",
+            "CREATE TABLE IF NOT EXISTS `reviews` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word_id` INTEGER NOT NULL, `reviewed_at` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `kind` TEXT NOT NULL, `grade` TEXT NOT NULL DEFAULT '', `prev_interval` INTEGER NOT NULL DEFAULT 0, `ease` REAL NOT NULL DEFAULT 2.5, `undone` INTEGER NOT NULL DEFAULT 0)",
             "CREATE INDEX IF NOT EXISTS `index_reviews_word_id` ON `reviews` (`word_id`)",
             "CREATE INDEX IF NOT EXISTS `index_reviews_reviewed_at` ON `reviews` (`reviewed_at`)",
             "CREATE INDEX IF NOT EXISTS `index_reviews_word_id_reviewed_at` ON `reviews` (`word_id`, `reviewed_at`)",
             "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4c079d98a8d03fa6ee340d7d7c038b63')"
+            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7307fe719a476eaca5e5ff464fa6ed85')"
+        )
+
+        private val V5_TABLES_STATEMENTS = listOf(
+            "CREATE TABLE IF NOT EXISTS packs (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL, exam_day INTEGER NOT NULL DEFAULT 0, exam_start_day INTEGER NOT NULL DEFAULT 0, class_id TEXT NOT NULL DEFAULT '', uid TEXT NOT NULL DEFAULT '')",
+            "CREATE TABLE IF NOT EXISTS deleted_words (word_lower TEXT NOT NULL PRIMARY KEY, deleted_at INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS lookup_events (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, word_lower TEXT NOT NULL, at INTEGER NOT NULL, source TEXT NOT NULL, result TEXT NOT NULL DEFAULT '')",
+            "CREATE INDEX IF NOT EXISTS index_lookup_events_word_lower_at ON lookup_events (word_lower, at)",
+            "CREATE TABLE IF NOT EXISTS class_results (class_id TEXT NOT NULL, number TEXT NOT NULL, payload TEXT NOT NULL, scanned_at INTEGER NOT NULL, PRIMARY KEY (class_id, number))"
+        )
+
+        private val V4_TO_V5_MIGRATION_STATEMENTS = listOf(
+            "ALTER TABLE words ADD COLUMN content_at INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE words ADD COLUMN personal_at INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE words ADD COLUMN srs_at INTEGER NOT NULL DEFAULT 0",
+            "UPDATE words SET content_at = updated_at, personal_at = updated_at, srs_at = MAX(last_reviewed_at, created_at)",
+            "ALTER TABLE reviews ADD COLUMN undone INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE packs ADD COLUMN exam_day INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE packs ADD COLUMN exam_start_day INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE packs ADD COLUMN class_id TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE packs ADD COLUMN uid TEXT NOT NULL DEFAULT ''",
+            "UPDATE packs SET uid = lower(hex(randomblob(8))) WHERE uid = ''",
+            "CREATE TABLE IF NOT EXISTS deleted_words (word_lower TEXT NOT NULL PRIMARY KEY, deleted_at INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS lookup_events (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, word_lower TEXT NOT NULL, at INTEGER NOT NULL, source TEXT NOT NULL, result TEXT NOT NULL DEFAULT '')",
+            "CREATE INDEX IF NOT EXISTS index_lookup_events_word_lower_at ON lookup_events (word_lower, at)",
+            "CREATE TABLE IF NOT EXISTS class_results (class_id TEXT NOT NULL, number TEXT NOT NULL, payload TEXT NOT NULL, scanned_at INTEGER NOT NULL, PRIMARY KEY (class_id, number))"
         )
     }
 }

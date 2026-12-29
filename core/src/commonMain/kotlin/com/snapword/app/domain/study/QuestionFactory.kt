@@ -8,7 +8,8 @@ import kotlin.random.Random
 class QuestionFactory(
     private val pool: List<WordEntry>,
     private val typingEnabled: Boolean = true,
-    private val random: Random = Random.Default
+    private val random: Random = Random.Default,
+    private val trapLookalikeProvider: (String) -> String? = { null }
 ) {
     private val meaningKeys: Map<Long, Set<String>> = pool.associate { it.id to meaningKeys(it.turkish) }
 
@@ -31,10 +32,23 @@ class QuestionFactory(
         val label: (WordEntry) -> String =
             if (wanted == QuestionKind.MEANING_CHOICE) { e -> shortMeaning(e.turkish) } else { e -> e.word }
         val correct = label(entry)
+        val distractorLabels = others.map(label).toMutableList()
+        if (wanted == QuestionKind.MEANING_CHOICE) {
+            val trap = trapLookalikeProvider(entry.word)?.trim()?.takeIf { it.isNotBlank() }
+            if (trap != null) {
+                val trapFold = SearchFold.fold(trap)
+                val ownKeys = meaningKeys(entry.turkish)
+                val collidesWithCorrect = trapFold == SearchFold.fold(correct) || trapFold in ownKeys
+                val alreadyPresent = distractorLabels.any { SearchFold.fold(it) == trapFold }
+                if (!collidesWithCorrect && !alreadyPresent && distractorLabels.isNotEmpty()) {
+                    distractorLabels[distractorLabels.lastIndex] = trap
+                }
+            }
+        }
         return Question(
             entry = entry,
             kind = wanted,
-            options = (others.map(label) + correct).shuffled(random),
+            options = (distractorLabels + correct).shuffled(random),
             correctOption = correct,
             cloze = cloze.takeIf { wanted == QuestionKind.CLOZE_CHOICE }
         )

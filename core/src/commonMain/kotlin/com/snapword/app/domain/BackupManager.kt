@@ -52,6 +52,10 @@ data class BackupPack(
     val srcLang: String = "en",
     val dstLang: String = "tr",
     val createdAt: Long = 0L,
+    val examDay: Long = 0L,
+    val examStartDay: Long = 0L,
+    val classId: String = "",
+    val uid: String = "",
     val words: List<BackupPackWord> = emptyList(),
     val reviews: List<BackupPackReview> = emptyList()
 )
@@ -173,6 +177,10 @@ object BackupManager {
         val srcLang: String = "en",
         val dstLang: String = "tr",
         val createdAt: Long = 0L,
+        val examDay: Long = 0L,
+        val examStartDay: Long = 0L,
+        val classId: String = "",
+        val uid: String = "",
         val words: List<BackupPackWordDto> = emptyList(),
         val reviews: List<BackupPackReviewDto> = emptyList()
     )
@@ -284,6 +292,10 @@ object BackupManager {
                     srcLang = p.srcLang,
                     dstLang = p.dstLang,
                     createdAt = p.createdAt,
+                    examDay = p.examDay,
+                    examStartDay = p.examStartDay,
+                    classId = p.classId,
+                    uid = p.uid,
                     words = p.words.map { pw ->
                         BackupPackWordDto(
                             word = pw.word,
@@ -494,6 +506,10 @@ object BackupManager {
                 val srcLang = pObj.optRawString("srcLang").ifBlank { "en" }.take(16)
                 val dstLang = pObj.optRawString("dstLang").ifBlank { "tr" }.take(16)
                 val createdAt = pObj.optLong("createdAt", now)
+                val examDay = pObj.optLong("examDay", 0L).coerceAtLeast(0L)
+                val examStartDay = pObj.optLong("examStartDay", 0L).coerceAtLeast(0L)
+                val classId = pObj.optRawString("classId").trim().take(64)
+                val uid = pObj.optRawString("uid").trim().take(64)
                 val pwArr = pObj["words"] as? JsonArray
                 val pwList = mutableListOf<BackupPackWord>()
                 if (pwArr != null) {
@@ -548,6 +564,10 @@ object BackupManager {
                         srcLang = srcLang,
                         dstLang = dstLang,
                         createdAt = createdAt,
+                        examDay = examDay,
+                        examStartDay = examStartDay,
+                        classId = classId,
+                        uid = uid,
                         words = pwList,
                         reviews = prList
                     )

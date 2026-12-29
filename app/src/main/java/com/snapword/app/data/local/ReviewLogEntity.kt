@@ -23,5 +23,6 @@ data class ReviewLogEntity(
     @ColumnInfo(name = "kind") val kind: String = "review",
     @ColumnInfo(name = "grade", defaultValue = "''") val grade: String = "",
     @ColumnInfo(name = "prev_interval", defaultValue = "0") val prevInterval: Int = 0,
-    @ColumnInfo(name = "ease", defaultValue = "2.5") val ease: Double = Srs.DEFAULT_EASE
+    @ColumnInfo(name = "ease", defaultValue = "2.5") val ease: Double = Srs.DEFAULT_EASE,
+    @ColumnInfo(name = "undone", defaultValue = "0") val undone: Boolean = false
 )

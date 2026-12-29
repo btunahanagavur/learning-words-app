@@ -52,7 +52,10 @@ data class WordEntry(
     val wrongCount: Int = 0,
     val contextSentence: String = "",
     val suspended: Boolean = false,
-    val enrichState: String = ENRICH_DONE
+    val enrichState: String = ENRICH_DONE,
+    val contentAt: Long = 0L,
+    val personalAt: Long = 0L,
+    val srsAt: Long = 0L
 ) {
     val isDue: Boolean get() = !suspended && dueAt <= nowMillis()
 

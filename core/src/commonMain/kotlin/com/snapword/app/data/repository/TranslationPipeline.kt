@@ -1,6 +1,8 @@
 package com.snapword.app.data.repository
 
 import com.snapword.app.data.local.DictHit
+import com.snapword.app.data.local.LookupEventRecord
+import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.remote.FreeServerCooldown
 import com.snapword.app.data.remote.FreeTranslator
 import com.snapword.app.data.remote.GeminiTranslator
@@ -8,14 +10,18 @@ import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.remote.suspendRunCatching
 import com.snapword.app.domain.FunctionWords
+import com.snapword.app.domain.RecallGate
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.SensitiveText
+import com.snapword.app.domain.Srs
 import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
-import kotlinx.coroutines.CancellationException
+import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.platform.ioDispatcher
+import com.snapword.app.platform.nowMillis
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -41,7 +47,10 @@ sealed interface LookupEvent {
         val enrichmentNote: String? = null,
         val isConfigWarning: Boolean = false,
         val enrichingWithAi: Boolean = false,
-        val skippedAutoSave: Boolean = false
+        val skippedAutoSave: Boolean = false,
+        val recallGate: Boolean = false,
+        val recallDaysAgo: Int = 0,
+        val trLink: TrLink? = null
     ) : LookupEvent
 
     /** Türkçe sözcüğün birden çok karşılığı var; kullanıcı seçene kadar hiçbir şey kaydedilmez. */
@@ -53,7 +62,8 @@ sealed interface LookupEvent {
     data class Error(
         val message: String,
         val isConfigError: Boolean = false,
-        val isNetworkOffline: Boolean = false
+        val isNetworkOffline: Boolean = false,
+        val isNotFound: Boolean = false
     ) : LookupEvent
 }
 
@@ -115,7 +125,10 @@ class TranslationPipeline(
     private val popupTimeoutMs: Long = 12_000L,
     private val turkishCandidates: suspend (String) -> List<DictHit> = { emptyList() },
     private val spellSuggestions: suspend (String) -> List<DictHit> = { emptyList() },
-    private val onRateLimited: () -> Unit = {}
+    private val onRateLimited: () -> Unit = {},
+    private val recallGateEnabled: () -> Boolean = { true },
+    private val trLinkLookup: suspend (String) -> TrLink? = { null },
+    private val clock: () -> Long = { nowMillis() }
 ) {
     private val sentenceCacheMutex = kotlinx.coroutines.sync.Mutex()
     private val sentenceCache = mutableMapOf<String, Pair<SentenceTranslation, LookupSource>>()
@@ -145,15 +158,35 @@ class TranslationPipeline(
         var baselineEntry: WordEntry? = null
         var initialUpsert: UpsertResult? = null
         var baselineSource: LookupSource = LookupSource.OFFLINE_DICT
+        var baselineTrLink: TrLink? = null
 
         if (!forceRefresh) {
             val saved = repository.findByWordOrForm(clean)
             if (saved != null) {
+                val now = clock()
+                val lastSeenAt = repository.getLastSeenAt(saved)
+                baselineTrLink = trLinkLookup(saved.word)
                 val withContext = saved.copy(
                     tags = if (initialTags.isNotBlank()) WordFormat.mergeTags(saved.tags, initialTags) else saved.tags,
                     contextSentence = saved.contextSentence.ifBlank { cleanContext }
                 )
+                if (recallGateEnabled() && RecallGate.shouldAsk(saved, lastSeenAt, now)) {
+                    val daysAgo = ((now - lastSeenAt) / Srs.DAY_MS).toInt().coerceAtLeast(0)
+                    emit(
+                        LookupEvent.Ready(
+                            entry = withContext,
+                            source = LookupSource.SAVED,
+                            isEnriching = false,
+                            upsertResult = null,
+                            recallGate = true,
+                            recallDaysAgo = daysAgo,
+                            trLink = baselineTrLink
+                        )
+                    )
+                    return@flow
+                }
                 val upsert = if (autoSave) {
+                    repository.recordLookupEvent(saved.word, LookupEventRecord.SOURCE_POPUP, "", now)
                     if (initialTags.isNotBlank() || (saved.contextSentence.isBlank() && cleanContext.isNotBlank())) {
                         repository.upsertWord(withContext, overwriteContent = false, incrementLookup = true)
                     } else {
@@ -168,7 +201,8 @@ class TranslationPipeline(
                         source = LookupSource.SAVED,
                         isEnriching = shouldResumeEnrich,
                         upsertResult = upsert,
-                        enrichingWithAi = useAi
+                        enrichingWithAi = useAi,
+                        trLink = baselineTrLink
                     )
                 )
                 if (!shouldResumeEnrich) return@flow
@@ -192,6 +226,7 @@ class TranslationPipeline(
                 }
             }
             if (offlineHit != null) {
+                baselineTrLink = offlineHit.trLink ?: trLinkLookup(offlineHit.word)
                 val hitEntry = offlineHit.toWordEntry().copy(
                     tags = initialTags.trim(),
                     contextSentence = cleanContext
@@ -204,6 +239,7 @@ class TranslationPipeline(
                 if (effectiveAutoSave) {
                     initialUpsert = repository.upsertWord(toSave, overwriteContent = false, incrementLookup = true)
                     baselineEntry = repository.getById(initialUpsert.id) ?: toSave.copy(id = initialUpsert.id)
+                    repository.recordLookupEvent(baselineEntry.word, LookupEventRecord.SOURCE_POPUP, "", clock())
                     // N7: If existing row (e.g. "run" matched from "running") is already ENRICH_DONE, skip online call.
                     alreadyDone = baselineEntry.enrichState == WordEntry.ENRICH_DONE
                 } else {
@@ -218,7 +254,8 @@ class TranslationPipeline(
                         isEnriching = willEnrich,
                         upsertResult = initialUpsert,
                         enrichingWithAi = useAi,
-                        skippedAutoSave = skipAutoSave
+                        skippedAutoSave = skipAutoSave,
+                        trLink = baselineTrLink
                     )
                 )
                 if (!willEnrich) return@flow
@@ -230,10 +267,19 @@ class TranslationPipeline(
                         return@flow
                     }
                 }
+                if (SensitiveText.find(clean) == null) {
+                    repository.recordLookupEvent(
+                        word = clean,
+                        source = LookupEventRecord.SOURCE_POPUP,
+                        result = LearningReport.RESULT_MISSING,
+                        at = clock()
+                    )
+                }
                 emit(
                     LookupEvent.Error(
                         message = "Çevrimdışı sözlükte bulunamadı. Ayarlar'dan çevrimiçi zenginleştirmeyi açabilirsin.",
-                        isNetworkOffline = true
+                        isNetworkOffline = true,
+                        isNotFound = true
                     )
                 )
                 return@flow
@@ -263,7 +309,8 @@ class TranslationPipeline(
                         isEnriching = false,
                         upsertResult = initialUpsert,
                         enrichmentNote = "Hassas bilgi algılandı (${targetSensitiveKind.label}) — çevrimiçi gönderilmedi.",
-                        skippedAutoSave = skipAutoSave
+                        skippedAutoSave = skipAutoSave,
+                        trLink = baselineTrLink
                     )
                 )
             } else {
@@ -359,7 +406,8 @@ class TranslationPipeline(
                     isEnriching = false,
                     upsertResult = initialUpsert,
                     enrichmentNote = note,
-                    skippedAutoSave = skipAutoSave
+                    skippedAutoSave = skipAutoSave,
+                    trLink = baselineTrLink ?: trLinkLookup(shown.word)
                 )
             )
         } else {
@@ -377,7 +425,8 @@ class TranslationPipeline(
                             upsertResult = initialUpsert,
                             enrichmentNote = "API anahtarı geçersiz — Ayarlar'dan düzelt",
                             isConfigWarning = true,
-                            skippedAutoSave = skipAutoSave
+                            skippedAutoSave = skipAutoSave,
+                            trLink = baselineTrLink
                         )
                     )
                 } else {
@@ -396,7 +445,8 @@ class TranslationPipeline(
                             isEnriching = false,
                             upsertResult = initialUpsert,
                             enrichmentNote = note,
-                            skippedAutoSave = skipAutoSave
+                            skippedAutoSave = skipAutoSave,
+                            trLink = baselineTrLink
                         )
                     )
                 }
@@ -408,6 +458,15 @@ class TranslationPipeline(
                         return@flow
                     }
                 }
+                val isNotFound = tx?.isConfigError != true && !outcome.timedOut
+                if (isNotFound && SensitiveText.find(clean) == null) {
+                    repository.recordLookupEvent(
+                        word = clean,
+                        source = LookupEventRecord.SOURCE_POPUP,
+                        result = LearningReport.RESULT_MISSING,
+                        at = clock()
+                    )
+                }
                 emit(
                     LookupEvent.Error(
                         message = when {
@@ -415,7 +474,8 @@ class TranslationPipeline(
                             else -> tx?.message ?: "Çeviri alınamadı. İnternet bağlantını kontrol et."
                         },
                         isConfigError = tx?.isConfigError == true,
-                        isNetworkOffline = tx?.isNetworkOffline == true
+                        isNetworkOffline = tx?.isNetworkOffline == true,
+                        isNotFound = isNotFound
                     )
                 )
             }

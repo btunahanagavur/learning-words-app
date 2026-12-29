@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +24,8 @@ class DailySessionViewModel(
     initialPackRoundSize: Int = 10,
     initialPackPracticeMode: Boolean = false,
     clock: () -> Long = System::currentTimeMillis,
-    random: Random = Random.Default
+    random: Random = Random.Default,
+    trLinkLookup: (suspend (String) -> TrLink?)? = null
 ) : ViewModel() {
 
     private val controller = DailySessionController(
@@ -32,7 +34,8 @@ class DailySessionViewModel(
         config = config,
         clock = clock,
         random = random,
-        autoStart = initialSelectedIds.isEmpty() && initialPackId == null
+        autoStart = initialSelectedIds.isEmpty() && initialPackId == null,
+        trLinkLookup = trLinkLookup
     )
 
     init {
@@ -72,7 +75,8 @@ class DailySessionViewModel(
             initialPackId: Long? = null,
             initialPackName: String? = null,
             initialPackRoundSize: Int = 10,
-            initialPackPracticeMode: Boolean = false
+            initialPackPracticeMode: Boolean = false,
+            trLinkLookup: (suspend (String) -> TrLink?)? = null
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -88,7 +92,8 @@ class DailySessionViewModel(
                         initialPackId = initialPackId,
                         initialPackName = initialPackName,
                         initialPackRoundSize = initialPackRoundSize,
-                        initialPackPracticeMode = initialPackPracticeMode
+                        initialPackPracticeMode = initialPackPracticeMode,
+                        trLinkLookup = trLinkLookup
                     ) as T
             }
     }

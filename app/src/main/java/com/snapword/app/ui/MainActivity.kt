@@ -226,9 +226,12 @@ private fun SnapWordRoot(
     val stats by statsVm.stats.collectAsStateWithLifecycle()
     val statusCounts by statsVm.statusCounts.collectAsStateWithLifecycle()
     val pausedUnseenCount by statsVm.pausedUnseenCount.collectAsStateWithLifecycle()
+    val learningReport by statsVm.learningReport.collectAsStateWithLifecycle()
     val sessionCounts by statsVm.sessionCounts.collectAsStateWithLifecycle()
     val libraryWords by libraryVm.words.collectAsStateWithLifecycle()
     val allWordIds by libraryVm.allWordIds.collectAsStateWithLifecycle()
+    val missingWords by libraryVm.missingWords.collectAsStateWithLifecycle()
+    var fillingMissing by remember { mutableStateOf(false) }
     val searchQuery by libraryVm.query.collectAsStateWithLifecycle()
     val filterMode by libraryVm.filter.collectAsStateWithLifecycle()
     val selectedTag by libraryVm.selectedTag.collectAsStateWithLifecycle()
@@ -416,6 +419,7 @@ private fun SnapWordRoot(
                 }
 
                 composable(MainActivity.ROUTE_LIBRARY) {
+                    val copiedText = SnapTheme.strings.missingCopied
                     LibraryScreen(
                         words = libraryWords,
                         allWordIds = allWordIds,
@@ -426,7 +430,106 @@ private fun SnapWordRoot(
                         selectedTag = selectedTag,
                         sortMode = settings.sortMode,
                         startSelectionMode = librarySelectionPrompt,
+                        missingWords = missingWords,
+                        fillingMissing = fillingMissing,
+                        trLinkLookup = { container.offlineDictionary.lookupTrLink(it) },
                         onConsumeStartSelection = { librarySelectionPrompt = false },
+                        onFillMissingWords = {
+                            val apiKey = prefs.getApiKey()
+                            if (!settings.effectiveOnlineEnrichment || apiKey.isBlank()) {
+                                showToastMessage("Önce Ayarlar'dan çevrimiçi zenginleştirmeyi açıp Gemini anahtarı ekle.")
+                            } else {
+                                val safeWords = missingWords
+                                    .map { it.trim() }
+                                    .filter { it.isNotEmpty() && com.snapword.app.domain.SensitiveText.find(it) == null }
+                                    .distinctBy { com.snapword.app.domain.SearchFold.normalizeKey(it) }
+                                    .take(20)
+                                if (safeWords.isEmpty()) {
+                                    showToastMessage("Eklenecek uygun kelime bulunamadı.")
+                                } else {
+                                    fillingMissing = true
+                                    scope.launch {
+                                        try {
+                                            val translated = com.snapword.app.data.remote.GeminiTranslator.translateBatch(
+                                                words = safeWords,
+                                                apiKey = apiKey,
+                                                model = settings.model
+                                            )
+                                            var added = 0
+                                            val handledKeys = mutableSetOf<String>()
+                                            for (original in safeWords) {
+                                                val origKey = com.snapword.app.domain.SearchFold.normalizeKey(original)
+                                                val line = translated[origKey] ?: continue
+                                                repo.upsertWord(
+                                                    com.snapword.app.domain.WordEntry(
+                                                        word = line.word.ifBlank { original },
+                                                        turkish = line.meaning,
+                                                        exampleEn = line.example,
+                                                        exampleTr = line.exampleMeaning,
+                                                        enrichState = com.snapword.app.domain.WordEntry.ENRICH_DONE
+                                                    ),
+                                                    overwriteContent = false,
+                                                    incrementLookup = false
+                                                )
+                                                repo.clearMissingLookupWords(origKey)
+                                                val lineKey = com.snapword.app.domain.SearchFold.normalizeKey(line.word)
+                                                if (lineKey.isNotEmpty() && lineKey != origKey) {
+                                                    repo.clearMissingLookupWords(lineKey)
+                                                }
+                                                handledKeys.add(origKey)
+                                                added++
+                                            }
+                                            for ((k, line) in translated) {
+                                                if (k !in handledKeys) {
+                                                    repo.upsertWord(
+                                                        com.snapword.app.domain.WordEntry(
+                                                            word = line.word,
+                                                            turkish = line.meaning,
+                                                            exampleEn = line.example,
+                                                            exampleTr = line.exampleMeaning,
+                                                            enrichState = com.snapword.app.domain.WordEntry.ENRICH_DONE
+                                                        ),
+                                                        overwriteContent = false,
+                                                        incrementLookup = false
+                                                    )
+                                                    repo.clearMissingLookupWords(k)
+                                                    added++
+                                                }
+                                            }
+                                            showToastMessage(if (added > 0) "$added kelime eklendi." else "Eklenecek uygun kelime bulunamadı.")
+                                        } catch (e: kotlinx.coroutines.CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            showToastMessage(e.message ?: "Eksik kelimeler doldurulamadı.")
+                                        } finally {
+                                            fillingMissing = false
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        onCopyMissingList = { list ->
+                            val cm = app.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            cm.setPrimaryClip(android.content.ClipData.newPlainText("VocaBolt", list.joinToString("\n")))
+                            showToastMessage(copiedText)
+                        },
+                        onDismissMissingWord = { w ->
+                            scope.launch { repo.clearMissingLookupWords(w) }
+                        },
+                        onSaveMissingWord = { w, meaning ->
+                            scope.launch {
+                                repo.upsertWord(
+                                    com.snapword.app.domain.WordEntry(
+                                        word = w.trim(),
+                                        turkish = meaning.trim(),
+                                        enrichState = com.snapword.app.domain.WordEntry.ENRICH_DONE
+                                    ),
+                                    overwriteContent = false,
+                                    incrementLookup = false
+                                )
+                                showToastMessage("Kelime kaydedildi.")
+                            }
+                        },
                         onQueryChange = libraryVm::setQuery,
                         onFilterChange = libraryVm::setFilter,
                         onTagChange = libraryVm::setSelectedTag,
@@ -537,7 +640,17 @@ private fun SnapWordRoot(
                 composable(MainActivity.ROUTE_STATS) {
                     StatsScreen(
                         stats = stats,
-                        onSpeak = { speaker.speak(it) }
+                        onSpeak = { speaker.speak(it) },
+                        learningReport = learningReport,
+                        onStudyWords = { ids ->
+                            if (ids.isNotEmpty()) {
+                                undoTimerJob?.cancel()
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                pendingSessionIds = ids
+                                pendingPackSession = null
+                                navController.navigate(MainActivity.ROUTE_SESSION)
+                            }
+                        }
                     )
                 }
 
@@ -570,7 +683,8 @@ private fun SnapWordRoot(
                             initialPackId = packForRun?.packId,
                             initialPackName = packForRun?.packName,
                             initialPackRoundSize = packForRun?.roundSize ?: 10,
-                            initialPackPracticeMode = packForRun?.practiceMode ?: false
+                            initialPackPracticeMode = packForRun?.practiceMode ?: false,
+                            trLinkLookup = { container.offlineDictionary.lookupTrLink(it) }
                         )
                     )
                     DailySessionScreen(

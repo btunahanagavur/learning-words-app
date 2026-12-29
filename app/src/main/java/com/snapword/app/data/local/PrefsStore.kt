@@ -34,7 +34,9 @@ data class AppSettings(
     val backupError: String = "",
     val mlKitOfflineTranslate: Boolean = false,
     val packRoundSize: Int = 10,
-    val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM
+    val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM,
+    val recallGateEnabled: Boolean = true,
+    val recallGateIntroSeen: Boolean = false
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -89,7 +91,9 @@ class PrefsStore(
             backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty(),
             mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false),
             packRoundSize = sp.getInt(KEY_PACK_ROUND_SIZE, 10).let { if (it == 0 || it == 10 || it == 20) it else 10 },
-            appLanguage = com.snapword.app.domain.AppLanguage.fromCode(sp.getString(KEY_APP_LANGUAGE, null))
+            appLanguage = com.snapword.app.domain.AppLanguage.fromCode(sp.getString(KEY_APP_LANGUAGE, null)),
+            recallGateEnabled = sp.getBoolean(KEY_RECALL_GATE_ENABLED, true),
+            recallGateIntroSeen = sp.getBoolean(KEY_RECALL_GATE_INTRO_SEEN, false)
         )
     }
 
@@ -248,6 +252,16 @@ class PrefsStore(
         _settings.update { it.copy(appLanguage = language) }
     }
 
+    fun setRecallGateEnabled(enabled: Boolean) {
+        sp.edit().putBoolean(KEY_RECALL_GATE_ENABLED, enabled).apply()
+        _settings.update { it.copy(recallGateEnabled = enabled) }
+    }
+
+    fun setRecallGateIntroSeen(seen: Boolean) {
+        sp.edit().putBoolean(KEY_RECALL_GATE_INTRO_SEEN, seen).apply()
+        _settings.update { it.copy(recallGateIntroSeen = seen) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -273,6 +287,8 @@ class PrefsStore(
         private const val KEY_MLKIT_OFFLINE_TRANSLATE = "mlkit_offline_translate"
         private const val KEY_PACK_ROUND_SIZE = "pack_round_size"
         private const val KEY_APP_LANGUAGE = "app_language"
+        private const val KEY_RECALL_GATE_ENABLED = "recall_gate_enabled"
+        private const val KEY_RECALL_GATE_INTRO_SEEN = "recall_gate_intro_seen"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

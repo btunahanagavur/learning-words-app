@@ -10,7 +10,11 @@ data class Pack(
     val name: String,
     val srcLang: String = "en",
     val dstLang: String = "tr",
-    val createdAt: Long = nowMillis()
+    val createdAt: Long = nowMillis(),
+    val examDay: Long = 0L,
+    val examStartDay: Long = 0L,
+    val classId: String = "",
+    val uid: String = ""
 )
 
 data class PackWord(

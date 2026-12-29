@@ -90,12 +90,26 @@ class IosDatabase(
                 CORE_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
                 hasFts = trySetupFts4(conn)
                 PACK_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
+                V5_TABLES_STATEMENTS.forEach { conn.execSQL(it) }
                 conn.execSQL("PRAGMA user_version = $SCHEMA_VERSION")
             }
             version == 3 -> {
                 conn.execSQL("BEGIN IMMEDIATE")
                 try {
                     PACK_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
+                    V4_TO_V5_MIGRATION_STATEMENTS.forEach { conn.execSQL(it) }
+                    conn.execSQL("PRAGMA user_version = $SCHEMA_VERSION")
+                    conn.execSQL("COMMIT")
+                } catch (t: Throwable) {
+                    runCatching { conn.execSQL("ROLLBACK") }
+                    throw t
+                }
+                hasFts = checkFtsTableExists(conn)
+            }
+            version == 4 -> {
+                conn.execSQL("BEGIN IMMEDIATE")
+                try {
+                    V4_TO_V5_MIGRATION_STATEMENTS.forEach { conn.execSQL(it) }
                     conn.execSQL("PRAGMA user_version = $SCHEMA_VERSION")
                     conn.execSQL("COMMIT")
                 } catch (t: Throwable) {
@@ -911,7 +925,7 @@ class IosDatabase(
     }
 
     companion object {
-        private const val SCHEMA_VERSION = 4
+        private const val SCHEMA_VERSION = 5
 
         private const val WORD_COLS =
             "id, word, phonetic, part_of_speech, turkish, example_en, example_tr, " +
@@ -931,17 +945,17 @@ class IosDatabase(
                 "last_reviewed_at, learned, correct_count, wrong_count"
 
         private val CORE_SCHEMA_STATEMENTS = listOf(
-            "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '')",
+            "CREATE TABLE IF NOT EXISTS `words` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word` TEXT NOT NULL, `word_lower` TEXT NOT NULL, `phonetic` TEXT NOT NULL, `part_of_speech` TEXT NOT NULL, `turkish` TEXT NOT NULL, `example_en` TEXT NOT NULL, `example_tr` TEXT NOT NULL, `synonyms` TEXT NOT NULL, `antonyms` TEXT NOT NULL, `level` TEXT NOT NULL, `note` TEXT NOT NULL, `tags` TEXT NOT NULL, `search_norm` TEXT NOT NULL, `learned` INTEGER NOT NULL, `lookup_count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `srs_interval` INTEGER NOT NULL, `srs_ease` REAL NOT NULL, `srs_reps` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, `last_reviewed_at` INTEGER NOT NULL, `correct_count` INTEGER NOT NULL, `wrong_count` INTEGER NOT NULL, `enrich_state` TEXT NOT NULL DEFAULT 'DONE', `suspended` INTEGER NOT NULL DEFAULT 0, `context_sentence` TEXT NOT NULL DEFAULT '', `content_at` INTEGER NOT NULL DEFAULT 0, `personal_at` INTEGER NOT NULL DEFAULT 0, `srs_at` INTEGER NOT NULL DEFAULT 0)",
             "CREATE UNIQUE INDEX IF NOT EXISTS `index_words_word_lower` ON `words` (`word_lower`)",
             "CREATE INDEX IF NOT EXISTS `index_words_due_at` ON `words` (`due_at`)",
             "CREATE INDEX IF NOT EXISTS `index_words_search_norm` ON `words` (`search_norm`)",
             "CREATE INDEX IF NOT EXISTS `index_words_suspended_due_at` ON `words` (`suspended`, `due_at`)",
-            "CREATE TABLE IF NOT EXISTS `reviews` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word_id` INTEGER NOT NULL, `reviewed_at` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `kind` TEXT NOT NULL, `grade` TEXT NOT NULL DEFAULT '', `prev_interval` INTEGER NOT NULL DEFAULT 0, `ease` REAL NOT NULL DEFAULT 2.5)",
+            "CREATE TABLE IF NOT EXISTS `reviews` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `word_id` INTEGER NOT NULL, `reviewed_at` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `kind` TEXT NOT NULL, `grade` TEXT NOT NULL DEFAULT '', `prev_interval` INTEGER NOT NULL DEFAULT 0, `ease` REAL NOT NULL DEFAULT 2.5, `undone` INTEGER NOT NULL DEFAULT 0)",
             "CREATE INDEX IF NOT EXISTS `index_reviews_word_id` ON `reviews` (`word_id`)",
             "CREATE INDEX IF NOT EXISTS `index_reviews_reviewed_at` ON `reviews` (`reviewed_at`)",
             "CREATE INDEX IF NOT EXISTS `index_reviews_word_id_reviewed_at` ON `reviews` (`word_id`, `reviewed_at`)",
             "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4c079d98a8d03fa6ee340d7d7c038b63')"
+            "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7307fe719a476eaca5e5ff464fa6ed85')"
         )
 
         private val FTS_SCHEMA_STATEMENTS = listOf(
@@ -956,7 +970,9 @@ class IosDatabase(
             """
             CREATE TABLE IF NOT EXISTS packs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL,
-                src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL)
+                src_lang TEXT NOT NULL, dst_lang TEXT NOT NULL, created_at INTEGER NOT NULL,
+                exam_day INTEGER NOT NULL DEFAULT 0, exam_start_day INTEGER NOT NULL DEFAULT 0,
+                class_id TEXT NOT NULL DEFAULT '', uid TEXT NOT NULL DEFAULT '')
             """.trimIndent(),
             """
             CREATE TABLE IF NOT EXISTS pack_words (
@@ -976,5 +992,25 @@ class IosDatabase(
             """.trimIndent(),
             "CREATE INDEX IF NOT EXISTS index_pack_reviews_reviewed_at ON pack_reviews (reviewed_at)"
         )
+
+        private val V5_TABLES_STATEMENTS = listOf(
+            "CREATE TABLE IF NOT EXISTS deleted_words (word_lower TEXT NOT NULL PRIMARY KEY, deleted_at INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS lookup_events (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, word_lower TEXT NOT NULL, at INTEGER NOT NULL, source TEXT NOT NULL, result TEXT NOT NULL DEFAULT '')",
+            "CREATE INDEX IF NOT EXISTS index_lookup_events_word_lower_at ON lookup_events (word_lower, at)",
+            "CREATE TABLE IF NOT EXISTS class_results (class_id TEXT NOT NULL, number TEXT NOT NULL, payload TEXT NOT NULL, scanned_at INTEGER NOT NULL, PRIMARY KEY (class_id, number))"
+        )
+
+        private val V4_TO_V5_MIGRATION_STATEMENTS = listOf(
+            "ALTER TABLE words ADD COLUMN content_at INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE words ADD COLUMN personal_at INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE words ADD COLUMN srs_at INTEGER NOT NULL DEFAULT 0",
+            "UPDATE words SET content_at = updated_at, personal_at = updated_at, srs_at = MAX(last_reviewed_at, created_at)",
+            "ALTER TABLE reviews ADD COLUMN undone INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE packs ADD COLUMN exam_day INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE packs ADD COLUMN exam_start_day INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE packs ADD COLUMN class_id TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE packs ADD COLUMN uid TEXT NOT NULL DEFAULT ''",
+            "UPDATE packs SET uid = lower(hex(randomblob(8))) WHERE uid = ''"
+        ) + V5_TABLES_STATEMENTS
     }
 }

@@ -3,6 +3,7 @@
 package com.snapword.app.data.repository
 
 import com.snapword.app.data.local.DailyReviewStat
+import com.snapword.app.data.local.LookupEventRecord
 import com.snapword.app.data.local.ReviewRecord
 import com.snapword.app.data.local.WordStore
 import com.snapword.app.domain.BackupReview
@@ -11,6 +12,7 @@ import com.snapword.app.domain.DayActivity
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.ImportStats
 import com.snapword.app.domain.ParsedBackup
+import com.snapword.app.domain.RecallGate
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.SortMode
 import com.snapword.app.domain.Srs
@@ -23,7 +25,7 @@ import com.snapword.app.domain.WordStatusCounts
 import com.snapword.app.domain.markedLearned
 import com.snapword.app.domain.requeued
 import com.snapword.app.domain.status
-import com.snapword.app.domain.statusCounts
+import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.domain.study.SessionPlanner
 import com.snapword.app.domain.study.StudySource
@@ -136,15 +138,11 @@ class WordRepository(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeStatusCounts(): Flow<WordStatusCounts> = minuteTicker()
-        .flatMapLatest { now ->
-            store.observeAllWords().map { words -> words.statusCounts(now) }
-        }
+        .flatMapLatest { now -> store.observeStatusCounts(now) }
         .flowOn(Dispatchers.Default)
 
     fun observePausedUnseenCount(): Flow<Int> =
-        store.observeAllWords()
-            .map { words -> words.count { it.suspended && it.lastReviewedAt == 0L } }
-            .flowOn(Dispatchers.Default)
+        store.observePausedUnseenCount()
 
     fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> {
         val countsFlow = observeStatusCounts()
@@ -293,7 +291,8 @@ class WordRepository(
     ): UpsertResult = withContext(ioDispatcher) {
         val result = txRunner.run {
             val now = nowMillis()
-            val existing = store.findByWordLower(SearchFold.normalizeKey(entry.word))
+            val key = SearchFold.normalizeKey(entry.word)
+            val existing = store.findByWordLower(key)
             if (existing != null) {
                 val merged = if (overwriteContent) {
                     WordFormat.mergeWordFields(existing, entry, preferEnrichment = true).copy(
@@ -311,8 +310,9 @@ class WordRepository(
                         updatedAt = now
                     )
                 }
-                val finalEntry = if (incrementLookup) registerLookupOn(merged, now) else merged
+                val finalEntry = stamp(existing, if (incrementLookup) registerLookupOn(merged, now) else merged, now)
                 store.updateWord(finalEntry)
+                store.clearMissingLookupWords(key)
                 UpsertResult(
                     id = existing.id,
                     lookupCount = finalEntry.lookupCount,
@@ -320,20 +320,26 @@ class WordRepository(
                     previous = existing
                 )
             } else {
-                val fresh = entry.copy(
-                    id = 0L,
-                    word = entry.word.trim(),
-                    learned = false,
-                    suspended = false,
-                    lookupCount = 1,
-                    createdAt = now,
-                    updatedAt = now,
-                    dueAt = now,
-                    srsInterval = 0,
-                    srsEase = Srs.DEFAULT_EASE,
-                    srsReps = 0
+                val fresh = stamp(
+                    old = null,
+                    new = entry.copy(
+                        id = 0L,
+                        word = entry.word.trim(),
+                        learned = false,
+                        suspended = false,
+                        lookupCount = 1,
+                        createdAt = now,
+                        updatedAt = now,
+                        dueAt = now,
+                        srsInterval = 0,
+                        srsEase = Srs.DEFAULT_EASE,
+                        srsReps = 0
+                    ),
+                    now = now
                 )
                 val id = store.insertWord(fresh)
+                store.removeDeletedWord(key)
+                store.clearMissingLookupWords(key)
                 UpsertResult(id = id, lookupCount = 1, wasExisting = false, previous = null)
             }
         }
@@ -356,6 +362,7 @@ class WordRepository(
         targetEnrichState: String = WordEntry.ENRICH_DONE
     ): WordEntry? = withContext(ioDispatcher) {
         val updated = txRunner.run {
+            val now = nowMillis()
             val row = store.getById(baseId) ?: return@run null
             val nextState = if (row.enrichState == WordEntry.ENRICH_DONE) {
                 WordEntry.ENRICH_DONE
@@ -364,22 +371,26 @@ class WordRepository(
             }
             if (SearchFold.normalizeKey(ai.word) != SearchFold.normalizeKey(row.word)) {
                 if (row.enrichState != nextState) {
-                    store.updateWord(row.copy(enrichState = nextState))
+                    store.updateWord(stamp(row, row.copy(enrichState = nextState), now))
                 }
                 return@run row.copy(enrichState = nextState)
             }
             val untouched = isNewRow && row.updatedAt == expectedUpdatedAt
-            val merged = WordFormat.mergeWordFields(
-                base = row,
-                enrichment = ai,
-                preferEnrichment = preferEnrichment && untouched
-            ).copy(
-                id = row.id,
-                word = row.word,
-                note = row.note,
-                contextSentence = row.contextSentence.ifBlank { ai.contextSentence },
-                updatedAt = row.updatedAt,
-                enrichState = nextState
+            val merged = stamp(
+                old = row,
+                new = WordFormat.mergeWordFields(
+                    base = row,
+                    enrichment = ai,
+                    preferEnrichment = preferEnrichment && untouched
+                ).copy(
+                    id = row.id,
+                    word = row.word,
+                    note = row.note,
+                    contextSentence = row.contextSentence.ifBlank { ai.contextSentence },
+                    updatedAt = row.updatedAt,
+                    enrichState = nextState
+                ),
+                now = now
             )
             store.updateWord(merged)
             merged
@@ -399,6 +410,7 @@ class WordRepository(
         targetEnrichState: String = WordEntry.ENRICH_DONE
     ): WordEntry? = withContext(ioDispatcher) {
         val updated = txRunner.run {
+            val now = nowMillis()
             val row = store.getById(wordId) ?: return@run null
             if (SearchFold.normalizeKey(fresh.word) != SearchFold.normalizeKey(row.word)) {
                 return@run row
@@ -408,23 +420,27 @@ class WordRepository(
             } else {
                 targetEnrichState
             }
-            val merged = WordFormat.mergeWordFields(row, fresh, preferEnrichment = preferEnrichment).copy(
-                id = row.id,
-                word = row.word,
-                note = row.note,
-                contextSentence = row.contextSentence.ifBlank { fresh.contextSentence },
-                learned = row.learned,
-                suspended = row.suspended,
-                lookupCount = row.lookupCount,
-                srsInterval = row.srsInterval,
-                srsEase = row.srsEase,
-                srsReps = row.srsReps,
-                dueAt = row.dueAt,
-                lastReviewedAt = row.lastReviewedAt,
-                correctCount = row.correctCount,
-                wrongCount = row.wrongCount,
-                enrichState = nextState,
-                updatedAt = nowMillis()
+            val merged = stamp(
+                old = row,
+                new = WordFormat.mergeWordFields(row, fresh, preferEnrichment = preferEnrichment).copy(
+                    id = row.id,
+                    word = row.word,
+                    note = row.note,
+                    contextSentence = row.contextSentence.ifBlank { fresh.contextSentence },
+                    learned = row.learned,
+                    suspended = row.suspended,
+                    lookupCount = row.lookupCount,
+                    srsInterval = row.srsInterval,
+                    srsEase = row.srsEase,
+                    srsReps = row.srsReps,
+                    dueAt = row.dueAt,
+                    lastReviewedAt = row.lastReviewedAt,
+                    correctCount = row.correctCount,
+                    wrongCount = row.wrongCount,
+                    enrichState = nextState,
+                    updatedAt = now
+                ),
+                now = now
             )
             store.updateWord(merged)
             merged
@@ -438,20 +454,26 @@ class WordRepository(
             val key = SearchFold.normalizeKey(entry.word)
             if (store.findByWordLower(key) != null) return@run false
             val now = nowMillis()
-            val fresh = entry.copy(
-                id = 0L,
-                word = entry.word.trim(),
-                learned = false,
-                suspended = false,
-                lookupCount = 1,
-                createdAt = now,
-                updatedAt = now,
-                dueAt = now,
-                srsInterval = 0,
-                srsEase = Srs.DEFAULT_EASE,
-                srsReps = 0
+            val fresh = stamp(
+                old = null,
+                new = entry.copy(
+                    id = 0L,
+                    word = entry.word.trim(),
+                    learned = false,
+                    suspended = false,
+                    lookupCount = 1,
+                    createdAt = now,
+                    updatedAt = now,
+                    dueAt = now,
+                    srsInterval = 0,
+                    srsEase = Srs.DEFAULT_EASE,
+                    srsReps = 0
+                ),
+                now = now
             )
             store.insertWord(fresh)
+            store.removeDeletedWord(key)
+            store.clearMissingLookupWords(key)
             true
         }
         if (inserted) requestWidgetRefresh()
@@ -462,15 +484,16 @@ class WordRepository(
         txRunner.run {
             val row = store.getById(id) ?: return@run
             if (row.enrichState != state) {
-                store.updateWord(row.copy(enrichState = state))
+                store.updateWord(stamp(row, row.copy(enrichState = state), nowMillis()))
             }
         }
     }
 
     suspend fun registerLookup(id: Long): UpsertResult? = withContext(ioDispatcher) {
         val result = txRunner.run {
+            val now = nowMillis()
             val existing = store.getById(id) ?: return@run null
-            val updated = registerLookupOn(existing, nowMillis())
+            val updated = stamp(existing, registerLookupOn(existing, now), now)
             store.updateWord(updated)
             UpsertResult(id = id, lookupCount = updated.lookupCount, wasExisting = true, previous = existing)
         }
@@ -502,25 +525,32 @@ class WordRepository(
 
     suspend fun updateWordContent(entry: WordEntry): Boolean = withContext(ioDispatcher) {
         val ok = txRunner.run {
-            val other = store.findByWordLower(SearchFold.normalizeKey(entry.word))
+            val now = nowMillis()
+            val key = SearchFold.normalizeKey(entry.word)
+            val other = store.findByWordLower(key)
             if (other != null && other.id != entry.id) return@run false
             val current = store.getById(entry.id) ?: return@run false
-            val merged = current.copy(
-                word = entry.word.trim(),
-                phonetic = entry.phonetic.trim(),
-                partOfSpeech = entry.partOfSpeech.trim(),
-                turkish = entry.turkish.trim(),
-                exampleEn = entry.exampleEn.trim(),
-                exampleTr = entry.exampleTr.trim(),
-                synonyms = entry.synonyms.trim(),
-                antonyms = entry.antonyms.trim(),
-                level = entry.level.trim(),
-                note = entry.note.trim(),
-                tags = entry.tags.trim(),
-                contextSentence = entry.contextSentence.trim(),
-                updatedAt = nowMillis()
+            val merged = stamp(
+                old = current,
+                new = current.copy(
+                    word = entry.word.trim(),
+                    phonetic = entry.phonetic.trim(),
+                    partOfSpeech = entry.partOfSpeech.trim(),
+                    turkish = entry.turkish.trim(),
+                    exampleEn = entry.exampleEn.trim(),
+                    exampleTr = entry.exampleTr.trim(),
+                    synonyms = entry.synonyms.trim(),
+                    antonyms = entry.antonyms.trim(),
+                    level = entry.level.trim(),
+                    note = entry.note.trim(),
+                    tags = entry.tags.trim(),
+                    contextSentence = entry.contextSentence.trim(),
+                    updatedAt = now
+                ),
+                now = now
             )
             store.updateWord(merged)
+            store.clearMissingLookupWords(key)
             true
         }
         if (ok) requestWidgetRefresh()
@@ -531,7 +561,7 @@ class WordRepository(
         val changed = txRunner.run {
             val e = store.getById(id) ?: return@run false
             val now = nowMillis()
-            val updated = if (learned) e.markedLearned(now) else e.requeued(now)
+            val updated = stamp(e, if (learned) e.markedLearned(now) else e.requeued(now), now)
             store.updateWord(updated)
             true
         }
@@ -540,8 +570,9 @@ class WordRepository(
 
     suspend fun setSuspended(id: Long, suspended: Boolean) = withContext(ioDispatcher) {
         val changed = txRunner.run {
+            val now = nowMillis()
             val e = store.getById(id) ?: return@run false
-            store.updateWord(e.copy(suspended = suspended, updatedAt = nowMillis()))
+            store.updateWord(stamp(e, e.copy(suspended = suspended, updatedAt = now), now))
             true
         }
         if (changed) requestWidgetRefresh()
@@ -555,7 +586,7 @@ class WordRepository(
             for (id in ids.distinct()) {
                 val e = store.getById(id) ?: continue
                 prev.add(e)
-                store.updateWord(e.requeued(now))
+                store.updateWord(stamp(e, e.requeued(now), now))
             }
             prev
         }
@@ -571,7 +602,7 @@ class WordRepository(
             for (id in ids.distinct()) {
                 val e = store.getById(id) ?: continue
                 prev.add(e)
-                store.updateWord(e.markedLearned(now))
+                store.updateWord(stamp(e, e.markedLearned(now), now))
             }
             prev
         }
@@ -587,7 +618,7 @@ class WordRepository(
             for (id in ids.distinct()) {
                 val e = store.getById(id) ?: continue
                 prev.add(e)
-                store.updateWord(e.copy(suspended = true, updatedAt = now))
+                store.updateWord(stamp(e, e.copy(suspended = true, updatedAt = now), now))
             }
             prev
         }
@@ -600,7 +631,7 @@ class WordRepository(
             val now = nowMillis()
             val targets = store.getAllWordsOnce().filter { it.suspended && it.lastReviewedAt == 0L }
             for (e in targets) {
-                store.updateWord(e.requeued(now))
+                store.updateWord(stamp(e, e.requeued(now), now))
             }
             targets
         }
@@ -619,7 +650,7 @@ class WordRepository(
                 val mergedTags = WordFormat.mergeTags(e.tags, cleanTag)
                 if (mergedTags != e.tags) {
                     prev.add(e.id to e.tags)
-                    store.updateWord(e.copy(tags = mergedTags, updatedAt = now))
+                    store.updateWord(stamp(e, e.copy(tags = mergedTags, updatedAt = now), now))
                 }
             }
             prev
@@ -631,11 +662,13 @@ class WordRepository(
     suspend fun deleteWords(ids: Collection<Long>): List<WordEntry> = withContext(ioDispatcher) {
         if (ids.isEmpty()) return@withContext emptyList()
         val deleted = txRunner.run {
+            val now = nowMillis()
             val prev = ArrayList<WordEntry>(ids.size)
             for (id in ids.distinct()) {
                 val e = store.getById(id) ?: continue
                 prev.add(e)
                 store.deleteWordById(id)
+                store.recordDeletedWord(SearchFold.normalizeKey(e.word), now)
             }
             prev
         }
@@ -647,20 +680,25 @@ class WordRepository(
     suspend fun restoreReviewStates(snapshots: List<WordEntry>): Int = withContext(ioDispatcher) {
         if (snapshots.isEmpty()) return@withContext 0
         val restored = txRunner.run {
+            val now = nowMillis()
             var count = 0
             for (prev in snapshots) {
                 val row = store.getById(prev.id) ?: continue
                 if (row.lastReviewedAt != prev.lastReviewedAt) continue
                 store.updateWord(
-                    row.copy(
-                        suspended = prev.suspended,
-                        learned = prev.learned,
-                        srsInterval = prev.srsInterval,
-                        srsEase = prev.srsEase,
-                        srsReps = prev.srsReps,
-                        dueAt = prev.dueAt,
-                        lastReviewedAt = prev.lastReviewedAt,
-                        updatedAt = prev.updatedAt
+                    stamp(
+                        old = row,
+                        new = row.copy(
+                            suspended = prev.suspended,
+                            learned = prev.learned,
+                            srsInterval = prev.srsInterval,
+                            srsEase = prev.srsEase,
+                            srsReps = prev.srsReps,
+                            dueAt = prev.dueAt,
+                            lastReviewedAt = prev.lastReviewedAt,
+                            updatedAt = prev.updatedAt
+                        ),
+                        now = now
                     )
                 )
                 count++
@@ -674,10 +712,11 @@ class WordRepository(
     suspend fun restoreTags(snapshots: List<Pair<Long, String>>): Int = withContext(ioDispatcher) {
         if (snapshots.isEmpty()) return@withContext 0
         val restored = txRunner.run {
+            val now = nowMillis()
             var count = 0
             for ((id, prevTags) in snapshots) {
                 val row = store.getById(id) ?: continue
-                store.updateWord(row.copy(tags = prevTags))
+                store.updateWord(stamp(row, row.copy(tags = prevTags), now))
                 count++
             }
             count
@@ -689,10 +728,14 @@ class WordRepository(
     suspend fun restoreDeletedWords(snapshots: List<WordEntry>): Int = withContext(ioDispatcher) {
         if (snapshots.isEmpty()) return@withContext 0
         val restored = txRunner.run {
+            val now = nowMillis()
             var count = 0
             for (prev in snapshots) {
-                if (store.findByWordLower(SearchFold.normalizeKey(prev.word)) != null) continue
-                store.upsertRestore(prev)
+                val key = SearchFold.normalizeKey(prev.word)
+                if (store.findByWordLower(key) != null) continue
+                store.upsertRestore(stamp(null, prev, now))
+                store.removeDeletedWord(key)
+                store.clearMissingLookupWords(key)
                 count++
             }
             count
@@ -711,15 +754,19 @@ class WordRepository(
             val current = store.getById(entry.id) ?: return@run entry
             val r = Srs.schedule(current, grade, now)
             val correct = grade != Srs.Grade.AGAIN
-            val next = current.copy(
-                srsInterval = r.interval,
-                srsEase = r.ease,
-                srsReps = r.reps,
-                dueAt = r.dueAt,
-                learned = r.learned,
-                lastReviewedAt = now,
-                correctCount = current.correctCount + if (correct) 1 else 0,
-                wrongCount = current.wrongCount + if (correct) 0 else 1
+            val next = stamp(
+                old = current,
+                new = current.copy(
+                    srsInterval = r.interval,
+                    srsEase = r.ease,
+                    srsReps = r.reps,
+                    dueAt = r.dueAt,
+                    learned = r.learned,
+                    lastReviewedAt = now,
+                    correctCount = current.correctCount + if (correct) 1 else 0,
+                    wrongCount = current.wrongCount + if (correct) 0 else 1
+                ),
+                now = now
             )
             store.updateWord(next)
             store.insertReview(
@@ -742,17 +789,22 @@ class WordRepository(
     suspend fun undoReview(previous: WordEntry) = withContext(ioDispatcher) {
         txRunner.run {
             // Yalnızca SRS alanlarını geri al; aradaki düzenleme ve AI içeriği korunur
+            val now = nowMillis()
             val row = store.getById(previous.id) ?: return@run
             store.updateWord(
-                row.copy(
-                    learned = previous.learned,
-                    srsInterval = previous.srsInterval,
-                    srsEase = previous.srsEase,
-                    srsReps = previous.srsReps,
-                    dueAt = previous.dueAt,
-                    lastReviewedAt = previous.lastReviewedAt,
-                    correctCount = previous.correctCount,
-                    wrongCount = previous.wrongCount
+                stamp(
+                    old = row,
+                    new = row.copy(
+                        learned = previous.learned,
+                        srsInterval = previous.srsInterval,
+                        srsEase = previous.srsEase,
+                        srsReps = previous.srsReps,
+                        dueAt = previous.dueAt,
+                        lastReviewedAt = previous.lastReviewedAt,
+                        correctCount = previous.correctCount,
+                        wrongCount = previous.wrongCount
+                    ),
+                    now = now
                 )
             )
             store.deleteLatestReviewForWord(previous.id)
@@ -784,14 +836,21 @@ class WordRepository(
 
     suspend fun deleteWord(id: Long) = withContext(ioDispatcher) {
         txRunner.run {
+            val existing = store.getById(id)
             store.deleteWordById(id)
+            if (existing != null) {
+                store.recordDeletedWord(SearchFold.normalizeKey(existing.word), nowMillis())
+            }
         }
         requestWidgetRefresh()
     }
 
     suspend fun restoreWord(entry: WordEntry) = withContext(ioDispatcher) {
         txRunner.run {
-            store.upsertRestore(entry)
+            val key = SearchFold.normalizeKey(entry.word)
+            store.upsertRestore(stamp(null, entry, nowMillis()))
+            store.removeDeletedWord(key)
+            store.clearMissingLookupWords(key)
         }
         requestWidgetRefresh()
     }
@@ -816,15 +875,21 @@ class WordRepository(
                     val key = SearchFold.normalizeKey(cleanWord)
                     val existingEntity = existingByKey[key]
                     if (existingEntity == null) {
-                        val freshEntity = incoming.copy(
-                            id = 0L,
-                            word = cleanWord,
-                            turkish = cleanTr,
-                            createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
-                            updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
-                            dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
+                        val freshEntity = stamp(
+                            old = null,
+                            new = incoming.copy(
+                                id = 0L,
+                                word = cleanWord,
+                                turkish = cleanTr,
+                                createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
+                                updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
+                                dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
+                            ),
+                            now = now
                         )
                         val id = store.insertWord(freshEntity)
+                        store.removeDeletedWord(key)
+                        store.clearMissingLookupWords(key)
                         existingByKey[key] = freshEntity.copy(id = id)
                         added++
                     } else {
@@ -845,25 +910,29 @@ class WordRepository(
                         )
                         val takeProgress = incoming.lastReviewedAt > existing.lastReviewedAt ||
                             (incoming.lastReviewedAt == existing.lastReviewedAt && incoming.srsInterval > existing.srsInterval)
-                        val merged = if (!takeProgress) {
-                            textMerged
-                        } else {
-                            textMerged.copy(
-                                learned = incoming.learned,
-                                suspended = incoming.suspended,
-                                srsInterval = incoming.srsInterval,
-                                srsEase = incoming.srsEase,
-                                srsReps = incoming.srsReps,
-                                dueAt = incoming.dueAt,
-                                lastReviewedAt = incoming.lastReviewedAt,
-                                correctCount = maxOf(existing.correctCount, incoming.correctCount),
-                                wrongCount = maxOf(existing.wrongCount, incoming.wrongCount),
-                                lookupCount = maxOf(existing.lookupCount, incoming.lookupCount)
-                            )
-                        }
-                        val mergedEntity = merged
-                        store.updateWord(mergedEntity)
-                        existingByKey[key] = mergedEntity
+                        val merged = stamp(
+                            old = existing,
+                            new = if (!takeProgress) {
+                                textMerged
+                            } else {
+                                textMerged.copy(
+                                    learned = incoming.learned,
+                                    suspended = incoming.suspended,
+                                    srsInterval = incoming.srsInterval,
+                                    srsEase = incoming.srsEase,
+                                    srsReps = incoming.srsReps,
+                                    dueAt = incoming.dueAt,
+                                    lastReviewedAt = incoming.lastReviewedAt,
+                                    correctCount = maxOf(existing.correctCount, incoming.correctCount),
+                                    wrongCount = maxOf(existing.wrongCount, incoming.wrongCount),
+                                    lookupCount = maxOf(existing.lookupCount, incoming.lookupCount)
+                                )
+                            },
+                            now = now
+                        )
+                        store.updateWord(merged)
+                        store.clearMissingLookupWords(key)
+                        existingByKey[key] = merged
                         updated++
                     }
                 }
@@ -924,7 +993,157 @@ class WordRepository(
         wordStats.copy(reviewsAdded = reviewsAdded)
     }
 
+    suspend fun getLastSeenAt(entry: WordEntry): Long = withContext(ioDispatcher) {
+        val logged = store.getLastLookupEventAt(SearchFold.normalizeKey(entry.word))
+        if (logged > 0L) logged else maxOf(entry.lastReviewedAt, entry.createdAt)
+    }
+
+    suspend fun recordLookupEvent(
+        word: String,
+        source: String = LookupEventRecord.SOURCE_POPUP,
+        result: String = "",
+        at: Long = nowMillis()
+    ): Long = withContext(ioDispatcher) {
+        val key = SearchFold.normalizeKey(word)
+        if (key.isEmpty()) return@withContext 0L
+        store.insertLookupEvent(
+            LookupEventRecord(
+                wordLower = key,
+                at = at,
+                source = source,
+                result = result
+            )
+        )
+    }
+
+    /**
+     * RecallGate cevabını işler:
+     * - Biliyordum + dueAt > now -> aralığa dokunmaz, yalnızca `knew` kaydı yazar.
+     * - Biliyordum + dueAt <= now -> GOOD ile SRS günceller + `knew` kaydı yazar.
+     * - Unutmuşum -> AGAIN ile SRS günceller + `forgot` kaydı yazar (ek registerLookup cezası yok).
+     */
+    suspend fun resolveRecallGate(
+        wordId: Long,
+        remembered: Boolean,
+        now: Long = nowMillis()
+    ): WordEntry? = withContext(ioDispatcher) {
+        var didUpdateWord = false
+        val result = txRunner.run {
+            val current = store.getById(wordId) ?: return@run null
+            val key = SearchFold.normalizeKey(current.word)
+            val grade = RecallGate.gradeFor(current, remembered, now)
+            store.insertLookupEvent(
+                LookupEventRecord(
+                    wordLower = key,
+                    at = now,
+                    source = LookupEventRecord.SOURCE_POPUP,
+                    result = if (remembered) LearningReport.RESULT_KNEW else LearningReport.RESULT_FORGOT
+                )
+            )
+            if (grade == null) {
+                current
+            } else {
+                val r = Srs.schedule(current, grade, now)
+                val correct = grade != Srs.Grade.AGAIN
+                val next = stamp(
+                    old = current,
+                    new = current.copy(
+                        srsInterval = r.interval,
+                        srsEase = r.ease,
+                        srsReps = r.reps,
+                        dueAt = r.dueAt,
+                        learned = r.learned,
+                        lastReviewedAt = now,
+                        correctCount = current.correctCount + if (correct) 1 else 0,
+                        wrongCount = current.wrongCount + if (correct) 0 else 1
+                    ),
+                    now = now
+                )
+                store.updateWord(next)
+                store.insertReview(
+                    ReviewRecord(
+                        wordId = current.id,
+                        reviewedAt = now,
+                        correct = correct,
+                        kind = "review",
+                        grade = grade.name,
+                        prevInterval = current.srsInterval,
+                        ease = current.srsEase
+                    )
+                )
+                didUpdateWord = true
+                next
+            }
+        }
+        if (didUpdateWord) requestWidgetRefresh()
+        result
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeLearningReport(nowProvider: () -> Long = { nowMillis() }): Flow<LearningReport> =
+        minuteTicker().flatMapLatest { _ ->
+            val now = nowProvider()
+            val since = (now - 365L * Srs.DAY_MS).coerceAtLeast(0L)
+            combine(
+                store.observeLookupEventsSince(since),
+                store.observeAllWords()
+            ) { events, words ->
+                val byLower = words.associateBy { SearchFold.normalizeKey(it.word) }
+                LearningReport.compute(events, byLower, nowProvider())
+            }
+        }.flowOn(Dispatchers.Default)
+
+    fun observeMissingLookupWords(): Flow<List<String>> = store.observeMissingLookupWords()
+
+    suspend fun clearMissingLookupWords(word: String) = withContext(ioDispatcher) {
+        val key = SearchFold.normalizeKey(word)
+        if (key.isNotEmpty()) store.clearMissingLookupWords(key)
+    }
+
     private fun requestWidgetRefresh() {
         runCatching { onWidgetRefresh() }
+    }
+
+    companion object {
+        /**
+         * v5 domain bazlı zaman damgalarını tek noktadan günceller:
+         * `content`: kelime/anlam/örnek/okunuş/tür/seviye/eş-zıt anlam/bağlam
+         * `personal`: not/etiket
+         * `srs`: aralık/kolaylık/tekrar/due_at/learned/suspended/last_reviewed_at
+         */
+        internal fun stamp(old: WordEntry?, new: WordEntry, now: Long): WordEntry {
+            if (old == null) {
+                val base = new.updatedAt.takeIf { it > 0L } ?: now
+                val srsBase = maxOf(new.lastReviewedAt, new.createdAt).takeIf { it > 0L } ?: base
+                return new.copy(
+                    contentAt = new.contentAt.takeIf { it > 0L } ?: base,
+                    personalAt = new.personalAt.takeIf { it > 0L } ?: base,
+                    srsAt = new.srsAt.takeIf { it > 0L } ?: srsBase
+                )
+            }
+            val contentChanged = new.word != old.word ||
+                new.turkish != old.turkish ||
+                new.exampleEn != old.exampleEn ||
+                new.exampleTr != old.exampleTr ||
+                new.phonetic != old.phonetic ||
+                new.partOfSpeech != old.partOfSpeech ||
+                new.level != old.level ||
+                new.synonyms != old.synonyms ||
+                new.antonyms != old.antonyms ||
+                new.contextSentence != old.contextSentence
+            val personalChanged = new.note != old.note || new.tags != old.tags
+            val srsChanged = new.srsInterval != old.srsInterval ||
+                new.srsEase != old.srsEase ||
+                new.srsReps != old.srsReps ||
+                new.dueAt != old.dueAt ||
+                new.learned != old.learned ||
+                new.suspended != old.suspended ||
+                new.lastReviewedAt != old.lastReviewedAt
+            return new.copy(
+                contentAt = if (contentChanged) now else old.contentAt,
+                personalAt = if (personalChanged) now else old.personalAt,
+                srsAt = if (srsChanged) now else old.srsAt
+            )
+        }
     }
 }

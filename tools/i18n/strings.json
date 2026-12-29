@@ -243,7 +243,90 @@
       "de": "Welche Bedeutung suchst du?"
     },
     "popup_translating": { "tr": "Çevriliyor…", "en": "Translating…", "de": "Wird übersetzt…" },
-    "popup_title": { "tr": "VocaBolt Hızlı Çeviri", "en": "VocaBolt Quick Lookup", "de": "VocaBolt Schnellsuche" }
+    "popup_title": { "tr": "VocaBolt Hızlı Çeviri", "en": "VocaBolt Quick Lookup", "de": "VocaBolt Schnellsuche" },
+    "settings_recall_gate": {
+      "tr": "Bilinen kelimede önce sor",
+      "en": "Quiz saved words first",
+      "de": "Gespeicherte Wörter erst abfragen"
+    },
+    "settings_recall_gate_sub": {
+      "tr": "Defterindeki bir kelimeye tekrar bakarken anlamını göstermeden önce hatırla",
+      "en": "Recall the meaning before revealing when looking up a saved word again",
+      "de": "Erinnere dich vor dem Aufdecken an die Bedeutung gespeicherter Wörter"
+    },
+    "recall_prompt_days": {
+      "tr": "Bu kelimeye {days} gün önce bakmıştın. Anlamı neydi?",
+      "en": "You looked up this word {days} days ago. What did it mean?",
+      "de": "Du hast dieses Wort vor {days} Tagen nachgeschlagen. Was bedeutet es?"
+    },
+    "recall_prompt_today": {
+      "tr": "Bu kelimeye daha önce bakmıştın. Anlamı neydi?",
+      "en": "You looked up this word earlier. What did it mean?",
+      "de": "Du hast dieses Wort bereits nachgeschlagen. Was bedeutet es?"
+    },
+    "recall_reveal_tap": {
+      "tr": "Anlamı göster",
+      "en": "Show meaning",
+      "de": "Bedeutung zeigen"
+    },
+    "recall_reveal_desktop": {
+      "tr": "Anlamı göster (Boşluk)",
+      "en": "Show meaning (Space)",
+      "de": "Bedeutung zeigen (Leertaste)"
+    },
+    "recall_knew": { "tr": "Biliyordum", "en": "I knew it", "de": "Wusste ich" },
+    "recall_forgot": { "tr": "Unutmuşum", "en": "I forgot", "de": "Vergessen" },
+    "recall_disable_link": { "tr": "Bunu kapat", "en": "Turn this off", "de": "Ausschalten" },
+    "report_title": { "tr": "Öğrenme karnesi", "en": "Learning report", "de": "Lernbericht" },
+    "report_not_enough": {
+      "tr": "Henüz yeterli cevap yok ({count}/{min})",
+      "en": "Not enough answers yet ({count}/{min})",
+      "de": "Noch nicht genug Antworten ({count}/{min})"
+    },
+    "report_recall_rate": {
+      "tr": "Hatırlama oranı",
+      "en": "Recall rate",
+      "de": "Erinnerungsquote"
+    },
+    "report_forget_median": {
+      "tr": "Ortanca unutma süresi",
+      "en": "Median forget time",
+      "de": "Mittlere Vergessenszeit"
+    },
+    "report_stubborn_title": {
+      "tr": "Sık unutulanlar",
+      "en": "Frequently forgotten",
+      "de": "Häufig vergessen"
+    },
+    "report_study_stubborn": {
+      "tr": "Bunları çalış",
+      "en": "Study these",
+      "de": "Diese üben"
+    },
+    "missing_title": { "tr": "Çıkmayanlar", "en": "Not found", "de": "Nicht gefunden" },
+    "missing_fill_all": { "tr": "Hepsini tamamla", "en": "Fill all", "de": "Alle ergänzen" },
+    "missing_copy_list": { "tr": "Listeyi kopyala", "en": "Copy list", "de": "Liste kopieren" },
+    "missing_copied": { "tr": "Liste kopyalandı", "en": "List copied", "de": "Liste kopiert" },
+    "popup_write_meaning": {
+      "tr": "Anlamını yaz",
+      "en": "Write meaning",
+      "de": "Bedeutung eingeben"
+    },
+    "tr_link_same": {
+      "tr": "Türkçedeki '{word}' ile aynı",
+      "en": "Same as Turkish '{word}'",
+      "de": "Wie türkisch '{word}'"
+    },
+    "tr_link_trap_prefix": {
+      "tr": "Dikkat: '{lookalike}' değil — {meaning}",
+      "en": "Watch out: not '{lookalike}' — {meaning}",
+      "de": "Achtung: nicht '{lookalike}' — {meaning}"
+    },
+    "tr_link_trap_use": {
+      "tr": "('{lookalike}' için: {instead})",
+      "en": "(for '{lookalike}': {instead})",
+      "de": "(für '{lookalike}': {instead})"
+    }
   },
   "plurals": {
     "words_count": {

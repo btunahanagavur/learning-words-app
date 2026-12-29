@@ -1,7 +1,9 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.study.AnswerChecker
@@ -61,7 +63,8 @@ class DailySessionController(
     private val config: () -> SessionConfig,
     private val clock: () -> Long = { nowMillis() },
     private val random: Random = Random.Default,
-    autoStart: Boolean = true
+    autoStart: Boolean = true,
+    private val trLinkLookup: (suspend (String) -> TrLink?)? = null
 ) {
 
     private val _state = MutableStateFlow(DailySessionUiState())
@@ -152,7 +155,26 @@ class DailySessionController(
                 val words = source.getAllWordsOnce()
                 val items = buildPlan(words, cfg)
                 val latestWords = if (customSelection && packName == null) source.getAllWordsOnce() else words
-                factory = QuestionFactory(latestWords, cfg.typingEnabled, random)
+                val traps = if (trLinkLookup != null) {
+                    val map = HashMap<String, String>()
+                    for (item in items) {
+                        val key = SearchFold.normalizeKey(item.entry.word)
+                        if (key.isEmpty() || key in map) continue
+                        val link = trLinkLookup.invoke(item.entry.word)
+                        if (link != null && link.isTrap && link.lookalike.isNotBlank()) {
+                            map[key] = link.lookalike
+                        }
+                    }
+                    map
+                } else {
+                    emptyMap()
+                }
+                factory = QuestionFactory(
+                    pool = latestWords,
+                    typingEnabled = cfg.typingEnabled,
+                    random = random,
+                    trapLookalikeProvider = { word -> traps[SearchFold.normalizeKey(word)] }
+                )
                 queue.clear()
                 queue.addAll(items)
                 _state.update { it.copy(planned = queue.size) }

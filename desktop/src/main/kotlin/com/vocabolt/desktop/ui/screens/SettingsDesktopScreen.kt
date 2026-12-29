@@ -141,6 +141,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     }
                 }
                 ToggleRow(s.settingsAutoSave, "Çevirdiğin kelimeler doğrudan sıraya eklenir (sık işlev sözcükleri hariç)", settings.autoSave, appState.prefs::setAutoSave)
+                ToggleRow(s.settingsRecallGate, s.settingsRecallGateSub, settings.recallGateEnabled, appState.prefs::setRecallGateEnabled)
                 ToggleRow(s.settingsOnlineEnrichment, "Örnek cümle ve Gemini AI ile detayları tamamla", settings.effectiveOnlineEnrichment, appState.prefs::setOnlineEnrichment)
                 ToggleRow(s.settingsAutoSpeak, "Kelime açıldığında İngilizce telaffuzu çal", settings.autoSpeak, appState.prefs::setAutoSpeak)
                 Text("Konuşma hızı: ${"%.1f".format(settings.speechRate)}×", style = MaterialTheme.typography.labelMedium, color = c.dim)

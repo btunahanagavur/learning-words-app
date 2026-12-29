@@ -12,6 +12,7 @@ import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.domain.study.SessionCounts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +53,13 @@ class StatsViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = 0
+        )
+
+    val learningReport: StateFlow<LearningReport> = repository.observeLearningReport()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = LearningReport()
         )
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -112,6 +120,13 @@ class LibraryViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptySet()
+        )
+
+    val missingWords: StateFlow<List<String>> = repository.observeMissingLookupWords()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
         )
 
     fun setQuery(value: String) {

@@ -36,21 +36,35 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         if (clean.isEmpty()) return null
         val lower = clean.lowercase()
 
-        queryEntry(lower)?.let { return it }
+        queryEntry(lower)?.let { return attachTrLink(it) }
 
         queryLemma(lower)?.let { base ->
-            queryEntry(base)?.let { return it.copy(matchedFromLemma = lower) }
+            queryEntry(base)?.let { return attachTrLink(it.copy(matchedFromLemma = lower)) }
         }
 
         for (stem in WordForms.candidates(lower)) {
-            queryEntry(stem)?.let { return it.copy(matchedFromLemma = lower) }
+            queryEntry(stem)?.let { return attachTrLink(it.copy(matchedFromLemma = lower)) }
         }
 
         val trFold = SearchFold.fold(clean)
         queryTrIndex(trFold)?.let { enKey ->
-            queryEntry(enKey)?.let { return it.copy(viaTurkish = true) }
+            queryEntry(enKey)?.let { return attachTrLink(it.copy(viaTurkish = true)) }
         }
 
+        return null
+    }
+
+    /** `tr_links` kaydını doğrudan kelime, lemma veya çekim kökü üzerinden çözer. */
+    fun lookupTrLink(rawWord: String): TrLink? {
+        val lower = rawWord.trim().lowercase()
+        if (lower.isEmpty()) return null
+        queryTrLinkByKey(lower)?.let { return it }
+        queryLemma(lower)?.let { base ->
+            queryTrLinkByKey(base)?.let { return it }
+        }
+        for (stem in WordForms.candidates(lower)) {
+            queryTrLinkByKey(stem)?.let { return it }
+        }
         return null
     }
 
@@ -172,6 +186,31 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
                 "SELECT word_lower FROM tr_index WHERE tr_fold = ? ORDER BY rank ASC LIMIT 1",
                 arrayOf(trFold)
             ) { row -> row.getString(0) }.firstOrNull()
+        }.getOrNull()
+
+    private fun attachTrLink(hit: DictHit): DictHit {
+        val link = queryTrLinkByKey(hit.word.lowercase())
+            ?: hit.matchedFromLemma?.let { queryTrLinkByKey(it.lowercase()) }
+        return if (link != null) hit.copy(trLink = link) else hit
+    }
+
+    private fun queryTrLinkByKey(wordLower: String): TrLink? =
+        runCatching {
+            executor.query(
+                """
+                SELECT word_lower, kind, lookalike, real_meaning, use_instead
+                FROM tr_links WHERE word_lower = ? LIMIT 1
+                """.trimIndent(),
+                arrayOf(wordLower)
+            ) { row ->
+                TrLink(
+                    wordLower = row.getString(0),
+                    kind = row.getString(1),
+                    lookalike = row.getString(2),
+                    realMeaning = row.getString(3),
+                    useInstead = row.getString(4)
+                )
+            }.firstOrNull()
         }.getOrNull()
 
     private fun DictionaryRow.toDictHit(offset: Int): DictHit = DictHit(

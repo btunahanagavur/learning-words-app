@@ -14,6 +14,14 @@ data class DailyReviewStatRow(
     val correct: Int
 )
 
+data class WordStatusCountsRow(
+    val total: Int,
+    val queued: Int,
+    val learning: Int,
+    val learned: Int,
+    val paused: Int
+)
+
 @Dao
 interface WordDao {
     @Query("SELECT * FROM words ORDER BY updated_at DESC")
@@ -41,6 +49,22 @@ interface WordDao {
     @Query("SELECT COUNT(*) FROM words WHERE suspended = 0 AND due_at <= :now")
     fun observeDueCount(now: Long): Flow<Int>
 
+    @Query(
+        """
+        SELECT
+            COUNT(*) AS total,
+            COALESCE(SUM(CASE WHEN suspended = 0 AND due_at <= :now THEN 1 ELSE 0 END), 0) AS queued,
+            COALESCE(SUM(CASE WHEN suspended = 0 AND due_at > :now AND learned = 0 THEN 1 ELSE 0 END), 0) AS learning,
+            COALESCE(SUM(CASE WHEN suspended = 0 AND due_at > :now AND learned = 1 THEN 1 ELSE 0 END), 0) AS learned,
+            COALESCE(SUM(CASE WHEN suspended = 1 THEN 1 ELSE 0 END), 0) AS paused
+        FROM words
+        """
+    )
+    fun observeStatusCounts(now: Long): Flow<WordStatusCountsRow>
+
+    @Query("SELECT COUNT(*) FROM words WHERE suspended = 1 AND last_reviewed_at = 0")
+    fun observePausedUnseenCount(): Flow<Int>
+
     // Yeni kelime: hiç tekrar edilmemiş ve elle "öğrenildi" yapılmamış (bkz. WordEntry.isUnseen)
     @Query(
         """
@@ -63,7 +87,7 @@ interface WordDao {
     @Query(
         """
         SELECT COUNT(*) FROM (
-            SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
+            SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' AND undone = 0 GROUP BY word_id
         ) WHERE first_at >= :since
         """
     )
@@ -84,6 +108,7 @@ interface WordDao {
                COUNT(*) AS total,
                SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
         FROM reviews
+        WHERE undone = 0
         GROUP BY day
         ORDER BY day DESC
         """
@@ -156,6 +181,33 @@ interface WordDao {
         """
     )
     suspend fun deleteLatestReviewForWord(wordId: Long)
+
+    @Insert
+    suspend fun insertLookupEvent(event: LookupEventEntity): Long
+
+    @Query("SELECT COALESCE(MAX(at), 0) FROM lookup_events WHERE word_lower = :wordLower AND result != 'missing'")
+    suspend fun getLastLookupEventAt(wordLower: String): Long
+
+    @Query("SELECT * FROM lookup_events WHERE at >= :since ORDER BY at ASC, id ASC")
+    suspend fun getLookupEventsSince(since: Long): List<LookupEventEntity>
+
+    @Query("SELECT * FROM lookup_events WHERE at >= :since ORDER BY at ASC, id ASC")
+    fun observeLookupEventsSince(since: Long): Flow<List<LookupEventEntity>>
+
+    @Query("SELECT word_lower FROM lookup_events WHERE result = 'missing' GROUP BY word_lower ORDER BY MAX(at) DESC")
+    fun observeMissingLookupWords(): Flow<List<String>>
+
+    @Query("DELETE FROM lookup_events WHERE word_lower = :wordLower AND result = 'missing'")
+    suspend fun clearMissingLookupWords(wordLower: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDeletedWord(entity: DeletedWordEntity)
+
+    @Query("DELETE FROM deleted_words WHERE word_lower = :wordLower")
+    suspend fun removeDeletedWord(wordLower: String)
+
+    @Query("SELECT * FROM deleted_words ORDER BY deleted_at DESC")
+    suspend fun getDeletedWordsOnce(): List<DeletedWordEntity>
 
     @Query("UPDATE words SET correct_count = correct_count + 1 WHERE id = :wordId")
     suspend fun incrementCorrect(wordId: Long)

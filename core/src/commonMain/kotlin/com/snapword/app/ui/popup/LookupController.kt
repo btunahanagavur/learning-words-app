@@ -1,5 +1,6 @@
 package com.snapword.app.ui.popup
 
+import com.snapword.app.data.local.LookupEventRecord
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.SentenceLookupEvent
@@ -8,13 +9,16 @@ import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.platform.nowMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class LookupUiState(
     val rawInput: String = "",
@@ -28,6 +32,7 @@ data class LookupUiState(
     val lastUpsert: UpsertResult? = null,
     val savedManually: Boolean = false,
     val undone: Boolean = false,
+    val recallRevealed: Boolean = false,
     val requestSeq: Int = 0
 )
 
@@ -37,7 +42,8 @@ class LookupController(
     private val pipeline: TranslationPipeline,
     private val autoSaveProvider: () -> Boolean,
     private val onScheduleDeferredEnrich: (Long) -> Unit = {},
-    private val onScheduleDelayedSweep: () -> Unit = {}
+    private val onScheduleDelayedSweep: () -> Unit = {},
+    private val clock: () -> Long = { nowMillis() }
 ) {
 
     private val _state = MutableStateFlow(LookupUiState())
@@ -52,6 +58,9 @@ class LookupController(
     private var refreshedUnsaved: Boolean = false
     private var currentAllowAutoSave: Boolean = true
     private var pendingLookup: Triple<String, String, Pair<Boolean, Long?>>? = null
+    private var pendingRecallEntry: WordEntry? = null
+    private var pendingRecallAutoSave: Boolean = true
+    private var recallResolved: Boolean = false
 
     fun openManualSearch(note: String? = null) {
         deferUnfinished()
@@ -331,12 +340,104 @@ class LookupController(
         }
     }
 
+    fun revealRecall() {
+        val ready = _state.value.event as? LookupEvent.Ready ?: return
+        if (ready.recallGate) {
+            _state.update { it.copy(recallRevealed = true) }
+        }
+    }
+
+    fun answerRecall(remembered: Boolean) {
+        val entry = pendingRecallEntry ?: return
+        if (recallResolved) return
+        recallResolved = true
+        pendingRecallEntry = null
+        val now = clock()
+        scope.launch {
+            val updated = withContext(NonCancellable) {
+                repository.resolveRecallGate(entry.id, remembered, now)
+            }
+            _state.update { curr ->
+                val ready = curr.event as? LookupEvent.Ready
+                curr.copy(
+                    recallRevealed = true,
+                    event = ready?.copy(
+                        entry = updated ?: ready.entry,
+                        recallGate = false
+                    ) ?: curr.event
+                )
+            }
+        }
+    }
+
+    fun disableRecallGateAndReveal() {
+        pendingRecallEntry = null
+        recallResolved = true
+        _state.update { curr ->
+            val ready = curr.event as? LookupEvent.Ready
+            curr.copy(
+                recallRevealed = true,
+                event = ready?.copy(recallGate = false) ?: curr.event
+            )
+        }
+    }
+
+    fun saveCustomMeaning(word: String, turkish: String) {
+        val cleanWord = word.trim()
+        val cleanTr = turkish.trim()
+        if (cleanWord.isEmpty() || cleanTr.isEmpty()) return
+        scope.launch {
+            val entry = WordEntry(
+                word = cleanWord,
+                turkish = cleanTr,
+                enrichState = WordEntry.ENRICH_DONE
+            )
+            val res = repository.upsertWord(
+                entry = entry,
+                overwriteContent = false,
+                incrementLookup = false
+            )
+            val savedRow = repository.getById(res.id) ?: entry.copy(id = res.id)
+            _state.update {
+                it.copy(
+                    activeQuery = cleanWord,
+                    lastUpsert = res,
+                    savedManually = true,
+                    undone = false,
+                    event = LookupEvent.Ready(
+                        entry = savedRow,
+                        source = LookupSource.SAVED,
+                        isEnriching = false,
+                        upsertResult = res
+                    )
+                )
+            }
+        }
+    }
+
+    fun onDismissed() {
+        deferUnfinished()
+    }
+
     fun dispose() {
         deferUnfinished()
         cancelJobs()
     }
 
     private fun deferUnfinished() {
+        val recallEntry = pendingRecallEntry
+        val shouldPenalize = pendingRecallAutoSave
+        if (recallEntry != null && !recallResolved) {
+            recallResolved = true
+            pendingRecallEntry = null
+            if (shouldPenalize) {
+                val now = clock()
+                scope.launch(NonCancellable) {
+                    repository.registerLookup(recallEntry.id)
+                    repository.recordLookupEvent(recallEntry.word, LookupEventRecord.SOURCE_POPUP, "", now)
+                }
+            }
+        }
         val s = _state.value
         val ready = s.event as? LookupEvent.Ready ?: return
         val id = s.lastUpsert?.id ?: return
@@ -374,6 +475,7 @@ class LookupController(
                 it.copy(
                     savedManually = false,
                     undone = false,
+                    recallRevealed = false,
                     lastUpsert = null,
                     event = LookupEvent.Loading(query)
                 )
@@ -404,6 +506,11 @@ class LookupController(
                 }
                 if (incoming !is LookupEvent.NeedsConsent && incoming !is LookupEvent.Loading) {
                     pendingLookup = null
+                }
+                if (incoming is LookupEvent.Ready && incoming.recallGate) {
+                    pendingRecallEntry = incoming.entry
+                    pendingRecallAutoSave = autoSave
+                    recallResolved = false
                 }
                 if (forceRefresh && refreshWordId == null && incoming is LookupEvent.Ready && !incoming.isEnriching) {
                     refreshedUnsaved = true

@@ -1,9 +1,12 @@
 package com.snapword.app.study
 
 import com.snapword.app.data.local.DailyReviewStatRow
+import com.snapword.app.data.local.DeletedWordEntity
+import com.snapword.app.data.local.LookupEventEntity
 import com.snapword.app.data.local.ReviewLogEntity
 import com.snapword.app.data.local.WordDao
 import com.snapword.app.data.local.WordEntity
+import com.snapword.app.data.local.WordStatusCountsRow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -11,6 +14,8 @@ import kotlinx.coroutines.flow.flowOf
 class InMemoryWordDao(words: List<WordEntity>) : WordDao {
     val words = LinkedHashMap<Long, WordEntity>().apply { words.forEach { put(it.id, it) } }
     val reviews = mutableListOf<ReviewLogEntity>()
+    val lookupEvents = mutableListOf<LookupEventEntity>()
+    val deletedWords = linkedMapOf<String, DeletedWordEntity>()
     var failWrites = false
 
     private fun unseen(w: WordEntity) = w.lastReviewedAt == 0L && w.srsReps == 0 && !w.learned
@@ -18,8 +23,18 @@ class InMemoryWordDao(words: List<WordEntity>) : WordDao {
 
     override fun observeDueReviewCount(now: Long): Flow<Int> = flowOf(due(now).count { !unseen(it) })
     override fun observeUnseenCount(now: Long): Flow<Int> = flowOf(due(now).count { unseen(it) })
+    override fun observeStatusCounts(now: Long): Flow<WordStatusCountsRow> = flowOf(
+        WordStatusCountsRow(
+            total = words.size,
+            queued = words.values.count { !it.suspended && it.dueAt <= now },
+            learning = words.values.count { !it.suspended && it.dueAt > now && !it.learned },
+            learned = words.values.count { !it.suspended && it.dueAt > now && it.learned },
+            paused = words.values.count { it.suspended }
+        )
+    )
+    override fun observePausedUnseenCount(): Flow<Int> = flowOf(words.values.count { it.suspended && it.lastReviewedAt == 0L })
     override fun observeIntroducedSince(since: Long): Flow<Int> = flowOf(
-        reviews.filter { it.kind == "review" }.groupBy { it.wordId }.count { (_, r) -> r.minOf { it.reviewedAt } >= since }
+        reviews.filter { it.kind == "review" && !it.undone }.groupBy { it.wordId }.count { (_, r) -> r.minOf { it.reviewedAt } >= since }
     )
     override suspend fun getById(id: Long): WordEntity? = words[id]
     override suspend fun getAllWordsOnce(): List<WordEntity> = words.values.toList()
@@ -35,6 +50,32 @@ class InMemoryWordDao(words: List<WordEntity>) : WordDao {
         reviews.indexOfLast { it.wordId == wordId }.takeIf { it >= 0 }?.let { reviews.removeAt(it) }
     }
     override suspend fun deleteWordById(id: Long) { words.remove(id) }
+
+    override suspend fun insertLookupEvent(event: LookupEventEntity): Long {
+        val id = lookupEvents.size + 1L
+        lookupEvents += event.copy(id = id)
+        return id
+    }
+    override suspend fun getLastLookupEventAt(wordLower: String): Long =
+        lookupEvents.filter { it.wordLower == wordLower && it.result != "missing" }.maxOfOrNull { it.at } ?: 0L
+    override suspend fun getLookupEventsSince(since: Long): List<LookupEventEntity> =
+        lookupEvents.filter { it.at >= since }
+    override fun observeLookupEventsSince(since: Long): Flow<List<LookupEventEntity>> =
+        flowOf(lookupEvents.filter { it.at >= since })
+    override fun observeMissingLookupWords(): Flow<List<String>> = flowOf(
+        lookupEvents.filter { it.result == "missing" }.groupBy { it.wordLower }
+            .entries.sortedByDescending { e -> e.value.maxOf { it.at } }.map { it.key }
+    )
+    override suspend fun clearMissingLookupWords(wordLower: String) {
+        lookupEvents.removeAll { it.wordLower == wordLower && it.result == "missing" }
+    }
+    override suspend fun upsertDeletedWord(entity: DeletedWordEntity) {
+        deletedWords[entity.wordLower] = entity
+    }
+    override suspend fun removeDeletedWord(wordLower: String) {
+        deletedWords.remove(wordLower)
+    }
+    override suspend fun getDeletedWordsOnce(): List<DeletedWordEntity> = deletedWords.values.toList()
 
     override fun observeAllWords(): Flow<List<WordEntity>> = flowOf(words.values.toList())
     override fun observeById(id: Long): Flow<WordEntity?> = flowOf(words[id])

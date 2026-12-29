@@ -31,8 +31,11 @@ import androidx.compose.ui.unit.dp
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.study.LearningReport
 import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.theme.VocaTheme
+import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.datetime.TimeZone
@@ -45,11 +48,14 @@ import java.util.Locale
 @Composable
 fun StatsDesktopScreen(appState: DesktopAppState) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     val settings by appState.prefs.settings.collectAsState()
     val statsFlow = remember(settings.dailyGoal) { appState.repository.observeDashboardStats(settings.dailyGoal) }
     val statusFlow = remember { appState.repository.observeStatusCounts() }
+    val reportFlow = remember { appState.repository.observeLearningReport() }
     val stats by statsFlow.collectAsState(initial = DashboardStats(dailyGoal = settings.dailyGoal))
     val statusCounts by statusFlow.collectAsState(initial = WordStatusCounts())
+    val report by reportFlow.collectAsState(initial = LearningReport())
 
     Box(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 24.dp), contentAlignment = Alignment.TopStart) {
         Column(
@@ -65,6 +71,65 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                     StatColumn("${stats.totalReviews}", "toplam tekrar", Modifier.weight(1f))
                     StatColumn("%${stats.accuracyPct}", "doğruluk", Modifier.weight(1f))
                     StatColumn("${statusCounts.learned}/${statusCounts.total}", "öğrenildi", Modifier.weight(1f))
+                }
+                HorizontalDivider(color = c.line, thickness = 1.dp)
+            }
+
+            // Öğrenme karnesi (RecallGate 30 günlük rapor)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(s.reportTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+                if (!report.hasEnoughData) {
+                    Text(
+                        s.reportNotEnough
+                            .replace("{count}", report.answerCount.toString())
+                            .replace("{min}", LearningReport.MIN_ANSWERS.toString()),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                } else {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                        StatColumn("%${report.recallRatePct ?: 0}", s.reportRecallRate, Modifier.weight(1f))
+                        val medianText = report.medianForgetDays?.let { days ->
+                            val rounded = (days * 10.0).roundToInt() / 10.0
+                            "$rounded gün"
+                        } ?: "—"
+                        StatColumn(medianText, s.reportForgetMedian, Modifier.weight(1f))
+                    }
+                    if (report.stubbornWords.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(s.reportStubbornTitle, style = MaterialTheme.typography.titleSmall, color = c.text)
+                            VbButton(
+                                text = s.reportStudyStubborn,
+                                primary = false,
+                                onClick = {
+                                    appState.startSelectedSession(report.stubbornWords.map { it.entry.id }.toSet())
+                                }
+                            )
+                        }
+                        report.stubbornWords.forEachIndexed { idx, sw ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { appState.openWordInLibrary(sw.entry.id) }
+                                    .padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(sw.entry.word, fontWeight = FontWeight.SemiBold, color = c.text)
+                                    Text(sw.entry.turkish, style = MaterialTheme.typography.bodySmall, color = c.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                Text("${sw.forgotCount}×", style = MaterialTheme.typography.labelMedium, color = c.accentText)
+                            }
+                            if (idx < report.stubbornWords.lastIndex) {
+                                HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+                            }
+                        }
+                    }
                 }
                 HorizontalDivider(color = c.line, thickness = 1.dp)
             }

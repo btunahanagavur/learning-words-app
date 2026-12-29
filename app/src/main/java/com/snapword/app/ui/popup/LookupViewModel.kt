@@ -40,6 +40,11 @@ class LookupViewModel(
     fun retryCurrent() = controller.retryCurrent()
     fun saveManual() = controller.saveManual()
     fun undo() = controller.undo()
+    fun revealRecall() = controller.revealRecall()
+    fun answerRecall(remembered: Boolean) = controller.answerRecall(remembered)
+    fun disableRecallGateAndReveal() = controller.disableRecallGateAndReveal()
+    fun saveCustomMeaning(word: String, turkish: String) = controller.saveCustomMeaning(word, turkish)
+    fun onDismissed() = controller.onDismissed()
 
     override fun onCleared() {
         controller.dispose()

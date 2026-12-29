@@ -44,6 +44,11 @@ class OfflineDictionary(context: Context) {
         q.lookup(rawQuery)
     }
 
+    suspend fun lookupTrLink(word: String): TrLink? = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext null
+        q.lookupTrLink(word)
+    }
+
     suspend fun turkishCandidates(rawQuery: String, limit: Int = 6): List<DictHit> = withContext(Dispatchers.IO) {
         val q = ensureQueries() ?: return@withContext emptyList()
         q.turkishCandidates(rawQuery, limit)
