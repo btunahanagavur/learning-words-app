@@ -44,6 +44,13 @@ kotlin {
     }
 }
 
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest>().configureEach {
+    testLogging {
+        showStandardStreams = true
+        events("passed", "skipped", "failed")
+    }
+}
+
 compose.resources {
     publicResClass = false
     packageOfResClass = "com.vocabolt.ui.resources"

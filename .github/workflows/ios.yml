@@ -17,7 +17,7 @@ on:
 jobs:
   ipa:
     runs-on: ${{ inputs.runner || 'macos-15' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -34,20 +34,31 @@ jobs:
           xcodebuild -version
           xcrun simctl list devices available | grep -i iphone | head -n 10
 
-      - name: Unpack iOS Offline Dictionary, Run Core iOS Tests & Build Static Frameworks
+      - name: Run Core & UI iOS Tests
+        run: |
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            CORE_TEST_TASK=":core:iosSimulatorArm64Test"
+            UI_TEST_TASK=":ui:iosSimulatorArm64Test"
+          else
+            CORE_TEST_TASK=":core:iosX64Test"
+            UI_TEST_TASK=":ui:iosX64Test"
+          fi
+          ./gradlew "$CORE_TEST_TASK" "$UI_TEST_TASK" :ui:unpackIosDictionary --stacktrace
+
+      - name: Link Device Release Static Framework (iosArm64)
+        run: |
+          ./gradlew :ui:linkReleaseFrameworkIosArm64 --stacktrace
+
+      - name: Link Simulator Debug Static Framework
         run: |
           ARCH=$(uname -m)
           if [ "$ARCH" = "arm64" ]; then
             SIM_TARGET="IosSimulatorArm64"
-            CORE_TEST_TASK=":core:iosSimulatorArm64Test"
-            UI_TEST_TASK=":ui:iosSimulatorArm64Test"
           else
             SIM_TARGET="IosX64"
-            CORE_TEST_TASK=":core:iosX64Test"
-            UI_TEST_TASK=":ui:iosX64Test"
           fi
-          echo "Host arch=$ARCH -> SIM_TARGET=$SIM_TARGET CORE_TEST_TASK=$CORE_TEST_TASK UI_TEST_TASK=$UI_TEST_TASK"
-          ./gradlew "$CORE_TEST_TASK" "$UI_TEST_TASK" :ui:unpackIosDictionary :ui:linkReleaseFrameworkIosArm64 ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
+          ./gradlew ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
 
       - name: Archive Unsigned Device IPA
         run: |
