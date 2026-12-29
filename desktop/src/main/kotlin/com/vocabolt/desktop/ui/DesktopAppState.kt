@@ -112,7 +112,7 @@ class DesktopAppState(
         },
         apiKeyProvider = { prefs.getApiKey() },
         modelProvider = { prefs.getModel() },
-        onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+        onlineEnrichmentEnabled = { prefs.settings.value.effectiveOnlineEnrichment },
         onScheduleDeferredEnrich = { id -> enrichScheduler.enqueueDeferred(id) },
         onScheduleDelayedSweep = { enrichScheduler.triggerSweep(includeRecent = false) },
         turkishCandidates = { q -> dictionary.turkishCandidates(q) },

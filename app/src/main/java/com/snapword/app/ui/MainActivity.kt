@@ -49,6 +49,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.snapword.app.SnapWordApp
 import com.snapword.app.domain.Speaker
+import com.snapword.app.domain.readAtMost
 import com.snapword.app.ui.components.AddEditWordSheet
 import com.snapword.app.ui.popup.ClipboardReader
 import com.snapword.app.ui.popup.ProcessTextActivity
@@ -300,8 +301,9 @@ private fun SnapWordRoot(
         onConsumeVocaboltUri()
         runCatching {
             val bytes = withContext(kotlinx.coroutines.Dispatchers.IO) {
-                app.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw IllegalStateException("Dosya okunamadı.")
+                app.contentResolver.openInputStream(uri)?.use { stream ->
+                    stream.readAtMost(com.snapword.app.domain.BackupManager.MAX_BACKUP_BYTES)
+                } ?: throw IllegalStateException("Dosya okunamadı.")
             }
             val decoded = withContext(kotlinx.coroutines.Dispatchers.IO) {
                 com.snapword.app.domain.PackTextParser.decodePackBytes(bytes)
@@ -311,6 +313,9 @@ private fun SnapWordRoot(
             when (parsed) {
                 is com.snapword.app.domain.VocaboltFile.PackFile -> {
                     pendingPackFile = parsed
+                    if (parsed.truncatedFieldCount > 0) {
+                        showToastMessage("${parsed.truncatedFieldCount} uzun alan kısaltıldı.")
+                    }
                     navigateTab(MainActivity.ROUTE_PACKS)
                 }
                 is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
@@ -318,12 +323,31 @@ private fun SnapWordRoot(
                     val statsRes = repo.importBackup(parsed.backup)
                     val pCount = packRepo.importPacksFromBackup(parsed.backup.packs)
                     val pSuffix = if (pCount > 0) ", $pCount paket" else ""
-                    showToastMessage("İçe aktarıldı: ${statsRes.added} yeni, ${statsRes.updated} güncel$pSuffix.")
+                    val truncSuffix = if (parsed.backup.truncatedFieldCount > 0) " (${parsed.backup.truncatedFieldCount} uzun alan kısaltıldı)" else ""
+                    showToastMessage("İçe aktarıldı: ${statsRes.added} yeni, ${statsRes.updated} güncel$pSuffix$truncSuffix.")
                 }
             }
         }.onFailure {
             showToastMessage(it.message ?: "Dosya açılamadı.")
         }
+    }
+
+    if (!settings.onlineConsentAsked) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { prefs.setOnlineConsent(false) },
+            title = { Text(SnapTheme.strings.consentOnlineTitle) },
+            text = { Text(SnapTheme.strings.consentOnlineBody) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { prefs.setOnlineConsent(true) }) {
+                    Text(SnapTheme.strings.consentOnlineAllow)
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { prefs.setOnlineConsent(false) }) {
+                    Text(SnapTheme.strings.consentOnlineDeny)
+                }
+            }
+        )
     }
 
     Scaffold(

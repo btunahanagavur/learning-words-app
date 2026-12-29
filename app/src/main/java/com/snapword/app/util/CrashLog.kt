@@ -18,14 +18,18 @@ object CrashLog {
             runCatching {
                 val header = "VocaBolt ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
                     "Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}\n${Date()}\n\n"
-                file.writeText((header + error.stackTraceToString()).take(MAX_CHARS))
+                val redacted = com.snapword.app.domain.SensitiveText.redactForLogs(header + error.stackTraceToString())
+                file.writeText(redacted.take(MAX_CHARS))
             }
             previous?.uncaughtException(thread, error)
         }
     }
 
     fun read(context: Context): String? =
-        runCatching { file(context).takeIf { it.exists() }?.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
+        runCatching { file(context).takeIf { it.exists() }?.readText() }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() }
+            ?.let { com.snapword.app.domain.SensitiveText.redactForLogs(it) }
 
     fun clear(context: Context) {
         runCatching { file(context).delete() }

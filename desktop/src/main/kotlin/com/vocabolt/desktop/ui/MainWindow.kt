@@ -1,5 +1,6 @@
 package com.vocabolt.desktop.ui
 
+import com.vocabolt.desktop.ui.components.VbIcons
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -21,12 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CropSquare
-import androidx.compose.material.icons.rounded.FilterNone
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +33,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -232,7 +228,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                Icons.Rounded.Bolt,
+                                VbIcons.Bolt,
                                 contentDescription = null,
                                 tint = c.accent,
                                 modifier = Modifier.size(18.dp)
@@ -325,14 +321,14 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             WindowControlButton(
-                                icon = Icons.Rounded.Remove,
+                                icon = VbIcons.Remove,
                                 description = "Küçült",
                                 hoverBg = c.raised,
                                 hoverIcon = c.text,
                                 onClick = { WindowsFrameStyler.minimize(window) }
                             )
                             WindowControlButton(
-                                icon = if (maximized) Icons.Rounded.FilterNone else Icons.Rounded.CropSquare,
+                                icon = if (maximized) VbIcons.FilterNone else VbIcons.CropSquare,
                                 description = if (maximized) "Geri al" else "Ekranı kapla",
                                 hoverBg = c.raised,
                                 hoverIcon = c.text,
@@ -343,7 +339,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                                 }
                             )
                             WindowControlButton(
-                                icon = Icons.Rounded.Close,
+                                icon = VbIcons.Close,
                                 description = "Tepsiye gizle",
                                 hoverBg = Color(0xFFC42B1C),
                                 hoverIcon = Color.White,
@@ -371,6 +367,29 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                     hostState = snackbarHostState,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(20.dp)
                 )
+
+                val currentSettings by appState.prefs.settings.collectAsState()
+                if (!currentSettings.onlineConsentAsked) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { appState.prefs.setOnlineConsent(false) },
+                        containerColor = c.panel,
+                        title = { Text(strings.consentOnlineTitle, color = c.text) },
+                        text = { Text(strings.consentOnlineBody, color = c.dim, style = MaterialTheme.typography.bodyMedium) },
+                        confirmButton = {
+                            com.vocabolt.desktop.ui.components.VbButton(
+                                text = strings.consentOnlineAllow,
+                                primary = true,
+                                onClick = { appState.prefs.setOnlineConsent(true) }
+                            )
+                        },
+                        dismissButton = {
+                            com.vocabolt.desktop.ui.components.VbTextButton(
+                                text = strings.consentOnlineDeny,
+                                onClick = { appState.prefs.setOnlineConsent(false) }
+                            )
+                        }
+                    )
+                }
             }
         }
     }

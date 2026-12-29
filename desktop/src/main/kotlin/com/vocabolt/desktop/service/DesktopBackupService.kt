@@ -5,6 +5,7 @@ import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ImportStats
 import com.snapword.app.domain.VocaboltFile
+import com.snapword.app.domain.readAtMost
 import com.vocabolt.desktop.data.DesktopPrefsStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -70,8 +71,8 @@ class DesktopBackupService(
 
     /** İçe aktarmadan önce mevcut defterin doğrulanmış güvenlik yedeğini alır. */
     suspend fun importBackupFromFile(source: File): Pair<ImportStats, File?> = withContext(Dispatchers.IO) {
-        val raw = source.readText(Charsets.UTF_8)
-        val parsed = BackupManager.parseBackup(raw, now = clock())
+        val raw = source.readAtMost(BackupManager.MAX_BACKUP_BYTES)
+        val parsed = BackupManager.parseBackup(raw.decodeToString(), now = clock())
         val safetyFile = createSafetyBackupIfNonEmpty()
         val stats = repository.importBackup(parsed)
         if (parsed.packs.isNotEmpty()) {

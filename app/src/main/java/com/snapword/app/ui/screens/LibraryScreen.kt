@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -22,10 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Sort
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
@@ -217,7 +214,7 @@ fun LibraryScreen(
                             .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
                             .background(c.panel)
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Sırala", tint = c.dim)
+                        Icon(VbIcons.Sort, contentDescription = "Sırala", tint = c.dim)
                     }
                 }
 
@@ -371,7 +368,7 @@ fun LibraryScreen(
                     })
                     Box {
                         IconButton(onClick = { bulkMenuOpen = true }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Rounded.MoreHoriz, contentDescription = "Diğer", tint = c.text)
+                            Icon(VbIcons.MoreHoriz, contentDescription = "Diğer", tint = c.text)
                         }
                         DropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
                             DropdownMenuItem(text = { Text("Etiket ekle") }, onClick = {
@@ -428,11 +425,11 @@ fun LibraryScreen(
                         }
                     }
                     IconButton(onClick = { onSpeak(entry.word) }) {
-                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
+                        Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
                     }
                     Box {
                         IconButton(onClick = { detailMenuOpen = true }) {
-                            Icon(Icons.Rounded.MoreHoriz, contentDescription = "Diğer", tint = c.dim)
+                            Icon(VbIcons.MoreHoriz, contentDescription = "Diğer", tint = c.dim)
                         }
                         DropdownMenu(expanded = detailMenuOpen, onDismissRequest = { detailMenuOpen = false }) {
                             DropdownMenuItem(

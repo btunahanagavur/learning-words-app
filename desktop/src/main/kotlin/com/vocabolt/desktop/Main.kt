@@ -43,6 +43,7 @@ import javax.swing.JOptionPane
 import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
+    configureBundledNativeLibraries()
     if ("--smoke-test" in args) {
         val outIdx = args.indexOf("--smoke-test-out")
         val outFile = if (outIdx >= 0 && outIdx + 1 < args.size) File(args[outIdx + 1]) else null
@@ -219,5 +220,21 @@ private fun runSmokeTest(outFile: File?) {
         exitProcess(1)
     } finally {
         runCatching { tmpDir.deleteRecursively() }
+    }
+}
+
+internal fun configureBundledNativeLibraries() {
+    val resourcesPath = System.getProperty("compose.application.resources.dir")?.takeIf { it.isNotBlank() } ?: return
+    val nativeDir = File(resourcesPath, "native")
+    if (!nativeDir.isDirectory) return
+    val jnaDll = File(nativeDir, "jnidispatch.dll")
+    if (jnaDll.isFile) {
+        System.setProperty("jna.boot.library.path", nativeDir.absolutePath)
+        System.setProperty("jna.nounpack", "true")
+    }
+    val sqliteDll = File(nativeDir, "sqlitejdbc.dll")
+    if (sqliteDll.isFile) {
+        System.setProperty("org.sqlite.lib.path", nativeDir.absolutePath)
+        System.setProperty("org.sqlite.lib.name", "sqlitejdbc.dll")
     }
 }

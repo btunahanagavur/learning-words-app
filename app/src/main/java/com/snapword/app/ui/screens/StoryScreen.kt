@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -112,9 +108,31 @@ class StoryViewModel(
                 }
                 return@launch
             }
+            if (!prefs.settings.value.effectiveOnlineEnrichment) {
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        error = "Hikâye üretmek için Ayarlar'dan çevrimiçi aramaya izin ver."
+                    )
+                }
+                return@launch
+            }
+            val safeChosen = chosen.filter {
+                com.snapword.app.domain.SensitiveText.find(it.word) == null &&
+                    com.snapword.app.domain.SensitiveText.find(it.turkish) == null
+            }
+            if (safeChosen.size < 2) {
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        error = "Hassas bilgi içeren kelimeler atlandı; hikâye için en az 2 uygun kelime gerekli."
+                    )
+                }
+                return@launch
+            }
             runCatching {
                 GeminiTranslator.generateStory(
-                    words = chosen,
+                    words = safeChosen,
                     level = _state.value.level,
                     apiKey = prefs.getApiKey(),
                     model = prefs.getModel()
@@ -123,7 +141,7 @@ class StoryViewModel(
                 _state.update {
                     it.copy(
                         loading = false,
-                        targetWords = chosen,
+                        targetWords = safeChosen,
                         story = res,
                         error = null
                     )
@@ -175,7 +193,7 @@ fun StoryScreen(
                 onStopSpeak()
                 onBack()
             }) {
-                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                Icon(VbIcons.Close, contentDescription = "Kapat")
             }
             Text(
                 text = "AI Mini Hikâye",
@@ -273,7 +291,7 @@ fun StoryScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                            if (isSpeaking) VbIcons.Stop else VbIcons.VolumeUp,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -283,7 +301,7 @@ fun StoryScreen(
                         onClick = viewModel::toggleTurkish,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(VbIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(if (state.showTurkish) "Gizle" else "Türkçesi")
                     }
                 }

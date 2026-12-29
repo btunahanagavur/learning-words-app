@@ -1,5 +1,6 @@
 package com.vocabolt.desktop.ui.popup
 
+import com.vocabolt.desktop.ui.components.VbIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,10 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -193,6 +190,8 @@ fun LookupPopupWindow(appState: DesktopAppState) {
                 appState.dismissPopup()
                 appState.showMainWindow(com.vocabolt.desktop.ui.DesktopTab.SETTINGS)
             },
+            onConfirmSensitive = { appState.lookupController.confirmSensitiveLookup() },
+            onDeclineSensitive = { appState.lookupController.declineSensitiveLookup() },
             onDismiss = { appState.dismissPopup() }
         )
     }
@@ -216,6 +215,8 @@ private fun PopupContent(
     onUndo: () -> Unit,
     onOpenInMain: (Long?) -> Unit,
     onOpenSettings: () -> Unit,
+    onConfirmSensitive: () -> Unit,
+    onDeclineSensitive: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val c = VocaTheme.colors
@@ -252,7 +253,7 @@ private fun PopupContent(
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Kapat", tint = c.dim, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Close, contentDescription = "Kapat", tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
 
@@ -367,13 +368,30 @@ private fun PopupContent(
                                 VbButton("Tekrar dene", primary = false, onClick = onRetry)
                             }
                         }
+                        is SentenceLookupEvent.NeedsConsent -> {
+                            val s = VocaTheme.strings
+                            val kindLabel = when (sev.kind) {
+                                com.snapword.app.domain.SensitiveText.Kind.CARD -> s.sensitiveKindCard
+                                com.snapword.app.domain.SensitiveText.Kind.IBAN -> s.sensitiveKindIban
+                                com.snapword.app.domain.SensitiveText.Kind.NATIONAL_ID -> s.sensitiveKindNationalId
+                                com.snapword.app.domain.SensitiveText.Kind.EMAIL -> s.sensitiveKindEmail
+                                com.snapword.app.domain.SensitiveText.Kind.SECRET -> s.sensitiveKindSecret
+                                com.snapword.app.domain.SensitiveText.Kind.PHONE -> s.sensitiveKindPhone
+                            }
+                            Text(s.sensitiveWarningTitle, style = MaterialTheme.typography.titleSmall, color = c.accentText)
+                            Text(s.sensitiveWarningBody.replace("{kind}", kindLabel), style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                VbButton(s.sensitiveSendAnyway, primary = false, onClick = onConfirmSensitive)
+                                VbTextButton(s.actionCancel, onClick = onDeclineSensitive)
+                            }
+                        }
                         is SentenceLookupEvent.Error -> {
                             Text(sev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (!hasApiKey || sev.isConfigError) {
-                                    VbButton("Gemini anahtarı ekle", primary = true, onClick = onOpenSettings)
+                                    VbButton(VocaTheme.strings.actionAddGeminiKey, primary = true, onClick = onOpenSettings)
                                 }
-                                VbButton("Tekrar dene", primary = false, onClick = onRetry)
+                                VbButton(VocaTheme.strings.actionRetry, primary = false, onClick = onRetry)
                             }
                         }
                     }
@@ -399,7 +417,7 @@ private fun PopupContent(
                             }
                         }
                         is LookupEvent.Choices -> {
-                            Text("\"${ev.query}\" için hangisini arıyorsun?", style = MaterialTheme.typography.titleSmall, color = c.text)
+                            Text(VocaTheme.strings.popupChooseMeaning, style = MaterialTheme.typography.titleSmall, color = c.text)
                             ev.candidates.forEachIndexed { idx, hit ->
                                 Row(
                                     modifier = Modifier
@@ -422,9 +440,26 @@ private fun PopupContent(
                                 }
                             }
                         }
+                        is LookupEvent.NeedsConsent -> {
+                            val s = VocaTheme.strings
+                            val kindLabel = when (ev.kind) {
+                                com.snapword.app.domain.SensitiveText.Kind.CARD -> s.sensitiveKindCard
+                                com.snapword.app.domain.SensitiveText.Kind.IBAN -> s.sensitiveKindIban
+                                com.snapword.app.domain.SensitiveText.Kind.NATIONAL_ID -> s.sensitiveKindNationalId
+                                com.snapword.app.domain.SensitiveText.Kind.EMAIL -> s.sensitiveKindEmail
+                                com.snapword.app.domain.SensitiveText.Kind.SECRET -> s.sensitiveKindSecret
+                                com.snapword.app.domain.SensitiveText.Kind.PHONE -> s.sensitiveKindPhone
+                            }
+                            Text(s.sensitiveWarningTitle, style = MaterialTheme.typography.titleSmall, color = c.accentText)
+                            Text(s.sensitiveWarningBody.replace("{kind}", kindLabel), style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                VbButton(s.sensitiveSendAnyway, primary = false, onClick = onConfirmSensitive)
+                                VbTextButton(s.actionCancel, onClick = onDeclineSensitive)
+                            }
+                        }
                         is LookupEvent.Error -> {
                             Text(ev.message, color = c.bad, style = MaterialTheme.typography.bodyMedium)
-                            VbButton("Tekrar dene", primary = false, onClick = onRetry)
+                            VbButton(VocaTheme.strings.actionRetry, primary = false, onClick = onRetry)
                         }
                         is LookupEvent.Ready -> {
                             val entry = ev.entry
@@ -447,10 +482,10 @@ private fun PopupContent(
                                     }
                                 }
                                 IconButton(onClick = { onSpeak(entry.word) }, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim, modifier = Modifier.size(18.dp))
+                                    Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = c.dim, modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Rounded.Refresh, contentDescription = "Yenile", tint = c.dim, modifier = Modifier.size(18.dp))
+                                    Icon(VbIcons.Refresh, contentDescription = "Yenile", tint = c.dim, modifier = Modifier.size(18.dp))
                                 }
                             }
 

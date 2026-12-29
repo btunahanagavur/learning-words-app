@@ -18,10 +18,23 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resumeWithException
 
 class OkHttpTransport(
-    private val client: OkHttpClient = HttpClientFactory.client
+    private val client: OkHttpClient = HttpClientFactory.client,
+    private val allowedHosts: Set<String> = AllowedRemoteHosts.ALLOWED_HOSTS,
+    private val allowLocalHttpForTests: Boolean = false,
+    private val maxResponseBytes: Long = MAX_RESPONSE_BYTES
 ) : HttpTransport {
 
     override suspend fun execute(request: HttpRequest, timeoutMs: Long): HttpResponse {
+        try {
+            AllowedRemoteHosts.validateUrl(
+                rawUrl = request.url,
+                allowedHosts = allowedHosts,
+                allowHttpForLocalTests = allowLocalHttpForTests
+            )
+        } catch (e: IllegalArgumentException) {
+            throw NetworkException(NetworkException.Kind.OTHER, e)
+        }
+
         val builder = Request.Builder().url(request.url)
         request.headers.forEach { (k, v) -> builder.addHeader(k, v) }
         val reqBody = request.body?.let { body ->
@@ -66,12 +79,26 @@ class OkHttpTransport(
                         return
                     }
                     val result = runCatching {
-                        response.use { r -> HttpResponse(r.code, r.body?.string().orEmpty()) }
+                        response.use { r ->
+                            HttpResponse(r.code, r.boundedString(maxResponseBytes))
+                        }
                     }
                     cont.resumeWith(result)
                 }
             })
         }
+    }
+
+    private fun Response.boundedString(max: Long): String {
+        val source = body?.source() ?: return ""
+        if (source.request(max + 1)) {
+            throw IOException("Cevap çok büyük")
+        }
+        return source.buffer.readUtf8()
+    }
+
+    companion object {
+        const val MAX_RESPONSE_BYTES: Long = 1_000_000L
     }
 }
 

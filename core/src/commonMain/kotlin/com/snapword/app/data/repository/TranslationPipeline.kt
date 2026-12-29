@@ -9,6 +9,7 @@ import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.remote.suspendRunCatching
 import com.snapword.app.domain.FunctionWords
 import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.SensitiveText
 import com.snapword.app.domain.TextTokenizer
 import com.snapword.app.domain.UpsertResult
 import com.snapword.app.domain.WordEntry
@@ -46,6 +47,9 @@ sealed interface LookupEvent {
     /** Türkçe sözcüğün birden çok karşılığı var; kullanıcı seçene kadar hiçbir şey kaydedilmez. */
     data class Choices(val query: String, val candidates: List<DictHit>) : LookupEvent
 
+    /** Hassas bilgi algılandı; kullanıcı onaylamadan internete gönderilmez. */
+    data class NeedsConsent(val query: String, val kind: SensitiveText.Kind) : LookupEvent
+
     data class Error(
         val message: String,
         val isConfigError: Boolean = false,
@@ -63,6 +67,10 @@ sealed interface SentenceLookupEvent {
         val sentence: String,
         val words: List<DictHit>,
         val reason: String? = null
+    ) : SentenceLookupEvent
+    data class NeedsConsent(
+        val sentence: String,
+        val kind: SensitiveText.Kind
     ) : SentenceLookupEvent
     data class Error(
         val message: String,
@@ -118,7 +126,8 @@ class TranslationPipeline(
         autoSave: Boolean = true,
         initialTags: String = "",
         contextSentence: String = "",
-        refreshWordId: Long? = null
+        refreshWordId: Long? = null,
+        userConfirmed: Boolean = false
     ): Flow<LookupEvent> = flow {
         val clean = GeminiTranslator.sanitizeInput(rawText)
         if (clean.isEmpty()) {
@@ -126,7 +135,8 @@ class TranslationPipeline(
             return@flow
         }
 
-        val cleanContext = contextSentence.trim().take(260)
+        val rawContext = contextSentence.trim().take(260)
+        val cleanContext = if (SensitiveText.find(rawContext) != null) "" else rawContext
         val onlineAllowed = onlineEnrichmentEnabled()
         val apiKey = if (onlineAllowed) apiKeyProvider() else ""
         val useAi = onlineAllowed && apiKey.isNotBlank()
@@ -228,13 +238,39 @@ class TranslationPipeline(
                 )
                 return@flow
             } else {
+                val sensitiveKind = SensitiveText.find(clean)
+                if (sensitiveKind != null && !userConfirmed) {
+                    emit(LookupEvent.NeedsConsent(clean, sensitiveKind))
+                    return@flow
+                }
                 emit(LookupEvent.Loading(clean))
             }
         }
 
         // 3. Background online enrichment with timeout & Gemini -> FreeTranslator fallback
         val target = baselineEntry?.word ?: clean
-        val effectiveContext = baselineEntry?.contextSentence?.ifBlank { cleanContext } ?: cleanContext
+        val rawEffectiveContext = baselineEntry?.contextSentence?.ifBlank { cleanContext } ?: cleanContext
+        val effectiveContext = if (SensitiveText.find(rawEffectiveContext) != null) "" else rawEffectiveContext
+        val targetSensitiveKind = if (!userConfirmed) {
+            SensitiveText.find(target) ?: SensitiveText.find(rawEffectiveContext)
+        } else null
+        if (targetSensitiveKind != null) {
+            if (baselineEntry != null) {
+                emit(
+                    LookupEvent.Ready(
+                        entry = baselineEntry,
+                        source = baselineSource,
+                        isEnriching = false,
+                        upsertResult = initialUpsert,
+                        enrichmentNote = "Hassas bilgi algılandı (${targetSensitiveKind.label}) — çevrimiçi gönderilmedi.",
+                        skippedAutoSave = skipAutoSave
+                    )
+                )
+            } else {
+                emit(LookupEvent.NeedsConsent(clean, targetSensitiveKind))
+            }
+            return@flow
+        }
         val lockWord = baselineEntry != null || refreshWordId != null || forceRefresh
         val outcome = fetchOnline(
             target = target,
@@ -389,7 +425,7 @@ class TranslationPipeline(
         emit(LookupEvent.Error("Kayıt sırasında hata oluştu."))
     }.flowOn(ioDispatcher)
 
-    fun translateSentence(rawText: String): Flow<SentenceLookupEvent> = flow {
+    fun translateSentence(rawText: String, userConfirmed: Boolean = false): Flow<SentenceLookupEvent> = flow {
         val clean = rawText.replace(Regex("\\s+"), " ").trim()
         if (clean.isEmpty()) {
             emit(SentenceLookupEvent.Error("Çevrilecek bir mesaj bulunamadı."))
@@ -406,6 +442,18 @@ class TranslationPipeline(
         emit(SentenceLookupEvent.Loading(clean))
 
         val onlineAllowed = onlineEnrichmentEnabled()
+        val sensitiveKind = if (onlineAllowed && !userConfirmed) SensitiveText.find(clean) else null
+        if (sensitiveKind != null) {
+            // Try local offline ML Kit first without sending anything online
+            val mlHit = offlineSentenceTranslate?.let { suspendRunCatching { it.invoke(clean) }.getOrNull() }
+            if (mlHit != null && mlHit.translation.isNotBlank()) {
+                emit(SentenceLookupEvent.Ready(mlHit, LookupSource.OFFLINE_MLKIT))
+            } else {
+                emit(SentenceLookupEvent.NeedsConsent(clean, sensitiveKind))
+            }
+            return@flow
+        }
+
         val apiKey = if (onlineAllowed) apiKeyProvider() else ""
         val useAi = onlineAllowed && apiKey.isNotBlank()
         var failureReason: String? = null
@@ -616,7 +664,7 @@ class TranslationPipeline(
     }
 
     /** Manuel Ekle için "Boş alanları doldur": kullanıcının yazdığı alanları ASLA ezmez. */
-    suspend fun fillMissingFields(partial: WordEntry): WordEntry {
+    suspend fun fillMissingFields(partial: WordEntry, userConfirmed: Boolean = false): WordEntry {
         val target = partial.word.trim().ifEmpty { partial.turkish.trim() }
         if (target.isEmpty()) {
             throw LookupException("Önce İngilizce kelime veya Türkçe anlam yaz.")
@@ -629,6 +677,7 @@ class TranslationPipeline(
         }
 
         if (!onlineEnrichmentEnabled()) return working
+        if (!userConfirmed && SensitiveText.find(target) != null) return working
 
         // 2. If key fields are still blank, enrich online without overwriting user text
         val needsOnline = working.turkish.isBlank() ||

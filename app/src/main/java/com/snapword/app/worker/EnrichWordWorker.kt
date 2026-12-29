@@ -28,7 +28,7 @@ class EnrichWordWorker(
         val container = (applicationContext as SnapWordApp).container
         val prefs = container.prefs
         val repo = container.repository
-        if (!prefs.settings.value.onlineEnrichment) return Result.success()
+        if (!prefs.settings.value.effectiveOnlineEnrichment) return Result.success()
 
         val row = repo.getById(wordId) ?: return Result.success()
         if (row.enrichState == WordEntry.ENRICH_DONE) return Result.success()

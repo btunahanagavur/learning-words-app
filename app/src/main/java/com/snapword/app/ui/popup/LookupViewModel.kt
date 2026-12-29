@@ -27,13 +27,15 @@ class LookupViewModel(
     val state: StateFlow<LookupUiState> = controller.state
     val hasRequest: Boolean get() = controller.hasRequest
 
-    fun startWithText(rawText: String) = controller.startWithText(rawText)
+    fun startWithText(rawText: String, allowAutoSave: Boolean = true) = controller.startWithText(rawText, allowAutoSave = allowAutoSave)
     fun startWaitingForClipboard() = controller.startWaitingForClipboard()
     fun onClipboardResolved(text: String) = controller.onClipboardResolved(text)
     fun selectWordFromMessage(token: String) = controller.selectWordFromMessage(token)
     fun selectCandidate(word: String) = controller.selectCandidate(word)
     fun submitManualQuery(text: String) = controller.submitManualQuery(text)
     fun translateWholeMessage() = controller.translateWholeMessage()
+    fun confirmSensitiveLookup() = controller.confirmSensitiveLookup()
+    fun declineSensitiveLookup() = controller.declineSensitiveLookup()
     fun refreshCurrent() = controller.refreshCurrent()
     fun retryCurrent() = controller.retryCurrent()
     fun saveManual() = controller.saveManual()

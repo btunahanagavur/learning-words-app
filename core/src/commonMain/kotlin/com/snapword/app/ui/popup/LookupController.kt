@@ -50,6 +50,8 @@ class LookupController(
     private var sentenceJob: Job? = null
     private var manualSavedMeta: Triple<Long, Long, Boolean>? = null
     private var refreshedUnsaved: Boolean = false
+    private var currentAllowAutoSave: Boolean = true
+    private var pendingLookup: Triple<String, String, Pair<Boolean, Long?>>? = null
 
     fun openManualSearch(note: String? = null) {
         deferUnfinished()
@@ -57,6 +59,8 @@ class LookupController(
         cancelJobs()
         manualSavedMeta = null
         refreshedUnsaved = false
+        currentAllowAutoSave = true
+        pendingLookup = null
         _state.update {
             LookupUiState(
                 clipboardNote = note,
@@ -65,10 +69,12 @@ class LookupController(
         }
     }
 
-    fun startWithText(rawText: String) {
+    fun startWithText(rawText: String, allowAutoSave: Boolean = true) {
         deferUnfinished()
         hasRequest = true
-        val trimmed = rawText.trim()
+        currentAllowAutoSave = allowAutoSave
+        pendingLookup = null
+        val trimmed = rawText.trim().take(MAX_INPUT_CHARS)
         val pickable = if (TextTokenizer.shouldOfferWordPicker(trimmed)) {
             TextTokenizer.extractPickableWords(trimmed)
         } else {
@@ -92,7 +98,8 @@ class LookupController(
                 query = trimmed,
                 contextSentence = "",
                 forceRefresh = false,
-                refreshWordId = null
+                refreshWordId = null,
+                userConfirmed = false
             )
         }
     }
@@ -100,6 +107,8 @@ class LookupController(
     fun startWaitingForClipboard() {
         deferUnfinished()
         hasRequest = true
+        currentAllowAutoSave = true
+        pendingLookup = null
         cancelJobs()
         manualSavedMeta = null
         refreshedUnsaved = false
@@ -113,7 +122,7 @@ class LookupController(
 
     fun onClipboardResolved(text: String) {
         if (text.isNotBlank()) {
-            startWithText(text)
+            startWithText(text, allowAutoSave = currentAllowAutoSave)
         } else {
             _state.update { it.copy(waitingForClipboard = false) }
         }
@@ -134,7 +143,8 @@ class LookupController(
             query = token,
             contextSentence = ctx,
             forceRefresh = false,
-            refreshWordId = null
+            refreshWordId = null,
+            userConfirmed = false
         )
     }
 
@@ -146,18 +156,19 @@ class LookupController(
             query = word,
             contextSentence = "",
             forceRefresh = false,
-            refreshWordId = null
+            refreshWordId = null,
+            userConfirmed = false
         )
     }
 
     fun submitManualQuery(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
-        startWithText(clean)
+        startWithText(clean, allowAutoSave = true)
     }
 
-    fun translateWholeMessage() {
-        val raw = _state.value.rawInput.trim()
+    fun translateWholeMessage(userConfirmed: Boolean = false) {
+        val raw = _state.value.rawInput.trim().take(MAX_INPUT_CHARS)
         if (raw.isEmpty()) return
         deferUnfinished()
         lookupJob?.cancel()
@@ -176,8 +187,56 @@ class LookupController(
             )
         }
         sentenceJob = scope.launch {
-            pipeline.translateSentence(raw).collect { ev ->
+            pipeline.translateSentence(raw, userConfirmed = userConfirmed).collect { ev ->
                 _state.update { it.copy(sentenceEvent = ev) }
+            }
+        }
+    }
+
+    fun confirmSensitiveLookup() {
+        val s = _state.value
+        if (s.sentenceMode && s.sentenceEvent is SentenceLookupEvent.NeedsConsent) {
+            translateWholeMessage(userConfirmed = true)
+            return
+        }
+        if (s.event is LookupEvent.NeedsConsent) {
+            val pending = pendingLookup
+            val q = pending?.first ?: s.activeQuery.trim()
+            val ctx = pending?.second.orEmpty()
+            val force = pending?.third?.first ?: false
+            val refreshId = pending?.third?.second
+            if (q.isNotEmpty()) {
+                launchLookup(
+                    query = q,
+                    contextSentence = ctx,
+                    forceRefresh = force,
+                    refreshWordId = refreshId,
+                    userConfirmed = true
+                )
+            }
+        }
+    }
+
+    fun declineSensitiveLookup() {
+        pendingLookup = null
+        val s = _state.value
+        if (s.sentenceMode && s.sentenceEvent is SentenceLookupEvent.NeedsConsent) {
+            _state.update {
+                it.copy(
+                    sentenceEvent = SentenceLookupEvent.Error(
+                        message = "Hassas bilgi çevrimiçi gönderilmedi.",
+                        isNetworkOffline = true
+                    )
+                )
+            }
+        } else if (s.event is LookupEvent.NeedsConsent) {
+            _state.update {
+                it.copy(
+                    event = LookupEvent.Error(
+                        message = "Hassas bilgi çevrimiçi gönderilmedi.",
+                        isNetworkOffline = true
+                    )
+                )
             }
         }
     }
@@ -192,13 +251,14 @@ class LookupController(
         val ready = s.event as? LookupEvent.Ready
         val targetWord = ready?.entry?.word?.takeIf { it.isNotBlank() } ?: s.activeQuery
         val candidateId = s.lastUpsert?.id?.takeIf { it > 0L } ?: ready?.entry?.id?.takeIf { it > 0L }
-        val refreshWordId = candidateId?.takeIf { autoSaveProvider() || s.savedManually }
+        val refreshWordId = candidateId?.takeIf { (currentAllowAutoSave && autoSaveProvider()) || s.savedManually }
         if (targetWord.isBlank()) return
         launchLookup(
             query = targetWord,
             contextSentence = ready?.entry?.contextSentence.orEmpty(),
             forceRefresh = true,
-            refreshWordId = refreshWordId
+            refreshWordId = refreshWordId,
+            userConfirmed = false
         )
     }
 
@@ -215,7 +275,8 @@ class LookupController(
             query = q,
             contextSentence = ctx,
             forceRefresh = false,
-            refreshWordId = null
+            refreshWordId = null,
+            userConfirmed = false
         )
     }
 
@@ -288,7 +349,8 @@ class LookupController(
         query: String,
         contextSentence: String,
         forceRefresh: Boolean,
-        refreshWordId: Long?
+        refreshWordId: Long?,
+        userConfirmed: Boolean
     ) {
         if (!forceRefresh) {
             deferUnfinished()
@@ -297,7 +359,8 @@ class LookupController(
         lookupJob?.cancel()
         manualSavedMeta = null
         refreshedUnsaved = false
-        val autoSave = autoSaveProvider()
+        pendingLookup = Triple(query, contextSentence, forceRefresh to refreshWordId)
+        val autoSave = currentAllowAutoSave && autoSaveProvider()
         _state.update {
             if (before != null) {
                 it.copy(
@@ -322,7 +385,8 @@ class LookupController(
                 forceRefresh = forceRefresh,
                 autoSave = autoSave,
                 contextSentence = contextSentence,
-                refreshWordId = refreshWordId
+                refreshWordId = refreshWordId,
+                userConfirmed = userConfirmed
             ).collect { incoming ->
                 if (_state.value.undone && incoming is LookupEvent.Ready) return@collect
                 if (before != null && incoming is LookupEvent.Loading) return@collect
@@ -337,6 +401,9 @@ class LookupController(
                         )
                     }
                     return@collect
+                }
+                if (incoming !is LookupEvent.NeedsConsent && incoming !is LookupEvent.Loading) {
+                    pendingLookup = null
                 }
                 if (forceRefresh && refreshWordId == null && incoming is LookupEvent.Ready && !incoming.isEnriching) {
                     refreshedUnsaved = true
@@ -382,5 +449,9 @@ class LookupController(
         lookupJob = null
         sentenceJob?.cancel()
         sentenceJob = null
+    }
+
+    companion object {
+        const val MAX_INPUT_CHARS = 5_000
     }
 }

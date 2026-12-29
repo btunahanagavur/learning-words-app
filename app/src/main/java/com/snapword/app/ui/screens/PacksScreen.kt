@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -26,9 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -72,9 +70,11 @@ import com.snapword.app.domain.PackSummary
 import com.snapword.app.domain.PackTextParser
 import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.SensitiveText
 import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordListSplitter
+import com.snapword.app.domain.readAtMost
 import com.snapword.app.ui.components.VbButton
 import com.snapword.app.ui.components.VbChoicePill
 import com.snapword.app.ui.components.VbDialog
@@ -103,6 +103,7 @@ fun PacksScreen(
     onShowMessage: (String) -> Unit
 ) {
     val c = SnapTheme.colors
+    val s = SnapTheme.strings
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settings by prefs.settings.collectAsStateWithLifecycle()
@@ -145,6 +146,9 @@ fun PacksScreen(
                     val file = BackupManager.parseVocaboltFile(decoded)
                     when (file) {
                         is VocaboltFile.PackFile -> {
+                            if (file.truncatedFieldCount > 0) {
+                                onShowMessage(s.backupTruncatedNote.replace("{count}", file.truncatedFieldCount.toString()))
+                            }
                             val existing = packRepository.findPackByName(file.name)
                             if (existing != null) {
                                 duplicateDialog = existing to file
@@ -164,7 +168,10 @@ fun PacksScreen(
                             val stats = wordRepository.importBackup(file.backup)
                             val pCount = packRepository.importPacksFromBackup(file.backup.packs)
                             val pSuffix = if (pCount > 0) ", $pCount paket" else ""
-                            onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$pSuffix.")
+                            val truncSuffix = if (file.backup.truncatedFieldCount > 0) {
+                                " " + s.backupTruncatedNote.replace("{count}", file.backup.truncatedFieldCount.toString())
+                            } else ""
+                            onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$pSuffix.$truncSuffix")
                         }
                     }
                 } else {
@@ -182,7 +189,13 @@ fun PacksScreen(
         scope.launch {
             runCatching {
                 val bytes = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    val displayName = uri.lastPathSegment?.substringAfterLast('/') ?: "liste.txt"
+                    val maxBytes = if (displayName.endsWith(".vocabolt", true) || displayName.endsWith(".json", true)) {
+                        BackupManager.MAX_BACKUP_BYTES
+                    } else {
+                        PackTextParser.MAX_FILE_BYTES
+                    }
+                    context.contentResolver.openInputStream(uri)?.use { it.readAtMost(maxBytes) }
                         ?: throw IllegalStateException("Dosya okunamadı.")
                 }
                 val displayName = uri.lastPathSegment?.substringAfterLast('/') ?: "liste.txt"
@@ -210,6 +223,9 @@ fun PacksScreen(
     LaunchedEffect(pendingPackFile) {
         val pf = pendingPackFile ?: return@LaunchedEffect
         onConsumePendingPackFile()
+        if (pf.truncatedFieldCount > 0) {
+            onShowMessage(s.backupTruncatedNote.replace("{count}", pf.truncatedFieldCount.toString()))
+        }
         val existing = packRepository.findPackByName(pf.name)
         if (existing != null) {
             duplicateDialog = existing to pf
@@ -239,13 +255,13 @@ fun PacksScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Paketler",
+                    s.packsTitle,
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     color = c.text
                 )
                 Spacer(Modifier.weight(1f))
-                VbTextButton("Ayarlar", onClick = onOpenSettings, accent = false)
-                VbButton("Paket ekle", primary = true, onClick = {
+                VbTextButton(s.tabSettings, onClick = onOpenSettings, accent = false)
+                VbButton(s.packsAdd, primary = true, onClick = {
                     pasteTargetPackId = null
                     showAddChooser = true
                 })
@@ -258,11 +274,11 @@ fun PacksScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            "Kendi kelime listeni ekle, burada ayrı çalış.",
+                            s.packsEmpty,
                             style = MaterialTheme.typography.bodyLarge,
                             color = c.dim
                         )
-                        VbButton("Paket ekle", primary = true, onClick = {
+                        VbButton(s.packsAdd, primary = true, onClick = {
                             pasteTargetPackId = null
                             showAddChooser = true
                         })
@@ -323,14 +339,14 @@ fun PacksScreen(
 
     if (showAddChooser) {
         VbDialog(
-            title = if (pasteTargetPackId == null) "Paket ekle" else "Kelime ekle",
+            title = if (pasteTargetPackId == null) s.packsAdd else s.packsAddWords,
             onDismiss = { showAddChooser = false },
-            confirmText = "Kapat",
+            confirmText = s.actionClose,
             onConfirm = { showAddChooser = false }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 VbButton(
-                    text = "Dosya aç (.vocabolt, .json, .csv, .txt)",
+                    text = "${s.actionOpenFile} (.vocabolt, .json, .csv, .txt)",
                     primary = true,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -339,7 +355,7 @@ fun PacksScreen(
                     }
                 )
                 VbButton(
-                    text = "Metin yapıştır",
+                    text = s.packsPaste,
                     primary = false,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -354,7 +370,7 @@ fun PacksScreen(
 
     if (showPasteModal) {
         VbDialog(
-            title = if (pasteTargetPackId == null) "Liste yapıştır" else "Pakete kelime yapıştır",
+            title = if (pasteTargetPackId == null) s.packsPaste else s.packsAddWords,
             onDismiss = { showPasteModal = false },
             confirmText = "Önizle",
             onConfirm = {
@@ -382,7 +398,7 @@ fun PacksScreen(
                             color = c.text,
                             modifier = Modifier.weight(1f)
                         )
-                        VbTextButton("Kopyala", accent = true, onClick = {
+                        VbTextButton(s.actionCopy, accent = true, onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("Örnek biçim", PackTextParser.EXAMPLE_FORMAT))
                             onShowMessage("Örnek biçim kopyalandı.")
@@ -446,6 +462,13 @@ fun PacksScreen(
                         color = c.bad
                     )
                 }
+                if (currentPreview.truncatedFieldCount > 0) {
+                    Text(
+                        s.backupTruncatedNote.replace("{count}", currentPreview.truncatedFieldCount.toString()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.bad
+                    )
+                }
                 val sug = splitterSuggestion
                 if (sug != null) {
                     Row(
@@ -481,17 +504,25 @@ fun PacksScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        if (settings.hasApiKey) {
+                        if (settings.hasApiKey && settings.effectiveOnlineEnrichment) {
                             VbButton(
                                 text = if (fillingGemini) "Dolduruluyor…" else "Eksikleri doldur (Gemini)",
                                 primary = false,
                                 enabled = !fillingGemini,
                                 onClick = {
+                                    val missingWords = currentPreview.items.filter { it.meaning.isBlank() }.map { it.word }
+                                    val (sensitiveWords, safeWords) = missingWords.partition { SensitiveText.find(it) != null }
+                                    if (safeWords.isEmpty()) {
+                                        onShowMessage(s.sensitiveSkippedNote)
+                                        return@VbButton
+                                    }
+                                    if (sensitiveWords.isNotEmpty()) {
+                                        onShowMessage("${s.sensitiveSkippedNote} (${sensitiveWords.size})")
+                                    }
                                     fillingGemini = true
                                     scope.launch {
                                         runCatching {
-                                            val missingWords = currentPreview.items.filter { it.meaning.isBlank() }.map { it.word }
-                                            GeminiTranslator.translateBatch(missingWords, prefs.getApiKey(), prefs.getModel())
+                                            GeminiTranslator.translateBatch(safeWords, prefs.getApiKey(), prefs.getModel())
                                         }.onSuccess { map ->
                                             val updated = currentPreview.items.map { item ->
                                                 if (item.meaning.isNotBlank()) item
@@ -516,8 +547,19 @@ fun PacksScreen(
                                     }
                                 }
                             )
+                        } else if (settings.hasApiKey) {
+                            Text(
+                                "${s.settingsOnlineEnrichment} kapalı.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.dim,
+                                modifier = Modifier.weight(1f)
+                            )
+                            VbTextButton(s.tabSettings, accent = true, onClick = {
+                                previewData = null
+                                onOpenSettings()
+                            })
                         } else {
-                            VbTextButton("Gemini anahtarı ekle", accent = true, onClick = {
+                            VbTextButton(s.actionAddGeminiKey, accent = true, onClick = {
                                 previewData = null
                                 onOpenSettings()
                             })
@@ -551,9 +593,9 @@ fun PacksScreen(
     if (dup != null) {
         val (existingPack, incoming) = dup
         VbDialog(
-            title = "Aynı paket zaten var",
+            title = s.packsDuplicateTitle,
             onDismiss = { duplicateDialog = null },
-            confirmText = "Güncelle",
+            confirmText = s.packsDuplicateUpdate,
             onConfirm = {
                 duplicateDialog = null
                 scope.launch {
@@ -569,7 +611,7 @@ fun PacksScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.dim
                 )
-                VbButton("Ayrı paket olarak ekle", primary = false, onClick = {
+                VbButton(s.packsDuplicateSeparate, primary = false, onClick = {
                     duplicateDialog = null
                     scope.launch {
                         val built = withContext(Dispatchers.IO) {
@@ -590,6 +632,7 @@ fun PacksScreen(
 @Composable
 private fun PreviewItemRow(item: PackPreviewItem, onRemove: () -> Unit) {
     val c = SnapTheme.colors
+    val s = SnapTheme.strings
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -603,8 +646,8 @@ private fun PreviewItemRow(item: PackPreviewItem, onRemove: () -> Unit) {
             Text(
                 when {
                     item.meaning.isNotBlank() -> item.meaning
-                    item.suspectJoined -> "Bitişik yazılmış olabilir"
-                    else -> "Anlam yok"
+                    item.suspectJoined -> s.packsSuspectJoined
+                    else -> s.packsMissingMeaning
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (item.meaning.isNotBlank()) c.dim else c.bad,
@@ -674,6 +717,7 @@ private fun PackDetailView(
     onShowMessage: (String) -> Unit
 ) {
     val c = SnapTheme.colors
+    val s = SnapTheme.strings
     val scope = rememberCoroutineScope()
     val words by remember(summary.pack.id) { packRepository.observePackWords(summary.pack.id) }
         .collectAsStateWithLifecycle(emptyList())
@@ -699,7 +743,7 @@ private fun PackDetailView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri", tint = c.text)
+                Icon(VbIcons.ArrowBack, contentDescription = s.actionBack, tint = c.text)
             }
             Text(
                 summary.pack.name,
@@ -711,22 +755,22 @@ private fun PackDetailView(
             )
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreHoriz, contentDescription = "Menü", tint = c.text)
+                    Icon(VbIcons.MoreHoriz, contentDescription = "Menü", tint = c.text)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(text = { Text("Yeniden adlandır") }, onClick = {
+                    DropdownMenuItem(text = { Text(s.packsRename) }, onClick = {
                         menuOpen = false; renameInput = summary.pack.name; renameOpen = true
                     })
-                    DropdownMenuItem(text = { Text("Kelime ekle") }, onClick = {
+                    DropdownMenuItem(text = { Text(s.packsAddWords) }, onClick = {
                         menuOpen = false; onAddWords()
                     })
-                    DropdownMenuItem(text = { Text("Paylaş (.vocabolt)") }, onClick = {
+                    DropdownMenuItem(text = { Text(s.packsShare) }, onClick = {
                         menuOpen = false; onShare()
                     })
-                    DropdownMenuItem(text = { Text("İlerlemeyi sıfırla") }, onClick = {
+                    DropdownMenuItem(text = { Text(s.packsReset) }, onClick = {
                         menuOpen = false; resetConfirm = true
                     })
-                    DropdownMenuItem(text = { Text("Sil", color = c.bad) }, onClick = {
+                    DropdownMenuItem(text = { Text(s.actionDelete, color = c.bad) }, onClick = {
                         menuOpen = false; deleteConfirm = true
                     })
                 }
@@ -738,14 +782,14 @@ private fun PackDetailView(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
         ) {
-            listOf(10 to "10", 20 to "20", 0 to "Tümü").forEach { (value, label) ->
+            listOf(10 to "10", 20 to "20", 0 to s.packsAllRound).forEach { (value, label) ->
                 VbChoicePill(text = label, selected = roundSize == value, onClick = { onRoundSizeChange(value) })
             }
             Spacer(Modifier.weight(1f))
             if (hasDueOrNew) {
-                VbButton("Çalışmaya başla", primary = true, onClick = { onStartStudy(false) })
+                VbButton(s.actionStartStudy, primary = true, onClick = { onStartStudy(false) })
             } else if (words.isNotEmpty()) {
-                VbButton("Yine de çalış", primary = false, onClick = { onStartStudy(true) })
+                VbButton(s.actionPracticeAnyway, primary = false, onClick = { onStartStudy(true) })
             }
         }
 
@@ -761,7 +805,7 @@ private fun PackDetailView(
             ) {
                 Text("${selectedIds.size} seçili", color = c.text, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.weight(1f))
-                VbButton("Deftere ekle", primary = true, onClick = {
+                VbButton(s.actionAddToNotebook, primary = true, onClick = {
                     val picked = words.filter { it.id in selectedIds }
                     selectedIds = emptySet()
                     scope.launch {
@@ -769,14 +813,14 @@ private fun PackDetailView(
                         onShowMessage("$added kelime deftere eklendi.")
                     }
                 })
-                VbTextButton("Temizle", onClick = { selectedIds = emptySet() })
+                VbTextButton(s.actionClear, onClick = { selectedIds = emptySet() })
             }
         }
 
         VbSearchField(
             value = query,
             onValueChange = { query = it },
-            placeholder = "Pakette ara…",
+            placeholder = s.packsSearchPlaceholder,
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
         )
 

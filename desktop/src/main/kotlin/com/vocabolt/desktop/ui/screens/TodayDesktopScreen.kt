@@ -1,5 +1,6 @@
 package com.vocabolt.desktop.ui.screens
 
+import com.vocabolt.desktop.ui.components.VbIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,9 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -444,7 +442,7 @@ private fun DesktopSessionPane(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 IconButton(onClick = { appState.exitDailySession() }) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Çık", tint = c.dim)
+                    Icon(VbIcons.ArrowBack, contentDescription = "Çık", tint = c.dim)
                 }
                 val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
                 LinearProgressIndicator(
@@ -553,7 +551,7 @@ private fun DesktopQuestionBody(
             )
             if (question.kind == QuestionKind.MEANING_CHOICE || answered) {
                 IconButton(onClick = { onSpeak(entry.word) }) {
-                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
+                    Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
                 }
             }
         }

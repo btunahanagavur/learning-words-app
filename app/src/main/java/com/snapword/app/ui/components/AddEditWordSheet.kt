@@ -1,5 +1,6 @@
 package com.snapword.app.ui.components
 
+import com.snapword.app.ui.components.VbIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,16 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -92,6 +83,7 @@ fun AddEditWordSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val colors = SnapTheme.colors
+    val s = SnapTheme.strings
 
     // Existing word opens in Detail View first; tapping "Düzenle" flips to edit form
     var showDetailMode by rememberSaveable(editingWord?.id) { mutableStateOf(isExisting) }
@@ -185,6 +177,10 @@ fun AddEditWordSheet(
                         choices = event
                         previewEnriching = false
                     }
+                    is LookupEvent.NeedsConsent -> {
+                        quickError = s.sensitiveSkippedNote
+                        previewEnriching = false
+                    }
                     is LookupEvent.Error -> {
                         quickError = event.message
                         previewEnriching = false
@@ -236,7 +232,7 @@ fun AddEditWordSheet(
                     style = MaterialTheme.typography.headlineSmall
                 )
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                    Icon(VbIcons.Close, contentDescription = "Kapat")
                 }
             }
 
@@ -282,7 +278,7 @@ fun AddEditWordSheet(
                         onClick = { showDetailMode = false },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(VbIcons.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("Düzenle")
                     }
                     TactileButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
@@ -300,7 +296,7 @@ fun AddEditWordSheet(
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Icon(
-                            Icons.Rounded.DeleteOutline,
+                            VbIcons.DeleteOutline,
                             contentDescription = null,
                             tint = colors.dangerRed,
                             modifier = Modifier.size(18.dp)
@@ -371,7 +367,7 @@ fun AddEditWordSheet(
                                     },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(VbIcons.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Text("Geri Al")
                                 }
                             } else if (previewUndone) {
@@ -388,7 +384,7 @@ fun AddEditWordSheet(
                                     },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(VbIcons.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Text("Tekrar Kaydet")
                                 }
                             }
@@ -410,7 +406,7 @@ fun AddEditWordSheet(
                                 },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(VbIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Text("Yeni Kelime")
                             }
                         }
@@ -430,11 +426,11 @@ fun AddEditWordSheet(
                             },
                             label = { Text("İngilizce veya Türkçe kelime") },
                             placeholder = { Text("Örn: resilient, give up, kitap...") },
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            leadingIcon = { Icon(VbIcons.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (quickQuery.isNotEmpty()) {
                                     IconButton(onClick = { quickQuery = ""; choices = null }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Temizle")
+                                        Icon(VbIcons.Close, contentDescription = "Temizle")
                                     }
                                 }
                             },
@@ -500,7 +496,7 @@ fun AddEditWordSheet(
                                                 }
                                             ) {
                                                 Icon(
-                                                    Icons.Rounded.Edit,
+                                                    VbIcons.Edit,
                                                     contentDescription = "Düzenleyerek ekle",
                                                     tint = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier.size(18.dp)
@@ -756,7 +752,7 @@ fun AddEditWordSheet(
                         enabled = !manualBusy,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(VbIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(if (isExisting) "Değişiklikleri Kaydet" else "Defterime Kaydet")
                     }
 
@@ -771,7 +767,7 @@ fun AddEditWordSheet(
                             modifier = Modifier.align(Alignment.CenterHorizontally)
                         ) {
                             Icon(
-                                Icons.Rounded.DeleteOutline,
+                                VbIcons.DeleteOutline,
                                 contentDescription = null,
                                 tint = colors.dangerRed,
                                 modifier = Modifier.size(18.dp)
@@ -827,7 +823,7 @@ private fun WordPreviewCard(
             }
             IconButton(onClick = { onSpeak(entry.word) }) {
                 Icon(
-                    Icons.AutoMirrored.Rounded.VolumeUp,
+                    VbIcons.VolumeUp,
                     contentDescription = "Seslendir",
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -910,7 +906,7 @@ private fun WordPreviewCard(
                             }
                             IconButton(onClick = { onSpeak(ex.en) }, modifier = Modifier.size(32.dp)) {
                                 Icon(
-                                    Icons.AutoMirrored.Rounded.VolumeUp,
+                                    VbIcons.VolumeUp,
                                     contentDescription = "Örneği seslendir",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)

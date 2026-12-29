@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,9 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -94,7 +92,7 @@ fun DailySessionScreen(
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { leave() }) {
-                Icon(Icons.Rounded.Close, contentDescription = "Oturumu kapat")
+                Icon(VbIcons.Close, contentDescription = "Oturumu kapat")
             }
             val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
             LinearProgressIndicator(
@@ -173,7 +171,7 @@ private fun ColumnScope.QuestionBody(
                 )
                 if (showsWord) {
                     IconButton(onClick = { onSpeak(entry.word) }) {
-                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+                        Icon(VbIcons.VolumeUp, contentDescription = "Seslendir")
                     }
                 }
             }
@@ -276,7 +274,7 @@ private fun Feedback(state: DailySessionUiState, question: Question, onSpeak: (S
                 modifier = Modifier.weight(1f)
             )
             IconButton(onClick = { onSpeak(entry.word) }) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir")
+                Icon(VbIcons.VolumeUp, contentDescription = "Seslendir")
             }
         }
         val cloze = question.cloze

@@ -20,7 +20,9 @@ import kotlin.math.roundToInt
 class DesktopSpeaker(
     private val speechRateProvider: () -> Float,
     private val onError: (String) -> Unit = {},
-    private val isWindows: () -> Boolean = DesktopPaths::isWindows
+    private val isWindows: () -> Boolean = DesktopPaths::isWindows,
+    private val powershellPath: String = defaultPowerShellPath(),
+    private val readyTimeoutMs: Long = DEFAULT_READY_TIMEOUT_MS
 ) {
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
@@ -103,38 +105,57 @@ class DesktopSpeaker(
         executor.shutdownNow()
     }
 
+    internal fun startProcessWithTimeout(command: List<String>): BufferedWriter? {
+        resetWorker()
+        val pb = ProcessBuilder(command)
+        pb.redirectError(ProcessBuilder.Redirect.DISCARD)
+        val proc = pb.start()
+        val outWriter = BufferedWriter(OutputStreamWriter(proc.outputStream, Charsets.UTF_8))
+        val inReader = BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8))
+
+        val readerExec = Executors.newSingleThreadExecutor { r ->
+            Thread(r, "vocabolt-tts-ready").apply { isDaemon = true }
+        }
+        val ready = try {
+            val fut = readerExec.submit<String?> { runCatching { inReader.readLine() }.getOrNull() }
+            runCatching { fut.get(readyTimeoutMs, TimeUnit.MILLISECONDS) }.getOrNull()
+        } finally {
+            readerExec.shutdownNow()
+        }
+
+        if (ready == "READY") {
+            process = proc
+            writer = outWriter
+            return outWriter
+        }
+        runCatching { proc.descendants().forEach { it.destroyForcibly() } }
+        runCatching { proc.destroyForcibly() }
+        val exitCode = runCatching {
+            if (proc.waitFor(500, TimeUnit.MILLISECONDS)) proc.exitValue() else -1
+        }.getOrDefault(-1)
+        runCatching { outWriter.close() }
+        runCatching { proc.inputStream.close() }
+        if (exitCode == EXIT_NO_ENGLISH_VOICE) {
+            onError(NO_ENGLISH_VOICE_MESSAGE)
+        }
+        return null
+    }
+
     private fun ensureWorkerStarted(): BufferedWriter? {
         val existing = process
         val existingWriter = writer
         if (existing != null && existing.isAlive && existingWriter != null) {
             return existingWriter
         }
-        resetWorker()
-        val pb = ProcessBuilder(
-            "powershell.exe",
-            "-NoProfile",
-            "-NonInteractive",
-            "-WindowStyle", "Hidden",
-            "-Command", CONSTANT_PS_SCRIPT
+        return startProcessWithTimeout(
+            listOf(
+                powershellPath,
+                "-NoProfile",
+                "-NonInteractive",
+                "-WindowStyle", "Hidden",
+                "-Command", CONSTANT_PS_SCRIPT
+            )
         )
-        pb.redirectError(ProcessBuilder.Redirect.DISCARD)
-        val proc = pb.start()
-        val outWriter = BufferedWriter(OutputStreamWriter(proc.outputStream, Charsets.UTF_8))
-        val inReader = BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8))
-
-        val ready = inReader.readLine()
-        if (ready == "READY") {
-            process = proc
-            writer = outWriter
-            return outWriter
-        }
-        val exitCode = runCatching { proc.waitFor() }.getOrDefault(-1)
-        runCatching { outWriter.close() }
-        runCatching { inReader.close() }
-        if (exitCode == EXIT_NO_ENGLISH_VOICE) {
-            onError(NO_ENGLISH_VOICE_MESSAGE)
-        }
-        return null
     }
 
     private fun resetWorker() {
@@ -148,8 +169,18 @@ class DesktopSpeaker(
 
     companion object {
         const val EXIT_NO_ENGLISH_VOICE = 3
+        const val DEFAULT_READY_TIMEOUT_MS = 5_000L
         const val NO_ENGLISH_VOICE_MESSAGE =
             "İngilizce ses yüklü değil. Windows Ayarları → Zaman ve Dil → Konuşma bölümünden ekle."
+
+        internal fun defaultPowerShellPath(systemRoot: String? = System.getenv("SystemRoot")): String =
+            java.nio.file.Path.of(
+                systemRoot?.takeIf { it.isNotBlank() } ?: "C:\\Windows",
+                "System32",
+                "WindowsPowerShell",
+                "v1.0",
+                "powershell.exe"
+            ).toString()
 
         // Kullanıcı metni yalnızca stdin'den okunur; komut enjeksiyonu riski yoktur.
         internal val CONSTANT_PS_SCRIPT = """

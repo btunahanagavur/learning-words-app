@@ -1,34 +1,63 @@
-name: Build Windows PC Installer
+name: Windows Desktop CI & Release
 
 on:
-  push:
-    branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  push:
+    branches: [ main, master ]
+    tags: [ 'pc-v*' ]
   workflow_dispatch:
+    inputs:
+      yayinla:
+        description: 'Windows EXE paketle ve yayınla'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: windows-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-windows:
+  test-windows:
     runs-on: windows-latest
-    permissions:
-      contents: write
-
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      - name: Run Core & Desktop Unit Tests
+        run: .\gradlew.bat :core:jvmTest :desktop:test --stacktrace
+
+  release-windows:
+    needs: test-windows
+    runs-on: windows-latest
+    if: startsWith(github.ref, 'refs/tags/pc-v') || (github.event_name == 'workflow_dispatch' && inputs.yayinla == true)
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Ensure WiX Toolset v3 is available
         shell: pwsh
@@ -55,17 +84,27 @@ jobs:
             }
           }
 
-      - name: Run Core & Desktop Unit Tests
-        run: .\gradlew.bat :core:jvmTest :desktop:test --stacktrace
-
-      - name: Build Packaged App & Windows Installers (MSI + EXE)
-        shell: pwsh
-        run: .\gradlew.bat :desktop:suggestRuntimeModules :desktop:createDistributable :desktop:packageMsi :desktop:packageExe "-PdesktopVersion=1.0.${{ github.run_number }}" --stacktrace
-
-      - name: Run Packaged Runtime Smoke Test
+      - name: Resolve Release Version
         shell: pwsh
         run: |
-          $exe = Resolve-Path "desktop\build\compose\binaries\main\app\VocaBolt\VocaBolt.exe"
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $tag = "${{ github.ref_name }}"
+            $ver = $tag -replace '^pc-v', ''
+          } else {
+            $ver = "1.0.${{ github.run_number }}"
+            $tag = "pc-v$ver"
+          }
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RELEASE_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build ProGuard Release Distributable & Single EXE Installer
+        shell: pwsh
+        run: .\gradlew.bat :desktop:suggestRuntimeModules :desktop:createReleaseDistributable :desktop:packageReleaseExe "-PdesktopVersion=$env:RELEASE_VERSION" --stacktrace
+
+      - name: Run Packaged Runtime Smoke Test & Verify Bundled Native DLLs
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "desktop\build\compose\binaries\main-release\app\VocaBolt\VocaBolt.exe"
           $smokeOut = Join-Path $env:RUNNER_TEMP "vocabolt-smoke.txt"
           Remove-Item $smokeOut -Force -ErrorAction SilentlyContinue
           $proc = Start-Process -FilePath $exe.Path -ArgumentList "--smoke-test", "--smoke-test-out", $smokeOut -Wait -PassThru
@@ -78,42 +117,122 @@ jobs:
           if ($proc.ExitCode -ne 0) { throw "Smoke test exited with code $($proc.ExitCode)" }
           if ($out -notmatch "SMOKE_TEST_OK") { throw "Smoke test did not print SMOKE_TEST_OK" }
 
-      - name: Stage Installer Files
+          $appRoot = "desktop\build\compose\binaries\main-release\app\VocaBolt\app"
+          foreach ($dll in @("resources\native\sqlitejdbc.dll", "resources\native\jnidispatch.dll")) {
+            $dllPath = Join-Path $appRoot $dll
+            if (-not (Test-Path $dllPath)) {
+              $alt = Get-ChildItem -Path $appRoot -Recurse -Filter (Split-Path $dll -Leaf) | Select-Object -First 1
+              if (-not $alt) { throw "Missing bundled Windows DLL: $dll" }
+              Write-Host "Found bundled DLL at $($alt.FullName)"
+            } else {
+              Write-Host "Verified bundled DLL: $dllPath"
+            }
+          }
+
+      - name: Scan Packaged App for Secrets
         shell: pwsh
         run: |
-          $ver = "1.0.${{ github.run_number }}"
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $msi = Get-ChildItem "desktop\build\compose\binaries\main\msi\*.msi" | Select-Object -First 1
-          $exe = Get-ChildItem "desktop\build\compose\binaries\main\exe\*.exe" | Select-Object -First 1
-          if (-not $msi) { throw "No MSI installer found" }
-          if (-not $exe) { throw "No EXE installer found" }
-          Copy-Item $msi.FullName "dist\VocaBolt-PC-$ver.msi"
-          Copy-Item $exe.FullName "dist\VocaBolt-PC-$ver.exe"
-          Get-ChildItem dist
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $patterns = @(
+            @{ Name = 'Google API Key'; Regex = 'AIza[0-9A-Za-z_-]{30,}' },
+            @{ Name = 'Private Key'; Regex = '-----BEGIN [A-Z ]*PRIVATE KEY' }
+          )
+          $appDir = "desktop\build\compose\binaries\main-release\app\VocaBolt\app"
+          $hits = @()
+          Get-ChildItem -Path $appDir -Recurse -File | ForEach-Object {
+            $file = $_
+            if ($file.Extension -eq '.jar' -or $file.Extension -eq '.zip') {
+              $zip = [System.IO.Compression.ZipFile]::OpenRead($file.FullName)
+              try {
+                foreach ($entry in $zip.Entries) {
+                  if ($entry.Length -gt 20MB -or $entry.Length -eq 0) { continue }
+                  $stream = $entry.Open()
+                  $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::Latin1)
+                  try {
+                    $text = $reader.ReadToEnd()
+                    foreach ($p in $patterns) {
+                      if ($text -match $p.Regex) {
+                        $hits += "$($p.Name) in $($file.Name)::$($entry.FullName)"
+                      }
+                    }
+                  } finally {
+                    $reader.Dispose()
+                    $stream.Dispose()
+                  }
+                }
+              } finally {
+                $zip.Dispose()
+              }
+            } elseif ($file.Length -lt 20MB) {
+              $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
+              $text = [System.Text.Encoding]::Latin1.GetString($bytes)
+              foreach ($p in $patterns) {
+                if ($text -match $p.Regex) {
+                  $hits += "$($p.Name) in $($file.FullName)"
+                }
+              }
+            }
+          }
+          if ($hits.Count -gt 0) {
+            foreach ($h in $hits) { Write-Error "Gizli kalıp bulundu: $h" }
+            exit 1
+          }
+          Write-Host "Secret scan clean."
 
-      - name: Upload Windows Installers Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: VocaBolt-Windows-Installers
-          path: dist/*
-          if-no-files-found: error
-
-      - name: Publish GitHub Release (Windows PC)
-        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch'
+      - name: Stage Single EXE Installer, SHA-256 Sums, and Check Size Growth
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $ver = "1.0.${{ github.run_number }}"
-          $tag = "pc-v$ver"
-          $msi = "dist\VocaBolt-PC-$ver.msi"
+          $ver = $env:RELEASE_VERSION
+          $tag = $env:RELEASE_TAG
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $exe = Get-ChildItem "desktop\build\compose\binaries\main-release\exe\*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "No release EXE installer found" }
+          $dst = "dist\VocaBolt-PC-$ver.exe"
+          Copy-Item $exe.FullName $dst
+          $hash = (Get-FileHash -Path $dst -Algorithm SHA256).Hash.ToLower()
+          "$hash  VocaBolt-PC-$ver.exe" | Out-File -FilePath "dist\SHA256SUMS.txt" -Encoding ascii
+          Get-ChildItem dist
+          Get-Content dist\SHA256SUMS.txt
+
+          $curSize = (Get-Item $dst).Length
+          $prevSize = 0
+          try {
+            $rawPrev = gh api "repos/${{ github.repository }}/releases" --jq "[.[] | select(.tag_name | startswith(\"pc-v\")) | select(.tag_name != \"$tag\") | .assets[] | select(.name | endswith(\".exe\")) | .size] | first // 0"
+            if ($rawPrev) { $prevSize = [int64]$rawPrev }
+          } catch { $prevSize = 0 }
+          if ($prevSize -gt 0) {
+            $pct = ($curSize - $prevSize) * 100.0 / $prevSize
+            Write-Host ("EXE size vs previous: {0} vs {1} ({2:+0.0;-0.0;0.0}%)" -f $curSize, $prevSize, $pct)
+            if ($pct -gt 5.0) {
+              Write-Host ("::warning::Windows EXE boyutu önceki sürüme göre %{0:0.0} büyüdü ({1} -> {2} bayt)." -f $pct, $prevSize, $curSize)
+            }
+          }
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: VocaBolt-Windows-Release
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (Windows PC)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = $env:RELEASE_VERSION
+          $tag = $env:RELEASE_TAG
           $exe = "dist\VocaBolt-PC-$ver.exe"
+          $sums = "dist\SHA256SUMS.txt"
           $notes = @"
-          **Önemli:** Güncellemeden önce Ayarlar → JSON Dışa Aktar ile yedek al, dosyayı Belgeler klasörüne kaydet.
+          **Önemli:** Güncellemeden önce Ayarlar → Defterimi taşı (.vocabolt) veya JSON dışa aktar ile yedek al.
 
           **VocaBolt PC v$ver (Windows 10/11, Java kurulumu gerekmez)**
 
-          - Kurulum için ``VocaBolt-PC-$ver.exe`` veya ``VocaBolt-PC-$ver.msi`` dosyasını indirip çalıştır.
+          - Kurulum için ``VocaBolt-PC-$ver.exe`` dosyasını indirip çalıştır.
+          - Bütünlük doğrulaması için ``SHA256SUMS.txt`` dosyasını kontrol edebilirsin.
           - Kullanıcı bazlı kurulur (yönetici izni istemez).
           - Uygulama kod imzasız olduğu için Windows SmartScreen ilk açılışta uyarı gösterebilir: *"Ek bilgi"* → *"Yine de çalıştır"* diyebilirsin.
           - Tüm verilerin ``%LOCALAPPDATA%\VocaBoltData`` klasöründe saklanır; güncelleme ve kaldırma işlemlerinde silinmez.
@@ -121,7 +240,7 @@ jobs:
           "@
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $msi $exe --clobber
+            gh release upload $tag $exe $sums --clobber
           } else {
-            gh release create $tag $msi $exe --target "${{ github.sha }}" --title "VocaBolt PC v$ver (Windows)" --notes $notes
+            gh release create $tag $exe $sums --target "${{ github.sha }}" --title "VocaBolt PC v$ver (Windows)" --notes $notes
           }

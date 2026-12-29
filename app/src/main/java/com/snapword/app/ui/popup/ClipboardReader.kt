@@ -35,6 +35,12 @@ object ClipboardReader {
     fun readText(context: Context): String = runCatching {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             ?: return@runCatching ""
+        val desc = cm.primaryClipDescription
+        if (desc != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (desc.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE, false) == true) {
+                return@runCatching ""
+            }
+        }
         val clip = cm.primaryClip ?: return@runCatching ""
         if (clip.itemCount <= 0) return@runCatching ""
         val item = clip.getItemAt(0)

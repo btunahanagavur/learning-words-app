@@ -1,5 +1,6 @@
 package com.vocabolt.desktop.ui.components
 
+import com.vocabolt.desktop.ui.components.VbIcons
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -26,9 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -288,7 +286,7 @@ fun VbSearchField(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(
-            Icons.Rounded.Search,
+            VbIcons.Search,
             contentDescription = null,
             tint = if (focused) c.accentText else c.dim,
             modifier = Modifier.size(16.dp)
@@ -319,7 +317,7 @@ fun VbSearchField(
         }
         if (value.isNotEmpty()) {
             IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(22.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = "Temizle", tint = c.dim, modifier = Modifier.size(14.dp))
+                Icon(VbIcons.Close, contentDescription = "Temizle", tint = c.dim, modifier = Modifier.size(14.dp))
             }
         }
     }

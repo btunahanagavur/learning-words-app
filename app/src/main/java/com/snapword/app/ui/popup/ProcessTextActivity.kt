@@ -1,5 +1,6 @@
 package com.snapword.app.ui.popup
 
+import com.snapword.app.ui.components.VbIcons
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -31,16 +32,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -154,6 +145,8 @@ class ProcessTextActivity : ComponentActivity() {
                     onRetry = vm::retryCurrent,
                     onSaveManual = vm::saveManual,
                     onUndo = vm::undo,
+                    onConfirmSensitive = vm::confirmSensitiveLookup,
+                    onDeclineSensitive = vm::declineSensitiveLookup,
                     onOpenSettings = {
                         startActivity(
                             Intent(this, MainActivity::class.java).apply {
@@ -193,13 +186,14 @@ class ProcessTextActivity : ComponentActivity() {
             if (hasWindowFocus()) consumeClipboard()
             return
         }
+        val isExternalUntrusted = intent.action == Intent.ACTION_PROCESS_TEXT || intent.action == Intent.ACTION_SEND
         val text = when (intent.action) {
             Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
             else -> intent.getStringExtra(EXTRA_INITIAL_TEXT)
                 ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-        }.trim()
-        vm.startWithText(text)
+        }.trim().take(com.snapword.app.ui.popup.LookupController.MAX_INPUT_CHARS)
+        vm.startWithText(text, allowAutoSave = !isExternalUntrusted)
     }
 
     private fun consumeClipboard() {
@@ -228,6 +222,8 @@ private fun PopupSheetContent(
     onRetry: () -> Unit,
     onSaveManual: () -> Unit,
     onUndo: () -> Unit,
+    onConfirmSensitive: () -> Unit,
+    onDeclineSensitive: () -> Unit,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -304,7 +300,7 @@ private fun PopupSheetContent(
                                     modifier = Modifier.weight(1f)
                                 )
                                 IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                                    Icon(VbIcons.Close, contentDescription = "Kapat")
                                 }
                             }
                             FlowRow(
@@ -349,7 +345,7 @@ private fun PopupSheetContent(
                                     modifier = Modifier.weight(1f)
                                 )
                                 IconButton(onClick = onDismiss) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                                    Icon(VbIcons.Close, contentDescription = "Kapat")
                                 }
                             }
                             Text(
@@ -361,7 +357,7 @@ private fun PopupSheetContent(
                                 value = manualBoxText,
                                 onValueChange = { manualBoxText = it },
                                 placeholder = { Text("Örn: resilient, give up...") },
-                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                leadingIcon = { Icon(VbIcons.Search, contentDescription = null) },
                                 singleLine = true,
                                 shape = RoundedCornerShape(6.dp),
                                 modifier = Modifier.fillMaxWidth()
@@ -425,8 +421,29 @@ private fun PopupSheetContent(
                                             }
                                         }
                                         TactileSecondaryButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(VbIcons.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Text("Tekrar Dene")
+                                        }
+                                    }
+                                }
+                                is SentenceLookupEvent.NeedsConsent -> {
+                                    val s = SnapTheme.strings
+                                    val kindLabel = when (sev.kind) {
+                                        com.snapword.app.domain.SensitiveText.Kind.CARD -> s.sensitiveKindCard
+                                        com.snapword.app.domain.SensitiveText.Kind.IBAN -> s.sensitiveKindIban
+                                        com.snapword.app.domain.SensitiveText.Kind.NATIONAL_ID -> s.sensitiveKindNationalId
+                                        com.snapword.app.domain.SensitiveText.Kind.EMAIL -> s.sensitiveKindEmail
+                                        com.snapword.app.domain.SensitiveText.Kind.SECRET -> s.sensitiveKindSecret
+                                        com.snapword.app.domain.SensitiveText.Kind.PHONE -> s.sensitiveKindPhone
+                                    }
+                                    Text(s.sensitiveWarningTitle, style = MaterialTheme.typography.titleSmall, color = colors.streakOrange)
+                                    Text(s.sensitiveWarningBody.replace("{kind}", kindLabel), style = MaterialTheme.typography.bodyMedium)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        TactileSecondaryButton(onClick = onConfirmSensitive, modifier = Modifier.weight(1f)) {
+                                            Text(s.sensitiveSendAnyway)
+                                        }
+                                        TactileButton(onClick = onDeclineSensitive, modifier = Modifier.weight(1f)) {
+                                            Text(s.actionCancel)
                                         }
                                     }
                                 }
@@ -442,13 +459,13 @@ private fun PopupSheetContent(
                                                 onClick = onOpenSettings,
                                                 modifier = Modifier.weight(1f)
                                             ) {
-                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Icon(VbIcons.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Text(SnapTheme.strings.actionAddGeminiKey)
                                             }
                                         }
                                         TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Text("Tekrar Dene")
+                                            Icon(VbIcons.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text(SnapTheme.strings.actionRetry)
                                         }
                                     }
                                 }
@@ -534,7 +551,7 @@ private fun PopupSheetContent(
                                         Column {
                                             Text(text = state.query, style = MaterialTheme.typography.titleLarge)
                                             Text(
-                                                text = "Çevriliyor...",
+                                                text = SnapTheme.strings.popupTranslating,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -548,6 +565,28 @@ private fun PopupSheetContent(
                                     onPick = onSelectCandidate
                                 )
 
+                                is LookupEvent.NeedsConsent -> {
+                                    val s = SnapTheme.strings
+                                    val kindLabel = when (state.kind) {
+                                        com.snapword.app.domain.SensitiveText.Kind.CARD -> s.sensitiveKindCard
+                                        com.snapword.app.domain.SensitiveText.Kind.IBAN -> s.sensitiveKindIban
+                                        com.snapword.app.domain.SensitiveText.Kind.NATIONAL_ID -> s.sensitiveKindNationalId
+                                        com.snapword.app.domain.SensitiveText.Kind.EMAIL -> s.sensitiveKindEmail
+                                        com.snapword.app.domain.SensitiveText.Kind.SECRET -> s.sensitiveKindSecret
+                                        com.snapword.app.domain.SensitiveText.Kind.PHONE -> s.sensitiveKindPhone
+                                    }
+                                    Text(s.sensitiveWarningTitle, style = MaterialTheme.typography.titleSmall, color = colors.streakOrange)
+                                    Text(s.sensitiveWarningBody.replace("{kind}", kindLabel), style = MaterialTheme.typography.bodyMedium)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        TactileSecondaryButton(onClick = onConfirmSensitive, modifier = Modifier.weight(1f)) {
+                                            Text(s.sensitiveSendAnyway)
+                                        }
+                                        TactileButton(onClick = onDeclineSensitive, modifier = Modifier.weight(1f)) {
+                                            Text(s.actionCancel)
+                                        }
+                                    }
+                                }
+
                                 is LookupEvent.Error -> {
                                     Text(
                                         text = state.message,
@@ -560,12 +599,12 @@ private fun PopupSheetContent(
                                                 onClick = onOpenSettings,
                                                 modifier = Modifier.weight(1f)
                                             ) {
-                                                Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Icon(VbIcons.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Text("Ayarlar")
                                             }
                                         }
                                         TactileButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(VbIcons.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Text("Tekrar Dene")
                                         }
                                     }
@@ -654,16 +693,16 @@ private fun PopupWordDetails(
             }
         }
         IconButton(onClick = { onSpeak(entry.word) }) {
-            Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+            Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
         }
         if (canRefresh) {
             IconButton(onClick = onRefresh) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Yenile")
+                Icon(VbIcons.Refresh, contentDescription = "Yenile")
             }
         }
         if (showCloseIcon) {
             IconButton(onClick = onDismiss) {
-                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                Icon(VbIcons.Close, contentDescription = "Kapat")
             }
         }
     }
@@ -749,7 +788,7 @@ private fun PopupWordDetails(
                         }
                         IconButton(onClick = { onSpeak(ex.en) }, modifier = Modifier.size(32.dp)) {
                             Icon(
-                                Icons.AutoMirrored.Rounded.VolumeUp,
+                                VbIcons.VolumeUp,
                                 contentDescription = "Örneği seslendir",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
@@ -797,7 +836,7 @@ private fun PopupStickyFooter(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
-                        Icons.Rounded.CheckCircle,
+                        VbIcons.CheckCircle,
                         contentDescription = null,
                         tint = colors.successGreen,
                         modifier = Modifier.size(16.dp)
@@ -815,12 +854,12 @@ private fun PopupStickyFooter(
             ) {
                 if (!undone) {
                     TactileSecondaryButton(onClick = onUndo, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(VbIcons.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("Geri al")
                     }
                 } else {
                     TactileButton(onClick = onSaveManual, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(VbIcons.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("Tekrar kaydet")
                     }
                 }

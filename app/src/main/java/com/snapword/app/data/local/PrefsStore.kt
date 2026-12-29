@@ -13,7 +13,8 @@ data class AppSettings(
     val apiKeyError: Boolean = false,
     val apiKeyMemoryOnly: Boolean = false,
     val model: String = PrefsStore.DEFAULT_MODEL,
-    val onlineEnrichment: Boolean = true,
+    val onlineEnrichment: Boolean = false,
+    val onlineConsentAsked: Boolean = false,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val reminderEnabled: Boolean = false,
@@ -34,7 +35,9 @@ data class AppSettings(
     val mlKitOfflineTranslate: Boolean = false,
     val packRoundSize: Int = 10,
     val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM
-)
+) {
+    val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
+}
 
 class PrefsStore(
     context: Context,
@@ -65,7 +68,8 @@ class PrefsStore(
             apiKeyError = secretStore.hasDecryptError(),
             apiKeyMemoryOnly = secretStore.isMemoryOnly(),
             model = model,
-            onlineEnrichment = sp.getBoolean(KEY_ONLINE_ENRICHMENT, true),
+            onlineEnrichment = sp.getBoolean(KEY_ONLINE_ENRICHMENT, false),
+            onlineConsentAsked = sp.getBoolean(KEY_ONLINE_CONSENT_ASKED, false),
             autoSave = sp.getBoolean(KEY_AUTO_SAVE, true),
             autoSpeak = sp.getBoolean(KEY_AUTO_SPEAK, false),
             reminderEnabled = sp.getBoolean(KEY_REMINDER_ENABLED, false),
@@ -97,6 +101,11 @@ class PrefsStore(
         return key
     }
 
+    fun getMaskedApiKeyHint(): String {
+        val key = secretStore.getApiKey().trim()
+        return if (key.length >= 4) "••••${key.takeLast(4)}" else if (key.isNotEmpty()) "••••" else ""
+    }
+
     fun setApiKey(key: String): Boolean {
         val persisted = secretStore.setApiKey(key)
         _settings.update {
@@ -116,9 +125,20 @@ class PrefsStore(
         _settings.update { it.copy(model = clean) }
     }
 
+    fun setOnlineConsent(allow: Boolean) {
+        sp.edit()
+            .putBoolean(KEY_ONLINE_CONSENT_ASKED, true)
+            .putBoolean(KEY_ONLINE_ENRICHMENT, allow)
+            .apply()
+        _settings.update { it.copy(onlineConsentAsked = true, onlineEnrichment = allow) }
+    }
+
     fun setOnlineEnrichment(v: Boolean) {
-        sp.edit().putBoolean(KEY_ONLINE_ENRICHMENT, v).apply()
-        _settings.update { it.copy(onlineEnrichment = v) }
+        sp.edit()
+            .putBoolean(KEY_ONLINE_CONSENT_ASKED, true)
+            .putBoolean(KEY_ONLINE_ENRICHMENT, v)
+            .apply()
+        _settings.update { it.copy(onlineConsentAsked = true, onlineEnrichment = v) }
     }
 
     fun setAutoSave(v: Boolean) {
@@ -232,6 +252,7 @@ class PrefsStore(
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
         private const val KEY_ONLINE_ENRICHMENT = "online_enrichment"
+        private const val KEY_ONLINE_CONSENT_ASKED = "online_consent_asked"
         private const val KEY_AUTO_SAVE = "auto_save"
         private const val KEY_AUTO_SPEAK = "auto_speak"
         private const val KEY_REMINDER_ENABLED = "reminder_enabled"

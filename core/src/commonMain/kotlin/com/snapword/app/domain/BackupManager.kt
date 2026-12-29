@@ -59,7 +59,8 @@ data class BackupPack(
 data class ParsedBackup(
     val words: List<WordEntry>,
     val reviews: List<BackupReview> = emptyList(),
-    val packs: List<BackupPack> = emptyList()
+    val packs: List<BackupPack> = emptyList(),
+    val truncatedFieldCount: Int = 0
 )
 
 sealed interface VocaboltFile {
@@ -67,7 +68,8 @@ sealed interface VocaboltFile {
         val name: String,
         val srcLang: String,
         val dstLang: String,
-        val words: List<PackLine>
+        val words: List<PackLine>,
+        val truncatedFieldCount: Int = 0
     ) : VocaboltFile
 
     data class NotebookFile(
@@ -79,6 +81,12 @@ object BackupManager {
 
     private const val BACKUP_VERSION = 5
     private const val PACK_FORMAT_VERSION = 1
+    const val MAX_BACKUP_BYTES = 20 * 1024 * 1024
+    const val MAX_BACKUP_WORDS = 50_000
+    const val MAX_WORD_LEN = 120
+    const val MAX_MEANING_LEN = 500
+    const val MAX_EXAMPLE_LEN = 1_000
+    const val MAX_NOTE_LEN = 2_000
     const val NEWER_VERSION_ERROR = "Bu dosya daha yeni bir VocaBolt ile oluşturulmuş."
 
     private val VALID_ENRICH_STATES = setOf(
@@ -310,6 +318,8 @@ object BackupManager {
 
     /** Tek "Dosya aç" girişi: .vocabolt veya .json içeriğinden türü ve sürümü kendisi algılar. */
     fun parseVocaboltFile(raw: String, now: Long = nowMillis()): VocaboltFile {
+        val rawBytes = raw.encodeToByteArray().size
+        require(rawBytes <= MAX_BACKUP_BYTES) { "Dosya çok büyük." }
         val trimmed = raw.trim().removePrefix("\uFEFF")
         val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
             .getOrElse { throw IllegalArgumentException("Geçersiz VocaBolt dosyası.") }
@@ -323,26 +333,42 @@ object BackupManager {
 
         return when (type) {
             "pack" -> {
+                require(rawBytes <= PackTextParser.MAX_FILE_BYTES) { "Paket dosyası 5 MB sınırını aşıyor." }
                 if (version > PACK_FORMAT_VERSION) {
                     throw IllegalArgumentException(NEWER_VERSION_ERROR)
                 }
-                val name = obj.optRawString("name").ifBlank { "Paket" }
-                val srcLang = obj.optRawString("srcLang").ifBlank { "en" }
-                val dstLang = obj.optRawString("dstLang").ifBlank { "tr" }
+                var truncatedFields = 0
+                fun cap(value: String, max: Int): String {
+                    val t = value.trim()
+                    return if (t.length > max) {
+                        truncatedFields++
+                        t.take(max)
+                    } else t
+                }
+                val name = cap(obj.optRawString("name").ifBlank { "Paket" }, MAX_WORD_LEN)
+                val srcLang = obj.optRawString("srcLang").ifBlank { "en" }.take(16)
+                val dstLang = obj.optRawString("dstLang").ifBlank { "tr" }.take(16)
                 val wordsArr = obj["words"] as? JsonArray
                     ?: throw IllegalArgumentException("Paket dosyasında 'words' alanı bulunamadı.")
+                require(wordsArr.size <= PackTextParser.MAX_WORDS_PER_PACK) { "Paket en fazla ${PackTextParser.MAX_WORDS_PER_PACK} kelime içerebilir." }
                 val words = wordsArr.mapNotNull { item ->
                     val wObj = item as? JsonObject ?: return@mapNotNull null
-                    val word = wObj.optRawString("word").trim()
+                    val word = cap(wObj.optRawString("word"), MAX_WORD_LEN)
                     if (word.isEmpty()) return@mapNotNull null
                     PackLine(
                         word = word,
-                        meaning = wObj.optRawString("meaning").ifBlank { wObj.optRawString("turkish") },
-                        example = wObj.optRawString("exampleSource").ifBlank { wObj.optRawString("exampleEn") },
-                        exampleMeaning = wObj.optRawString("exampleTarget").ifBlank { wObj.optRawString("exampleTr") }
+                        meaning = cap(wObj.optRawString("meaning").ifBlank { wObj.optRawString("turkish") }, MAX_MEANING_LEN),
+                        example = cap(wObj.optRawString("exampleSource").ifBlank { wObj.optRawString("exampleEn") }, MAX_EXAMPLE_LEN),
+                        exampleMeaning = cap(wObj.optRawString("exampleTarget").ifBlank { wObj.optRawString("exampleTr") }, MAX_EXAMPLE_LEN)
                     )
                 }
-                VocaboltFile.PackFile(name = name, srcLang = srcLang, dstLang = dstLang, words = words)
+                VocaboltFile.PackFile(
+                    name = name,
+                    srcLang = srcLang,
+                    dstLang = dstLang,
+                    words = words,
+                    truncatedFieldCount = truncatedFields
+                )
             }
             "", "notebook" -> {
                 if (version > BACKUP_VERSION) {
@@ -356,6 +382,7 @@ object BackupManager {
 
     /** v1/v2/v3/v4/v5 nesne (`{ "words": [...], "reviews": [...], "packs": [...] }`) veya doğrudan dizi (`[...]`) JSON yedeğini okur. */
     fun parseBackup(json: String, now: Long = nowMillis()): ParsedBackup {
+        require(json.encodeToByteArray().size <= MAX_BACKUP_BYTES) { "Yedek dosyası 20 MB sınırını aşıyor." }
         val trimmed = json.trim().removePrefix("\uFEFF")
         val element = runCatching { prettyJson.parseToJsonElement(trimmed) }
             .getOrElse { throw IllegalArgumentException("Geçersiz JSON yedek dosyası.") }
@@ -379,12 +406,20 @@ object BackupManager {
             is JsonArray -> element
             else -> throw IllegalArgumentException("Geçersiz JSON yedek dosyası.")
         }
+        require(arr.size <= MAX_BACKUP_WORDS) { "Yedek en fazla $MAX_BACKUP_WORDS kelime içerebilir." }
+
+        var truncatedFields = 0
+        fun cap(value: String, max: Int): String =
+            if (value.length > max) {
+                truncatedFields++
+                value.take(max)
+            } else value
 
         val words = mutableListOf<WordEntry>()
         for (item in arr) {
             val obj = item as? JsonObject ?: continue
-            val word = obj.optRawString("word")
-            val turkish = obj.optRawString("turkish")
+            val word = cap(obj.optRawString("word"), MAX_WORD_LEN)
+            val turkish = cap(obj.optRawString("turkish"), MAX_MEANING_LEN)
             if (word.isEmpty() || turkish.isEmpty()) continue
             val ease = obj.optDouble("srsEase", Srs.DEFAULT_EASE)
                 .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
@@ -396,16 +431,16 @@ object BackupManager {
             words.add(
                 WordEntry(
                     word = word,
-                    phonetic = obj.optRawString("phonetic"),
-                    partOfSpeech = obj.optRawString("partOfSpeech"),
+                    phonetic = cap(obj.optRawString("phonetic"), MAX_WORD_LEN),
+                    partOfSpeech = cap(obj.optRawString("partOfSpeech"), MAX_WORD_LEN),
                     turkish = turkish,
-                    exampleEn = obj.optRawString("exampleEn"),
-                    exampleTr = obj.optRawString("exampleTr"),
-                    synonyms = obj.optRawString("synonyms"),
-                    antonyms = obj.optRawString("antonyms"),
-                    level = obj.optRawString("level"),
-                    note = obj.optRawString("note"),
-                    tags = obj.optRawString("tags"),
+                    exampleEn = cap(obj.optRawString("exampleEn"), MAX_EXAMPLE_LEN),
+                    exampleTr = cap(obj.optRawString("exampleTr"), MAX_EXAMPLE_LEN),
+                    synonyms = cap(obj.optRawString("synonyms"), MAX_MEANING_LEN),
+                    antonyms = cap(obj.optRawString("antonyms"), MAX_MEANING_LEN),
+                    level = obj.optRawString("level").take(16),
+                    note = cap(obj.optRawString("note"), MAX_NOTE_LEN),
+                    tags = cap(obj.optRawString("tags"), MAX_MEANING_LEN),
                     learned = learned,
                     lookupCount = obj.optInt("lookupCount", 1).coerceAtLeast(1),
                     createdAt = obj.optLong("createdAt", now),
@@ -417,7 +452,7 @@ object BackupManager {
                     lastReviewedAt = obj.optLong("lastReviewedAt", 0L),
                     correctCount = obj.optInt("correctCount", 0).coerceAtLeast(0),
                     wrongCount = obj.optInt("wrongCount", 0).coerceAtLeast(0),
-                    contextSentence = obj.optRawString("contextSentence"),
+                    contextSentence = cap(obj.optRawString("contextSentence"), MAX_EXAMPLE_LEN),
                     suspended = obj.optBoolean("suspended", false),
                     enrichState = enrichState
                 )
@@ -429,19 +464,19 @@ object BackupManager {
         if (reviewArr != null) {
             for (item in reviewArr) {
                 val obj = item as? JsonObject ?: continue
-                val word = obj.optRawString("word")
+                val word = cap(obj.optRawString("word"), MAX_WORD_LEN)
                 val reviewedAt = obj.optLong("reviewedAt", 0L)
                 if (word.isEmpty() || reviewedAt <= 0L) continue
                 val ease = obj.optDouble("ease", Srs.DEFAULT_EASE)
                     .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
-                val kind = obj.optRawString("kind").ifBlank { "review" }
+                val kind = obj.optRawString("kind").ifBlank { "review" }.take(32)
                 reviews.add(
                     BackupReview(
                         word = word,
                         reviewedAt = reviewedAt,
                         correct = obj.optBoolean("correct", false),
                         kind = kind,
-                        grade = obj.optRawString("grade"),
+                        grade = obj.optRawString("grade").take(32),
                         prevInterval = obj.optInt("prevInterval", 0).coerceAtLeast(0),
                         ease = ease
                     )
@@ -454,28 +489,29 @@ object BackupManager {
         if (packsArr != null) {
             for (item in packsArr) {
                 val pObj = item as? JsonObject ?: continue
-                val name = pObj.optRawString("name").trim()
+                val name = cap(pObj.optRawString("name").trim(), MAX_WORD_LEN)
                 if (name.isEmpty()) continue
-                val srcLang = pObj.optRawString("srcLang").ifBlank { "en" }
-                val dstLang = pObj.optRawString("dstLang").ifBlank { "tr" }
+                val srcLang = pObj.optRawString("srcLang").ifBlank { "en" }.take(16)
+                val dstLang = pObj.optRawString("dstLang").ifBlank { "tr" }.take(16)
                 val createdAt = pObj.optLong("createdAt", now)
                 val pwArr = pObj["words"] as? JsonArray
                 val pwList = mutableListOf<BackupPackWord>()
                 if (pwArr != null) {
                     pwArr.forEachIndexed { idx, wItem ->
+                        if (pwList.size >= MAX_BACKUP_WORDS) return@forEachIndexed
                         val wObj = wItem as? JsonObject ?: return@forEachIndexed
-                        val word = wObj.optRawString("word").trim()
+                        val word = cap(wObj.optRawString("word").trim(), MAX_WORD_LEN)
                         if (word.isEmpty()) return@forEachIndexed
                         val ease = wObj.optDouble("srsEase", Srs.DEFAULT_EASE)
                             .takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE
                         pwList.add(
                             BackupPackWord(
                                 word = word,
-                                meaning = wObj.optRawString("meaning").ifBlank { wObj.optRawString("turkish") },
-                                phonetic = wObj.optRawString("phonetic"),
-                                partOfSpeech = wObj.optRawString("partOfSpeech"),
-                                exampleSource = wObj.optRawString("exampleSource"),
-                                exampleTarget = wObj.optRawString("exampleTarget"),
+                                meaning = cap(wObj.optRawString("meaning").ifBlank { wObj.optRawString("turkish") }, MAX_MEANING_LEN),
+                                phonetic = cap(wObj.optRawString("phonetic"), MAX_WORD_LEN),
+                                partOfSpeech = cap(wObj.optRawString("partOfSpeech"), MAX_WORD_LEN),
+                                exampleSource = cap(wObj.optRawString("exampleSource"), MAX_EXAMPLE_LEN),
+                                exampleTarget = cap(wObj.optRawString("exampleTarget"), MAX_EXAMPLE_LEN),
                                 position = wObj.optInt("position", idx).coerceAtLeast(0),
                                 srsInterval = wObj.optInt("srsInterval", 0).coerceAtLeast(0),
                                 srsEase = ease,
@@ -494,7 +530,7 @@ object BackupManager {
                 if (prArr != null) {
                     for (rItem in prArr) {
                         val rObj = rItem as? JsonObject ?: continue
-                        val wordKey = rObj.optRawString("wordKey").trim()
+                        val wordKey = cap(rObj.optRawString("wordKey").trim(), MAX_WORD_LEN)
                         val reviewedAt = rObj.optLong("reviewedAt", 0L)
                         if (wordKey.isEmpty() || reviewedAt <= 0L) continue
                         prList.add(
@@ -519,7 +555,12 @@ object BackupManager {
             }
         }
 
-        return ParsedBackup(words = words, reviews = reviews, packs = packs)
+        return ParsedBackup(
+            words = words,
+            reviews = reviews,
+            packs = packs,
+            truncatedFieldCount = truncatedFields
+        )
     }
 
     /** v1/v2/v3/v4/v5 nesne (`{ "words": [...] }`) veya doğrudan dizi (`[...]`) formatındaki JSON yedeğini okur. */
@@ -542,22 +583,23 @@ object BackupManager {
             if (line.startsWith("EN:", ignoreCase = true)) {
                 if (result.isNotEmpty()) {
                     val last = result.removeAt(result.lastIndex)
-                    result.add(last.copy(exampleEn = line.substring(3).trim()))
+                    result.add(last.copy(exampleEn = line.substring(3).trim().take(MAX_EXAMPLE_LEN)))
                 }
                 continue
             }
             if (line.startsWith("TR:", ignoreCase = true)) {
                 if (result.isNotEmpty()) {
                     val last = result.removeAt(result.lastIndex)
-                    result.add(last.copy(exampleTr = line.substring(3).trim()))
+                    result.add(last.copy(exampleTr = line.substring(3).trim().take(MAX_EXAMPLE_LEN)))
                 }
                 continue
             }
 
+            if (result.size >= MAX_BACKUP_WORDS) continue
             val m = headerRegex.matchEntire(line) ?: continue
-            val word = m.groupValues[1].trim()
-            val pos = m.groupValues[2].trim()
-            val turkish = m.groupValues[3].trim()
+            val word = m.groupValues[1].trim().take(MAX_WORD_LEN)
+            val pos = m.groupValues[2].trim().take(MAX_WORD_LEN)
+            val turkish = m.groupValues[3].trim().take(MAX_MEANING_LEN)
             if (word.isEmpty() || turkish.isEmpty()) continue
             result.add(
                 WordEntry(
@@ -574,7 +616,7 @@ object BackupManager {
         return result
     }
 
-    /** Excel ve Google Sheets uyumlu UTF-8 BOM'lu RFC-4180 CSV. */
+    /** Excel ve Google Sheets uyumlu UTF-8 BOM'lu RFC-4180 CSV. Formül hücreleri `'=` ile korunur. */
     fun exportCsv(words: List<WordEntry>): String = buildString {
         append("\uFEFF")
         append("Word,Turkish,Phonetic,PartOfSpeech,Level,ExampleEN,ExampleTR,Synonyms,Antonyms,Note,Tags,Learned,LookupCount\r\n")
@@ -594,21 +636,23 @@ object BackupManager {
                 if (w.learned) "1" else "0",
                 w.lookupCount.toString()
             )
-            append(cols.joinToString(",") { csvEscape(it) })
+            append(cols.joinToString(",") { csvCell(it) })
             append("\r\n")
         }
     }
 
-    /** Anki "Dosya → İçe Aktar" ile doğrudan açılabilen sekmeyle ayrılmış deste. */
+    /** Anki "Dosya → İçe Aktar" ile doğrudan açılabilen sekmeyle ayrılmış deste. HTML karakterleri kaçırılır. */
     fun exportAnkiTsv(words: List<WordEntry>): String = buildString {
         for (w in words) {
-            val front = if (w.phonetic.isNotBlank()) "${w.word} (${w.phonetic})" else w.word
-            val backParts = mutableListOf(w.turkish)
-            if (w.partOfSpeech.isNotBlank()) backParts.add("<i>${w.partOfSpeech}</i>")
-            if (w.exampleEn.isNotBlank()) backParts.add(w.exampleEn)
-            if (w.exampleTr.isNotBlank()) backParts.add("<i>${w.exampleTr}</i>")
-            if (w.synonyms.isNotBlank()) backParts.add("Eş anlam: ${w.synonyms}")
-            if (w.note.isNotBlank()) backParts.add("Not: ${w.note}")
+            val safeWord = escapeHtml(w.word)
+            val safePhonetic = escapeHtml(w.phonetic)
+            val front = if (w.phonetic.isNotBlank()) "$safeWord ($safePhonetic)" else safeWord
+            val backParts = mutableListOf(escapeHtml(w.turkish))
+            if (w.partOfSpeech.isNotBlank()) backParts.add("<i>${escapeHtml(w.partOfSpeech)}</i>")
+            if (w.exampleEn.isNotBlank()) backParts.add(escapeHtml(w.exampleEn))
+            if (w.exampleTr.isNotBlank()) backParts.add("<i>${escapeHtml(w.exampleTr)}</i>")
+            if (w.synonyms.isNotBlank()) backParts.add("Eş anlam: ${escapeHtml(w.synonyms)}")
+            if (w.note.isNotBlank()) backParts.add("Not: ${escapeHtml(w.note)}")
             val tags = buildList {
                 if (w.level.isNotBlank()) add(w.level)
                 w.tagList().forEach { add(it.replace(' ', '_')) }
@@ -635,12 +679,6 @@ object BackupManager {
                 append("\n")
             }
         }.trim()
-    }
-
-    private fun csvEscape(value: String): String {
-        val needsQuote = value.contains(',') || value.contains('"') || value.contains('\n') || value.contains('\r')
-        if (!needsQuote) return value
-        return "\"${value.replace("\"", "\"\"")}\""
     }
 
     private fun tsvEscape(value: String): String =

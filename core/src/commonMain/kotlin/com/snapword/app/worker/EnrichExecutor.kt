@@ -5,6 +5,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.LookupException
 import com.snapword.app.data.remote.suspendRunCatching
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.SensitiveText
 import com.snapword.app.domain.WordEntry
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -43,6 +44,10 @@ object EnrichExecutor {
         freeFallbackTimeoutMs: Long = FREE_FALLBACK_TIMEOUT_MS,
         freeOnlyTimeoutMs: Long = FREE_ONLY_TIMEOUT_MS
     ): EnrichStepOutcome {
+        if (SensitiveText.find(row.word) != null || SensitiveText.find(row.contextSentence) != null) {
+            repo.markEnrichState(row.id, WordEntry.ENRICH_DONE)
+            return EnrichStepOutcome.DONE
+        }
         val useAi = apiKey.isNotBlank()
 
         if (useAi) {

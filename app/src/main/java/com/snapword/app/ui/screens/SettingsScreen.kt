@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import android.Manifest
 import android.app.StatusBarManager
 import android.content.ComponentName
@@ -27,23 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Book
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.TableView
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -79,6 +63,7 @@ import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.readAtMost
 import com.snapword.app.ui.components.AutoBackupCard
 import com.snapword.app.ui.components.CrashLogCard
 import com.snapword.app.ui.components.SessionSettingsCard
@@ -112,23 +97,31 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = SnapTheme.colors
+    val s = SnapTheme.strings
 
     var apiKeyText by remember { mutableStateOf("") }
     var keyTouched by remember { mutableStateOf(false) }
     var showKey by remember { mutableStateOf(false) }
+    var showLeakedHelp by remember { mutableStateOf(false) }
     var modelText by remember { mutableStateOf(settings.model) }
     var testing by remember { mutableStateOf(false) }
     var testMessage by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var dictMeta by remember { mutableStateOf<DictMeta?>(null) }
     var showPlainImport by remember { mutableStateOf(false) }
     var plainInput by remember { mutableStateOf("") }
+    val maskedKeyHint = remember(settings.hasApiKey, settings.apiKeyError, settings.apiKeyMemoryOnly) {
+        prefs.getMaskedApiKeyHint()
+    }
+
+    androidx.compose.runtime.DisposableEffect(context) {
+        val window = (context as? android.app.Activity)?.window
+        window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose {
+            window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
 
     LaunchedEffect(Unit) {
-        // S3: Load stored key immediately (independent of dictionary meta) and never overwrite user typing.
-        val storedKey = withContext(Dispatchers.IO) { prefs.getApiKey() }
-        if (!keyTouched && storedKey.isNotEmpty()) {
-            apiKeyText = storedKey
-        }
         dictMeta = offlineDictionary.getMeta()
     }
 
@@ -171,8 +164,9 @@ fun SettingsScreen(
         scope.launch {
             runCatching {
                 val raw = withContext(Dispatchers.IO) {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                        ?: throw IOException("Dosya okuma akışı açılamadı.")
+                    val bytes = context.contentResolver.openInputStream(uri)?.use {
+                        it.readAtMost(BackupManager.MAX_BACKUP_BYTES)
+                    } ?: throw IOException("Dosya okuma akışı açılamadı.")
                     com.snapword.app.domain.PackTextParser.decodePackBytes(bytes)
                 }
                 BackupManager.parseVocaboltFile(raw)
@@ -187,15 +181,18 @@ fun SettingsScreen(
                             val stats = repository.importBackup(file.backup)
                             val pCount = packRepository?.importPacksFromBackup(file.backup.packs) ?: 0
                             if (file.backup.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
-                                prefs.settings.value.onlineEnrichment
+                                prefs.settings.value.effectiveOnlineEnrichment
                             ) {
                                 EnrichSweepWorker.enqueue(context, includeRecent = true)
                             }
-                            stats to pCount
-                        }.onSuccess { (stats, pCount) ->
+                            Triple(stats, pCount, file.backup.truncatedFieldCount)
+                        }.onSuccess { (stats, pCount, truncCount) ->
                             val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
                             val pSuffix = if (pCount > 0) ", $pCount paket" else ""
-                            onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.")
+                            val truncSuffix = if (truncCount > 0) {
+                                " " + s.backupTruncatedNote.replace("{count}", truncCount.toString())
+                            } else ""
+                            onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.$truncSuffix")
                         }.onFailure {
                             onShowMessage("Dosya içe aktarılamadı: ${it.localizedMessage}")
                         }
@@ -238,10 +235,10 @@ fun SettingsScreen(
         scope.launch {
             runCatching {
                 val parsed = withContext(Dispatchers.IO) {
-                    val stream = context.contentResolver.openInputStream(uri)
-                        ?: throw IOException("Dosya okuma akışı açılamadı.")
-                    val raw = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    BackupManager.parseBackup(raw)
+                    val bytes = context.contentResolver.openInputStream(uri)?.use {
+                        it.readAtMost(BackupManager.MAX_BACKUP_BYTES)
+                    } ?: throw IOException("Dosya okuma akışı açılamadı.")
+                    BackupManager.parseBackup(com.snapword.app.domain.PackTextParser.decodePackBytes(bytes))
                 }
                 if (packRepository != null) {
                     com.snapword.app.data.local.AndroidSafetyBackup.createIfNonEmpty(context, repository, packRepository)
@@ -249,15 +246,18 @@ fun SettingsScreen(
                 val stats = repository.importBackup(parsed)
                 val pCount = packRepository?.importPacksFromBackup(parsed.packs) ?: 0
                 if (parsed.words.any { it.enrichState == WordEntry.ENRICH_PENDING } &&
-                    prefs.settings.value.onlineEnrichment
+                    prefs.settings.value.effectiveOnlineEnrichment
                 ) {
                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                 }
-                stats to pCount
-            }.onSuccess { (stats, pCount) ->
+                Triple(stats, pCount, parsed.truncatedFieldCount)
+            }.onSuccess { (stats, pCount, truncCount) ->
                 val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
                 val pSuffix = if (pCount > 0) ", $pCount paket" else ""
-                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.")
+                val truncSuffix = if (truncCount > 0) {
+                    " " + s.backupTruncatedNote.replace("{count}", truncCount.toString())
+                } else ""
+                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.$truncSuffix")
             }.onFailure {
                 onShowMessage(it.message ?: "JSON okunamadı: ${it.localizedMessage}")
             }
@@ -309,7 +309,7 @@ fun SettingsScreen(
             if (onBack != null) {
                 IconButton(onClick = onBack) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        imageVector = VbIcons.ArrowBack,
                         contentDescription = SnapTheme.strings.actionBack,
                         tint = colors.text
                     )
@@ -326,7 +326,7 @@ fun SettingsScreen(
 
         // App Language Picker
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Translate, title = SnapTheme.strings.settingsLanguageTitle)
+            SectionHeader(icon = VbIcons.Translate, title = SnapTheme.strings.settingsLanguageTitle)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.snapword.app.domain.AppLanguage.entries.forEach { lang ->
@@ -341,7 +341,7 @@ fun SettingsScreen(
 
         // Theme Picker
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Palette, title = SnapTheme.strings.settingsThemeTitle)
+            SectionHeader(icon = VbIcons.Palette, title = SnapTheme.strings.settingsThemeTitle)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
@@ -356,7 +356,7 @@ fun SettingsScreen(
 
         // Gemini AI Settings (Encrypted Keystore)
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Key, title = "Gemini AI (Ücretsiz)")
+            SectionHeader(icon = VbIcons.Key, title = "Gemini AI (Ücretsiz)")
             Spacer(Modifier.height(6.dp))
             Text(
                 text = "API anahtarı olmadan da çevrimdışı sözlük + ücretsiz mod çalışır. Anahtarın cihazında Android Keystore ile şifrelenerek saklanır.",
@@ -377,6 +377,13 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.streakOrange
                 )
+            } else if (settings.hasApiKey && maskedKeyHint.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = s.apiKeySavedHint.replace("{mask}", maskedKeyHint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.successGreen
+                )
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
@@ -387,13 +394,13 @@ fun SettingsScreen(
                     testMessage = null
                 },
                 label = { Text("Gemini API Anahtarı") },
-                placeholder = { Text("AIza...") },
+                placeholder = { Text(if (settings.hasApiKey) maskedKeyHint.ifBlank { "AIza..." } else "AIza...") },
                 singleLine = true,
                 visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     IconButton(onClick = { showKey = !showKey }) {
                         Icon(
-                            imageVector = if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            imageVector = if (showKey) VbIcons.VisibilityOff else VbIcons.Visibility,
                             contentDescription = if (showKey) "Gizle" else "Göster"
                         )
                     }
@@ -417,7 +424,7 @@ fun SettingsScreen(
                             modelText = m
                             prefs.setModel(m)
                             testMessage = null
-                            if (settings.onlineEnrichment) {
+                            if (settings.effectiveOnlineEnrichment) {
                                 scope.launch {
                                     repository.requeueFailed()
                                     EnrichSweepWorker.enqueue(context, includeRecent = true)
@@ -444,12 +451,15 @@ fun SettingsScreen(
                         val updatingKey = keyTouched && apiKeyText.isNotBlank()
                         val persisted = if (updatingKey) {
                             keyTouched = false
-                            prefs.setApiKey(apiKeyText)
+                            val ok = prefs.setApiKey(apiKeyText)
+                            apiKeyText = ""
+                            showKey = false
+                            ok
                         } else {
                             true
                         }
                         prefs.setModel(modelText)
-                        if (settings.onlineEnrichment) {
+                        if (settings.effectiveOnlineEnrichment) {
                             scope.launch {
                                 repository.requeueFailed()
                                 EnrichSweepWorker.enqueue(context, includeRecent = true)
@@ -465,20 +475,26 @@ fun SettingsScreen(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Kaydet")
+                    Text(s.actionSave)
                 }
                 TactileSecondaryButton(
                     onClick = {
                         testing = true
                         testMessage = null
+                        val enteredKey = apiKeyText.trim()
+                        val keyToTest = enteredKey.ifBlank { prefs.getApiKey() }
                         scope.launch {
                             runCatching {
-                                GeminiTranslator.testConnection(apiKeyText, modelText)
+                                GeminiTranslator.testConnection(keyToTest, modelText)
                             }.onSuccess { displayName ->
-                                prefs.setApiKey(apiKeyText)
-                                keyTouched = false
+                                if (enteredKey.isNotBlank()) {
+                                    prefs.setApiKey(enteredKey)
+                                    apiKeyText = ""
+                                    showKey = false
+                                    keyTouched = false
+                                }
                                 prefs.setModel(modelText)
-                                if (settings.onlineEnrichment) {
+                                if (prefs.settings.value.effectiveOnlineEnrichment) {
                                     repository.requeueFailed()
                                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                                 }
@@ -489,42 +505,58 @@ fun SettingsScreen(
                             testing = false
                         }
                     },
-                    enabled = !testing && apiKeyText.isNotBlank(),
+                    enabled = !testing && (apiKeyText.isNotBlank() || settings.hasApiKey),
                     modifier = Modifier.weight(1f)
                 ) {
                     if (testing) {
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                     } else {
-                        Text("Bağlantıyı Test Et")
+                        Text(s.settingsTestConnection)
                     }
                 }
             }
-            if (settings.hasApiKey || settings.apiKeyError || settings.apiKeyMemoryOnly) {
-                TextButton(
-                    onClick = {
-                        prefs.setApiKey("")
-                        apiKeyText = ""
-                        keyTouched = false
-                        testMessage = null
-                        if (settings.onlineEnrichment) {
-                            scope.launch {
-                                repository.requeueFailed()
-                                EnrichSweepWorker.enqueue(context, includeRecent = true)
-                            }
-                        }
-                        onShowMessage("API anahtarı kaldırıldı.")
-                    },
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text("Kayıtlı anahtarı kaldır", color = colors.dangerRed)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = { showLeakedHelp = !showLeakedHelp }) {
+                    Text(s.apiKeyLeakedTitle)
                 }
+                if (settings.hasApiKey || settings.apiKeyError || settings.apiKeyMemoryOnly) {
+                    TextButton(
+                        onClick = {
+                            prefs.setApiKey("")
+                            apiKeyText = ""
+                            showKey = false
+                            keyTouched = false
+                            testMessage = null
+                            if (settings.effectiveOnlineEnrichment) {
+                                scope.launch {
+                                    repository.requeueFailed()
+                                    EnrichSweepWorker.enqueue(context, includeRecent = true)
+                                }
+                            }
+                            onShowMessage("API anahtarı kaldırıldı.")
+                        }
+                    ) {
+                        Text(s.apiKeyDelete, color = colors.dangerRed)
+                    }
+                }
+            }
+            if (showLeakedHelp) {
+                Text(
+                    text = s.apiKeyLeakedBody,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.streakOrange
+                )
             }
             testMessage?.let { (ok, msg) ->
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (ok) {
                         Icon(
-                            Icons.Rounded.CheckCircle,
+                            VbIcons.CheckCircle,
                             contentDescription = null,
                             tint = colors.successGreen,
                             modifier = Modifier.size(16.dp)
@@ -542,7 +574,7 @@ fun SettingsScreen(
 
         // Offline Dictionary Info
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Book, title = "Çevrimdışı Sözlük")
+            SectionHeader(icon = VbIcons.Book, title = s.settingsOfflineDictionary)
             Spacer(Modifier.height(8.dp))
             val meta = dictMeta
             val statusText = when {
@@ -579,7 +611,7 @@ fun SettingsScreen(
             mlKitReady = mlKitTranslator.areModelsDownloaded()
         }
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Book, title = "Çevrimdışı Cümle Çevirisi (ML Kit)")
+            SectionHeader(icon = VbIcons.Book, title = "Çevrimdışı Cümle Çevirisi (ML Kit)")
             Spacer(Modifier.height(6.dp))
             Text(
                 text = "İsteğe bağlı: EN ↔ TR modelini indirirsen (yaklaşık 30 MB) internet olmadan da cümle çevirisi yapılır. Gemini anahtarı varsa önce Gemini kullanılır.",
@@ -652,7 +684,7 @@ fun SettingsScreen(
 
         // WhatsApp & Instagram Quick Settings Tile guide
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Bolt, title = "WhatsApp & Instagram İpucu")
+            SectionHeader(icon = VbIcons.Bolt, title = "WhatsApp & Instagram İpucu")
             Spacer(Modifier.height(6.dp))
             Text(
                 text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"VocaBolt Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
@@ -684,7 +716,7 @@ fun SettingsScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(VbIcons.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text("Bildirim Paneline Ekle")
                 }
             }
@@ -692,10 +724,10 @@ fun SettingsScreen(
 
         // Study & Audio Settings
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.RecordVoiceOver, title = "Çalışma ve Ses")
+            SectionHeader(icon = VbIcons.RecordVoiceOver, title = "Çalışma ve Ses")
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "Günlük hedef (kelime/tekrar)",
+                text = s.settingsDailyGoalLabel,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -711,9 +743,9 @@ fun SettingsScreen(
             }
             Spacer(Modifier.height(8.dp))
             SwitchRow(
-                title = "Çevrimiçi zenginleştirme",
+                title = s.settingsOnlineEnrichment,
                 subtitle = "Açıkken seçili kelime ile geçtiği tek cümle (link, e-posta ve uzun sayılar maskelenerek) — \"Tümünü çevir\" seçilirse mesajın ilk bölümü — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir",
-                checked = settings.onlineEnrichment,
+                checked = settings.effectiveOnlineEnrichment,
                 onCheckedChange = { enabled ->
                     prefs.setOnlineEnrichment(enabled)
                     if (enabled) {
@@ -722,13 +754,13 @@ fun SettingsScreen(
                 }
             )
             SwitchRow(
-                title = "Popup'ta otomatik kaydet",
+                title = s.settingsAutoSave,
                 subtitle = "Kapalıysa çeviri sonrası Kaydet butonuna basarsın",
                 checked = settings.autoSave,
                 onCheckedChange = { prefs.setAutoSave(it) }
             )
             SwitchRow(
-                title = "Otomatik seslendir",
+                title = s.settingsAutoSpeak,
                 subtitle = "Kart ve popup açıldığında İngilizce kelimeyi oku",
                 checked = settings.autoSpeak,
                 onCheckedChange = { prefs.setAutoSpeak(it) }
@@ -741,7 +773,7 @@ fun SettingsScreen(
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { onSpeakSample("resilient") }) {
-                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Sesi dene")
+                    Icon(VbIcons.VolumeUp, contentDescription = "Sesi dene")
                 }
             }
             Slider(
@@ -754,7 +786,7 @@ fun SettingsScreen(
 
         // Daily Reminder (WorkManager)
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.NotificationsActive, title = "Günlük Hatırlatma")
+            SectionHeader(icon = VbIcons.NotificationsActive, title = "Günlük Hatırlatma")
             Spacer(Modifier.height(6.dp))
             SwitchRow(
                 title = "Hatırlatma bildirimi",
@@ -799,20 +831,20 @@ fun SettingsScreen(
 
         // Backup & Import
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = Icons.Rounded.Backup, title = "Yedekle ve İçe Aktar")
+            SectionHeader(icon = VbIcons.Backup, title = s.settingsBackupTitle)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileButton(
                     onClick = { exportVocaboltLauncher.launch("vocabolt_defter.vocabolt") },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Defterimi taşı")
+                    Text(s.actionTransferNotebook)
                 }
                 TactileSecondaryButton(
                     onClick = { openVocaboltLauncher.launch(arrayOf("*/*")) },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Dosya aç")
+                    Text(s.actionOpenFile)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -821,14 +853,14 @@ fun SettingsScreen(
                     onClick = { exportJsonLauncher.launch("vocabolt_backup.json") },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text("JSON Yedek")
                 }
                 TactileSecondaryButton(
                     onClick = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text("JSON Yükle")
                 }
             }
@@ -844,7 +876,7 @@ fun SettingsScreen(
                     onClick = { exportCsvLauncher.launch("vocabolt_export.csv") },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Rounded.TableView, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.TableView, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text("CSV")
                 }
             }
@@ -853,7 +885,7 @@ fun SettingsScreen(
                 onClick = { showPlainImport = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(VbIcons.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
                 Text("Düz Metin / Pano İçe Aktar")
             }
         }
@@ -892,7 +924,7 @@ fun SettingsScreen(
                                 onShowMessage("Geçerli satır bulunamadı.")
                             } else {
                                 val res = repository.importWords(entries)
-                                if (res.added > 0 && settings.onlineEnrichment) {
+                                if (res.added > 0 && settings.effectiveOnlineEnrichment) {
                                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                                 }
                                 onShowMessage("Aktarıldı: ${res.added} yeni, ${res.updated} güncel.")
@@ -902,7 +934,7 @@ fun SettingsScreen(
                 ) { Text("İçe Aktar") }
             },
             dismissButton = {
-                TextButton(onClick = { showPlainImport = false }) { Text("Vazgeç") }
+                TextButton(onClick = { showPlainImport = false }) { Text(s.actionCancel) }
             }
         )
     }

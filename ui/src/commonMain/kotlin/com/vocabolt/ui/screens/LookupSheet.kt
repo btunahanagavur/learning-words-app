@@ -213,6 +213,13 @@ fun LookupSheet(
                             Text(text = sev.message, style = MaterialTheme.typography.bodyMedium, color = c.bad)
                             VbPrimaryButton(text = "Tekrar dene", onClick = { host.lookupRetry() })
                         }
+                        is SentenceLookupEvent.NeedsConsent -> {
+                            Text(
+                                text = "Hassas bilgi algılandı (${sev.kind.label}). Çevrimiçi gönderilmedi.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.accentText
+                            )
+                        }
                         null -> Unit
                     }
                 } else {
@@ -225,6 +232,13 @@ fun LookupSheet(
                                 CircularProgressIndicator(color = c.accent, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                 Text(ev.query, style = MaterialTheme.typography.bodyMedium, color = c.dim)
                             }
+                        }
+                        is LookupEvent.NeedsConsent -> {
+                            Text(
+                                text = "Hassas bilgi algılandı (${ev.kind.label}). Çevrimiçi gönderilmedi.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.accentText
+                            )
                         }
                         is LookupEvent.Choices -> {
                             Text(

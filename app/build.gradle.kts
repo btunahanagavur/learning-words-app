@@ -83,6 +83,18 @@ android {
             isIncludeAndroidResources = true
         }
     }
+
+    val enableAbiSplits = project.findProperty("enableAbiSplits")?.toString()?.toBoolean() == true
+    if (enableAbiSplits) {
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("arm64-v8a")
+                isUniversalApk = true
+            }
+        }
+    }
 }
 
 gradle.taskGraph.whenReady {
@@ -111,7 +123,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("androidx.navigation:navigation-compose:2.8.3")

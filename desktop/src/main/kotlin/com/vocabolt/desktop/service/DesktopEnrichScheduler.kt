@@ -59,7 +59,7 @@ class DesktopEnrichScheduler(
                     // Öncelik ertelenmiş tekil kelimelerde
                     while (true) {
                         val wordId = singleWordQueue.tryReceive().getOrNull() ?: break
-                        if (!prefs.settings.value.onlineEnrichment) continue
+                        if (!prefs.settings.value.effectiveOnlineEnrichment) continue
                         val row = repository.getById(wordId) ?: continue
                         if (row.enrichState == WordEntry.ENRICH_DONE) continue
                         val outcome = enrichOne(row)
@@ -73,7 +73,7 @@ class DesktopEnrichScheduler(
                         continue
                     }
 
-                    if (prefs.settings.value.onlineEnrichment) {
+                    if (prefs.settings.value.effectiveOnlineEnrichment) {
                         val before = if (includeRecent) Long.MAX_VALUE else clock() - GRACE_PERIOD_MS
                         includeRecent = false
                         val ids = repository.getPendingWordIds(before = before, limit = BATCH_LIMIT)

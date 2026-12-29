@@ -1,0 +1,17 @@
+# iOS Bekleyenler (Donduruldu)
+
+- **Durum:** iOS **v1.0.0** (`com.vocabolt.ios`) donduruldu. Kullanıcının iPhone'u yok.
+- **Son doğrulanan CI çalışması:** GitHub Actions `ios.yml` run `52445153788` (`b0f3585`, `macos-15`, `full`, `22m29s`, simülatör açılış + `VocaBolt-ipa` doğrulandı).
+- **Kural:**
+  - Yeni iOS ekranı, sürümü veya özelliği eklenmez; mevcut iOS kodu silinmez.
+  - `:core` arayüzleri büyüdüğünde yalnızca `iosMain` / `:ui` derlenebilirliğini koruyan minimal karşılık eklenir.
+  - `.github/workflows/ios.yml` yalnızca `workflow_dispatch` ile elle başlatılır (iki aşamada bir `sim-only`).
+
+## Bilinen Eksikler
+1. Simülatör/cihaz dili İngilizce iken Bugün ekranında bazı sabit Türkçe metinler kalıyor (`Yapıştır ve çevir`, `Bugünlük hazır`, `Yeni`, `Bugün`, `Başlamak için yukarıdan kelime ara veya yapıştır.`, `Son 7 gün`).
+2. **Aşama 1 (Güvenlik)** kapsamında yalnızca derleme uyumluluğu için `LookupSheet.kt` içine `LookupEvent.NeedsConsent` / `SentenceLookupEvent.NeedsConsent` uyarı metni eklendi; aşağıdakiler iOS dondurulduğu için **uygulanmadı**:
+   - İlk açılış çevrimiçi izin penceresi (`onlineConsentAsked`).
+   - `NeedsConsent` üzerinde etkileşimli "Yine de gönder / Vazgeç" düğmeleri.
+   - API anahtarı son-4 maskeleme ve "Anahtarım çalındıysa" yardım ekranı.
+   - Dosya içe aktarmada akış bazlı (`readAtMost`) boyut sınırı ve kısaltılan alan bildirimi.
+   - `IosHttpTransport` üzerinde izinli host ve cevap boyutu sınırı doğrulaması (iOS yeniden açılınca `:core` ile eşitlenecek).

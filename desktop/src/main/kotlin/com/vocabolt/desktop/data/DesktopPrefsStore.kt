@@ -18,7 +18,8 @@ import java.nio.file.StandardCopyOption
 @Serializable
 private data class DesktopPrefsDto(
     val model: String = ModelCatalog.DEFAULT_MODEL,
-    val onlineEnrichment: Boolean = true,
+    val onlineEnrichment: Boolean = false,
+    val onlineConsentAsked: Boolean = false,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val sortMode: String = SortMode.RECENT.name,
@@ -44,7 +45,8 @@ data class DesktopSettings(
     val apiKeyError: Boolean = false,
     val apiKeyMemoryOnly: Boolean = false,
     val model: String = ModelCatalog.DEFAULT_MODEL,
-    val onlineEnrichment: Boolean = true,
+    val onlineEnrichment: Boolean = false,
+    val onlineConsentAsked: Boolean = false,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val sortMode: SortMode = SortMode.RECENT,
@@ -63,7 +65,9 @@ data class DesktopSettings(
     val trayNoticeShown: Boolean = false,
     val packRoundSize: Int = 10,
     val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM
-)
+) {
+    val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
+}
 
 class DesktopPrefsStore(
     private val settingsFile: File,
@@ -105,6 +109,7 @@ class DesktopPrefsStore(
             apiKeyMemoryOnly = secretStore.isMemoryOnly(),
             model = migratedModel,
             onlineEnrichment = dto.onlineEnrichment,
+            onlineConsentAsked = dto.onlineConsentAsked,
             autoSave = dto.autoSave,
             autoSpeak = dto.autoSpeak,
             sortMode = sortMode,
@@ -143,6 +148,7 @@ class DesktopPrefsStore(
         val dto = DesktopPrefsDto(
             model = s.model,
             onlineEnrichment = s.onlineEnrichment,
+            onlineConsentAsked = s.onlineConsentAsked,
             autoSave = s.autoSave,
             autoSpeak = s.autoSpeak,
             sortMode = s.sortMode.name,
@@ -187,6 +193,11 @@ class DesktopPrefsStore(
         return key
     }
 
+    fun getMaskedApiKeyHint(): String {
+        val key = secretStore.getApiKey().trim()
+        return if (key.length >= 4) "••••${key.takeLast(4)}" else if (key.isNotEmpty()) "••••" else ""
+    }
+
     fun setApiKey(key: String): Boolean {
         val persisted = secretStore.setApiKey(key)
         _settings.update {
@@ -203,7 +214,12 @@ class DesktopPrefsStore(
     fun setModel(model: String) = updateAndPersist {
         it.copy(model = model.trim().ifEmpty { ModelCatalog.DEFAULT_MODEL })
     }
-    fun setOnlineEnrichment(v: Boolean) = updateAndPersist { it.copy(onlineEnrichment = v) }
+    fun setOnlineConsent(allow: Boolean) = updateAndPersist {
+        it.copy(onlineConsentAsked = true, onlineEnrichment = allow)
+    }
+    fun setOnlineEnrichment(v: Boolean) = updateAndPersist {
+        it.copy(onlineConsentAsked = true, onlineEnrichment = v)
+    }
     fun setAutoSave(v: Boolean) = updateAndPersist { it.copy(autoSave = v) }
     fun setAutoSpeak(v: Boolean) = updateAndPersist { it.copy(autoSpeak = v) }
     fun setSortMode(mode: SortMode) = updateAndPersist { it.copy(sortMode = mode) }

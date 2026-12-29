@@ -1,5 +1,6 @@
 package com.vocabolt.desktop.ui.screens
 
+import com.vocabolt.desktop.ui.components.VbIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,9 +25,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
@@ -492,7 +490,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     })
                     Box {
                         IconButton(onClick = { bulkMenuOpen = true }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Rounded.MoreHoriz, contentDescription = "Diğer işlemler", tint = c.text)
+                            Icon(VbIcons.MoreHoriz, contentDescription = "Diğer işlemler", tint = c.text)
                         }
                         DropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
                             DropdownMenuItem(
@@ -724,11 +722,11 @@ private fun WordDetailPane(
                 }
             }
             IconButton(onClick = onSpeak) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
+                Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreHoriz, contentDescription = "Diğer", tint = c.dim)
+                    Icon(VbIcons.MoreHoriz, contentDescription = "Diğer", tint = c.dim)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(

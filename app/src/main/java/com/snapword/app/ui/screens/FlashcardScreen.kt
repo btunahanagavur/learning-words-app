@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -20,12 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import com.snapword.app.ui.components.VbChoicePill
@@ -290,7 +285,7 @@ fun FlashcardScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                Icon(VbIcons.Close, contentDescription = "Kapat")
             }
             val progress = if (state.deck.isEmpty()) 1f
             else (state.index.toFloat() / state.deck.size.toFloat()).coerceIn(0f, 1f)
@@ -311,7 +306,7 @@ fun FlashcardScreen(
                 onClick = viewModel::undo,
                 enabled = state.undoStack.isNotEmpty()
             ) {
-                Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Son kartı geri al")
+                Icon(VbIcons.Undo, contentDescription = "Son kartı geri al")
             }
         }
 
@@ -380,7 +375,7 @@ fun FlashcardScreen(
                         onClick = { viewModel.loadDeck(practice = true, tag = state.selectedTag) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(VbIcons.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("Pratik Modunda Devam Et")
                     }
                     Spacer(Modifier.height(8.dp))
@@ -424,7 +419,7 @@ fun FlashcardScreen(
                                 if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
                                 if (!state.reverse) {
                                     IconButton(onClick = { onSpeak(card.word) }) {
-                                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+                                        Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                             }
@@ -475,7 +470,7 @@ fun FlashcardScreen(
                             ) {
                                 if (card.level.isNotBlank()) CefrBadge(card.level) else Spacer(Modifier.width(1.dp))
                                 IconButton(onClick = { onSpeak(card.word) }) {
-                                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+                                    Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
                             Column(

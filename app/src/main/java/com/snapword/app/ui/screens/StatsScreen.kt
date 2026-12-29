@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -19,12 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -69,7 +64,7 @@ fun StatsScreen(
             KpiCard(
                 label = "Günlük Seri",
                 value = "${stats.streak} gün",
-                icon = Icons.Rounded.LocalFireDepartment,
+                icon = VbIcons.LocalFireDepartment,
                 tint = colors.streakOrange,
                 bg = colors.streakSoftBg,
                 modifier = Modifier.weight(1f)
@@ -77,7 +72,7 @@ fun StatsScreen(
             KpiCard(
                 label = "Öğrenilen",
                 value = "${stats.learned} / ${stats.total}",
-                icon = Icons.Rounded.CheckCircle,
+                icon = VbIcons.CheckCircle,
                 tint = colors.successGreen,
                 bg = colors.successSoftBg,
                 modifier = Modifier.weight(1f)
@@ -87,7 +82,7 @@ fun StatsScreen(
             KpiCard(
                 label = "Doğruluk",
                 value = if (stats.totalReviews > 0) "%${stats.accuracyPct}" else "—",
-                icon = Icons.Rounded.Psychology,
+                icon = VbIcons.Psychology,
                 tint = colors.accentText,
                 bg = colors.softAccentBg,
                 modifier = Modifier.weight(1f)
@@ -95,7 +90,7 @@ fun StatsScreen(
             KpiCard(
                 label = "Toplam Tekrar",
                 value = "${stats.totalReviews}",
-                icon = Icons.Rounded.Timeline,
+                icon = VbIcons.Timeline,
                 tint = colors.infoSky,
                 bg = colors.infoSoftBg,
                 modifier = Modifier.weight(1f)
@@ -258,7 +253,7 @@ private fun RankWordCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                        imageVector = VbIcons.VolumeUp,
                         contentDescription = "Seslendir",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)

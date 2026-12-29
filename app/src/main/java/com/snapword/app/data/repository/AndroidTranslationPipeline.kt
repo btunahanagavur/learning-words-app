@@ -16,7 +16,7 @@ fun createTranslationPipeline(
     offlineLookup = { offlineDictionary.lookup(it) },
     apiKeyProvider = { prefs.getApiKey() },
     modelProvider = { prefs.getModel() },
-    onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+    onlineEnrichmentEnabled = { prefs.settings.value.effectiveOnlineEnrichment },
     offlineSentenceTranslate = offlineSentenceTranslate,
     onScheduleDeferredEnrich = onScheduleDeferredEnrich,
     onScheduleDelayedSweep = onScheduleDelayedSweep,

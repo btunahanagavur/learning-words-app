@@ -1,5 +1,6 @@
 package com.vocabolt.desktop.ui.screens
 
+import com.vocabolt.desktop.ui.components.VbIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,9 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -56,8 +54,10 @@ import com.snapword.app.domain.PackPreviewItem
 import com.snapword.app.domain.PackSummary
 import com.snapword.app.domain.PackTextParser
 import com.snapword.app.domain.SearchFold
+import com.snapword.app.domain.SensitiveText
 import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordListSplitter
+import com.snapword.app.domain.readAtMost
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.DesktopTab
 import com.vocabolt.desktop.ui.components.VbButton
@@ -80,6 +80,7 @@ import java.io.File
 @Composable
 fun PacksDesktopScreen(appState: DesktopAppState) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     val scope = rememberCoroutineScope()
     val settings by appState.prefs.settings.collectAsState()
     val summaries by remember { appState.packRepository.observePackSummaries() }.collectAsState(emptyList())
@@ -112,10 +113,12 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
     fun handleOpenedFile(file: File) {
         scope.launch {
             runCatching {
-                val bytes = withContext(Dispatchers.IO) { file.readBytes() }
-                val decoded = withContext(Dispatchers.IO) { PackTextParser.decodePackBytes(bytes) }
                 val lower = file.name.lowercase()
-                if (lower.endsWith(".vocabolt") || lower.endsWith(".json") || decoded.trimStart().startsWith("{")) {
+                val isJsonOrVb = lower.endsWith(".vocabolt") || lower.endsWith(".json")
+                val maxBytes = if (isJsonOrVb) BackupManager.MAX_BACKUP_BYTES else PackTextParser.MAX_FILE_BYTES
+                val bytes = withContext(Dispatchers.IO) { file.readAtMost(maxBytes) }
+                val decoded = withContext(Dispatchers.IO) { PackTextParser.decodePackBytes(bytes) }
+                if (isJsonOrVb || decoded.trimStart().startsWith("{")) {
                     when (val parsed = BackupManager.parseVocaboltFile(decoded)) {
                         is VocaboltFile.PackFile -> {
                             val existing = appState.packRepository.findPackByName(parsed.name)
@@ -129,6 +132,10 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                                 previewTargetPackId = null
                                 splitterSuggestion = null
                                 previewData = built
+                                val truncTotal = parsed.truncatedFieldCount + built.truncatedFieldCount
+                                if (truncTotal > 0) {
+                                    appState.showToast(s.backupTruncatedNote.replace("{count}", truncTotal.toString()))
+                                }
                             }
                         }
                         is VocaboltFile.NotebookFile -> {
@@ -136,7 +143,8 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                             val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
                             val pCount = parsed.backup.packs.size
                             val pSuffix = if (pCount > 0) ", $pCount paket" else ""
-                            appState.showToast("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$pSuffix$note.")
+                            val truncSuffix = if (parsed.backup.truncatedFieldCount > 0) " (${parsed.backup.truncatedFieldCount} uzun alan kısaltıldı)" else ""
+                            appState.showToast("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$pSuffix$note$truncSuffix.")
                         }
                     }
                 } else {
@@ -403,7 +411,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     }
                 }
                 if (currentPreview.missingCount > 0) {
-                    if (settings.hasApiKey) {
+                    if (settings.hasApiKey && settings.effectiveOnlineEnrichment) {
                         VbButton(
                             text = if (fillingGemini) "Dolduruluyor…" else "Eksikleri doldur (Gemini)",
                             primary = false,
@@ -412,8 +420,14 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                                 fillingGemini = true
                                 scope.launch {
                                     runCatching {
-                                        val missingWords = currentPreview.items.filter { it.meaning.isBlank() }.map { it.word }
-                                        GeminiTranslator.translateBatch(missingWords, appState.prefs.getApiKey(), appState.prefs.getModel())
+                                        val allMissing = currentPreview.items.filter { it.meaning.isBlank() }.map { it.word }
+                                        val missingWords = allMissing.filter { SensitiveText.find(it) == null }
+                                        val skipped = allMissing.size - missingWords.size
+                                        if (skipped > 0) {
+                                            appState.showToast("$skipped hassas görünümlü kelime çevrimiçi gönderilmedi.")
+                                        }
+                                        if (missingWords.isEmpty()) emptyMap()
+                                        else GeminiTranslator.translateBatch(missingWords, appState.prefs.getApiKey(), appState.prefs.getModel())
                                     }.onSuccess { map ->
                                         val updated = currentPreview.items.map { item ->
                                             if (item.meaning.isNotBlank()) item
@@ -608,7 +622,7 @@ private fun DesktopPackDetail(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri", tint = c.text)
+                Icon(VbIcons.ArrowBack, contentDescription = "Geri", tint = c.text)
             }
             Text(
                 summary.pack.name,
@@ -620,7 +634,7 @@ private fun DesktopPackDetail(
             )
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreHoriz, contentDescription = "Menü", tint = c.text)
+                    Icon(VbIcons.MoreHoriz, contentDescription = "Menü", tint = c.text)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(text = { Text(VocaTheme.strings.packsRename) }, onClick = {

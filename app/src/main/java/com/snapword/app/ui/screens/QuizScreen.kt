@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,11 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -230,7 +226,7 @@ fun QuizScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.Close, contentDescription = "Kapat")
+                Icon(VbIcons.Close, contentDescription = "Kapat")
             }
             val progress = if (state.questions.isEmpty()) 0f
             else (state.index.toFloat() / state.questions.size.toFloat()).coerceIn(0f, 1f)
@@ -317,7 +313,7 @@ fun QuizScreen(
                         onClick = { viewModel.start(state.mode, state.selectedTag) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(VbIcons.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("Yeniden Başlat")
                     }
                     Spacer(Modifier.height(8.dp))
@@ -341,7 +337,7 @@ fun QuizScreen(
                         )
                         if (state.mode == QuizMode.EN_TO_TR || state.answered) {
                             IconButton(onClick = { onSpeak(q.target.word) }) {
-                                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
+                                Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
@@ -393,7 +389,7 @@ fun QuizScreen(
                                 onClick = viewModel::revealHint,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Rounded.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(VbIcons.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Text("Harf İpucu")
                             }
                             TactileButton(

@@ -721,11 +721,12 @@ object GeminiTranslator {
     }
 
     private fun friendlyHttpMessage(code: Int, model: String, body: String): String {
-        val apiMsg = runCatching {
+        val rawApiMsg = runCatching {
             json.parseToJsonElement(body).jsonObject["error"]?.jsonObject?.optString("message").orEmpty()
         }.getOrDefault("")
+        val apiMsg = com.snapword.app.domain.SensitiveText.redactForLogs(rawApiMsg)
         return when {
-            code == 400 && apiMsg.contains("API key", ignoreCase = true) ->
+            code == 400 && rawApiMsg.contains("API key", ignoreCase = true) ->
                 "API anahtarı geçersiz. Ayarlar'dan kontrol et."
             code == 400 -> "İstek reddedildi (HTTP 400). Model adını kontrol et.${if (apiMsg.isNotEmpty()) "\n$apiMsg" else ""}"
             code == 401 || code == 403 -> "API anahtarı geçersiz veya yetkisiz (HTTP $code). Ayarlar'ı kontrol et."

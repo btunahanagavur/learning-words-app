@@ -1,5 +1,6 @@
 package com.snapword.app.ui.screens
 
+import com.snapword.app.ui.components.VbIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,9 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -74,7 +72,7 @@ fun StudyHomeScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Rounded.Bolt,
+                imageVector = VbIcons.Bolt,
                 contentDescription = null,
                 tint = c.accent,
                 modifier = Modifier.size(18.dp)
@@ -93,7 +91,7 @@ fun StudyHomeScreen(
             VbBanner("Panodaki metni çevirmek için dokun", dotColor = c.accent) {
                 VbTextButton("Çevir", onClick = onUseClipboard, accent = true)
                 IconButton(onClick = onDismissClipboard, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -176,7 +174,7 @@ fun StudyHomeScreen(
             VbBanner("Çevrimdışı sözlük aktif. Gemini anahtarı isteğe bağlıdır.") {
                 VbTextButton("Ayarlar", onClick = onOpenSettings, accent = true)
                 IconButton(onClick = onDismissBanner, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
         }

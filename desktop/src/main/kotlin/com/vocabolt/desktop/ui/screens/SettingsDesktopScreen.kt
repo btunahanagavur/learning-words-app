@@ -50,6 +50,7 @@ import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.ModelCatalog
 import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.readAtMost
 import com.vocabolt.desktop.platform.HotkeySpec
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.components.VbButton
@@ -89,9 +90,10 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Text("Ayarlar", style = MaterialTheme.typography.headlineLarge, color = c.text)
+            val s = VocaTheme.strings
+            Text(s.tabSettings, style = MaterialTheme.typography.headlineLarge, color = c.text)
 
-            SettingsSection("Kısayol ve çeviri") {
+            SettingsSection(s.settingsShortcutTranslation) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("Global kısayol: ${settings.hotkeySpec}", style = MaterialTheme.typography.titleMedium, color = c.text)
@@ -138,9 +140,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         )
                     }
                 }
-                ToggleRow("Otomatik kaydet", "Çevirdiğin kelimeler doğrudan sıraya eklenir (sık işlev sözcükleri hariç)", settings.autoSave, appState.prefs::setAutoSave)
-                ToggleRow("Çevrimiçi zenginleştirme", "Örnek cümle ve Gemini AI ile detayları tamamla", settings.onlineEnrichment, appState.prefs::setOnlineEnrichment)
-                ToggleRow("Otomatik seslendirme", "Kelime açıldığında İngilizce telaffuzu çal", settings.autoSpeak, appState.prefs::setAutoSpeak)
+                ToggleRow(s.settingsAutoSave, "Çevirdiğin kelimeler doğrudan sıraya eklenir (sık işlev sözcükleri hariç)", settings.autoSave, appState.prefs::setAutoSave)
+                ToggleRow(s.settingsOnlineEnrichment, "Örnek cümle ve Gemini AI ile detayları tamamla", settings.effectiveOnlineEnrichment, appState.prefs::setOnlineEnrichment)
+                ToggleRow(s.settingsAutoSpeak, "Kelime açıldığında İngilizce telaffuzu çal", settings.autoSpeak, appState.prefs::setAutoSpeak)
                 Text("Konuşma hızı: ${"%.1f".format(settings.speechRate)}×", style = MaterialTheme.typography.labelMedium, color = c.dim)
                 Slider(
                     value = settings.speechRate,
@@ -150,7 +152,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 )
             }
 
-            SettingsSection("Günlük oturum") {
+            SettingsSection(s.settingsDailySession) {
                 Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium, color = c.dim)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(8, 12, 20, 30).forEach { n ->
@@ -167,8 +169,8 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         )
                     }
                 }
-                ToggleRow("Yazma soruları", "Kapalıyken tüm sorular seçmeli olur", settings.typingQuestions, appState.prefs::setTypingQuestions)
-                Text("Günlük hedef: ${settings.dailyGoal} tekrar", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                ToggleRow(s.settingsTypingQuestions, "Kapalıyken tüm sorular seçmeli olur", settings.typingQuestions, appState.prefs::setTypingQuestions)
+                Text("${s.settingsDailyGoalLabel}: ${settings.dailyGoal}", style = MaterialTheme.typography.labelMedium, color = c.dim)
                 Slider(
                     value = settings.dailyGoal.toFloat(),
                     onValueChange = { appState.prefs.setDailyGoal(it.toInt()) },
@@ -177,12 +179,16 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 )
             }
 
+            var showLeakedHelp by remember { mutableStateOf(false) }
+            val maskedHint = remember(settings.hasApiKey, settings.apiKeyError, settings.apiKeyMemoryOnly) {
+                appState.prefs.getMaskedApiKeyHint()
+            }
             SettingsSection("Gemini AI (isteğe bağlı)") {
                 Text(
                     when {
                         settings.apiKeyError -> "Anahtar çözülemedi; yeniden gir."
                         settings.apiKeyMemoryOnly -> "Test/Linux ortamı: anahtar yalnızca bellekte tutulur."
-                        settings.hasApiKey -> "Anahtar Windows DPAPI ile şifrelenerek saklanıyor."
+                        settings.hasApiKey -> s.apiKeySavedHint.replace("{mask}", maskedHint) + " (Windows DPAPI)"
                         else -> "Ücretsiz Gemini API anahtarı eklersen bağlama duyarlı anlam ve örnekler üretilir."
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -204,23 +210,25 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     VbButton(
-                        text = "Kaydet",
+                        text = s.actionSave,
                         enabled = apiKeyInput.isNotBlank(),
                         onClick = {
                             val saved = appState.prefs.setApiKey(apiKeyInput)
                             apiKeyInput = ""
                             testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
-                            appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
-                                appState.repository.requeueFailed()
-                                appState.enrichScheduler.clearRateLimitCooldown()
-                                appState.enrichScheduler.triggerSweep(includeRecent = true)
+                            if (appState.prefs.settings.value.effectiveOnlineEnrichment) {
+                                appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
+                                    appState.repository.requeueFailed()
+                                    appState.enrichScheduler.clearRateLimitCooldown()
+                                    appState.enrichScheduler.triggerSweep(includeRecent = true)
+                                }
                             }
                         }
                     )
                     VbButton(
-                        text = "Bağlantıyı test et",
+                        text = s.settingsTestConnection,
                         primary = false,
                         enabled = settings.hasApiKey,
                         onClick = {
@@ -229,8 +237,8 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                                 testResult = "Test ediliyor…"
                                 runCatching {
                                     GeminiTranslator.testConnection(key, appState.prefs.getModel())
-                                }.onSuccess {
-                                    testResult = "Bağlantı başarılı: $it"
+                                }.onSuccess { displayName ->
+                                    testResult = "Bağlantı başarılı: $displayName"
                                 }.onFailure {
                                     if (it is CancellationException) throw it
                                     testResult = it.message ?: "Bağlantı başarısız."
@@ -239,11 +247,15 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         }
                     )
                     if (settings.hasApiKey) {
-                        VbTextButton("Sil", destructive = true, onClick = {
+                        VbTextButton(s.apiKeyDelete, destructive = true, onClick = {
                             appState.prefs.setApiKey("")
                             testResult = "API anahtarı silindi."
                         })
                     }
+                    VbTextButton(s.apiKeyLeakedTitle, onClick = { showLeakedHelp = !showLeakedHelp })
+                }
+                if (showLeakedHelp) {
+                    Text(s.apiKeyLeakedBody, style = MaterialTheme.typography.bodySmall, color = c.accentText)
                 }
                 testResult?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.dim) }
                 Text("Model", style = MaterialTheme.typography.labelMedium, color = c.dim)
@@ -254,10 +266,12 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             selected = settings.model == model,
                             onClick = {
                                 appState.prefs.setModel(model)
-                                appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
-                                    appState.repository.requeueFailed()
-                                    appState.enrichScheduler.clearRateLimitCooldown()
-                                    appState.enrichScheduler.triggerSweep(includeRecent = true)
+                                if (appState.prefs.settings.value.effectiveOnlineEnrichment) {
+                                    appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
+                                        appState.repository.requeueFailed()
+                                        appState.enrichScheduler.clearRateLimitCooldown()
+                                        appState.enrichScheduler.triggerSweep(includeRecent = true)
+                                    }
                                 }
                             }
                         )
@@ -265,7 +279,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 }
             }
 
-            SettingsSection("Aktarma ve yedekleme") {
+            SettingsSection(s.settingsBackupTitle) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     VbButton("Defterimi taşı (.vocabolt)", primary = true, onClick = {
                         chooseSaveFile("vocabolt_defter.vocabolt", "vocabolt", "VocaBolt Dosyası (*.vocabolt)")?.let { file ->
@@ -275,19 +289,20 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             }
                         }
                     })
-                    VbButton("Dosya aç", primary = false, onClick = {
+                    VbButton(s.actionOpenFile, primary = false, onClick = {
                         chooseOpenFile("vocabolt", "VocaBolt / Yedek (*.vocabolt, *.json)")?.let { file ->
                             appState.launchAction("Dosya okunamadı.") {
                                 runCatching {
-                                    val raw = file.readText(Charsets.UTF_8)
-                                    val parsed = com.snapword.app.domain.BackupManager.parseVocaboltFile(raw)
+                                    val bytes = file.readAtMost(com.snapword.app.domain.BackupManager.MAX_BACKUP_BYTES)
+                                    val parsed = com.snapword.app.domain.BackupManager.parseVocaboltFile(bytes.decodeToString())
                                     when (parsed) {
                                         is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
                                             val (stats, safety) = appState.backupService.importNotebookBackup(parsed.backup)
                                             val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
                                             val pCount = parsed.backup.packs.size
                                             val pSuffix = if (pCount > 0) ", $pCount paket" else ""
-                                            appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar$pSuffix$note.")
+                                            val truncSuffix = if (parsed.backup.truncatedFieldCount > 0) " (${parsed.backup.truncatedFieldCount} uzun alan kısaltıldı)" else ""
+                                            appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar$pSuffix$note$truncSuffix.")
                                         }
                                         is com.snapword.app.domain.VocaboltFile.PackFile -> {
                                             appState.pendingPackImportFile = parsed
@@ -380,8 +395,8 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 }
             }
 
-            SettingsSection("Sistem ve görünüm") {
-                ToggleRow("Windows ile başlat", "Oturum açınca tepside sessizce hazır bekler", settings.launchOnStartup, appState::setLaunchOnStartup)
+            SettingsSection(s.settingsSystemAppearance) {
+                ToggleRow(s.settingsLaunchStartup, "Oturum açınca tepside sessizce hazır bekler", settings.launchOnStartup, appState::setLaunchOnStartup)
                 Text(VocaTheme.strings.settingsLanguageTitle, style = MaterialTheme.typography.labelMedium, color = c.dim)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.snapword.app.domain.AppLanguage.entries.forEach { lang ->

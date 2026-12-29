@@ -27,7 +27,7 @@ class EnrichSweepWorker(
         val container = (applicationContext as SnapWordApp).container
         val prefs = container.prefs
         val repo = container.repository
-        if (!prefs.settings.value.onlineEnrichment) return Result.success()
+        if (!prefs.settings.value.effectiveOnlineEnrichment) return Result.success()
 
         val apiKey = prefs.getApiKey()
         if (apiKey.isBlank() && FreeServerCooldown.shared.isActive()) return Result.success()

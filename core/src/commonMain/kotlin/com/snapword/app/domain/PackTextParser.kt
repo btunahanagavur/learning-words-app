@@ -25,7 +25,13 @@ object PackTextParser {
     fun parse(raw: String): List<PackLine> {
         val lines = raw.removePrefix("\uFEFF").lines().map { it.trim(' ', '\r') }.filter { it.isNotBlank() }
         if (lines.isEmpty()) return emptyList()
-        val delimiter = DELIMITERS.firstOrNull { d -> lines.count { d in it } * 10 >= lines.size * 6 }
+        val delimiter = DELIMITERS.firstOrNull { d ->
+            if (d == "=") {
+                lines.count { '=' in it && !it.startsWith("'=") && !it.startsWith("\"'=") } * 10 >= lines.size * 6
+            } else {
+                lines.count { d in it } * 10 >= lines.size * 6
+            }
+        }
         val rows = lines.map { line -> cells(line.replace(NUMBERING, ""), delimiter) }
         val header = rows.first().map { it.lowercase() }
         val hasHeader = header.first() in WORD_HEADERS
@@ -48,16 +54,19 @@ object PackTextParser {
 
     private fun cells(line: String, delimiter: String?): List<String> {
         val equals = line.indexOf('=')
+        val escapedFormula = line.startsWith("'=") || line.startsWith("\"'=")
         val first = delimiter?.let { line.indexOf(it) } ?: -1
         val columns = (delimiter == "\t" || delimiter == ";") && first >= 0 // "ohm;direnç;V = IR" bölünmesin
-        if (equals > 0 && !columns && (first < 0 || equals <= first)) {
-            return line.split("=", limit = 2).map { it.trim() }
+        val raw = if (equals > 0 && !columns && !escapedFormula && (first < 0 || equals <= first)) {
+            line.split("=", limit = 2).map { it.trim() }
+        } else {
+            when (delimiter) {
+                null -> listOf(line.trim())
+                "\t", ";", "," -> splitQuoted(line, delimiter[0])
+                else -> line.split(delimiter, limit = 2).map { it.trim() }
+            }
         }
-        return when (delimiter) {
-            null -> listOf(line.trim())
-            "\t", ";", "," -> splitQuoted(line, delimiter[0])
-            else -> line.split(delimiter, limit = 2).map { it.trim() }
-        }
+        return raw.map { unescapeCsvCell(it) }
     }
 
     private fun splitQuoted(line: String, delimiter: Char): List<String> {
@@ -159,8 +168,18 @@ object PackTextParser {
         val seen = LinkedHashMap<String, PackPreviewItem>()
         var duplicateCount = 0
         var truncatedCount = 0
+        var truncatedFieldCount = 0
+        fun capField(value: String, maxLen: Int): String {
+            val trimmed = value.trim()
+            return if (trimmed.length > maxLen) {
+                truncatedFieldCount++
+                trimmed.take(maxLen)
+            } else {
+                trimmed
+            }
+        }
         for (raw in lines) {
-            val word = raw.word.trim()
+            val word = capField(raw.word, BackupManager.MAX_WORD_LEN)
             if (word.isEmpty()) continue
             val key = SearchFold.normalizeKey(word)
             if (key.isEmpty()) continue
@@ -172,9 +191,9 @@ object PackTextParser {
                 truncatedCount++
                 continue
             }
-            val userMeaning = raw.meaning.trim()
-            val userExample = raw.example.trim()
-            val userExampleTr = raw.exampleMeaning.trim()
+            val userMeaning = capField(raw.meaning, BackupManager.MAX_MEANING_LEN)
+            val userExample = capField(raw.example, BackupManager.MAX_EXAMPLE_LEN)
+            val userExampleTr = capField(raw.exampleMeaning, BackupManager.MAX_EXAMPLE_LEN)
             val hit = if (userMeaning.isEmpty() || userExample.isEmpty()) offlineLookup(word) else null
             // Kullanıcının yazdığı anlam hiçbir zaman ezilmez.
             val finalMeaning = userMeaning.ifEmpty { hit?.turkish.orEmpty().trim() }
@@ -200,7 +219,8 @@ object PackTextParser {
             readyCount = items.size - missingCount,
             missingCount = missingCount,
             duplicateCount = duplicateCount,
-            truncatedCount = truncatedCount
+            truncatedCount = truncatedCount,
+            truncatedFieldCount = truncatedFieldCount
         )
     }
 
@@ -248,5 +268,6 @@ data class PackImportPreview(
     val readyCount: Int,
     val missingCount: Int,
     val duplicateCount: Int,
-    val truncatedCount: Int = 0
+    val truncatedCount: Int = 0,
+    val truncatedFieldCount: Int = 0
 )

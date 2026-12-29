@@ -114,9 +114,11 @@ object FreeTranslator {
                     isNetworkOffline = true
                 )
             }
-            throw LookupException("Ücretsiz çeviri hatası: ${e.message ?: "Bilinmeyen hata"}")
+            val safeMsg = com.snapword.app.domain.SensitiveText.redactForLogs(e.message ?: "Bilinmeyen hata")
+            throw LookupException("Ücretsiz çeviri hatası: $safeMsg")
         } catch (e: Exception) {
-            throw LookupException("Ücretsiz çeviri hatası: ${e.message ?: "Bilinmeyen hata"}")
+            val safeMsg = com.snapword.app.domain.SensitiveText.redactForLogs(e.message ?: "Bilinmeyen hata")
+            throw LookupException("Ücretsiz çeviri hatası: $safeMsg")
         }
     }
 
@@ -171,9 +173,11 @@ object FreeTranslator {
                     isNetworkOffline = true
                 )
             }
-            throw LookupException("Ücretsiz çeviri hatası: ${e.message ?: "Bilinmeyen hata"}")
+            val safeMsg = com.snapword.app.domain.SensitiveText.redactForLogs(e.message ?: "Bilinmeyen hata")
+            throw LookupException("Ücretsiz çeviri hatası: $safeMsg")
         } catch (e: Exception) {
-            throw LookupException("Ücretsiz çeviri hatası: ${e.message ?: "Bilinmeyen hata"}")
+            val safeMsg = com.snapword.app.domain.SensitiveText.redactForLogs(e.message ?: "Bilinmeyen hata")
+            throw LookupException("Ücretsiz çeviri hatası: $safeMsg")
         }
     }
 

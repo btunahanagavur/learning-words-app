@@ -34,6 +34,7 @@ class DesktopEnrichSchedulerTest {
             File(temp.root, "settings.json"),
             DesktopSecretStore(File(temp.root, "secret.bin"), MemoryOnlyCipher)
         )
+        prefs.setOnlineConsent(true)
         val scope = CoroutineScope(SupervisorJob())
         var nowMs = 1_000_000L
         val attempts = AtomicInteger(0)

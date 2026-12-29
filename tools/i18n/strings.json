@@ -121,7 +121,129 @@
 
     "tray_open": { "tr": "VocaBolt'u aç", "en": "Open VocaBolt", "de": "VocaBolt öffnen" },
     "tray_lookup": { "tr": "Hızlı çeviri", "en": "Quick lookup", "de": "Schnellsuche" },
-    "tray_exit": { "tr": "Çıkış", "en": "Quit", "de": "Beenden" }
+    "tray_exit": { "tr": "Çıkış", "en": "Quit", "de": "Beenden" },
+
+    "consent_online_title": {
+      "tr": "Çevrimiçi arama izni",
+      "en": "Online lookup permission",
+      "de": "Online-Suche erlauben"
+    },
+    "consent_online_body": {
+      "tr": "Sözlükte olmayan kelimeler internetten aransın mı? Seçtiğin metin MyMemory ve Free Dictionary'ye, anahtar eklediysen Google Gemini'ye gider.",
+      "en": "Look up words missing from the offline dictionary online? Selected text is sent to MyMemory and Free Dictionary, or Google Gemini if you added a key.",
+      "de": "Fehlende Wörter online suchen? Ausgewählter Text wird an MyMemory und Free Dictionary oder bei eigenem Schlüssel an Google Gemini gesendet."
+    },
+    "consent_online_allow": { "tr": "İzin ver", "en": "Allow", "de": "Erlauben" },
+    "consent_online_deny": { "tr": "Kapalı kalsın", "en": "Keep off", "de": "Aus lassen" },
+
+    "sensitive_warning_title": {
+      "tr": "Hassas bilgi algılandı",
+      "en": "Sensitive info detected",
+      "de": "Sensible Daten erkannt"
+    },
+    "sensitive_warning_body": {
+      "tr": "Bu metin {kind} içeriyor olabilir. Gizliliğin için internete gönderilmedi.",
+      "en": "This text may contain {kind}. It was not sent online for your privacy.",
+      "de": "Dieser Text könnte {kind} enthalten. Zum Schutz deiner Privatsphäre wurde er nicht online gesendet."
+    },
+    "sensitive_send_anyway": { "tr": "Yine de gönder", "en": "Send anyway", "de": "Trotzdem senden" },
+    "sensitive_skipped_note": {
+      "tr": "Hassas bilgi algılandı — çevrimiçi gönderilmedi.",
+      "en": "Sensitive info detected — not sent online.",
+      "de": "Sensible Daten erkannt — nicht online gesendet."
+    },
+    "sensitive_kind_card": { "tr": "kart numarası", "en": "a card number", "de": "eine Kartennummer" },
+    "sensitive_kind_iban": { "tr": "IBAN", "en": "an IBAN", "de": "eine IBAN" },
+    "sensitive_kind_national_id": { "tr": "kimlik numarası", "en": "a national ID", "de": "eine Ausweisnummer" },
+    "sensitive_kind_email": { "tr": "e-posta adresi", "en": "an email address", "de": "eine E-Mail-Adresse" },
+    "sensitive_kind_secret": { "tr": "şifre veya anahtar", "en": "a password or key", "de": "ein Passwort oder Schlüssel" },
+    "sensitive_kind_phone": { "tr": "telefon numarası", "en": "a phone number", "de": "eine Telefonnummer" },
+
+    "api_key_saved_hint": {
+      "tr": "Kayıtlı anahtar: {mask}",
+      "en": "Saved key: {mask}",
+      "de": "Gespeicherter Schlüssel: {mask}"
+    },
+    "api_key_delete": { "tr": "Anahtarı sil", "en": "Delete key", "de": "Schlüssel löschen" },
+    "api_key_leaked_title": {
+      "tr": "Anahtarım çalındıysa",
+      "en": "If my key was leaked",
+      "de": "Falls mein Schlüssel geleakt wurde"
+    },
+    "api_key_leaked_body": {
+      "tr": "1. Google AI Studio'yu aç ve eski anahtarı hemen sil.\n2. Yeni bir anahtar oluştur.\n3. Yukarıdaki alana yapıştırıp kaydet.",
+      "en": "1. Open Google AI Studio and delete the old key immediately.\n2. Create a new key.\n3. Paste and save it above.",
+      "de": "1. Google AI Studio öffnen und den alten Schlüssel sofort löschen.\n2. Neuen Schlüssel erstellen.\n3. Oben einfügen und speichern."
+    },
+    "backup_truncated_note": {
+      "tr": "{count} uzun alan kısaltıldı.",
+      "en": "{count} oversized fields were truncated.",
+      "de": "{count} überlange Felder wurden gekürzt."
+    },
+    "settings_daily_goal_label": {
+      "tr": "Günlük hedef (kelime/tekrar)",
+      "en": "Daily goal (words/reviews)",
+      "de": "Tagesziel (Wörter/Wiederholungen)"
+    },
+    "settings_shortcut_translation": {
+      "tr": "Kısayol ve çeviri",
+      "en": "Shortcut and translation",
+      "de": "Tastenkürzel und Übersetzung"
+    },
+    "settings_daily_session": {
+      "tr": "Günlük oturum",
+      "en": "Daily session",
+      "de": "Tägliche Sitzung"
+    },
+    "settings_system_appearance": {
+      "tr": "Sistem ve görünüm",
+      "en": "System and appearance",
+      "de": "System und Darstellung"
+    },
+    "settings_offline_dictionary": {
+      "tr": "Çevrimdışı Sözlük",
+      "en": "Offline Dictionary",
+      "de": "Offline-Wörterbuch"
+    },
+    "settings_test_connection": {
+      "tr": "Bağlantıyı test et",
+      "en": "Test connection",
+      "de": "Verbindung testen"
+    },
+    "settings_auto_save": {
+      "tr": "Otomatik kaydet",
+      "en": "Auto-save",
+      "de": "Automatisch speichern"
+    },
+    "settings_online_enrichment": {
+      "tr": "Çevrimiçi zenginleştirme",
+      "en": "Online enrichment",
+      "de": "Online-Anreicherung"
+    },
+    "settings_auto_speak": {
+      "tr": "Otomatik seslendirme",
+      "en": "Auto-pronounce",
+      "de": "Automatisch vorlesen"
+    },
+    "settings_typing_questions": {
+      "tr": "Yazma soruları",
+      "en": "Typing questions",
+      "de": "Tippfragen"
+    },
+    "settings_launch_startup": {
+      "tr": "Windows ile başlat",
+      "en": "Launch with Windows",
+      "de": "Mit Windows starten"
+    },
+    "action_retry": { "tr": "Tekrar dene", "en": "Retry", "de": "Erneut versuchen" },
+    "action_refresh": { "tr": "Yenile", "en": "Refresh", "de": "Aktualisieren" },
+    "popup_choose_meaning": {
+      "tr": "Hangi karşılığı arıyorsun?",
+      "en": "Which meaning are you looking for?",
+      "de": "Welche Bedeutung suchst du?"
+    },
+    "popup_translating": { "tr": "Çevriliyor…", "en": "Translating…", "de": "Wird übersetzt…" },
+    "popup_title": { "tr": "VocaBolt Hızlı Çeviri", "en": "VocaBolt Quick Lookup", "de": "VocaBolt Schnellsuche" }
   },
   "plurals": {
     "words_count": {
