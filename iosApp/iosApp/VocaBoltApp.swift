@@ -1,10 +1,12 @@
+import Metal
 import SwiftUI
 import UIKit
 import VocaBoltUi
 
 private struct ComposeHostView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        NSLog("VOCABOLT_MAKE_VC")
+        return MainViewControllerKt.MainViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -12,6 +14,11 @@ private struct ComposeHostView: UIViewControllerRepresentable {
 
 @main
 struct VocaBoltApp: App {
+    init() {
+        let metalName = MTLCreateSystemDefaultDevice()?.name ?? "NONE"
+        NSLog("VOCABOLT_SWIFT_INIT metal=%@", metalName)
+    }
+
     var body: some Scene {
         WindowGroup {
             ComposeHostView()

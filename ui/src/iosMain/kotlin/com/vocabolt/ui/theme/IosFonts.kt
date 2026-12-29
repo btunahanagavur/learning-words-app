@@ -9,6 +9,7 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSBundle
 import platform.Foundation.NSData
+import platform.Foundation.NSLog
 import platform.Foundation.dataWithContentsOfFile
 import platform.posix.memcpy
 
@@ -35,8 +36,12 @@ private val cachedFigtreeFamily: FontFamily by lazy {
             }
             Font(identity = name, data = bytes, weight = weight)
         }
+        NSLog("%@", "VOCABOLT_IOS_FONTS_LOADED count=${fonts.size}")
         FontFamily(fonts)
-    }.getOrElse { FontFamily.SansSerif }
+    }.getOrElse { err ->
+        NSLog("%@", "VOCABOLT_IOS_FONT_FALLBACK: ${err.message}")
+        FontFamily.SansSerif
+    }
 }
 
 actual fun loadBundledFigtreeFontFamily(): FontFamily = cachedFigtreeFamily

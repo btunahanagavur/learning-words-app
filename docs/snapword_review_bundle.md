@@ -10855,6 +10855,7 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSBundle
 import platform.Foundation.NSData
+import platform.Foundation.NSLog
 import platform.Foundation.dataWithContentsOfFile
 import platform.posix.memcpy
 
@@ -10881,8 +10882,12 @@ private val cachedFigtreeFamily: FontFamily by lazy {
             }
             Font(identity = name, data = bytes, weight = weight)
         }
+        NSLog("%@", "VOCABOLT_IOS_FONTS_LOADED count=${fonts.size}")
         FontFamily(fonts)
-    }.getOrElse { FontFamily.SansSerif }
+    }.getOrElse { err ->
+        NSLog("%@", "VOCABOLT_IOS_FONT_FALLBACK: ${err.message}")
+        FontFamily.SansSerif
+    }
 }
 
 actual fun loadBundledFigtreeFontFamily(): FontFamily = cachedFigtreeFamily
@@ -16990,6 +16995,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSLog
 import platform.Foundation.NSTemporaryDirectory
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalForeignApi::class)
@@ -17092,7 +17098,9 @@ class IosAppController : VocaIosHost {
     override val selectedTab: StateFlow<IosTab> = _selectedTab.asStateFlow()
 
     init {
-        println("VOCABOLT_IOS_BOOT fts4=${db.ftsAvailable} dictEntries=${dictMeta.entryCount} dictErr=${dictMeta.error}")
+        val bootMsg = "VOCABOLT_IOS_BOOT fts4=${db.ftsAvailable} dictEntries=${dictMeta.entryCount} dictErr=${dictMeta.error}"
+        println(bootMsg)
+        NSLog("%@", bootMsg)
         scope.launch(ioDispatcher) {
             backupService.maybeRunWeeklyAutoBackup()
         }
@@ -17719,13 +17727,15 @@ class IosPackStoreContractTest : PackStoreContractTest() {
 
 ## `iosApp/iosApp/VocaBoltApp.swift`
 ```swift
+import Metal
 import SwiftUI
 import UIKit
 import VocaBoltUi
 
 private struct ComposeHostView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        NSLog("VOCABOLT_MAKE_VC")
+        return MainViewControllerKt.MainViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -17733,6 +17743,11 @@ private struct ComposeHostView: UIViewControllerRepresentable {
 
 @main
 struct VocaBoltApp: App {
+    init() {
+        let metalName = MTLCreateSystemDefaultDevice()?.name ?? "NONE"
+        NSLog("VOCABOLT_SWIFT_INIT metal=%@", metalName)
+    }
+
     var body: some Scene {
         WindowGroup {
             ComposeHostView()
@@ -38706,7 +38721,16 @@ on:
           - macos-15
           - macos-15-intel
           - macos-latest
+          - macos-26
           - macos-26-intel
+      mode:
+        description: "Build mode: full (tests + device IPA + simulator screenshot) or sim-only (tests + simulator screenshot)"
+        required: false
+        default: "full"
+        type: choice
+        options:
+          - full
+          - sim-only
 
 jobs:
   ipa:
@@ -38741,6 +38765,7 @@ jobs:
           ./gradlew "$CORE_TEST_TASK" "$UI_TEST_TASK" :ui:unpackIosDictionary --stacktrace
 
       - name: Link Device Release Static Framework (iosArm64)
+        if: ${{ (inputs.mode || 'full') == 'full' }}
         run: |
           ./gradlew :ui:linkReleaseFrameworkIosArm64 --stacktrace
 
@@ -38755,6 +38780,7 @@ jobs:
           ./gradlew ":ui:linkDebugFramework${SIM_TARGET}" --stacktrace
 
       - name: Archive Unsigned Device IPA
+        if: ${{ (inputs.mode || 'full') == 'full' }}
         run: |
           rm -rf build/ios.xcarchive build/Payload build/VocaBolt.ipa
           xcodebuild archive \
@@ -38801,7 +38827,6 @@ jobs:
           ')
           SIM_ARCH=$(uname -m)
           echo "Using simulator UDID: $SIM_UDID (arch=$SIM_ARCH)"
-          xcrun simctl boot "$SIM_UDID" || true
           xcodebuild build \
             -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \
@@ -38811,36 +38836,79 @@ jobs:
             -derivedDataPath build/simDerivedData \
             "ARCHS=$SIM_ARCH" \
             ONLY_ACTIVE_ARCH=YES \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            ENABLE_DEBUG_DYLIB=NO \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM=""
           APP_PATH=$(find build/simDerivedData -name "VocaBolt.app" -type d | head -n 1)
           test -n "$APP_PATH"
+          test -f "$APP_PATH/VocaBolt"
           test -f "$APP_PATH/figtree_regular.ttf"
+          ls -lh "$APP_PATH/VocaBolt"
+          xcrun simctl boot "$SIM_UDID" || true
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl install "$SIM_UDID" "$APP_PATH"
-          OUT_LOG=/tmp/vb-sim-out.log
-          ERR_LOG=/tmp/vb-sim-err.log
+          mkdir -p build/sim-logs
+          OUT_LOG="$PWD/build/sim-logs/stdout.log"
+          ERR_LOG="$PWD/build/sim-logs/stderr.log"
           rm -f "$OUT_LOG" "$ERR_LOG"
-          LAUNCH_OUT=$(xcrun simctl launch --stdout="$OUT_LOG" --stderr="$ERR_LOG" "$SIM_UDID" com.vocabolt.ios)
+          LAUNCH_OUT=$(xcrun simctl launch --terminate-running-process --stdout="$OUT_LOG" --stderr="$ERR_LOG" "$SIM_UDID" com.vocabolt.ios)
           echo "$LAUNCH_OUT"
           APP_PID=$(echo "$LAUNCH_OUT" | awk '{print $2}')
-          sleep 8
+          BOOT_SEEN=0
+          for i in $(seq 1 15); do
+            sleep 2
+            if ! kill -0 "$APP_PID" 2>/dev/null; then
+              echo "Process $APP_PID exited at poll $i"
+              break
+            fi
+            if grep -q "VOCABOLT_IOS_BOOT" "$OUT_LOG" 2>/dev/null; then
+              BOOT_SEEN=1
+              sleep 4
+              break
+            fi
+            if xcrun simctl spawn "$SIM_UDID" log show --last 2m --style compact --predicate 'process == "VocaBolt"' 2>/dev/null | grep -q "VOCABOLT_IOS_BOOT"; then
+              BOOT_SEEN=1
+              sleep 4
+              break
+            fi
+          done
+          xcrun simctl io "$SIM_UDID" screenshot build/ios-launch-screenshot.png || true
+          ls -lh build/ios-launch-screenshot.png || true
+          echo "=== Process Status ==="
+          ps -p "$APP_PID" -o pid,ppid,stat,time,%cpu,comm || true
           echo "=== VocaBolt stdout ==="
           cat "$OUT_LOG" || true
           echo "=== VocaBolt stderr ==="
           cat "$ERR_LOG" || true
-          if ! kill -0 "$APP_PID" 2>/dev/null; then
-            echo "ERROR: VocaBolt exited/crashed after launch (PID $APP_PID)"
-            LATEST_CRASH=$(ls -t ~/Library/Logs/DiagnosticReports/VocaBolt* 2>/dev/null | head -n 1 || true)
-            if [ -n "$LATEST_CRASH" ]; then head -n 100 "$LATEST_CRASH"; fi
-            exit 1
+          echo "=== Unified Log (VocaBolt / SpringBoard) ==="
+          xcrun simctl spawn "$SIM_UDID" log show --last 3m --style compact --predicate 'process == "VocaBolt" OR (process == "SpringBoard" AND eventMessage CONTAINS[c] "vocabolt")' | tail -n 120 || true
+          LATEST_CRASH=$(ls -t ~/Library/Logs/DiagnosticReports/VocaBolt* 2>/dev/null | head -n 1 || true)
+          if [ -n "$LATEST_CRASH" ]; then
+            echo "=== Crash Report: $LATEST_CRASH ==="
+            head -n 120 "$LATEST_CRASH" || true
           fi
-          xcrun simctl io "$SIM_UDID" screenshot build/ios-launch-screenshot.png
-          test -s build/ios-launch-screenshot.png
-          ls -lh build/ios-launch-screenshot.png
+          FAIL=0
+          if ! kill -0 "$APP_PID" 2>/dev/null; then
+            echo "ERROR: VocaBolt is not running (PID $APP_PID)"
+            FAIL=1
+          fi
+          if [ -n "$LATEST_CRASH" ]; then
+            echo "ERROR: Crash report detected: $LATEST_CRASH"
+            FAIL=1
+          fi
+          if [ "$BOOT_SEEN" -ne 1 ]; then
+            echo "ERROR: VOCABOLT_IOS_BOOT marker was not observed within 30s"
+            FAIL=1
+          fi
+          if [ ! -s build/ios-launch-screenshot.png ]; then
+            echo "ERROR: Screenshot missing or empty"
+            FAIL=1
+          fi
+          exit "$FAIL"
 
       - name: Upload Unsigned IPA
+        if: ${{ (inputs.mode || 'full') == 'full' }}
         uses: actions/upload-artifact@v4
         with:
           name: VocaBolt-ipa
@@ -38848,11 +38916,12 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Simulator Launch Screenshot
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: VocaBolt-iOS-Screenshot
           path: build/ios-launch-screenshot.png
-          if-no-files-found: error
+          if-no-files-found: ignore
 ```
 
 ## `.github/workflows/main.yml`
