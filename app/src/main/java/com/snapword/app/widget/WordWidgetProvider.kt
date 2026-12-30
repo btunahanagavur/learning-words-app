@@ -11,8 +11,6 @@ import android.view.View
 import android.widget.RemoteViews
 import com.snapword.app.R
 import com.snapword.app.SnapWordApp
-import com.snapword.app.data.local.SnapWordDatabase
-import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.MainActivity
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -20,7 +18,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -83,6 +80,8 @@ class WordWidgetProvider : AppWidgetProvider() {
                     if (ids.isNotEmpty()) {
                         updateWidgets(appCtx, manager, ids, pickNew = false)
                     }
+                    CompactStreakWidgetProvider.refresh(appCtx)
+                    WordOfDayWidgetProvider.refresh(appCtx, pickNew = false)
                 }
             }
         }
@@ -93,23 +92,20 @@ class WordWidgetProvider : AppWidgetProvider() {
             appWidgetIds: IntArray,
             pickNew: Boolean
         ) {
-            val dao = SnapWordDatabase.getInstance(context).wordDao()
             val prefs = context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE)
             val lastId = prefs.getLong(KEY_LAST_WORD_ID, -1L)
-
-            val entry = (if (!pickNew && lastId > 0L) dao.getById(lastId) else null)
-                ?: (if (lastId > 0L) dao.getRandomWordExcluding(lastId) else null)
-                ?: dao.getAnyRandomWord()
-
-            val domain = entry?.toDomain()
-            if (domain != null) {
-                prefs.edit().putLong(KEY_LAST_WORD_ID, domain.id).apply()
-            }
-
-            // Ana sayfadaki "Bugünkü 5 dakikan" kartıyla aynı hesap
             val container = (context.applicationContext as SnapWordApp).container
             val settings = container.prefs.settings.value
-            val session = container.repository.observeSessionCounts(settings.sessionSize, settings.dailyNewLimit).first()
+            val snap = container.repository.buildWidgetSnapshot(
+                dailyGoal = settings.dailyGoal,
+                sessionSize = settings.sessionSize,
+                dailyNewLimit = settings.dailyNewLimit,
+                preferredWordId = lastId,
+                pickNew = pickNew
+            )
+            if (snap.wordId > 0L) {
+                prefs.edit().putLong(KEY_LAST_WORD_ID, snap.wordId).apply()
+            }
 
             val openAppIntent = PendingIntent.getActivity(
                 context,
@@ -141,7 +137,7 @@ class WordWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.btnWidgetNext, nextIntent)
                 views.setOnClickPendingIntent(R.id.tvWidgetDue, openFlashcardsIntent)
 
-                if (domain == null) {
+                if (snap.wordEn.isBlank()) {
                     views.setTextViewText(R.id.tvWidgetWord, "VocaBolt")
                     views.setViewVisibility(R.id.tvWidgetMeta, View.GONE)
                     views.setTextViewText(R.id.tvWidgetTurkish, "Henüz kelime yok")
@@ -149,22 +145,21 @@ class WordWidgetProvider : AppWidgetProvider() {
                     views.setViewVisibility(R.id.tvWidgetExample, View.VISIBLE)
                     views.setViewVisibility(R.id.tvWidgetDue, View.GONE)
                 } else {
-                    views.setTextViewText(R.id.tvWidgetWord, domain.word)
-                    val meta = WordFormat.meta(domain)
-                    if (meta.isNotEmpty()) {
-                        views.setTextViewText(R.id.tvWidgetMeta, meta)
+                    views.setTextViewText(R.id.tvWidgetWord, snap.wordEn)
+                    if (snap.wordMeta.isNotEmpty()) {
+                        views.setTextViewText(R.id.tvWidgetMeta, snap.wordMeta)
                         views.setViewVisibility(R.id.tvWidgetMeta, View.VISIBLE)
                     } else {
                         views.setViewVisibility(R.id.tvWidgetMeta, View.GONE)
                     }
-                    views.setTextViewText(R.id.tvWidgetTurkish, domain.turkish)
-                    if (domain.exampleEn.isNotBlank()) {
-                        views.setTextViewText(R.id.tvWidgetExample, domain.exampleEn)
+                    views.setTextViewText(R.id.tvWidgetTurkish, snap.wordTr)
+                    if (snap.exampleEn.isNotBlank()) {
+                        views.setTextViewText(R.id.tvWidgetExample, snap.exampleEn)
                         views.setViewVisibility(R.id.tvWidgetExample, View.VISIBLE)
                     } else {
                         views.setViewVisibility(R.id.tvWidgetExample, View.GONE)
                     }
-                    val dueText = if (session.totalQueued > 0) "${session.totalQueued} kelime sırada →" else "Sırada kelime yok ✓"
+                    val dueText = if (snap.dueCount > 0) "${snap.dueCount} kelime sırada →" else "Sırada kelime yok ✓"
                     views.setTextViewText(R.id.tvWidgetDue, dueText)
                     views.setViewVisibility(R.id.tvWidgetDue, View.VISIBLE)
                 }

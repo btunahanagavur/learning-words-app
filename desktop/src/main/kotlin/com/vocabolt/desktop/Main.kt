@@ -32,6 +32,7 @@ import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.VocaBoltMainWindowAndTray
 import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.popup.LookupPopupWindow
+import com.vocabolt.desktop.ui.popup.MiniCardWindow
 import com.vocabolt.desktop.ui.popup.MixedWritePopupWindow
 import com.vocabolt.desktop.ui.theme.VocaBoltTheme
 import com.vocabolt.desktop.util.DesktopCrashLog
@@ -92,6 +93,7 @@ fun main(args: Array<String>) {
             )
             LookupPopupWindow(appState = appState)
             MixedWritePopupWindow(appState = appState)
+            MiniCardWindow(appState = appState)
         }
     }
 }

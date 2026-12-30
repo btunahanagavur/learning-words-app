@@ -1,5 +1,6 @@
 package com.snapword.app.domain.study
 
+import com.snapword.app.domain.ExamplePair
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
 
@@ -38,19 +39,30 @@ object ClozeBuilder {
         "mouse" to listOf("mice")
     )
 
-    fun build(entry: WordEntry): Cloze? {
+    fun build(
+        entry: WordEntry,
+        extraExamples: List<ExamplePair> = emptyList(),
+        avoidSentence: String? = null
+    ): Cloze? {
+        val candidates = ArrayList<Cloze>()
         val own = entry.contextSentence.trim()
         if (own.isNotEmpty()) {
             mask(own, entry.word)?.let { (masked, surface) ->
-                return Cloze(masked = masked, surface = surface, fromUser = true)
+                candidates.add(Cloze(masked = masked, surface = surface, fromUser = true))
             }
         }
-        for (ex in WordFormat.examples(entry)) {
+        val allExamples = (WordFormat.examples(entry) + extraExamples)
+            .distinctBy { it.en.trim().lowercase() }
+        for (ex in allExamples) {
             mask(ex.en, entry.word)?.let { (masked, surface) ->
-                return Cloze(masked = masked, surface = surface, translation = ex.tr)
+                candidates.add(Cloze(masked = masked, surface = surface, translation = ex.tr))
             }
         }
-        return null
+        if (candidates.isEmpty()) return null
+        if (!avoidSentence.isNullOrBlank()) {
+            candidates.firstOrNull { it.masked != avoidSentence }?.let { return it }
+        }
+        return candidates.first()
     }
 
     /** Cümledeki tüm geçişleri kapatır; aksi hâlde cevap cümlenin devamında görünürdü. */

@@ -41,10 +41,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.StoryPlan
+import com.snapword.app.domain.study.StoryPlanner
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.TactileButton
 import com.snapword.app.ui.components.TactileSecondaryButton
@@ -54,6 +57,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 enum class StorySource(val label: String) {
     DUE("Tekrar Bekleyenler"),
@@ -67,27 +71,33 @@ private val STORY_LEVELS = listOf("A2", "B1", "B2", "C1")
 data class StoryUiState(
     val source: StorySource = StorySource.DUE,
     val level: String = "B1",
+    val preferredGenre: String? = null,
     val loading: Boolean = false,
     val targetWords: List<WordEntry> = emptyList(),
     val story: GeminiTranslator.StoryResult? = null,
     val error: String? = null,
-    val showTurkish: Boolean = false
+    val showTurkish: Boolean = false,
+    val pickedAnswers: Map<Int, Int> = emptyMap()
 )
 
 class StoryViewModel(
     private val repository: WordRepository,
-    private val prefs: PrefsStore
+    private val prefs: PrefsStore,
+    private val offlineDictionary: OfflineDictionary? = null
 ) : ViewModel() {
     private val _state = MutableStateFlow(StoryUiState())
     val state: StateFlow<StoryUiState> = _state.asStateFlow()
 
     fun setSource(source: StorySource) = _state.update { it.copy(source = source) }
     fun setLevel(level: String) = _state.update { it.copy(level = level) }
+    fun setGenre(genre: String?) = _state.update { it.copy(preferredGenre = genre) }
     fun toggleTurkish() = _state.update { it.copy(showTurkish = !it.showTurkish) }
+    fun answerQuestion(questionIdx: Int, optionIdx: Int) =
+        _state.update { it.copy(pickedAnswers = it.pickedAnswers + (questionIdx to optionIdx)) }
 
     fun generate() {
         viewModelScope.launch {
-            _state.update { it.copy(loading = true, error = null, showTurkish = false) }
+            _state.update { it.copy(loading = true, error = null, showTurkish = false, pickedAnswers = emptyMap()) }
             val all = repository.getAllWordsOnce()
             val chosen = when (_state.value.source) {
                 StorySource.DUE -> {
@@ -130,14 +140,25 @@ class StoryViewModel(
                 }
                 return@launch
             }
+            val fields = offlineDictionary?.fieldsForWords(safeChosen.map { it.word })
+                ?.values?.flatten()?.toSet().orEmpty()
+            val recent = prefs.settings.value.recentStoryPlanKeys.mapNotNull { StoryPlan.fromKey(it) }
+            val plan = StoryPlanner.next(
+                fields = fields,
+                recent = recent,
+                random = Random.Default,
+                preferredGenre = _state.value.preferredGenre
+            )
             runCatching {
                 GeminiTranslator.generateStory(
                     words = safeChosen,
                     level = _state.value.level,
                     apiKey = prefs.getApiKey(),
-                    model = prefs.getModel()
+                    model = prefs.getModel(),
+                    plan = plan
                 )
             }.onSuccess { res ->
+                prefs.addRecentStoryPlanKey(plan.key)
                 _state.update {
                     it.copy(
                         loading = false,
@@ -158,11 +179,15 @@ class StoryViewModel(
     }
 
     companion object {
-        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+        fun factory(
+            repository: WordRepository,
+            prefs: PrefsStore,
+            offlineDictionary: OfflineDictionary? = null
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    StoryViewModel(repository, prefs) as T
+                    StoryViewModel(repository, prefs, offlineDictionary) as T
             }
     }
 }
@@ -178,6 +203,7 @@ fun StoryScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = SnapTheme.colors
+    val s = SnapTheme.strings
     var selectedChipWord by remember { mutableStateOf<WordEntry?>(null) }
 
     Column(
@@ -229,6 +255,26 @@ fun StoryScreen(
                     )
                 }
             }
+            Spacer(Modifier.height(10.dp))
+            Text(text = "Tür", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                VbChoicePill(
+                    text = s.storyGenreAuto,
+                    selected = state.preferredGenre == null,
+                    onClick = { viewModel.setGenre(null) }
+                )
+                StoryPlanner.GENRES.forEach { g ->
+                    VbChoicePill(
+                        text = g,
+                        selected = state.preferredGenre == g,
+                        onClick = { viewModel.setGenre(g) }
+                    )
+                }
+            }
             Spacer(Modifier.height(14.dp))
             TactileButton(
                 onClick = {
@@ -241,7 +287,7 @@ fun StoryScreen(
                 if (state.loading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 }
-                Text(if (state.loading) "Hikâye yazılıyor…" else "Hikâye üret")
+                Text(if (state.loading) "Hikâye yazılıyor…" else if (state.story != null) s.storyAnother else "Hikâye üret")
             }
         }
 
@@ -255,8 +301,9 @@ fun StoryScreen(
             SnapCard(contentPadding = PaddingValues(18.dp)) {
                 Text(text = story.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
                 Spacer(Modifier.height(4.dp))
+                val planHint = story.plan?.let { " • ${it.genre}" }.orEmpty()
                 Text(
-                    text = "Model: ${story.usedModel} • ${state.level}",
+                    text = "Model: ${story.usedModel} • ${state.level}$planHint",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -319,6 +366,40 @@ fun StoryScreen(
                                 modifier = Modifier.padding(12.dp)
                             )
                         }
+                    }
+                }
+            }
+
+            if (story.questions.isNotEmpty()) {
+                SnapCard(contentPadding = PaddingValues(16.dp)) {
+                    Text(
+                        text = s.storyQuestionsTitle,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    story.questions.forEachIndexed { qIdx, q ->
+                        val picked = state.pickedAnswers[qIdx]
+                        Text(
+                            text = "${qIdx + 1}. ${q.prompt}",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            q.options.forEachIndexed { optIdx, opt ->
+                                val isCorrect = picked != null && optIdx == q.answerIndex
+                                val isWrong = picked == optIdx && optIdx != q.answerIndex
+                                VbChoicePill(
+                                    text = opt + when {
+                                        isCorrect -> " ✓"
+                                        isWrong -> " ✗"
+                                        else -> ""
+                                    },
+                                    selected = isCorrect || picked == optIdx,
+                                    onClick = { if (picked == null) viewModel.answerQuestion(qIdx, optIdx) }
+                                )
+                            }
+                        }
+                        if (qIdx < story.questions.lastIndex) Spacer(Modifier.height(12.dp))
                     }
                 }
             }

@@ -37,7 +37,10 @@ data class AppSettings(
     val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM,
     val recallGateEnabled: Boolean = true,
     val recallGateIntroSeen: Boolean = false,
-    val teacherMode: Boolean = false
+    val teacherMode: Boolean = false,
+    val legacyBestStreak: Int = 0,
+    val streakRuleNoticeSeen: Boolean = false,
+    val recentStoryPlanKeys: List<String> = emptyList()
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -65,6 +68,9 @@ class PrefsStore(
         val themeMode = runCatching {
             ThemeMode.valueOf(sp.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
         }.getOrDefault(ThemeMode.SYSTEM)
+
+        val storyKeysRaw = sp.getString(KEY_RECENT_STORY_PLANS, "").orEmpty()
+        val recentStoryKeys = storyKeysRaw.lines().map { it.trim() }.filter { it.isNotEmpty() }.takeLast(20)
 
         return AppSettings(
             hasApiKey = secretStore.hasStoredKey(),
@@ -95,7 +101,10 @@ class PrefsStore(
             appLanguage = com.snapword.app.domain.AppLanguage.fromCode(sp.getString(KEY_APP_LANGUAGE, null)),
             recallGateEnabled = sp.getBoolean(KEY_RECALL_GATE_ENABLED, true),
             recallGateIntroSeen = sp.getBoolean(KEY_RECALL_GATE_INTRO_SEEN, false),
-            teacherMode = sp.getBoolean(KEY_TEACHER_MODE, false)
+            teacherMode = sp.getBoolean(KEY_TEACHER_MODE, false),
+            legacyBestStreak = sp.getInt(KEY_LEGACY_BEST_STREAK, 0).coerceAtLeast(0),
+            streakRuleNoticeSeen = sp.getBoolean(KEY_STREAK_RULE_NOTICE_SEEN, false),
+            recentStoryPlanKeys = recentStoryKeys
         )
     }
 
@@ -269,6 +278,25 @@ class PrefsStore(
         _settings.update { it.copy(teacherMode = enabled) }
     }
 
+    fun setLegacyBestStreak(best: Int) {
+        val safe = maxOf(best, _settings.value.legacyBestStreak).coerceAtLeast(0)
+        sp.edit().putInt(KEY_LEGACY_BEST_STREAK, safe).apply()
+        _settings.update { it.copy(legacyBestStreak = safe) }
+    }
+
+    fun setStreakRuleNoticeSeen(seen: Boolean) {
+        sp.edit().putBoolean(KEY_STREAK_RULE_NOTICE_SEEN, seen).apply()
+        _settings.update { it.copy(streakRuleNoticeSeen = seen) }
+    }
+
+    fun addRecentStoryPlanKey(key: String) {
+        val clean = key.trim()
+        if (clean.isEmpty()) return
+        val updated = (_settings.value.recentStoryPlanKeys + clean).takeLast(20)
+        sp.edit().putString(KEY_RECENT_STORY_PLANS, updated.joinToString("\n")).apply()
+        _settings.update { it.copy(recentStoryPlanKeys = updated) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -297,6 +325,9 @@ class PrefsStore(
         private const val KEY_RECALL_GATE_ENABLED = "recall_gate_enabled"
         private const val KEY_RECALL_GATE_INTRO_SEEN = "recall_gate_intro_seen"
         private const val KEY_TEACHER_MODE = "teacher_mode"
+        private const val KEY_LEGACY_BEST_STREAK = "legacy_best_streak"
+        private const val KEY_STREAK_RULE_NOTICE_SEEN = "streak_rule_notice_seen"
+        private const val KEY_RECENT_STORY_PLANS = "recent_story_plans"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

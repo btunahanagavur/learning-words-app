@@ -3,6 +3,9 @@ package com.snapword.app.ui.screens
 import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BadgeState
+import com.snapword.app.domain.Badges
+import com.snapword.app.domain.ExamplePair
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
@@ -54,7 +57,8 @@ data class DailySessionUiState(
     val struggled: List<WordEntry> = emptyList(),
     val customSelection: Boolean = false,
     val packName: String? = null,
-    val practiceMode: Boolean = false
+    val practiceMode: Boolean = false,
+    val newlyEarnedBadges: List<BadgeState> = emptyList()
 )
 
 class DailySessionController(
@@ -64,7 +68,9 @@ class DailySessionController(
     private val clock: () -> Long = { nowMillis() },
     private val random: Random = Random.Default,
     autoStart: Boolean = true,
-    private val trLinkLookup: (suspend (String) -> TrLink?)? = null
+    private val trLinkLookup: (suspend (String) -> TrLink?)? = null,
+    private val extraExamplesProvider: (suspend (String) -> List<ExamplePair>)? = null,
+    private val badgeSnapshotProvider: (suspend () -> List<BadgeState>)? = null
 ) {
 
     private val _state = MutableStateFlow(DailySessionUiState())
@@ -75,6 +81,7 @@ class DailySessionController(
     private var activeSource: StudySource = repository
     private var current: SessionItem? = null
     private var alreadyKnown = false
+    private var badgesBefore: List<BadgeState> = emptyList()
     private var job: Job? = null
 
     init {
@@ -193,11 +200,24 @@ class DailySessionController(
                 } else {
                     emptyMap()
                 }
+                val extraExMap = if (extraExamplesProvider != null) {
+                    val map = HashMap<String, List<ExamplePair>>()
+                    for (item in items) {
+                        val key = SearchFold.normalizeKey(item.entry.word)
+                        if (key.isEmpty() || key in map) continue
+                        map[key] = extraExamplesProvider.invoke(item.entry.word)
+                    }
+                    map
+                } else {
+                    emptyMap()
+                }
+                badgesBefore = badgeSnapshotProvider?.invoke().orEmpty()
                 factory = QuestionFactory(
                     pool = latestWords,
                     typingEnabled = cfg.typingEnabled,
                     random = random,
-                    trapLookalikeProvider = { word -> traps[SearchFold.normalizeKey(word)] }
+                    trapLookalikeProvider = { word -> traps[SearchFold.normalizeKey(word)] },
+                    extraExamplesProvider = { word -> extraExMap[SearchFold.normalizeKey(word)].orEmpty() }
                 )
                 queue.clear()
                 queue.addAll(items)
@@ -316,7 +336,22 @@ class DailySessionController(
             val item = queue.removeFirstOrNull()
             if (item == null) {
                 current = null
-                _state.update { it.copy(loading = false, finished = true, question = null, verdict = null) }
+                val snapshotProvider = badgeSnapshotProvider
+                val earned = if (snapshotProvider != null && badgesBefore.isNotEmpty()) {
+                    val after = runCatching { snapshotProvider.invoke() }.getOrDefault(emptyList())
+                    Badges.newlyEarned(badgesBefore, after)
+                } else {
+                    emptyList()
+                }
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        finished = true,
+                        question = null,
+                        verdict = null,
+                        newlyEarnedBadges = earned
+                    )
+                }
                 return
             }
             val row = activeSource.getById(item.entry.id)

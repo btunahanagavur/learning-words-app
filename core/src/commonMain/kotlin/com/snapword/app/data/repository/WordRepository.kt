@@ -144,7 +144,7 @@ class WordRepository(
     fun observePausedUnseenCount(): Flow<Int> =
         store.observePausedUnseenCount()
 
-    fun observeDashboardStats(dailyGoal: Int): Flow<DashboardStats> {
+    fun observeDashboardStats(dailyGoal: Int, legacyBestStreak: Int = 0): Flow<DashboardStats> {
         val countsFlow = observeStatusCounts()
 
         val listsFlow = combine(
@@ -173,7 +173,7 @@ class WordRepository(
         return combine(countsFlow, listsFlow, reviewsFlow) { counts, lists, reviews ->
             val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
             val countsByDay = HashMap<LocalDate, Int>(reviews.daily.size)
-            val activeDays = HashSet<LocalDate>()
+            val dayTotals = ArrayList<com.snapword.app.domain.DayTotal>(reviews.daily.size)
             var totalReviews = 0
             var correctReviews = 0
 
@@ -182,27 +182,22 @@ class WordRepository(
                 correctReviews += row.correct
                 val day = runCatching { LocalDate.parse(row.day) }.getOrNull() ?: continue
                 countsByDay[day] = row.total
-                activeDays.add(day)
-            }
-            for (dayStr in reviews.creationDays) {
-                runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
-            }
-            // Paket çalışması yalnızca günlük seriyi korur; başka hiçbir günlük sayıyı değiştirmez.
-            for (dayStr in reviews.extraStreakDays) {
-                runCatching { LocalDate.parse(dayStr) }.getOrNull()?.let { activeDays.add(it) }
+                dayTotals.add(com.snapword.app.domain.DayTotal(day, row.total, row.correct))
             }
 
-            var streakDay = today
-            if (!activeDays.contains(streakDay)) streakDay = streakDay.minus(1, DateTimeUnit.DAY)
-            var streak = 0
-            while (activeDays.contains(streakDay)) {
-                streak++
-                streakDay = streakDay.minus(1, DateTimeUnit.DAY)
-            }
+            // Aşama 7.2: Seri yalnızca çalışma kaydından (günde en az 5 cevap) hesaplanır; kelime kaydetmek seriyi sürdürmez.
+            val streakState = com.snapword.app.domain.Progress.streak(dayTotals, today)
+            val (weekCur, weekPrev) = com.snapword.app.domain.Progress.compareWeek(dayTotals, today)
+            val (monthCur, monthPrev) = com.snapword.app.domain.Progress.compareMonth(dayTotals, today)
 
             val start7 = today.minus(6, DateTimeUnit.DAY)
             val last7 = (0 until 7).map { offset ->
                 val d = start7.plus(offset, DateTimeUnit.DAY)
+                DayActivity(d, countsByDay[d] ?: 0)
+            }
+            val start30 = today.minus(29, DateTimeUnit.DAY)
+            val last30 = (0 until 30).map { offset ->
+                val d = start30.plus(offset, DateTimeUnit.DAY)
                 DayActivity(d, countsByDay[d] ?: 0)
             }
 
@@ -210,7 +205,7 @@ class WordRepository(
                 total = counts.total,
                 learned = counts.learned,
                 due = counts.queued,
-                streak = streak,
+                streak = streakState.current,
                 todayCount = countsByDay[today] ?: 0,
                 dailyGoal = dailyGoal,
                 totalReviews = totalReviews,
@@ -218,9 +213,73 @@ class WordRepository(
                 last7Days = last7,
                 mostLooked = lists.mostLooked,
                 hardest = lists.hardest,
-                allTags = lists.allTags
+                allTags = lists.allTags,
+                bestStreak = maxOf(streakState.best, legacyBestStreak),
+                freezesLeft = streakState.freezesLeft,
+                todayStreakDone = streakState.todayDone,
+                weekCurrent = weekCur,
+                weekPrevious = weekPrev,
+                monthCurrent = monthCur,
+                monthPrevious = monthPrev,
+                last30Days = last30
             )
         }.flowOn(Dispatchers.Default)
+    }
+
+    suspend fun computeProgressBadges(
+        fieldLookup: suspend (Collection<String>) -> Map<String, List<String>> = { emptyMap() },
+        trapLookup: suspend (Collection<String>) -> Set<String> = { emptySet() },
+        legacyBestStreak: Int = 0
+    ): Pair<com.snapword.app.domain.LearnerFacts, List<com.snapword.app.domain.BadgeState>> = withContext(ioDispatcher) {
+        val words = store.getAllWordsOnce()
+        val reviews = store.getAllReviewsOnce()
+        val dailyRows = store.observeDailyReviewStats().first()
+        val days = dailyRows.mapNotNull { row ->
+            val day = runCatching { LocalDate.parse(row.day) }.getOrNull() ?: return@mapNotNull null
+            com.snapword.app.domain.DayTotal(day, row.total, row.correct)
+        }
+        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val wordNames = words.map { it.word }
+        val fields = fieldLookup(wordNames)
+        val traps = trapLookup(wordNames)
+        val facts = com.snapword.app.domain.ProgressAnalytics.computeFacts(
+            words = words,
+            reviews = reviews,
+            days = days,
+            today = today,
+            fieldByWord = fields,
+            trapWords = traps,
+            legacyBestStreak = legacyBestStreak
+        )
+        facts to com.snapword.app.domain.Badges.evaluate(facts)
+    }
+
+    suspend fun buildWidgetSnapshot(
+        dailyGoal: Int,
+        sessionSize: Int,
+        dailyNewLimit: Int,
+        preferredWordId: Long = -1L,
+        pickNew: Boolean = false
+    ): com.snapword.app.domain.WidgetSnapshot = withContext(ioDispatcher) {
+        val now = nowMillis()
+        val stats = observeDashboardStats(dailyGoal).first()
+        val session = observeSessionCounts(sessionSize, dailyNewLimit).first()
+        val picked = (if (!pickNew && preferredWordId > 0L) store.getById(preferredWordId) else null)
+            ?: (if (preferredWordId > 0L) store.getRandomWordExcluding(preferredWordId) else null)
+            ?: store.getAnyRandomWord()
+        val ex = picked?.let { WordFormat.examples(it).firstOrNull()?.en }.orEmpty()
+        com.snapword.app.domain.WidgetSnapshot(
+            dueCount = session.totalQueued,
+            streak = stats.streak,
+            todayAnswers = stats.todayCount,
+            goal = dailyGoal,
+            wordId = picked?.id ?: 0L,
+            wordEn = picked?.word.orEmpty(),
+            wordTr = picked?.turkish.orEmpty(),
+            wordMeta = picked?.let { WordFormat.meta(it) }.orEmpty(),
+            exampleEn = ex,
+            updatedAt = now
+        )
     }
 
     /** Bugün ilk kez çalışılan kelime sayısı; günlük yeni kelime sınırı buna göre işler. */

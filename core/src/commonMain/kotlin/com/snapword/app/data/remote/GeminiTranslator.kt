@@ -26,11 +26,19 @@ typealias TranslationException = LookupException
 
 object GeminiTranslator {
 
+    data class StoryQuestion(
+        val prompt: String,
+        val options: List<String>,
+        val answerIndex: Int
+    )
+
     data class StoryResult(
         val title: String,
         val storyEn: String,
         val storyTr: String,
-        val usedModel: String
+        val usedModel: String,
+        val plan: com.snapword.app.domain.study.StoryPlan? = null,
+        val questions: List<StoryQuestion> = emptyList()
     )
 
     data class MixedCompletion(
@@ -212,7 +220,8 @@ object GeminiTranslator {
         level: String,
         apiKey: String,
         model: String,
-        transport: HttpTransport = defaultHttpTransport()
+        transport: HttpTransport = defaultHttpTransport(),
+        plan: com.snapword.app.domain.study.StoryPlan? = null
     ): StoryResult = withContext(ioDispatcher) {
         if (apiKey.isBlank()) {
             throw LookupException(
@@ -227,14 +236,14 @@ object GeminiTranslator {
         val safeLevel = level.uppercase().takeIf { it.matches(Regex("[ABC][12]")) } ?: "B1"
 
         val (story, usedModel) = callWithFallback(
-            prompt = buildStoryPrompt(cleanWords, safeLevel),
+            prompt = buildStoryPrompt(cleanWords, safeLevel, plan),
             apiKey = apiKey.trim(),
             preferredModel = sanitizeModel(model),
             initialThinkingLevel = "LOW",
             transport = transport,
             parse = { text -> parseStoryResult(text) }
         )
-        story.copy(usedModel = usedModel)
+        story.copy(usedModel = usedModel, plan = plan)
     }
 
     /**
@@ -611,8 +620,8 @@ object GeminiTranslator {
             phonetic = parsed.optString("phonetic"),
             partOfSpeech = parsed.optString("partOfSpeech"),
             turkish = turkish,
-            exampleEn = enList.take(2).joinToString("\n"),
-            exampleTr = trList.take(2).joinToString("\n"),
+            exampleEn = enList.take(4).joinToString("\n"),
+            exampleTr = trList.take(4).joinToString("\n"),
             synonyms = parsed.optString("synonyms"),
             antonyms = parsed.optString("antonyms"),
             level = level
@@ -682,7 +691,7 @@ object GeminiTranslator {
         return MixedCompletion(text = completed, words = words, usedModel = "")
     }
 
-    private fun parseStoryResult(rawText: String): StoryResult {
+    internal fun parseStoryResult(rawText: String): StoryResult {
         val parsed = try {
             json.parseToJsonElement(extractJsonObject(stripThoughtTags(rawText))).jsonObject
         } catch (_: Exception) {
@@ -694,7 +703,25 @@ object GeminiTranslator {
         if (storyEn.isEmpty()) {
             throw LookupException("Hikâye boş döndü, tekrar dene.")
         }
-        return StoryResult(title = title, storyEn = storyEn, storyTr = storyTr, usedModel = "")
+        val questions = ArrayList<StoryQuestion>()
+        val qArr = parsed["questions"]?.let { runCatching { it.jsonArray }.getOrNull() }
+        if (qArr != null) {
+            for (el in qArr) {
+                val obj = runCatching { el.jsonObject }.getOrNull() ?: continue
+                val prompt = obj.optString("prompt").trim()
+                val opts = obj["options"]?.let { runCatching { it.jsonArray }.getOrNull() }
+                    ?.mapNotNull { it.jsonPrimitive.content.trim().takeIf { s -> s.isNotEmpty() } }
+                    .orEmpty()
+                val answerIdx = obj["answerIndex"]?.let {
+                    runCatching { it.jsonPrimitive.content.toInt() }.getOrNull()
+                } ?: 0
+                if (prompt.isNotEmpty() && opts.size >= 2) {
+                    questions.add(StoryQuestion(prompt, opts.take(4), answerIdx.coerceIn(0, opts.take(4).lastIndex)))
+                }
+                if (questions.size >= 3) break
+            }
+        }
+        return StoryResult(title = title, storyEn = storyEn, storyTr = storyTr, usedModel = "", questions = questions)
     }
 
     internal fun extractJsonObject(raw: String): String {
@@ -742,8 +769,10 @@ object GeminiTranslator {
               "partOfSpeech": "Turkish part of speech label like fiil, isim, sıfat, zarf, deyim, edat",
               "turkish": "most common, natural Turkish meanings (max 3, separated by commas)",
               "examples": [
-                { "en": "first natural everyday English sentence using the word", "tr": "natural Turkish translation" },
-                { "en": "second natural work/academic English sentence showing another context", "tr": "natural Turkish translation" }
+                { "en": "natural daily life English sentence using the word", "tr": "natural Turkish translation" },
+                { "en": "natural school or study English sentence using the word", "tr": "natural Turkish translation" },
+                { "en": "natural work or professional English sentence using the word", "tr": "natural Turkish translation" },
+                { "en": "natural sentence from the word's own subject field (science, law, medicine, tech, etc.)", "tr": "natural Turkish translation" }
               ],
               "synonyms": "up to 3 common English synonyms separated by commas (empty if none)",
               "antonyms": "up to 2 common English antonyms separated by commas (empty if none)",
@@ -787,18 +816,30 @@ object GeminiTranslator {
         """.trimIndent()
     }
 
-    private fun buildStoryPrompt(words: List<String>, level: String): String {
+    internal fun buildStoryPrompt(
+        words: List<String>,
+        level: String,
+        plan: com.snapword.app.domain.study.StoryPlan? = null
+    ): String {
         val quotedList = words.joinToString(", ") { Json.encodeToString(it) }
+        val planLine = if (plan != null) {
+            "\n            Genre: ${plan.genre}. Setting: ${plan.setting}. Plot turn: ${plan.twist}. Narration: ${plan.narrator}."
+        } else ""
         return """
             You are an engaging English tutor for Turkish learners.
-            Write a cohesive, memorable short story (110 to 160 words) at CEFR level $level.
+            Write a cohesive, memorable short story (110 to 160 words) at CEFR level $level.$planLine
             You MUST naturally include ALL of these target English words/phrases in the story: $quotedList.
+
+            Also include 3 short comprehension questions in Turkish or English asking which target word appeared in a specific moment or what happened to it.
 
             Return ONLY a valid JSON object (no markdown, no explanation) with these exact keys:
             {
               "title": "short catchy English title",
               "storyEn": "the English short story using all target words naturally",
-              "storyTr": "natural Turkish translation of the entire story"
+              "storyTr": "natural Turkish translation of the entire story",
+              "questions": [
+                { "prompt": "short comprehension question", "options": ["A", "B", "C", "D"], "answerIndex": 0 }
+              ]
             }
         """.trimIndent()
     }

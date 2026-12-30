@@ -366,6 +366,34 @@ private fun ColumnScope.SessionSummary(
                     if (state.newWords > 0) " ${state.newWords} yeni kelimeye başladın." else "",
                 textAlign = TextAlign.Center
             )
+            if (state.newlyEarnedBadges.isNotEmpty()) {
+                val colors = SnapTheme.colors
+                val s = SnapTheme.strings
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = colors.softAccentBg,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = s.badgesEarnedSession,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = colors.accentText
+                        )
+                        state.newlyEarnedBadges.forEach { badge ->
+                            Text(
+                                text = "${badge.title} · Seviye ${badge.level}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.text
+                            )
+                        }
+                    }
+                }
+            }
             if (state.struggled.isNotEmpty()) {
                 Text("Zorlayanlar", style = MaterialTheme.typography.titleMedium)
                 state.struggled.forEach {

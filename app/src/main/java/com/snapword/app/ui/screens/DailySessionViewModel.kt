@@ -7,6 +7,8 @@ import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BadgeState
+import com.snapword.app.domain.ExamplePair
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.random.Random
 
@@ -25,7 +27,9 @@ class DailySessionViewModel(
     initialPackPracticeMode: Boolean = false,
     clock: () -> Long = System::currentTimeMillis,
     random: Random = Random.Default,
-    trLinkLookup: (suspend (String) -> TrLink?)? = null
+    trLinkLookup: (suspend (String) -> TrLink?)? = null,
+    extraExamplesProvider: (suspend (String) -> List<ExamplePair>)? = null,
+    badgeSnapshotProvider: (suspend () -> List<BadgeState>)? = null
 ) : ViewModel() {
 
     private val controller = DailySessionController(
@@ -35,7 +39,9 @@ class DailySessionViewModel(
         clock = clock,
         random = random,
         autoStart = initialSelectedIds.isEmpty() && initialPackId == null,
-        trLinkLookup = trLinkLookup
+        trLinkLookup = trLinkLookup,
+        extraExamplesProvider = extraExamplesProvider,
+        badgeSnapshotProvider = badgeSnapshotProvider
     )
 
     init {
@@ -76,7 +82,9 @@ class DailySessionViewModel(
             initialPackName: String? = null,
             initialPackRoundSize: Int = 10,
             initialPackPracticeMode: Boolean = false,
-            trLinkLookup: (suspend (String) -> TrLink?)? = null
+            trLinkLookup: (suspend (String) -> TrLink?)? = null,
+            extraExamplesProvider: (suspend (String) -> List<ExamplePair>)? = null,
+            badgeSnapshotProvider: (suspend () -> List<BadgeState>)? = null
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -93,7 +101,9 @@ class DailySessionViewModel(
                         initialPackName = initialPackName,
                         initialPackRoundSize = initialPackRoundSize,
                         initialPackPracticeMode = initialPackPracticeMode,
-                        trLinkLookup = trLinkLookup
+                        trLinkLookup = trLinkLookup,
+                        extraExamplesProvider = extraExamplesProvider,
+                        badgeSnapshotProvider = badgeSnapshotProvider
                     ) as T
             }
     }

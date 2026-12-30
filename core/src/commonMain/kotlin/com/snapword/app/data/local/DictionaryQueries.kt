@@ -235,4 +235,64 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         }
         return null
     }
+
+    /** v4 sözlükteki `word_fields` tablosundan kelimenin alanlarını getirir. */
+    fun fieldsForWord(rawWord: String): List<String> {
+        val key = rawWord.trim().lowercase()
+        if (key.isEmpty()) return emptyList()
+        return runCatching {
+            executor.query(
+                "SELECT field FROM word_fields WHERE word_lower = ? ORDER BY field ASC",
+                arrayOf(key)
+            ) { row -> row.getString(0) }
+        }.getOrDefault(emptyList())
+    }
+
+    fun fieldsForWords(words: Collection<String>): Map<String, List<String>> {
+        val keys = words.map { com.snapword.app.domain.SearchFold.normalizeKey(it) }.filter { it.isNotEmpty() }.distinct()
+        if (keys.isEmpty()) return emptyMap()
+        val out = LinkedHashMap<String, List<String>>()
+        for (chunk in keys.chunked(200)) {
+            val placeholders = chunk.joinToString(",") { "?" }
+            runCatching {
+                executor.query(
+                    "SELECT word_lower, field FROM word_fields WHERE word_lower IN ($placeholders)",
+                    chunk.toTypedArray()
+                ) { row -> row.getString(0) to row.getString(1) }
+                    .forEach { (w, f) -> out[w] = (out[w].orEmpty() + f).distinct() }
+            }
+        }
+        return out
+    }
+
+    fun trapWords(words: Collection<String>): Set<String> {
+        val keys = words.map { com.snapword.app.domain.SearchFold.normalizeKey(it) }.filter { it.isNotEmpty() }.distinct()
+        if (keys.isEmpty()) return emptySet()
+        val out = LinkedHashSet<String>()
+        for (chunk in keys.chunked(200)) {
+            val placeholders = chunk.joinToString(",") { "?" }
+            runCatching {
+                executor.query(
+                    "SELECT word_lower FROM tr_links WHERE kind = 'false_friend' AND word_lower IN ($placeholders)",
+                    chunk.toTypedArray()
+                ) { row -> row.getString(0) }
+                    .forEach { out.add(it) }
+            }
+        }
+        return out
+    }
+
+    /** İsteğe bağlı `examples(word_lower, en, tr, field)` tablosunu okur; v4 sözlükte tablo yoksa boş döner. */
+    fun examplesForWord(rawWord: String, limit: Int = 5): List<com.snapword.app.domain.ExamplePair> {
+        val key = rawWord.trim().lowercase()
+        if (key.isEmpty()) return emptyList()
+        return runCatching {
+            executor.query(
+                "SELECT en, tr FROM examples WHERE word_lower = ? LIMIT ?",
+                arrayOf(key, limit.coerceIn(1, 10).toString())
+            ) { row ->
+                com.snapword.app.domain.ExamplePair(en = row.getString(0), tr = row.getString(1))
+            }
+        }.getOrDefault(emptyList())
+    }
 }

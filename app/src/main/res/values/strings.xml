@@ -6,4 +6,9 @@
     <string name="tile_label">VocaBolt Çevir</string>
     <string name="widget_description">Günün kelimesi ve tekrar sayısını ana ekranda gösterir.</string>
     <string name="write_text_label">İngilizceye tamamla</string>
+    <string name="widget_compact_desc">Seri ve sırada bekleyen kelime sayısını gösterir.</string>
+    <string name="widget_wotd_desc">Günün kelimesini ve Hatırladım/Unuttum düğmelerini gösterir.</string>
+    <string name="widget_remembered">Hatırladım</string>
+    <string name="widget_forgot">Unuttum</string>
+    <string name="widget_tap_meaning">Anlamı görmek için dokun</string>
 </resources>

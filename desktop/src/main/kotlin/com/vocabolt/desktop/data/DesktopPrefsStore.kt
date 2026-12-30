@@ -41,7 +41,14 @@ private data class DesktopPrefsDto(
     val appLanguage: String = com.snapword.app.domain.AppLanguage.SYSTEM.code,
     val recallGateEnabled: Boolean = true,
     val recallGateIntroSeen: Boolean = false,
-    val teacherMode: Boolean = false
+    val teacherMode: Boolean = false,
+    val legacyBestStreak: Int = 0,
+    val streakRuleNoticeSeen: Boolean = false,
+    val recentStoryPlanKeys: List<String> = emptyList(),
+    val miniCardEnabled: Boolean = false,
+    val miniCardAlwaysOnTop: Boolean = true,
+    val miniCardX: Int = -1,
+    val miniCardY: Int = -1
 )
 
 data class DesktopSettings(
@@ -72,7 +79,14 @@ data class DesktopSettings(
     val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM,
     val recallGateEnabled: Boolean = true,
     val recallGateIntroSeen: Boolean = false,
-    val teacherMode: Boolean = false
+    val teacherMode: Boolean = false,
+    val legacyBestStreak: Int = 0,
+    val streakRuleNoticeSeen: Boolean = false,
+    val recentStoryPlanKeys: List<String> = emptyList(),
+    val miniCardEnabled: Boolean = false,
+    val miniCardAlwaysOnTop: Boolean = true,
+    val miniCardX: Int = -1,
+    val miniCardY: Int = -1
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -144,7 +158,14 @@ class DesktopPrefsStore(
             appLanguage = com.snapword.app.domain.AppLanguage.fromCode(dto.appLanguage),
             recallGateEnabled = dto.recallGateEnabled,
             recallGateIntroSeen = dto.recallGateIntroSeen,
-            teacherMode = dto.teacherMode
+            teacherMode = dto.teacherMode,
+            legacyBestStreak = dto.legacyBestStreak.coerceAtLeast(0),
+            streakRuleNoticeSeen = dto.streakRuleNoticeSeen,
+            recentStoryPlanKeys = dto.recentStoryPlanKeys.takeLast(20),
+            miniCardEnabled = dto.miniCardEnabled,
+            miniCardAlwaysOnTop = dto.miniCardAlwaysOnTop,
+            miniCardX = dto.miniCardX,
+            miniCardY = dto.miniCardY
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -187,7 +208,14 @@ class DesktopPrefsStore(
             appLanguage = s.appLanguage.code,
             recallGateEnabled = s.recallGateEnabled,
             recallGateIntroSeen = s.recallGateIntroSeen,
-            teacherMode = s.teacherMode
+            teacherMode = s.teacherMode,
+            legacyBestStreak = s.legacyBestStreak,
+            streakRuleNoticeSeen = s.streakRuleNoticeSeen,
+            recentStoryPlanKeys = s.recentStoryPlanKeys.takeLast(20),
+            miniCardEnabled = s.miniCardEnabled,
+            miniCardAlwaysOnTop = s.miniCardAlwaysOnTop,
+            miniCardX = s.miniCardX,
+            miniCardY = s.miniCardY
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -267,4 +295,16 @@ class DesktopPrefsStore(
     fun setRecallGateEnabled(v: Boolean) = updateAndPersist { it.copy(recallGateEnabled = v) }
     fun setRecallGateIntroSeen(v: Boolean) = updateAndPersist { it.copy(recallGateIntroSeen = v) }
     fun setTeacherMode(v: Boolean) = updateAndPersist { it.copy(teacherMode = v) }
+    fun setLegacyBestStreak(best: Int) = updateAndPersist {
+        it.copy(legacyBestStreak = maxOf(it.legacyBestStreak, best).coerceAtLeast(0))
+    }
+    fun setStreakRuleNoticeSeen(seen: Boolean) = updateAndPersist { it.copy(streakRuleNoticeSeen = seen) }
+    fun addRecentStoryPlanKey(key: String) {
+        val clean = key.trim()
+        if (clean.isEmpty()) return
+        updateAndPersist { it.copy(recentStoryPlanKeys = (it.recentStoryPlanKeys + clean).takeLast(20)) }
+    }
+    fun setMiniCardEnabled(enabled: Boolean) = updateAndPersist { it.copy(miniCardEnabled = enabled) }
+    fun setMiniCardAlwaysOnTop(top: Boolean) = updateAndPersist { it.copy(miniCardAlwaysOnTop = top) }
+    fun setMiniCardPosition(x: Int, y: Int) = updateAndPersist { it.copy(miniCardX = x, miniCardY = y) }
 }

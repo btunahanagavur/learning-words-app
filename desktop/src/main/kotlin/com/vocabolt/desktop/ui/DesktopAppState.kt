@@ -170,8 +170,39 @@ class DesktopAppState(
             SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
         },
         autoStart = false,
-        trLinkLookup = { q -> dictionary.lookupTrLink(q) }
+        trLinkLookup = { q -> dictionary.lookupTrLink(q) },
+        extraExamplesProvider = { q -> dictionary.examplesForWord(q) },
+        badgeSnapshotProvider = {
+            repository.computeProgressBadges(
+                fieldLookup = { words -> dictionary.fieldsForWords(words) },
+                trapLookup = { words -> dictionary.trapWords(words) },
+                legacyBestStreak = prefs.settings.value.legacyBestStreak
+            ).second
+        }
     )
+
+    private val _widgetSnapshot = kotlinx.coroutines.flow.MutableStateFlow(
+        com.snapword.app.domain.WidgetSnapshot(
+            dueCount = 0,
+            streak = 0,
+            todayAnswers = 0,
+            goal = prefs.settings.value.dailyGoal
+        )
+    )
+    val widgetSnapshot: kotlinx.coroutines.flow.StateFlow<com.snapword.app.domain.WidgetSnapshot> = _widgetSnapshot
+
+    fun refreshWidgetSnapshot() {
+        scope.launch(Dispatchers.IO) {
+            val s = prefs.settings.value
+            val prevId = _widgetSnapshot.value.wordId.takeIf { it > 0L } ?: -1L
+            _widgetSnapshot.value = repository.buildWidgetSnapshot(
+                dailyGoal = s.dailyGoal,
+                sessionSize = s.sessionSize,
+                dailyNewLimit = s.dailyNewLimit,
+                preferredWordId = prevId
+            )
+        }
+    }
 
     var selectedTab by mutableStateOf(DesktopTab.TODAY)
     var sessionActive by mutableStateOf(false)
@@ -214,6 +245,18 @@ class DesktopAppState(
     fun startServices() {
         WindowsAutostart.refreshIfEnabled()
         scope.launch(Dispatchers.IO) { dictionary.warmUp() }
+        scope.launch(Dispatchers.IO) {
+            store.dataVersion.collect {
+                val s = prefs.settings.value
+                val prevId = _widgetSnapshot.value.wordId.takeIf { it > 0L } ?: -1L
+                _widgetSnapshot.value = repository.buildWidgetSnapshot(
+                    dailyGoal = s.dailyGoal,
+                    sessionSize = s.sessionSize,
+                    dailyNewLimit = s.dailyNewLimit,
+                    preferredWordId = prevId
+                )
+            }
+        }
         enrichScheduler.start()
         backupService.startPeriodicScheduler(scope)
         hotkeyManager.start()

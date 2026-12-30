@@ -24,6 +24,31 @@
       "tr": "İngilizceye tamamla",
       "en": "Complete in English",
       "de": "Auf Englisch ergänzen"
+    },
+    "widget_compact_desc": {
+      "tr": "Seri ve sırada bekleyen kelime sayısını gösterir.",
+      "en": "Shows streak and queued word count.",
+      "de": "Zeigt Serie und fällige Wörter."
+    },
+    "widget_wotd_desc": {
+      "tr": "Günün kelimesini ve Hatırladım/Unuttum düğmelerini gösterir.",
+      "en": "Shows word of the day with Remembered/Forgot actions.",
+      "de": "Zeigt Wort des Tages mit Gewusst/Vergessen-Aktionen."
+    },
+    "widget_remembered": {
+      "tr": "Hatırladım",
+      "en": "Remembered",
+      "de": "Gewusst"
+    },
+    "widget_forgot": {
+      "tr": "Unuttum",
+      "en": "Forgot",
+      "de": "Vergessen"
+    },
+    "widget_tap_meaning": {
+      "tr": "Anlamı görmek için dokun",
+      "en": "Tap to reveal meaning",
+      "de": "Tippen für Bedeutung"
     }
   },
   "strings": {
@@ -583,6 +608,131 @@
       "tr": "Kopyalandı",
       "en": "Copied",
       "de": "Kopiert"
+    },
+    "streak_freezes_left": {
+      "tr": "{count} dondurma hakkı",
+      "en": "{count} streak freezes left",
+      "de": "{count} Pausen übrig"
+    },
+    "streak_broken_gentle": {
+      "tr": "En uzun serin {best} gün. Bugün yeniden başlayabilirsin.",
+      "en": "Your best streak is {best} days. You can start fresh today.",
+      "de": "Deine beste Serie sind {best} Tage. Heute kannst du neu starten."
+    },
+    "streak_rule_notice": {
+      "tr": "Seri artık günde en az 5 cevapla ilerler (kelime kaydetmek sayılmaz). En uzun serin korundu.",
+      "en": "Streaks now require at least 5 answers per day (saving words doesn't count). Your best streak is preserved.",
+      "de": "Serien zählen nun ab mindestens 5 Antworten pro Tag (Speichern zählt nicht). Deine Bestmarke bleibt erhalten."
+    },
+    "stats_week_compare": {
+      "tr": "Bu hafta: {cur} · Geçen haftanın aynı gününe kadar: {prev}",
+      "en": "This week: {cur} · Same point last week: {prev}",
+      "de": "Diese Woche: {cur} · Gleicher Stand letzte Woche: {prev}"
+    },
+    "stats_month_heatmap": {
+      "tr": "Son 30 gün",
+      "en": "Last 30 days",
+      "de": "Letzte 30 Tage"
+    },
+    "stats_top_field": {
+      "tr": "En çok gelişen alan: {field}",
+      "en": "Strongest field: {field}",
+      "de": "Stärkstes Gebiet: {field}"
+    },
+    "badges_title": {
+      "tr": "Rozetler",
+      "en": "Badges",
+      "de": "Abzeichen"
+    },
+    "badges_earned_session": {
+      "tr": "Yeni rozet kazandın!",
+      "en": "New badge earned!",
+      "de": "Neues Abzeichen erhalten!"
+    },
+    "share_achievement": {
+      "tr": "Başarını paylaş",
+      "en": "Share progress",
+      "de": "Fortschritt teilen"
+    },
+    "share_include_words": {
+      "tr": "Kelimelerimi de göster",
+      "en": "Also show my words",
+      "de": "Meine Wörter auch zeigen"
+    },
+    "share_copy_image": {
+      "tr": "Resmi kopyala",
+      "en": "Copy image",
+      "de": "Bild kopieren"
+    },
+    "share_save_image": {
+      "tr": "Kaydet",
+      "en": "Save",
+      "de": "Speichern"
+    },
+    "share_type_badge": {
+      "tr": "Rozet",
+      "en": "Badge",
+      "de": "Abzeichen"
+    },
+    "share_type_weekly": {
+      "tr": "Haftalık",
+      "en": "Weekly",
+      "de": "Wöchentlich"
+    },
+    "share_type_streak": {
+      "tr": "Seri",
+      "en": "Streak",
+      "de": "Serie"
+    },
+    "share_type_monthly": {
+      "tr": "Aylık",
+      "en": "Monthly",
+      "de": "Monatlich"
+    },
+    "mini_card_title": {
+      "tr": "Mini kart",
+      "en": "Mini card",
+      "de": "Minikarte"
+    },
+    "mini_card_show": {
+      "tr": "Mini kartı göster (280×120)",
+      "en": "Show mini card (280×120)",
+      "de": "Minikarte zeigen (280×120)"
+    },
+    "mini_card_always_on_top": {
+      "tr": "Her zaman üstte tut",
+      "en": "Keep always on top",
+      "de": "Immer im Vordergrund"
+    },
+    "story_genre_auto": {
+      "tr": "Otomatik tür",
+      "en": "Auto genre",
+      "de": "Auto-Genre"
+    },
+    "story_another": {
+      "tr": "Başka bir hikâye",
+      "en": "Another story",
+      "de": "Andere Geschichte"
+    },
+    "story_questions_title": {
+      "tr": "Anlama soruları",
+      "en": "Comprehension check",
+      "de": "Verständnisfragen"
+    },
+    "widget_remembered": {
+      "tr": "Hatırladım",
+      "en": "Remembered",
+      "de": "Gewusst"
+    },
+    "widget_forgot": {
+      "tr": "Unuttum",
+      "en": "Forgot",
+      "de": "Vergessen"
+    },
+    "widget_tap_meaning": {
+      "tr": "Anlamı görmek için dokun",
+      "en": "Tap to reveal meaning",
+      "de": "Tippen für Bedeutung"
     }
   },
   "plurals": {

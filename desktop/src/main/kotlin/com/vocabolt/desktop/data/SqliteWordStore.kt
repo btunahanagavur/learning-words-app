@@ -19,6 +19,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.sync.Mutex
@@ -52,7 +54,8 @@ class SqliteWordStore(
     }
 
     private val mutex = Mutex()
-    private val dataVersion = MutableStateFlow(0L)
+    private val _dataVersion = MutableStateFlow(0L)
+    val dataVersion: StateFlow<Long> = _dataVersion.asStateFlow()
     private val connection: Connection
 
     init {
@@ -167,11 +170,11 @@ class SqliteWordStore(
         }
 
     private fun bumpVersion() {
-        dataVersion.value = dataVersion.value + 1L
+        _dataVersion.value = _dataVersion.value + 1L
     }
 
     private fun <T> observeQuery(query: (Connection) -> T): Flow<T> =
-        dataVersion.mapLatest {
+        _dataVersion.mapLatest {
             withDb(isWrite = false, block = query)
         }.flowOn(Dispatchers.IO)
 

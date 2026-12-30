@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Tabbed notebook silhouette with inner lightning cutout using evenOdd fill -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M30.5,27 L68.5,27 Q73.5,27 73.5,32 L78,32 Q81.5,32 81.5,35.5 L81.5,42.5 Q81.5,46 78,46 L73.5,46 L73.5,47.5 L78,47.5 Q81.5,47.5 81.5,51 L81.5,58 Q81.5,61.5 78,61.5 L73.5,61.5 L73.5,63 L78,63 Q81.5,63 81.5,66.5 L81.5,73.5 Q81.5,77 78,77 L73.5,77 Q73.5,79 68.5,79 L30.5,79 Q26.5,79 26.5,75 L26.5,31 Q26.5,27 30.5,27 Z M56.5,36 L41.5,56 L51,56 L47.5,71 L63.5,50 L53.5,50 Z" />
+</vector>

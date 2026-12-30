@@ -33,24 +33,48 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import com.snapword.app.domain.BadgeState
 import com.snapword.app.domain.DashboardStats
+import com.snapword.app.domain.ShareCardContent
+import com.snapword.app.domain.ShareCardType
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.ui.components.SnapCard
 import com.snapword.app.ui.components.VbButton
+import com.snapword.app.ui.components.VbChoicePill
 import com.snapword.app.ui.theme.SnapTheme
+import com.snapword.app.util.AndroidShareCardRenderer
 import kotlinx.datetime.DayOfWeek
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatsScreen(
     stats: DashboardStats,
     onSpeak: (String) -> Unit,
     learningReport: LearningReport = LearningReport(),
-    onStudyWords: (Set<Long>) -> Unit = {}
+    onStudyWords: (Set<Long>) -> Unit = {},
+    badges: List<BadgeState> = emptyList(),
+    topField: String? = null,
+    showStreakRuleNotice: Boolean = false,
+    onDismissStreakRuleNotice: () -> Unit = {}
 ) {
     val colors = SnapTheme.colors
     val s = SnapTheme.strings
+    val context = LocalContext.current
+    var showShareDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -60,10 +84,31 @@ fun StatsScreen(
             .padding(top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "İstatistikler",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "İstatistikler",
+                style = MaterialTheme.typography.headlineMedium
+            )
+            VbButton(
+                text = s.shareAchievement,
+                primary = false,
+                onClick = { showShareDialog = true }
+            )
+        }
+
+        if (showStreakRuleNotice) {
+            SnapCard(contentPadding = PaddingValues(14.dp), containerColor = colors.softAccentBg) {
+                Text(s.streakRuleNotice, style = MaterialTheme.typography.bodySmall, color = colors.text)
+                Spacer(Modifier.height(6.dp))
+                TextButton(onClick = onDismissStreakRuleNotice) {
+                    Text(s.actionClose, color = colors.accentText)
+                }
+            }
+        }
 
         // 2x2 KPI Grid
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -82,6 +127,19 @@ fun StatsScreen(
                 tint = colors.successGreen,
                 bg = colors.successSoftBg,
                 modifier = Modifier.weight(1f)
+            )
+        }
+        if (stats.freezesLeft > 0) {
+            Text(
+                text = s.streakFreezesLeft.replace("{count}", stats.freezesLeft.toString()),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.accentText
+            )
+        } else if (stats.streak == 0 && stats.bestStreak > 0) {
+            Text(
+                text = s.streakBrokenGentle.replace("{best}", stats.bestStreak.toString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.dim
             )
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -197,11 +255,19 @@ fun StatsScreen(
             }
         }
 
-        // 7-day bar chart
+        // 7-day bar chart + weekly comparison
         SnapCard(contentPadding = PaddingValues(18.dp)) {
             Text(
                 text = "Son 7 Gün",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = s.statsWeekCompare
+                    .replace("{cur}", stats.weekCurrent.toString())
+                    .replace("{prev}", stats.weekPrevious.toString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.dim
             )
             Spacer(Modifier.height(14.dp))
             val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
@@ -248,6 +314,116 @@ fun StatsScreen(
                     }
                 }
             }
+        }
+
+        // 30-day heatmap + monthly comparison + top field
+        if (stats.last30Days.isNotEmpty()) {
+            SnapCard(contentPadding = PaddingValues(18.dp)) {
+                Text(s.statsMonthHeatmap, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Bu ay: ${stats.monthCurrent} · Geçen ay aynı güne kadar: ${stats.monthPrevious}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.dim
+                )
+                if (!topField.isNullOrBlank()) {
+                    Text(
+                        s.statsTopField.replace("{field}", topField),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.accentText
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    stats.last30Days.forEach { d ->
+                        val alpha = when {
+                            d.count >= 15 -> 1f
+                            d.count >= 5 -> 0.65f
+                            d.count > 0 -> 0.3f
+                            else -> 0.08f
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(22.dp)
+                                .clip(RoundedCornerShape(5.dp))
+                                .background(colors.accent.copy(alpha = alpha))
+                        )
+                    }
+                }
+            }
+        }
+
+        // Badges grid (Compose Canvas emblems, zero raster images)
+        if (badges.isNotEmpty()) {
+            SnapCard(contentPadding = PaddingValues(18.dp)) {
+                Text(s.badgesTitle, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    badges.forEach { b ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.raised)
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                        ) {
+                            BadgeEmblem(unlocked = b.level > 0, accent = colors.accent, dim = colors.dim)
+                            Column {
+                                Text(b.title, style = MaterialTheme.typography.labelMedium, color = colors.text, fontWeight = FontWeight.Bold)
+                                val sub = if (b.level > 0) "Sv. ${b.level} · ${b.value}" else "${b.value}/${b.nextTarget ?: 0}"
+                                Text(sub, style = MaterialTheme.typography.labelSmall, color = colors.dim)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (showShareDialog) {
+            var selectedType by remember { mutableStateOf(ShareCardType.WEEKLY) }
+            var includeWords by remember { mutableStateOf(false) }
+            AlertDialog(
+                onDismissRequest = { showShareDialog = false },
+                title = { Text(s.shareAchievement) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val items = listOf(
+                                ShareCardType.BADGE to s.shareTypeBadge,
+                                ShareCardType.WEEKLY to s.shareTypeWeekly,
+                                ShareCardType.STREAK to s.shareTypeStreak,
+                                ShareCardType.MONTHLY to s.shareTypeMonthly
+                            )
+                            items.forEach { (type, label) ->
+                                VbChoicePill(text = label, selected = selectedType == type, onClick = { selectedType = type })
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                            Text(s.shareIncludeWords, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            Switch(checked = includeWords, onCheckedChange = { includeWords = it })
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val words = stats.mostLooked.map { it.word }
+                        val card = ShareCardContent.fromStats(
+                            type = selectedType,
+                            stats = stats,
+                            badges = badges,
+                            includeWords = includeWords,
+                            sampleWords = words,
+                            topField = topField
+                        )
+                        AndroidShareCardRenderer.sharePng(context, card)
+                        showShareDialog = false
+                    }) { Text(s.shareAchievement) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showShareDialog = false }) { Text(s.actionCancel) }
+                }
+            )
         }
 
         // Most Looked Up
@@ -375,4 +551,23 @@ private fun turkishDayShort(day: DayOfWeek): String = when (day) {
     DayOfWeek.FRIDAY -> "Cum"
     DayOfWeek.SATURDAY -> "Cmt"
     DayOfWeek.SUNDAY -> "Paz"
+}
+
+@Composable
+private fun BadgeEmblem(unlocked: Boolean, accent: Color, dim: Color) {
+    val fill = if (unlocked) accent else dim.copy(alpha = 0.25f)
+    val ring = if (unlocked) accent else dim.copy(alpha = 0.45f)
+    Canvas(modifier = Modifier.size(28.dp)) {
+        val r = size.minDimension / 2f
+        drawCircle(color = ring, radius = r - 1.5f, style = Stroke(width = 2.5f))
+        val path = Path().apply {
+            moveTo(center.x, center.y - r * 0.5f)
+            lineTo(center.x + r * 0.42f, center.y - r * 0.1f)
+            lineTo(center.x + r * 0.28f, center.y + r * 0.45f)
+            lineTo(center.x - r * 0.28f, center.y + r * 0.45f)
+            lineTo(center.x - r * 0.42f, center.y - r * 0.1f)
+            close()
+        }
+        drawPath(path = path, color = fill)
+    }
 }

@@ -33,3 +33,5 @@
 
 
 7. **Aşama 6 (Türkçe Karışık Yaz):** `:core` içindeki `MixedText.kt` (Kotlin/Native uyumlu `Char.isLetter()` döngüsü, `\p{L}` regex yok), `MixedWriter.kt` ve `GeminiTranslator.completeMixed` KMP/iOS derlemeye hazır olarak eklendi; iOS kullanıcı arayüzü (paylaşım / metin tamamlama ekranı ve pano eylemi) Aşama 9 sonrası iOS güncellemesine bırakıldı.
+8. **Aşama 7 (İlerleme, Rozetler, Paylaşım Kartı, Widget'lar & Çeşitlilik):** `:core` içindeki `Progress.kt` (dondurmalı seri, en az 5 cevap/gün, haftalık/aylık karşılaştırma, `topField`), `Badges.kt` (`ProgressAnalytics`), `WidgetSnapshot.kt`, `ShareCardModel.kt` (`includeWords = false`), `StoryPlanner.kt`, `ClozeBuilder`/`QuestionFactory` cümle döndürme ve `GeminiTranslator` 4 örnek + 3 hikâye sorusu KMP/iOS derlemeye hazır; iOS UI (dondurmalı seri/rozetler ekranı, paylaşım kartı, WidgetKit widget'ları, hikâye tür/soru akışı) Aşama 9 sonrası iOS güncellemesine bırakıldı.
+

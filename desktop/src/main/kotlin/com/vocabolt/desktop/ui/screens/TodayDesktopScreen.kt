@@ -720,6 +720,15 @@ private fun DesktopSessionSummary(
                 style = MaterialTheme.typography.bodyLarge,
                 color = c.dim
             )
+            if (state.newlyEarnedBadges.isNotEmpty()) {
+                val s = VocaTheme.strings
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(s.badgesEarnedSession, style = MaterialTheme.typography.titleSmall, color = c.accentText)
+                    state.newlyEarnedBadges.forEach { badge ->
+                        Text("${badge.title} · Seviye ${badge.level}", style = MaterialTheme.typography.bodyMedium, color = c.text)
+                    }
+                }
+            }
             if (state.struggled.isNotEmpty()) {
                 HorizontalDivider(color = c.line, thickness = 1.dp)
                 Text(

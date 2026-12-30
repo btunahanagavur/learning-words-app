@@ -221,9 +221,11 @@ private fun SnapWordRoot(
     val packRepo = container.packRepository
     val settings by prefs.settings.collectAsStateWithLifecycle()
 
-    val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs))
+    val statsVm: StatsViewModel = viewModel(factory = StatsViewModel.factory(repo, prefs, container.offlineDictionary))
     val libraryVm: LibraryViewModel = viewModel(factory = LibraryViewModel.factory(repo, prefs))
     val stats by statsVm.stats.collectAsStateWithLifecycle()
+    val badges by statsVm.badges.collectAsStateWithLifecycle()
+    val topField by statsVm.topField.collectAsStateWithLifecycle()
     val statusCounts by statsVm.statusCounts.collectAsStateWithLifecycle()
     val pausedUnseenCount by statsVm.pausedUnseenCount.collectAsStateWithLifecycle()
     val learningReport by statsVm.learningReport.collectAsStateWithLifecycle()
@@ -651,7 +653,11 @@ private fun SnapWordRoot(
                                 pendingPackSession = null
                                 navController.navigate(MainActivity.ROUTE_SESSION)
                             }
-                        }
+                        },
+                        badges = badges,
+                        topField = topField,
+                        showStreakRuleNotice = !settings.streakRuleNoticeSeen && stats.totalReviews > 0,
+                        onDismissStreakRuleNotice = { prefs.setStreakRuleNoticeSeen(true) }
                     )
                 }
 
@@ -685,7 +691,15 @@ private fun SnapWordRoot(
                             initialPackName = packForRun?.packName,
                             initialPackRoundSize = packForRun?.roundSize ?: 10,
                             initialPackPracticeMode = packForRun?.practiceMode ?: false,
-                            trLinkLookup = { container.offlineDictionary.lookupTrLink(it) }
+                            trLinkLookup = { container.offlineDictionary.lookupTrLink(it) },
+                            extraExamplesProvider = { container.offlineDictionary.examplesForWord(it) },
+                            badgeSnapshotProvider = {
+                                repo.computeProgressBadges(
+                                    fieldLookup = { words -> container.offlineDictionary.fieldsForWords(words) },
+                                    trapLookup = { words -> container.offlineDictionary.trapWords(words) },
+                                    legacyBestStreak = prefs.settings.value.legacyBestStreak
+                                ).second
+                            }
                         )
                     )
                     DailySessionScreen(
@@ -721,7 +735,9 @@ private fun SnapWordRoot(
                 }
 
                 composable(MainActivity.ROUTE_STORY) {
-                    val vm: StoryViewModel = viewModel(factory = StoryViewModel.factory(repo, prefs))
+                    val vm: StoryViewModel = viewModel(
+                        factory = StoryViewModel.factory(repo, prefs, container.offlineDictionary)
+                    )
                     StoryScreen(
                         viewModel = vm,
                         isSpeaking = isSpeaking,

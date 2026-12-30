@@ -64,6 +64,26 @@ class OfflineDictionary(context: Context) {
         q.spellSuggestions(rawQuery, limit)
     }
 
+    suspend fun fieldsForWord(rawWord: String): List<String> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.fieldsForWord(rawWord)
+    }
+
+    suspend fun fieldsForWords(words: Collection<String>): Map<String, List<String>> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyMap()
+        q.fieldsForWords(words)
+    }
+
+    suspend fun trapWords(words: Collection<String>): Set<String> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptySet()
+        q.trapWords(words)
+    }
+
+    suspend fun examplesForWord(rawWord: String, limit: Int = 5): List<com.snapword.app.domain.ExamplePair> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.examplesForWord(rawWord, limit)
+    }
+
     private suspend fun ensureQueries(): DictionaryQueries? {
         val existingDb = db
         val existingQueries = queries

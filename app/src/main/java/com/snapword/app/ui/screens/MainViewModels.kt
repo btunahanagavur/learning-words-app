@@ -6,8 +6,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.BadgeState
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.WordEntry
@@ -18,28 +20,57 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class StatsViewModel(
     private val repository: WordRepository,
-    prefs: PrefsStore
+    private val prefs: PrefsStore,
+    private val offlineDictionary: OfflineDictionary? = null
 ) : ViewModel() {
     val stats: StateFlow<DashboardStats> = prefs.settings
-        .map { it.dailyGoal }
+        .map { it.dailyGoal to it.legacyBestStreak }
         .distinctUntilChanged()
-        .let { goalFlow ->
+        .let { paramsFlow ->
             @OptIn(ExperimentalCoroutinesApi::class)
-            goalFlow.flatMapLatest { goal -> repository.observeDashboardStats(goal) }
+            paramsFlow.flatMapLatest { (goal, legacyBest) -> repository.observeDashboardStats(goal, legacyBest) }
+        }
+        .onEach { ds ->
+            if (ds.bestStreak > prefs.settings.value.legacyBestStreak) {
+                prefs.setLegacyBestStreak(ds.bestStreak)
+            }
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = DashboardStats(dailyGoal = prefs.settings.value.dailyGoal)
         )
+
+    private val _badges = MutableStateFlow<List<BadgeState>>(emptyList())
+    val badges: StateFlow<List<BadgeState>> = _badges.asStateFlow()
+
+    private val _topField = MutableStateFlow<String?>(null)
+    val topField: StateFlow<String?> = _topField.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            stats.collect { s ->
+                val (facts, list) = repository.computeProgressBadges(
+                    fieldLookup = { words -> offlineDictionary?.fieldsForWords(words).orEmpty() },
+                    trapLookup = { words -> offlineDictionary?.trapWords(words).orEmpty() },
+                    legacyBestStreak = maxOf(s.bestStreak, prefs.settings.value.legacyBestStreak)
+                )
+                _badges.value = list
+                _topField.value = facts.topField
+            }
+        }
+    }
 
     val statusCounts: StateFlow<WordStatusCounts> = repository.observeStatusCounts()
         .stateIn(
@@ -74,11 +105,15 @@ class StatsViewModel(
         )
 
     companion object {
-        fun factory(repository: WordRepository, prefs: PrefsStore): ViewModelProvider.Factory =
+        fun factory(
+            repository: WordRepository,
+            prefs: PrefsStore,
+            offlineDictionary: OfflineDictionary? = null
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    StatsViewModel(repository, prefs) as T
+                    StatsViewModel(repository, prefs, offlineDictionary) as T
             }
     }
 }

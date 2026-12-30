@@ -1,5 +1,6 @@
 package com.snapword.app.domain.study
 
+import com.snapword.app.domain.ExamplePair
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.WordEntry
 import kotlin.random.Random
@@ -9,14 +10,21 @@ class QuestionFactory(
     private val pool: List<WordEntry>,
     private val typingEnabled: Boolean = true,
     private val random: Random = Random.Default,
-    private val trapLookalikeProvider: (String) -> String? = { null }
+    private val trapLookalikeProvider: (String) -> String? = { null },
+    private val extraExamplesProvider: (String) -> List<ExamplePair> = { emptyList() }
 ) {
     private val meaningKeys: Map<Long, Set<String>> = pool.associate { it.id to meaningKeys(it.turkish) }
+    private val lastAskedMasked = HashMap<Long, String>()
 
     val knownWords: Set<String> = pool.mapTo(HashSet()) { AnswerChecker.normalize(it.word) }
 
     fun create(entry: WordEntry): Question {
-        val cloze = ClozeBuilder.build(entry)
+        val cloze = ClozeBuilder.build(
+            entry = entry,
+            extraExamples = extraExamplesProvider(entry.word),
+            avoidSentence = lastAskedMasked[entry.id]
+        )
+        if (cloze != null) lastAskedMasked[entry.id] = cloze.masked
         val wanted = pickKind(entry, cloze)
         if (wanted.isTyped) {
             return Question(

@@ -6,4 +6,9 @@
     <string name="tile_label">VocaBolt Lookup</string>
     <string name="widget_description">Shows word of the day and review count on the home screen.</string>
     <string name="write_text_label">Complete in English</string>
+    <string name="widget_compact_desc">Shows streak and queued word count.</string>
+    <string name="widget_wotd_desc">Shows word of the day with Remembered/Forgot actions.</string>
+    <string name="widget_remembered">Remembered</string>
+    <string name="widget_forgot">Forgot</string>
+    <string name="widget_tap_meaning">Tap to reveal meaning</string>
 </resources>

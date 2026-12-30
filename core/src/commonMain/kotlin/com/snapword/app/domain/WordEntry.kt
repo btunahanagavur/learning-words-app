@@ -99,7 +99,15 @@ data class DashboardStats(
     val last7Days: List<DayActivity> = emptyList(),
     val mostLooked: List<WordEntry> = emptyList(),
     val hardest: List<WordEntry> = emptyList(),
-    val allTags: List<String> = emptyList()
+    val allTags: List<String> = emptyList(),
+    val bestStreak: Int = 0,
+    val freezesLeft: Int = 0,
+    val todayStreakDone: Boolean = false,
+    val weekCurrent: Int = 0,
+    val weekPrevious: Int = 0,
+    val monthCurrent: Int = 0,
+    val monthPrevious: Int = 0,
+    val last30Days: List<DayActivity> = emptyList()
 ) {
     val accuracyPct: Int
         get() = if (totalReviews <= 0) 0 else ((correctReviews * 100.0) / totalReviews).toInt().coerceIn(0, 100)
