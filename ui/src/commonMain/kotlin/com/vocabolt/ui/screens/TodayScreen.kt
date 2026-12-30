@@ -100,9 +100,19 @@ private fun TodayDashboard(
     var quickQuery by remember { mutableStateOf("") }
     var mixedDialogOpen by remember { mutableStateOf(false) }
     var storyOpen by remember { mutableStateOf(false) }
+    var audioOpen by remember { mutableStateOf(false) }
+    var duelOpen by remember { mutableStateOf(false) }
 
     if (storyOpen) {
         StorySheet(host = host, onBack = { storyOpen = false }, modifier = modifier)
+        return
+    }
+    if (audioOpen) {
+        AudioStudySheet(host = host, onBack = { audioOpen = false }, modifier = modifier)
+        return
+    }
+    if (duelOpen) {
+        WordDuelSheet(host = host, onBack = { duelOpen = false }, modifier = modifier)
         return
     }
 
@@ -146,6 +156,16 @@ private fun TodayDashboard(
                 VbSecondaryButton(
                     text = "AI Mini Hikâye",
                     onClick = { storyOpen = true }
+                )
+                VbSecondaryButton(
+                    text = "Kulaklıkla 5 dk",
+                    onClick = { audioOpen = true }
+                )
+            }
+            if (statusCounts.total >= 4) {
+                VbSecondaryButton(
+                    text = s.duelTitle,
+                    onClick = { duelOpen = true }
                 )
             }
         }

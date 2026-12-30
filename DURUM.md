@@ -1,41 +1,30 @@
-# VocaBolt — Durum Özeti (v1.2.0 / Android v5.2 Eşitleme)
+# VocaBolt — Durum Özeti (Aşama 10 / Geliştirme Sürümleri)
 
-- **Dal:** `parity-v1.2` (taban: `main` / `2cef777`)
-- **Sürümler:** Android **`5.2`** (`com.vocabolt.app`), Windows **`1.2.0`** (`pc-v1.2.0`), iOS **`1.2.0`** (`com.vocabolt.ios`, build `3`, `ios-v1.2.0` imzasız IPA)
-- **Korunan Kurallar:** `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS`, `app/schemas/`, `targetSdk = 35`, Android `CAMERA` izni yok, `app/build.gradle.kts` imzasız release engeli, `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"`.
+- **Sürümler:** Android **`5.3`** (`android-dev-v5.3.0` geliştirme APK'sı), Windows **`1.3.0`** (`pc-v1.3.0`), iOS **`1.3.0`** build **`4`** (yalnızca kod güncellendi; iOS yayını yapılmadı).
+- **Korunan Kurallar:** `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS`, `app/schemas/`, Room DB v5, `targetSdk = 35`, Android `CAMERA` izni yok, `app/build.gradle.kts` imzasız `assembleRelease` engeli, `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"`.
 
-## Bu Sürümde Tamamlananlar
-- **`:core` Altyapısı:**
-  - `AiProxyConfigCache` (15 dk TTL uzak kapatma anahtarı önbelleği) ve `MixedWriter` `remoteConfigProvider` kontrolü.
-  - Saf KMP `OAuthModels.kt` (`OAuthTokenPayload`, `OAuthHelper`: `base64UrlNoPadding`, `percentEncode`, `percentDecode`, `parseQueryParams`, `reversedIosClientScheme`).
-  - `core/src/iosMain/.../IosDriveAppDataClient.kt` (`DRIVE_SYNC_HOSTS` doğrulama, 20 MB sınır, `NSMutableData` multipart, `Date` başlığı).
-- **Aşama 9 Anahtarsız AI Aracısı Bağlantısı (Android, Windows, iOS):**
-  - Android (`app/`): `BuildConfig.AI_PROXY_URL` / `AI_PROXY_WEB_CLIENT_ID` (env'den opsiyonel), `SecretStore` ayrı şifreli ID token, `AndroidAiProxyAuth` (Drive'dan bağımsız), `AppContainer` + `AndroidTranslationPipeline` bağlantısı, Ayarlar HTTPS URL + Google kimlik giriş/çıkış arayüzü.
-  - Windows (`desktop/`): DPAPI `ai_proxy_refresh.bin`, `DesktopAiProxyAuth` (`openid` loopback PKCE S256, Drive'dan bağımsız), `DesktopAppState` bağlantısı, Ayarlar HTTPS URL + Google giriş/çıkış arayüzü.
-  - iOS (`ui/`): `IosDriveAuth` (`openid` ayrı Keychain hesabı), `IosAppController` + `SettingsScreen` bağlantısı.
-- **Aşama 7 AI Mini Hikâye Eşitlemesi (Windows & iOS):**
-  - Windows `StoryDesktopScreen.kt` + `TodayDesktopScreen.kt` girişi + `storyActive` yönetimi.
-  - iOS `StorySheet.kt` + `TodayScreen.kt` girişi + `recentStoryPlanKeys` kalıcılığı.
-- **iOS Yerel Eşitleme (`v1.2.0`, build `3`):**
-  - Çoklu hesap Keychain (`IosSecretStore`), Google Drive `appDataFolder` eşitleme (`IosDriveAuth` + `IosSyncService` + Ayarlar UI/guard pencereleri).
-  - Canlı kamera QR okuyucu (`IosQrScanner`, `NSCameraUsageDescription`, simülatörde/izin reddinde yapıştırma yedeği).
-  - `1080×1350` paylaşım kartı PNG çizici (`IosShareCardRenderer` + `StatsScreen` paylaşım penceresi).
-  - `LookupSheet` `RecallGate` ilk gösterim ipucu ve `PacksScreen` özel sınav tarihi + yük tahmini + öğretmen sınıf araçları.
+## Aşama 10'da Tamamlananlar
+- **`:core` (Saf KMP + Testler):**
+  - `domain/duel/WordDuel.kt`: 10 soruluk çevrimdışı Kelime Düellosu (`VBD1|...` / `VBDR1|...` FNV-1a doğrulamalı QR metni, tuzak çeldirici desteği, skor + süre karşılaştırması).
+  - `domain/study/AudioStudy.kt`: `AudioStudyPlanner` ve `AudioStudyController` (İngilizce kelime → düşünme geri sayımı → Türkçe anlam → isteğe bağlı örnek döngüsü).
+  - `domain/study/BestStudyHour.kt`: Son 90 gündeki yerel `ReviewRecord` kayıtlarıyla Empirical Bayes düzeltmeli "En iyi saatin" analizi (en az 20 tekrar ve bir saatte 5 kayıt eşiği).
+  - `domain/study/PackExam.kt`: Herhangi bir paketten süreli deneme sınavı motoru (tuzak çeldirici ve yanlış/boş raporu).
+  - `core/src/commonTest/.../Stage10FeaturesTest.kt` eklendi.
+- **Windows (`:desktop`, v1.3.0):**
+  - `AudioStudyDesktopScreen.kt`, `WordDuelDesktopScreen.kt`, `PackExamDesktopScreen.kt`, `DesktopSpeaker` isteğe bağlı `TR|` Türkçe ses + `speakAndWait`, `QrCodeBox` düello ön ekleri (`VBD1|`/`VBDR1|`).
+  - Sistem tepsisi günlük hatırlatıcısı (`DesktopPrefsStore` + `DesktopAppState.startDailyReminderLoop`), `StatsDesktopScreen` "En iyi saatin" grafiği + tek tık hatırlatma ve `SettingsDesktopScreen` hatırlatma ayarları.
+- **Android (`:app`, v5.3):**
+  - `AudioStudyScreen.kt`, `WordDuelScreen.kt` (Google Code Scanner + galeri + kod yapıştırma; yeni izin yok), `PackExamDialog.kt`.
+  - `Speaker.kt` (`speakAndWait` + Türkçe ses desteği), `StatsViewModel.bestHour`, `StatsScreen` "En iyi saatin" + Android 13+ bildirim izinli tek tık hatırlatma.
+  - `.github/workflows/main.yml`: mevcut imzalı `release` işi korunarak `android-dev-v*` / `dev_apk` geliştirme Debug APK yayın işi eklendi.
+- **iOS (`:ui` + `iosApp/`, v1.3.0 build `4` — yalnızca kod):**
+  - `IosSpeaker.kt` (`tr-TR` ses + `speakAndWait`), `AudioStudySheet.kt`, `WordDuelSheet.kt`, `PackExamSheet.kt`, `StatsScreen` "En iyi saatin", `TodayScreen` ve `PacksScreen` bağlantıları eklendi.
 
-## Doğrulanan Test & Boyut Sonuçları
-- `python3 tools/gen_i18n.py --check` → OK
-- `python3 tools/dict_coverage.py` → `56527` kayıt, top-5k `4757/5000 (95.14%)`, CSV `2459/2459` OK
-- `node --test sunucu/worker.test.mjs` → **4/4 geçti**
-- `:core:jvmTest` → **28 suite, 126 test**, 0 hata (`AiProxyConfigCache`, `MixedWriter` kill-switch/own-key, `OAuthHelper` testleri dahil)
-- `:app:testDebugUnitTest` → **15 suite, 103 test**, 0 hata
-- `:app:lintDebug` → 0 hata
-- `:app:assembleDebug` → OK (`83,104,728` bayt)
-- `:desktop:test` → **15 suite, 49 test**, 0 hata
-- `:desktop:run --args="--smoke-test"` → `SMOKE_TEST_OK`
-- iOS CI (`ios.yml`) → `parity-v1.2` üzerinde çalıştırılacak (`IosParityTest` dahil).
+## Nasıl Denenir (3 Adım)
+1. **Bugün** ekranında **Kulaklıkla 5 dk** veya **Kelime düellosu** düğmesine dokunup kaynak (Defter/Paket) seçerek başlat.
+2. **Paketler** sekmesinde en az 4 kelimeli bir paketi açıp **Sınav yap** ile süreli deneme sınavını çöz ve yanlışları deftere ekle.
+3. **İstatistik** sekmesinde **En iyi saatin** kartını gör; yeterli kayıt varsa tek tıkla hatırlatmayı o saate kur.
 
-## Dışarıdan Beklenen / Kapsam Dışı
-- **İmzalı Android Release APK (`android-v5.2.0`):** GitHub `release` ortamında 5 signing secret kullanıcı tarafından eklenmeli.
-- **iOS WidgetKit:** İmzalı Apple Developer hesabı ve App Groups provizyonu gerektirir.
-- **Canlı Aracı & OAuth:** Cloudflare Worker dağıtımı ve Google OAuth istemci kimlikleri kullanıcı ortamında yapılandırılmalıdır.
-- **Aşama 10:** Onay bekleyen fikirler (Düello, kulaklık, en verimli saat, canlı sınıf) uygulanmadı.
+## Kapsam Dışı / Sonraya Bırakılanlar
+- **Canlı sınıf (sunuculu):** Sunucu, veli onayı ve hukuk kontrolü gerektirdiği için bilinçli olarak uygulanmadı.
+- **Mağaza/imzalı yayın:** Geliştirme aşamasında `android-dev-v*` debug APK'sı ve Windows EXE kullanılıyor; imzalı `android-v*` ve iOS WidgetKit/mağaza imzalaması yayın aşamasında açılacak.

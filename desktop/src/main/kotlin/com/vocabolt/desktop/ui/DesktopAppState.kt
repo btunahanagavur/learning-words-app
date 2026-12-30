@@ -238,6 +238,8 @@ class DesktopAppState(
     var selectedTab by mutableStateOf(DesktopTab.TODAY)
     var sessionActive by mutableStateOf(false)
     var storyActive by mutableStateOf(false)
+    var audioActive by mutableStateOf(false)
+    var duelActive by mutableStateOf(false)
     var mainWindowVisible by mutableStateOf(true)
     var mainWindowFocusRequest by mutableStateOf(0)
     var popupVisible by mutableStateOf(false)
@@ -292,6 +294,7 @@ class DesktopAppState(
         enrichScheduler.start()
         backupService.startPeriodicScheduler(scope)
         syncService.start(scope)
+        startDailyReminderLoop()
         scope.launch {
             var prevFinished = false
             sessionController.state.collect { st ->
@@ -302,6 +305,30 @@ class DesktopAppState(
             }
         }
         hotkeyManager.start()
+    }
+
+    private fun startDailyReminderLoop() {
+        scope.launch(Dispatchers.IO) {
+            while (!closed.get()) {
+                runCatching {
+                    val s = prefs.settings.value
+                    if (s.reminderEnabled) {
+                        val now = java.time.ZonedDateTime.now()
+                        val todayStr = now.toLocalDate().toString()
+                        if (now.hour == s.reminderHour && s.lastReminderDate != todayStr) {
+                            val due = repository.getDueWordsOnce(com.snapword.app.platform.nowMillis())
+                            if (due.isNotEmpty()) {
+                                prefs.setLastReminderDate(todayStr)
+                                SwingUtilities.invokeLater {
+                                    trayNotificationPending = "VocaBolt" to "Bugün tekrar bekleyen ${due.size} kelimen var."
+                                }
+                            }
+                        }
+                    }
+                }
+                delay(60_000L)
+            }
+        }
     }
 
     fun showMainWindow(tab: DesktopTab? = null) {
@@ -557,6 +584,8 @@ class DesktopAppState(
     fun startDailySession() {
         showPendingUndo(null)
         storyActive = false
+        audioActive = false
+        duelActive = false
         sessionActive = true
         sessionController.start()
     }
@@ -565,6 +594,8 @@ class DesktopAppState(
         if (ids.isEmpty()) return
         showPendingUndo(null)
         storyActive = false
+        audioActive = false
+        duelActive = false
         selectedTab = DesktopTab.TODAY
         sessionActive = true
         sessionController.startSelected(ids)
@@ -573,6 +604,8 @@ class DesktopAppState(
     fun startPackSession(packId: Long, packName: String, roundSize: Int, practiceMode: Boolean) {
         showPendingUndo(null)
         storyActive = false
+        audioActive = false
+        duelActive = false
         selectedTab = DesktopTab.TODAY
         sessionActive = true
         sessionController.startPack(

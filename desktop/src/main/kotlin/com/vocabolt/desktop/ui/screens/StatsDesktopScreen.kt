@@ -82,6 +82,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
 
     var badges by remember { mutableStateOf<List<BadgeState>>(emptyList()) }
     var topField by remember { mutableStateOf<String?>(null) }
+    var bestHour by remember { mutableStateOf(com.snapword.app.domain.study.BestHourReport()) }
     var showShareDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(stats.learned, stats.totalReviews, stats.bestStreak, settings.legacyBestStreak) {
@@ -95,6 +96,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
         )
         badges = eval
         topField = facts.topField
+        bestHour = appState.repository.computeBestStudyHour()
     }
 
     Box(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 24.dp), contentAlignment = Alignment.TopStart) {
@@ -130,6 +132,64 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                     Text(s.streakFreezesLeft.replace("{count}", stats.freezesLeft.toString()), style = MaterialTheme.typography.labelMedium, color = c.accentText)
                 } else if (stats.streak == 0 && stats.bestStreak > 0) {
                     Text(s.streakBrokenGentle.replace("{best}", stats.bestStreak.toString()), style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+                HorizontalDivider(color = c.line, thickness = 1.dp)
+            }
+
+            // En İyi Saatin (Aşama 10)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(s.bestHourTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+                if (!bestHour.hasEnoughData || bestHour.bestHour == null) {
+                    Text(
+                        s.bestHourNotEnough
+                            .replace("{min}", com.snapword.app.domain.study.BestStudyHour.MIN_TOTAL_REVIEWS.toString())
+                            .replace("{hourMin}", com.snapword.app.domain.study.BestStudyHour.MIN_HOUR_REVIEWS.toString())
+                            .replace("{count}", bestHour.totalReviewsAnalyzed.toString()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim
+                    )
+                } else {
+                    val h = bestHour.bestHour!!
+                    val hourLabel = com.snapword.app.domain.study.BestStudyHour.formatHour(h)
+                    val endLabel = com.snapword.app.domain.study.BestStudyHour.formatHour(bestHour.windowEndHour ?: ((h + 2) % 24))
+                    val reminderSet = settings.reminderEnabled && settings.reminderHour == h
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column {
+                            Text("$hourLabel–$endLabel · %${bestHour.bestHourAccuracyPct ?: 0} doğruluk", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.accentText)
+                            Text("${bestHour.bestHourReviews} tekrar üzerinden (son 90 gün)", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                        }
+                        VbButton(
+                            text = if (reminderSet) s.bestHourReminderActive.replace("{hour}", hourLabel) else s.bestHourSetReminder.replace("{hour}", hourLabel),
+                            primary = !reminderSet,
+                            onClick = {
+                                appState.prefs.setReminderHour(h)
+                                appState.prefs.setReminderEnabled(true)
+                                appState.showToast("Günlük hatırlatma $hourLabel olarak ayarlandı.")
+                            }
+                        )
+                    }
+                    val maxBucket = (bestHour.buckets.maxOfOrNull { it.total } ?: 1).coerceAtLeast(1)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        bestHour.buckets.forEach { b ->
+                            val frac = if (b.total == 0) 0f else (b.total.toFloat() / maxBucket.toFloat()).coerceIn(0f, 1f)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(if (b.total == 0) 4.dp else (8 + 42 * frac).dp)
+                                    .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
+                                    .background(if (b.hour == h) c.accent else if (b.total > 0) c.dim.copy(alpha = 0.45f) else c.raised)
+                            )
+                        }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        listOf("00:00", "06:00", "12:00", "18:00", "23:00").forEach { lbl ->
+                            Text(lbl, style = MaterialTheme.typography.labelSmall, color = c.dim)
+                        }
+                    }
                 }
                 HorizontalDivider(color = c.line, thickness = 1.dp)
             }

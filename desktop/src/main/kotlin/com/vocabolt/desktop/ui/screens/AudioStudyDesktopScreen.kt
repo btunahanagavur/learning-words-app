@@ -1,0 +1,261 @@
+package com.vocabolt.desktop.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.snapword.app.domain.study.AudioPhase
+import com.snapword.app.domain.study.AudioStudyConfig
+import com.snapword.app.domain.study.AudioStudyController
+import com.snapword.app.domain.study.AudioStudyPlanner
+import com.snapword.app.platform.nowMillis
+import com.vocabolt.desktop.ui.DesktopAppState
+import com.vocabolt.desktop.ui.components.VbButton
+import com.vocabolt.desktop.ui.components.VbChoicePill
+import com.vocabolt.desktop.ui.components.VbTextButton
+import com.vocabolt.desktop.ui.theme.VocaTheme
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AudioStudyDesktopScreen(
+    appState: DesktopAppState,
+    onBack: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val scope = rememberCoroutineScope()
+    val packs by remember { appState.packRepository.observePackSummaries() }.collectAsState(initial = emptyList())
+
+    var selectedPackId by remember { mutableStateOf<Long?>(null) }
+    var durationMin by remember { mutableStateOf(5) }
+    var pauseSec by remember { mutableStateOf(3) }
+    var includeExample by remember { mutableStateOf(false) }
+    var repeatWord by remember { mutableStateOf(false) }
+
+    val controller = remember {
+        AudioStudyController(
+            scope = scope,
+            speakEn = { appState.speaker.speakAndWait(it, turkish = false) },
+            speakTr = { appState.speaker.speakAndWait(it, turkish = true) },
+            stopSpeech = { appState.speaker.stop() }
+        )
+    }
+    val state by controller.state.collectAsState()
+
+    DisposableEffect(controller) {
+        onDispose { controller.stop() }
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 24.dp),
+        contentAlignment = Alignment.TopStart
+    ) {
+        Column(
+            modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                VbTextButton("← Geri", onClick = {
+                    controller.stop()
+                    onBack()
+                })
+                Spacer(Modifier.weight(1f))
+                Text(s.audioTitle, style = MaterialTheme.typography.titleLarge, color = c.text)
+            }
+
+            Text(s.audioSubtitle, style = MaterialTheme.typography.bodyMedium, color = c.dim)
+
+            if (!state.active) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.panel).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text("Kaynak", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        VbChoicePill("Defterim", selected = selectedPackId == null, onClick = { selectedPackId = null })
+                        packs.filter { it.totalCount > 0 }.forEach { ps ->
+                            VbChoicePill(
+                                text = "${ps.pack.name} (${ps.totalCount})",
+                                selected = selectedPackId == ps.pack.id,
+                                onClick = { selectedPackId = ps.pack.id }
+                            )
+                        }
+                    }
+
+                    Text("Süre", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(3, 5, 10).forEach { m ->
+                            VbChoicePill("$m dk", selected = durationMin == m, onClick = { durationMin = m })
+                        }
+                    }
+
+                    Text("Düşünme beklemesi", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(2, 3, 5).forEach { sec ->
+                            VbChoicePill("$sec sn", selected = pauseSec == sec, onClick = { pauseSec = sec })
+                        }
+                    }
+
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("İngilizce kelimeyi iki kez oku", color = c.text, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Switch(checked = repeatWord, onCheckedChange = { repeatWord = it })
+                    }
+
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Varsa örnek cümleyi oku", color = c.text, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Switch(checked = includeExample, onCheckedChange = { includeExample = it })
+                    }
+
+                    state.error?.let { err ->
+                        Text(err, color = c.bad, style = MaterialTheme.typography.bodySmall)
+                    }
+
+                    VbButton(
+                        text = s.audioStart,
+                        primary = true,
+                        onClick = {
+                            scope.launch {
+                                val cfg = AudioStudyConfig(
+                                    durationMinutes = durationMin,
+                                    thinkPauseSeconds = pauseSec,
+                                    betweenCardsSeconds = 2,
+                                    includeExample = includeExample,
+                                    repeatWord = repeatWord
+                                )
+                                val packId = selectedPackId
+                                val (label, cards) = if (packId == null) {
+                                    "Defterim" to AudioStudyPlanner.selectFromWords(appState.repository.getAllWordsOnce(), nowMillis())
+                                } else {
+                                    val pName = packs.firstOrNull { it.pack.id == packId }?.pack?.name ?: "Paket"
+                                    pName to AudioStudyPlanner.selectFromPack(appState.packRepository.getPackWordsOnce(packId))
+                                }
+                                controller.start(cards, cfg, label)
+                            }
+                        }
+                    )
+                }
+            } else if (state.phase == AudioPhase.FINISHED) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.panel).padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(s.audioFinished, style = MaterialTheme.typography.headlineSmall, color = c.text)
+                    Text("${state.completedCards} kart dinlendi · ${state.sourceLabel}", color = c.dim)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        VbButton("Yeniden başlat", primary = true, onClick = {
+                            controller.start(state.cards, state.config, state.sourceLabel)
+                        })
+                        VbTextButton("Geri dön", onClick = {
+                            controller.stop()
+                            onBack()
+                        })
+                    }
+                }
+            } else {
+                val card = state.currentCard
+                val progress = if (state.totalSeconds > 0) {
+                    (state.elapsedSeconds.toFloat() / state.totalSeconds.toFloat()).coerceIn(0f, 1f)
+                } else 0f
+                val remMin = state.remainingSeconds / 60
+                val remSec = state.remainingSeconds % 60
+                val phaseText = when (state.phase) {
+                    AudioPhase.SPEAKING_WORD -> "İngilizce okunuyor"
+                    AudioPhase.THINKING -> "Düşün… ${state.thinkCountdownSec} sn"
+                    AudioPhase.SPEAKING_MEANING -> "Anlam okunuyor"
+                    AudioPhase.SPEAKING_EXAMPLE -> "Örnek cümle"
+                    AudioPhase.BETWEEN_CARDS -> "Sonraki kart…"
+                    AudioPhase.PAUSED -> "Duraklatıldı"
+                    else -> ""
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.panel).padding(28.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(phaseText, style = MaterialTheme.typography.labelLarge, color = c.accentText)
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            "${remMin.toString().padStart(2, '0')}:${remSec.toString().padStart(2, '0')} kaldı · ${state.completedCards} kart",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.dim
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        color = c.accent,
+                        trackColor = c.raised
+                    )
+                    if (card != null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(card.word, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), color = c.text)
+                            if (card.phonetic.isNotBlank()) {
+                                Text(card.phonetic, style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                            }
+                            if (state.phase == AudioPhase.SPEAKING_MEANING || state.phase == AudioPhase.SPEAKING_EXAMPLE || state.phase == AudioPhase.BETWEEN_CARDS) {
+                                HorizontalDivider(color = c.line)
+                                Text(card.meaning, style = MaterialTheme.typography.titleLarge, color = c.accentText)
+                                if (state.config.includeExample && card.exampleEn.isNotBlank()) {
+                                    Text(card.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                                }
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        VbTextButton("← Önceki", onClick = { controller.previous() })
+                        VbButton(
+                            text = if (state.phase == AudioPhase.PAUSED) s.audioResume else s.audioPause,
+                            primary = true,
+                            onClick = { if (state.phase == AudioPhase.PAUSED) controller.resume() else controller.pause() }
+                        )
+                        VbTextButton("Tekrar", onClick = { controller.replayCurrent() })
+                        VbTextButton("Sonraki →", onClick = { controller.skipNext() })
+                        Spacer(Modifier.weight(1f))
+                        VbTextButton("Durdur", onClick = { controller.stop() })
+                    }
+                }
+            }
+        }
+    }
+}

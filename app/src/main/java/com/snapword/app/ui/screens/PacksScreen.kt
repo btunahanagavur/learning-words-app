@@ -441,6 +441,7 @@ fun PacksScreen(
                 summary = activeSummary,
                 packRepository = packRepository,
                 wordRepository = wordRepository,
+                offlineDictionary = offlineDictionary,
                 cachedExamDates = (catalogIndex ?: packCatalog.cachedIndex)?.examDates.orEmpty(),
                 teacherMode = settings.teacherMode,
                 roundSize = settings.packRoundSize,
@@ -1040,6 +1041,7 @@ private fun PackDetailView(
     summary: PackSummary,
     packRepository: PackRepository,
     wordRepository: WordRepository,
+    offlineDictionary: OfflineDictionary,
     cachedExamDates: List<CatalogExamDate>,
     teacherMode: Boolean,
     roundSize: Int,
@@ -1355,6 +1357,20 @@ private fun PackDetailView(
                 VbButton(s.actionStartStudy, primary = true, onClick = { onStartStudy(false) })
             } else if (words.isNotEmpty()) {
                 VbButton(s.actionPracticeAnyway, primary = false, onClick = { onStartStudy(true) })
+            }
+            if (words.size >= com.snapword.app.domain.study.PackExamEngine.MIN_WORDS) {
+                var packExamOpen by remember(summary.pack.id) { mutableStateOf(false) }
+                VbButton(s.packExamStart, primary = false, onClick = { packExamOpen = true })
+                if (packExamOpen) {
+                    PackExamDialog(
+                        packName = summary.pack.name,
+                        words = words,
+                        wordRepository = wordRepository,
+                        offlineDictionary = offlineDictionary,
+                        onShowMessage = onShowMessage,
+                        onDismiss = { packExamOpen = false }
+                    )
+                }
             }
         }
 

@@ -220,6 +220,9 @@ class IosAppController : VocaIosHost {
     private val _topField = MutableStateFlow<String?>(null)
     override val topField: StateFlow<String?> = _topField.asStateFlow()
 
+    private val _bestHour = MutableStateFlow(com.snapword.app.domain.study.BestHourReport())
+    override val bestHour: StateFlow<com.snapword.app.domain.study.BestHourReport> = _bestHour.asStateFlow()
+
     private val _mixedResult = MutableStateFlow<MixedResult?>(null)
     override val mixedResult: StateFlow<MixedResult?> = _mixedResult.asStateFlow()
 
@@ -294,6 +297,9 @@ class IosAppController : VocaIosHost {
             runCatching { computeCurrentBadges() }.onSuccess { (list, field) ->
                 _badges.value = list
                 _topField.value = field
+            }
+            runCatching { wordRepository.computeBestStudyHour() }.onSuccess { report ->
+                _bestHour.value = report
             }
         }
     }
@@ -1147,6 +1153,44 @@ class IosAppController : VocaIosHost {
                 showToast("Bildirim izni verilmedi.")
             }
         )
+    }
+
+    override suspend fun speakAndWait(text: String, turkish: Boolean) {
+        speaker.speakAndWait(text, turkish = turkish)
+    }
+
+    override suspend fun lookupTrapHint(word: String): String? =
+        kotlinx.coroutines.withContext(ioDispatcher) {
+            dictionary.lookupTrLink(word)?.takeIf { it.isTrap }?.lookalike?.takeIf { it.isNotBlank() }
+        }
+
+    override suspend fun getPackWordsOnce(packId: Long): List<PackWord> =
+        kotlinx.coroutines.withContext(ioDispatcher) {
+            packRepository.getPackWordsOnce(packId)
+        }
+
+    override suspend fun getAllWordsOnce(): List<WordEntry> =
+        kotlinx.coroutines.withContext(ioDispatcher) {
+            wordRepository.getAllWordsOnce()
+        }
+
+    override fun saveExamWrongWordsToNotebook(words: List<com.snapword.app.domain.study.PackExamQuestion>) {
+        if (words.isEmpty()) return
+        scope.launch {
+            for (wq in words) {
+                wordRepository.upsertWord(
+                    WordEntry(
+                        word = wq.word,
+                        turkish = wq.correctMeaning,
+                        tags = "sinav-yanlis",
+                        enrichState = WordEntry.ENRICH_DONE
+                    ),
+                    overwriteContent = false,
+                    incrementLookup = false
+                )
+            }
+            showToast("${words.size} kelime deftere eklendi.")
+        }
     }
 
     private fun IosSettings.toUi(): IosUiSettings {

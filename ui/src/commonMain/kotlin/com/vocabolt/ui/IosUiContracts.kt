@@ -105,6 +105,7 @@ interface VocaIosHost {
     val missingWords: StateFlow<List<String>>
     val badges: StateFlow<List<BadgeState>>
     val topField: StateFlow<String?>
+    val bestHour: StateFlow<com.snapword.app.domain.study.BestHourReport>
     val mixedResult: StateFlow<MixedResult?>
     val mixedLoading: StateFlow<Boolean>
     val storyState: StateFlow<IosStoryUiState>
@@ -256,4 +257,11 @@ interface VocaIosHost {
     fun setPackRoundSize(size: Int)
     fun setReminderEnabled(v: Boolean)
     fun setReminderHour(hour: Int)
+
+    // Stage 10 helpers (code-only parity)
+    suspend fun speakAndWait(text: String, turkish: Boolean = false)
+    suspend fun lookupTrapHint(word: String): String?
+    suspend fun getPackWordsOnce(packId: Long): List<PackWord>
+    suspend fun getAllWordsOnce(): List<WordEntry>
+    fun saveExamWrongWordsToNotebook(words: List<com.snapword.app.domain.study.PackExamQuestion>)
 }

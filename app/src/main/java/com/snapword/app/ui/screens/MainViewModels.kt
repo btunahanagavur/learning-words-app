@@ -58,6 +58,9 @@ class StatsViewModel(
     private val _topField = MutableStateFlow<String?>(null)
     val topField: StateFlow<String?> = _topField.asStateFlow()
 
+    private val _bestHour = MutableStateFlow(com.snapword.app.domain.study.BestHourReport())
+    val bestHour: StateFlow<com.snapword.app.domain.study.BestHourReport> = _bestHour.asStateFlow()
+
     init {
         viewModelScope.launch {
             stats.collect { s ->
@@ -68,6 +71,7 @@ class StatsViewModel(
                 )
                 _badges.value = list
                 _topField.value = facts.topField
+                _bestHour.value = repository.computeBestStudyHour()
             }
         }
     }

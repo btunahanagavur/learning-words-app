@@ -888,6 +888,121 @@
       "tr": "Son 7 gün",
       "en": "Last 7 days",
       "de": "Letzte 7 Tage"
+    },
+    "duel_title": {
+      "tr": "Kelime düellosu",
+      "en": "Word duel",
+      "de": "Wortduell"
+    },
+    "duel_subtitle": {
+      "tr": "10 soruluk çevrimdışı QR meydan okuma",
+      "en": "10-question offline QR challenge",
+      "de": "Offline-QR-Duell mit 10 Fragen"
+    },
+    "duel_create": {
+      "tr": "Düello oluştur",
+      "en": "Create duel",
+      "de": "Duell erstellen"
+    },
+    "duel_join": {
+      "tr": "Düelloya katıl",
+      "en": "Join duel",
+      "de": "Duell beitreten"
+    },
+    "duel_result_qr": {
+      "tr": "Sonuç QR'ı",
+      "en": "Result QR",
+      "de": "Ergebnis-QR"
+    },
+    "duel_compare": {
+      "tr": "Skorları karşılaştır",
+      "en": "Compare scores",
+      "de": "Punkte vergleichen"
+    },
+    "duel_win": {
+      "tr": "Kazandın!",
+      "en": "You won!",
+      "de": "Gewonnen!"
+    },
+    "duel_loss": {
+      "tr": "Bu tur rakibin!",
+      "en": "Opponent wins this round!",
+      "de": "Runde an den Gegner!"
+    },
+    "duel_draw": {
+      "tr": "Berabere!",
+      "en": "It's a draw!",
+      "de": "Unentschieden!"
+    },
+    "audio_title": {
+      "tr": "Kulaklıkla 5 dakika",
+      "en": "5-minute audio",
+      "de": "5 Minuten Audio"
+    },
+    "audio_subtitle": {
+      "tr": "İngilizce okur, bekler, anlamı söyler",
+      "en": "Speaks English, pauses, then meaning",
+      "de": "Englisch sprechen, Pause, Bedeutung"
+    },
+    "audio_start": {
+      "tr": "Başlat",
+      "en": "Start",
+      "de": "Starten"
+    },
+    "audio_pause": {
+      "tr": "Duraklat",
+      "en": "Pause",
+      "de": "Pause"
+    },
+    "audio_resume": {
+      "tr": "Devam et",
+      "en": "Resume",
+      "de": "Fortsetzen"
+    },
+    "audio_finished": {
+      "tr": "Dinleme turu tamamlandı",
+      "en": "Audio session finished",
+      "de": "Audio-Sitzung beendet"
+    },
+    "best_hour_title": {
+      "tr": "En iyi saatin",
+      "en": "Your best hour",
+      "de": "Deine beste Stunde"
+    },
+    "best_hour_not_enough": {
+      "tr": "Analiz için son 90 günde en az {min} tekrar ve bir saatte {hourMin} kayıt gerekiyor ({count}/{min}).",
+      "en": "Need at least {min} reviews in 90 days and {hourMin} in one hour ({count}/{min}).",
+      "de": "Mind. {min} Wiederholungen in 90 Tagen und {hourMin} in einer Stunde nötig ({count}/{min})."
+    },
+    "best_hour_set_reminder": {
+      "tr": "{hour} için hatırlatma kur",
+      "en": "Set reminder for {hour}",
+      "de": "Erinnerung für {hour} stellen"
+    },
+    "best_hour_reminder_active": {
+      "tr": "Hatırlatma {hour} olarak ayarlı",
+      "en": "Reminder active at {hour}",
+      "de": "Erinnerung aktiv um {hour}"
+    },
+    "pack_exam_title": {
+      "tr": "Paketten sınav",
+      "en": "Pack mock exam",
+      "de": "Paket-Prüfung"
+    },
+    "pack_exam_start": {
+      "tr": "Sınav yap",
+      "en": "Take exam",
+      "de": "Prüfung starten"
+    },
+    "pack_exam_finish": {
+      "tr": "Sınavı bitir",
+      "en": "Finish exam",
+      "de": "Prüfung beenden"
+    },
+    "pack_exam_add_wrongs": {
+      "tr": "Yanlışları deftere ekle",
+      "en": "Add wrong words to notebook",
+      "de": "Falsche Wörter ins Heft"
     }
   },
   "plurals": {

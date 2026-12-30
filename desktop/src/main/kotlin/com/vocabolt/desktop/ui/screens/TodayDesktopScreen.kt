@@ -95,6 +95,10 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
         DesktopSessionPane(appState, autoSpeak = settings.autoSpeak, counts = counts)
     } else if (appState.storyActive) {
         StoryDesktopScreen(appState, onBack = { appState.storyActive = false })
+    } else if (appState.audioActive) {
+        AudioStudyDesktopScreen(appState, onBack = { appState.audioActive = false })
+    } else if (appState.duelActive) {
+        WordDuelDesktopScreen(appState, onBack = { appState.duelActive = false })
     } else {
         DesktopHomePane(
             stats = stats,
@@ -118,6 +122,8 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
             onStartSession = { appState.startDailySession() },
             onPickWords = { appState.openLibraryForSelection() },
             onOpenStory = { appState.storyActive = true },
+            onOpenAudio = { appState.audioActive = true },
+            onOpenDuel = { appState.duelActive = true },
             onOpenLibrary = { appState.selectedTab = DesktopTab.LIBRARY },
             undoAction = appState.pendingUndo,
             onUndo = { appState.performUndo() }
@@ -139,6 +145,8 @@ private fun DesktopHomePane(
     onStartSession: () -> Unit,
     onPickWords: () -> Unit,
     onOpenStory: () -> Unit,
+    onOpenAudio: () -> Unit,
+    onOpenDuel: () -> Unit,
     onOpenLibrary: () -> Unit,
     undoAction: BulkUndoAction?,
     onUndo: () -> Unit
@@ -235,6 +243,10 @@ private fun DesktopHomePane(
                         }
                         if (statusCounts.total >= 2) {
                             VbTextButton("AI Mini Hikâye", onClick = onOpenStory)
+                            VbTextButton("Kulaklıkla 5 dk", onClick = onOpenAudio)
+                        }
+                        if (statusCounts.total >= 4) {
+                            VbTextButton("Kelime Düellosu", onClick = onOpenDuel)
                         }
                     }
                 }

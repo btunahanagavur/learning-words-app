@@ -177,6 +177,8 @@ class MainActivity : ComponentActivity() {
         const val ROUTE_FLASHCARDS = "flashcards"
         const val ROUTE_QUIZ = "quiz"
         const val ROUTE_STORY = "story"
+        const val ROUTE_AUDIO_STUDY = "audio_study"
+        const val ROUTE_DUEL = "duel"
         const val ROUTE_SESSION = "session"
 
         private val VALID_START_ROUTES = setOf(
@@ -188,6 +190,8 @@ class MainActivity : ComponentActivity() {
             ROUTE_FLASHCARDS,
             ROUTE_QUIZ,
             ROUTE_STORY,
+            ROUTE_AUDIO_STUDY,
+            ROUTE_DUEL,
             ROUTE_SESSION
         )
 
@@ -226,6 +230,7 @@ private fun SnapWordRoot(
     val stats by statsVm.stats.collectAsStateWithLifecycle()
     val badges by statsVm.badges.collectAsStateWithLifecycle()
     val topField by statsVm.topField.collectAsStateWithLifecycle()
+    val bestHour by statsVm.bestHour.collectAsStateWithLifecycle()
     val statusCounts by statsVm.statusCounts.collectAsStateWithLifecycle()
     val pausedUnseenCount by statsVm.pausedUnseenCount.collectAsStateWithLifecycle()
     val learningReport by statsVm.learningReport.collectAsStateWithLifecycle()
@@ -408,6 +413,8 @@ private fun SnapWordRoot(
                         onOpenFlashcards = { navController.navigate(MainActivity.ROUTE_FLASHCARDS) },
                         onOpenQuiz = { navController.navigate(MainActivity.ROUTE_QUIZ) },
                         onOpenStory = { navController.navigate(MainActivity.ROUTE_STORY) },
+                        onOpenAudio = { navController.navigate(MainActivity.ROUTE_AUDIO_STUDY) },
+                        onOpenDuel = { navController.navigate(MainActivity.ROUTE_DUEL) },
                         onOpenAdd = { tab ->
                             libraryVm.setEditingWord(null)
                             editingWordId = null
@@ -657,7 +664,16 @@ private fun SnapWordRoot(
                         badges = badges,
                         topField = topField,
                         showStreakRuleNotice = !settings.streakRuleNoticeSeen && stats.totalReviews > 0,
-                        onDismissStreakRuleNotice = { prefs.setStreakRuleNoticeSeen(true) }
+                        onDismissStreakRuleNotice = { prefs.setStreakRuleNoticeSeen(true) },
+                        bestHour = bestHour,
+                        reminderEnabled = settings.reminderEnabled,
+                        reminderHour = settings.reminderHour,
+                        onApplyBestHourReminder = { hour ->
+                            prefs.setReminderHour(hour)
+                            prefs.setReminderEnabled(true)
+                            com.snapword.app.worker.ReminderScheduler.scheduleNext(app, hour)
+                            showToastMessage("Günlük hatırlatma ${com.snapword.app.domain.study.BestStudyHour.formatHour(hour)} olarak ayarlandı.")
+                        }
                     )
                 }
 
@@ -748,6 +764,25 @@ private fun SnapWordRoot(
                         isSpeaking = isSpeaking,
                         onSpeak = { speaker.speak(it) },
                         onStopSpeak = { speaker.stop() },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable(MainActivity.ROUTE_AUDIO_STUDY) {
+                    com.snapword.app.ui.screens.AudioStudyScreen(
+                        repository = repo,
+                        packRepository = packRepo,
+                        speaker = speaker,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable(MainActivity.ROUTE_DUEL) {
+                    com.snapword.app.ui.screens.WordDuelScreen(
+                        repository = repo,
+                        packRepository = packRepo,
+                        offlineDictionary = container.offlineDictionary,
+                        onShowMessage = ::showToastMessage,
                         onBack = { navController.popBackStack() }
                     )
                 }

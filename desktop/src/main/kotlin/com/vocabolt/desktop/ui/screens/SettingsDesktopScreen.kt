@@ -236,6 +236,23 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     valueRange = 5f..50f,
                     colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.raised)
                 )
+                ToggleRow(
+                    "Günlük hatırlatma (sistem tepsisi)",
+                    "Tekrar bekleyen kelime varsa günde 1 kez tepsi bildirimi göster",
+                    settings.reminderEnabled,
+                    appState.prefs::setReminderEnabled
+                )
+                if (settings.reminderEnabled) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(9, 12, 15, 18, 20, 21, 22).forEach { h ->
+                            VbChoicePill(
+                                text = "${h.toString().padStart(2, '0')}:00",
+                                selected = settings.reminderHour == h,
+                                onClick = { appState.prefs.setReminderHour(h) }
+                            )
+                        }
+                    }
+                }
             }
 
             var showLeakedHelp by remember { mutableStateOf(false) }

@@ -59,6 +59,8 @@ fun StatsScreen(
     val report by host.learningReport.collectAsState()
     val badges by host.badges.collectAsState()
     val topField by host.topField.collectAsState()
+    val bestHour by host.bestHour.collectAsState()
+    val settings by host.settings.collectAsState()
     var shareOpen by remember { mutableStateOf(false) }
 
     Column(
@@ -90,6 +92,56 @@ fun StatsScreen(
                 modifier = Modifier.weight(1f)
             )
             MetricCard(title = "Doğruluk", value = "${stats.accuracyPct}%", modifier = Modifier.weight(1f))
+        }
+
+        VbSectionCard {
+            Text(s.bestHourTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+            val bh = bestHour.bestHour
+            if (!bestHour.hasEnoughData || bh == null) {
+                Text(
+                    text = s.bestHourNotEnough
+                        .replace("{min}", com.snapword.app.domain.study.BestStudyHour.MIN_TOTAL_REVIEWS.toString())
+                        .replace("{hourMin}", com.snapword.app.domain.study.BestStudyHour.MIN_HOUR_REVIEWS.toString())
+                        .replace("{count}", bestHour.totalReviewsAnalyzed.toString()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim
+                )
+            } else {
+                val hourLabel = com.snapword.app.domain.study.BestStudyHour.formatHour(bh)
+                val endLabel = com.snapword.app.domain.study.BestStudyHour.formatHour(bestHour.windowEndHour ?: ((bh + 2) % 24))
+                val isSet = settings.reminderEnabled && settings.reminderHour == bh
+                Text(
+                    text = "$hourLabel–$endLabel · %${bestHour.bestHourAccuracyPct ?: 0} doğruluk (${bestHour.bestHourReviews} tekrar)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.accentText
+                )
+                val maxBucket = (bestHour.buckets.maxOfOrNull { it.total } ?: 1).coerceAtLeast(1)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    bestHour.buckets.forEach { b ->
+                        val hDp = if (b.total == 0) 4 else (8 + (32f * b.total.toFloat() / maxBucket.toFloat()).toInt())
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .size(width = 4.dp, height = hDp.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(if (b.hour == bh) c.accent else if (b.total > 0) c.dim.copy(alpha = 0.45f) else c.line)
+                        )
+                    }
+                }
+                VbPrimaryButton(
+                    text = if (isSet) s.bestHourReminderActive.replace("{hour}", hourLabel) else s.bestHourSetReminder.replace("{hour}", hourLabel),
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        host.setReminderHour(bh)
+                        host.setReminderEnabled(true)
+                        host.showToast("Günlük hatırlatma $hourLabel olarak ayarlandı.")
+                    }
+                )
+            }
         }
 
         VbSectionCard {

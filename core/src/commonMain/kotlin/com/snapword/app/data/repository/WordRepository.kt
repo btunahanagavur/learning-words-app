@@ -1163,6 +1163,11 @@ class WordRepository(
         if (key.isNotEmpty()) store.clearMissingLookupWords(key)
     }
 
+    suspend fun computeBestStudyHour(now: Long = nowMillis()): com.snapword.app.domain.study.BestHourReport =
+        withContext(ioDispatcher) {
+            com.snapword.app.domain.study.BestStudyHour.compute(store.getAllReviewsOnce(), now)
+        }
+
     suspend fun exportSyncData(): com.snapword.app.domain.sync.LocalWordSyncData = withContext(ioDispatcher) {
         com.snapword.app.domain.sync.LocalWordSyncData(
             words = store.getAllWordsOnce(),

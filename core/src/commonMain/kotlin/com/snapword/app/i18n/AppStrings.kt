@@ -281,6 +281,29 @@ interface AppStrings {
     val todayNewLabel: String
     val todayEmptyHint: String
     val todayLast7Days: String
+    val duelTitle: String
+    val duelSubtitle: String
+    val duelCreate: String
+    val duelJoin: String
+    val duelResultQr: String
+    val duelCompare: String
+    val duelWin: String
+    val duelLoss: String
+    val duelDraw: String
+    val audioTitle: String
+    val audioSubtitle: String
+    val audioStart: String
+    val audioPause: String
+    val audioResume: String
+    val audioFinished: String
+    val bestHourTitle: String
+    val bestHourNotEnough: String
+    val bestHourSetReminder: String
+    val bestHourReminderActive: String
+    val packExamTitle: String
+    val packExamStart: String
+    val packExamFinish: String
+    val packExamAddWrongs: String
     val wordsCount: PluralText
     val packsCount: PluralText
     val selectedCount: PluralText
@@ -606,6 +629,29 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val todayNewLabel: String = "Yeni"
     override val todayEmptyHint: String = "Başlamak için yukarıdan kelime ara veya yapıştır."
     override val todayLast7Days: String = "Son 7 gün"
+    override val duelTitle: String = "Kelime düellosu"
+    override val duelSubtitle: String = "10 soruluk çevrimdışı QR meydan okuma"
+    override val duelCreate: String = "Düello oluştur"
+    override val duelJoin: String = "Düelloya katıl"
+    override val duelResultQr: String = "Sonuç QR'ı"
+    override val duelCompare: String = "Skorları karşılaştır"
+    override val duelWin: String = "Kazandın!"
+    override val duelLoss: String = "Bu tur rakibin!"
+    override val duelDraw: String = "Berabere!"
+    override val audioTitle: String = "Kulaklıkla 5 dakika"
+    override val audioSubtitle: String = "İngilizce okur, bekler, anlamı söyler"
+    override val audioStart: String = "Başlat"
+    override val audioPause: String = "Duraklat"
+    override val audioResume: String = "Devam et"
+    override val audioFinished: String = "Dinleme turu tamamlandı"
+    override val bestHourTitle: String = "En iyi saatin"
+    override val bestHourNotEnough: String = "Analiz için son 90 günde en az {min} tekrar ve bir saatte {hourMin} kayıt gerekiyor ({count}/{min})."
+    override val bestHourSetReminder: String = "{hour} için hatırlatma kur"
+    override val bestHourReminderActive: String = "Hatırlatma {hour} olarak ayarlı"
+    override val packExamTitle: String = "Paketten sınav"
+    override val packExamStart: String = "Sınav yap"
+    override val packExamFinish: String = "Sınavı bitir"
+    override val packExamAddWrongs: String = "Yanlışları deftere ekle"
     override val wordsCount: PluralText = PluralText(one = "{count} kelime", other = "{count} kelime")
     override val packsCount: PluralText = PluralText(one = "{count} paket", other = "{count} paket")
     override val selectedCount: PluralText = PluralText(one = "{count} seçili", other = "{count} seçili")
@@ -866,6 +912,29 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val todayNewLabel: String = "New"
     override val todayEmptyHint: String = "Search or paste a word above to get started."
     override val todayLast7Days: String = "Last 7 days"
+    override val duelTitle: String = "Word duel"
+    override val duelSubtitle: String = "10-question offline QR challenge"
+    override val duelCreate: String = "Create duel"
+    override val duelJoin: String = "Join duel"
+    override val duelResultQr: String = "Result QR"
+    override val duelCompare: String = "Compare scores"
+    override val duelWin: String = "You won!"
+    override val duelLoss: String = "Opponent wins this round!"
+    override val duelDraw: String = "It's a draw!"
+    override val audioTitle: String = "5-minute audio"
+    override val audioSubtitle: String = "Speaks English, pauses, then meaning"
+    override val audioStart: String = "Start"
+    override val audioPause: String = "Pause"
+    override val audioResume: String = "Resume"
+    override val audioFinished: String = "Audio session finished"
+    override val bestHourTitle: String = "Your best hour"
+    override val bestHourNotEnough: String = "Need at least {min} reviews in 90 days and {hourMin} in one hour ({count}/{min})."
+    override val bestHourSetReminder: String = "Set reminder for {hour}"
+    override val bestHourReminderActive: String = "Reminder active at {hour}"
+    override val packExamTitle: String = "Pack mock exam"
+    override val packExamStart: String = "Take exam"
+    override val packExamFinish: String = "Finish exam"
+    override val packExamAddWrongs: String = "Add wrong words to notebook"
     override val wordsCount: PluralText = PluralText(one = "{count} word", other = "{count} words")
     override val packsCount: PluralText = PluralText(one = "{count} pack", other = "{count} packs")
     override val selectedCount: PluralText = PluralText(one = "{count} selected", other = "{count} selected")
@@ -1126,6 +1195,29 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val todayNewLabel: String = "Neu"
     override val todayEmptyHint: String = "Suche oben nach einem Wort oder füge eines ein."
     override val todayLast7Days: String = "Letzte 7 Tage"
+    override val duelTitle: String = "Wortduell"
+    override val duelSubtitle: String = "Offline-QR-Duell mit 10 Fragen"
+    override val duelCreate: String = "Duell erstellen"
+    override val duelJoin: String = "Duell beitreten"
+    override val duelResultQr: String = "Ergebnis-QR"
+    override val duelCompare: String = "Punkte vergleichen"
+    override val duelWin: String = "Gewonnen!"
+    override val duelLoss: String = "Runde an den Gegner!"
+    override val duelDraw: String = "Unentschieden!"
+    override val audioTitle: String = "5 Minuten Audio"
+    override val audioSubtitle: String = "Englisch sprechen, Pause, Bedeutung"
+    override val audioStart: String = "Starten"
+    override val audioPause: String = "Pause"
+    override val audioResume: String = "Fortsetzen"
+    override val audioFinished: String = "Audio-Sitzung beendet"
+    override val bestHourTitle: String = "Deine beste Stunde"
+    override val bestHourNotEnough: String = "Mind. {min} Wiederholungen in 90 Tagen und {hourMin} in einer Stunde nötig ({count}/{min})."
+    override val bestHourSetReminder: String = "Erinnerung für {hour} stellen"
+    override val bestHourReminderActive: String = "Erinnerung aktiv um {hour}"
+    override val packExamTitle: String = "Paket-Prüfung"
+    override val packExamStart: String = "Prüfung starten"
+    override val packExamFinish: String = "Prüfung beenden"
+    override val packExamAddWrongs: String = "Falsche Wörter ins Heft"
     override val wordsCount: PluralText = PluralText(one = "{count} Wort", other = "{count} Wörter")
     override val packsCount: PluralText = PluralText(one = "{count} Paket", other = "{count} Pakete")
     override val selectedCount: PluralText = PluralText(one = "{count} ausgewählt", other = "{count} ausgewählt")

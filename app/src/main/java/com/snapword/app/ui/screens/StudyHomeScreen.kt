@@ -51,6 +51,8 @@ fun StudyHomeScreen(
     onOpenFlashcards: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenStory: () -> Unit,
+    onOpenAudio: () -> Unit = {},
+    onOpenDuel: () -> Unit = {},
     onOpenAdd: (initialTab: Int) -> Unit,
     onOpenLibrary: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -164,6 +166,10 @@ fun StudyHomeScreen(
             HomeLinkRow("Quiz", "Seçmeli ve yazma", onOpenQuiz)
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
             HomeLinkRow("Okuma hikâyesi", "Kelimelerinle kısa metin", onOpenStory)
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Kulaklıkla 5 dakika", "İngilizce oku, bekle, anlamı söyle", onOpenAudio)
+            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+            HomeLinkRow("Kelime düellosu", "10 soruluk QR meydan okuma", onOpenDuel)
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
             HomeLinkRow("Manuel ekle", "Otomatik tamamlamalı", { onOpenAdd(1) })
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)

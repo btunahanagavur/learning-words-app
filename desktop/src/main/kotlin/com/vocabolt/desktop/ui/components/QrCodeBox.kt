@@ -90,7 +90,7 @@ fun decodeQrFromClipboard(): String? = runCatching {
     }
     if (cb.isDataFlavorAvailable(DataFlavor.stringFlavor)) {
         val text = (cb.getData(DataFlavor.stringFlavor) as? String)?.trim().orEmpty()
-        if (text.startsWith("VBP1|") || text.startsWith("VBR1|")) {
+        if (text.startsWith("VBP1|") || text.startsWith("VBR1|") || text.startsWith("VBD1|") || text.startsWith("VBDR1|")) {
             return text
         }
     }

@@ -1182,6 +1182,18 @@ private fun DesktopPackDetail(
                     appState.startPackSession(summary.pack.id, summary.pack.name, roundSize, practiceMode = true)
                 })
             }
+            if (words.size >= com.snapword.app.domain.study.PackExamEngine.MIN_WORDS) {
+                var packExamOpen by remember(summary.pack.id) { mutableStateOf(false) }
+                VbButton(s.packExamStart, primary = false, onClick = { packExamOpen = true })
+                if (packExamOpen) {
+                    PackExamDesktopDialog(
+                        appState = appState,
+                        packName = summary.pack.name,
+                        words = words,
+                        onDismiss = { packExamOpen = false }
+                    )
+                }
+            }
         }
 
         if (selectedIds.isNotEmpty()) {

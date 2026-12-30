@@ -437,6 +437,22 @@ private fun PackDetailPane(
                 )
             }
         }
+        if (words.size >= com.snapword.app.domain.study.PackExamEngine.MIN_WORDS) {
+            var packExamOpen by remember(summary.pack.id) { mutableStateOf(false) }
+            VbSecondaryButton(
+                text = s.packExamStart,
+                onClick = { packExamOpen = true },
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (packExamOpen) {
+                PackExamSheetDialog(
+                    host = host,
+                    packName = summary.pack.name,
+                    words = words,
+                    onDismiss = { packExamOpen = false }
+                )
+            }
+        }
 
         val todayEpoch = ExamPlanner.epochDayOf(now)
         val examPlan = if (summary.pack.examDay > 0L) {

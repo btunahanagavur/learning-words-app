@@ -57,7 +57,10 @@ private data class DesktopPrefsDto(
     val syncCachedChecksums: Map<String, String> = emptyMap(),
     val aiProxyEnabled: Boolean = false,
     val aiProxyNoticeSeen: Boolean = false,
-    val aiProxyUrl: String = ""
+    val aiProxyUrl: String = "",
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,
+    val lastReminderDate: String = ""
 )
 
 data class DesktopSettings(
@@ -104,7 +107,10 @@ data class DesktopSettings(
     val syncCachedChecksums: Map<String, String> = emptyMap(),
     val aiProxyEnabled: Boolean = false,
     val aiProxyNoticeSeen: Boolean = false,
-    val aiProxyUrl: String = ""
+    val aiProxyUrl: String = "",
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,
+    val lastReminderDate: String = ""
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -192,7 +198,10 @@ class DesktopPrefsStore(
             syncCachedChecksums = dto.syncCachedChecksums,
             aiProxyEnabled = dto.aiProxyEnabled,
             aiProxyNoticeSeen = dto.aiProxyNoticeSeen,
-            aiProxyUrl = dto.aiProxyUrl.trim()
+            aiProxyUrl = dto.aiProxyUrl.trim(),
+            reminderEnabled = dto.reminderEnabled,
+            reminderHour = dto.reminderHour.coerceIn(0, 23),
+            lastReminderDate = dto.lastReminderDate
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -251,7 +260,10 @@ class DesktopPrefsStore(
             syncCachedChecksums = s.syncCachedChecksums,
             aiProxyEnabled = s.aiProxyEnabled,
             aiProxyNoticeSeen = s.aiProxyNoticeSeen,
-            aiProxyUrl = s.aiProxyUrl.trim()
+            aiProxyUrl = s.aiProxyUrl.trim(),
+            reminderEnabled = s.reminderEnabled,
+            reminderHour = s.reminderHour.coerceIn(0, 23),
+            lastReminderDate = s.lastReminderDate
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -399,5 +411,17 @@ class DesktopPrefsStore(
         return System.getenv("VOCABOLT_AI_PROXY_URL")?.trim()?.trimEnd('/')
             .takeUnless { it.isNullOrEmpty() }
             ?: System.getProperty("vocabolt.ai.proxyUrl")?.trim()?.trimEnd('/').orEmpty()
+    }
+
+    fun setReminderEnabled(enabled: Boolean) = updateAndPersist {
+        it.copy(reminderEnabled = enabled)
+    }
+
+    fun setReminderHour(hour: Int) = updateAndPersist {
+        it.copy(reminderHour = hour.coerceIn(0, 23))
+    }
+
+    fun setLastReminderDate(dateIso: String) = updateAndPersist {
+        it.copy(lastReminderDate = dateIso.trim())
     }
 }

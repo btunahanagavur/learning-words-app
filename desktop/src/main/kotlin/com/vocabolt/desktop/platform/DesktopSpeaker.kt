@@ -60,6 +60,46 @@ class DesktopSpeaker(
         }
     }
 
+    fun speakTurkish(text: String) {
+        val clean = text.replace(Regex("[\\r\\n]+"), " ").trim()
+        if (clean.isEmpty() || closed || !isWindows()) return
+        val rate = ((speechRateProvider().coerceIn(0.6f, 1.4f) - 1.0f) * 8f).roundToInt().coerceIn(-5, 5)
+        runCatching {
+            executor.submit {
+                if (closed) return@submit
+                try {
+                    val w = ensureWorkerStarted() ?: return@submit
+                    synchronized(writerLock) {
+                        w.write("TR|$rate|$clean\n")
+                        w.flush()
+                    }
+                    _isSpeaking.value = true
+                } catch (_: Exception) {
+                    resetWorker()
+                    _isSpeaking.value = false
+                }
+            }
+        }
+    }
+
+    suspend fun speakAndWait(text: String, turkish: Boolean = false) {
+        val clean = text.replace(Regex("[\\r\\n]+"), " ").trim()
+        if (clean.isEmpty() || closed) return
+        if (!isWindows()) {
+            kotlinx.coroutines.delay((600L + clean.length * 45L).coerceIn(900L, 3_500L))
+            return
+        }
+        if (turkish) speakTurkish(clean) else speak(clean)
+        val rateFactor = speechRateProvider().coerceIn(0.6f, 1.4f)
+        val waitMs = ((700L + clean.length * 70L) / rateFactor).toLong().coerceIn(1_100L, 6_500L)
+        try {
+            kotlinx.coroutines.delay(waitMs)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            stop()
+            throw e
+        }
+    }
+
     fun stop() {
         _isSpeaking.value = false
         if (closed || !isWindows()) return
@@ -190,19 +230,28 @@ class DesktopSpeaker(
             ${'$'}s = New-Object System.Speech.Synthesis.SpeechSynthesizer
             ${'$'}v = ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.Name -like 'en-*' } | Select-Object -First 1
             if (-not ${'$'}v) { ${'$'}s.Dispose(); exit 3 }
+            ${'$'}vTr = ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.Name -like 'tr-*' } | Select-Object -First 1
             ${'$'}s.SelectVoice(${'$'}v.VoiceInfo.Name)
             [Console]::Out.WriteLine('READY')
             [Console]::Out.Flush()
             while (${'$'}null -ne (${'$'}line = [Console]::In.ReadLine())) {
                 if (${'$'}line -eq 'EXIT') { break }
                 if (${'$'}line -eq 'STOP') { ${'$'}s.SpeakAsyncCancelAll(); continue }
-                ${'$'}idx = ${'$'}line.IndexOf('|')
+                ${'$'}useTr = ${'$'}false
+                ${'$'}payload = ${'$'}line
+                if (${'$'}line.StartsWith('TR|')) {
+                    if (-not ${'$'}vTr) { continue }
+                    ${'$'}useTr = ${'$'}true
+                    ${'$'}payload = ${'$'}line.Substring(3)
+                }
+                ${'$'}idx = ${'$'}payload.IndexOf('|')
                 if (${'$'}idx -lt 1) { continue }
                 ${'$'}r = 0
-                if (-not [int]::TryParse(${'$'}line.Substring(0, ${'$'}idx), [ref]${'$'}r)) { continue }
-                ${'$'}t = ${'$'}line.Substring(${'$'}idx + 1)
+                if (-not [int]::TryParse(${'$'}payload.Substring(0, ${'$'}idx), [ref]${'$'}r)) { continue }
+                ${'$'}t = ${'$'}payload.Substring(${'$'}idx + 1)
                 if ([string]::IsNullOrWhiteSpace(${'$'}t)) { continue }
                 ${'$'}s.SpeakAsyncCancelAll()
+                if (${'$'}useTr) { ${'$'}s.SelectVoice(${'$'}vTr.VoiceInfo.Name) } else { ${'$'}s.SelectVoice(${'$'}v.VoiceInfo.Name) }
                 ${'$'}s.Rate = ${'$'}r
                 [void]${'$'}s.SpeakAsync(${'$'}t)
             }
