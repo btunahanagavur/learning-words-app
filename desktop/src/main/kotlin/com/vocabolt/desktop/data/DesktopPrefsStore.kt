@@ -39,7 +39,8 @@ private data class DesktopPrefsDto(
     val packRoundSize: Int = 10,
     val appLanguage: String = com.snapword.app.domain.AppLanguage.SYSTEM.code,
     val recallGateEnabled: Boolean = true,
-    val recallGateIntroSeen: Boolean = false
+    val recallGateIntroSeen: Boolean = false,
+    val teacherMode: Boolean = false
 )
 
 data class DesktopSettings(
@@ -68,7 +69,8 @@ data class DesktopSettings(
     val packRoundSize: Int = 10,
     val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM,
     val recallGateEnabled: Boolean = true,
-    val recallGateIntroSeen: Boolean = false
+    val recallGateIntroSeen: Boolean = false,
+    val teacherMode: Boolean = false
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -133,7 +135,8 @@ class DesktopPrefsStore(
             packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20) dto.packRoundSize else 10,
             appLanguage = com.snapword.app.domain.AppLanguage.fromCode(dto.appLanguage),
             recallGateEnabled = dto.recallGateEnabled,
-            recallGateIntroSeen = dto.recallGateIntroSeen
+            recallGateIntroSeen = dto.recallGateIntroSeen,
+            teacherMode = dto.teacherMode
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -174,7 +177,8 @@ class DesktopPrefsStore(
             packRoundSize = s.packRoundSize,
             appLanguage = s.appLanguage.code,
             recallGateEnabled = s.recallGateEnabled,
-            recallGateIntroSeen = s.recallGateIntroSeen
+            recallGateIntroSeen = s.recallGateIntroSeen,
+            teacherMode = s.teacherMode
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -252,4 +256,5 @@ class DesktopPrefsStore(
     }
     fun setRecallGateEnabled(v: Boolean) = updateAndPersist { it.copy(recallGateEnabled = v) }
     fun setRecallGateIntroSeen(v: Boolean) = updateAndPersist { it.copy(recallGateIntroSeen = v) }
+    fun setTeacherMode(v: Boolean) = updateAndPersist { it.copy(teacherMode = v) }
 }

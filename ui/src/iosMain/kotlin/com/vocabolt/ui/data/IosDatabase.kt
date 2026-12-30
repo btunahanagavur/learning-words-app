@@ -15,6 +15,7 @@ import com.snapword.app.domain.PackReview
 import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.classroom.ClassResultRecord
 import com.snapword.app.platform.ioDispatcher
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -562,6 +563,12 @@ class IosDatabase(
     override suspend fun deletePackCascade(packId: Long) {
         run {
             withDb(isWrite = true) { conn ->
+                val classId = conn.queryOne("SELECT class_id FROM packs WHERE id = ? LIMIT 1", listOf(packId)) {
+                    it.getText(0)
+                }.orEmpty()
+                if (classId.isNotBlank()) {
+                    conn.execUpdate("DELETE FROM class_results WHERE class_id = ?", listOf(classId))
+                }
                 conn.execUpdate(
                     "DELETE FROM pack_reviews WHERE pack_word_id IN (SELECT id FROM pack_words WHERE pack_id = ?)",
                     listOf(packId)
@@ -727,6 +734,55 @@ class IosDatabase(
             """.trimIndent(),
             listOf(packId, sinceMillis)
         )
+    }
+
+    override fun observeClassResults(classId: String): Flow<List<ClassResultRecord>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT class_id, number, payload, scanned_at FROM class_results WHERE class_id = ? ORDER BY scanned_at DESC",
+            listOf(classId)
+        ) {
+            ClassResultRecord(
+                classId = it.getText(0),
+                number = it.getText(1),
+                payload = it.getText(2),
+                scannedAt = it.getLong(3)
+            )
+        }
+    }
+
+    override suspend fun getClassResultsOnce(classId: String): List<ClassResultRecord> = withDb { conn ->
+        conn.queryList(
+            "SELECT class_id, number, payload, scanned_at FROM class_results WHERE class_id = ? ORDER BY scanned_at DESC",
+            listOf(classId)
+        ) {
+            ClassResultRecord(
+                classId = it.getText(0),
+                number = it.getText(1),
+                payload = it.getText(2),
+                scannedAt = it.getLong(3)
+            )
+        }
+    }
+
+    override suspend fun upsertClassResult(record: ClassResultRecord) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "INSERT OR REPLACE INTO class_results (class_id, number, payload, scanned_at) VALUES (?, ?, ?, ?)",
+                listOf(record.classId, record.number, record.payload, record.scannedAt)
+            )
+        }
+    }
+
+    override suspend fun deleteClassResults(classId: String) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("DELETE FROM class_results WHERE class_id = ?", listOf(classId))
+        }
+    }
+
+    override suspend fun updatePackClassId(packId: Long, classId: String) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("UPDATE packs SET class_id = ? WHERE id = ?", listOf(classId, packId))
+        }
     }
 
     // --- Helpers ---

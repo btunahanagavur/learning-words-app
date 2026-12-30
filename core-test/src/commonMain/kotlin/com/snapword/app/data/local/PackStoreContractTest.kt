@@ -190,4 +190,27 @@ abstract class PackStoreContractTest {
         assertEquals(0L, cleared.examDay)
         assertEquals(0L, cleared.examStartDay)
     }
+
+    @Test
+    fun classResultsUpsertReplaceAndCascadeDeleteWorkAcrossStores() = runBlocking {
+        val ps = pair.packStore
+        val now = 1_700_000_000_000L
+        val packId = ps.insertPack(Pack(name = "6-A Sınıfı", createdAt = now))
+        val cid = "abc123def45"
+        ps.updatePackClassId(packId, cid)
+        assertEquals(cid, ps.getPackById(packId)?.classId)
+
+        ps.upsertClassResult(com.snapword.app.domain.classroom.ClassResultRecord(cid, "12", "VBR1|$cid|12|5|2|6|1|0", now))
+        ps.upsertClassResult(com.snapword.app.domain.classroom.ClassResultRecord(cid, "13", "VBR1|$cid|13|4|1|4|2|1", now + 10))
+        // Replacing same student number keeps newest payload
+        ps.upsertClassResult(com.snapword.app.domain.classroom.ClassResultRecord(cid, "12", "VBR1|$cid|12|5|4|8|1|", now + 20))
+
+        val once = ps.getClassResultsOnce(cid)
+        assertEquals(2, once.size)
+        assertEquals("VBR1|$cid|12|5|4|8|1|", once.first { it.number == "12" }.payload)
+        assertEquals(2, ps.observeClassResults(cid).first().size)
+
+        ps.deletePackCascade(packId)
+        assertTrue(ps.getClassResultsOnce(cid).isEmpty())
+    }
 }

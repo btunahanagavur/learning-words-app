@@ -15,6 +15,11 @@ import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.classroom.ClassPack
+import com.snapword.app.domain.classroom.ClassQr
+import com.snapword.app.domain.classroom.ClassResultRecord
+import com.snapword.app.domain.classroom.ClassroomHelper
+import com.snapword.app.domain.classroom.StudentResult
 import com.snapword.app.domain.study.ExamPlanner
 import com.snapword.app.platform.ioDispatcher
 import com.snapword.app.platform.nowMillis
@@ -31,6 +36,92 @@ class PackRepository(
     private val txRunner: TransactionRunner = DirectTransactionRunner
 ) {
     fun observePackReviewDays(): Flow<List<String>> = store.observePackReviewDays()
+
+    fun observeClassResults(classId: String): Flow<List<ClassResultRecord>> = store.observeClassResults(classId)
+
+    suspend fun getClassResultsOnce(classId: String): List<ClassResultRecord> = withContext(ioDispatcher) {
+        store.getClassResultsOnce(classId)
+    }
+
+    suspend fun createClassPackFromQr(
+        classPack: ClassPack,
+        previewItems: List<PackPreviewItem>,
+        srcLang: String = "en",
+        dstLang: String = "tr",
+        now: Long = nowMillis()
+    ): Long = withContext(ioDispatcher) {
+        val metaByKey = previewItems.associateBy { SearchFold.normalizeKey(it.word) }
+        txRunner.run {
+            val packId = store.insertPack(
+                Pack(
+                    name = classPack.name.trim().ifEmpty { "Sınıf paketi" },
+                    srcLang = srcLang.ifBlank { "en" },
+                    dstLang = dstLang.ifBlank { "tr" },
+                    createdAt = now,
+                    classId = classPack.id,
+                    uid = generatePackUid()
+                )
+            )
+            val words = classPack.words.mapIndexed { idx, (word, meaning) ->
+                val cleanWord = word.trim()
+                val key = SearchFold.normalizeKey(cleanWord)
+                val meta = metaByKey[key]
+                PackWord(
+                    packId = packId,
+                    position = idx,
+                    word = cleanWord,
+                    wordKey = key,
+                    meaning = meaning.trim(),
+                    phonetic = meta?.phonetic?.trim().orEmpty(),
+                    partOfSpeech = meta?.partOfSpeech?.trim().orEmpty(),
+                    exampleSource = meta?.exampleSource?.trim().orEmpty(),
+                    exampleTarget = meta?.exampleTarget?.trim().orEmpty(),
+                    dueAt = 0L
+                )
+            }
+            if (words.isNotEmpty()) {
+                store.insertPackWords(words)
+            }
+            packId
+        }
+    }
+
+    suspend fun enableClassModeOnPack(packId: Long): ClassPack = withContext(ioDispatcher) {
+        txRunner.run {
+            val pack = store.getPackById(packId)
+                ?: throw IllegalArgumentException("Paket bulunamadı.")
+            val words = store.getPackWordsOnce(packId)
+                .sortedWith(compareBy<PackWord> { it.position }.thenBy { it.id })
+            require(words.size in 1..ClassQr.MAX_WORDS) {
+                "Bir sınıf paketi 1 ile ${ClassQr.MAX_WORDS} kelime arasında olmalı."
+            }
+            val pairs = words.map { it.word to it.meaning }
+            val cid = ClassQr.packId(pairs)
+            store.updatePackClassId(packId, cid)
+            ClassPack(id = cid, name = pack.name, words = pairs)
+        }
+    }
+
+    suspend fun saveScannedStudentResult(
+        packId: Long,
+        qrText: String,
+        now: Long = nowMillis()
+    ): StudentResult? = withContext(ioDispatcher) {
+        val pack = store.getPackById(packId) ?: return@withContext null
+        if (pack.classId.isBlank()) return@withContext null
+        val words = store.getPackWordsOnce(packId)
+        val classPack = ClassroomHelper.toClassPack(pack, words)
+        val result = ClassQr.decodeResult(qrText.trim(), classPack) ?: return@withContext null
+        store.upsertClassResult(
+            ClassResultRecord(
+                classId = classPack.id,
+                number = result.number,
+                payload = ClassQr.encodeResult(result),
+                scannedAt = now
+            )
+        )
+        result
+    }
 
     fun observePackSummaries(nowProvider: () -> Long = { nowMillis() }): Flow<List<PackSummary>> =
         combine(store.observePacks(), store.observeAllPackWords()) { packs, allWords ->
@@ -209,6 +300,10 @@ class PackRepository(
         items: List<PackPreviewItem>
     ): Int = withContext(ioDispatcher) {
         txRunner.run {
+            val pack = store.getPackById(packId)
+            if (pack != null && pack.classId.isNotBlank()) {
+                throw IllegalStateException("Sınıf paketindeki kelimelerin sırası değiştirilemez.")
+            }
             val existing = store.getPackWordsOnce(packId)
             val existingKeys = existing.mapTo(HashSet()) { it.wordKey }
             var nextPos = (existing.maxOfOrNull { it.position } ?: -1) + 1
@@ -250,6 +345,10 @@ class PackRepository(
         lines: List<PackLine>
     ): Pair<Int, Int> = withContext(ioDispatcher) {
         txRunner.run {
+            val pack = store.getPackById(packId)
+            if (pack != null && pack.classId.isNotBlank()) {
+                throw IllegalStateException("Sınıf paketindeki kelimelerin sırası değiştirilemez.")
+            }
             val existing = store.getPackWordsOnce(packId).associateBy { it.wordKey }.toMutableMap()
             var nextPos = (existing.values.maxOfOrNull { it.position } ?: -1) + 1
             var added = 0

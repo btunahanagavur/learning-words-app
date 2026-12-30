@@ -77,10 +77,18 @@ import com.snapword.app.domain.SensitiveText
 import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordListSplitter
+import com.snapword.app.domain.classroom.ClassPack
+import com.snapword.app.domain.classroom.ClassQr
+import com.snapword.app.domain.classroom.ClassroomHelper
+import com.snapword.app.domain.classroom.PackPart
+import com.snapword.app.domain.classroom.QrEcc
+import com.snapword.app.domain.classroom.QrEncoder
 import com.snapword.app.domain.readAtMost
 import com.snapword.app.domain.study.ExamPlanner
 import com.snapword.app.domain.study.ExamPreset
 import com.snapword.app.platform.nowMillis
+import com.snapword.app.ui.components.AndroidQrScanner
+import com.snapword.app.ui.components.QrCodeBox
 import com.snapword.app.ui.components.VbButton
 import com.snapword.app.ui.components.VbChoicePill
 import com.snapword.app.ui.components.VbDialog
@@ -134,6 +142,54 @@ fun PacksScreen(
     var catalogIndex by remember { mutableStateOf<PackCatalogIndex?>(packCatalog.cachedIndex) }
     var catalogReloadTick by remember { mutableStateOf(0) }
     var downloadingPackId by remember { mutableStateOf<String?>(null) }
+    var showQrImportDialog by remember { mutableStateOf(false) }
+    var qrParts by remember { mutableStateOf<Map<Int, PackPart>>(emptyMap()) }
+    var qrPasteInput by remember { mutableStateOf("") }
+    var pendingClassPack by remember { mutableStateOf<ClassPack?>(null) }
+
+    fun handleIncomingQrPart(raw: String) {
+        val part = ClassQr.decodePart(raw.trim())
+        if (part == null) {
+            onShowMessage("Geçersiz veya bozuk QR parçası.")
+            return
+        }
+        val existingFirst = qrParts.values.firstOrNull()
+        if (existingFirst != null && (existingFirst.id != part.id || existingFirst.total != part.total)) {
+            onShowMessage("Bu parça başka bir sınıf paketine ait.")
+            return
+        }
+        val next = qrParts + (part.index to part)
+        qrParts = next
+        val assembled = ClassQr.assemble(next.values)
+        if (assembled != null) {
+            showQrImportDialog = false
+            qrParts = emptyMap()
+            qrPasteInput = ""
+            scope.launch {
+                val lines = assembled.words.map { (w, m) -> PackLine(w, m) }
+                val built = withContext(Dispatchers.IO) {
+                    PackTextParser.buildPreview(lines) { offlineDictionary.lookup(it) }
+                }
+                pendingClassPack = assembled
+                previewName = assembled.name
+                previewTargetPackId = null
+                previewRawLines = lines
+                splitterSuggestion = null
+                previewData = built
+            }
+        } else {
+            onShowMessage("Parça ${part.index}/${part.total} okundu (${next.size}/${part.total}).")
+        }
+    }
+
+    val qrPackImageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val decoded = withContext(Dispatchers.IO) { AndroidQrScanner.decodeQrFromUri(context, uri) }
+            if (decoded != null) handleIncomingQrPart(decoded)
+            else onShowMessage("Resimde geçerli bir QR kodu bulunamadı.")
+        }
+    }
 
     LaunchedEffect(showCatalogDialog, catalogReloadTick) {
         if (showCatalogDialog && catalogIndex == null && !catalogLoading) {
@@ -302,7 +358,15 @@ fun PacksScreen(
                             style = MaterialTheme.typography.bodyLarge,
                             color = c.dim
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            VbButton(s.classAddByQr, primary = false, onClick = {
+                                qrParts = emptyMap()
+                                qrPasteInput = ""
+                                showQrImportDialog = true
+                            })
                             VbButton(s.packsReadyDownload, primary = false, onClick = { showCatalogDialog = true })
                             VbButton(s.packsAdd, primary = true, onClick = {
                                 pasteTargetPackId = null
@@ -312,19 +376,59 @@ fun PacksScreen(
                     }
                 }
             } else {
+                val classSummaries = if (settings.teacherMode) summaries.filter { it.pack.classId.isNotBlank() } else emptyList()
+                val regularSummaries = if (settings.teacherMode) summaries.filter { it.pack.classId.isBlank() } else summaries
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
                     item(key = "ready_packs_cta") {
-                        VbButton(
-                            text = s.packsReadyDownload,
-                            primary = false,
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            onClick = { showCatalogDialog = true }
-                        )
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            VbButton(
+                                text = s.packsReadyDownload,
+                                primary = false,
+                                modifier = Modifier.weight(1f),
+                                onClick = { showCatalogDialog = true }
+                            )
+                            VbButton(
+                                text = s.classAddByQr,
+                                primary = false,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    qrParts = emptyMap()
+                                    qrPasteInput = ""
+                                    showQrImportDialog = true
+                                }
+                            )
+                        }
                     }
-                    items(summaries, key = { it.pack.id }) { summaryItem ->
+                    if (classSummaries.isNotEmpty()) {
+                        item(key = "my_classes_header") {
+                            Text(
+                                s.classSectionTitle,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = c.accentText,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                        items(classSummaries, key = { "cls_${it.pack.id}" }) { cs ->
+                            PackSummaryRow(summary = cs, onClick = { openPackId = cs.pack.id })
+                        }
+                        if (regularSummaries.isNotEmpty()) {
+                            item(key = "regular_packs_header") {
+                                Text(
+                                    s.packsTitle,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = c.text,
+                                    modifier = Modifier.padding(top = 6.dp)
+                                )
+                            }
+                        }
+                    }
+                    items(regularSummaries, key = { it.pack.id }) { summaryItem ->
                         PackSummaryRow(
                             summary = summaryItem,
                             onClick = { openPackId = summaryItem.pack.id }
@@ -338,6 +442,7 @@ fun PacksScreen(
                 packRepository = packRepository,
                 wordRepository = wordRepository,
                 cachedExamDates = (catalogIndex ?: packCatalog.cachedIndex)?.examDates.orEmpty(),
+                teacherMode = settings.teacherMode,
                 roundSize = settings.packRoundSize,
                 onRoundSizeChange = { prefs.setPackRoundSize(it) },
                 onBack = { openPackId = null },
@@ -455,23 +560,37 @@ fun PacksScreen(
     if (currentPreview != null) {
         VbDialog(
             title = if (previewTargetPackId == null) "Paket önizleme" else "Eklenecek kelimeler",
-            onDismiss = { if (!fillingGemini) previewData = null },
+            onDismiss = {
+                if (!fillingGemini) {
+                    previewData = null
+                    pendingClassPack = null
+                }
+            },
             confirmText = if (previewTargetPackId == null) "Paketi kaydet" else "Pakete ekle",
             onConfirm = {
                 if (fillingGemini) return@VbDialog
                 val items = currentPreview.items
                 val targetId = previewTargetPackId
                 val name = previewName.ifBlank { "Yeni Paket" }
+                val classPack = pendingClassPack
                 previewData = null
+                pendingClassPack = null
                 scope.launch {
-                    if (targetId == null) {
-                        val newId = packRepository.createPackWithPreview(name, items)
-                        openPackId = newId
-                        onShowMessage("\"$name\" oluşturuldu (${items.size} kelime).")
-                    } else {
-                        val added = packRepository.addWordsToPack(targetId, items)
-                        onShowMessage("$added yeni kelime eklendi.")
-                    }
+                    runCatching {
+                        if (classPack != null && targetId == null) {
+                            val newId = packRepository.createClassPackFromQr(classPack.copy(name = name), items)
+                            openPackId = newId
+                            "\"$name\" sınıf paketi eklendi (${classPack.words.size} kelime)."
+                        } else if (targetId == null) {
+                            val newId = packRepository.createPackWithPreview(name, items)
+                            openPackId = newId
+                            "\"$name\" oluşturuldu (${items.size} kelime)."
+                        } else {
+                            val added = packRepository.addWordsToPack(targetId, items)
+                            "$added yeni kelime eklendi."
+                        }
+                    }.onSuccess { onShowMessage(it) }
+                        .onFailure { onShowMessage(it.message ?: "Paket kaydedilemedi.") }
                 }
             }
         ) {
@@ -760,6 +879,72 @@ fun PacksScreen(
             }
         }
     }
+
+    if (showQrImportDialog) {
+        val firstPart = qrParts.values.firstOrNull()
+        val totalParts = firstPart?.total ?: 0
+        val missingIndices = if (totalParts > 0) (1..totalParts).filter { it !in qrParts.keys } else emptyList()
+        VbDialog(
+            title = s.classAddByQr,
+            onDismiss = { showQrImportDialog = false },
+            confirmText = s.actionClose,
+            onConfirm = { showQrImportDialog = false }
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                if (firstPart != null) {
+                    Text(
+                        "${firstPart.name}: ${qrParts.size} / $totalParts parça okundu" +
+                            if (missingIndices.isNotEmpty()) " (Eksik: ${missingIndices.joinToString(", ")})" else "",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = c.accentText
+                    )
+                } else {
+                    Text(
+                        "Öğretmenin gösterdiği QR parçalarını istediğin sırayla tara.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim
+                    )
+                }
+                VbButton(
+                    text = s.classScanCamera,
+                    primary = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        AndroidQrScanner.scanQrCode(
+                            context = context,
+                            onResult = { raw -> handleIncomingQrPart(raw) },
+                            onCancelled = {},
+                            onUnavailable = { msg -> onShowMessage(msg) }
+                        )
+                    }
+                )
+                VbButton(
+                    text = s.classScanImage,
+                    primary = false,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { qrPackImageLauncher.launch("image/*") }
+                )
+                OutlinedTextField(
+                    value = qrPasteInput,
+                    onValueChange = { qrPasteInput = it },
+                    label = { Text(s.classPasteQrText) },
+                    placeholder = { Text("VBP1|...") },
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                VbButton(
+                    text = "Parçayı ekle",
+                    primary = false,
+                    enabled = qrPasteInput.isNotBlank(),
+                    onClick = {
+                        val text = qrPasteInput
+                        qrPasteInput = ""
+                        handleIncomingQrPart(text)
+                    }
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -856,6 +1041,7 @@ private fun PackDetailView(
     packRepository: PackRepository,
     wordRepository: WordRepository,
     cachedExamDates: List<CatalogExamDate>,
+    teacherMode: Boolean,
     roundSize: Int,
     onRoundSizeChange: (Int) -> Unit,
     onBack: () -> Unit,
@@ -866,9 +1052,15 @@ private fun PackDetailView(
 ) {
     val c = SnapTheme.colors
     val s = SnapTheme.strings
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val words by remember(summary.pack.id) { packRepository.observePackWords(summary.pack.id) }
         .collectAsStateWithLifecycle(emptyList())
+    val isClassPack = summary.pack.classId.isNotBlank()
+    val classResults by remember(summary.pack.classId) {
+        if (isClassPack) packRepository.observeClassResults(summary.pack.classId)
+        else kotlinx.coroutines.flow.flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
 
     var query by remember { mutableStateOf("") }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -882,6 +1074,37 @@ private fun PackDetailView(
     val todayDay = ExamPlanner.epochDayOf(nowMillis())
     var dateInput by remember { mutableStateOf("") }
     var avgSecPerAnswer by remember { mutableStateOf<Double?>(null) }
+
+    var packQrDialogOpen by remember { mutableStateOf(false) }
+    var packQrIndex by remember { mutableStateOf(0) }
+    var studentResultDialogOpen by remember { mutableStateOf(false) }
+    var studentNumberInput by remember { mutableStateOf("") }
+    var collectResultsDialogOpen by remember { mutableStateOf(false) }
+    var resultPasteInput by remember { mutableStateOf("") }
+    var lastCollectedLabel by remember { mutableStateOf<String?>(null) }
+
+    val saveResultText: suspend (String) -> Boolean = { raw ->
+        val saved = packRepository.saveScannedStudentResult(summary.pack.id, raw)
+        if (saved != null) {
+            val totalNow = packRepository.getClassResultsOnce(summary.pack.classId).size
+            val msg = "No ${saved.number} kaydedildi (Toplam $totalNow)"
+            lastCollectedLabel = msg
+            onShowMessage(msg)
+            true
+        } else {
+            onShowMessage("Geçersiz veya bu sınıfa ait olmayan sonuç QR'ı.")
+            false
+        }
+    }
+
+    val resultImageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val decoded = withContext(Dispatchers.IO) { AndroidQrScanner.decodeQrFromUri(context, uri) }
+            if (decoded != null) saveResultText(decoded)
+            else onShowMessage("Resimde geçerli bir QR kodu bulunamadı.")
+        }
+    }
 
     LaunchedEffect(examDialogOpen, summary.pack.id) {
         if (examDialogOpen) {
@@ -927,21 +1150,122 @@ private fun PackDetailView(
                         }
                         examDialogOpen = true
                     })
+                    if (!isClassPack && teacherMode) {
+                        DropdownMenuItem(text = { Text(s.classMakeClassPack) }, onClick = {
+                            menuOpen = false
+                            if (words.size > ClassQr.MAX_WORDS || words.isEmpty()) {
+                                onShowMessage(if (words.isEmpty()) "Pakette henüz kelime yok." else s.classTooManyWords)
+                            } else {
+                                scope.launch {
+                                    runCatching { packRepository.enableClassModeOnPack(summary.pack.id) }
+                                        .onSuccess { packQrIndex = 0; packQrDialogOpen = true }
+                                        .onFailure { onShowMessage(it.message ?: "Sınıf paketi oluşturulamadı.") }
+                                }
+                            }
+                        })
+                    }
+                    if (isClassPack && teacherMode) {
+                        DropdownMenuItem(text = { Text(s.classShowPackQr) }, onClick = {
+                            menuOpen = false; packQrIndex = 0; packQrDialogOpen = true
+                        })
+                        DropdownMenuItem(text = { Text(s.classCollectResults) }, onClick = {
+                            menuOpen = false; resultPasteInput = ""; lastCollectedLabel = null; collectResultsDialogOpen = true
+                        })
+                    }
                     DropdownMenuItem(text = { Text(s.packsRename) }, onClick = {
                         menuOpen = false; renameInput = summary.pack.name; renameOpen = true
                     })
-                    DropdownMenuItem(text = { Text(s.packsAddWords) }, onClick = {
-                        menuOpen = false; onAddWords()
-                    })
+                    if (!isClassPack) {
+                        DropdownMenuItem(text = { Text(s.packsAddWords) }, onClick = {
+                            menuOpen = false; onAddWords()
+                        })
+                    }
                     DropdownMenuItem(text = { Text(s.packsShare) }, onClick = {
                         menuOpen = false; onShare()
                     })
                     DropdownMenuItem(text = { Text(s.packsReset) }, onClick = {
                         menuOpen = false; resetConfirm = true
                     })
-                    DropdownMenuItem(text = { Text(s.actionDelete, color = c.bad) }, onClick = {
-                        menuOpen = false; deleteConfirm = true
-                    })
+                    DropdownMenuItem(
+                        text = { Text(if (isClassPack && teacherMode) s.classDelete else s.actionDelete, color = c.bad) },
+                        onClick = { menuOpen = false; deleteConfirm = true }
+                    )
+                }
+            }
+        }
+
+        if (isClassPack) {
+            val classPack = remember(summary.pack, words) { ClassroomHelper.toClassPack(summary.pack, words) }
+            val decodedResults = remember(classResults, classPack) {
+                classResults.mapNotNull { ClassQr.decodeResult(it.payload, classPack) }
+            }
+            val report = remember(classPack, decodedResults) { ClassQr.report(classPack, decodedResults) }
+            val stale = remember(summary.pack, classResults) {
+                ClassroomHelper.isClassStale(summary.pack, classResults, nowMillis())
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(c.raised)
+                    .border(1.dp, c.line, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(s.classOrderLocked, style = MaterialTheme.typography.labelMedium, color = c.accentText)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    VbButton(s.classShowMyResult, primary = false, onClick = { studentResultDialogOpen = true })
+                    if (teacherMode) {
+                        VbButton(s.classShowPackQr, primary = false, onClick = {
+                            packQrIndex = 0; packQrDialogOpen = true
+                        })
+                        VbButton(s.classCollectResults, primary = true, onClick = {
+                            resultPasteInput = ""; lastCollectedLabel = null; collectResultsDialogOpen = true
+                        })
+                    }
+                }
+                if (teacherMode) {
+                    Text(
+                        "${s.classReportTitle}: ${report.students} öğrenci · ortalama %${report.averagePercent}",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = c.text
+                    )
+                    Text(s.classResultDisclaimer, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                    if (report.hardest.isNotEmpty()) {
+                        Text(
+                            "${s.classHardestWords}: " + report.hardest.joinToString(", ") { "${it.first} (${it.second})" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.text
+                        )
+                        VbTextButton(s.classMakePackFromHardest, accent = true, onClick = {
+                            val hardWords = ClassroomHelper.hardestPackWords(words, report)
+                            if (hardWords.isNotEmpty()) {
+                                scope.launch {
+                                    val items = hardWords.map {
+                                        PackPreviewItem(
+                                            word = it.word,
+                                            wordKey = it.wordKey,
+                                            meaning = it.meaning,
+                                            phonetic = it.phonetic,
+                                            partOfSpeech = it.partOfSpeech,
+                                            exampleSource = it.exampleSource,
+                                            exampleTarget = it.exampleTarget
+                                        )
+                                    }
+                                    packRepository.createPackWithPreview("${summary.pack.name} — Zor kelimeler", items)
+                                    onShowMessage("Zor kelimelerden yeni paket oluşturuldu (${items.size}).")
+                                }
+                            }
+                        })
+                    }
+                    if (stale) {
+                        Text(s.classStaleNotice, style = MaterialTheme.typography.bodySmall, color = c.bad)
+                    }
+                    VbTextButton(s.classDelete, destructive = true, onClick = { deleteConfirm = true })
                 }
             }
         }
@@ -1262,6 +1586,163 @@ private fun PackDetailView(
                         scope.launch { packRepository.setPackExamDate(summary.pack.id, 0L) }
                     })
                 }
+            }
+        }
+    }
+
+    if (packQrDialogOpen && words.isNotEmpty() && words.size <= ClassQr.MAX_WORDS) {
+        val orderedPairs = remember(words) {
+            words.sortedWith(compareBy<PackWord> { it.position }.thenBy { it.id })
+                .map { it.word to it.meaning }
+        }
+        val parts = remember(summary.pack.name, orderedPairs) { ClassQr.encodePack(summary.pack.name, orderedPairs) }
+        val safeIdx = packQrIndex.coerceIn(0, parts.lastIndex)
+        val currentText = parts[safeIdx]
+        val matrix = remember(currentText) { QrEncoder.encode(currentText, QrEcc.LOW) }
+
+        VbDialog(
+            title = "${s.classShowPackQr} (${safeIdx + 1} / ${parts.size})",
+            onDismiss = { packQrDialogOpen = false },
+            confirmText = s.actionClose,
+            onConfirm = { packQrDialogOpen = false }
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                QrCodeBox(matrix = matrix, modifier = Modifier.fillMaxWidth(0.92f))
+                Text(
+                    "Parça ${safeIdx + 1} / ${parts.size} · ${orderedPairs.size} kelime · ${currentText.encodeToByteArray().size} bayt",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    VbButton("Önceki", primary = false, enabled = safeIdx > 0, onClick = { packQrIndex = safeIdx - 1 })
+                    VbButton("Sonraki", primary = true, enabled = safeIdx < parts.lastIndex, onClick = { packQrIndex = safeIdx + 1 })
+                    VbTextButton(s.actionCopy, accent = true, onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("VocaBolt QR", currentText))
+                        onShowMessage("QR metni kopyalandı.")
+                    })
+                }
+            }
+        }
+    }
+
+    if (studentResultDialogOpen) {
+        val orderedWords = remember(words) {
+            words.sortedWith(compareBy<PackWord> { it.position }.thenBy { it.id })
+        }
+        val cleanNum = studentNumberInput.filter(Char::isDigit).take(4)
+        val result = remember(summary.pack.classId, cleanNum, orderedWords) {
+            ClassroomHelper.buildStudentResult(summary.pack.classId, cleanNum, orderedWords)
+        }
+        val resultText = remember(result) { ClassQr.encodeResult(result) }
+        val hardNames = remember(result.hard, orderedWords) {
+            result.hard.mapNotNull { orderedWords.getOrNull(it)?.word }
+        }
+        VbDialog(
+            title = s.classShowMyResult,
+            onDismiss = { studentResultDialogOpen = false },
+            confirmText = s.actionClose,
+            onConfirm = { studentResultDialogOpen = false }
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                OutlinedTextField(
+                    value = studentNumberInput,
+                    onValueChange = { studentNumberInput = it.filter(Char::isDigit).take(4) },
+                    label = { Text(s.classStudentNumber) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "Paylaşılacak bilgiler (ad gönderilmez):\n" +
+                        "Sıra no: ${cleanNum.ifEmpty { "-" }}\n" +
+                        "Çalışılan: ${result.studied} / ${orderedWords.size} · Öğrenilen: ${result.learned}\n" +
+                        "Doğru: ${result.correct} · Yanlış: ${result.wrong}\n" +
+                        "Zor kelimeler: ${if (hardNames.isEmpty()) "yok" else hardNames.joinToString(", ")}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.text,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (cleanNum.isNotEmpty()) {
+                    val matrix = remember(resultText) { QrEncoder.encode(resultText, QrEcc.LOW) }
+                    QrCodeBox(matrix = matrix, modifier = Modifier.fillMaxWidth(0.75f))
+                    VbTextButton(s.actionCopy, accent = true, onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("VocaBolt Sonuç", resultText))
+                        onShowMessage("Sonuç metni kopyalandı.")
+                    })
+                }
+            }
+        }
+    }
+
+    if (collectResultsDialogOpen) {
+        fun launchContinuousScan() {
+            if (!collectResultsDialogOpen) return
+            AndroidQrScanner.scanQrCode(
+                context = context,
+                onResult = { raw ->
+                    scope.launch {
+                        saveResultText(raw)
+                        if (collectResultsDialogOpen) launchContinuousScan()
+                    }
+                },
+                onCancelled = {},
+                onUnavailable = { msg -> onShowMessage(msg) }
+            )
+        }
+        VbDialog(
+            title = s.classCollectResults,
+            onDismiss = { collectResultsDialogOpen = false },
+            confirmText = s.actionClose,
+            onConfirm = { collectResultsDialogOpen = false }
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Text("Okutulan sonuç sayısı: ${classResults.size}", style = MaterialTheme.typography.bodyMedium, color = c.text)
+                lastCollectedLabel?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                }
+                Text(s.classResultDisclaimer, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                VbButton(
+                    text = s.classScanCamera,
+                    primary = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { launchContinuousScan() }
+                )
+                VbButton(
+                    text = s.classScanImage,
+                    primary = false,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { resultImageLauncher.launch("image/*") }
+                )
+                OutlinedTextField(
+                    value = resultPasteInput,
+                    onValueChange = { resultPasteInput = it },
+                    label = { Text(s.classPasteQrText) },
+                    placeholder = { Text("VBR1|...") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                VbButton(
+                    text = "Sonucu ekle",
+                    primary = false,
+                    enabled = resultPasteInput.isNotBlank(),
+                    onClick = {
+                        val text = resultPasteInput
+                        resultPasteInput = ""
+                        scope.launch { saveResultText(text) }
+                    }
+                )
             }
         }
     }

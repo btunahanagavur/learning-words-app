@@ -397,6 +397,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             }
 
             SettingsSection(s.settingsSystemAppearance) {
+                ToggleRow(s.settingsTeacherMode, s.settingsTeacherModeDesc, settings.teacherMode, appState.prefs::setTeacherMode)
                 ToggleRow(s.settingsLaunchStartup, "Oturum açınca tepside sessizce hazır bekler", settings.launchOnStartup, appState::setLaunchOnStartup)
                 Text(VocaTheme.strings.settingsLanguageTitle, style = MaterialTheme.typography.labelMedium, color = c.dim)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

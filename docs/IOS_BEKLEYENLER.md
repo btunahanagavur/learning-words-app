@@ -26,4 +26,9 @@
    - Paketler ekranında `ExamPlanner` sınav tarihi seçici, günlük yük tahmini ve özet şeridi.
    - Hazır Sınav Paketleri kataloğu (`PackCatalogClient`, Ed25519 + SHA-256 doğrulamalı indirme ve ÖSYM feragat metni).
    - `IosPackDownloadTransport` için gerçek `NSURLSession` yönlendirme/boyut sınırı uygulaması.
+6. **Aşama 5 (Öğretmen QR Paketleri & Çevrimdışı Sonuç Toplama):** `IosDatabase.kt` v5 `class_results` CRUD ve `deletePackCascade` karşılıkları eklendi (`QrEncoder` saf KMP olarak `commonMain`'de hazır); aşağıdakiler henüz iOS ekranlarına eklenmedi:
+   - Ayarlar'da `teacherMode` ("Öğretmenim") anahtarı ve Paketler ekranında "Sınıflarım" bölümü.
+   - Öğrenci "QR ile paket ekle" (`AVCaptureSession` veya `VNDetectBarcodesRequest`), `Sonucumu göster` QR diyaloğu.
+   - Öğretmen "Paket QR'larını göster", `Sonuç topla`, sınıf özeti ve "Bu kelimelerden paket yap" akışları.
+
 

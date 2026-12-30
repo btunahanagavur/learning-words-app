@@ -110,4 +110,19 @@ interface PackDao {
         """
     )
     suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int
+
+    @Query("SELECT * FROM class_results WHERE class_id = :classId ORDER BY scanned_at DESC")
+    fun observeClassResults(classId: String): Flow<List<ClassResultEntity>>
+
+    @Query("SELECT * FROM class_results WHERE class_id = :classId ORDER BY scanned_at DESC")
+    suspend fun getClassResultsOnce(classId: String): List<ClassResultEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertClassResult(entity: ClassResultEntity)
+
+    @Query("DELETE FROM class_results WHERE class_id = :classId")
+    suspend fun deleteClassResults(classId: String)
+
+    @Query("UPDATE packs SET class_id = :classId WHERE id = :packId")
+    suspend fun updatePackClassId(packId: Long, classId: String)
 }

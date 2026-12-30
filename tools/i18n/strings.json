@@ -413,6 +413,111 @@
       "tr": "Paket listesi yükleniyor…",
       "en": "Loading pack catalog…",
       "de": "Paketliste wird geladen…"
+    },
+    "settings_teacher_mode": {
+      "tr": "Öğretmenim",
+      "en": "I'm a teacher",
+      "de": "Ich bin Lehrkraft"
+    },
+    "settings_teacher_mode_desc": {
+      "tr": "Paketler ekranında Sınıflarım bölümünü ve QR araçlarını açar",
+      "en": "Shows My Classes and QR tools on the Packs screen",
+      "de": "Zeigt Meine Klassen und QR-Werkzeuge bei Paketen an"
+    },
+    "class_section_title": {
+      "tr": "Sınıflarım",
+      "en": "My Classes",
+      "de": "Meine Klassen"
+    },
+    "class_add_by_qr": {
+      "tr": "QR ile paket ekle",
+      "en": "Add pack via QR",
+      "de": "Paket per QR hinzufügen"
+    },
+    "class_make_class_pack": {
+      "tr": "Sınıf paketi yap (QR)",
+      "en": "Make class pack (QR)",
+      "de": "Klassenpaket erstellen (QR)"
+    },
+    "class_show_pack_qr": {
+      "tr": "Paket QR'larını göster",
+      "en": "Show pack QRs",
+      "de": "Paket-QRs anzeigen"
+    },
+    "class_show_my_result": {
+      "tr": "Sonucumu göster",
+      "en": "Show my result",
+      "de": "Mein Ergebnis zeigen"
+    },
+    "class_collect_results": {
+      "tr": "Sonuç topla",
+      "en": "Collect results",
+      "de": "Ergebnisse sammeln"
+    },
+    "class_student_number": {
+      "tr": "Sıra numarası (en fazla 4 rakam)",
+      "en": "Roll number (up to 4 digits)",
+      "de": "Nummer (max. 4 Ziffern)"
+    },
+    "class_result_disclaimer": {
+      "tr": "Sonucu öğrencinin telefonu hazırlar, değiştirilebilir. Not vermek için kullanma.",
+      "en": "Prepared on the student's phone and can be modified. Do not use for grading.",
+      "de": "Auf dem Schülergerät erstellt und veränderbar. Nicht zur Benotung nutzen."
+    },
+    "class_report_title": {
+      "tr": "Sınıf özeti",
+      "en": "Class summary",
+      "de": "Klassenübersicht"
+    },
+    "class_hardest_words": {
+      "tr": "En çok zorlanılan kelimeler",
+      "en": "Hardest words",
+      "de": "Schwierigste Wörter"
+    },
+    "class_make_pack_from_hardest": {
+      "tr": "Bu kelimelerden paket yap",
+      "en": "Create pack from these words",
+      "de": "Paket aus diesen Wörtern"
+    },
+    "class_delete": {
+      "tr": "Sınıfı sil",
+      "en": "Delete class",
+      "de": "Klasse löschen"
+    },
+    "class_stale_notice": {
+      "tr": "Bu sınıf 180 gündür güncellenmedi. İstersen sınıfı ve sonuçları silebilirsin.",
+      "en": "This class has been inactive for 180 days. You can delete it and its results.",
+      "de": "Diese Klasse war 180 Tage inaktiv. Du kannst sie samt Ergebnissen löschen."
+    },
+    "class_too_many_words": {
+      "tr": "400 kelimeden büyük liste QR'a uygun değil. Dosya olarak paylaş (.vocabolt).",
+      "en": "Lists over 400 words are too large for QR. Share as a .vocabolt file instead.",
+      "de": "Listen über 400 Wörter sind zu groß für QR. Als .vocabolt-Datei teilen."
+    },
+    "class_order_locked": {
+      "tr": "Sınıf paketi · kelime sırası kilitli",
+      "en": "Class pack · word order locked",
+      "de": "Klassenpaket · Reihenfolge gesperrt"
+    },
+    "class_scan_camera": {
+      "tr": "Kamera ile tara",
+      "en": "Scan with camera",
+      "de": "Mit Kamera scannen"
+    },
+    "class_scan_image": {
+      "tr": "Resimden oku",
+      "en": "Read from image",
+      "de": "Aus Bild lesen"
+    },
+    "class_scan_clipboard": {
+      "tr": "Panodan oku",
+      "en": "Read from clipboard",
+      "de": "Aus Zwischenablage"
+    },
+    "class_paste_qr_text": {
+      "tr": "QR metni yapıştır",
+      "en": "Paste QR text",
+      "de": "QR-Text einfügen"
     }
   },
   "plurals": {

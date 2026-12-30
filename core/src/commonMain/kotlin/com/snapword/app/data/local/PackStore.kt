@@ -3,7 +3,9 @@ package com.snapword.app.data.local
 import com.snapword.app.domain.Pack
 import com.snapword.app.domain.PackReview
 import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.classroom.ClassResultRecord
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 interface PackStore {
     fun observePacks(): Flow<List<Pack>>
@@ -34,4 +36,10 @@ interface PackStore {
 
     suspend fun updatePackExam(packId: Long, examDay: Long, examStartDay: Long) = Unit
     suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int = 0
+
+    fun observeClassResults(classId: String): Flow<List<ClassResultRecord>> = flowOf(emptyList())
+    suspend fun getClassResultsOnce(classId: String): List<ClassResultRecord> = emptyList()
+    suspend fun upsertClassResult(record: ClassResultRecord) = Unit
+    suspend fun deleteClassResults(classId: String) = Unit
+    suspend fun updatePackClassId(packId: Long, classId: String) = Unit
 }

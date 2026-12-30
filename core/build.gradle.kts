@@ -23,6 +23,7 @@ kotlin {
         }
         jvmMain.dependencies {
             api("com.squareup.okhttp3:okhttp:4.12.0")
+            implementation("com.google.zxing:core:3.5.3")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

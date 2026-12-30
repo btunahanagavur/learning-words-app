@@ -766,6 +766,12 @@ fun SettingsScreen(
                 onCheckedChange = { prefs.setRecallGateEnabled(it) }
             )
             SwitchRow(
+                title = s.settingsTeacherMode,
+                subtitle = s.settingsTeacherModeDesc,
+                checked = settings.teacherMode,
+                onCheckedChange = { prefs.setTeacherMode(it) }
+            )
+            SwitchRow(
                 title = s.settingsAutoSpeak,
                 subtitle = "Kart ve popup açıldığında İngilizce kelimeyi oku",
                 checked = settings.autoSpeak,

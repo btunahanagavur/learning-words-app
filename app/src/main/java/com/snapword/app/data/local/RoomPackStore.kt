@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.snapword.app.domain.Pack
 import com.snapword.app.domain.PackReview
 import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.classroom.ClassResultRecord
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -33,6 +34,10 @@ class RoomPackStore(
 
     override suspend fun deletePackCascade(packId: Long) {
         db.withTransaction {
+            val classId = dao.getPackById(packId)?.classId.orEmpty()
+            if (classId.isNotBlank()) {
+                dao.deleteClassResults(classId)
+            }
             dao.deletePackReviewsByPackId(packId)
             dao.deletePackWordsByPackId(packId)
             dao.deletePackById(packId)
@@ -77,4 +82,21 @@ class RoomPackStore(
 
     override suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int =
         dao.countPackWordsIntroducedSince(packId, since)
+
+    override fun observeClassResults(classId: String): Flow<List<ClassResultRecord>> =
+        dao.observeClassResults(classId).map { list ->
+            list.map { ClassResultRecord(it.classId, it.number, it.payload, it.scannedAt) }
+        }
+
+    override suspend fun getClassResultsOnce(classId: String): List<ClassResultRecord> =
+        dao.getClassResultsOnce(classId).map { ClassResultRecord(it.classId, it.number, it.payload, it.scannedAt) }
+
+    override suspend fun upsertClassResult(record: ClassResultRecord) =
+        dao.upsertClassResult(ClassResultEntity(record.classId, record.number, record.payload, record.scannedAt))
+
+    override suspend fun deleteClassResults(classId: String) =
+        dao.deleteClassResults(classId)
+
+    override suspend fun updatePackClassId(packId: Long, classId: String) =
+        dao.updatePackClassId(packId, classId)
 }
