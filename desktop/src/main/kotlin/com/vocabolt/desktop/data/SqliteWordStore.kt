@@ -922,6 +922,33 @@ class SqliteWordStore(
         )
     }
 
+    override suspend fun updatePackExam(packId: Long, examDay: Long, examStartDay: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.executeUpdate(
+                "UPDATE packs SET exam_day = ?, exam_start_day = ? WHERE id = ?",
+                examDay,
+                examStartDay,
+                packId
+            )
+        }
+    }
+
+    override suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int = withDb { conn ->
+        conn.queryInt(
+            """
+            SELECT COUNT(*) FROM (
+                SELECT pr.pack_word_id FROM pack_reviews pr
+                JOIN pack_words pw ON pw.id = pr.pack_word_id
+                WHERE pw.pack_id = ?
+                GROUP BY pr.pack_word_id
+                HAVING MIN(pr.reviewed_at) >= ?
+            )
+            """.trimIndent(),
+            packId,
+            since
+        )
+    }
+
     private fun ResultSet.toPack(): Pack = Pack(
         id = getLong("id"),
         name = getString("name").orEmpty(),

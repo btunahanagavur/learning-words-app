@@ -326,6 +326,93 @@
       "tr": "('{lookalike}' için: {instead})",
       "en": "(for '{lookalike}': {instead})",
       "de": "(für '{lookalike}': {instead})"
+    },
+    "exam_set_date": {
+      "tr": "Sınav tarihi belirle",
+      "en": "Set exam date",
+      "de": "Prüfungsdatum festlegen"
+    },
+    "exam_change_date": {
+      "tr": "Tarihi değiştir",
+      "en": "Change date",
+      "de": "Datum ändern"
+    },
+    "exam_clear_date": {
+      "tr": "Tarihi kaldır",
+      "en": "Remove date",
+      "de": "Datum entfernen"
+    },
+    "exam_days_left": {
+      "tr": "{days} gün kaldı",
+      "en": "{days} days left",
+      "de": "Noch {days} Tage"
+    },
+    "exam_today_summary": {
+      "tr": "Bugün {new} yeni, {due} tekrar",
+      "en": "Today: {new} new, {due} review",
+      "de": "Heute: {new} neu, {due} Wiederholung"
+    },
+    "exam_load_preview": {
+      "tr": "Günde {new} yeni kelime, tekrarlarla yaklaşık {answers} cevap. {min}-{max} dakika.",
+      "en": "{new} new words/day, ~{answers} answers with reviews. {min}-{max} minutes.",
+      "de": "{new} neue Wörter/Tag, ca. {answers} Antworten mit Wiederholungen. {min}-{max} Min."
+    },
+    "exam_words_left_out": {
+      "tr": "{count} kelime bu süreye sığmıyor. En önemlilerden başlıyoruz.",
+      "en": "{count} words do not fit in this timeframe. Starting with the most important ones.",
+      "de": "{count} Wörter passen nicht in diesen Zeitraum. Wir starten mit den wichtigsten."
+    },
+    "exam_split_notice": {
+      "tr": "Günlük yük yüksek olduğu için oturumlar küçük parçalara bölünecek.",
+      "en": "Daily load is high, so sessions will be split into smaller parts.",
+      "de": "Bei hoher Tageslast werden die Sitzungen in kleinere Teile aufgeteilt."
+    },
+    "exam_date_label": {
+      "tr": "Sınav tarihi (YYYY-AA-GG veya GG.AA.YYYY)",
+      "en": "Exam date (YYYY-MM-DD or DD.MM.YYYY)",
+      "de": "Prüfungsdatum (JJJJ-MM-TT oder TT.MM.JJJJ)"
+    },
+    "exam_osym_check": {
+      "tr": "Tarihi ÖSYM'den kontrol et",
+      "en": "Verify the date on ÖSYM",
+      "de": "Datum bei ÖSYM prüfen"
+    },
+    "exam_review_phase": {
+      "tr": "Son tekrar dönemi",
+      "en": "Final review phase",
+      "de": "Letzte Wiederholungsphase"
+    },
+    "exam_invalid_date": {
+      "tr": "Bugünden sonraki geçerli bir tarih gir.",
+      "en": "Enter a valid date after today.",
+      "de": "Gib ein gültiges Datum nach heute ein."
+    },
+    "packs_ready_download": {
+      "tr": "Hazır paket indir",
+      "en": "Download starter pack",
+      "de": "Fertiges Paket laden"
+    },
+    "packs_ready_title": {
+      "tr": "Hazır Sınav Paketleri",
+      "en": "Starter Exam Packs",
+      "de": "Fertige Prüfungspakete"
+    },
+    "packs_ready_note": {
+      "tr": "GitHub'dan indirilir · kişisel veri veya anahtar gönderilmez",
+      "en": "Downloaded from GitHub · no personal data or API key sent",
+      "de": "Download von GitHub · keine persönlichen Daten oder API-Schlüssel"
+    },
+    "packs_osym_disclaimer": {
+      "tr": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+      "en": "This pack is not prepared or endorsed by ÖSYM.",
+      "de": "Dieses Paket wurde weder von ÖSYM erstellt noch genehmigt."
+    },
+    "packs_install": { "tr": "İndir", "en": "Download", "de": "Laden" },
+    "packs_update": { "tr": "Güncelle", "en": "Update", "de": "Aktualisieren" },
+    "packs_loading_catalog": {
+      "tr": "Paket listesi yükleniyor…",
+      "en": "Loading pack catalog…",
+      "de": "Paketliste wird geladen…"
     }
   },
   "plurals": {

@@ -71,4 +71,10 @@ class RoomPackStore(
 
     override suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int =
         dao.countMatchingPackReview(packWordId, reviewedAt)
+
+    override suspend fun updatePackExam(packId: Long, examDay: Long, examStartDay: Long) =
+        dao.updatePackExam(packId, examDay, examStartDay)
+
+    override suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int =
+        dao.countPackWordsIntroducedSince(packId, since)
 }

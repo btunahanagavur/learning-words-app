@@ -15,6 +15,7 @@ import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.study.ExamPlanner
 import com.snapword.app.platform.ioDispatcher
 import com.snapword.app.platform.nowMillis
 import kotlinx.coroutines.flow.Flow
@@ -34,19 +35,63 @@ class PackRepository(
     fun observePackSummaries(nowProvider: () -> Long = { nowMillis() }): Flow<List<PackSummary>> =
         combine(store.observePacks(), store.observeAllPackWords()) { packs, allWords ->
             val now = nowProvider()
+            val today = ExamPlanner.epochDayOf(now)
+            val startOfToday = ExamPlanner.startOfEpochDayMillis(today)
             val byPack = allWords.groupBy { it.packId }
             packs.map { pack ->
                 val words = byPack[pack.id].orEmpty()
+                val dueReviews = words.count { !it.isUnseen && it.dueAt <= now }
+                val unseen = words.count { it.isUnseen }
+                val activeExam = pack.examDay > today
+                val plan = if (activeExam) {
+                    ExamPlanner.plan(
+                        unseen = unseen,
+                        today = today,
+                        examDay = pack.examDay,
+                        startDay = pack.examStartDay.takeIf { it > 0L } ?: today
+                    )
+                } else null
+                val introducedToday = if (activeExam) {
+                    store.countPackWordsIntroducedSince(pack.id, startOfToday)
+                } else 0
+                val newToday = if (plan != null) {
+                    minOf(unseen, (plan.newPerDay - introducedToday).coerceAtLeast(0))
+                } else unseen
+                val dueTotal = if (plan != null) dueReviews + newToday else words.count { it.dueAt <= now }
                 PackSummary(
                     pack = pack,
                     totalCount = words.size,
                     studiedCount = words.count { !it.isUnseen },
                     learnedCount = words.count { it.learned },
-                    dueCount = words.count { it.dueAt <= now },
-                    unseenCount = words.count { it.isUnseen }
+                    dueCount = dueTotal,
+                    unseenCount = unseen,
+                    examPlan = plan,
+                    dueReviewsCount = dueReviews,
+                    newTodayCount = newToday,
+                    introducedTodayCount = introducedToday
                 )
             }
         }
+
+    suspend fun setPackExamDate(packId: Long, examDay: Long, now: Long = nowMillis()) = withContext(ioDispatcher) {
+        val today = ExamPlanner.epochDayOf(now)
+        if (examDay <= today) {
+            store.updatePackExam(packId, 0L, 0L)
+        } else {
+            store.updatePackExam(packId, examDay, today)
+        }
+    }
+
+    suspend fun countPackWordsIntroducedToday(packId: Long, now: Long = nowMillis()): Int = withContext(ioDispatcher) {
+        val startOfToday = ExamPlanner.startOfEpochDayMillis(ExamPlanner.epochDayOf(now))
+        store.countPackWordsIntroducedSince(packId, startOfToday)
+    }
+
+    suspend fun estimateUserSecondsPerAnswer(packId: Long, now: Long = nowMillis()): Double? = withContext(ioDispatcher) {
+        val packReviews = store.getPackReviewsForPackOnce(packId)
+        val source = if (packReviews.size >= ExamPlanner.MIN_SPEED_SAMPLES) packReviews else store.getAllPackReviewsOnce()
+        ExamPlanner.estimateSecondsPerAnswer(source.map { it.reviewedAt }, now)
+    }
 
     fun observePackWords(packId: Long): Flow<List<PackWord>> = store.observePackWords(packId)
 
@@ -329,13 +374,34 @@ class PackRepository(
                 // "Yine de çalış": tekrar tarihlerini ve SRS ilerlemesini değiştirmez.
                 return@run current.toWordEntry()
             }
+            val pack = store.getPackById(packId)
             val r = Srs.schedule(current.toWordEntry(), grade, now)
+            var finalDueAt = r.dueAt
+            if (pack != null && pack.examDay > 0L) {
+                val today = ExamPlanner.epochDayOf(now)
+                if (pack.examDay <= today) {
+                    store.updatePackExam(packId, 0L, 0L)
+                } else if (r.interval > 0) {
+                    val plannedDay = ExamPlanner.epochDayOf(r.dueAt)
+                    val startDay = pack.examStartDay.takeIf { it > 0L } ?: today
+                    val adjustedDay = ExamPlanner.dueDay(
+                        plannedDay = plannedDay,
+                        today = today,
+                        startDay = startDay,
+                        examDay = pack.examDay,
+                        position = current.position
+                    )
+                    if (adjustedDay != plannedDay) {
+                        finalDueAt = ExamPlanner.startOfEpochDayMillis(adjustedDay)
+                    }
+                }
+            }
             val correct = grade != Srs.Grade.AGAIN
             val updatedWord = current.copy(
                 srsInterval = r.interval,
                 srsEase = r.ease,
                 srsReps = r.reps,
-                dueAt = r.dueAt,
+                dueAt = finalDueAt,
                 lastReviewedAt = now,
                 learned = r.learned,
                 correctCount = current.correctCount + if (correct) 1 else 0,

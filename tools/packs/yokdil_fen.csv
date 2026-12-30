@@ -1,0 +1,732 @@
+﻿word,turkish
+mean,ortalama
+matter,madde
+set,küme
+even number,çift sayı
+real number,"reel sayı, gerçek sayı"
+light year,ışık yılı
+free fall,serbest düşme
+dark matter,karanlık madde
+wear,aşınma
+lead,kurşun
+space station,uzay istasyonu
+force,kuvvet
+ground control,yer kontrol
+ground state,temel hâl
+area,alan
+gold,altın
+star,yıldız
+plane,düzlem
+planet,gezegen
+full moon,dolunay
+gas,gaz
+dark energy,karanlık enerji
+black hole,kara delik
+pressure,basınç
+ray,ışın
+excited state,uyarılmış hâl
+speed of light,ışık hızı
+natural number,doğal sayı
+universe,evren
+base,baz
+proof,ispat
+weight,ağırlık
+screw,vida
+set theory,kümeler teorisi
+spring,yay
+square,kare
+silver,gümüş
+red giant,kırmızı dev
+odd number,tek sayı
+Big Bang,Büyük Patlama
+physical change,fiziksel değişim
+prime number,asal sayı
+union,birleşim
+iron,demir
+metal,metal
+surface area,yüzey alanı
+series,seri
+cross section,kesit
+solution,çözelti
+range,"görüntü kümesi, açıklık"
+mass number,kütle numarası
+mass,kütle
+alcohol,alkol
+circle,"çember, daire"
+direct current,doğru akım
+salt,tuz
+solid,katı
+identity,özdeşlik
+potential difference,potansiyel fark
+potential energy,potansiyel enerji
+quality control,kalite kontrol
+power supply,güç kaynağı
+unknown,bilinmeyen
+nuclear reaction,nükleer tepkime
+rate of reaction,tepkime hızı
+reaction,"tepkime, reaksiyon"
+gear,"dişli, vites"
+specific heat,öz ısı
+stress,gerilme
+noble gas,soy gaz
+steel,çelik
+bond,bağ
+bond energy,bağ enerjisi
+double bond,çift bağ
+single bond,tekli bağ
+degree,derece
+crystal,kristal
+division,bölme
+product,çarpım
+moon landing,Ay'a iniş
+basic,bazik
+electric charge,elektrik yükü
+electric field,elektrik alan
+average,ortalama
+complex number,karmaşık sayı
+atmosphere,atmosfer
+limit,limit
+oxygen,oksijen
+rocket,roket
+angle,açı
+right angle,dik açı
+absolute value,mutlak değer
+drill,"matkap, delmek"
+resistance,direnç
+crane,vinç
+test tube,deney tüpü
+expression,ifade
+least common multiple,en küçük ortak kat
+freezing point,donma noktası
+function,fonksiyon
+foundation,temel
+satellite,uydu
+pump,pompa
+constant,sabit
+center of gravity,ağırlık merkezi
+gravity,yer çekimi
+solar system,Güneş sistemi
+solar wind,güneş rüzgârı
+chemical bond,kimyasal bağ
+chemical change,kimyasal değişim
+chemical property,kimyasal özellik
+chemical reaction,kimyasal tepkime
+phase change,hâl değişimi
+nut,somun
+root,kök
+square root,karekök
+radiation,"ışıma, radyasyon"
+ideal gas,ideal gaz
+combination,kombinasyon
+galaxy,"galaksi, gök ada"
+beam,kiriş
+acid,asit
+acid rain,asit yağmuru
+weak acid,zayıf asit
+strong acid,kuvvetli asit
+liquid,sıvı
+tin,kalay
+sum,toplam
+surface tension,yüzey gerilimi
+addition,toplama
+chemical formula,kimyasal formül
+civil engineering,inşaat mühendisliği
+electrical engineering,elektrik mühendisliği
+element,element
+concrete,beton
+physics,fizik
+mole,mol
+static electricity,statik elektrik
+orbit,yörünge
+column,"kolon, sütun"
+chemistry,kimya
+heat capacity,ısı kapasitesi
+volume,hacim
+triple bond,üçlü bağ
+factor,çarpan
+ball bearing,bilyalı rulman
+bearing,"rulman, yatak"
+compound,bileşik
+solar panel,güneş paneli
+sequence,dizi
+mode,"tepe değer, mod"
+circuit,devre
+series circuit,seri devre
+space shuttle,uzay mekiği
+perimeter,çevre
+launch pad,fırlatma rampası
+organic chemistry,organik kimya
+organic compound,organik bileşik
+vacuum,"boşluk, vakum"
+pure substance,saf madde
+substance,madde
+maintenance,bakım
+frequency,frekans
+concentration,"derişim, konsantrasyon"
+bolt,cıvata
+magnetic field,manyetik alan
+strain,"gerinim, birim şekil değiştirme"
+dimension,boyut
+mechanical engineering,makine mühendisliği
+generator,jeneratör
+event horizon,olay ufku
+reflection,yansıma
+astronaut,astronot
+shaft,"mil, şaft"
+fuse,sigorta
+atomic mass,atom kütlesi
+atomic number,atom numarası
+comet,kuyruklu yıldız
+cosmic radiation,kozmik ışınım
+casting,döküm
+probe,uzay sondası
+space probe,uzay sondası
+infinite,sonsuz
+boiling point,kaynama noktası
+rational number,rasyonel sayı
+lens,mercek
+interference,girişim
+quantum,kuantum
+triangle,üçgen
+dwarf planet,cüce gezegen
+red dwarf,kırmızı cüce
+white dwarf,beyaz cüce
+partial pressure,kısmi basınç
+parallel,paralel
+parallel circuit,paralel devre
+space debris,uzay çöpü
+cement,çimento
+telescope,teleskop
+nickel,nikel
+radius,yarıçap
+atomic radius,atom yarıçapı
+mercury,cıva
+thrust,itme kuvveti
+curve,eğri
+polar,polar
+suspension,"süspansiyon, asıltı"
+transition metal,geçiş metali
+altitude,yükseklik
+yield strength,akma dayanımı
+yield,verim
+feedback,geri besleme
+asteroid,asteroit
+asteroid belt,asteroit kuşağı
+melting point,erime noktası
+cosmos,evren
+hydrogen,hidrojen
+hydrogen bond,hidrojen bağı
+equation,denklem
+chemical equation,kimyasal denklem
+rover,gezgin araç
+conductor,iletken
+meteor,"göktaşı, meteor"
+meteor shower,meteor yağmuru
+atom,atom
+mixture,karışım
+percentage,yüzde
+magnet,mıknatıs
+gamma ray,gama ışını
+matrix,matris
+radioactive,radyoaktif
+relay,röle
+collision,çarpışma
+countdown,geri sayım
+cube,küp
+cube root,küpkök
+prototype,"prototip, ilk örnek"
+statistics,istatistik
+extraterrestrial,dünya dışı
+fluid mechanics,akışkanlar mekaniği
+solar flare,Güneş patlaması
+Milky Way,Samanyolu
+sensor,"sensör, algılayıcı"
+clutch,"debriyaj, kavrama"
+nuclear fusion,nükleer füzyon
+slope,eğim
+eclipse,tutulma
+solar eclipse,Güneş tutulması
+touchdown,iniş anı
+spacecraft,uzay aracı
+arc,yay
+acute angle,dar açı
+wormhole,solucan deliği
+metallic bond,metalik bağ
+grinding,taşlama
+wrench,somun anahtarı
+lunar,Ay'a ait
+lunar eclipse,Ay tutulması
+tolerance,tolerans
+boiler,kazan
+efficiency,verim
+probability,olasılık
+crater,krater
+uranium,uranyum
+cone,koni
+domain,tanım kümesi
+concentrated,derişik
+sphere,küre
+algorithm,algoritma
+momentum,momentum
+thermal expansion,genleşme
+aurora,kutup ışıkları
+irrational number,irrasyonel sayı
+celestial body,gök cismi
+lever,kaldıraç
+balanced equation,denkleştirilmiş denklem
+escape velocity,kaçış hızı
+velocity,hız
+deposition,kırağılaşma
+radioactive decay,radyoaktif bozunma
+rust,pas
+bending moment,eğilme momenti
+proportion,orantı
+fraction,kesir
+mole fraction,mol kesri
+platinum,platin
+electromagnetic,elektromanyetik
+ratio,oran
+molecular formula,molekül formülü
+molecular mass,molekül kütlesi
+intersection,kesişim
+gravitational wave,kütle çekim dalgası
+sodium,sodyum
+trajectory,"yörünge, izlenen yol"
+module,modül
+manufacturing,"imalat, üretim"
+carbon dioxide,karbondioksit
+coordinate,koordinat
+pipeline,boru hattı
+aluminum,alüminyum
+line segment,doğru parçası
+infinity,sonsuzluk
+infrared,kızılötesi
+wiring,kablo tesisatı
+functional group,fonksiyonel grup
+nitrogen,azot
+fatigue,yorulma
+vector,vektör
+dissolve,"çözünmek, çözmek"
+uncertainty,belirsizlik
+axis,eksen
+methane,metan
+cylinder,silindir
+graduated cylinder,"mezür, dereceli silindir"
+reduction,indirgenme
+friction,sürtünme
+calcium,kalsiyum
+density,yoğunluk
+buffer,tampon
+buffer solution,tampon çözelti
+geometry,geometri
+helium,helyum
+potassium,potasyum
+silicon,silisyum
+planetary,gezegensel
+observatory,gözlemevi
+structural integrity,yapısal bütünlük
+volatile,uçucu
+astronomy,"astronomi, gök bilimi"
+nebula,bulutsu
+diameter,çap
+docking,kenetlenme
+meteorite,gök taşı
+voltage,"gerilim, voltaj"
+algebra,cebir
+reducing agent,indirgen
+plutonium,plütonyum
+titanium,titanyum
+washer,"pul, rondela"
+constellation,takımyıldız
+reinforced concrete,betonarme
+propulsion,itki
+ether,eter
+ion,iyon
+law of conservation of mass,kütlenin korunumu kanunu
+vibration,titreşim
+blueprint,"teknik çizim, ozalit"
+electron,elektron
+electron shell,elektron kabuğu
+acceleration,ivme
+stellar,yıldızlara ait
+ammonia,amonyak
+dynamics,dinamik
+sulfur,kükürt
+starlight,yıldız ışığı
+relativity,görelilik
+hydraulic,hidrolik
+calculus,"kalkülüs, diferansiyel ve integral hesap"
+continuity,süreklilik
+molecule,molekül
+supernova,süpernova
+remainder,kalan
+linear equation,doğrusal denklem
+neutron star,nötron yıldızı
+neutron,nötron
+orbital period,yörünge süresi
+orbital,orbital
+alignment,hizalama
+astronomer,gök bilimci
+ozone layer,ozon tabakası
+arithmetic mean,aritmetik ortalama
+brittle,gevrek
+propane,propan
+chlorine,klor
+dependent variable,bağımlı değişken
+independent variable,bağımsız değişken
+random variable,rastgele değişken
+variable,değişken
+binary star,çift yıldız
+indicator,"belirteç, indikatör"
+symmetry,simetri
+combustion engine,içten yanmalı motor
+combustion,yanma
+excavation,kazı
+graph,grafik
+vapor,buhar
+vapor pressure,buhar basıncı
+alloy,alaşım
+projectile,"atılan cisim, mermi"
+wavelength,dalga boyu
+carbon monoxide,karbonmonoksit
+interstellar,yıldızlar arası
+ultraviolet,morötesi
+oxide,oksit
+nitrate,nitrat
+activation energy,aktivasyon enerjisi
+catalyst,katalizör
+conjecture,"varsayım, sanı"
+definite integral,belirli integral
+integral,integral
+derivative,türev
+transformer,transformatör
+intergalactic,galaksiler arası
+lithium,lityum
+resonance,rezonans
+welding,kaynak
+latent heat,gizli ısı
+magnesium,magnezyum
+pendulum,sarkaç
+torque,tork
+axle,"dingil, aks"
+iodine,iyot
+radioactivity,radyoaktiflik
+solstice,gün dönümü
+chemical equilibrium,kimyasal denge
+equilibrium,denge
+equilibrium constant,denge sabiti
+corona,güneş tacı
+electron configuration,elektron dizilimi
+induction,indüksiyon
+conveyor belt,taşıma bandı
+proton,proton
+photon,foton
+differential equation,diferansiyel denklem
+chloride,klorür
+sodium chloride,sodyum klorür
+turbine,türbin
+electron affinity,elektron ilgisi
+decomposition,ayrışma
+optics,optik
+scaffold,iskele
+saturated,doymuş
+robotics,robotik
+periodic table,periyodik tablo
+zinc,çinko
+nozzle,"meme, lüle"
+payload,faydalı yük
+finite,sonlu
+piston,piston
+stainless steel,paslanmaz çelik
+kinetic energy,kinetik enerji
+displacement,yer değiştirme
+ester,ester
+formaldehyde,formaldehit
+alternating current,alternatif akım
+lubricant,yağlayıcı
+thruster,itici
+solvent,çözücü
+equinox,"ekinoks, gece gündüz eşitliği"
+focal length,odak uzaklığı
+petri dish,petri kabı
+standard deviation,standart sapma
+reactive,"tepkimeye yatkın, reaktif"
+gasket,conta
+digit,"rakam, basamak"
+hydrogen peroxide,"hidrojen peroksit, oksijenli su"
+beaker,"beher, beherglas"
+phosphorus,fosfor
+radium,radyum
+inequality,eşitsizlik
+theorem,teorem
+circumference,çevre uzunluğu
+decimal,ondalık
+common denominator,ortak payda
+denominator,payda
+compressor,kompresör
+polymer,polimer
+ethanol,etanol
+analytical chemistry,analitik kimya
+empirical formula,"kaba formül, ampirik formül"
+acoustics,akustik
+pulley,makara
+inert,"tepkimeye girmeyen, inert"
+polarity,polarlık
+compressive strength,basınç dayanımı
+corrosion resistance,korozyon direnci
+damping,sönümleme
+deflection,"sehim, sapma"
+durability,dayanıklılık
+flange,flanş
+flywheel,volan
+girder,ana kiriş
+lathe,torna tezgâhı
+load-bearing,"taşıyıcı, yük taşıyan"
+machining,talaşlı imalat
+milling machine,freze tezgâhı
+pneumatic,"pnömatik, havalı"
+rebar,inşaat demiri
+rivet,perçin
+shear stress,kayma gerilmesi
+shock absorber,amortisör
+soldering,lehimleme
+tensile strength,çekme dayanımı
+truss,kafes sistem
+approximation,yaklaşık değer
+asymptote,asimptot
+axiom,aksiyom
+binomial,"binom, iki terimli"
+bisector,açıortay
+Cartesian plane,kartezyen düzlem
+congruent,eş
+corollary,sonuç
+cosine,kosinüs
+determinant,determinant
+diagonal,köşegen
+distributive property,dağılma özelliği
+divisible,bölünebilir
+divisor,bölen
+eigenvalue,özdeğer
+ellipse,elips
+equilateral triangle,eşkenar üçgen
+exponent,"üs, kuvvet"
+factorial,faktöriyel
+greatest common divisor,en büyük ortak bölen
+hyperbola,hiperbol
+hypotenuse,hipotenüs
+integer,tam sayı
+inverse function,ters fonksiyon
+isosceles triangle,ikizkenar üçgen
+logarithm,logaritma
+median,"ortanca, medyan"
+multiplication,çarpma
+numerator,pay
+obtuse angle,geniş açı
+parabola,parabol
+parallelogram,paralelkenar
+permutation,permütasyon
+perpendicular,dik
+polygon,çokgen
+polynomial,polinom
+Pythagorean theorem,Pisagor teoremi
+quadratic equation,ikinci dereceden denklem
+quotient,bölüm
+rectangle,dikdörtgen
+sine,sinüs
+subset,alt küme
+subtraction,çıkarma
+tangent,"teğet, tanjant"
+trapezoid,yamuk
+trigonometry,trigonometri
+variance,varyans
+vertex,köşe
+x-intercept,x eksenini kestiği nokta
+aphelion,günöte
+astrophysics,astrofizik
+cosmology,kozmoloji
+exoplanet,ötegezegen
+heliocentric,güneş merkezli
+microgravity,mikro yer çekimi
+perihelion,günberi
+propellant,itici yakıt
+pulsar,"pulsar, atarca"
+quasar,kuasar
+redshift,kırmızıya kayma
+reentry,atmosfere yeniden giriş
+spacesuit,uzay giysisi
+spacewalk,uzay yürüyüşü
+sunspot,Güneş lekesi
+weightlessness,ağırlıksızlık
+acidic,asidik
+actinide,aktinit
+aldehyde,aldehit
+alkali metal,alkali metal
+alkaline,"alkali, bazik"
+alkaline earth metal,toprak alkali metal
+alkane,alkan
+alkene,alken
+alkyne,alkin
+allotrope,allotrop
+amine,amin
+ammonium,amonyum
+amphoteric,amfoter
+anhydrous,susuz
+anion,anyon
+anode,anot
+aqueous,sulu
+aqueous solution,sulu çözelti
+aromatic,aromatik
+Avogadro's number,Avogadro sayısı
+barium,baryum
+benzene,benzen
+boron,bor
+bromine,brom
+burette,büret
+calorimeter,kalorimetre
+carbonate,karbonat
+carboxylic acid,karboksilik asit
+cathode,katot
+cation,katyon
+centrifuge,santrifüj
+chromatography,kromatografi
+coefficient,katsayı
+colloid,kolloit
+condensation,"yoğunlaşma, yoğuşma"
+conductivity,iletkenlik
+conjugate acid,konjuge asit
+conjugate base,konjuge baz
+corrosion,"korozyon, aşınma"
+covalent bond,kovalent bağ
+crystallization,kristallenme
+diatomic,iki atomlu
+dilute,"seyreltik, seyreltmek"
+dilution,seyreltme
+dipole,dipol
+dissociation,"ayrışma, iyonlarına ayrılma"
+distillation,damıtma
+ductile,tel hâline getirilebilen
+electrochemistry,elektrokimya
+electrode,elektrot
+electrolysis,elektroliz
+electrolyte,elektrolit
+electronegativity,elektronegatiflik
+emulsion,emülsiyon
+endothermic,"endotermik, ısı alan"
+enthalpy,entalpi
+entropy,entropi
+ethane,etan
+ethylene,etilen
+evaporation,buharlaşma
+excess reactant,artan madde
+exothermic,"ekzotermik, ısı veren"
+fluorine,flor
+galvanic cell,galvanik hücre
+half-life,yarı ömür
+halogen,halojen
+heterogeneous mixture,heterojen karışım
+homogeneous mixture,homojen karışım
+hydrate,hidrat
+hydrocarbon,hidrokarbon
+hydrochloric acid,"hidroklorik asit, tuz ruhu"
+hydrolysis,hidroliz
+hydrophilic,"hidrofilik, suyu seven"
+hydrophobic,"hidrofobik, suyu sevmeyen"
+hydroxide,hidroksit
+immiscible,karışmayan
+miscible,karışabilen
+inhibitor,inhibitör
+inorganic,inorganik
+inorganic chemistry,inorganik kimya
+insoluble,çözünmeyen
+insulator,yalıtkan
+intermolecular force,moleküller arası kuvvet
+ionic bond,iyonik bağ
+ionic compound,iyonik bileşik
+ionization,iyonlaşma
+ionization energy,iyonlaşma enerjisi
+isomer,izomer
+isotope,izotop
+ketone,keton
+lanthanide,lantanit
+lattice,kristal örgü
+ligand,ligant
+limiting reactant,sınırlayıcı bileşen
+litmus paper,turnusol kâğıdı
+malleable,"dövülebilir, şekil verilebilir"
+manganese,mangan
+metalloid,yarı metal
+methanol,metanol
+molar mass,mol kütlesi
+molarity,molarite
+molality,molalite
+monomer,monomer
+neutralization,nötralleşme
+nitric acid,nitrik asit
+nonmetal,ametal
+nonpolar,apolar
+octet rule,oktet kuralı
+osmotic pressure,ozmotik basınç
+oxidation,"yükseltgenme, oksitlenme"
+oxidation number,yükseltgenme basamağı
+oxidizing agent,yükseltgen
+phenol,fenol
+phosphate,fosfat
+pipette,pipet
+polyatomic ion,çok atomlu iyon
+polymerization,polimerleşme
+precipitate,"çökelti, çökelmek"
+precipitation,çökelme
+reactant,tepkimeye giren madde
+reactivity,tepkime yatkınlığı
+reagent,"ayıraç, reaktif"
+redox reaction,indirgenme-yükseltgenme tepkimesi
+reversible reaction,tersinir tepkime
+unsaturated,doymamış
+supersaturated,aşırı doymuş
+solubility,çözünürlük
+soluble,"çözünür, çözünebilen"
+solute,çözünen
+spectroscopy,spektroskopi
+stoichiometry,stokiyometri
+sublimation,süblimleşme
+sulfate,sülfat
+sulfide,sülfür
+sulfuric acid,sülfürik asit
+synthesis,sentez
+thermochemistry,termokimya
+titration,titrasyon
+tungsten,"tungsten, volfram"
+valence,değerlik
+valence electron,değerlik elektronu
+viscosity,"viskozite, akmazlık"
+ampere,amper
+amplitude,genlik
+angular momentum,açısal momentum
+angular velocity,açısal hız
+buoyancy,kaldırma kuvveti
+capacitor,kondansatör
+centrifugal force,merkezkaç kuvveti
+centripetal force,merkezcil kuvvet
+concave,"çukur, iç bükey"
+convex,"tümsek, dış bükey"
+convection,konveksiyon
+diffraction,kırınım
+diode,diyot
+elasticity,esneklik
+electromagnet,elektromıknatıs
+inductance,indüktans
+inertia,eylemsizlik
+joule,jul
+kinematics,kinematik
+longitudinal wave,boyuna dalga
+transverse wave,enine dalga
+nuclear fission,nükleer fisyon
+oscillation,salınım
+refraction,kırılma
+resistor,direnç
+scalar,skaler
+semiconductor,yarı iletken
+superconductor,süper iletken
+thermal conductivity,ısı iletkenliği
+thermodynamics,termodinamik
+transistor,transistör

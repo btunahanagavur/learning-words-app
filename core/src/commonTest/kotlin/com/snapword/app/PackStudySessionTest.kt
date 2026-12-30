@@ -94,6 +94,20 @@ private class InMemoryPackStore : PackStore {
     }
     override suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int =
         reviews.value.count { it.packWordId == packWordId && it.reviewedAt == reviewedAt }
+
+    override suspend fun updatePackExam(packId: Long, examDay: Long, examStartDay: Long) {
+        packs.value = packs.value.map {
+            if (it.id == packId) it.copy(examDay = examDay, examStartDay = examStartDay) else it
+        }
+    }
+
+    override suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int {
+        val wordIds = words.value.filter { it.packId == packId }.map { it.id }.toSet()
+        return reviews.value
+            .filter { it.packWordId in wordIds }
+            .groupBy { it.packWordId }
+            .count { (_, list) -> (list.minOfOrNull { it.reviewedAt } ?: Long.MIN_VALUE) >= since }
+    }
 }
 
 private class MinimalWordStore : WordStore {

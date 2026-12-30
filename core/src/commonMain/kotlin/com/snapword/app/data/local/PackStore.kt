@@ -31,4 +31,7 @@ interface PackStore {
     suspend fun getAllPackReviewsOnce(): List<PackReview>
     suspend fun getPackReviewsForPackOnce(packId: Long): List<PackReview>
     suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int
+
+    suspend fun updatePackExam(packId: Long, examDay: Long, examStartDay: Long) = Unit
+    suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int = 0
 }

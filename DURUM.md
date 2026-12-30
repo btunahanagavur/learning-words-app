@@ -1,40 +1,41 @@
-# VocaBolt — Durum Özeti (Aşama 3)
+# VocaBolt — Durum Özeti (Aşama 4)
 
-- **Dal:** `stage-3-recall-tr` (taban: `stage-2-dictionary` / `7a84c8d`)
+- **Dal:** `stage-4-exam-packs` (taban: `stage-3-recall-tr` / `fa41ca8`)
 - **Sürümler:** Android `5.1` (`com.vocabolt.app`), Windows `1.0`, iOS `1.0` (donduruldu — `docs/IOS_BEKLEYENLER.md` güncellendi)
-- **Kapsam:** Aşama 1–2 + **Aşama 3 (Aktif Hatırlama / `RecallGate`, 30 Günlük Öğrenme Karnesi, Çıkmayanlar, Türkçe Köprüleri / `TrLink`, Room/SQLite v5)**. `app/debug.keystore`, `ModelCatalog`, `iosApp/` ve `.github/workflows/ios.yml` değiştirilmedi.
+- **Kapsam:** Aşama 1–3 + **Aşama 4 (`ExamPlanner`, saf KMP `CryptoPrimitives` / Ed25519, `PackCatalogClient`, paketlere gömülmeyen 4 sınav başlangıç paketi, Windows + Android Paketler UI)**. `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS` ve `iosApp/` değiştirilmedi.
 
-## Aşama 3'te Yapılanlar
-- **3.1 Room / SQLite v5 şeması:** `words` tablosuna alan bazlı zaman damgaları (`content_at`, `personal_at`, `srs_at`), `reviews` tablosuna `undone`, `packs` tablosuna `exam_day`, `exam_start_day`, `class_id`, `uid` eklendi. `deleted_words`, `lookup_events`, `class_results` tabloları oluşturuldu (`app/schemas/com.snapword.app.data.local.SnapWordDatabase/5.json`, `identity_hash: 7307fe719a476eaca5e5ff464fa6ed85`). `MIGRATION_4_5`, v4→v5 `.v4.bak` yedekleme/göç (`SqliteWordStore.kt`) ve `IosDatabase.kt` v5 stub eklendi. `observeStatusCounts()` tek sorguluk `SUM(...)` agregasyonuna geçirildi.
-- **3.2 Aktif Hatırlama (`RecallGate`):** Kayıtlı bir kelimeye `>= 12 saat` sonra tekrar bakıldığında anlam gizleniyor (`recallGateEnabled` varsayılan açık; `autoSave == false` olsa da sorulur, ancak `pendingRecallAutoSave` koruması sayesinde cevaplamadan kapatmada ceza yazılmaz). Erken "Biliyordum" cevabı aralığı bozmuyor; cevap sonrası alt çubuk "Defterde" gösteriyor. İlk kullanımda "Bunu kapat" bağlantısı mevcut. Masaüstünde `Boşluk` (arama kutusu odaklı değilken) anlamı açar.
-- **3.3 Öğrenme Karnesi (`LearningReport`):** Son 30 gündeki `RecallGate` cevaplarından hesaplanır (`< 20` cevapta yanıltıcı yüzde göstermez). `>= 20` cevapta hatırlama oranı, ortanca unutma süresi ve en sık unutulan kelimeler + "Bunları çalış" düğmesi Windows ve Android İstatistik ekranlarında eklendi.
-- **3.4 Çıkmayanlar (`missing`):** Sözlükte bulunamayan hassas olmayan aramalar kaydediliyor. Windows ve Android Defter ekranında katlanabilir `Çıkmayanlar (N)` satırı, tek istekte `GeminiTranslator.translateBatch` ile ≤20 güvenli kelime doldurma ("Hepsini tamamla"), liste kopyalama, elle anlam ekleme ve `×` ile silme eklendi. Ayrıca popup hata durumuna satır içi "Anlamını yaz", "Tekrar dene" ve "Gemini anahtarı ekle" eklendi.
-- **3.5 Türkçe Köprüleri (`TrLink`):** v4 sözlük `tr_links` tablosu okunuyor (`same` / `trap` + `TrLink.capitalizeTr`). Popup (yalnızca anlam açıldıktan sonra) ve Defter detayında gösterilir; `QuestionFactory` `MEANING_CHOICE` sorularında yanlış arkadaş (`trap`) benzerini çeldirici olarak kullanır.
-- **Yerelleştirme:** `tools/i18n/strings.json` içine 23 TR/EN/DE anahtar eklendi, `tools/gen_i18n.py` ile `AppStrings.kt` ve `strings.xml` yenilendi.
+## Aşama 4'te Yapılanlar
+- **4.1 Sınav Planı (`ExamPlanner`):** `core/src/commonMain/.../domain/study/ExamPlan.kt` eklendi (`ExamPreset`: YDS, YÖKDİL Sağlık/Fen/Sosyal, YKS-DİL, Başka bir tarih — **ALES yok**). Son tekrar penceresi başlangıcı sabitlenir, aralığı sınavı aşan kelimeler `dueDay` ile eşit dağıtılır, geçmiş sınav tarihi sessizce temizlenir. Günlük yeni kelime sayısı `plan.newPerDay - introducedToday` ile sınırlanır (Room/SQLite şema sürümü değişmedi, v5 korundu). Oturum yükü >150 olduğunda `roundSize == 0` için 50'lik oturumlara bölünür.
+- **4.2 İmzalı Hazır Paket Kataloğu (`PackCatalogClient`):** Android API 26+ uyumlu saf Kotlin RFC 8032 `Ed25519.verify` + `Sha256` + `Sha512` (`CryptoPrimitives.kt`) eklendi. `AllowedRemoteHosts.PACK_DOWNLOAD_HOSTS` ayrı tanımlandı; `JvmPackDownloadTransport` kimlik bilgisi taşımayan ayrı `OkHttpClient` ile en fazla 5 izinli yönlendirme ve 5 MB sınırı uygular. `index.json` ham baytları Ed25519 ile, paketler SHA-256 ile doğrulanır.
+- **4.3 Hazır Sınav Paketleri (`tools/packs/`):** 4 başlangıç CSV'si (`yds_ortak_cekirdek.csv` 422, `yokdil_saglik.csv` 562, `yokdil_fen.csv` 731, `yokdil_sosyal.csv` 192), `build_pack_release.py` ve `README.md` eklendi. **APK ve Desktop JAR içine paket gömülmedi.**
+- **4.4 Depo ve Kontratlar:** `PackStore` (`updatePackExam`, `countPackWordsIntroducedSince`), `PackDao`, `RoomPackStore`, `SqliteWordStore`, `IosDatabase` (stub), `PackRepository`, `PackStudySource`, `DailySessionController` ve `PackStoreContractTest` güncellendi.
+- **4.5 Windows & Android UI + Yerelleştirme:** `tools/i18n/strings.json` içine 19 TR/EN/DE anahtar eklendi. `PacksDesktopScreen` ve `PacksScreen` ekranlarına **Hazır paket indir** kataloğu (ÖSYM feragat metniyle), paket özet kartında sınav geri sayımı, detayda sınav şeridi ve **Sınav tarihi seçici** (canlı yük tahmini, hızlı `+30g/+60g/+90g/+180g`, önbellekli tarihler + `Tarihi ÖSYM'den kontrol et`) eklendi.
 
 ## Boyut Ölçümleri
-| Çıktı | Aşama 2 | Aşama 3 |
+| Çıktı | Aşama 3 | Aşama 4 |
 |---|---|---|
 | Sözlük (`snapword_dict.db.bin`) | `4.681.501` bayt (v4) | `4.681.501` bayt (v4, değişmedi) |
-| Android Debug APK | `88,33 MiB` (`92.619.413` bayt) | **`88,33 MiB`** (`92.619.413` bayt) |
-| Android Release (`arm64-v8a`, R8) | `22,91 MiB` (`24.028.446` bayt) | çalıştırılmadı (yalnızca sürüm/etikette) |
+| Android Debug APK | `88,33 MiB` (`92.619.413` bayt) | **`88,33 MiB`** (`92.619.413` bayt, +0 bayt) |
+| Android/Desktop gömülü paket sızıntısı | yok | **0 eşleşme** (`yds_ortak|yokdil_`) |
+| Android Release (`arm64-v8a`, R8) | çalıştırılmadı | çalıştırılmadı (yalnızca sürüm/etikette) |
 | Windows paketli EXE | denenmedi | denenmedi (Windows CI'da ölçülecek) |
 
 ## Geçen Doğrulamalar
 - `python3 tools/gen_i18n.py --check` → OK
 - `python3 tools/dict_coverage.py` → `56527` kayıt, top-5k `4757/5000 (%95,14)`, CSV terimleri `2459/2459`, tüm v4 kontroller OK
-- `:core:jvmTest` → **20 suite, 91 test**, 0 hata (`Stage3CoreTest` 6/6 dahil)
-- `:app:testDebugUnitTest` → **15 suite, 101 test**, 0 hata (`migration4To5AddsV5TablesAndBackfillsTimestampsAndPackUid` dahil)
+- `python3 tools/packs/build_pack_release.py --out /tmp/vb-packs-test` → 4 `.vocabolt` + `index.json` OK
+- `:core:jvmTest` → **22 suite, 97 test**, 0 hata (RFC 8032 Ed25519 vektörleri + 25 JDK çapraz kontrol, 4 çok günlük sınav simülasyonu, yerel HTTP yönlendirme/boyut/imza testleri dahil)
+- `:app:testDebugUnitTest` → **15 suite, 102 test**, 0 hata
 - `:app:lintDebug` → 0 hata
 - `:app:assembleDebug` → OK (`88,33 MiB`)
-- `:desktop:test` → **13 suite, 42 test**, 0 hata (v4→v5 göç, `.v4.bak`, `tr_links` testleri dahil)
+- `:desktop:test` → **13 suite, 43 test**, 0 hata
 - `:desktop:run --args="--smoke-test"` → `SMOKE_TEST_OK`
 
 ## Nasıl Denenir (3 Adım)
-1. Defterde en az 12 saat önce eklenmiş bir kelimeyi popup'ta aç → anlam gizlenip `Biliyordum / Unutmuşum` sorulmalı; masaüstünde `Boşluk` anlamı açmalı, cevap sonrası alt çubukta `Defterde` görünmeli.
-2. `receipt` ve `panic` ara → `receipt` altında yanlış arkadaş (`reçete` değil — fiş, makbuz), `panic` altında `Türkçedeki 'Panik' ile aynı` satırı görünmeli; `RecallGate` açıkken bu ipucu anlam açılana kadar gizli kalmalı.
-3. Sözlükte olmayan bir kelime ara → popup'ta `Anlamını yaz` çıkmalı; Defter'de `Çıkmayanlar (1)` satırı açılıp liste kopyalama / Gemini ile doldurma / elle ekleme denenmeli.
+1. Paketler → bir paket aç → **Sınav tarihi belirle** → `YDS` seç, `+90g` veya tarih gir → günlük yeni kelime, tahmini cevap ve dakika önizlemesini görüp kaydet.
+2. Paket kartına ve detay şeridine dön → kalan gün, bugünkü yeni/tekrar sayısı ve (yük >150 ise) bölünme uyarısını doğrula; **Tarihi kaldır** ile temizle.
+3. Paketler üst çubuğunda **Hazır paket indir** aç → henüz açık anahtar sabitlenmediği için güvenli hata ve ÖSYM feragat metninin göründüğünü doğrula.
 
 ## Denenmeyenler
-- Gerçek telefon ve Windows PC üzerinde elle test, gerçek Gemini API ile toplu `Hepsini tamamla`, Windows EXE boyutu, iOS `sim-only` derlemesi (Aşama 4 sonunda önerilecek).
-
+- `btunahanagavur/vocabolt-packs` deposuna gerçek GitHub Release yükleme ve `PackCatalogClient.CATALOG_PUBLIC_KEY_HEX` anahtar sabitlemesi.
+- Gerçek telefon / Windows PC elle testi ve iOS `sim-only` derlemesi (tüm aşamalar bittikten sonra iOS güncellemesiyle birlikte çalıştırılacak).

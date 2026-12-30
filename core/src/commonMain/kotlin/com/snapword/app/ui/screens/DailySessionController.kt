@@ -127,9 +127,33 @@ class DailySessionController(
             } else {
                 val dueSeen = packWords.filter { !it.isUnseen && it.dueAt <= now }.sortedBy { it.dueAt }
                 val unseen = packWords.filter { it.isUnseen }.sortedBy { it.position }
-                dueSeen + unseen
+                val pack = packRepository.getPackById(packId)
+                if (pack != null && pack.examDay > 0L) {
+                    val today = com.snapword.app.domain.study.ExamPlanner.epochDayOf(now)
+                    if (pack.examDay <= today) {
+                        packRepository.setPackExamDate(packId, 0L, now)
+                        dueSeen + unseen
+                    } else {
+                        val plan = com.snapword.app.domain.study.ExamPlanner.plan(
+                            unseen = unseen.size,
+                            today = today,
+                            examDay = pack.examDay,
+                            startDay = pack.examStartDay.takeIf { it > 0L } ?: today
+                        )
+                        val introducedToday = packSource.countIntroducedToday(now)
+                        val newLeft = plan?.let { (it.newPerDay - introducedToday).coerceAtLeast(0) } ?: unseen.size
+                        dueSeen + unseen.take(newLeft)
+                    }
+                } else {
+                    dueSeen + unseen
+                }
             }
-            val limited = if (roundSize > 0) selected.take(roundSize) else selected
+            val limited = when {
+                roundSize > 0 -> selected.take(roundSize)
+                selected.size > com.snapword.app.domain.study.ExamPlanner.SPLIT_LOAD_THRESHOLD ->
+                    selected.take(com.snapword.app.domain.study.ExamPlanner.SPLIT_SESSION_SIZE)
+                else -> selected
+            }
             limited.map { SessionItem(it.toWordEntry(), isNew = it.isUnseen) }
         }
     }

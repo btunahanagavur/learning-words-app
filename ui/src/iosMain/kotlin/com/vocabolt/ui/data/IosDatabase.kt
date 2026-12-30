@@ -513,7 +513,7 @@ class IosDatabase(
     // --- PackStore ---
 
     override fun observePacks(): Flow<List<Pack>> = observeQuery { conn ->
-        conn.queryList("SELECT id, name, src_lang, dst_lang, created_at FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+        conn.queryList("SELECT id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
     }
 
     override fun observePackWords(packId: Long): Flow<List<PackWord>> = observeQuery { conn ->
@@ -534,21 +534,21 @@ class IosDatabase(
     }
 
     override suspend fun getPacksOnce(): List<Pack> = withDb { conn ->
-        conn.queryList("SELECT id, name, src_lang, dst_lang, created_at FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+        conn.queryList("SELECT id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
     }
 
     override suspend fun getPackById(id: Long): Pack? = withDb { conn ->
-        conn.queryOne("SELECT id, name, src_lang, dst_lang, created_at FROM packs WHERE id = ? LIMIT 1", listOf(id)) { it.toPack() }
+        conn.queryOne("SELECT id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid FROM packs WHERE id = ? LIMIT 1", listOf(id)) { it.toPack() }
     }
 
     override suspend fun findPackByName(name: String): Pack? = withDb { conn ->
-        conn.queryOne("SELECT id, name, src_lang, dst_lang, created_at FROM packs WHERE name = ? LIMIT 1", listOf(name)) { it.toPack() }
+        conn.queryOne("SELECT id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid FROM packs WHERE name = ? LIMIT 1", listOf(name)) { it.toPack() }
     }
 
     override suspend fun insertPack(pack: Pack): Long = withDb(isWrite = true) { conn ->
         conn.execUpdate(
-            "INSERT INTO packs (name, src_lang, dst_lang, created_at) VALUES (?, ?, ?, ?)",
-            listOf(pack.name.trim(), pack.srcLang.ifBlank { "en" }, pack.dstLang.ifBlank { "tr" }, pack.createdAt)
+            "INSERT INTO packs (name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            listOf(pack.name.trim(), pack.srcLang.ifBlank { "en" }, pack.dstLang.ifBlank { "tr" }, pack.createdAt, pack.examDay, pack.examStartDay, pack.classId, pack.uid)
         )
         conn.lastInsertRowId()
     }
@@ -704,6 +704,31 @@ class IosDatabase(
         )
     }
 
+    override suspend fun updatePackExam(packId: Long, examDay: Long, examStartDay: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "UPDATE packs SET exam_day = ?, exam_start_day = ? WHERE id = ?",
+                listOf(examDay, examStartDay, packId)
+            )
+        }
+    }
+
+    override suspend fun countPackWordsIntroducedSince(packId: Long, sinceMillis: Long): Int = withDb { conn ->
+        conn.queryInt(
+            """
+            SELECT COUNT(*) FROM (
+                SELECT pr.pack_word_id
+                FROM pack_reviews pr
+                JOIN pack_words pw ON pw.id = pr.pack_word_id
+                WHERE pw.pack_id = ?
+                GROUP BY pr.pack_word_id
+                HAVING MIN(pr.reviewed_at) >= ?
+            )
+            """.trimIndent(),
+            listOf(packId, sinceMillis)
+        )
+    }
+
     // --- Helpers ---
 
     private data class NormalizedWord(
@@ -818,7 +843,11 @@ class IosDatabase(
         name = getText(1),
         srcLang = getText(2),
         dstLang = getText(3),
-        createdAt = getLong(4)
+        createdAt = getLong(4),
+        examDay = getLong(5),
+        examStartDay = getLong(6),
+        classId = getText(7),
+        uid = getText(8)
     )
 
     private fun SQLiteStatement.toPackWord(): PackWord = PackWord(

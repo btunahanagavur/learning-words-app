@@ -18,7 +18,8 @@ class PackStudySource(
     override suspend fun getAllWordsOnce(): List<WordEntry> =
         packRepository.getPackWordsOnce(packId).map { it.toWordEntry() }
 
-    override suspend fun countIntroducedToday(now: Long): Int = 0
+    override suspend fun countIntroducedToday(now: Long): Int =
+        packRepository.countPackWordsIntroducedToday(packId, now)
 
     override suspend fun applyReview(entry: WordEntry, grade: Srs.Grade): WordEntry =
         packRepository.applyPackReview(

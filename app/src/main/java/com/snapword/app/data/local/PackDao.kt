@@ -94,4 +94,20 @@ interface PackDao {
 
     @Query("SELECT COUNT(*) FROM pack_reviews WHERE pack_word_id = :packWordId AND reviewed_at = :reviewedAt")
     suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int
+
+    @Query("UPDATE packs SET exam_day = :examDay, exam_start_day = :examStartDay WHERE id = :packId")
+    suspend fun updatePackExam(packId: Long, examDay: Long, examStartDay: Long)
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM (
+            SELECT pr.pack_word_id FROM pack_reviews pr
+            JOIN pack_words pw ON pw.id = pr.pack_word_id
+            WHERE pw.pack_id = :packId
+            GROUP BY pr.pack_word_id
+            HAVING MIN(pr.reviewed_at) >= :since
+        )
+        """
+    )
+    suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int
 }

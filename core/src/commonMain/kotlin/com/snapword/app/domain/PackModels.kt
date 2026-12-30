@@ -76,5 +76,9 @@ data class PackSummary(
     val studiedCount: Int,
     val learnedCount: Int,
     val dueCount: Int,
-    val unseenCount: Int
+    val unseenCount: Int,
+    val examPlan: com.snapword.app.domain.study.ExamPlan? = null,
+    val dueReviewsCount: Int = 0,
+    val newTodayCount: Int = unseenCount,
+    val introducedTodayCount: Int = 0
 )

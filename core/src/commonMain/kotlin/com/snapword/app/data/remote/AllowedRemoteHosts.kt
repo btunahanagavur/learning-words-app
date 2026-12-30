@@ -15,6 +15,13 @@ object AllowedRemoteHosts {
         FREE_DICTIONARY_HOST
     )
 
+    val PACK_DOWNLOAD_HOSTS: Set<String> = setOf(
+        "github.com",
+        "raw.githubusercontent.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
+    )
+
     private val LOCAL_TEST_HOSTS: Set<String> = setOf("127.0.0.1", "localhost")
 
     fun validateUrl(

@@ -620,6 +620,7 @@ private fun SnapWordRoot(
                         packRepository = packRepo,
                         wordRepository = repo,
                         offlineDictionary = container.offlineDictionary,
+                        packCatalog = container.packCatalog,
                         prefs = prefs,
                         pendingCreateEntries = pendingPackEntries,
                         onConsumeCreateEntries = { pendingPackEntries = null },

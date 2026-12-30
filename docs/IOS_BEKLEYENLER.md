@@ -22,3 +22,8 @@
    - Defter ekranında "Çıkmayanlar" katlanabilir satırı, Gemini toplu tamamlama ve liste kopyalama.
    - Lookup/Defter ekranlarında `TrLink` ("Türkçedeki ... ile aynı" / yanlış arkadaş uyarısı) satırı.
    - `LookupEvent.Error` altında satır içi "Anlamını yaz" akışı ve `DailySessionController`'a `trLinkLookup` bağlantısı.
+5. **Aşama 4 (Sınav Planı & İmzalı Hazır Paketler):** `IosDatabase.kt` v5 `packs` sütunları (`exam_day`, `exam_start_day`, `class_id`, `uid`), `updatePackExam`, `countPackWordsIntroducedSince` ve `IosPackDownloadTransport.kt` yalnızca derleme uyumluluğu için minimal karşılık olarak eklendi; aşağıdakiler henüz iOS ekranlarına eklenmedi:
+   - Paketler ekranında `ExamPlanner` sınav tarihi seçici, günlük yük tahmini ve özet şeridi.
+   - Hazır Sınav Paketleri kataloğu (`PackCatalogClient`, Ed25519 + SHA-256 doğrulamalı indirme ve ÖSYM feragat metni).
+   - `IosPackDownloadTransport` için gerçek `NSURLSession` yönlendirme/boyut sınırı uygulaması.
+

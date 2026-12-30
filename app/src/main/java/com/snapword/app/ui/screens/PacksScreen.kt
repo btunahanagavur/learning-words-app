@@ -57,7 +57,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapword.app.data.local.AndroidSafetyBackup
 import com.snapword.app.data.local.OfflineDictionary
 import com.snapword.app.data.local.PrefsStore
+import com.snapword.app.data.remote.CatalogExamDate
 import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.PackCatalogClient
+import com.snapword.app.data.remote.PackCatalogIndex
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.design.DesignTokens
@@ -75,6 +78,9 @@ import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordListSplitter
 import com.snapword.app.domain.readAtMost
+import com.snapword.app.domain.study.ExamPlanner
+import com.snapword.app.domain.study.ExamPreset
+import com.snapword.app.platform.nowMillis
 import com.snapword.app.ui.components.VbButton
 import com.snapword.app.ui.components.VbChoicePill
 import com.snapword.app.ui.components.VbDialog
@@ -93,6 +99,7 @@ fun PacksScreen(
     packRepository: PackRepository,
     wordRepository: WordRepository,
     offlineDictionary: OfflineDictionary,
+    packCatalog: PackCatalogClient,
     prefs: PrefsStore,
     pendingCreateEntries: List<WordEntry>?,
     onConsumeCreateEntries: () -> Unit,
@@ -121,6 +128,23 @@ fun PacksScreen(
     var splitterSuggestion by remember { mutableStateOf<List<String>?>(null) }
     var fillingGemini by remember { mutableStateOf(false) }
     var duplicateDialog by remember { mutableStateOf<Pair<Pack, VocaboltFile.PackFile>?>(null) }
+    var showCatalogDialog by remember { mutableStateOf(false) }
+    var catalogLoading by remember { mutableStateOf(false) }
+    var catalogError by remember { mutableStateOf<String?>(null) }
+    var catalogIndex by remember { mutableStateOf<PackCatalogIndex?>(packCatalog.cachedIndex) }
+    var catalogReloadTick by remember { mutableStateOf(0) }
+    var downloadingPackId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(showCatalogDialog, catalogReloadTick) {
+        if (showCatalogDialog && catalogIndex == null && !catalogLoading) {
+            catalogLoading = true
+            catalogError = null
+            runCatching { packCatalog.fetchCatalog() }
+                .onSuccess { catalogIndex = it }
+                .onFailure { catalogError = it.message ?: "Paket listesi yüklenemedi." }
+            catalogLoading = false
+        }
+    }
 
     fun openPreview(name: String, raw: String, targetPackId: Long? = null, checkSplitter: Boolean = true) {
         scope.launch {
@@ -278,10 +302,13 @@ fun PacksScreen(
                             style = MaterialTheme.typography.bodyLarge,
                             color = c.dim
                         )
-                        VbButton(s.packsAdd, primary = true, onClick = {
-                            pasteTargetPackId = null
-                            showAddChooser = true
-                        })
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            VbButton(s.packsReadyDownload, primary = false, onClick = { showCatalogDialog = true })
+                            VbButton(s.packsAdd, primary = true, onClick = {
+                                pasteTargetPackId = null
+                                showAddChooser = true
+                            })
+                        }
                     }
                 }
             } else {
@@ -289,10 +316,18 @@ fun PacksScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
-                    items(summaries, key = { it.pack.id }) { s ->
+                    item(key = "ready_packs_cta") {
+                        VbButton(
+                            text = s.packsReadyDownload,
+                            primary = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = { showCatalogDialog = true }
+                        )
+                    }
+                    items(summaries, key = { it.pack.id }) { summaryItem ->
                         PackSummaryRow(
-                            summary = s,
-                            onClick = { openPackId = s.pack.id }
+                            summary = summaryItem,
+                            onClick = { openPackId = summaryItem.pack.id }
                         )
                     }
                 }
@@ -302,6 +337,7 @@ fun PacksScreen(
                 summary = activeSummary,
                 packRepository = packRepository,
                 wordRepository = wordRepository,
+                cachedExamDates = (catalogIndex ?: packCatalog.cachedIndex)?.examDates.orEmpty(),
                 roundSize = settings.packRoundSize,
                 onRoundSizeChange = { prefs.setPackRoundSize(it) },
                 onBack = { openPackId = null },
@@ -627,6 +663,103 @@ fun PacksScreen(
             }
         }
     }
+
+    if (showCatalogDialog) {
+        VbDialog(
+            title = s.packsReadyTitle,
+            onDismiss = { if (downloadingPackId == null) showCatalogDialog = false },
+            confirmText = s.actionClose,
+            onConfirm = { if (downloadingPackId == null) showCatalogDialog = false }
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Text(s.packsReadyNote, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                Text(s.packsOsymDisclaimer, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                when {
+                    catalogLoading -> {
+                        Text(s.packsLoadingCatalog, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                    }
+                    catalogError != null -> {
+                        Text(catalogError ?: "", style = MaterialTheme.typography.bodySmall, color = c.bad)
+                        VbButton("Tekrar dene", primary = false, onClick = { catalogReloadTick++ })
+                    }
+                    catalogIndex != null -> {
+                        val items = catalogIndex?.packs.orEmpty()
+                        if (items.isEmpty()) {
+                            Text("Listede henüz hazır paket yok.", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(items, key = { it.id }) { item ->
+                                    val exists = summaries.any {
+                                        SearchFold.normalizeKey(it.pack.name) == SearchFold.normalizeKey(item.name)
+                                    }
+                                    val busy = downloadingPackId == item.id
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(c.raised)
+                                            .border(1.dp, c.line, RoundedCornerShape(8.dp))
+                                            .padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(item.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = c.text)
+                                                Text("${item.wordCount} kelime", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                            }
+                                            VbButton(
+                                                text = if (busy) "…" else if (exists) s.packsUpdate else s.packsInstall,
+                                                primary = !exists,
+                                                enabled = downloadingPackId == null,
+                                                onClick = {
+                                                    downloadingPackId = item.id
+                                                    scope.launch {
+                                                        runCatching {
+                                                            val lines = packCatalog.downloadPackLines(item)
+                                                            val existing = packRepository.findPackByName(item.name)
+                                                            if (existing != null) {
+                                                                val (added, updated) = packRepository.updatePackPreservingProgress(existing.id, lines)
+                                                                openPackId = existing.id
+                                                                "Güncellendi: $added yeni, $updated tamamlanan (ilerleme korundu)."
+                                                            } else {
+                                                                val built = withContext(Dispatchers.IO) {
+                                                                    PackTextParser.buildPreview(lines) { offlineDictionary.lookup(it) }
+                                                                }
+                                                                val newId = packRepository.createPackWithPreview(item.name, built.items)
+                                                                openPackId = newId
+                                                                "\"${item.name}\" indirildi (${built.items.size} kelime)."
+                                                            }
+                                                        }.onSuccess { msg ->
+                                                            onShowMessage(msg)
+                                                            showCatalogDialog = false
+                                                        }.onFailure { err ->
+                                                            onShowMessage(err.message ?: "Paket indirilemedi.")
+                                                        }
+                                                        downloadingPackId = null
+                                                    }
+                                                }
+                                            )
+                                        }
+                                        if (item.description.isNotBlank()) {
+                                            Text(item.description, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                        }
+                                        Text(
+                                            item.disclaimer.ifBlank { s.packsOsymDisclaimer },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = c.dim
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -662,7 +795,9 @@ private fun PreviewItemRow(item: PackPreviewItem, onRemove: () -> Unit) {
 @Composable
 private fun PackSummaryRow(summary: PackSummary, onClick: () -> Unit) {
     val c = SnapTheme.colors
+    val s = SnapTheme.strings
     val progress = if (summary.totalCount > 0) summary.learnedCount.toFloat() / summary.totalCount else 0f
+    val plan = summary.examPlan
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -693,6 +828,18 @@ private fun PackSummaryRow(summary: PackSummary, onClick: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = c.dim
         )
+        if (plan != null) {
+            val daysText = s.examDaysLeft.replace("{days}", plan.daysLeft.toString())
+            val todayText = s.examTodaySummary
+                .replace("{new}", summary.newTodayCount.toString())
+                .replace("{due}", summary.dueReviewsCount.toString())
+            val suffix = if (plan.reviewOnly) " · ${s.examReviewPhase}" else ""
+            Text(
+                "$daysText · $todayText$suffix",
+                style = MaterialTheme.typography.labelMedium,
+                color = c.accentText
+            )
+        }
         LinearProgressIndicator(
             progress = { progress },
             color = c.accent,
@@ -708,6 +855,7 @@ private fun PackDetailView(
     summary: PackSummary,
     packRepository: PackRepository,
     wordRepository: WordRepository,
+    cachedExamDates: List<CatalogExamDate>,
     roundSize: Int,
     onRoundSizeChange: (Int) -> Unit,
     onBack: () -> Unit,
@@ -729,6 +877,17 @@ private fun PackDetailView(
     var renameInput by remember { mutableStateOf(summary.pack.name) }
     var resetConfirm by remember { mutableStateOf(false) }
     var deleteConfirm by remember { mutableStateOf(false) }
+    var examDialogOpen by remember { mutableStateOf(false) }
+    var selectedPreset by remember { mutableStateOf(ExamPreset.YDS) }
+    val todayDay = ExamPlanner.epochDayOf(nowMillis())
+    var dateInput by remember { mutableStateOf("") }
+    var avgSecPerAnswer by remember { mutableStateOf<Double?>(null) }
+
+    LaunchedEffect(examDialogOpen, summary.pack.id) {
+        if (examDialogOpen) {
+            avgSecPerAnswer = packRepository.estimateUserSecondsPerAnswer(summary.pack.id)
+        }
+    }
 
     val filtered = remember(words, query) {
         val q = SearchFold.fold(query.trim())
@@ -736,6 +895,7 @@ private fun PackDetailView(
         else words.filter { SearchFold.fold(it.word).contains(q) || SearchFold.fold(it.meaning).contains(q) }
     }
     val hasDueOrNew = summary.dueCount > 0 || summary.unseenCount > 0
+    val plan = summary.examPlan
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -758,6 +918,15 @@ private fun PackDetailView(
                     Icon(VbIcons.MoreHoriz, contentDescription = "Menü", tint = c.text)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(text = { Text(if (plan == null) s.examSetDate else s.examChangeDate) }, onClick = {
+                        menuOpen = false
+                        dateInput = if (summary.pack.examDay > todayDay) {
+                            ExamPlanner.formatIsoDate(summary.pack.examDay)
+                        } else {
+                            ExamPlanner.formatIsoDate(todayDay + 90L)
+                        }
+                        examDialogOpen = true
+                    })
                     DropdownMenuItem(text = { Text(s.packsRename) }, onClick = {
                         menuOpen = false; renameInput = summary.pack.name; renameOpen = true
                     })
@@ -774,6 +943,78 @@ private fun PackDetailView(
                         menuOpen = false; deleteConfirm = true
                     })
                 }
+            }
+        }
+
+        if (plan != null) {
+            val daysText = s.examDaysLeft.replace("{days}", plan.daysLeft.toString())
+            val todayText = s.examTodaySummary
+                .replace("{new}", summary.newTodayCount.toString())
+                .replace("{due}", summary.dueReviewsCount.toString())
+            val phaseSuffix = if (plan.reviewOnly) " · ${s.examReviewPhase}" else ""
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(c.raised)
+                    .border(1.dp, c.line, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${ExamPlanner.formatDisplayDate(summary.pack.examDay)} · $daysText · $todayText$phaseSuffix",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = c.accentText,
+                        modifier = Modifier.weight(1f)
+                    )
+                    VbTextButton(s.examChangeDate, accent = true, onClick = {
+                        dateInput = ExamPlanner.formatIsoDate(summary.pack.examDay)
+                        examDialogOpen = true
+                    })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${summary.studiedCount}/${summary.totalCount} çalışıldı · ${summary.learnedCount} öğrenildi",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim,
+                        modifier = Modifier.weight(1f)
+                    )
+                    VbTextButton(s.examClearDate, onClick = {
+                        scope.launch { packRepository.setPackExamDate(summary.pack.id, 0L) }
+                    })
+                }
+                if (plan.wordsLeftOut > 0) {
+                    Text(
+                        s.examWordsLeftOut.replace("{count}", plan.wordsLeftOut.toString()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.bad
+                    )
+                }
+                if (summary.dueReviewsCount + summary.newTodayCount > ExamPlanner.SPLIT_LOAD_THRESHOLD) {
+                    Text(
+                        s.examSplitNotice,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "${summary.studiedCount}/${summary.totalCount} çalışıldı · ${summary.learnedCount} öğrenildi",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim
+                )
+                Spacer(Modifier.weight(1f))
+                VbTextButton(s.examSetDate, accent = true, onClick = {
+                    dateInput = ExamPlanner.formatIsoDate(todayDay + 90L)
+                    examDialogOpen = true
+                })
             }
         }
 
@@ -914,6 +1155,114 @@ private fun PackDetailView(
             }
         ) {
             Text("\"${summary.pack.name}\" paketi kalıcı olarak silinecek. Defterindeki kelimeler etkilenmez.", color = c.dim)
+        }
+    }
+
+    if (examDialogOpen) {
+        val parsedDay = ExamPlanner.parseIsoDateEpochDay(dateInput)
+        val validDay = parsedDay != null && parsedDay > todayDay
+        val previewPlan = if (validDay) {
+            ExamPlanner.plan(summary.unseenCount, todayDay, parsedDay!!)
+        } else null
+        val load = if (previewPlan != null) {
+            ExamPlanner.estimateLoad(summary.unseenCount, summary.dueReviewsCount, previewPlan, avgSecPerAnswer)
+        } else null
+        val suggestedDates = if (selectedPreset != ExamPreset.CUSTOM) {
+            cachedExamDates.filter { it.exam.equals(selectedPreset.key, ignoreCase = true) }
+        } else emptyList()
+
+        VbDialog(
+            title = if (plan == null) s.examSetDate else s.examChangeDate,
+            onDismiss = { examDialogOpen = false },
+            confirmText = s.actionSave,
+            onConfirm = {
+                if (!validDay) {
+                    onShowMessage(s.examInvalidDate)
+                    return@VbDialog
+                }
+                val chosenDay = parsedDay!!
+                examDialogOpen = false
+                scope.launch {
+                    packRepository.setPackExamDate(summary.pack.id, chosenDay)
+                    onShowMessage("Sınav tarihi kaydedildi.")
+                }
+            }
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ExamPreset.entries.forEach { preset ->
+                        VbChoicePill(
+                            text = preset.label,
+                            selected = selectedPreset == preset,
+                            onClick = { selectedPreset = preset }
+                        )
+                    }
+                }
+                if (suggestedDates.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        suggestedDates.forEach { ed ->
+                            VbChoicePill(
+                                text = "${ed.label} (${ed.date})",
+                                selected = dateInput.trim() == ed.date,
+                                onClick = { dateInput = ed.date }
+                            )
+                        }
+                    }
+                    Text(s.examOsymCheck, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(30L, 60L, 90L, 180L).forEach { offset ->
+                        val iso = ExamPlanner.formatIsoDate(todayDay + offset)
+                        VbChoicePill(
+                            text = "+${offset}g",
+                            selected = dateInput.trim() == iso,
+                            onClick = { dateInput = iso }
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = dateInput,
+                    onValueChange = { dateInput = it },
+                    label = { Text(s.examDateLabel) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (validDay && load != null) {
+                    val previewText = s.examLoadPreview
+                        .replace("{new}", load.newPerDay.toString())
+                        .replace("{answers}", load.estimatedAnswers.toString())
+                        .replace("{min}", load.minMinutes.toString())
+                        .replace("{max}", load.maxMinutes.toString())
+                    Text(previewText, style = MaterialTheme.typography.bodySmall, color = c.text)
+                    if (load.wordsLeftOut > 0) {
+                        Text(
+                            s.examWordsLeftOut.replace("{count}", load.wordsLeftOut.toString()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.bad
+                        )
+                    }
+                    if (load.shouldSplit) {
+                        Text(s.examSplitNotice, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                    }
+                } else {
+                    Text(s.examInvalidDate, style = MaterialTheme.typography.bodySmall, color = c.bad)
+                }
+                if (plan != null) {
+                    VbTextButton(s.examClearDate, onClick = {
+                        examDialogOpen = false
+                        scope.launch { packRepository.setPackExamDate(summary.pack.id, 0L) }
+                    })
+                }
+            }
         }
     }
 }

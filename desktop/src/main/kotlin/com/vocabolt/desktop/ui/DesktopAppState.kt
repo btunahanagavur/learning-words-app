@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.PackCatalogClient
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
@@ -78,6 +79,7 @@ class DesktopAppState(
     val store = SqliteWordStore(paths.dbFile)
     val dictionary = DesktopOfflineDictionary(paths.dictDir)
     val packRepository = PackRepository(store = store, txRunner = store)
+    val packCatalog = PackCatalogClient()
     val repository = WordRepository(
         store = store,
         txRunner = store,

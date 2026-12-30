@@ -157,4 +157,37 @@ abstract class PackStoreContractTest {
         assertEquals(19, ws.observeDueCount(now).first())
         assertEquals(0, ws.observeLearnedCount().first())
     }
+
+    @Test
+    fun examDateUpdateAndCountIntroducedSinceWorkAcrossStores() = runBlocking {
+        val ps = pair.packStore
+        val dayMs = 86_400_000L
+        val todayStart = 1_700_000_000_000L
+        val packId = ps.insertPack(Pack(name = "YDS Test", createdAt = todayStart - dayMs))
+        val wToday = ps.insertPackWord(
+            PackWord(packId = packId, position = 0, word = "alpha", wordKey = "alpha", meaning = "alfa")
+        )
+        val wYesterday = ps.insertPackWord(
+            PackWord(packId = packId, position = 1, word = "beta", wordKey = "beta", meaning = "beta")
+        )
+
+        ps.updatePackExam(packId, examDay = 20_900L, examStartDay = 20_810L)
+        val saved = ps.getPackById(packId)!!
+        assertEquals(20_900L, saved.examDay)
+        assertEquals(20_810L, saved.examStartDay)
+
+        // wYesterday reviewed yesterday and again today -> NOT introduced today
+        ps.insertPackReview(PackReview(packWordId = wYesterday, reviewedAt = todayStart - 3_600_000L, correct = true))
+        ps.insertPackReview(PackReview(packWordId = wYesterday, reviewedAt = todayStart + 1_000L, correct = true))
+        // wToday reviewed twice today -> counted once
+        ps.insertPackReview(PackReview(packWordId = wToday, reviewedAt = todayStart + 2_000L, correct = false))
+        ps.insertPackReview(PackReview(packWordId = wToday, reviewedAt = todayStart + 3_000L, correct = true))
+
+        assertEquals(1, ps.countPackWordsIntroducedSince(packId, todayStart))
+
+        ps.updatePackExam(packId, examDay = 0L, examStartDay = 0L)
+        val cleared = ps.getPackById(packId)!!
+        assertEquals(0L, cleared.examDay)
+        assertEquals(0L, cleared.examStartDay)
+    }
 }

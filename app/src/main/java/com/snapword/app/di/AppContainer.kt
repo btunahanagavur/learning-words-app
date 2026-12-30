@@ -9,6 +9,7 @@ import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.local.SecretStore
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.data.remote.AndroidMlKitTranslator
+import com.snapword.app.data.remote.PackCatalogClient
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
@@ -38,6 +39,7 @@ class AppContainer(context: Context) {
     val packRepository: PackRepository by lazy {
         PackRepository(store = packStore, txRunner = txRunner)
     }
+    val packCatalog: PackCatalogClient by lazy { PackCatalogClient() }
     val repository: WordRepository by lazy {
         WordRepository(
             store = RoomWordStore(database.wordDao()),
