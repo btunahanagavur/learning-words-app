@@ -256,7 +256,7 @@ class IosDatabase(
         conn.queryInt(
             """
             SELECT COUNT(*) FROM (
-                SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' GROUP BY word_id
+                SELECT MIN(reviewed_at) AS first_at FROM reviews WHERE kind = 'review' AND undone = 0 GROUP BY word_id
             ) WHERE first_at >= ?
             """.trimIndent(),
             listOf(since)
@@ -282,6 +282,7 @@ class IosDatabase(
                    COUNT(*) AS total,
                    SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correct
             FROM reviews
+            WHERE undone = 0
             GROUP BY day
             ORDER BY day DESC
             """.trimIndent()
@@ -435,7 +436,7 @@ class IosDatabase(
     }
 
     override suspend fun getAllReviewsOnce(): List<ReviewRecord> = withDb { conn ->
-        conn.queryList("SELECT id, word_id, reviewed_at, correct, kind, grade, prev_interval, ease FROM reviews ORDER BY reviewed_at ASC") { s ->
+        conn.queryList("SELECT id, word_id, reviewed_at, correct, kind, grade, prev_interval, ease, undone FROM reviews ORDER BY reviewed_at ASC") { s ->
             ReviewRecord(
                 id = s.getLong(0),
                 wordId = s.getLong(1),
@@ -444,7 +445,8 @@ class IosDatabase(
                 kind = s.getText(4),
                 grade = s.getText(5),
                 prevInterval = s.getLong(6).toInt(),
-                ease = s.getDouble(7)
+                ease = s.getDouble(7),
+                undone = s.getLong(8) != 0L
             )
         }
     }
@@ -458,7 +460,7 @@ class IosDatabase(
 
     override suspend fun insertReview(review: ReviewRecord): Long = withDb(isWrite = true) { conn ->
         conn.execUpdate(
-            "INSERT INTO reviews (word_id, reviewed_at, correct, kind, grade, prev_interval, ease) VALUES (?,?,?,?,?,?,?)",
+            "INSERT INTO reviews (word_id, reviewed_at, correct, kind, grade, prev_interval, ease, undone) VALUES (?,?,?,?,?,?,?,?)",
             listOf(
                 review.wordId,
                 review.reviewedAt,
@@ -466,7 +468,8 @@ class IosDatabase(
                 review.kind,
                 review.grade,
                 review.prevInterval.toLong(),
-                review.ease
+                review.ease,
+                if (review.undone) 1L else 0L
             )
         )
         conn.lastInsertRowId()
