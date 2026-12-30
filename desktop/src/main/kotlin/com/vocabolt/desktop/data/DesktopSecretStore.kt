@@ -34,13 +34,17 @@ object MemoryOnlyCipher : SecretCipher {
 class DesktopSecretStore(
     private val secretFile: File,
     private val cipher: SecretCipher = defaultCipher(),
-    private val driveRefreshFile: File = File(secretFile.parentFile ?: File("."), "drive_refresh.bin")
+    private val driveRefreshFile: File = File(secretFile.parentFile ?: File("."), "drive_refresh.bin"),
+    private val aiProxyRefreshFile: File = File(secretFile.parentFile ?: File("."), "ai_proxy_refresh.bin")
 ) {
     @Volatile
     private var memoryKey: String = ""
 
     @Volatile
     private var memoryDriveRefresh: String = ""
+
+    @Volatile
+    private var memoryAiProxyRefresh: String = ""
 
     @Volatile
     private var decryptError: Boolean = false
@@ -96,6 +100,27 @@ class DesktopSecretStore(
         val clean = token.trim()
         memoryDriveRefresh = clean
         return writeSecret(driveRefreshFile, clean)
+    }
+
+    fun hasAiProxyRefreshToken(): Boolean {
+        if (memoryAiProxyRefresh.isNotBlank()) return true
+        return cipher.persistent && aiProxyRefreshFile.exists() && aiProxyRefreshFile.length() > 0L
+    }
+
+    fun getAiProxyRefreshToken(): String {
+        if (memoryAiProxyRefresh.isNotBlank()) return memoryAiProxyRefresh
+        if (!cipher.persistent || !aiProxyRefreshFile.exists() || aiProxyRefreshFile.length() == 0L) return ""
+        return runCatching {
+            val plain = cipher.unprotect(aiProxyRefreshFile.readBytes()).toString(Charsets.UTF_8)
+            memoryAiProxyRefresh = plain
+            plain
+        }.getOrDefault("")
+    }
+
+    fun setAiProxyRefreshToken(token: String): Boolean {
+        val clean = token.trim()
+        memoryAiProxyRefresh = clean
+        return writeSecret(aiProxyRefreshFile, clean)
     }
 
     private fun writeSecret(target: File, clean: String): Boolean {

@@ -8,6 +8,7 @@ class DesktopPaths(val rootDir: File = defaultRootDir()) {
     val settingsFile: File get() = File(rootDir, "settings.json")
     val secretFile: File get() = File(rootDir, "secret.bin")
     val driveRefreshFile: File get() = File(rootDir, "drive_refresh.bin")
+    val aiProxyRefreshFile: File get() = File(rootDir, "ai_proxy_refresh.bin")
     val crashLogFile: File get() = File(rootDir, "last_crash.txt")
     val safetyBackupDir: File get() = File(rootDir, "safety-backups")
     val lockFile: File get() = File(rootDir, "instance.lock")

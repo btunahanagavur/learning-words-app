@@ -1,39 +1,41 @@
-# VocaBolt — Durum Özeti (Aşama 9 + iOS v1.1.0 Eşitleme)
+# VocaBolt — Durum Özeti (v1.2.0 / Android v5.2 Eşitleme)
 
-- **Dal:** `ios-catchup` (taban: `stage-9-release-prep` / `2a841bb`)
-- **Sürümler:** Android `5.1` (`com.vocabolt.app`), Windows `1.1.0` (`pc-v1.1.0` yayınlanacak), iOS **`1.1.0`** (`com.vocabolt.ios`, build `2`, `ios-v1.1.0` imzasız IPA yayınlanacak)
-- **Kapsam:** Aşama 1–9 + **iOS v1.1.0 eşitleme** (`GzipCodec.ios.kt` gerçek `platform.zlib`, sertleştirilmiş `IosHttpTransport` & `IosPackDownloadTransport`, tam v5 `IosDatabase`, tüm Aşama 1–9 Compose ekranları, TR/EN/DE `today_*` yerelleştirme). `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS` ve `app/schemas/` korundu; `targetSdk = 35`; `CAMERA` izni yok.
+- **Dal:** `parity-v1.2` (taban: `main` / `2cef777`)
+- **Sürümler:** Android **`5.2`** (`com.vocabolt.app`), Windows **`1.2.0`** (`pc-v1.2.0`), iOS **`1.2.0`** (`com.vocabolt.ios`, build `3`, `ios-v1.2.0` imzasız IPA)
+- **Korunan Kurallar:** `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS`, `app/schemas/`, `targetSdk = 35`, Android `CAMERA` izni yok, `app/build.gradle.kts` imzasız release engeli, `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"`.
 
-## Aşama 9'da Yapılanlar
-- **9.1 Sunucu (`sunucu/`):** `worker.js` (RS256 JWKS doğrulama, `mixed` ≤400 / `sentence` ≤1000, atomik D1 `DAILY_LIMIT`/`TOTAL_LIMIT`, `GET /config` acil kapatma anahtarları, `scheduled()` >2 gün temizlik, metin/anahtar loglanmaz), `schema.sql`, `wrangler.toml`, `README.md`, `worker.test.mjs` (`node --test`: **4/4**).
-- **9.2 İstemci Yönlendirme (`AiGateway`):** Kendi Gemini anahtarı → anahtarsız AI aracı (`Authorization: Bearer`, `SensitiveText` engeli) → ücretsiz çeviri / çevrimdışı öneri sırası. `AllowedRemoteHosts.validateProxyUrl` eklendi; `ALLOWED_HOSTS` değişmedi. `ProxyTransport.jvm.kt` / `ProxyTransport.ios.kt`.
-- **9.3 `AppStrings` & UI:** `tools/gen_i18n.py` JVM 255 parametre sınırını aşmamak için `interface AppStrings` + `object` kataloğuna geçirildi (8 yeni TR/EN/DE anahtarı). Android ve Windows Ayarlar'a bağımsız `aiProxyEnabled` anahtarı (ilk kullanım onay diyaloğuyla), açık kaynak lisansları (`OpenSourceLicenses.kt`) ve gizlilik özeti pencereleri eklendi.
-- **9.4 Belgeler & Paketleme:** `SECURITY.md`, `docs/GIZLILIK_VE_KVKK.md`, `docs/MAGAZA_YAYIN_KONTROL.md`. `desktop/build.gradle.kts` `modules(...)` içine `jdk.httpserver`, `desktop/proguard-rules.pro` ve `app/proguard-rules.pro` içine ZXing/widget/popup kuralları eklendi.
+## Bu Sürümde Tamamlananlar
+- **`:core` Altyapısı:**
+  - `AiProxyConfigCache` (15 dk TTL uzak kapatma anahtarı önbelleği) ve `MixedWriter` `remoteConfigProvider` kontrolü.
+  - Saf KMP `OAuthModels.kt` (`OAuthTokenPayload`, `OAuthHelper`: `base64UrlNoPadding`, `percentEncode`, `percentDecode`, `parseQueryParams`, `reversedIosClientScheme`).
+  - `core/src/iosMain/.../IosDriveAppDataClient.kt` (`DRIVE_SYNC_HOSTS` doğrulama, 20 MB sınır, `NSMutableData` multipart, `Date` başlığı).
+- **Aşama 9 Anahtarsız AI Aracısı Bağlantısı (Android, Windows, iOS):**
+  - Android (`app/`): `BuildConfig.AI_PROXY_URL` / `AI_PROXY_WEB_CLIENT_ID` (env'den opsiyonel), `SecretStore` ayrı şifreli ID token, `AndroidAiProxyAuth` (Drive'dan bağımsız), `AppContainer` + `AndroidTranslationPipeline` bağlantısı, Ayarlar HTTPS URL + Google kimlik giriş/çıkış arayüzü.
+  - Windows (`desktop/`): DPAPI `ai_proxy_refresh.bin`, `DesktopAiProxyAuth` (`openid` loopback PKCE S256, Drive'dan bağımsız), `DesktopAppState` bağlantısı, Ayarlar HTTPS URL + Google giriş/çıkış arayüzü.
+  - iOS (`ui/`): `IosDriveAuth` (`openid` ayrı Keychain hesabı), `IosAppController` + `SettingsScreen` bağlantısı.
+- **Aşama 7 AI Mini Hikâye Eşitlemesi (Windows & iOS):**
+  - Windows `StoryDesktopScreen.kt` + `TodayDesktopScreen.kt` girişi + `storyActive` yönetimi.
+  - iOS `StorySheet.kt` + `TodayScreen.kt` girişi + `recentStoryPlanKeys` kalıcılığı.
+- **iOS Yerel Eşitleme (`v1.2.0`, build `3`):**
+  - Çoklu hesap Keychain (`IosSecretStore`), Google Drive `appDataFolder` eşitleme (`IosDriveAuth` + `IosSyncService` + Ayarlar UI/guard pencereleri).
+  - Canlı kamera QR okuyucu (`IosQrScanner`, `NSCameraUsageDescription`, simülatörde/izin reddinde yapıştırma yedeği).
+  - `1080×1350` paylaşım kartı PNG çizici (`IosShareCardRenderer` + `StatsScreen` paylaşım penceresi).
+  - `LookupSheet` `RecallGate` ilk gösterim ipucu ve `PacksScreen` özel sınav tarihi + yük tahmini + öğretmen sınıf araçları.
 
-## Boyut Ölçümleri
-| Çıktı | Aşama 8 | Aşama 9 |
-|---|---|---|
-| Sözlük (`snapword_dict.db.bin`) | `4.681.501` bayt (v4) | `4.681.501` bayt (v4, değişmedi) |
-| Android Debug APK | `92.620.859` bayt (`88,33 MiB`) | **`92.620.859` bayt (`88,33 MiB`)** |
-| Android `CAMERA` izni | yok | **yok** |
-| Windows paketli EXE | CI'da ölçülecek | CI'da ölçülecek |
-
-## Geçen Doğrulamalar
-- `node --test sunucu/worker.test.mjs` → **4/4 geçti**
+## Doğrulanan Test & Boyut Sonuçları
 - `python3 tools/gen_i18n.py --check` → OK
-- `python3 tools/dict_coverage.py` → `56527` kayıt, top-5k `4757/5000 (%95,14)`, CSV `2459/2459` OK
-- `:core:jvmTest` → **28 suite, 123 test**, 0 hata (`Stage9AiGatewayTest` dahil)
+- `python3 tools/dict_coverage.py` → `56527` kayıt, top-5k `4757/5000 (95.14%)`, CSV `2459/2459` OK
+- `node --test sunucu/worker.test.mjs` → **4/4 geçti**
+- `:core:jvmTest` → **28 suite, 126 test**, 0 hata (`AiProxyConfigCache`, `MixedWriter` kill-switch/own-key, `OAuthHelper` testleri dahil)
 - `:app:testDebugUnitTest` → **15 suite, 103 test**, 0 hata
 - `:app:lintDebug` → 0 hata
-- `:app:assembleDebug` → OK (`88,33 MiB`)
+- `:app:assembleDebug` → OK (`83,104,728` bayt)
 - `:desktop:test` → **15 suite, 49 test**, 0 hata
 - `:desktop:run --args="--smoke-test"` → `SMOKE_TEST_OK`
-- Gizli kalıp taraması (yeni dosyalar) → temiz
+- iOS CI (`ios.yml`) → `parity-v1.2` üzerinde çalıştırılacak (`IosParityTest` dahil).
 
-## Nasıl Denenir (3 Adım)
-1. `node --test sunucu/worker.test.mjs` ile aracı Worker doğrulamalarını çalıştır; yayına alacaksan `sunucu/README.md` adımlarıyla Cloudflare D1 + `wrangler deploy` yap.
-2. Android veya Windows'ta Ayarlar → **Anahtarsız AI aracı** anahtarını açıp ilk kullanım onay metnini gör; kendi Gemini anahtarın kayıtlıysa her zaman doğrudan kendi anahtarın kullanılır.
-3. Ayarlar → **Açık kaynak lisansları** ve **Gizlilik özeti** pencerelerini kontrol et.
-
-## Denenmeyenler
-- Canlı Cloudflare Worker dağıtımı, gerçek Google ID token ile uçtan uca proxy çağrısı, imzalı Android release APK (GitHub `release` ortamında 5 signing secret henüz tanımlı değil).
+## Dışarıdan Beklenen / Kapsam Dışı
+- **İmzalı Android Release APK (`android-v5.2.0`):** GitHub `release` ortamında 5 signing secret kullanıcı tarafından eklenmeli.
+- **iOS WidgetKit:** İmzalı Apple Developer hesabı ve App Groups provizyonu gerektirir.
+- **Canlı Aracı & OAuth:** Cloudflare Worker dağıtımı ve Google OAuth istemci kimlikleri kullanıcı ortamında yapılandırılmalıdır.
+- **Aşama 10:** Onay bekleyen fikirler (Düello, kulaklık, en verimli saat, canlı sınıf) uygulanmadı.

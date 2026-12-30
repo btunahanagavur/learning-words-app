@@ -140,6 +140,7 @@ fun PacksScreen(
                 onOpenFile = { host.pickImportFile() },
                 onOpenCatalog = { catalogOpen = true },
                 onOpenQrPaste = { qrPasteOpen = true },
+                onScanQrCamera = { host.scanQrWithCamera(targetPackId = null) },
                 modifier = Modifier.weight(0.42f)
             )
             Box(modifier = Modifier.width(1.dp).fillMaxSize().background(VocaTheme.colors.line))
@@ -192,6 +193,7 @@ fun PacksScreen(
                 onOpenFile = { host.pickImportFile() },
                 onOpenCatalog = { catalogOpen = true },
                 onOpenQrPaste = { qrPasteOpen = true },
+                onScanQrCamera = { host.scanQrWithCamera(targetPackId = null) },
                 modifier = modifier.fillMaxSize()
             )
         }
@@ -234,6 +236,7 @@ private fun PackListPane(
     onOpenFile: () -> Unit,
     onOpenCatalog: () -> Unit,
     onOpenQrPaste: () -> Unit,
+    onScanQrCamera: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = VocaTheme.colors
@@ -259,6 +262,7 @@ private fun PackListPane(
         ) {
             VbSecondaryButton(text = s.packsReadyDownload, onClick = onOpenCatalog)
             VbSecondaryButton(text = s.classAddByQr, onClick = onOpenQrPaste)
+            VbSecondaryButton(text = s.classScanCamera, onClick = onScanQrCamera)
         }
 
         if (summaries.isEmpty()) {
@@ -443,6 +447,10 @@ private fun PackDetailPane(
                 startDay = summary.pack.examStartDay.takeIf { it > 0L } ?: todayEpoch
             )
         } else null
+        val examLoad = remember(examPlan, summary.unseenCount, summary.dueCount) {
+            examPlan?.let { ExamPlanner.estimateLoad(summary.unseenCount, summary.dueCount, it) }
+        }
+        var customDateOpen by remember { mutableStateOf(false) }
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(10.dp),
@@ -452,16 +460,40 @@ private fun PackDetailPane(
             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = if (examPlan != null) {
-                        s.examDaysLeft.replace("{days}", examPlan.daysLeft.toString()) + " · " +
+                        val base = s.examDaysLeft.replace("{days}", examPlan.daysLeft.toString()) + " · " +
                             s.examTodaySummary
                                 .replace("{new}", examPlan.newPerDay.toString())
                                 .replace("{due}", summary.dueCount.toString())
+                        if (examPlan.reviewOnly) "$base · ${s.examReviewPhase}" else base
                     } else {
                         s.examSetDate
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = if (examPlan != null) c.accentText else c.dim
                 )
+                if (examLoad != null) {
+                    Text(
+                        text = s.examLoadPreview
+                            .replace("{new}", examLoad.newPerDay.toString())
+                            .replace("{answers}", examLoad.estimatedAnswers.toString())
+                            .replace("{min}", examLoad.minMinutes.toString())
+                            .replace("{max}", examLoad.maxMinutes.toString()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim
+                    )
+                    if (examLoad.wordsLeftOut > 0) {
+                        Text(
+                            text = s.examWordsLeftOut.replace("{count}", examLoad.wordsLeftOut.toString()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.bad
+                        )
+                    }
+                    Text(
+                        text = s.examOsymCheck,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.dim
+                    )
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -473,6 +505,11 @@ private fun PackDetailPane(
                             onClick = { host.setPackExamDate(summary.pack.id, todayEpoch + offset) }
                         )
                     }
+                    VbChoicePill(
+                        text = if (summary.pack.examDay > 0L) s.examChangeDate else s.examDateLabel.substringBefore(" "),
+                        selected = false,
+                        onClick = { customDateOpen = true }
+                    )
                     if (summary.pack.examDay > 0L) {
                         VbChoicePill(
                             text = s.examClearDate,
@@ -484,15 +521,71 @@ private fun PackDetailPane(
             }
         }
 
+        if (customDateOpen) {
+            var dateInput by remember {
+                mutableStateOf(
+                    if (summary.pack.examDay > 0L) ExamPlanner.formatIsoDate(summary.pack.examDay) else ""
+                )
+            }
+            var dateError by remember { mutableStateOf<String?>(null) }
+            AlertDialog(
+                onDismissRequest = { customDateOpen = false },
+                containerColor = c.panel,
+                title = { Text(s.examSetDate, color = c.text) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = dateInput,
+                            onValueChange = {
+                                dateInput = it
+                                dateError = null
+                            },
+                            label = { Text(s.examDateLabel) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = c.accent,
+                                unfocusedBorderColor = c.line,
+                                focusedTextColor = c.text,
+                                unfocusedTextColor = c.text
+                            )
+                        )
+                        dateError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.bad) }
+                        Text(s.examOsymCheck, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                    }
+                },
+                dismissButton = { VbTextButton(text = s.actionCancel, onClick = { customDateOpen = false }) },
+                confirmButton = {
+                    VbPrimaryButton(
+                        text = s.actionSave,
+                        onClick = {
+                            val parsed = ExamPlanner.parseIsoDateEpochDay(dateInput)
+                            if (parsed == null || parsed <= todayEpoch) {
+                                dateError = s.examInvalidDate
+                            } else {
+                                host.setPackExamDate(summary.pack.id, parsed)
+                                customDateOpen = false
+                            }
+                        }
+                    )
+                }
+            )
+        }
+
         val qrScope = rememberCoroutineScope()
         var qrPayloads by remember { mutableStateOf<List<String>?>(null) }
         var qrDialogTitle by remember { mutableStateOf("") }
         var collectResultOpen by remember { mutableStateOf(false) }
         var studentNumOpen by remember { mutableStateOf(false) }
+        var deleteClassConfirm by remember { mutableStateOf(false) }
         val classId = summary.pack.classId
         val classResults by remember(classId) {
             if (classId.isNotBlank()) host.observeClassResults(classId) else kotlinx.coroutines.flow.flowOf(emptyList())
         }.collectAsState(initial = emptyList())
+
+        if (settings.teacherMode && classId.isNotBlank() && ClassroomHelper.isClassStale(summary.pack, classResults, now)) {
+            VbBanner(text = s.classStaleNotice, dotColor = c.accent)
+        }
 
         if (settings.teacherMode || classId.isNotBlank()) {
             FlowRow(
@@ -520,6 +613,11 @@ private fun PackDetailPane(
                         text = s.classCollectResults,
                         onClick = { collectResultOpen = true }
                     )
+                    VbTextButton(
+                        text = s.classDelete,
+                        destructive = true,
+                        onClick = { deleteClassConfirm = true }
+                    )
                 }
                 if (classId.isNotBlank()) {
                     VbSecondaryButton(
@@ -543,7 +641,7 @@ private fun PackDetailPane(
                     color = c.panel,
                     border = BorderStroke(1.dp, c.line)
                 ) {
-                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = "${s.classReportTitle}: ${report.students} öğrenci · %${report.averagePercent}",
                             style = MaterialTheme.typography.labelLarge,
@@ -555,10 +653,38 @@ private fun PackDetailPane(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.dim
                             )
+                            val hardestWords = remember(words, report) { ClassroomHelper.hardestPackWords(words, report) }
+                            if (hardestWords.isNotEmpty()) {
+                                VbSecondaryButton(
+                                    text = s.classMakePackFromHardest,
+                                    onClick = { host.createPackFromHardest(summary.pack.name, hardestWords) }
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
+
+        if (deleteClassConfirm) {
+            AlertDialog(
+                onDismissRequest = { deleteClassConfirm = false },
+                containerColor = c.panel,
+                title = { Text(s.classDelete, color = c.text) },
+                text = { Text("\"${summary.pack.name}\" sınıfı ve tüm sonuç kayıtları silinsin mi?", color = c.dim) },
+                dismissButton = { VbTextButton(text = s.actionCancel, onClick = { deleteClassConfirm = false }) },
+                confirmButton = {
+                    VbTextButton(
+                        text = s.actionDelete,
+                        destructive = true,
+                        onClick = {
+                            deleteClassConfirm = false
+                            host.deleteClassPack(summary.pack.id)
+                            onBack()
+                        }
+                    )
+                }
+            )
         }
 
         qrPayloads?.let { list ->
@@ -1134,6 +1260,15 @@ private fun QrPasteDialog(
                         focusedTextColor = c.text,
                         unfocusedTextColor = c.text
                     )
+                )
+                VbSecondaryButton(
+                    text = s.classScanCamera,
+                    onClick = {
+                        host.scanQrWithCamera(targetPackId = targetPackId) { code ->
+                            raw = code
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
                 VbSecondaryButton(
                     text = s.todayPasteTranslate.substringBefore(" "),

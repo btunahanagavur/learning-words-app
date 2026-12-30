@@ -15,25 +15,35 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.snapword.app.domain.ShareCardType
 import com.snapword.app.domain.WordStatus
 import com.snapword.app.domain.study.LearningReport
 import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbChoicePill
 import com.vocabolt.ui.components.VbPrimaryButton
+import com.vocabolt.ui.components.VbSecondaryButton
 import com.vocabolt.ui.components.VbSectionCard
 import com.vocabolt.ui.components.VbSevenDayChart
 import com.vocabolt.ui.components.VbStatus
+import com.vocabolt.ui.components.VbTextButton
 import com.vocabolt.ui.theme.VocaTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -49,6 +59,7 @@ fun StatsScreen(
     val report by host.learningReport.collectAsState()
     val badges by host.badges.collectAsState()
     val topField by host.topField.collectAsState()
+    var shareOpen by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -57,6 +68,11 @@ fun StatsScreen(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        VbSecondaryButton(
+            text = s.shareAchievement,
+            onClick = { shareOpen = true },
+            modifier = Modifier.fillMaxWidth()
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -243,6 +259,67 @@ fun StatsScreen(
                 }
             }
         }
+    }
+
+    if (shareOpen) {
+        var cardType by remember { mutableStateOf(ShareCardType.WEEKLY) }
+        var includeWords by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { shareOpen = false },
+            containerColor = c.panel,
+            title = { Text(s.shareAchievement, color = c.text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(
+                            ShareCardType.BADGE to s.shareTypeBadge,
+                            ShareCardType.WEEKLY to s.shareTypeWeekly,
+                            ShareCardType.STREAK to s.shareTypeStreak,
+                            ShareCardType.MONTHLY to s.shareTypeMonthly
+                        ).forEach { (type, label) ->
+                            VbChoicePill(
+                                text = label,
+                                selected = cardType == type,
+                                onClick = { cardType = type }
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = s.shareIncludeWords,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.dim,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+                        Switch(
+                            checked = includeWords,
+                            onCheckedChange = { includeWords = it },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = c.onAccent,
+                                checkedTrackColor = c.accent
+                            )
+                        )
+                    }
+                }
+            },
+            dismissButton = { VbTextButton(text = s.actionCancel, onClick = { shareOpen = false }) },
+            confirmButton = {
+                VbPrimaryButton(
+                    text = s.actionShare,
+                    onClick = {
+                        shareOpen = false
+                        host.shareAchievementCard(cardType, includeWords)
+                    }
+                )
+            }
+        )
     }
 }
 

@@ -1,25 +1,26 @@
 # iOS Durum & Bekleyen Yerel Ekstralar
 
-- **Durum:** iOS **v1.1.0** (`com.vocabolt.ios`, build `2`) Aşama 1–9 eşitleme güncellemesiyle `ios-catchup` dalında tamamlandı.
-- **Hedef CI:** GitHub Actions `ios.yml` (`macos-15`, `mode=full`: `:core:iosSimulatorArm64Test`, `:ui:iosSimulatorArm64Test`, `:ui:unpackIosDictionary`, `:ui:linkReleaseFrameworkIosArm64`, `xcodebuild archive` `VocaBolt.ipa`, simülatör `VOCABOLT_IOS_BOOT` ve ekran görüntüsü).
+- **Durum:** iOS **v1.2.0** (`com.vocabolt.ios`, build `3`) `parity-v1.2` dalında tamamlandı.
+- **Hedef CI:** GitHub Actions `ios.yml` (`macos-15`, `mode=full`: `:core:iosSimulatorArm64Test`, `:ui:iosSimulatorArm64Test` (`IosParityTest` dahil), `:ui:unpackIosDictionary`, `:ui:linkReleaseFrameworkIosArm64`, `xcodebuild archive` `VocaBolt.ipa`, simülatör `VOCABOLT_IOS_BOOT` ve ekran görüntüsü).
 - **Korunan Kurallar:**
   - `com.vocabolt.ios`, statik `VocaBoltUi.framework`, Room v5 `IosDatabase`, gitignored `iosApp/iosApp/Resources/snapword_dict.db`.
   - `UIPasteboard` yalnızca kullanıcı açıkça **Yapıştır** düğmesine dokunduğunda okunur.
   - Tüm dış çağrılar `onlineConsentAsked && onlineEnrichment` ve `SensitiveText` kapısından geçer.
 
-## v1.1.0'da Eşitlenenler (Aşama 1–9)
-- **`:core`/`iosMain`:** Gerçek `platform.zlib` `GzipCodec.ios.kt` (RFC 1952 + sınırlı açma), host izin listesi / yönlendirme / 1 MB sınır / `Date` başlıklı `IosHttpTransport.kt`, proxy alan adına kilitli `ProxyTransport.ios.kt`, sınırlı `NSURLSession` `IosPackDownloadTransport.kt`.
-- **Veritabanı & Tercihler:** `IosDatabase.kt` tüm 9 v5 `WordStore` (`lookup_events`, `deleted_words`) metodu; `IosOfflineDictionary.kt` (`lookupTrLink`, `fieldsForWords`, `trapWords`, `examplesForWord`); `IosPrefsStore.kt` (Aşama 1–9 anahtarları); `IosBackupService.kt` (20 MB sınır).
-- **Ekranlar:**
-  - `VocaBoltIosApp.kt`: İlk açılış çevrimiçi izin penceresi.
-  - `TodayScreen.kt`: TR/EN/DE `today_*` yerelleştirme, dondurma hakkı rozeti, `MixedWriteDialog` ("Karışık Yaz"), oturum sonu yeni rozetler.
-  - `LookupSheet.kt`: Etkileşimli `NeedsConsent` düğmeleri, `RecallGate` ("Anlamı göster" / "Biliyordum" / "Unutmuşum" / "Bunu kapat"), `TrLink` ipucu/tuzak uyarısı, hata altında satır içi anlam yazma.
-  - `LibraryScreen.kt`: Katlanabilir "Çıkmayanlar" kartı (kopyalama, Gemini toplu tamamlama, temizleme).
-  - `PacksScreen.kt`: Hazır Paketler kataloğu (Ed25519 + SHA-256), `ExamPlanner` hızlı sınav tarihi önayarları, saf KMP `QrEncoder` Compose `Canvas` QR gösterici/sayfalayıcı, `QR / Kod yapıştır`, öğrenci sonuç QR'ı ve öğretmen sınıf raporu (`ClassQr.report`).
-  - `StatsScreen.kt`: Aşama 7 dondurmalı seri + haftalık/aylık karşılaştırma + 30 günlük ısı haritası + rozetler/`topField`, Aşama 3 `LearningReport` ve zorlanılanları çalışma.
-  - `SettingsScreen.kt`: `recallGateEnabled`, `teacherMode`, `aiProxyEnabled` (ilk kullanım onay diyaloğu), maskeli API anahtarı (`••••XXXX`) + "Anahtarım çalındıysa" yardımı, açık kaynak lisansları ve gizlilik özeti.
+## v1.2.0'da Eşitlenenler & Eklenenler
+- **Google Drive `appDataFolder` Eşitleme:** `core/src/iosMain/.../IosDriveAppDataClient.kt` (`DRIVE_SYNC_HOSTS` doğrulama, 20 MB sınır, `NSMutableData` multipart, `Date` başlığı), çoklu hesap Keychain (`IosSecretStore.kt`), `ASWebAuthenticationSession` + PKCE S256 (`IosDriveAuth.kt` — `drive.appdata` ve `openid` ayrı), `IosSyncService.kt` (güvenlik yedeği, periyodik/oturum sonu eşitleme), Ayarlar ekranında tam Drive kartı ve onay pencereleri.
+- **Anahtarsız AI Aracısı (Aşama 9):** `AiProxyConfigCache` uzak kapatma anahtarı + yapılandırılabilir HTTPS aracı adresi + bağımsız `openid` girişi (`IosAppController.kt` + `SettingsScreen.kt`).
+- **Canlı Kamera QR Okuyucu:** `IosQrScanner.kt` (`AVCaptureSession` + `AVMetadataObjectTypeQRCode`, simülatör/izin reddi durumunda nazik metin/pano yedeği), `Info.plist` `NSCameraUsageDescription`, `PacksScreen.kt` liste + `QrPasteDialog` kamera tarama düğmeleri.
+- **Başarı Paylaşım Kartı (`1080×1350` PNG):** `IosShareCardRenderer.kt` (`CoreGraphics`/`UIKit` + `UIActivityViewController`, varsayılan `includeWords = false`), `StatsScreen.kt` paylaşım penceresi.
+- **AI Mini Hikâye (Aşama 7):** `StorySheet.kt`, `recentStoryPlanKeys` kalıcılığı, 3 anlama sorusu, tür/CEFR seçici, hedef kelime vurgusu ve TTS.
+- **Arayüz İyileştirmeleri:** `LookupSheet.kt` (`RecallGate` ilk gösterim ipucu ve `markRecallGateIntroSeen`), `PacksScreen.kt` (`ExamPlanner` özel tarih girişi, yük tahmini, ÖSYM kontrol uyarısı, `isClassStale` uyarısı, `classMakePackFromHardest`, `classDelete`).
+- **Testler:** `ui/src/iosTest/kotlin/com/vocabolt/ui/IosParityTest.kt` (4 kart türü için PNG imza testi, `IosDriveAppDataClient` host/HTTPS engeli, `IosPrefsStore` kalıcılığı).
 
-## Kalan Platforma Özgü İsteğe Bağlı Ekstralar
-1. **Google Drive iOS OAuth Ekranı:** `GzipCodec.ios.kt` ve `:core` `SyncEngine` hazır; `ASWebAuthenticationSession` + PKCE ve Ayarlar eşitleme ekranı ayrı iOS istemci kimliğiyle eklenecek.
-2. **WidgetKit Uzantısı:** `:core` `WidgetSnapshot` hazır; SwiftUI WidgetKit hedefi imzalı Apple geliştirici hesabı gerektirdiğinden eklenmedi.
-3. **Canlı Kamera QR Okuyucu:** `AVCaptureSession` yerine metin/pano tabanlı `QR / Kod yapıştır` ile çalışır; canlı kamera tarama ileride eklenebilir.
+## v1.1.0'da Eşitlenenler (Aşama 1–9 Temel)
+- `GzipCodec.ios.kt` (gerçek `platform.zlib`), sertleştirilmiş `IosHttpTransport.kt` & `IosPackDownloadTransport.kt`, tam v5 `IosDatabase.kt`, `IosOfflineDictionary.kt`, `IosBackupService.kt` (20 MB sınır), tüm Aşama 1–9 Compose ekranları.
+
+## Kalan Platforma Özgü İsteğe Bağlı Ekstra
+1. **WidgetKit Uzantısı:** `:core` `WidgetSnapshot` hazır; SwiftUI WidgetKit hedefi imzalı Apple geliştirici hesabı ve App Groups provizyonu gerektirdiğinden eklenmedi.
+
+## Yapılandırma Notu
+- `iosApp/iosApp/Info.plist` içindeki `VocaBoltGoogleClientId` (Google Drive ve `openid` OAuth için) ve `VocaBoltAiProxyUrl` (varsayılan HTTPS aracı adresi) anahtarları boş bırakılmıştır; gerçek değerler asla repoya commit edilmemelidir.

@@ -1,7 +1,10 @@
 package com.snapword.app.data.remote
 
 import com.snapword.app.domain.MixedWord
+import com.snapword.app.platform.nowMillis
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -228,3 +231,66 @@ object AiGateway {
         }
     }
 }
+
+/**
+ * Uzak kapatma anahtarını (`GET /config`) belirli bir süre önbellekte tutar.
+ * Anlık çevrimdışı arama yolunda asla çağrılmaz; yalnızca çevrimiçi aracı isteği öncesinde kullanılır.
+ */
+class AiProxyConfigCache(
+    private val ttlMs: Long = DEFAULT_TTL_MS,
+    private val clock: () -> Long = { nowMillis() },
+    private val fetcher: suspend (String) -> RemoteFeatureConfig = { url -> AiGateway.fetchConfig(url) }
+) {
+    private val mutex = Mutex()
+    private var cachedUrl: String = ""
+    private var cachedConfig: RemoteFeatureConfig? = null
+    private var cachedAtMs: Long = 0L
+
+    suspend fun get(proxyBaseUrl: String): RemoteFeatureConfig {
+        val clean = proxyBaseUrl.trim().trimEnd('/')
+        if (clean.isEmpty()) {
+            return RemoteFeatureConfig(
+                proxyEnabled = false,
+                mixedEnabled = false,
+                sentenceEnabled = false
+            )
+        }
+        val now = clock()
+        mutex.withLock {
+            val hit = cachedConfig
+            if (hit != null && cachedUrl == clean && (now - cachedAtMs) in 0L until ttlMs) {
+                return hit
+            }
+        }
+        val fetched = runCatching { fetcher(clean) }.getOrDefault(RemoteFeatureConfig())
+        mutex.withLock {
+            cachedUrl = clean
+            cachedConfig = fetched
+            cachedAtMs = clock()
+        }
+        return fetched
+    }
+
+    suspend fun isMixedAllowed(proxyBaseUrl: String): Boolean {
+        val cfg = get(proxyBaseUrl)
+        return cfg.proxyEnabled && cfg.mixedEnabled
+    }
+
+    suspend fun isSentenceAllowed(proxyBaseUrl: String): Boolean {
+        val cfg = get(proxyBaseUrl)
+        return cfg.proxyEnabled && cfg.sentenceEnabled
+    }
+
+    suspend fun invalidate() {
+        mutex.withLock {
+            cachedUrl = ""
+            cachedConfig = null
+            cachedAtMs = 0L
+        }
+    }
+
+    companion object {
+        const val DEFAULT_TTL_MS: Long = 15L * 60L * 1_000L
+    }
+}
+

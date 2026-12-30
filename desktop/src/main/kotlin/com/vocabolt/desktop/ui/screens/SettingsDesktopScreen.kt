@@ -598,6 +598,50 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         }
                     }
                 )
+                if (settings.aiProxyEnabled) {
+                    var proxyUrlText by remember(settings.aiProxyUrl) { mutableStateOf(settings.aiProxyUrl) }
+                    var proxySignedIn by remember { mutableStateOf(appState.aiProxyAuth.isSignedIn()) }
+                    androidx.compose.material3.OutlinedTextField(
+                        value = proxyUrlText,
+                        onValueChange = { proxyUrlText = it },
+                        label = { Text("Aracı adresi (HTTPS)") },
+                        placeholder = { Text("https://...") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        VbButton(
+                            text = s.actionSave,
+                            onClick = {
+                                appState.prefs.setAiProxyUrl(proxyUrlText).fold(
+                                    onSuccess = { appState.showToast(if (it.isBlank()) "Aracı adresi temizlendi." else "Aracı adresi kaydedildi.") },
+                                    onFailure = { err -> appState.showToast(err.message ?: "Yalnızca HTTPS aracı adresi kabul edilir.") }
+                                )
+                            }
+                        )
+                        VbButton(
+                            text = if (proxySignedIn) s.syncSignOut else s.syncSignIn,
+                            onClick = {
+                                scope.launch {
+                                    if (proxySignedIn) {
+                                        appState.aiProxyAuth.signOut()
+                                        proxySignedIn = false
+                                        appState.showToast("AI aracısı Google oturumu kapatıldı.")
+                                    } else {
+                                        when (val authRes = appState.aiProxyAuth.signInInteractive()) {
+                                            is DesktopAuthResult.Success -> {
+                                                proxySignedIn = true
+                                                appState.showToast("AI aracısı için Google kimliği bağlandı.")
+                                            }
+                                            is DesktopAuthResult.NotConfigured -> appState.showToast(authRes.message)
+                                            is DesktopAuthResult.Failed -> appState.showToast(authRes.message)
+                                        }
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     VbButton(text = s.licensesButton, onClick = { showLicensesDialog = true })
                     VbButton(text = s.privacySummaryButton, onClick = { showPrivacyDialog = true })

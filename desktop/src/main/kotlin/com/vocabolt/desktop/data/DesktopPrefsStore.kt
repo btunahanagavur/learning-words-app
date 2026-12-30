@@ -56,7 +56,8 @@ private data class DesktopPrefsDto(
     val syncFirstConfirmed: Boolean = false,
     val syncCachedChecksums: Map<String, String> = emptyMap(),
     val aiProxyEnabled: Boolean = false,
-    val aiProxyNoticeSeen: Boolean = false
+    val aiProxyNoticeSeen: Boolean = false,
+    val aiProxyUrl: String = ""
 )
 
 data class DesktopSettings(
@@ -102,7 +103,8 @@ data class DesktopSettings(
     val syncFirstConfirmed: Boolean = false,
     val syncCachedChecksums: Map<String, String> = emptyMap(),
     val aiProxyEnabled: Boolean = false,
-    val aiProxyNoticeSeen: Boolean = false
+    val aiProxyNoticeSeen: Boolean = false,
+    val aiProxyUrl: String = ""
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -189,7 +191,8 @@ class DesktopPrefsStore(
             syncFirstConfirmed = dto.syncFirstConfirmed,
             syncCachedChecksums = dto.syncCachedChecksums,
             aiProxyEnabled = dto.aiProxyEnabled,
-            aiProxyNoticeSeen = dto.aiProxyNoticeSeen
+            aiProxyNoticeSeen = dto.aiProxyNoticeSeen,
+            aiProxyUrl = dto.aiProxyUrl.trim()
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -247,7 +250,8 @@ class DesktopPrefsStore(
             syncFirstConfirmed = s.syncFirstConfirmed,
             syncCachedChecksums = s.syncCachedChecksums,
             aiProxyEnabled = s.aiProxyEnabled,
-            aiProxyNoticeSeen = s.aiProxyNoticeSeen
+            aiProxyNoticeSeen = s.aiProxyNoticeSeen,
+            aiProxyUrl = s.aiProxyUrl.trim()
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -377,5 +381,23 @@ class DesktopPrefsStore(
 
     fun setAiProxyNoticeSeen(seen: Boolean) = updateAndPersist {
         it.copy(aiProxyNoticeSeen = seen)
+    }
+
+    fun setAiProxyUrl(rawUrl: String): Result<String> {
+        val clean = rawUrl.trim().trimEnd('/')
+        if (clean.isNotEmpty()) {
+            val check = runCatching { com.snapword.app.data.remote.AllowedRemoteHosts.validateProxyUrl(clean) }
+            if (check.isFailure) return Result.failure(check.exceptionOrNull()!!)
+        }
+        updateAndPersist { it.copy(aiProxyUrl = clean) }
+        return Result.success(clean)
+    }
+
+    fun effectiveAiProxyUrl(): String {
+        val stored = _settings.value.aiProxyUrl.trim().trimEnd('/')
+        if (stored.isNotEmpty()) return stored
+        return System.getenv("VOCABOLT_AI_PROXY_URL")?.trim()?.trimEnd('/')
+            .takeUnless { it.isNullOrEmpty() }
+            ?: System.getProperty("vocabolt.ai.proxyUrl")?.trim()?.trimEnd('/').orEmpty()
     }
 }

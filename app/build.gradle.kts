@@ -17,7 +17,11 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 800 + runNumber
-        versionName = if (runNumber > 0) "5.1.$runNumber" else "5.1"
+        versionName = if (runNumber > 0) "5.2.$runNumber" else "5.2"
+        val aiProxyUrl = (System.getenv("VOCABOLT_AI_PROXY_URL") ?: "").replace("\\", "").replace("\"", "")
+        val aiProxyWebClientId = (System.getenv("VOCABOLT_AI_PROXY_WEB_CLIENT_ID") ?: "").replace("\\", "").replace("\"", "")
+        buildConfigField("String", "AI_PROXY_URL", "\"$aiProxyUrl\"")
+        buildConfigField("String", "AI_PROXY_WEB_CLIENT_ID", "\"$aiProxyWebClientId\"")
     }
 
     androidResources {

@@ -40,6 +40,7 @@ import com.snapword.app.data.remote.ModelCatalog
 import com.snapword.app.domain.AppLanguage
 import com.snapword.app.domain.OpenSourceLicenses
 import com.snapword.app.domain.ThemeMode
+import com.snapword.app.domain.sync.SyncOutcome
 import com.vocabolt.ui.VocaIosHost
 import com.vocabolt.ui.components.VbChoicePill
 import com.vocabolt.ui.components.VbIcons
@@ -281,6 +282,172 @@ fun SettingsScreen(
                 }
             }
             Text(s.aiProxyDesc, style = MaterialTheme.typography.bodySmall, color = c.dim)
+            if (settings.aiProxyEnabled) {
+                var proxyUrlText by remember(settings.aiProxyUrl) { mutableStateOf(settings.aiProxyUrl) }
+                OutlinedTextField(
+                    value = proxyUrlText,
+                    onValueChange = { proxyUrlText = it },
+                    label = { Text("Aracı adresi (HTTPS)") },
+                    placeholder = { Text("https://...") },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.accent,
+                        unfocusedBorderColor = c.line,
+                        focusedTextColor = c.text,
+                        unfocusedTextColor = c.text
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    VbSecondaryButton(
+                        text = s.actionSave,
+                        onClick = {
+                            host.setAiProxyUrl(proxyUrlText).fold(
+                                onSuccess = { host.showToast(if (it.isBlank()) "Aracı adresi temizlendi." else "Aracı adresi kaydedildi.") },
+                                onFailure = { err -> host.showToast(err.message ?: "Yalnızca HTTPS aracı adresi kabul edilir.") }
+                            )
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    VbSecondaryButton(
+                        text = if (settings.hasAiProxySignIn) s.syncSignOut else s.syncSignIn,
+                        onClick = {
+                            if (settings.hasAiProxySignIn) host.signOutAiProxy() else host.signInAiProxy()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        val syncUi by host.syncState.collectAsState()
+        var confirmDeleteCloud by remember { mutableStateOf(false) }
+
+        VbSectionCard {
+            Text(s.syncSectionTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+            Text(s.syncSectionDesc, style = MaterialTheme.typography.bodySmall, color = c.dim)
+            val lastSyncText = if (settings.lastSyncAt > 0L) {
+                val dt = Instant.fromEpochMilliseconds(settings.lastSyncAt)
+                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                "${dt.date} ${dt.hour.toString().padStart(2, '0')}:${dt.minute.toString().padStart(2, '0')}"
+            } else s.syncNever
+            Text("${s.syncLastAt} $lastSyncText", style = MaterialTheme.typography.bodySmall, color = c.dim)
+            when (syncUi.lastOutcome) {
+                is SyncOutcome.ClockSkew -> Text(s.syncClockSkew, style = MaterialTheme.typography.bodySmall, color = c.bad)
+                is SyncOutcome.UpdateRequired -> Text(s.syncUpdateRequired, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                else -> syncUi.errorHint?.let { err ->
+                    Text(err, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                }
+            }
+            if (!settings.syncEnabled) {
+                VbPrimaryButton(
+                    text = s.syncSignIn,
+                    onClick = { host.signInDriveAndSync() },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    VbPrimaryButton(
+                        text = if (syncUi.syncing) s.syncInProgress else s.syncNow,
+                        enabled = !syncUi.syncing,
+                        onClick = { host.syncDriveNow() }
+                    )
+                    VbSecondaryButton(
+                        text = s.syncSignOut,
+                        onClick = { host.signOutDrive() }
+                    )
+                    VbTextButton(
+                        text = s.syncDeleteCloud,
+                        destructive = true,
+                        onClick = { confirmDeleteCloud = true }
+                    )
+                }
+                Text(s.syncDevicesTitle, style = MaterialTheme.typography.labelLarge, color = c.text)
+                if (syncUi.devices.isEmpty()) {
+                    Text(s.syncDevicesEmpty, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                } else {
+                    syncUi.devices.forEach { dev ->
+                        val tag = if (dev.isCurrentDevice) " (bu cihaz)" else ""
+                        val sizeKb = (dev.size + 1023L) / 1024L
+                        Text(
+                            text = "${dev.deviceId}$tag · ${sizeKb} KB · ${dev.modifiedTime.take(16).replace('T', ' ')}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.dim
+                        )
+                    }
+                }
+            }
+        }
+
+        if (confirmDeleteCloud) {
+            AlertDialog(
+                onDismissRequest = { confirmDeleteCloud = false },
+                containerColor = c.panel,
+                title = { Text(s.syncDeleteCloud, color = c.text) },
+                text = { Text(s.syncDeleteCloudConfirm, style = MaterialTheme.typography.bodyMedium, color = c.dim) },
+                dismissButton = { VbTextButton(text = s.actionCancel, onClick = { confirmDeleteCloud = false }) },
+                confirmButton = {
+                    VbTextButton(
+                        text = s.actionDelete,
+                        destructive = true,
+                        onClick = {
+                            confirmDeleteCloud = false
+                            host.deleteDriveCloudData()
+                        }
+                    )
+                }
+            )
+        }
+
+        syncUi.pendingFirstConfirm?.let { info ->
+            AlertDialog(
+                onDismissRequest = { host.clearSyncDialogs() },
+                containerColor = c.panel,
+                title = { Text(s.syncFirstTitle, color = c.text) },
+                text = {
+                    Text(
+                        "Bu cihazda ${info.localWordCount} kelime, bulutta ${info.remoteDeviceCount} cihazdan ${info.remoteWordCount} kelime var. Birleşince toplam ${info.mergedWordCount} kelime olacak.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                },
+                dismissButton = { VbTextButton(text = s.actionCancel, onClick = { host.clearSyncDialogs() }) },
+                confirmButton = {
+                    VbPrimaryButton(
+                        text = s.actionSave,
+                        onClick = { host.syncDriveNow(confirmFirstSync = true) }
+                    )
+                }
+            )
+        }
+
+        syncUi.pendingLargeDelete?.let { del ->
+            AlertDialog(
+                onDismissRequest = { host.clearSyncDialogs() },
+                containerColor = c.panel,
+                title = { Text(s.syncLargeDeleteTitle, color = c.text) },
+                text = {
+                    Text(
+                        "${del.localWordCount} kelimeden ${del.deleteCount} tanesi silinecek (${del.remainingCount} kalacak). Devam edilsin mi?",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                },
+                dismissButton = { VbTextButton(text = s.actionCancel, onClick = { host.clearSyncDialogs() }) },
+                confirmButton = {
+                    VbTextButton(
+                        text = s.actionDelete,
+                        destructive = true,
+                        onClick = { host.syncDriveNow(confirmFirstSync = true, confirmLargeDelete = true) }
+                    )
+                }
+            )
         }
 
         VbSectionCard {

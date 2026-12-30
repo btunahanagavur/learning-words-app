@@ -101,6 +101,7 @@ fun SettingsScreen(
     packRepository: com.snapword.app.data.repository.PackRepository? = null,
     onOpenPackFromFile: (com.snapword.app.domain.VocaboltFile.PackFile) -> Unit = {},
     syncManager: AndroidSyncManager? = null,
+    aiProxyAuth: com.snapword.app.service.AndroidAiProxyAuth? = null,
     onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -1152,6 +1153,65 @@ fun SettingsScreen(
                     }
                 }
             )
+            if (settings.aiProxyEnabled) {
+                var proxyUrlText by remember(settings.aiProxyUrl) { mutableStateOf(settings.aiProxyUrl) }
+                val proxySignInLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.StartIntentSenderForResult()
+                ) { result ->
+                    val auth = aiProxyAuth ?: return@rememberLauncherForActivityResult
+                    auth.handleSignInResult(result.data).fold(
+                        onSuccess = { onShowMessage("AI aracısı için Google kimliği bağlandı.") },
+                        onFailure = { err -> onShowMessage(err.message ?: "Google girişi başarısız.") }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = proxyUrlText,
+                    onValueChange = { proxyUrlText = it },
+                    label = { Text("Aracı adresi (HTTPS)") },
+                    placeholder = { Text(com.snapword.app.BuildConfig.AI_PROXY_URL.ifBlank { "https://..." }) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TactileSecondaryButton(
+                        onClick = {
+                            prefs.setAiProxyUrl(proxyUrlText).fold(
+                                onSuccess = { onShowMessage(if (it.isBlank()) "Aracı adresi temizlendi." else "Aracı adresi kaydedildi.") },
+                                onFailure = { err -> onShowMessage(err.message ?: "Yalnızca HTTPS aracı adresi kabul edilir.") }
+                            )
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(s.actionSave)
+                    }
+                    if (aiProxyAuth != null) {
+                        TactileSecondaryButton(
+                            onClick = {
+                                if (settings.hasAiProxySignIn) {
+                                    aiProxyAuth.signOut()
+                                    onShowMessage("AI aracısı Google oturumu kapatıldı.")
+                                } else {
+                                    scope.launch {
+                                        aiProxyAuth.createSignInIntent().fold(
+                                            onSuccess = { intent ->
+                                                proxySignInLauncher.launch(IntentSenderRequest.Builder(intent).build())
+                                            },
+                                            onFailure = { err ->
+                                                onShowMessage(err.message ?: "Google girişi başlatılamadı.")
+                                            }
+                                        )
+                                    }
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(if (settings.hasAiProxySignIn) s.syncSignOut else s.syncSignIn)
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileSecondaryButton(

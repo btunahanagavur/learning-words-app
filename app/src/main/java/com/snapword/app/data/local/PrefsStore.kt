@@ -48,7 +48,9 @@ data class AppSettings(
     val syncFirstConfirmed: Boolean = false,
     val syncCachedChecksums: Map<String, String> = emptyMap(),
     val aiProxyEnabled: Boolean = false,
-    val aiProxyNoticeSeen: Boolean = false
+    val aiProxyNoticeSeen: Boolean = false,
+    val aiProxyUrl: String = "",
+    val hasAiProxySignIn: Boolean = false
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -128,7 +130,9 @@ class PrefsStore(
             syncFirstConfirmed = sp.getBoolean(KEY_SYNC_FIRST_CONFIRMED, false),
             syncCachedChecksums = checksums,
             aiProxyEnabled = sp.getBoolean(KEY_AI_PROXY_ENABLED, false),
-            aiProxyNoticeSeen = sp.getBoolean(KEY_AI_PROXY_NOTICE_SEEN, false)
+            aiProxyNoticeSeen = sp.getBoolean(KEY_AI_PROXY_NOTICE_SEEN, false),
+            aiProxyUrl = sp.getString(KEY_AI_PROXY_URL, "").orEmpty(),
+            hasAiProxySignIn = secretStore.getAiProxyIdToken().isNotBlank()
         )
     }
 
@@ -387,6 +391,24 @@ class PrefsStore(
         _settings.update { it.copy(aiProxyNoticeSeen = seen) }
     }
 
+    fun setAiProxyUrl(rawUrl: String): Result<String> {
+        val clean = rawUrl.trim().trimEnd('/')
+        if (clean.isNotEmpty()) {
+            val check = runCatching { com.snapword.app.data.remote.AllowedRemoteHosts.validateProxyUrl(clean) }
+            if (check.isFailure) return Result.failure(check.exceptionOrNull()!!)
+        }
+        sp.edit().putString(KEY_AI_PROXY_URL, clean).apply()
+        _settings.update { it.copy(aiProxyUrl = clean) }
+        return Result.success(clean)
+    }
+
+    fun effectiveAiProxyUrl(defaultFromBuild: String): String =
+        _settings.value.aiProxyUrl.ifBlank { defaultFromBuild }.trim().trimEnd('/')
+
+    fun refreshAiProxyAuthState() {
+        _settings.update { it.copy(hasAiProxySignIn = secretStore.getAiProxyIdToken().isNotBlank()) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -426,6 +448,7 @@ class PrefsStore(
         private const val KEY_SYNC_CHECKSUMS = "sync_checksums"
         private const val KEY_AI_PROXY_ENABLED = "ai_proxy_enabled"
         private const val KEY_AI_PROXY_NOTICE_SEEN = "ai_proxy_notice_seen"
+        private const val KEY_AI_PROXY_URL = "ai_proxy_url"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

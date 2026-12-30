@@ -8,7 +8,11 @@ import com.snapword.app.data.local.RoomPackStore
 import com.snapword.app.data.local.RoomWordStore
 import com.snapword.app.data.local.SecretStore
 import com.snapword.app.data.local.SnapWordDatabase
+import com.snapword.app.BuildConfig
+import com.snapword.app.data.remote.AiGateway
+import com.snapword.app.data.remote.AiProxyConfigCache
 import com.snapword.app.data.remote.AndroidMlKitTranslator
+import com.snapword.app.data.remote.GatewayOutcome
 import com.snapword.app.data.remote.PackCatalogClient
 import com.snapword.app.data.repository.MixedWriter
 import com.snapword.app.data.repository.PackRepository
@@ -16,6 +20,7 @@ import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.data.repository.createTranslationPipeline
+import com.snapword.app.service.AndroidAiProxyAuth
 import com.snapword.app.widget.WordWidgetProvider
 import com.snapword.app.worker.EnrichSweepWorker
 import com.snapword.app.worker.EnrichWordWorker
@@ -25,6 +30,10 @@ class AppContainer(context: Context) {
 
     val secretStore: SecretStore by lazy { SecretStore(appContext) }
     val prefs: PrefsStore by lazy { PrefsStore(appContext, secretStore) }
+    val aiProxyConfigCache: AiProxyConfigCache by lazy { AiProxyConfigCache() }
+    val aiProxyAuth: AndroidAiProxyAuth by lazy {
+        AndroidAiProxyAuth(appContext, secretStore, prefs)
+    }
     val database: SnapWordDatabase by lazy { SnapWordDatabase.getInstance(appContext) }
     val offlineDictionary: OfflineDictionary by lazy { OfflineDictionary(appContext) }
     val mlKitTranslator: AndroidMlKitTranslator by lazy {
@@ -56,7 +65,24 @@ class AppContainer(context: Context) {
             prefs = prefs,
             offlineSentenceTranslate = { sentence -> mlKitTranslator.translateSentenceIfReady(sentence) },
             onScheduleDeferredEnrich = { wordId -> EnrichWordWorker.enqueue(appContext, wordId) },
-            onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(appContext) }
+            onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(appContext) },
+            proxySentenceTranslate = { sentence ->
+                val settings = prefs.settings.value
+                val proxyUrl = prefs.effectiveAiProxyUrl(BuildConfig.AI_PROXY_URL)
+                if (!settings.aiProxyEnabled || !settings.effectiveOnlineEnrichment || prefs.getApiKey().isNotBlank() || proxyUrl.isBlank()) {
+                    GatewayOutcome.Busy
+                } else if (!aiProxyConfigCache.isSentenceAllowed(proxyUrl)) {
+                    GatewayOutcome.Busy
+                } else {
+                    AiGateway.translateSentence(
+                        sentence = sentence,
+                        userApiKey = "",
+                        model = prefs.getModel(),
+                        idTokenProvider = { aiProxyAuth.getStoredIdToken() },
+                        proxyBaseUrl = proxyUrl
+                    )
+                }
+            }
         )
     }
     val mixedWriter: MixedWriter by lazy {
@@ -67,7 +93,11 @@ class AppContainer(context: Context) {
             apiKeyProvider = { prefs.getApiKey() },
             modelProvider = { prefs.getModel() },
             onlineEnrichmentEnabled = { prefs.settings.value.effectiveOnlineEnrichment },
-            autoSaveProvider = { prefs.settings.value.autoSave }
+            autoSaveProvider = { prefs.settings.value.autoSave },
+            aiProxyEnabled = { prefs.settings.value.aiProxyEnabled },
+            proxyUrlProvider = { prefs.effectiveAiProxyUrl(BuildConfig.AI_PROXY_URL) },
+            idTokenProvider = { aiProxyAuth.getStoredIdToken() },
+            remoteConfigProvider = { url -> aiProxyConfigCache.get(url) }
         )
     }
     val driveAuth: com.snapword.app.service.AndroidDriveAuth by lazy {

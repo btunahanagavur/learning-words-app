@@ -175,7 +175,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
             packageName = "VocaBolt"
-            packageVersion = project.findProperty("desktopVersion")?.toString() ?: "1.0.0"
+            packageVersion = project.findProperty("desktopVersion")?.toString() ?: "1.2.0"
             description = "VocaBolt - Instant Translation and Vocabulary Notebook"
             vendor = "VocaBolt"
             appResourcesRootDir.set(generatedAppResourcesDir)

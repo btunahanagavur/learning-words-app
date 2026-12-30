@@ -99,6 +99,12 @@ private fun TodayDashboard(
     val sessionCounts by host.sessionCounts.collectAsState()
     var quickQuery by remember { mutableStateOf("") }
     var mixedDialogOpen by remember { mutableStateOf(false) }
+    var storyOpen by remember { mutableStateOf(false) }
+
+    if (storyOpen) {
+        StorySheet(host = host, onBack = { storyOpen = false }, modifier = modifier)
+        return
+    }
 
     Column(
         modifier = modifier
@@ -120,14 +126,14 @@ private fun TodayDashboard(
             }
         )
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             VbSecondaryButton(
                 text = s.todayPasteTranslate,
-                onClick = { host.pasteAndTranslate() },
-                modifier = Modifier.weight(1f)
+                onClick = { host.pasteAndTranslate() }
             )
             VbSecondaryButton(
                 text = s.writeTitle,
@@ -136,6 +142,12 @@ private fun TodayDashboard(
                     mixedDialogOpen = true
                 }
             )
+            if (statusCounts.total >= 2) {
+                VbSecondaryButton(
+                    text = "AI Mini Hikâye",
+                    onClick = { storyOpen = true }
+                )
+            }
         }
 
         VbSectionCard {

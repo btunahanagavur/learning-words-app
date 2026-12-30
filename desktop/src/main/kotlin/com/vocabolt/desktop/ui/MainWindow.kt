@@ -260,6 +260,9 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                                     if (tab != DesktopTab.TODAY && appState.sessionActive) {
                                         appState.exitDailySession()
                                     }
+                                    if (tab != DesktopTab.TODAY && appState.storyActive) {
+                                        appState.storyActive = false
+                                    }
                                     appState.selectedTab = tab
                                 }
                             )

@@ -675,6 +675,7 @@ private fun SnapWordRoot(
                             navigateTab(MainActivity.ROUTE_PACKS)
                         },
                         syncManager = container.syncManager,
+                        aiProxyAuth = container.aiProxyAuth,
                         onBack = { navController.popBackStack() }
                     )
                 }

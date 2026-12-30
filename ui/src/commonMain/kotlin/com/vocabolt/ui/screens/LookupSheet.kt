@@ -61,6 +61,7 @@ fun LookupSheet(
     val c = VocaTheme.colors
     val s = VocaTheme.strings
     val state by host.lookupState.collectAsState()
+    val settings by host.settings.collectAsState()
     var queryText by remember { mutableStateOf(state.activeQuery.ifBlank { state.rawInput }) }
 
     LaunchedEffect(state.requestSeq) {
@@ -343,13 +344,23 @@ fun LookupSheet(
                                     )
                                     VbPrimaryButton(
                                         text = s.recallRevealTap,
-                                        onClick = { host.lookupRevealRecall() },
+                                        onClick = {
+                                            if (!settings.recallGateIntroSeen) {
+                                                host.markRecallGateIntroSeen()
+                                            }
+                                            host.lookupRevealRecall()
+                                        },
                                         modifier = Modifier.fillMaxWidth()
                                     )
-                                    VbTextButton(
-                                        text = s.recallDisableLink,
-                                        onClick = { host.lookupDisableRecallGate() }
-                                    )
+                                    if (!settings.recallGateIntroSeen) {
+                                        VbTextButton(
+                                            text = s.recallDisableLink,
+                                            onClick = {
+                                                host.markRecallGateIntroSeen()
+                                                host.lookupDisableRecallGate()
+                                            }
+                                        )
+                                    }
                                 }
                             } else {
                                 Text(text = e.turkish, style = MaterialTheme.typography.titleLarge, color = c.accentText)

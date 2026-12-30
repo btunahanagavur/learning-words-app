@@ -90,7 +90,11 @@ class DesktopAppState(
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
 
-    val secretStore = DesktopSecretStore(paths.secretFile, driveRefreshFile = paths.driveRefreshFile)
+    val secretStore = DesktopSecretStore(
+        secretFile = paths.secretFile,
+        driveRefreshFile = paths.driveRefreshFile,
+        aiProxyRefreshFile = paths.aiProxyRefreshFile
+    )
     val prefs = DesktopPrefsStore(paths.settingsFile, secretStore)
     val store = SqliteWordStore(paths.dbFile)
     val dictionary = DesktopOfflineDictionary(paths.dictDir)
@@ -108,6 +112,8 @@ class DesktopAppState(
     val enrichScheduler = DesktopEnrichScheduler(scope, repository, prefs)
     val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir, packRepository = packRepository)
     val driveAuth = DesktopDriveAuth(secretStore, prefs)
+    val aiProxyAuth = com.vocabolt.desktop.service.DesktopAiProxyAuth(secretStore)
+    val aiProxyConfigCache = com.snapword.app.data.remote.AiProxyConfigCache()
     val syncService = DesktopSyncService(driveAuth, store, repository, packRepository, prefs, backupService)
 
     val hotkeyManager = WindowsHotkeyManager(
@@ -144,7 +150,24 @@ class DesktopAppState(
         spellSuggestions = { q -> dictionary.spellSuggestions(q) },
         onRateLimited = { enrichScheduler.notifyRateLimited() },
         recallGateEnabled = { prefs.settings.value.recallGateEnabled },
-        trLinkLookup = { q -> dictionary.lookupTrLink(q) }
+        trLinkLookup = { q -> dictionary.lookupTrLink(q) },
+        proxySentenceTranslate = { sentence ->
+            val settings = prefs.settings.value
+            val proxyUrl = prefs.effectiveAiProxyUrl()
+            if (!settings.aiProxyEnabled || !settings.effectiveOnlineEnrichment || prefs.getApiKey().isNotBlank() || proxyUrl.isBlank()) {
+                com.snapword.app.data.remote.GatewayOutcome.Busy
+            } else if (!aiProxyConfigCache.isSentenceAllowed(proxyUrl)) {
+                com.snapword.app.data.remote.GatewayOutcome.Busy
+            } else {
+                com.snapword.app.data.remote.AiGateway.translateSentence(
+                    sentence = sentence,
+                    userApiKey = "",
+                    model = prefs.getModel(),
+                    idTokenProvider = { aiProxyAuth.getValidIdToken() },
+                    proxyBaseUrl = proxyUrl
+                )
+            }
+        }
     )
 
     val mixedWriter = MixedWriter(
@@ -154,7 +177,11 @@ class DesktopAppState(
         apiKeyProvider = { prefs.getApiKey() },
         modelProvider = { prefs.getModel() },
         onlineEnrichmentEnabled = { prefs.settings.value.effectiveOnlineEnrichment },
-        autoSaveProvider = { prefs.settings.value.autoSave }
+        autoSaveProvider = { prefs.settings.value.autoSave },
+        aiProxyEnabled = { prefs.settings.value.aiProxyEnabled },
+        proxyUrlProvider = { prefs.effectiveAiProxyUrl() },
+        idTokenProvider = { aiProxyAuth.getValidIdToken() },
+        remoteConfigProvider = { url -> aiProxyConfigCache.get(url) }
     )
 
     val lookupController = LookupController(
@@ -210,6 +237,7 @@ class DesktopAppState(
 
     var selectedTab by mutableStateOf(DesktopTab.TODAY)
     var sessionActive by mutableStateOf(false)
+    var storyActive by mutableStateOf(false)
     var mainWindowVisible by mutableStateOf(true)
     var mainWindowFocusRequest by mutableStateOf(0)
     var popupVisible by mutableStateOf(false)
@@ -528,6 +556,7 @@ class DesktopAppState(
 
     fun startDailySession() {
         showPendingUndo(null)
+        storyActive = false
         sessionActive = true
         sessionController.start()
     }
@@ -535,6 +564,7 @@ class DesktopAppState(
     fun startSelectedSession(ids: Set<Long>) {
         if (ids.isEmpty()) return
         showPendingUndo(null)
+        storyActive = false
         selectedTab = DesktopTab.TODAY
         sessionActive = true
         sessionController.startSelected(ids)
@@ -542,6 +572,7 @@ class DesktopAppState(
 
     fun startPackSession(packId: Long, packName: String, roundSize: Int, practiceMode: Boolean) {
         showPendingUndo(null)
+        storyActive = false
         selectedTab = DesktopTab.TODAY
         sessionActive = true
         sessionController.startPack(

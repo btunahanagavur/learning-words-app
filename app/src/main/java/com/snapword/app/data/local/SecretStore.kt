@@ -175,6 +175,36 @@ class SecretStore(context: Context) {
         }
     }
 
+    @Volatile
+    private var cachedAiProxyIdToken: String? = null
+
+    fun getAiProxyIdToken(): String {
+        cachedAiProxyIdToken?.let { return it }
+        val raw = prefs.getString(KEY_AI_PROXY_ID_TOKEN_ENCRYPTED, null)
+        if (raw.isNullOrBlank()) return ""
+        return runCatching { decrypt(raw).trim() }
+            .onSuccess { cachedAiProxyIdToken = it }
+            .getOrDefault("")
+    }
+
+    fun setAiProxyIdToken(token: String): Boolean {
+        val clean = token.trim()
+        if (clean.isEmpty()) {
+            cachedAiProxyIdToken = ""
+            prefs.edit().remove(KEY_AI_PROXY_ID_TOKEN_ENCRYPTED).apply()
+            return true
+        }
+        cachedAiProxyIdToken = clean
+        val encrypted = runCatching { encrypt(clean) }.getOrNull()
+        return if (encrypted != null) {
+            prefs.edit().putString(KEY_AI_PROXY_ID_TOKEN_ENCRYPTED, encrypted).apply()
+            true
+        } else {
+            prefs.edit().remove(KEY_AI_PROXY_ID_TOKEN_ENCRYPTED).apply()
+            false
+        }
+    }
+
     companion object {
         const val PREFS_NAME = "snapword_secrets"
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
@@ -183,5 +213,6 @@ class SecretStore(context: Context) {
         private const val KEY_API_ENCRYPTED = "gemini_api_key_enc"
         private const val KEY_API_LEGACY_FALLBACK = "gemini_api_key_fb"
         private const val KEY_DRIVE_TOKEN_ENCRYPTED = "drive_token_enc"
+        private const val KEY_AI_PROXY_ID_TOKEN_ENCRYPTED = "ai_proxy_id_token_enc"
     }
 }

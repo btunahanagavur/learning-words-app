@@ -103,7 +103,7 @@ jobs:
           - Sözlük v4 (\`2026.12.4\`, \`56.527\` kayıt, indeksli Türkçe arama ve \`TrLink\` köprü/tuzak uyarıları)
           - Gerçek \`platform.zlib\` \`GzipCodec\`, host izin listeli ve boyut sınırlı \`IosHttpTransport\` / \`IosPackDownloadTransport\`
           - Tam Room v5 \`IosDatabase\` (\`lookup_events\`, \`deleted_words\`, \`reviews.undone\`)
-          - Aşama 1–9 arayüz eşitlemesi: ilk açılış çevrimiçi izni, etkileşimli hassas veri onayı, \`RecallGate\`, \`LearningReport\`, Çıkmayanlar, \`ExamPlanner\`, imzalı Hazır Paketler kataloğu, QR kod gösterme/yapıştırma ve sınıf raporu, Karışık Yaz, dondurmalı seri, 30 günlük ısı haritası, rozetler, maskeli API anahtarı, açık kaynak lisansları ve TR/EN/DE yerelleştirme.
+          - Aşama 1–9 eşitlemesi: Google Drive \`appDataFolder\` eşitleme (\`ASWebAuthenticationSession\` + PKCE), anahtarsız AI aracısı (\`openid\`), canlı kamera QR okuyucu (\`AVCaptureSession\`), \`1080×1350\` başarı paylaşım kartları, AI Mini Hikâye, \`RecallGate\` ilk gösterim ipucu, \`ExamPlanner\` özel tarih ve yük tahmini, imzalı Hazır Paketler kataloğu, öğretmen sınıf araçları, Karışık Yaz, dondurmalı seri, 30 günlük ısı haritası, rozetler, maskeli API anahtarı, açık kaynak lisansları ve TR/EN/DE yerelleştirme.
           - \`UIPasteboard\` yalnızca açıkça **Yapıştır** düğmesine dokunulduğunda okunur."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$IPA_DST" "$SUMS" --clobber

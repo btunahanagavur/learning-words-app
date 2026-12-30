@@ -1,5 +1,6 @@
 package com.vocabolt.ui.platform
 
+import com.snapword.app.data.remote.AllowedRemoteHosts
 import com.snapword.app.data.remote.ModelCatalog
 import com.snapword.app.domain.AppLanguage
 import com.snapword.app.domain.SortMode
@@ -8,7 +9,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import platform.Foundation.NSUserDefaults
+import kotlin.random.Random
 
 data class IosSettings(
     val hasApiKey: Boolean = false,
@@ -20,6 +28,8 @@ data class IosSettings(
     val teacherMode: Boolean = false,
     val aiProxyEnabled: Boolean = false,
     val aiProxyNoticeSeen: Boolean = false,
+    val aiProxyUrl: String = "",
+    val hasAiProxySignIn: Boolean = false,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val sortMode: SortMode = SortMode.RECENT,
@@ -33,7 +43,14 @@ data class IosSettings(
     val packRoundSize: Int = 10,
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
-    val lastAutoBackupAt: Long = 0L
+    val lastAutoBackupAt: Long = 0L,
+    val recentStoryPlanKeys: List<String> = emptyList(),
+    val syncDeviceId: String = "",
+    val syncEnabled: Boolean = false,
+    val syncAccountEmail: String = "",
+    val lastSyncAt: Long = 0L,
+    val syncFirstConfirmed: Boolean = false,
+    val syncCachedChecksums: Map<String, String> = emptyMap()
 )
 
 class IosPrefsStore(
@@ -79,6 +96,15 @@ class IosPrefsStore(
             else -> false
         }
 
+        val storyKeys = defaults.stringForKey(KEY_RECENT_STORY_PLANS)
+            ?.lines()
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.takeLast(20)
+            .orEmpty()
+
+        val checksums = decodeStringMap(defaults.stringForKey(KEY_SYNC_CHECKSUMS))
+
         return IosSettings(
             hasApiKey = hasKey,
             model = model,
@@ -89,6 +115,8 @@ class IosPrefsStore(
             teacherMode = defaults.boolForKey(KEY_TEACHER_MODE),
             aiProxyEnabled = defaults.boolForKey(KEY_AI_PROXY_ENABLED),
             aiProxyNoticeSeen = defaults.boolForKey(KEY_AI_PROXY_NOTICE_SEEN),
+            aiProxyUrl = defaults.stringForKey(KEY_AI_PROXY_URL)?.trim().orEmpty(),
+            hasAiProxySignIn = secretStore.hasAiProxyRefreshToken(),
             autoSave = if (hasAutoSave) defaults.boolForKey(KEY_AUTO_SAVE) else true,
             autoSpeak = defaults.boolForKey(KEY_AUTO_SPEAK),
             sortMode = sortMode,
@@ -103,7 +131,14 @@ class IosPrefsStore(
                 .let { if (it == 0 || it == 10 || it == 20) it else 10 },
             reminderEnabled = defaults.boolForKey(KEY_REMINDER_ENABLED),
             reminderHour = (if (hasRemHour) defaults.integerForKey(KEY_REMINDER_HOUR).toInt() else 20).coerceIn(0, 23),
-            lastAutoBackupAt = defaults.doubleForKey(KEY_LAST_BACKUP).toLong()
+            lastAutoBackupAt = defaults.doubleForKey(KEY_LAST_BACKUP).toLong(),
+            recentStoryPlanKeys = storyKeys,
+            syncDeviceId = defaults.stringForKey(KEY_SYNC_DEVICE_ID)?.trim().orEmpty(),
+            syncEnabled = defaults.boolForKey(KEY_SYNC_ENABLED),
+            syncAccountEmail = defaults.stringForKey(KEY_SYNC_EMAIL)?.trim().orEmpty(),
+            lastSyncAt = defaults.doubleForKey(KEY_LAST_SYNC_AT).toLong(),
+            syncFirstConfirmed = defaults.boolForKey(KEY_SYNC_FIRST_CONFIRMED),
+            syncCachedChecksums = checksums
         )
     }
 
@@ -156,6 +191,24 @@ class IosPrefsStore(
     fun markAiProxyNoticeSeen() {
         defaults.setBool(true, forKey = KEY_AI_PROXY_NOTICE_SEEN)
         _settings.update { it.copy(aiProxyNoticeSeen = true) }
+    }
+
+    fun setAiProxyUrl(rawUrl: String): Result<String> {
+        val clean = rawUrl.trim().trimEnd('/')
+        if (clean.isNotEmpty()) {
+            val check = runCatching { AllowedRemoteHosts.validateProxyUrl(clean) }
+            if (check.isFailure) return Result.failure(check.exceptionOrNull()!!)
+        }
+        defaults.setObject(clean, forKey = KEY_AI_PROXY_URL)
+        _settings.update { it.copy(aiProxyUrl = clean) }
+        return Result.success(clean)
+    }
+
+    fun effectiveAiProxyUrl(infoPlistDefault: String): String =
+        _settings.value.aiProxyUrl.ifBlank { infoPlistDefault }.trim().trimEnd('/')
+
+    fun refreshAiProxySignIn() {
+        _settings.update { it.copy(hasAiProxySignIn = secretStore.hasAiProxyRefreshToken()) }
     }
 
     fun setAutoSave(v: Boolean) {
@@ -234,6 +287,83 @@ class IosPrefsStore(
         _settings.update { it.copy(lastAutoBackupAt = ts) }
     }
 
+    fun addRecentStoryPlanKey(key: String) {
+        val clean = key.trim()
+        if (clean.isEmpty()) return
+        val updated = (_settings.value.recentStoryPlanKeys + clean).takeLast(20)
+        defaults.setObject(updated.joinToString("\n"), forKey = KEY_RECENT_STORY_PLANS)
+        _settings.update { it.copy(recentStoryPlanKeys = updated) }
+    }
+
+    fun getOrCreateSyncDeviceId(): String {
+        val existing = _settings.value.syncDeviceId.trim()
+        if (existing.isNotEmpty()) return existing
+        val hexChars = "0123456789abcdef"
+        val bytes = Random.nextBytes(6)
+        val suffix = buildString(12) {
+            for (b in bytes) {
+                val v = b.toInt() and 0xFF
+                append(hexChars[v ushr 4])
+                append(hexChars[v and 0x0F])
+            }
+        }
+        val generated = "ios-$suffix"
+        defaults.setObject(generated, forKey = KEY_SYNC_DEVICE_ID)
+        _settings.update { it.copy(syncDeviceId = generated) }
+        return generated
+    }
+
+    fun setSyncConnected(email: String) {
+        val clean = email.trim()
+        defaults.setBool(true, forKey = KEY_SYNC_ENABLED)
+        defaults.setObject(clean, forKey = KEY_SYNC_EMAIL)
+        _settings.update { it.copy(syncEnabled = true, syncAccountEmail = clean) }
+    }
+
+    fun setSyncDisconnected() {
+        defaults.setBool(false, forKey = KEY_SYNC_ENABLED)
+        defaults.setObject("", forKey = KEY_SYNC_EMAIL)
+        defaults.setBool(false, forKey = KEY_SYNC_FIRST_CONFIRMED)
+        defaults.removeObjectForKey(KEY_SYNC_CHECKSUMS)
+        _settings.update {
+            it.copy(
+                syncEnabled = false,
+                syncAccountEmail = "",
+                syncFirstConfirmed = false,
+                syncCachedChecksums = emptyMap()
+            )
+        }
+    }
+
+    fun setLastSyncSuccess(at: Long, checksums: Map<String, String>) {
+        defaults.setDouble(at.toDouble(), forKey = KEY_LAST_SYNC_AT)
+        defaults.setObject(encodeStringMap(checksums), forKey = KEY_SYNC_CHECKSUMS)
+        _settings.update { it.copy(lastSyncAt = at, syncCachedChecksums = checksums) }
+    }
+
+    fun setSyncFirstConfirmed(confirmed: Boolean) {
+        defaults.setBool(confirmed, forKey = KEY_SYNC_FIRST_CONFIRMED)
+        _settings.update { it.copy(syncFirstConfirmed = confirmed) }
+    }
+
+    private fun encodeStringMap(map: Map<String, String>): String {
+        if (map.isEmpty()) return ""
+        return JsonObject(map.mapValues { (_, v) -> JsonPrimitive(v) }).toString()
+    }
+
+    private fun decodeStringMap(raw: String?): Map<String, String> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val obj = Json.parseToJsonElement(raw).jsonObject
+            val out = LinkedHashMap<String, String>()
+            for ((k, v) in obj) {
+                val str = v.jsonPrimitive.contentOrNull
+                if (str != null) out[k] = str
+            }
+            out
+        }.getOrDefault(emptyMap())
+    }
+
     companion object {
         private const val KEY_MODEL = "vb_model"
         private const val KEY_ONLINE_ENRICH = "vb_online_enrich"
@@ -243,6 +373,7 @@ class IosPrefsStore(
         private const val KEY_TEACHER_MODE = "vb_teacher_mode"
         private const val KEY_AI_PROXY_ENABLED = "vb_ai_proxy_enabled"
         private const val KEY_AI_PROXY_NOTICE_SEEN = "vb_ai_proxy_notice_seen"
+        private const val KEY_AI_PROXY_URL = "vb_ai_proxy_url"
         private const val KEY_AUTO_SAVE = "vb_auto_save"
         private const val KEY_AUTO_SPEAK = "vb_auto_speak"
         private const val KEY_SORT = "vb_sort"
@@ -257,5 +388,12 @@ class IosPrefsStore(
         private const val KEY_REMINDER_ENABLED = "vb_reminder_enabled"
         private const val KEY_REMINDER_HOUR = "vb_reminder_hour"
         private const val KEY_LAST_BACKUP = "vb_last_backup"
+        private const val KEY_RECENT_STORY_PLANS = "vb_recent_story_plans"
+        private const val KEY_SYNC_DEVICE_ID = "vb_sync_device_id"
+        private const val KEY_SYNC_ENABLED = "vb_sync_enabled"
+        private const val KEY_SYNC_EMAIL = "vb_sync_email"
+        private const val KEY_LAST_SYNC_AT = "vb_last_sync_at"
+        private const val KEY_SYNC_FIRST_CONFIRMED = "vb_sync_first_confirmed"
+        private const val KEY_SYNC_CHECKSUMS = "vb_sync_checksums"
     }
 }

@@ -5,11 +5,13 @@ import com.snapword.app.data.local.DictHit
 import com.snapword.app.data.local.ReviewRecord
 import com.snapword.app.data.local.WordStore
 import com.snapword.app.data.remote.AiGateway
+import com.snapword.app.data.remote.AiProxyConfigCache
 import com.snapword.app.data.remote.AllowedRemoteHosts
 import com.snapword.app.data.remote.GatewayOutcome
 import com.snapword.app.data.remote.HttpRequest
 import com.snapword.app.data.remote.HttpResponse
 import com.snapword.app.data.remote.HttpTransport
+import com.snapword.app.data.remote.RemoteFeatureConfig
 import com.snapword.app.data.remote.SentenceTranslation
 import com.snapword.app.data.repository.LookupSource
 import com.snapword.app.data.repository.MixedResult
@@ -19,6 +21,7 @@ import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.OpenSourceLicenses
 import com.snapword.app.domain.WordEntry
+import com.snapword.app.domain.sync.OAuthHelper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -207,6 +210,156 @@ class Stage9AiGatewayTest {
         assertTrue("WikDict" in names)
         assertTrue("Tatoeba" in names)
         assertTrue("Figtree" in names)
+    }
+
+    @Test
+    fun configCacheRespectsTtlAndDisabledEmptyUrl() = runBlocking<Unit> {
+        var now = 1_000L
+        var calls = 0
+        val cache = AiProxyConfigCache(
+            ttlMs = 60_000L,
+            clock = { now },
+            fetcher = {
+                calls++
+                RemoteFeatureConfig(proxyEnabled = true, mixedEnabled = calls == 1, sentenceEnabled = true)
+            }
+        )
+        val empty = cache.get("   ")
+        assertFalse(empty.proxyEnabled)
+        assertFalse(empty.mixedEnabled)
+        assertFalse(empty.sentenceEnabled)
+        assertEquals(0, calls)
+
+        assertTrue(cache.isMixedAllowed("https://proxy.vocabolt.example"))
+        assertEquals(1, calls)
+        now += 30_000L
+        assertTrue(cache.isMixedAllowed("https://proxy.vocabolt.example/"))
+        assertEquals(1, calls)
+
+        now += 40_000L
+        assertFalse(cache.isMixedAllowed("https://proxy.vocabolt.example"))
+        assertEquals(2, calls)
+
+        cache.invalidate()
+        cache.isSentenceAllowed("https://proxy.vocabolt.example")
+        assertEquals(3, calls)
+    }
+
+    @Test
+    fun mixedWriterHonorsRemoteKillSwitchAndOwnKeyBypass() = runBlocking<Unit> {
+        var proxyCalls = 0
+        var tokenCalls = 0
+        var directCalls = 0
+        val fakeProxy = object : HttpTransport {
+            override suspend fun execute(request: HttpRequest, timeoutMs: Long): HttpResponse {
+                proxyCalls++
+                return HttpResponse(200, """{"text":"I want to go.","words":[{"tr":"gitmek","en":"go"}]}""")
+            }
+        }
+        val fakeDirect = object : HttpTransport {
+            override suspend fun execute(request: HttpRequest, timeoutMs: Long): HttpResponse {
+                directCalls++
+                return HttpResponse(
+                    200,
+                    """{"candidates":[{"content":{"parts":[{"text":"{\"text\":\"I want to go.\",\"words\":[{\"tr\":\"gitmek\",\"en\":\"go\"}]}"}]}}]}"""
+                )
+            }
+        }
+
+        val disabledWriter = MixedWriter(
+            repository = WordRepository(EmptyStore()),
+            offlineLookup = { null },
+            turkishCandidates = { q -> listOf(DictHit(word = "go", turkish = q, viaTurkish = true)) },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-2.5-flash-lite" },
+            onlineEnrichmentEnabled = { true },
+            autoSaveProvider = { false },
+            aiProxyEnabled = { true },
+            proxyUrlProvider = { "https://proxy.vocabolt.example" },
+            idTokenProvider = {
+                tokenCalls++
+                "tok"
+            },
+            proxyTransportProvider = { fakeProxy },
+            remoteConfigProvider = { RemoteFeatureConfig(proxyEnabled = true, mixedEnabled = false, sentenceEnabled = true) }
+        )
+        assertIs<MixedResult.Suggestions>(disabledWriter.complete("I want to gitmek"))
+        assertEquals(0, proxyCalls)
+        assertEquals(0, tokenCalls)
+
+        val proxyOffWriter = MixedWriter(
+            repository = WordRepository(EmptyStore()),
+            offlineLookup = { null },
+            turkishCandidates = { q -> listOf(DictHit(word = "go", turkish = q, viaTurkish = true)) },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-2.5-flash-lite" },
+            onlineEnrichmentEnabled = { true },
+            autoSaveProvider = { false },
+            aiProxyEnabled = { true },
+            proxyUrlProvider = { "https://proxy.vocabolt.example" },
+            idTokenProvider = {
+                tokenCalls++
+                "tok"
+            },
+            proxyTransportProvider = { fakeProxy },
+            remoteConfigProvider = { RemoteFeatureConfig(proxyEnabled = false, mixedEnabled = true, sentenceEnabled = true) }
+        )
+        assertIs<MixedResult.Suggestions>(proxyOffWriter.complete("I want to gitmek"))
+        assertEquals(0, proxyCalls)
+        assertEquals(0, tokenCalls)
+
+        val ownKeyWriter = MixedWriter(
+            repository = WordRepository(EmptyStore()),
+            offlineLookup = { null },
+            turkishCandidates = { emptyList() },
+            apiKeyProvider = { "own-gemini-key" },
+            modelProvider = { "gemini-2.5-flash-lite" },
+            onlineEnrichmentEnabled = { true },
+            autoSaveProvider = { false },
+            transportProvider = { fakeDirect },
+            aiProxyEnabled = { true },
+            proxyUrlProvider = { "https://proxy.vocabolt.example" },
+            idTokenProvider = {
+                tokenCalls++
+                "tok"
+            },
+            proxyTransportProvider = { fakeProxy },
+            remoteConfigProvider = { RemoteFeatureConfig(proxyEnabled = false, mixedEnabled = false, sentenceEnabled = false) }
+        )
+        val done = assertIs<MixedResult.Done>(ownKeyWriter.complete("I want to gitmek"))
+        assertEquals("I want to go.", done.text)
+        assertEquals(1, directCalls)
+        assertEquals(0, proxyCalls)
+        assertEquals(0, tokenCalls)
+    }
+
+    @Test
+    fun oauthHelperRoundTripsEncodingQueriesTokensAndIosScheme() {
+        assertEquals("", OAuthHelper.base64UrlNoPadding(ByteArray(0)))
+        assertEquals("Zg", OAuthHelper.base64UrlNoPadding("f".encodeToByteArray()))
+        assertEquals("Zm8", OAuthHelper.base64UrlNoPadding("fo".encodeToByteArray()))
+        assertEquals("Zm9v", OAuthHelper.base64UrlNoPadding("foo".encodeToByteArray()))
+        assertEquals("a+b%20c", OAuthHelper.percentEncode("a+b c").replace("%2B", "+"))
+        assertEquals("hello%20world%2F%C3%A7", OAuthHelper.percentEncode("hello world/ç"))
+        val params = OAuthHelper.parseQueryParams("?code=abc%2F123&state=s_1&extra=hello+world")
+        assertEquals("abc/123", params["code"])
+        assertEquals("s_1", params["state"])
+        assertEquals("hello world", params["extra"])
+
+        val tok = OAuthHelper.parseTokenResponse(
+            """{"access_token":"at","refresh_token":"rt","id_token":"id.jwt.sig","expires_in":1800,"scope":"openid"}"""
+        )
+        assertEquals("at", tok.access_token)
+        assertEquals("rt", tok.refresh_token)
+        assertEquals("id.jwt.sig", tok.id_token)
+        assertEquals(1800L, tok.expires_in)
+
+        assertEquals(
+            "com.googleusercontent.apps.12345-abc_def",
+            OAuthHelper.reversedIosClientScheme("12345-abc_def.apps.googleusercontent.com")
+        )
+        assertEquals(null, OAuthHelper.reversedIosClientScheme("not-a-google-client-id"))
+        assertEquals(null, OAuthHelper.reversedIosClientScheme(".apps.googleusercontent.com"))
     }
 
     private class EmptyStore : WordStore {

@@ -2,6 +2,7 @@ package com.vocabolt.ui
 
 import com.snapword.app.data.local.DictMeta
 import com.snapword.app.data.remote.CatalogPackItem
+import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.PackCatalogIndex
 import com.snapword.app.data.repository.MixedResult
 import com.snapword.app.domain.AppLanguage
@@ -12,6 +13,7 @@ import com.snapword.app.domain.PackImportPreview
 import com.snapword.app.domain.PackLine
 import com.snapword.app.domain.PackSummary
 import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.ShareCardType
 import com.snapword.app.domain.SortMode
 import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.VocaboltFile
@@ -20,6 +22,8 @@ import com.snapword.app.domain.WordStatusCounts
 import com.snapword.app.domain.classroom.ClassResultRecord
 import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.domain.sync.ConnectedDeviceInfo
+import com.snapword.app.domain.sync.SyncOutcome
 import com.snapword.app.ui.popup.LookupUiState
 import com.snapword.app.ui.screens.DailySessionUiState
 import kotlinx.coroutines.flow.Flow
@@ -28,6 +32,34 @@ import kotlinx.coroutines.flow.StateFlow
 enum class IosTab {
     TODAY, LIBRARY, PACKS, STATS, SETTINGS
 }
+
+enum class IosStorySource(val label: String) {
+    DUE("Tekrar Bekleyenler"),
+    RECENT("Son Eklenenler"),
+    HARDEST("Zorlandıklarım"),
+    RANDOM("Rastgele")
+}
+
+data class IosStoryUiState(
+    val source: IosStorySource = IosStorySource.DUE,
+    val level: String = "B1",
+    val preferredGenre: String? = null,
+    val loading: Boolean = false,
+    val targetWords: List<WordEntry> = emptyList(),
+    val story: GeminiTranslator.StoryResult? = null,
+    val error: String? = null,
+    val showTurkish: Boolean = false,
+    val pickedAnswers: Map<Int, Int> = emptyMap()
+)
+
+data class IosSyncUiState(
+    val syncing: Boolean = false,
+    val lastOutcome: SyncOutcome? = null,
+    val pendingFirstConfirm: SyncOutcome.NeedsFirstSyncConfirm? = null,
+    val pendingLargeDelete: SyncOutcome.NeedsLargeDeleteConfirm? = null,
+    val devices: List<ConnectedDeviceInfo> = emptyList(),
+    val errorHint: String? = null
+)
 
 data class IosUiSettings(
     val hasApiKey: Boolean = false,
@@ -40,6 +72,8 @@ data class IosUiSettings(
     val teacherMode: Boolean = false,
     val aiProxyEnabled: Boolean = false,
     val aiProxyNoticeSeen: Boolean = false,
+    val aiProxyUrl: String = "",
+    val hasAiProxySignIn: Boolean = false,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val sortMode: SortMode = SortMode.RECENT,
@@ -53,7 +87,10 @@ data class IosUiSettings(
     val packRoundSize: Int = 10,
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
-    val lastAutoBackupAt: Long = 0L
+    val lastAutoBackupAt: Long = 0L,
+    val syncEnabled: Boolean = false,
+    val syncAccountEmail: String = "",
+    val lastSyncAt: Long = 0L
 )
 
 /**
@@ -70,6 +107,8 @@ interface VocaIosHost {
     val topField: StateFlow<String?>
     val mixedResult: StateFlow<MixedResult?>
     val mixedLoading: StateFlow<Boolean>
+    val storyState: StateFlow<IosStoryUiState>
+    val syncState: StateFlow<IosSyncUiState>
     val allWords: StateFlow<List<WordEntry>>
     val packSummaries: StateFlow<List<PackSummary>>
     val sessionState: StateFlow<DailySessionUiState>
@@ -106,12 +145,22 @@ interface VocaIosHost {
     fun lookupSaveManual()
     fun lookupUndo()
     fun speak(text: String)
+    fun stopSpeaking()
     fun copyToClipboard(text: String)
 
     // Mixed writing (explicit tap only for pasteboard)
     fun runMixedWrite(text: String, userConfirmed: Boolean = false)
     fun clearMixedResult()
     fun pasteIntoMixedWrite(): String
+
+    // Story mode (Stage 7)
+    fun setStorySource(source: IosStorySource)
+    fun setStoryLevel(level: String)
+    fun setStoryGenre(genre: String?)
+    fun generateStory()
+    fun toggleStoryTurkish()
+    fun answerStoryQuestion(questionIdx: Int, optionIdx: Int)
+    fun clearStory()
 
     // Study session (aligned with DailySessionController)
     fun startDailySession()
@@ -153,6 +202,9 @@ interface VocaIosHost {
     suspend fun buildPackQrPayloads(packId: Long): Result<List<String>>
     suspend fun buildStudentResultQrPayload(packId: Long, studentNumber: String): String?
     suspend fun importClassQrPayload(raw: String, targetPackId: Long? = null): Result<String>
+    fun scanQrWithCamera(targetPackId: Long? = null, onScanned: ((String) -> Unit)? = null)
+    fun createPackFromHardest(className: String, words: List<PackWord>)
+    fun deleteClassPack(packId: Long)
     fun observeClassResults(classId: String): Flow<List<ClassResultRecord>>
     fun sharePack(packId: Long)
     fun copyPackWordToNotebook(packWord: PackWord)
@@ -166,7 +218,17 @@ interface VocaIosHost {
     fun saveBackupCopy()
     fun runBackupNow()
 
-    // Settings
+    // Share cards (Stage 7)
+    fun shareAchievementCard(type: ShareCardType, includeWords: Boolean)
+
+    // Google Drive Sync (Stage 8)
+    fun signInDriveAndSync()
+    fun signOutDrive()
+    fun syncDriveNow(confirmFirstSync: Boolean = false, confirmLargeDelete: Boolean = false)
+    fun clearSyncDialogs()
+    fun deleteDriveCloudData()
+
+    // Settings & AI Proxy (Stage 9)
     fun getApiKey(): String
     fun setApiKey(key: String): Boolean
     fun testGeminiConnection(key: String, model: String, onResult: (Result<String>) -> Unit)
@@ -178,6 +240,9 @@ interface VocaIosHost {
     fun setTeacherMode(v: Boolean)
     fun setAiProxyEnabled(v: Boolean)
     fun markAiProxyNoticeSeen()
+    fun setAiProxyUrl(url: String): Result<String>
+    fun signInAiProxy()
+    fun signOutAiProxy()
     fun setAutoSave(v: Boolean)
     fun setAutoSpeak(v: Boolean)
     fun setSortMode(mode: SortMode)

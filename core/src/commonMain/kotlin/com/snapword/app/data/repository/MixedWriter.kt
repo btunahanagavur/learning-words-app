@@ -57,7 +57,8 @@ class MixedWriter(
     private val aiProxyEnabled: () -> Boolean = { false },
     private val proxyUrlProvider: () -> String = { "" },
     private val idTokenProvider: suspend () -> String = { "" },
-    private val proxyTransportProvider: ((String) -> HttpTransport)? = null
+    private val proxyTransportProvider: ((String) -> HttpTransport)? = null,
+    private val remoteConfigProvider: (suspend (String) -> com.snapword.app.data.remote.RemoteFeatureConfig)? = null
 ) {
     suspend fun complete(
         rawText: String,
@@ -93,6 +94,14 @@ class MixedWriter(
         }
 
         if (useProxy) {
+            val cfgProvider = remoteConfigProvider
+            if (cfgProvider != null) {
+                val cfg = runCatching { cfgProvider.invoke(proxyUrl) }
+                    .getOrDefault(com.snapword.app.data.remote.RemoteFeatureConfig())
+                if (!cfg.proxyEnabled || !cfg.mixedEnabled) {
+                    return offlineSuggestions(clean)
+                }
+            }
             val pTransport = proxyTransportProvider?.invoke(proxyUrl)
             val outcome = com.snapword.app.data.remote.AiGateway.completeMixed(
                 text = clean,

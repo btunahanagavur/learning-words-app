@@ -93,6 +93,8 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
 
     if (appState.sessionActive) {
         DesktopSessionPane(appState, autoSpeak = settings.autoSpeak, counts = counts)
+    } else if (appState.storyActive) {
+        StoryDesktopScreen(appState, onBack = { appState.storyActive = false })
     } else {
         DesktopHomePane(
             stats = stats,
@@ -115,6 +117,7 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
             onDismissPausedPrompt = { appState.prefs.setPausedPromptHandled(true) },
             onStartSession = { appState.startDailySession() },
             onPickWords = { appState.openLibraryForSelection() },
+            onOpenStory = { appState.storyActive = true },
             onOpenLibrary = { appState.selectedTab = DesktopTab.LIBRARY },
             undoAction = appState.pendingUndo,
             onUndo = { appState.performUndo() }
@@ -135,6 +138,7 @@ private fun DesktopHomePane(
     onDismissPausedPrompt: () -> Unit,
     onStartSession: () -> Unit,
     onPickWords: () -> Unit,
+    onOpenStory: () -> Unit,
     onOpenLibrary: () -> Unit,
     undoAction: BulkUndoAction?,
     onUndo: () -> Unit
@@ -228,6 +232,9 @@ private fun DesktopHomePane(
                             VbButton("Kelime seçerek çalış", onClick = onPickWords, primary = true)
                         } else {
                             VbButton("Deftere kelime ekle", onClick = onOpenLibrary, primary = true)
+                        }
+                        if (statusCounts.total >= 2) {
+                            VbTextButton("AI Mini Hikâye", onClick = onOpenStory)
                         }
                     }
                 }

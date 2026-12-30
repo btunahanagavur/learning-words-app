@@ -1,7 +1,10 @@
 package com.vocabolt.ui
 
 import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.remote.AiGateway
+import com.snapword.app.data.remote.AiProxyConfigCache
 import com.snapword.app.data.remote.CatalogPackItem
+import com.snapword.app.data.remote.GatewayOutcome
 import com.snapword.app.data.remote.GeminiTranslator
 import com.snapword.app.data.remote.PackCatalogClient
 import com.snapword.app.data.remote.PackCatalogIndex
@@ -20,6 +23,9 @@ import com.snapword.app.domain.PackLine
 import com.snapword.app.domain.PackSummary
 import com.snapword.app.domain.PackTextParser
 import com.snapword.app.domain.PackWord
+import com.snapword.app.domain.SensitiveText
+import com.snapword.app.domain.ShareCardContent
+import com.snapword.app.domain.ShareCardType
 import com.snapword.app.domain.SortMode
 import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.VocaboltFile
@@ -31,6 +37,9 @@ import com.snapword.app.domain.classroom.ClassroomHelper
 import com.snapword.app.domain.classroom.PackPart
 import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.domain.study.StoryPlan
+import com.snapword.app.domain.study.StoryPlanner
+import com.snapword.app.domain.sync.SyncOutcome
 import com.snapword.app.i18n.stringsFor
 import com.snapword.app.platform.ioDispatcher
 import com.snapword.app.platform.nowMillis
@@ -42,13 +51,18 @@ import com.snapword.app.ui.screens.SessionConfig
 import com.vocabolt.ui.data.IosDatabase
 import com.vocabolt.ui.data.IosOfflineDictionary
 import com.vocabolt.ui.data.defaultIosDatabasePath
+import com.vocabolt.ui.platform.IosAuthResult
 import com.vocabolt.ui.platform.IosBackupService
 import com.vocabolt.ui.platform.IosClipboard
+import com.vocabolt.ui.platform.IosDriveAuth
 import com.vocabolt.ui.platform.IosPrefsStore
+import com.vocabolt.ui.platform.IosQrScanner
 import com.vocabolt.ui.platform.IosReminderScheduler
 import com.vocabolt.ui.platform.IosSecretStore
 import com.vocabolt.ui.platform.IosSettings
+import com.vocabolt.ui.platform.IosShareCardRenderer
 import com.vocabolt.ui.platform.IosSpeaker
+import com.vocabolt.ui.platform.IosSyncService
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,10 +76,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import platform.Foundation.NSBundle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
+import kotlin.random.Random
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalForeignApi::class)
 class IosAppController : VocaIosHost {
@@ -78,6 +95,12 @@ class IosAppController : VocaIosHost {
     private val speaker = IosSpeaker { prefs.settings.value.speechRate }
     private val reminderScheduler = IosReminderScheduler()
     private val packCatalogClient = PackCatalogClient()
+    private val qrScanner = IosQrScanner()
+    private val aiProxyConfigCache = AiProxyConfigCache()
+    private val infoPlistProxyUrl: String by lazy {
+        (NSBundle.mainBundle.objectForInfoDictionaryKey("VocaBoltAiProxyUrl") as? String)
+            ?.trim()?.trimEnd('/').orEmpty()
+    }
 
     private val packRepository = PackRepository(store = db, txRunner = db)
     private val wordRepository = WordRepository(
@@ -86,6 +109,8 @@ class IosAppController : VocaIosHost {
         extraStreakDaysFlow = packRepository.observePackReviewDays()
     )
     private val backupService = IosBackupService(wordRepository, packRepository, prefs)
+    private val driveAuth = IosDriveAuth(secretStore, prefs)
+    private val syncService = IosSyncService(driveAuth, wordRepository, packRepository, prefs, backupService)
     private val pendingQrParts = LinkedHashMap<String, MutableList<PackPart>>()
 
     override val dictMeta: DictMeta = dictionary.getMeta()
@@ -102,7 +127,24 @@ class IosAppController : VocaIosHost {
         turkishCandidates = { q -> dictionary.turkishCandidates(q) },
         spellSuggestions = { q -> dictionary.spellSuggestions(q) },
         recallGateEnabled = { prefs.settings.value.recallGateEnabled },
-        trLinkLookup = { w -> dictionary.lookupTrLink(w) }
+        trLinkLookup = { w -> dictionary.lookupTrLink(w) },
+        proxySentenceTranslate = { sentence ->
+            val s = prefs.settings.value
+            val proxyUrl = prefs.effectiveAiProxyUrl(infoPlistProxyUrl)
+            if (!s.aiProxyEnabled || !s.onlineConsentAsked || !s.onlineEnrichment || prefs.getApiKey().isNotBlank() || proxyUrl.isBlank()) {
+                GatewayOutcome.Busy
+            } else if (!aiProxyConfigCache.isSentenceAllowed(proxyUrl)) {
+                GatewayOutcome.Busy
+            } else {
+                AiGateway.translateSentence(
+                    sentence = sentence,
+                    userApiKey = "",
+                    model = prefs.getModel(),
+                    idTokenProvider = { driveAuth.getValidAiProxyIdToken() },
+                    proxyBaseUrl = proxyUrl
+                )
+            }
+        }
     )
 
     private val mixedWriter = MixedWriter(
@@ -116,7 +158,10 @@ class IosAppController : VocaIosHost {
             s.onlineConsentAsked && s.onlineEnrichment
         },
         autoSaveProvider = { prefs.settings.value.autoSave },
-        aiProxyEnabled = { prefs.settings.value.aiProxyEnabled }
+        aiProxyEnabled = { prefs.settings.value.aiProxyEnabled },
+        proxyUrlProvider = { prefs.effectiveAiProxyUrl(infoPlistProxyUrl) },
+        idTokenProvider = { driveAuth.getValidAiProxyIdToken() },
+        remoteConfigProvider = { url -> aiProxyConfigCache.get(url) }
     )
 
     private val lookupController = LookupController(
@@ -181,6 +226,11 @@ class IosAppController : VocaIosHost {
     private val _mixedLoading = MutableStateFlow(false)
     override val mixedLoading: StateFlow<Boolean> = _mixedLoading.asStateFlow()
 
+    private val _storyState = MutableStateFlow(IosStoryUiState())
+    override val storyState: StateFlow<IosStoryUiState> = _storyState.asStateFlow()
+
+    override val syncState: StateFlow<IosSyncUiState> = syncService.uiState
+
     override val allWords: StateFlow<List<WordEntry>> = wordRepository
         .observeAllWords()
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
@@ -215,6 +265,16 @@ class IosAppController : VocaIosHost {
         println(bootMsg)
         scope.launch(ioDispatcher) {
             backupService.maybeRunWeeklyAutoBackup()
+        }
+        syncService.start(scope)
+        scope.launch {
+            var prevFinished = false
+            sessionController.state.collect { st ->
+                if (!prevFinished && st.finished) {
+                    syncService.onSessionEnded()
+                }
+                prevFinished = st.finished
+            }
         }
         scope.launch {
             stats.collect { refreshBadges() }
@@ -431,6 +491,10 @@ class IosAppController : VocaIosHost {
         speaker.speak(text)
     }
 
+    override fun stopSpeaking() {
+        speaker.stop()
+    }
+
     override fun copyToClipboard(text: String) {
         IosClipboard.copyText(text)
         showToast("Kopyalandı.")
@@ -458,6 +522,104 @@ class IosAppController : VocaIosHost {
     }
 
     override fun pasteIntoMixedWrite(): String = IosClipboard.readTextOnUserTap().take(400)
+
+    // --- Story mode (Stage 7) ---
+
+    override fun setStorySource(source: IosStorySource) {
+        _storyState.update { it.copy(source = source) }
+    }
+
+    override fun setStoryLevel(level: String) {
+        _storyState.update { it.copy(level = level) }
+    }
+
+    override fun setStoryGenre(genre: String?) {
+        _storyState.update { it.copy(preferredGenre = genre) }
+    }
+
+    override fun toggleStoryTurkish() {
+        _storyState.update { it.copy(showTurkish = !it.showTurkish) }
+    }
+
+    override fun answerStoryQuestion(questionIdx: Int, optionIdx: Int) {
+        _storyState.update { it.copy(pickedAnswers = it.pickedAnswers + (questionIdx to optionIdx)) }
+    }
+
+    override fun clearStory() {
+        speaker.stop()
+        _storyState.value = IosStoryUiState()
+    }
+
+    override fun generateStory() {
+        if (_storyState.value.loading) return
+        scope.launch {
+            _storyState.update { it.copy(loading = true, error = null, showTurkish = false, pickedAnswers = emptyMap()) }
+            val all = wordRepository.getAllWordsOnce()
+            val now = nowMillis()
+            val chosen = when (_storyState.value.source) {
+                IosStorySource.DUE -> all.filter { !it.suspended && it.dueAt <= now }.take(6).ifEmpty { all.take(6) }
+                IosStorySource.RECENT -> all.sortedByDescending { it.createdAt }.take(6)
+                IosStorySource.HARDEST -> all.filter { it.wrongCount > 0 }.sortedByDescending { it.wrongCount }.take(6)
+                    .ifEmpty { all.take(6) }
+                IosStorySource.RANDOM -> all.shuffled().take(6)
+            }
+            if (chosen.size < 2) {
+                _storyState.update {
+                    it.copy(loading = false, error = "Hikâye üretmek için defterinde en az 2 kelime olmalı.")
+                }
+                return@launch
+            }
+            val s = prefs.settings.value
+            if (!s.onlineConsentAsked || !s.onlineEnrichment) {
+                _storyState.update {
+                    it.copy(loading = false, error = "Hikâye üretmek için Ayarlar'dan çevrimiçi aramaya izin ver.")
+                }
+                return@launch
+            }
+            val apiKey = prefs.getApiKey().trim()
+            if (apiKey.isEmpty()) {
+                _storyState.update {
+                    it.copy(loading = false, error = "Hikâye üretmek için Ayarlar'dan Gemini API anahtarı ekle.")
+                }
+                return@launch
+            }
+            val safeChosen = chosen.filter {
+                SensitiveText.find(it.word) == null && SensitiveText.find(it.turkish) == null
+            }
+            if (safeChosen.size < 2) {
+                _storyState.update {
+                    it.copy(loading = false, error = "Hassas bilgi içeren kelimeler atlandı; hikâye için en az 2 uygun kelime gerekli.")
+                }
+                return@launch
+            }
+            val fields = dictionary.fieldsForWords(safeChosen.map { it.word }).values.flatten().toSet()
+            val recent = s.recentStoryPlanKeys.mapNotNull { StoryPlan.fromKey(it) }
+            val plan = StoryPlanner.next(
+                fields = fields,
+                recent = recent,
+                random = Random.Default,
+                preferredGenre = _storyState.value.preferredGenre
+            )
+            runCatching {
+                GeminiTranslator.generateStory(
+                    words = safeChosen,
+                    level = _storyState.value.level,
+                    apiKey = apiKey,
+                    model = prefs.getModel(),
+                    plan = plan
+                )
+            }.onSuccess { res ->
+                prefs.addRecentStoryPlanKey(plan.key)
+                _storyState.update {
+                    it.copy(loading = false, targetWords = safeChosen, story = res, error = null)
+                }
+            }.onFailure { err ->
+                _storyState.update {
+                    it.copy(loading = false, error = err.message ?: "Hikâye üretilemedi.")
+                }
+            }
+        }
+    }
 
     // --- Study session ---
 
@@ -709,6 +871,48 @@ class IosAppController : VocaIosHost {
     override fun observeClassResults(classId: String): Flow<List<ClassResultRecord>> =
         packRepository.observeClassResults(classId)
 
+    override fun scanQrWithCamera(targetPackId: Long?, onScanned: ((String) -> Unit)?) {
+        qrScanner.scan(
+            onResult = { code ->
+                if (onScanned != null) {
+                    onScanned(code)
+                } else {
+                    scope.launch {
+                        importClassQrPayload(code, targetPackId = targetPackId).fold(
+                            onSuccess = { msg -> showToast(msg) },
+                            onFailure = { err -> showToast(err.message ?: "Kod okunamadı.") }
+                        )
+                    }
+                }
+            },
+            onError = { msg -> showToast(msg) }
+        )
+    }
+
+    override fun createPackFromHardest(className: String, words: List<PackWord>) {
+        if (words.isEmpty()) return
+        scope.launch {
+            val lines = words.map {
+                PackLine(
+                    word = it.word,
+                    meaning = it.meaning,
+                    example = it.example,
+                    exampleMeaning = it.exampleMeaning
+                )
+            }
+            val newName = "$className — Zorlanılanlar"
+            packRepository.createPackWithWords(name = newName, lines = lines)
+            showToast("\"$newName\" paketi oluşturuldu (${lines.size} kelime).")
+        }
+    }
+
+    override fun deleteClassPack(packId: Long) {
+        scope.launch {
+            packRepository.deletePack(packId)
+            showToast("Sınıf ve sonuçları silindi.")
+        }
+    }
+
     override fun sharePack(packId: Long) {
         scope.launch {
             val pack = packRepository.getPackById(packId) ?: return@launch
@@ -800,7 +1004,76 @@ class IosAppController : VocaIosHost {
         }
     }
 
-    // --- Settings ---
+    // --- Share cards (Stage 7) ---
+
+    override fun shareAchievementCard(type: ShareCardType, includeWords: Boolean) {
+        val sampleWords = if (includeWords) {
+            allWords.value.filter { it.learned }.take(6).map { it.word }
+        } else {
+            emptyList()
+        }
+        val content = ShareCardContent.fromStats(
+            type = type,
+            stats = stats.value,
+            badges = badges.value,
+            includeWords = includeWords,
+            sampleWords = sampleWords,
+            topField = topField.value
+        )
+        IosShareCardRenderer.shareCard(content) { err -> showToast(err) }
+    }
+
+    // --- Google Drive Sync (Stage 8) ---
+
+    override fun signInDriveAndSync() {
+        scope.launch {
+            when (val res = driveAuth.signInDrive()) {
+                is IosAuthResult.Success -> {
+                    val syncRes = syncService.syncNow(manual = true)
+                    if (syncRes is SyncOutcome.Success) {
+                        showToast(stringsFor(prefs.settings.value.appLanguage).syncSuccessToast)
+                    }
+                }
+                is IosAuthResult.NotConfigured -> showToast(res.message)
+                is IosAuthResult.Failed -> showToast(res.message)
+            }
+        }
+    }
+
+    override fun signOutDrive() {
+        scope.launch {
+            driveAuth.signOutDrive()
+            syncService.resetStateOnSignOut()
+            showToast("Google Drive bağlantısı kesildi.")
+        }
+    }
+
+    override fun syncDriveNow(confirmFirstSync: Boolean, confirmLargeDelete: Boolean) {
+        scope.launch {
+            val res = syncService.syncNow(
+                manual = true,
+                confirmFirstSync = confirmFirstSync,
+                confirmLargeDelete = confirmLargeDelete
+            )
+            if (res is SyncOutcome.Success) {
+                showToast(stringsFor(prefs.settings.value.appLanguage).syncSuccessToast)
+            }
+        }
+    }
+
+    override fun clearSyncDialogs() {
+        syncService.clearPendingDialogs()
+    }
+
+    override fun deleteDriveCloudData() {
+        scope.launch {
+            runCatching { syncService.deleteCloudData() }
+                .onSuccess { count -> showToast("Buluttan $count dosya silindi.") }
+                .onFailure { err -> showToast(err.message ?: "Bulut verileri silinemedi.") }
+        }
+    }
+
+    // --- Settings & AI Proxy ---
 
     override fun getApiKey(): String = prefs.getApiKey()
     override fun setApiKey(key: String): Boolean = prefs.setApiKey(key)
@@ -820,6 +1093,25 @@ class IosAppController : VocaIosHost {
     override fun setTeacherMode(v: Boolean) = prefs.setTeacherMode(v)
     override fun setAiProxyEnabled(v: Boolean) = prefs.setAiProxyEnabled(v)
     override fun markAiProxyNoticeSeen() = prefs.markAiProxyNoticeSeen()
+    override fun setAiProxyUrl(url: String): Result<String> = prefs.setAiProxyUrl(url)
+
+    override fun signInAiProxy() {
+        scope.launch {
+            when (val res = driveAuth.signInAiProxy()) {
+                is IosAuthResult.Success -> showToast("AI aracısı için Google kimliği bağlandı.")
+                is IosAuthResult.NotConfigured -> showToast(res.message)
+                is IosAuthResult.Failed -> showToast(res.message)
+            }
+        }
+    }
+
+    override fun signOutAiProxy() {
+        scope.launch {
+            driveAuth.signOutAiProxy()
+            showToast("AI aracısı Google oturumu kapatıldı.")
+        }
+    }
+
     override fun setAutoSave(v: Boolean) = prefs.setAutoSave(v)
     override fun setAutoSpeak(v: Boolean) = prefs.setAutoSpeak(v)
     override fun setSortMode(mode: SortMode) = prefs.setSortMode(mode)
@@ -871,6 +1163,8 @@ class IosAppController : VocaIosHost {
             teacherMode = teacherMode,
             aiProxyEnabled = aiProxyEnabled,
             aiProxyNoticeSeen = aiProxyNoticeSeen,
+            aiProxyUrl = aiProxyUrl,
+            hasAiProxySignIn = hasAiProxySignIn,
             autoSave = autoSave,
             autoSpeak = autoSpeak,
             sortMode = sortMode,
@@ -884,7 +1178,10 @@ class IosAppController : VocaIosHost {
             packRoundSize = packRoundSize,
             reminderEnabled = reminderEnabled,
             reminderHour = reminderHour,
-            lastAutoBackupAt = lastAutoBackupAt
+            lastAutoBackupAt = lastAutoBackupAt,
+            syncEnabled = syncEnabled,
+            syncAccountEmail = syncAccountEmail,
+            lastSyncAt = lastSyncAt
         )
     }
 }

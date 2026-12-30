@@ -39,9 +39,10 @@ import platform.posix.memcpy
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 class IosSecretStore(
     private val service: String = "com.vocabolt.ios",
-    private val account: String = "gemini_api_key"
+    private val account: String = ACCOUNT_GEMINI_KEY
 ) {
     private fun baseQuery(
+        accountName: String,
         includeData: ByteArray? = null,
         returnData: Boolean = false,
         matchOne: Boolean = false
@@ -54,7 +55,7 @@ class IosSecretStore(
         ) ?: return null
         CFDictionaryAddValue(dict, kSecClass, kSecClassGenericPassword)
         val svcRef = CFBridgingRetain(service)
-        val accRef = CFBridgingRetain(account)
+        val accRef = CFBridgingRetain(accountName)
         CFDictionaryAddValue(dict, kSecAttrService, svcRef)
         CFDictionaryAddValue(dict, kSecAttrAccount, accRef)
         if (svcRef != null) CFRelease(svcRef)
@@ -84,8 +85,8 @@ class IosSecretStore(
             }
         }
 
-    fun getApiKey(): String = memScoped {
-        val query = baseQuery(returnData = true, matchOne = true) ?: return ""
+    fun getSecret(accountName: String): String = memScoped {
+        val query = baseQuery(accountName = accountName, returnData = true, matchOne = true) ?: return ""
         val result = alloc<CFTypeRefVar>()
         try {
             val status = SecItemCopyMatching(query, result.ptr)
@@ -104,12 +105,12 @@ class IosSecretStore(
         }
     }
 
-    fun hasStoredKey(): Boolean = getApiKey().isNotBlank()
+    fun hasSecret(accountName: String): Boolean = getSecret(accountName).isNotBlank()
 
-    fun setApiKey(key: String): Boolean {
-        val clean = key.trim()
+    fun setSecret(accountName: String, value: String): Boolean {
+        val clean = value.trim()
         if (clean.isEmpty()) {
-            val delQuery = baseQuery() ?: return false
+            val delQuery = baseQuery(accountName = accountName) ?: return false
             return try {
                 val status = SecItemDelete(delQuery)
                 status == errSecSuccess || status == errSecItemNotFound
@@ -118,7 +119,7 @@ class IosSecretStore(
             }
         }
         val bytes = clean.encodeToByteArray()
-        val query = baseQuery() ?: return false
+        val query = baseQuery(accountName = accountName) ?: return false
         try {
             val updateDict = CFDictionaryCreateMutable(
                 null,
@@ -140,11 +141,29 @@ class IosSecretStore(
             CFRelease(query)
         }
 
-        val addQuery = baseQuery(includeData = bytes) ?: return false
+        val addQuery = baseQuery(accountName = accountName, includeData = bytes) ?: return false
         return try {
             SecItemAdd(addQuery, null) == errSecSuccess
         } finally {
             CFRelease(addQuery)
         }
+    }
+
+    fun getApiKey(): String = getSecret(account)
+    fun hasStoredKey(): Boolean = hasSecret(account)
+    fun setApiKey(key: String): Boolean = setSecret(account, key)
+
+    fun getDriveRefreshToken(): String = getSecret(ACCOUNT_DRIVE_REFRESH)
+    fun hasDriveRefreshToken(): Boolean = hasSecret(ACCOUNT_DRIVE_REFRESH)
+    fun setDriveRefreshToken(token: String): Boolean = setSecret(ACCOUNT_DRIVE_REFRESH, token)
+
+    fun getAiProxyRefreshToken(): String = getSecret(ACCOUNT_AI_PROXY_REFRESH)
+    fun hasAiProxyRefreshToken(): Boolean = hasSecret(ACCOUNT_AI_PROXY_REFRESH)
+    fun setAiProxyRefreshToken(token: String): Boolean = setSecret(ACCOUNT_AI_PROXY_REFRESH, token)
+
+    companion object {
+        const val ACCOUNT_GEMINI_KEY = "gemini_api_key"
+        const val ACCOUNT_DRIVE_REFRESH = "drive_refresh_token"
+        const val ACCOUNT_AI_PROXY_REFRESH = "ai_proxy_refresh_token"
     }
 }
