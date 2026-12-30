@@ -733,6 +733,96 @@
       "tr": "Anlamı görmek için dokun",
       "en": "Tap to reveal meaning",
       "de": "Tippen für Bedeutung"
+    },
+    "sync_section_title": {
+      "tr": "Google Drive Eşitleme",
+      "en": "Google Drive Sync",
+      "de": "Google Drive-Synchronisierung"
+    },
+    "sync_section_desc": {
+      "tr": "Kelime defterin ve paketlerin yalnızca kendi Drive uygulama klasöründe (appDataFolder) saklanır. API anahtarı ve ayarlar eşitlenmez.",
+      "en": "Your notebook and packs are stored only in your private Drive app folder (appDataFolder). API keys and settings are never synced.",
+      "de": "Dein Wörterbuch und deine Pakete werden nur im privaten Drive-App-Ordner (appDataFolder) gespeichert. API-Schlüssel und Einstellungen werden nie synchronisiert."
+    },
+    "sync_sign_in": {
+      "tr": "Google ile bağlan",
+      "en": "Connect with Google",
+      "de": "Mit Google verbinden"
+    },
+    "sync_sign_out": {
+      "tr": "Bağlantıyı kes",
+      "en": "Disconnect",
+      "de": "Trennen"
+    },
+    "sync_now": {
+      "tr": "Şimdi eşitle",
+      "en": "Sync now",
+      "de": "Jetzt synchronisieren"
+    },
+    "sync_in_progress": {
+      "tr": "Eşitleniyor…",
+      "en": "Syncing…",
+      "de": "Synchronisiert…"
+    },
+    "sync_last_at": {
+      "tr": "Son eşitleme:",
+      "en": "Last sync:",
+      "de": "Letzte Synchronisierung:"
+    },
+    "sync_never": {
+      "tr": "Henüz eşitlenmedi",
+      "en": "Not synced yet",
+      "de": "Noch nicht synchronisiert"
+    },
+    "sync_devices_title": {
+      "tr": "Bağlı cihazlar",
+      "en": "Connected devices",
+      "de": "Verbundene Geräte"
+    },
+    "sync_devices_empty": {
+      "tr": "Bulutta henüz cihaz dosyası yok.",
+      "en": "No device files in cloud yet.",
+      "de": "Noch keine Gerätedateien in der Cloud."
+    },
+    "sync_delete_cloud": {
+      "tr": "Buluttaki veriyi sil",
+      "en": "Delete cloud data",
+      "de": "Cloud-Daten löschen"
+    },
+    "sync_delete_cloud_confirm": {
+      "tr": "Google Drive'daki tüm VocaBolt eşitleme dosyaları silinecek. Bu cihazdaki kelimelerin etkilenmez.",
+      "en": "All VocaBolt sync files in Google Drive will be deleted. Words on this device will not be affected.",
+      "de": "Alle VocaBolt-Synchronisierungsdateien in Google Drive werden gelöscht. Wörter auf diesem Gerät bleiben erhalten."
+    },
+    "sync_clock_skew": {
+      "tr": "Cihazının saati sunucu saatinden 5 dakikadan fazla sapıyor. Eşitleme durduruldu; saatini düzeltip tekrar dene.",
+      "en": "Device clock differs from server time by more than 5 minutes. Sync stopped; fix your clock and try again.",
+      "de": "Die Geräteuhr weicht um mehr als 5 Minuten von der Serverzeit ab. Synchronisierung gestoppt."
+    },
+    "sync_update_required": {
+      "tr": "Bulutta daha yeni bir VocaBolt sürümüyle oluşturulmuş dosya var. Veri kaybını önlemek için uygulamayı güncelle.",
+      "en": "A cloud file was created by a newer VocaBolt version. Update the app to avoid data loss.",
+      "de": "Eine Cloud-Datei wurde mit einer neueren VocaBolt-Version erstellt. Bitte die App aktualisieren."
+    },
+    "sync_first_title": {
+      "tr": "İlk eşitleme özeti",
+      "en": "First sync summary",
+      "de": "Erste Synchronisierung"
+    },
+    "sync_large_delete_title": {
+      "tr": "Çok sayıda kelime silinecek",
+      "en": "Many words will be deleted",
+      "de": "Viele Wörter werden gelöscht"
+    },
+    "sync_oauth_not_configured": {
+      "tr": "Masaüstü Google Drive istemci kimliği yapılandırılmamış (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID).",
+      "en": "Desktop Google Drive client ID is not configured (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID).",
+      "de": "Desktop-Client-ID für Google Drive ist nicht konfiguriert (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID)."
+    },
+    "sync_success_toast": {
+      "tr": "Eşitleme tamamlandı",
+      "en": "Sync completed",
+      "de": "Synchronisierung abgeschlossen"
     }
   },
   "plurals": {

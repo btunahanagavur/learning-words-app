@@ -559,6 +559,34 @@ class SqliteWordStore(
         }
     }
 
+    override suspend fun markLatestReviewUndone(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.prepareStatement(
+                """
+                UPDATE reviews SET undone = 1 WHERE id = (
+                    SELECT id FROM reviews WHERE word_id = ? AND undone = 0 ORDER BY reviewed_at DESC, id DESC LIMIT 1
+                )
+                """.trimIndent()
+            ).use { ps ->
+                ps.setLong(1, wordId)
+                ps.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun markReviewUndone(wordId: Long, reviewedAt: Long, kind: String) {
+        withDb(isWrite = true) { conn ->
+            conn.prepareStatement(
+                "UPDATE reviews SET undone = 1 WHERE word_id = ? AND reviewed_at = ? AND kind = ?"
+            ).use { ps ->
+                ps.setLong(1, wordId)
+                ps.setLong(2, reviewedAt)
+                ps.setString(3, kind)
+                ps.executeUpdate()
+            }
+        }
+    }
+
     override suspend fun insertLookupEvent(event: LookupEventRecord): Long = withDb(isWrite = true) { conn ->
         conn.executeUpdate(
             "INSERT INTO lookup_events (word_lower, at, source, result) VALUES (?,?,?,?)",

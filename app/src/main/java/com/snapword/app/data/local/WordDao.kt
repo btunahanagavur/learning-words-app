@@ -182,6 +182,18 @@ interface WordDao {
     )
     suspend fun deleteLatestReviewForWord(wordId: Long)
 
+    @Query(
+        """
+        UPDATE reviews SET undone = 1 WHERE id = (
+            SELECT id FROM reviews WHERE word_id = :wordId AND undone = 0 ORDER BY reviewed_at DESC, id DESC LIMIT 1
+        )
+        """
+    )
+    suspend fun markLatestReviewUndone(wordId: Long)
+
+    @Query("UPDATE reviews SET undone = 1 WHERE word_id = :wordId AND reviewed_at = :reviewedAt AND kind = :kind")
+    suspend fun markReviewUndone(wordId: Long, reviewedAt: Long, kind: String)
+
     @Insert
     suspend fun insertLookupEvent(event: LookupEventEntity): Long
 

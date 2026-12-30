@@ -22,6 +22,12 @@ object AllowedRemoteHosts {
         "release-assets.githubusercontent.com"
     )
 
+    val DRIVE_SYNC_HOSTS: Set<String> = setOf(
+        "www.googleapis.com",
+        "oauth2.googleapis.com",
+        "accounts.google.com"
+    )
+
     private val LOCAL_TEST_HOSTS: Set<String> = setOf("127.0.0.1", "localhost")
 
     fun validateUrl(

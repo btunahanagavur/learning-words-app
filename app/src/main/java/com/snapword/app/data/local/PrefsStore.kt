@@ -40,7 +40,13 @@ data class AppSettings(
     val teacherMode: Boolean = false,
     val legacyBestStreak: Int = 0,
     val streakRuleNoticeSeen: Boolean = false,
-    val recentStoryPlanKeys: List<String> = emptyList()
+    val recentStoryPlanKeys: List<String> = emptyList(),
+    val syncDeviceId: String = "",
+    val syncEnabled: Boolean = false,
+    val syncAccountEmail: String = "",
+    val lastSyncAt: Long = 0L,
+    val syncFirstConfirmed: Boolean = false,
+    val syncCachedChecksums: Map<String, String> = emptyMap()
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -71,6 +77,14 @@ class PrefsStore(
 
         val storyKeysRaw = sp.getString(KEY_RECENT_STORY_PLANS, "").orEmpty()
         val recentStoryKeys = storyKeysRaw.lines().map { it.trim() }.filter { it.isNotEmpty() }.takeLast(20)
+        val checksumsRaw = sp.getString(KEY_SYNC_CHECKSUMS, "").orEmpty()
+        val checksums = if (checksumsRaw.isBlank()) {
+            emptyMap()
+        } else {
+            runCatching {
+                kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(checksumsRaw)
+            }.getOrDefault(emptyMap())
+        }
 
         return AppSettings(
             hasApiKey = secretStore.hasStoredKey(),
@@ -104,7 +118,13 @@ class PrefsStore(
             teacherMode = sp.getBoolean(KEY_TEACHER_MODE, false),
             legacyBestStreak = sp.getInt(KEY_LEGACY_BEST_STREAK, 0).coerceAtLeast(0),
             streakRuleNoticeSeen = sp.getBoolean(KEY_STREAK_RULE_NOTICE_SEEN, false),
-            recentStoryPlanKeys = recentStoryKeys
+            recentStoryPlanKeys = recentStoryKeys,
+            syncDeviceId = sp.getString(KEY_SYNC_DEVICE_ID, "").orEmpty(),
+            syncEnabled = sp.getBoolean(KEY_SYNC_ENABLED, false),
+            syncAccountEmail = sp.getString(KEY_SYNC_EMAIL, "").orEmpty(),
+            lastSyncAt = sp.getLong(KEY_LAST_SYNC_AT, 0L),
+            syncFirstConfirmed = sp.getBoolean(KEY_SYNC_FIRST_CONFIRMED, false),
+            syncCachedChecksums = checksums
         )
     }
 
@@ -297,6 +317,62 @@ class PrefsStore(
         _settings.update { it.copy(recentStoryPlanKeys = updated) }
     }
 
+    fun getOrCreateSyncDeviceId(): String {
+        val current = _settings.value.syncDeviceId.trim()
+        if (current.isNotEmpty()) return current
+        val bytes = ByteArray(6)
+        java.security.SecureRandom().nextBytes(bytes)
+        val generated = "and-" + bytes.joinToString("") { "%02x".format(it) }
+        sp.edit().putString(KEY_SYNC_DEVICE_ID, generated).apply()
+        _settings.update { it.copy(syncDeviceId = generated) }
+        return generated
+    }
+
+    fun setSyncConnected(email: String) {
+        val clean = email.trim()
+        sp.edit()
+            .putBoolean(KEY_SYNC_ENABLED, true)
+            .putString(KEY_SYNC_EMAIL, clean)
+            .apply()
+        _settings.update { it.copy(syncEnabled = true, syncAccountEmail = clean) }
+    }
+
+    fun setSyncDisconnected() {
+        sp.edit()
+            .putBoolean(KEY_SYNC_ENABLED, false)
+            .putString(KEY_SYNC_EMAIL, "")
+            .putBoolean(KEY_SYNC_FIRST_CONFIRMED, false)
+            .remove(KEY_SYNC_CHECKSUMS)
+            .apply()
+        _settings.update {
+            it.copy(
+                syncEnabled = false,
+                syncAccountEmail = "",
+                syncFirstConfirmed = false,
+                syncCachedChecksums = emptyMap()
+            )
+        }
+    }
+
+    fun setLastSyncSuccess(at: Long, checksums: Map<String, String>) {
+        val encoded = runCatching {
+            kotlinx.serialization.json.Json.encodeToString(
+                kotlinx.serialization.serializer<Map<String, String>>(),
+                checksums
+            )
+        }.getOrDefault("")
+        sp.edit()
+            .putLong(KEY_LAST_SYNC_AT, at)
+            .putString(KEY_SYNC_CHECKSUMS, encoded)
+            .apply()
+        _settings.update { it.copy(lastSyncAt = at, syncCachedChecksums = checksums) }
+    }
+
+    fun setSyncFirstConfirmed(confirmed: Boolean) {
+        sp.edit().putBoolean(KEY_SYNC_FIRST_CONFIRMED, confirmed).apply()
+        _settings.update { it.copy(syncFirstConfirmed = confirmed) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -328,6 +404,12 @@ class PrefsStore(
         private const val KEY_LEGACY_BEST_STREAK = "legacy_best_streak"
         private const val KEY_STREAK_RULE_NOTICE_SEEN = "streak_rule_notice_seen"
         private const val KEY_RECENT_STORY_PLANS = "recent_story_plans"
+        private const val KEY_SYNC_DEVICE_ID = "sync_device_id"
+        private const val KEY_SYNC_ENABLED = "sync_enabled"
+        private const val KEY_SYNC_EMAIL = "sync_email"
+        private const val KEY_LAST_SYNC_AT = "last_sync_at"
+        private const val KEY_SYNC_FIRST_CONFIRMED = "sync_first_confirmed"
+        private const val KEY_SYNC_CHECKSUMS = "sync_checksums"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -51,7 +52,9 @@ import com.snapword.app.data.remote.ModelCatalog
 import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.readAtMost
+import com.snapword.app.domain.sync.SyncOutcome
 import com.vocabolt.desktop.platform.HotkeySpec
+import com.vocabolt.desktop.service.DesktopAuthResult
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.components.VbChoicePill
@@ -70,6 +73,7 @@ import javax.swing.filechooser.FileNameExtensionFilter
 fun SettingsDesktopScreen(appState: DesktopAppState) {
     val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
+    val syncUi by appState.syncService.uiState.collectAsState()
     val hotkeyState by appState.hotkeyManager.state.collectAsState()
     val writeHotkeyState by appState.hotkeyManager.writeState.collectAsState()
     val captureDiag by appState.selectionCapturer.lastDiagnostic.collectAsState()
@@ -83,9 +87,13 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
     var writeHotkeyWarning by remember { mutableStateOf<String?>(null) }
     var dictMeta by remember { mutableStateOf<DictMeta?>(null) }
     var crashText by remember { mutableStateOf(appState.crashLog.read()) }
+    var confirmDeleteCloud by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         dictMeta = appState.dictionary.getMeta()
+    }
+    LaunchedEffect(settings.syncEnabled) {
+        if (settings.syncEnabled) appState.syncService.refreshConnectedDevices()
     }
 
     Box(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 24.dp), contentAlignment = Alignment.TopStart) {
@@ -481,6 +489,98 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 }
             }
 
+            SettingsSection(s.syncSectionTitle) {
+                Text(s.syncSectionDesc, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                if (!appState.driveAuth.isConfigured()) {
+                    Text(s.syncOauthNotConfigured, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                }
+                val lastText = if (settings.lastSyncAt > 0L) {
+                    "${s.syncLastAt} ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(settings.lastSyncAt))}"
+                } else {
+                    "${s.syncLastAt} ${s.syncNever}"
+                }
+                val signedIn = settings.syncEnabled && appState.driveAuth.isSignedIn()
+                Text(
+                    if (signedIn) lastText else s.syncNever,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (signedIn && settings.lastSyncAt > 0L) c.ok else c.dim
+                )
+                when (syncUi.lastOutcome) {
+                    is SyncOutcome.ClockSkew -> Text(s.syncClockSkew, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                    is SyncOutcome.UpdateRequired -> Text(s.syncUpdateRequired, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                    else -> syncUi.errorHint?.let { err ->
+                        Text(err, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                    }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!signedIn) {
+                        VbButton(
+                            text = s.syncSignIn,
+                            primary = true,
+                            onClick = {
+                                scope.launch {
+                                    when (val authRes = appState.driveAuth.signInInteractive()) {
+                                        is DesktopAuthResult.Success -> {
+                                            val syncRes = appState.syncService.syncNow(manual = true)
+                                            if (syncRes is SyncOutcome.Success) {
+                                                appState.showToast(s.syncSuccessToast)
+                                            }
+                                        }
+                                        is DesktopAuthResult.NotConfigured -> appState.showToast(authRes.message)
+                                        is DesktopAuthResult.Failed -> appState.showToast(authRes.message)
+                                    }
+                                }
+                            }
+                        )
+                    } else {
+                        VbButton(
+                            text = if (syncUi.syncing) s.syncInProgress else s.syncNow,
+                            primary = true,
+                            enabled = !syncUi.syncing,
+                            onClick = {
+                                scope.launch {
+                                    val res = appState.syncService.syncNow(manual = true)
+                                    if (res is SyncOutcome.Success) {
+                                        appState.showToast(s.syncSuccessToast)
+                                    }
+                                }
+                            }
+                        )
+                        VbButton(
+                            text = s.syncSignOut,
+                            onClick = {
+                                scope.launch {
+                                    appState.driveAuth.signOut()
+                                }
+                            }
+                        )
+                        VbTextButton(
+                            text = s.syncDeleteCloud,
+                            destructive = true,
+                            onClick = { confirmDeleteCloud = true }
+                        )
+                    }
+                }
+                if (signedIn) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(s.syncDevicesTitle, style = MaterialTheme.typography.labelMedium, color = c.text)
+                        if (syncUi.devices.isEmpty()) {
+                            Text(s.syncDevicesEmpty, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                        } else {
+                            syncUi.devices.forEach { dev ->
+                                val tag = if (dev.isCurrentDevice) " (bu cihaz)" else ""
+                                val sizeKb = (dev.size + 1023L) / 1024L
+                                Text(
+                                    "${dev.deviceId}$tag · ${sizeKb} KB · ${dev.modifiedTime.take(16).replace('T', ' ')}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.dim
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             crashText?.let { log ->
                 SettingsSection("Son çökme kaydı") {
                     Text("Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez.", style = MaterialTheme.typography.bodySmall, color = c.dim)
@@ -493,6 +593,89 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             }
             Spacer(Modifier.height(16.dp))
         }
+    }
+
+    if (confirmDeleteCloud) {
+        val s = VocaTheme.strings
+        AlertDialog(
+            onDismissRequest = { confirmDeleteCloud = false },
+            title = { Text(s.syncDeleteCloud) },
+            text = { Text(s.syncDeleteCloudConfirm) },
+            confirmButton = {
+                VbButton(
+                    text = s.actionDelete,
+                    onClick = {
+                        confirmDeleteCloud = false
+                        scope.launch {
+                            runCatching { appState.syncService.deleteCloudData() }
+                                .onSuccess { count -> appState.showToast("Buluttan $count dosya silindi.") }
+                                .onFailure { err -> appState.showToast(err.message ?: "Silinemedi.") }
+                        }
+                    }
+                )
+            },
+            dismissButton = {
+                VbTextButton(text = s.actionCancel, onClick = { confirmDeleteCloud = false })
+            }
+        )
+    }
+
+    syncUi.pendingFirstConfirm?.let { first ->
+        val s = VocaTheme.strings
+        AlertDialog(
+            onDismissRequest = { appState.syncService.clearPendingDialogs() },
+            title = { Text(s.syncFirstTitle) },
+            text = {
+                Text(
+                    "Bu cihazda ${first.localWordCount}, bulutta ${first.remoteWordCount} kelime. " +
+                        "Birleşince ${first.mergedWordCount} olacak. Devam etmeden önce güvenlik yedeği alınır."
+                )
+            },
+            confirmButton = {
+                VbButton(
+                    text = s.syncNow,
+                    primary = true,
+                    onClick = {
+                        scope.launch {
+                            val res = appState.syncService.syncNow(manual = true, confirmFirstSync = true)
+                            if (res is SyncOutcome.Success) appState.showToast(s.syncSuccessToast)
+                        }
+                    }
+                )
+            },
+            dismissButton = {
+                VbTextButton(text = s.actionCancel, onClick = { appState.syncService.clearPendingDialogs() })
+            }
+        )
+    }
+
+    syncUi.pendingLargeDelete?.let { del ->
+        val s = VocaTheme.strings
+        AlertDialog(
+            onDismissRequest = { appState.syncService.clearPendingDialogs() },
+            title = { Text(s.syncLargeDeleteTitle) },
+            text = {
+                Text("${del.localWordCount} kelimeden ${del.deleteCount} tanesi silinecek (${del.remainingCount} kalacak). Devam edilsin mi?")
+            },
+            confirmButton = {
+                VbButton(
+                    text = s.actionDelete,
+                    onClick = {
+                        scope.launch {
+                            val res = appState.syncService.syncNow(
+                                manual = true,
+                                confirmFirstSync = true,
+                                confirmLargeDelete = true
+                            )
+                            if (res is SyncOutcome.Success) appState.showToast(s.syncSuccessToast)
+                        }
+                    }
+                )
+            },
+            dismissButton = {
+                VbTextButton(text = s.actionCancel, onClick = { appState.syncService.clearPendingDialogs() })
+            }
+        )
     }
 }
 

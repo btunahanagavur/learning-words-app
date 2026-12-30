@@ -80,7 +80,8 @@ class OkHttpTransport(
                     }
                     val result = runCatching {
                         response.use { r ->
-                            HttpResponse(r.code, r.boundedString(maxResponseBytes))
+                            val hdrs = r.header("Date")?.let { mapOf("date" to it) }.orEmpty()
+                            HttpResponse(r.code, r.boundedString(maxResponseBytes), hdrs)
                         }
                     }
                     cont.resumeWith(result)

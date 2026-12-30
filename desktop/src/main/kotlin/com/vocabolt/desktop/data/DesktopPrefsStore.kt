@@ -48,7 +48,13 @@ private data class DesktopPrefsDto(
     val miniCardEnabled: Boolean = false,
     val miniCardAlwaysOnTop: Boolean = true,
     val miniCardX: Int = -1,
-    val miniCardY: Int = -1
+    val miniCardY: Int = -1,
+    val syncDeviceId: String = "",
+    val syncEnabled: Boolean = false,
+    val syncAccountEmail: String = "",
+    val lastSyncAt: Long = 0L,
+    val syncFirstConfirmed: Boolean = false,
+    val syncCachedChecksums: Map<String, String> = emptyMap()
 )
 
 data class DesktopSettings(
@@ -86,7 +92,13 @@ data class DesktopSettings(
     val miniCardEnabled: Boolean = false,
     val miniCardAlwaysOnTop: Boolean = true,
     val miniCardX: Int = -1,
-    val miniCardY: Int = -1
+    val miniCardY: Int = -1,
+    val syncDeviceId: String = "",
+    val syncEnabled: Boolean = false,
+    val syncAccountEmail: String = "",
+    val lastSyncAt: Long = 0L,
+    val syncFirstConfirmed: Boolean = false,
+    val syncCachedChecksums: Map<String, String> = emptyMap()
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -165,7 +177,13 @@ class DesktopPrefsStore(
             miniCardEnabled = dto.miniCardEnabled,
             miniCardAlwaysOnTop = dto.miniCardAlwaysOnTop,
             miniCardX = dto.miniCardX,
-            miniCardY = dto.miniCardY
+            miniCardY = dto.miniCardY,
+            syncDeviceId = dto.syncDeviceId,
+            syncEnabled = dto.syncEnabled,
+            syncAccountEmail = dto.syncAccountEmail,
+            lastSyncAt = dto.lastSyncAt,
+            syncFirstConfirmed = dto.syncFirstConfirmed,
+            syncCachedChecksums = dto.syncCachedChecksums
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -215,7 +233,13 @@ class DesktopPrefsStore(
             miniCardEnabled = s.miniCardEnabled,
             miniCardAlwaysOnTop = s.miniCardAlwaysOnTop,
             miniCardX = s.miniCardX,
-            miniCardY = s.miniCardY
+            miniCardY = s.miniCardY,
+            syncDeviceId = s.syncDeviceId,
+            syncEnabled = s.syncEnabled,
+            syncAccountEmail = s.syncAccountEmail,
+            lastSyncAt = s.lastSyncAt,
+            syncFirstConfirmed = s.syncFirstConfirmed,
+            syncCachedChecksums = s.syncCachedChecksums
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -307,4 +331,35 @@ class DesktopPrefsStore(
     fun setMiniCardEnabled(enabled: Boolean) = updateAndPersist { it.copy(miniCardEnabled = enabled) }
     fun setMiniCardAlwaysOnTop(top: Boolean) = updateAndPersist { it.copy(miniCardAlwaysOnTop = top) }
     fun setMiniCardPosition(x: Int, y: Int) = updateAndPersist { it.copy(miniCardX = x, miniCardY = y) }
+
+    fun getOrCreateSyncDeviceId(): String {
+        val current = _settings.value.syncDeviceId.trim()
+        if (current.isNotEmpty()) return current
+        val bytes = ByteArray(6)
+        java.security.SecureRandom().nextBytes(bytes)
+        val generated = "pc-" + bytes.joinToString("") { "%02x".format(it) }
+        updateAndPersist { it.copy(syncDeviceId = generated) }
+        return generated
+    }
+
+    fun setSyncConnected(email: String) = updateAndPersist {
+        it.copy(syncEnabled = true, syncAccountEmail = email.trim())
+    }
+
+    fun setSyncDisconnected() = updateAndPersist {
+        it.copy(
+            syncEnabled = false,
+            syncAccountEmail = "",
+            syncFirstConfirmed = false,
+            syncCachedChecksums = emptyMap()
+        )
+    }
+
+    fun setLastSyncSuccess(at: Long, checksums: Map<String, String>) = updateAndPersist {
+        it.copy(lastSyncAt = at, syncCachedChecksums = checksums)
+    }
+
+    fun setSyncFirstConfirmed(confirmed: Boolean) = updateAndPersist {
+        it.copy(syncFirstConfirmed = confirmed)
+    }
 }

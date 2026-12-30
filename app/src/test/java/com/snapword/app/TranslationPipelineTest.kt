@@ -239,6 +239,20 @@ internal class FakeWordDao(
         if (idx >= 0) reviews.removeAt(idx)
     }
 
+    override suspend fun markLatestReviewUndone(wordId: Long) {
+        val idx = reviews.indexOfLast { it.wordId == wordId && !it.undone }
+        if (idx >= 0) reviews[idx] = reviews[idx].copy(undone = true)
+    }
+
+    override suspend fun markReviewUndone(wordId: Long, reviewedAt: Long, kind: String) {
+        for (i in reviews.indices) {
+            val r = reviews[i]
+            if (r.wordId == wordId && r.reviewedAt == reviewedAt && r.kind == kind) {
+                reviews[i] = r.copy(undone = true)
+            }
+        }
+    }
+
     override suspend fun incrementCorrect(wordId: Long) {
         words[wordId]?.let { words[wordId] = it.copy(correctCount = it.correctCount + 1) }
         publish()

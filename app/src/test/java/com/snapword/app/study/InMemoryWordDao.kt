@@ -49,6 +49,20 @@ class InMemoryWordDao(words: List<WordEntity>) : WordDao {
     override suspend fun deleteLatestReviewForWord(wordId: Long) {
         reviews.indexOfLast { it.wordId == wordId }.takeIf { it >= 0 }?.let { reviews.removeAt(it) }
     }
+    override suspend fun markLatestReviewUndone(wordId: Long) {
+        val idx = reviews.indexOfLast { it.wordId == wordId && !it.undone }
+        if (idx >= 0) {
+            reviews[idx] = reviews[idx].copy(undone = true)
+        }
+    }
+    override suspend fun markReviewUndone(wordId: Long, reviewedAt: Long, kind: String) {
+        for (i in reviews.indices) {
+            val r = reviews[i]
+            if (r.wordId == wordId && r.reviewedAt == reviewedAt && r.kind == kind) {
+                reviews[i] = r.copy(undone = true)
+            }
+        }
+    }
     override suspend fun deleteWordById(id: Long) { words.remove(id) }
 
     override suspend fun insertLookupEvent(event: LookupEventEntity): Long {

@@ -245,6 +245,20 @@ abstract class WordStoreContractTest {
         val remaining = store.getAllReviewsOnce()
         assertEquals(1, remaining.size)
         assertEquals("GOOD", remaining.single().grade)
+
+        // Mark latest review undone (tombstone stays in DB, excluded from daily stats)
+        store.insertReview(ReviewRecord(wordId = id, reviewedAt = now + 2000, correct = true, kind = "review", grade = "EASY"))
+        assertEquals(2, store.observeDailyReviewStats().first().sumOf { it.total })
+        store.markLatestReviewUndone(id)
+        val afterUndo = store.getAllReviewsOnce()
+        assertEquals(2, afterUndo.size)
+        assertTrue(afterUndo.first { it.reviewedAt == now + 2000 }.undone)
+        assertEquals(1, store.observeDailyReviewStats().first().sumOf { it.total })
+
+        // Mark specific review undone
+        store.markReviewUndone(id, now, "review")
+        assertTrue(store.getAllReviewsOnce().all { it.undone })
+        assertEquals(0, store.observeDailyReviewStats().first().sumOf { it.total })
     }
 
     @Test

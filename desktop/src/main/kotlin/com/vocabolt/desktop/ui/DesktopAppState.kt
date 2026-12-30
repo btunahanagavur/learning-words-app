@@ -35,7 +35,9 @@ import com.vocabolt.desktop.platform.WindowsAutostart
 import com.vocabolt.desktop.platform.WindowsHotkeyManager
 import com.vocabolt.desktop.platform.WindowsSelectionCapturer
 import com.vocabolt.desktop.service.DesktopBackupService
+import com.vocabolt.desktop.service.DesktopDriveAuth
 import com.vocabolt.desktop.service.DesktopEnrichScheduler
+import com.vocabolt.desktop.service.DesktopSyncService
 import com.vocabolt.desktop.util.DesktopCrashLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -88,7 +90,7 @@ class DesktopAppState(
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
 
-    val secretStore = DesktopSecretStore(paths.secretFile)
+    val secretStore = DesktopSecretStore(paths.secretFile, driveRefreshFile = paths.driveRefreshFile)
     val prefs = DesktopPrefsStore(paths.settingsFile, secretStore)
     val store = SqliteWordStore(paths.dbFile)
     val dictionary = DesktopOfflineDictionary(paths.dictDir)
@@ -105,6 +107,8 @@ class DesktopAppState(
     )
     val enrichScheduler = DesktopEnrichScheduler(scope, repository, prefs)
     val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir, packRepository = packRepository)
+    val driveAuth = DesktopDriveAuth(secretStore, prefs)
+    val syncService = DesktopSyncService(driveAuth, store, repository, packRepository, prefs, backupService)
 
     val hotkeyManager = WindowsHotkeyManager(
         initialSpec = HotkeySpec.parse(prefs.settings.value.hotkeySpec) ?: HotkeySpec(),
@@ -259,6 +263,16 @@ class DesktopAppState(
         }
         enrichScheduler.start()
         backupService.startPeriodicScheduler(scope)
+        syncService.start(scope)
+        scope.launch {
+            var prevFinished = false
+            sessionController.state.collect { st ->
+                if (!prevFinished && st.finished) {
+                    syncService.onSessionEnded()
+                }
+                prevFinished = st.finished
+            }
+        }
         hotkeyManager.start()
     }
 
@@ -640,6 +654,7 @@ class DesktopAppState(
         hotkeyManager.stop()
         enrichScheduler.stop()
         backupService.stop()
+        syncService.stop()
         speaker.shutdown()
         dictionary.close()
         store.close()

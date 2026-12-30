@@ -9,7 +9,8 @@ class HttpRequest(
 
 class HttpResponse(
     val code: Int,
-    val body: String
+    val body: String,
+    val headers: Map<String, String> = emptyMap()
 ) {
     val isSuccessful: Boolean get() = code in 200..299
 }

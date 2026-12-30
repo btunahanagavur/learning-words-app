@@ -792,7 +792,7 @@ class WordRepository(
             for (prev in snapshots) {
                 val key = SearchFold.normalizeKey(prev.word)
                 if (store.findByWordLower(key) != null) continue
-                store.upsertRestore(stamp(null, prev, now))
+                store.upsertRestore(stamp(null, prev.copy(contentAt = now), now))
                 store.removeDeletedWord(key)
                 store.clearMissingLookupWords(key)
                 count++
@@ -866,7 +866,7 @@ class WordRepository(
                     now = now
                 )
             )
-            store.deleteLatestReviewForWord(previous.id)
+            store.markLatestReviewUndone(previous.id)
         }
         requestWidgetRefresh()
     }
@@ -889,7 +889,7 @@ class WordRepository(
     suspend fun undoPracticeAnswer(wordId: Long, wasCorrect: Boolean) = withContext(ioDispatcher) {
         txRunner.run {
             if (wasCorrect) store.decrementCorrect(wordId) else store.decrementWrong(wordId)
-            store.deleteLatestReviewForWord(wordId)
+            store.markLatestReviewUndone(wordId)
         }
     }
 
@@ -906,8 +906,9 @@ class WordRepository(
 
     suspend fun restoreWord(entry: WordEntry) = withContext(ioDispatcher) {
         txRunner.run {
+            val now = nowMillis()
             val key = SearchFold.normalizeKey(entry.word)
-            store.upsertRestore(stamp(null, entry, nowMillis()))
+            store.upsertRestore(stamp(null, entry.copy(contentAt = now), now))
             store.removeDeletedWord(key)
             store.clearMissingLookupWords(key)
         }
@@ -942,7 +943,8 @@ class WordRepository(
                                 turkish = cleanTr,
                                 createdAt = incoming.createdAt.takeIf { it > 0 } ?: now,
                                 updatedAt = incoming.updatedAt.takeIf { it > 0 } ?: now,
-                                dueAt = incoming.dueAt.takeIf { it > 0 } ?: now
+                                dueAt = incoming.dueAt.takeIf { it > 0 } ?: now,
+                                contentAt = maxOf(incoming.contentAt, now)
                             ),
                             now = now
                         )
@@ -969,7 +971,7 @@ class WordRepository(
                         )
                         val takeProgress = incoming.lastReviewedAt > existing.lastReviewedAt ||
                             (incoming.lastReviewedAt == existing.lastReviewedAt && incoming.srsInterval > existing.srsInterval)
-                        val merged = stamp(
+                        val stamped = stamp(
                             old = existing,
                             new = if (!takeProgress) {
                                 textMerged
@@ -989,7 +991,9 @@ class WordRepository(
                             },
                             now = now
                         )
+                        val merged = if (stamped.contentAt <= 0L) stamped.copy(contentAt = now) else stamped
                         store.updateWord(merged)
+                        store.removeDeletedWord(key)
                         store.clearMissingLookupWords(key)
                         existingByKey[key] = merged
                         updated++
@@ -1157,6 +1161,139 @@ class WordRepository(
     suspend fun clearMissingLookupWords(word: String) = withContext(ioDispatcher) {
         val key = SearchFold.normalizeKey(word)
         if (key.isNotEmpty()) store.clearMissingLookupWords(key)
+    }
+
+    suspend fun exportSyncData(): com.snapword.app.domain.sync.LocalWordSyncData = withContext(ioDispatcher) {
+        com.snapword.app.domain.sync.LocalWordSyncData(
+            words = store.getAllWordsOnce(),
+            reviews = store.getAllReviewsOnce(),
+            deletedWords = store.getDeletedWordsOnce()
+        )
+    }
+
+    suspend fun applySyncMerge(
+        mergedWords: Map<String, com.snapword.app.domain.sync.SyncWord>,
+        mergedCounters: Map<String, com.snapword.app.domain.sync.SyncWordCounters>,
+        mergedReviews: List<com.snapword.app.domain.sync.SyncReviewDto>
+    ): Int = withContext(ioDispatcher) {
+        val applied = txRunner.run {
+            val existingByKey = store.getAllWordsOnce()
+                .associateByTo(HashMap()) { SearchFold.normalizeKey(it.word) }
+            val idByKey = HashMap<String, Long>(existingByKey.size)
+            existingByKey.forEach { (k, w) -> idByKey[k] = w.id }
+            var changes = 0
+
+            for ((rawKey, syncWord) in mergedWords) {
+                val key = SearchFold.normalizeKey(rawKey)
+                if (key.isEmpty()) continue
+                val existing = existingByKey[key]
+                if (syncWord.isDeleted) {
+                    if (existing != null) {
+                        store.deleteWordById(existing.id)
+                        existingByKey.remove(key)
+                        idByKey.remove(key)
+                        changes++
+                    }
+                    store.recordDeletedWord(key, syncWord.deletedAt)
+                    continue
+                }
+                val contentPart = syncWord.parts[com.snapword.app.domain.sync.SyncPayload.PART_CONTENT]
+                val content = contentPart?.let { com.snapword.app.domain.sync.SyncPayload.decodeWordContent(it.json) }
+                    ?: continue
+                val personalPart = syncWord.parts[com.snapword.app.domain.sync.SyncPayload.PART_PERSONAL]
+                val personal = personalPart?.let { com.snapword.app.domain.sync.SyncPayload.decodeWordPersonal(it.json) }
+                val srsPart = syncWord.parts[com.snapword.app.domain.sync.SyncPayload.PART_SRS]
+                val srs = srsPart?.let { com.snapword.app.domain.sync.SyncPayload.decodeWordSrs(it.json) }
+                val ctr = mergedCounters[key]
+                val contentAt = contentPart.at
+                val personalAt = personalPart?.at ?: 0L
+                val srsAt = srsPart?.at ?: 0L
+                val updatedAt = maxOf(contentAt, personalAt, srsAt)
+
+                val entry = WordEntry(
+                    id = existing?.id ?: 0L,
+                    word = content.word.trim().ifEmpty { existing?.word ?: rawKey },
+                    phonetic = content.phonetic,
+                    partOfSpeech = content.partOfSpeech,
+                    turkish = content.turkish,
+                    exampleEn = content.exampleEn,
+                    exampleTr = content.exampleTr,
+                    synonyms = content.synonyms,
+                    antonyms = content.antonyms,
+                    level = content.level,
+                    note = personal?.note ?: existing?.note.orEmpty(),
+                    tags = personal?.tags ?: existing?.tags.orEmpty(),
+                    learned = srs?.learned ?: existing?.learned ?: false,
+                    lookupCount = maxOf(ctr?.lookupCount ?: 0, existing?.lookupCount ?: 1),
+                    createdAt = content.createdAt.takeIf { it > 0L } ?: existing?.createdAt ?: updatedAt,
+                    updatedAt = maxOf(updatedAt, existing?.updatedAt ?: 0L),
+                    srsInterval = srs?.srsInterval ?: existing?.srsInterval ?: 0,
+                    srsEase = srs?.srsEase ?: existing?.srsEase ?: Srs.DEFAULT_EASE,
+                    srsReps = srs?.srsReps ?: existing?.srsReps ?: 0,
+                    dueAt = srs?.dueAt ?: existing?.dueAt ?: updatedAt,
+                    lastReviewedAt = srs?.lastReviewedAt ?: existing?.lastReviewedAt ?: 0L,
+                    correctCount = maxOf(ctr?.correctCount ?: 0, existing?.correctCount ?: 0),
+                    wrongCount = maxOf(ctr?.wrongCount ?: 0, existing?.wrongCount ?: 0),
+                    contextSentence = content.contextSentence,
+                    suspended = srs?.suspended ?: existing?.suspended ?: false,
+                    enrichState = content.enrichState.ifBlank { WordEntry.ENRICH_DONE },
+                    contentAt = contentAt,
+                    personalAt = personalAt,
+                    srsAt = srsAt
+                )
+                if (existing == null) {
+                    val newId = store.insertWord(entry)
+                    existingByKey[key] = entry.copy(id = newId)
+                    idByKey[key] = newId
+                } else {
+                    store.updateWord(entry)
+                    existingByKey[key] = entry
+                }
+                store.removeDeletedWord(key)
+                store.clearMissingLookupWords(key)
+                changes++
+            }
+
+            if (mergedReviews.isNotEmpty()) {
+                val existingReviews = store.getAllReviewsOnce()
+                val keyById = existingByKey.entries.associate { (k, v) -> v.id to k }
+                val existingByTriple = HashMap<Triple<Long, Long, String>, ReviewRecord>(existingReviews.size)
+                for (r in existingReviews) {
+                    if (r.wordId in keyById) {
+                        existingByTriple[Triple(r.wordId, r.reviewedAt, r.kind.ifBlank { "review" })] = r
+                    }
+                }
+                for (rev in mergedReviews) {
+                    val wk = SearchFold.normalizeKey(rev.wordKey)
+                    val wordId = idByKey[wk] ?: continue
+                    val kind = rev.kind.ifBlank { "review" }
+                    val triple = Triple(wordId, rev.reviewedAt, kind)
+                    val existingRev = existingByTriple[triple]
+                    if (existingRev == null) {
+                        val rec = ReviewRecord(
+                            wordId = wordId,
+                            reviewedAt = rev.reviewedAt,
+                            correct = rev.correct,
+                            kind = kind,
+                            grade = rev.grade,
+                            prevInterval = rev.prevInterval.coerceAtLeast(0),
+                            ease = rev.ease.takeIf { !it.isNaN() && it >= 1.3 } ?: Srs.DEFAULT_EASE,
+                            undone = rev.undone
+                        )
+                        store.insertReview(rec)
+                        existingByTriple[triple] = rec
+                        changes++
+                    } else if (rev.undone && !existingRev.undone) {
+                        store.markReviewUndone(wordId, rev.reviewedAt, kind)
+                        existingByTriple[triple] = existingRev.copy(undone = true)
+                        changes++
+                    }
+                }
+            }
+            changes
+        }
+        if (applied > 0) requestWidgetRefresh()
+        applied
     }
 
     private fun requestWidgetRefresh() {

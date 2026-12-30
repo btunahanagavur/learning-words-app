@@ -70,4 +70,10 @@ class AppContainer(context: Context) {
             autoSaveProvider = { prefs.settings.value.autoSave }
         )
     }
+    val driveAuth: com.snapword.app.service.AndroidDriveAuth by lazy {
+        com.snapword.app.service.AndroidDriveAuth(appContext, secretStore, prefs)
+    }
+    val syncManager: com.snapword.app.service.AndroidSyncManager by lazy {
+        com.snapword.app.service.AndroidSyncManager(appContext, driveAuth, repository, packRepository, prefs)
+    }
 }

@@ -674,6 +674,7 @@ private fun SnapWordRoot(
                             pendingPackFile = pf
                             navigateTab(MainActivity.ROUTE_PACKS)
                         },
+                        syncManager = container.syncManager,
                         onBack = { navController.popBackStack() }
                     )
                 }
@@ -708,6 +709,9 @@ private fun SnapWordRoot(
                         autoSpeak = settings.autoSpeak,
                         onSpeak = { speaker.speak(it) },
                         onBack = {
+                            if (settings.syncEnabled) {
+                                container.syncManager.triggerImmediateBackgroundSync()
+                            }
                             pendingSessionIds = emptySet()
                             pendingPackSession = null
                             navController.popBackStack()
@@ -747,6 +751,12 @@ private fun SnapWordRoot(
                     )
                 }
             }
+        }
+    }
+
+    LaunchedEffect(settings.syncEnabled) {
+        if (settings.syncEnabled) {
+            container.syncManager.triggerImmediateBackgroundSync()
         }
     }
 

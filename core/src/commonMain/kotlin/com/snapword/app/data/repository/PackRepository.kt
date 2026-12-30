@@ -649,6 +649,155 @@ class PackRepository(
         }
     }
 
+    suspend fun exportSyncPacks(): com.snapword.app.domain.sync.LocalPackSyncData = withContext(ioDispatcher) {
+        val packs = store.getPacksOnce()
+        val wordsByPack = HashMap<Long, List<PackWord>>(packs.size)
+        val reviewsByPack = HashMap<Long, List<PackReview>>(packs.size)
+        for (p in packs) {
+            wordsByPack[p.id] = store.getPackWordsOnce(p.id)
+            reviewsByPack[p.id] = store.getPackReviewsForPackOnce(p.id)
+        }
+        com.snapword.app.domain.sync.LocalPackSyncData(
+            packs = packs,
+            wordsByPackId = wordsByPack,
+            reviewsByPackId = reviewsByPack
+        )
+    }
+
+    suspend fun applySyncMerge(
+        mergedPacks: List<com.snapword.app.domain.sync.SyncPackMeta>,
+        mergedPackWords: Map<String, com.snapword.app.domain.sync.SyncWord>,
+        mergedPackCounters: Map<String, com.snapword.app.domain.sync.SyncPackWordCounters>,
+        mergedPackReviews: List<com.snapword.app.domain.sync.SyncPackReviewDto>
+    ) = withContext(ioDispatcher) {
+        txRunner.run {
+            val existingByUid = store.getPacksOnce()
+                .filter { it.uid.isNotBlank() }
+                .associateByTo(HashMap()) { it.uid }
+
+            for (pm in mergedPacks) {
+                if (pm.uid.isBlank()) continue
+                val existing = existingByUid[pm.uid]
+                if (pm.isDeleted) {
+                    if (existing != null) {
+                        store.deletePackCascade(existing.id)
+                        existingByUid.remove(pm.uid)
+                    }
+                    continue
+                }
+                if (existing == null) {
+                    val newId = store.insertPack(
+                        Pack(
+                            name = pm.name.trim().ifEmpty { "Paket" },
+                            srcLang = pm.srcLang.ifBlank { "en" },
+                            dstLang = pm.dstLang.ifBlank { "tr" },
+                            createdAt = pm.createdAt.takeIf { it > 0L } ?: nowMillis(),
+                            examDay = pm.examDay,
+                            examStartDay = pm.examStartDay,
+                            classId = pm.classId,
+                            uid = pm.uid
+                        )
+                    )
+                    existingByUid[pm.uid] = Pack(
+                        id = newId,
+                        name = pm.name,
+                        srcLang = pm.srcLang,
+                        dstLang = pm.dstLang,
+                        createdAt = pm.createdAt,
+                        examDay = pm.examDay,
+                        examStartDay = pm.examStartDay,
+                        classId = pm.classId,
+                        uid = pm.uid
+                    )
+                } else {
+                    if (pm.name.isNotBlank() && pm.name != existing.name) {
+                        store.updatePackName(existing.id, pm.name)
+                    }
+                    if (pm.examDay != existing.examDay || pm.examStartDay != existing.examStartDay) {
+                        store.updatePackExam(existing.id, pm.examDay, pm.examStartDay)
+                    }
+                    if (pm.classId.isNotBlank() && pm.classId != existing.classId) {
+                        store.updatePackClassId(existing.id, pm.classId)
+                    }
+                }
+            }
+
+            val wordIdByComposite = HashMap<String, Long>()
+            val existingWordsByPackId = HashMap<Long, MutableMap<String, PackWord>>()
+            for ((uid, pack) in existingByUid) {
+                val map = store.getPackWordsOnce(pack.id).associateByTo(HashMap()) { it.wordKey }
+                existingWordsByPackId[pack.id] = map
+                map.forEach { (wk, pw) -> wordIdByComposite["$uid/$wk"] = pw.id }
+            }
+
+            for ((compositeKey, sw) in mergedPackWords) {
+                val sep = compositeKey.indexOf('/')
+                if (sep <= 0 || sep >= compositeKey.length - 1) continue
+                val uid = compositeKey.substring(0, sep)
+                val wk = compositeKey.substring(sep + 1)
+                val pack = existingByUid[uid] ?: continue
+                val packMap = existingWordsByPackId.getOrPut(pack.id) { HashMap() }
+                val existing = packMap[wk]
+                if (sw.isDeleted) {
+                    if (existing != null) {
+                        store.deletePackWordById(existing.id)
+                        packMap.remove(wk)
+                        wordIdByComposite.remove(compositeKey)
+                    }
+                    continue
+                }
+                val content = sw.parts[com.snapword.app.domain.sync.SyncPayload.PART_CONTENT]
+                    ?.let { com.snapword.app.domain.sync.SyncPayload.decodePackWordContent(it.json) }
+                    ?: continue
+                val srs = sw.parts[com.snapword.app.domain.sync.SyncPayload.PART_SRS]
+                    ?.let { com.snapword.app.domain.sync.SyncPayload.decodePackWordSrs(it.json) }
+                val ctr = mergedPackCounters[compositeKey]
+                val nextWord = PackWord(
+                    id = existing?.id ?: 0L,
+                    packId = pack.id,
+                    position = content.position.coerceAtLeast(0),
+                    word = content.word.trim().ifEmpty { existing?.word ?: wk },
+                    wordKey = wk,
+                    meaning = content.meaning,
+                    phonetic = content.phonetic,
+                    partOfSpeech = content.partOfSpeech,
+                    exampleSource = content.exampleSource,
+                    exampleTarget = content.exampleTarget,
+                    srsInterval = srs?.srsInterval ?: existing?.srsInterval ?: 0,
+                    srsEase = srs?.srsEase ?: existing?.srsEase ?: Srs.DEFAULT_EASE,
+                    srsReps = srs?.srsReps ?: existing?.srsReps ?: 0,
+                    dueAt = srs?.dueAt ?: existing?.dueAt ?: 0L,
+                    lastReviewedAt = srs?.lastReviewedAt ?: existing?.lastReviewedAt ?: 0L,
+                    learned = srs?.learned ?: existing?.learned ?: false,
+                    correctCount = maxOf(ctr?.correctCount ?: 0, existing?.correctCount ?: 0),
+                    wrongCount = maxOf(ctr?.wrongCount ?: 0, existing?.wrongCount ?: 0)
+                )
+                if (existing == null) {
+                    val newId = store.insertPackWord(nextWord)
+                    packMap[wk] = nextWord.copy(id = newId)
+                    wordIdByComposite[compositeKey] = newId
+                } else {
+                    store.updatePackWord(nextWord)
+                    packMap[wk] = nextWord
+                }
+            }
+
+            for (pr in mergedPackReviews) {
+                val compositeKey = "${pr.packUid}/${SearchFold.normalizeKey(pr.wordKey)}"
+                val pwId = wordIdByComposite[compositeKey] ?: continue
+                if (store.countMatchingPackReview(pwId, pr.reviewedAt) == 0) {
+                    store.insertPackReview(
+                        PackReview(
+                            packWordId = pwId,
+                            reviewedAt = pr.reviewedAt,
+                            correct = pr.correct
+                        )
+                    )
+                }
+            }
+        }
+    }
+
     private fun generatePackUid(): String =
         kotlin.random.Random.nextBytes(8).joinToString("") { byte ->
             (byte.toInt() and 0xFF).toString(16).padStart(2, '0')

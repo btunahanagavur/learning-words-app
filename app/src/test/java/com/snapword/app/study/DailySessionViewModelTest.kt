@@ -192,7 +192,8 @@ class DailySessionViewModelTest {
         assertEquals(30, row.srsInterval)
         assertEquals("dirençli", row.turkish)
         assertEquals("B2", row.level)
-        assertEquals(0, dao.reviews.size)
+        assertEquals(1, dao.reviews.size)
+        assertTrue(dao.reviews.single().undone)
     }
 
     @Test fun reviewOfDeletedWordLeavesNoOrphanRecord() = runBlocking {

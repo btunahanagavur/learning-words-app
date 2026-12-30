@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import java.io.IOException
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +66,10 @@ import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.readAtMost
+import com.snapword.app.domain.sync.SyncOutcome
+import com.snapword.app.service.AndroidAuthResult
+import com.snapword.app.service.AndroidSyncCallResult
+import com.snapword.app.service.AndroidSyncManager
 import com.snapword.app.ui.components.AutoBackupCard
 import com.snapword.app.ui.components.CrashLogCard
 import com.snapword.app.ui.components.SessionSettingsCard
@@ -76,6 +82,8 @@ import com.snapword.app.worker.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
 private val DAILY_GOAL_OPTIONS = listOf(5, 10, 15, 20, 30)
@@ -92,6 +100,7 @@ fun SettingsScreen(
     onShowMessage: (String) -> Unit,
     packRepository: com.snapword.app.data.repository.PackRepository? = null,
     onOpenPackFromFile: (com.snapword.app.domain.VocaboltFile.PackFile) -> Unit = {},
+    syncManager: AndroidSyncManager? = null,
     onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -899,6 +908,227 @@ fun SettingsScreen(
             ) {
                 Icon(VbIcons.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
                 Text("Düz Metin / Pano İçe Aktar")
+            }
+        }
+
+        if (syncManager != null) {
+            val syncUi by syncManager.uiState.collectAsState()
+            var confirmDeleteCloud by remember { mutableStateOf(false) }
+
+            val authLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.StartIntentSenderForResult()
+            ) { res ->
+                when (val parsed = syncManager.auth.handleAuthorizationResult(res.data)) {
+                    is AndroidAuthResult.Authorized -> {
+                        scope.launch {
+                            when (val callRes = syncManager.syncNow(manual = true, accessTokenOverride = parsed.accessToken)) {
+                                is AndroidSyncCallResult.Outcome -> if (callRes.outcome is SyncOutcome.Success) {
+                                    onShowMessage(s.syncSuccessToast)
+                                }
+                                is AndroidSyncCallResult.NeedsAuthResolution -> Unit
+                            }
+                        }
+                    }
+                    is AndroidAuthResult.NeedsResolution -> onShowMessage("Google yetkilendirmesi tamamlanamadı.")
+                    is AndroidAuthResult.Failed -> onShowMessage(parsed.message)
+                }
+            }
+
+            LaunchedEffect(settings.syncEnabled) {
+                if (settings.syncEnabled) syncManager.refreshConnectedDevices()
+            }
+
+            SnapCard(modifier = Modifier.fillMaxWidth()) {
+                SectionHeader(VbIcons.Backup, s.syncSectionTitle)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = s.syncSectionDesc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(6.dp))
+                val lastText = if (settings.lastSyncAt > 0L) {
+                    "${s.syncLastAt} ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(settings.lastSyncAt))}"
+                } else {
+                    "${s.syncLastAt} ${s.syncNever}"
+                }
+                Text(
+                    text = if (settings.syncEnabled) lastText else s.syncNever,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (settings.syncEnabled && settings.lastSyncAt > 0L) colors.ok else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                when (syncUi.lastOutcome) {
+                    is SyncOutcome.ClockSkew -> {
+                        Spacer(Modifier.height(4.dp))
+                        Text(s.syncClockSkew, style = MaterialTheme.typography.bodySmall, color = colors.bad)
+                    }
+                    is SyncOutcome.UpdateRequired -> {
+                        Spacer(Modifier.height(4.dp))
+                        Text(s.syncUpdateRequired, style = MaterialTheme.typography.bodySmall, color = colors.bad)
+                    }
+                    else -> syncUi.errorHint?.let { err ->
+                        Spacer(Modifier.height(4.dp))
+                        Text(err, style = MaterialTheme.typography.bodySmall, color = colors.bad)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                if (!settings.syncEnabled) {
+                    TactileButton(
+                        onClick = {
+                            scope.launch {
+                                when (val callRes = syncManager.syncNow(manual = true)) {
+                                    is AndroidSyncCallResult.NeedsAuthResolution -> {
+                                        authLauncher.launch(IntentSenderRequest.Builder(callRes.pendingIntent).build())
+                                    }
+                                    is AndroidSyncCallResult.Outcome -> if (callRes.outcome is SyncOutcome.Success) {
+                                        onShowMessage(s.syncSuccessToast)
+                                    }
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(s.syncSignIn)
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        TactileButton(
+                            onClick = {
+                                scope.launch {
+                                    when (val callRes = syncManager.syncNow(manual = true)) {
+                                        is AndroidSyncCallResult.NeedsAuthResolution -> {
+                                            authLauncher.launch(IntentSenderRequest.Builder(callRes.pendingIntent).build())
+                                        }
+                                        is AndroidSyncCallResult.Outcome -> if (callRes.outcome is SyncOutcome.Success) {
+                                            onShowMessage(s.syncSuccessToast)
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !syncUi.syncing,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(if (syncUi.syncing) s.syncInProgress else s.syncNow)
+                        }
+                        TactileSecondaryButton(
+                            onClick = { syncManager.auth.signOut() },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(s.syncSignOut)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = s.syncDevicesTitle,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (syncUi.devices.isEmpty()) {
+                        Text(
+                            text = s.syncDevicesEmpty,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        syncUi.devices.forEach { dev ->
+                            val tag = if (dev.isCurrentDevice) " (bu cihaz)" else ""
+                            val sizeKb = (dev.size + 1023L) / 1024L
+                            Text(
+                                text = "${dev.deviceId}$tag · ${sizeKb} KB · ${dev.modifiedTime.take(16).replace('T', ' ')}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    TextButton(onClick = { confirmDeleteCloud = true }) {
+                        Text(s.syncDeleteCloud, color = colors.bad)
+                    }
+                }
+            }
+
+            if (confirmDeleteCloud) {
+                AlertDialog(
+                    onDismissRequest = { confirmDeleteCloud = false },
+                    title = { Text(s.syncDeleteCloud) },
+                    text = { Text(s.syncDeleteCloudConfirm) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirmDeleteCloud = false
+                            scope.launch {
+                                runCatching { syncManager.deleteCloudData() }
+                                    .onSuccess { count -> onShowMessage("Buluttan $count dosya silindi.") }
+                                    .onFailure { err -> onShowMessage(err.message ?: "Silinemedi.") }
+                            }
+                        }) { Text(s.actionDelete, color = colors.bad) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmDeleteCloud = false }) { Text(s.actionCancel) }
+                    }
+                )
+            }
+
+            syncUi.pendingFirstConfirm?.let { first ->
+                AlertDialog(
+                    onDismissRequest = { syncManager.clearPendingDialogs() },
+                    title = { Text(s.syncFirstTitle) },
+                    text = {
+                        Text(
+                            "Bu cihazda ${first.localWordCount}, bulutta ${first.remoteWordCount} kelime. " +
+                                "Birleşince ${first.mergedWordCount} olacak. Devam etmeden önce güvenlik yedeği alınır."
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            scope.launch {
+                                when (val callRes = syncManager.syncNow(manual = true, confirmFirstSync = true)) {
+                                    is AndroidSyncCallResult.NeedsAuthResolution -> {
+                                        authLauncher.launch(IntentSenderRequest.Builder(callRes.pendingIntent).build())
+                                    }
+                                    is AndroidSyncCallResult.Outcome -> if (callRes.outcome is SyncOutcome.Success) {
+                                        onShowMessage(s.syncSuccessToast)
+                                    }
+                                }
+                            }
+                        }) { Text(s.syncNow) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { syncManager.clearPendingDialogs() }) { Text(s.actionCancel) }
+                    }
+                )
+            }
+
+            syncUi.pendingLargeDelete?.let { del ->
+                AlertDialog(
+                    onDismissRequest = { syncManager.clearPendingDialogs() },
+                    title = { Text(s.syncLargeDeleteTitle) },
+                    text = {
+                        Text("${del.localWordCount} kelimeden ${del.deleteCount} tanesi silinecek (${del.remainingCount} kalacak). Devam edilsin mi?")
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            scope.launch {
+                                when (
+                                    val callRes = syncManager.syncNow(
+                                        manual = true,
+                                        confirmFirstSync = true,
+                                        confirmLargeDelete = true
+                                    )
+                                ) {
+                                    is AndroidSyncCallResult.NeedsAuthResolution -> {
+                                        authLauncher.launch(IntentSenderRequest.Builder(callRes.pendingIntent).build())
+                                    }
+                                    is AndroidSyncCallResult.Outcome -> if (callRes.outcome is SyncOutcome.Success) {
+                                        onShowMessage(s.syncSuccessToast)
+                                    }
+                                }
+                            }
+                        }) { Text(s.actionDelete, color = colors.bad) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { syncManager.clearPendingDialogs() }) { Text(s.actionCancel) }
+                    }
+                )
             }
         }
     }

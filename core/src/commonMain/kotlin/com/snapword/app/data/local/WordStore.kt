@@ -84,6 +84,10 @@ interface WordStore {
     suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int
     suspend fun insertReview(review: ReviewRecord): Long
     suspend fun deleteLatestReviewForWord(wordId: Long)
+    suspend fun markLatestReviewUndone(wordId: Long) {
+        deleteLatestReviewForWord(wordId)
+    }
+    suspend fun markReviewUndone(wordId: Long, reviewedAt: Long, kind: String) {}
 
     suspend fun insertLookupEvent(event: LookupEventRecord): Long = 0L
     suspend fun getLastLookupEventAt(wordLower: String): Long = 0L

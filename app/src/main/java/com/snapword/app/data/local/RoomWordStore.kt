@@ -122,6 +122,11 @@ class RoomWordStore(private val dao: WordDao) : WordStore {
 
     override suspend fun deleteLatestReviewForWord(wordId: Long) = dao.deleteLatestReviewForWord(wordId)
 
+    override suspend fun markLatestReviewUndone(wordId: Long) = dao.markLatestReviewUndone(wordId)
+
+    override suspend fun markReviewUndone(wordId: Long, reviewedAt: Long, kind: String) =
+        dao.markReviewUndone(wordId, reviewedAt, kind)
+
     override suspend fun insertLookupEvent(event: LookupEventRecord): Long =
         dao.insertLookupEvent(
             LookupEventEntity(

@@ -33,10 +33,14 @@ object MemoryOnlyCipher : SecretCipher {
  */
 class DesktopSecretStore(
     private val secretFile: File,
-    private val cipher: SecretCipher = defaultCipher()
+    private val cipher: SecretCipher = defaultCipher(),
+    private val driveRefreshFile: File = File(secretFile.parentFile ?: File("."), "drive_refresh.bin")
 ) {
     @Volatile
     private var memoryKey: String = ""
+
+    @Volatile
+    private var memoryDriveRefresh: String = ""
 
     @Volatile
     private var decryptError: Boolean = false
@@ -70,25 +74,50 @@ class DesktopSecretStore(
         val clean = key.trim()
         memoryKey = clean
         decryptError = false
+        return writeSecret(secretFile, clean)
+    }
+
+    fun hasDriveRefreshToken(): Boolean {
+        if (memoryDriveRefresh.isNotBlank()) return true
+        return cipher.persistent && driveRefreshFile.exists() && driveRefreshFile.length() > 0L
+    }
+
+    fun getDriveRefreshToken(): String {
+        if (memoryDriveRefresh.isNotBlank()) return memoryDriveRefresh
+        if (!cipher.persistent || !driveRefreshFile.exists() || driveRefreshFile.length() == 0L) return ""
+        return runCatching {
+            val plain = cipher.unprotect(driveRefreshFile.readBytes()).toString(Charsets.UTF_8)
+            memoryDriveRefresh = plain
+            plain
+        }.getOrDefault("")
+    }
+
+    fun setDriveRefreshToken(token: String): Boolean {
+        val clean = token.trim()
+        memoryDriveRefresh = clean
+        return writeSecret(driveRefreshFile, clean)
+    }
+
+    private fun writeSecret(target: File, clean: String): Boolean {
         if (clean.isEmpty()) {
-            runCatching { secretFile.delete() }
+            runCatching { target.delete() }
             return cipher.persistent
         }
         if (!cipher.persistent) return false
         return runCatching {
-            secretFile.parentFile?.mkdirs()
+            target.parentFile?.mkdirs()
             val encrypted = cipher.protect(clean.toByteArray(Charsets.UTF_8))
-            val tmp = File(secretFile.parentFile, "${secretFile.name}.tmp")
+            val tmp = File(target.parentFile, "${target.name}.tmp")
             tmp.writeBytes(encrypted)
             try {
                 Files.move(
                     tmp.toPath(),
-                    secretFile.toPath(),
+                    target.toPath(),
                     StandardCopyOption.ATOMIC_MOVE,
                     StandardCopyOption.REPLACE_EXISTING
                 )
             } catch (_: Exception) {
-                Files.move(tmp.toPath(), secretFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
             true
         }.getOrDefault(false)

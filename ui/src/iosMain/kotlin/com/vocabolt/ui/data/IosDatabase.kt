@@ -481,6 +481,24 @@ class IosDatabase(
         }
     }
 
+    override suspend fun markLatestReviewUndone(wordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "UPDATE reviews SET undone = 1 WHERE id = (SELECT id FROM reviews WHERE word_id = ? AND undone = 0 ORDER BY reviewed_at DESC, id DESC LIMIT 1)",
+                listOf(wordId)
+            )
+        }
+    }
+
+    override suspend fun markReviewUndone(wordId: Long, reviewedAt: Long, kind: String) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "UPDATE reviews SET undone = 1 WHERE word_id = ? AND reviewed_at = ? AND kind = ?",
+                listOf(wordId, reviewedAt, kind)
+            )
+        }
+    }
+
     override suspend fun incrementCorrect(wordId: Long) {
         withDb(isWrite = true) { conn ->
             conn.execUpdate("UPDATE words SET correct_count = correct_count + 1 WHERE id = ?", listOf(wordId))
