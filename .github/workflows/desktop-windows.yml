@@ -199,8 +199,9 @@ jobs:
           $curSize = (Get-Item $dst).Length
           $prevSize = 0
           try {
-            $rawPrev = gh api "repos/${{ github.repository }}/releases" --jq "[.[] | select(.tag_name | startswith(\"pc-v\")) | select(.tag_name != \"$tag\") | .assets[] | select(.name | endswith(\".exe\")) | .size] | first // 0"
-            if ($rawPrev) { $prevSize = [int64]$rawPrev }
+            $jqFilter = '[.[] | select(.tag_name | startswith("pc-v")) | select(.tag_name != "' + $tag + '") | .assets[] | select(.name | endswith(".exe")) | .size] | first // 0'
+            $rawPrev = gh api "repos/${{ github.repository }}/releases" --jq $jqFilter
+            if ($LASTEXITCODE -eq 0 -and $rawPrev) { $prevSize = [int64]$rawPrev }
           } catch { $prevSize = 0 }
           if ($prevSize -gt 0) {
             $pct = ($curSize - $prevSize) * 100.0 / $prevSize
