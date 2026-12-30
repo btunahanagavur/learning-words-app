@@ -1,0 +1,115 @@
+name: Publish iOS IPA Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Successful ios.yml workflow run ID containing VocaBolt-ipa"
+        required: true
+        type: string
+      version:
+        description: "Release version (e.g. 1.1.0 -> tag ios-v1.1.0)"
+        required: false
+        default: "1.1.0"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+      VERSION: ${{ inputs.version || '1.1.0' }}
+    steps:
+      - name: Validate Inputs and Source Run
+        run: |
+          if ! printf '%s' "$RUN_ID" | grep -Eq '^[0-9]+$'; then
+            echo "::error::Invalid run_id: $RUN_ID"
+            exit 1
+          fi
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Invalid version: $VERSION"
+            exit 1
+          fi
+          INFO=$(gh run view "$RUN_ID" --json conclusion,headSha)
+          CONC=$(printf '%s' "$INFO" | jq -r .conclusion)
+          HEAD_SHA=$(printf '%s' "$INFO" | jq -r .headSha)
+          if [ "$CONC" != "success" ]; then
+            echo "::error::Source run $RUN_ID did not succeed (conclusion=$CONC)."
+            exit 1
+          fi
+          echo "HEAD_SHA=$HEAD_SHA" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=ios-v${VERSION}" >> "$GITHUB_ENV"
+          echo "Verified run $RUN_ID (sha=$HEAD_SHA)."
+
+      - name: Download VocaBolt-ipa Artifact
+        run: |
+          rm -rf dist-raw dist
+          mkdir -p dist-raw dist
+          gh run download "$RUN_ID" -n VocaBolt-ipa -D dist-raw
+          test -f dist-raw/VocaBolt.ipa
+
+      - name: Scan IPA for Secrets
+        run: |
+          python3 - <<'PY'
+          import re, sys, zipfile
+          patterns = [
+              ("Google API Key", re.compile(rb"AIza[0-9A-Za-z_-]{30,}")),
+              ("Private Key", re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY")),
+          ]
+          ipa = "dist-raw/VocaBolt.ipa"
+          hits = []
+          with zipfile.ZipFile(ipa) as zf:
+              for info in zf.infolist():
+                  if info.file_size > 30 * 1024 * 1024:
+                      continue
+                  data = zf.read(info.filename)
+                  for label, pat in patterns:
+                      if pat.search(data):
+                          hits.append((info.filename, label))
+          if hits:
+              for name, label in hits:
+                  print(f"::error::Gizli kalıp bulundu: {label} ({name})")
+              sys.exit(1)
+          print("Secret scan clean.")
+          PY
+
+      - name: Stage IPA and SHA-256 Sums
+        run: |
+          IPA_DST="dist/VocaBolt-iOS-${VERSION}-unsigned.ipa"
+          cp dist-raw/VocaBolt.ipa "$IPA_DST"
+          (cd dist && sha256sum "$(basename "$IPA_DST")" > SHA256SUMS.txt)
+          ls -lh dist/
+          cat dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        run: |
+          IPA_DST="dist/VocaBolt-iOS-${VERSION}-unsigned.ipa"
+          SUMS="dist/SHA256SUMS.txt"
+          NOTES="**VocaBolt iOS v${VERSION} (imzasız IPA — \`com.vocabolt.ios\`)**
+
+          Bu paket macOS 15 CI koşusu (\`${RUN_ID}\`, commit \`${HEAD_SHA:0:7}\`) ile derlendi; \`:core:iosSimulatorArm64Test\`, \`:ui:iosSimulatorArm64Test\`, \`iosArm64\` release framework bağlantısı, \`xcodebuild archive\` ve iOS simülatör açılış (\`VOCABOLT_IOS_BOOT\`) kontrollerinden geçti.
+
+          ### Kurulum (Sideload)
+          - İmzasız IPA olduğundan iPhone'a **AltStore** veya **Sideloadly** ile kendi Apple ID'nle imzalayarak kurabilirsin.
+          - Bütünlük doğrulaması için \`SHA256SUMS.txt\` dosyasını kontrol et.
+
+          ### Öne Çıkanlar
+          - Sözlük v4 (\`2026.12.4\`, \`56.527\` kayıt, indeksli Türkçe arama ve \`TrLink\` köprü/tuzak uyarıları)
+          - Gerçek \`platform.zlib\` \`GzipCodec\`, host izin listeli ve boyut sınırlı \`IosHttpTransport\` / \`IosPackDownloadTransport\`
+          - Tam Room v5 \`IosDatabase\` (\`lookup_events\`, \`deleted_words\`, \`reviews.undone\`)
+          - Aşama 1–9 arayüz eşitlemesi: ilk açılış çevrimiçi izni, etkileşimli hassas veri onayı, \`RecallGate\`, \`LearningReport\`, Çıkmayanlar, \`ExamPlanner\`, imzalı Hazır Paketler kataloğu, QR kod gösterme/yapıştırma ve sınıf raporu, Karışık Yaz, dondurmalı seri, 30 günlük ısı haritası, rozetler, maskeli API anahtarı, açık kaynak lisansları ve TR/EN/DE yerelleştirme.
+          - \`UIPasteboard\` yalnızca açıkça **Yapıştır** düğmesine dokunulduğunda okunur."
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$IPA_DST" "$SUMS" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$IPA_DST" "$SUMS" \
+              --target "$HEAD_SHA" \
+              --title "VocaBolt iOS v${VERSION} (İmzasız IPA)" \
+              --notes "$NOTES"
+          fi
