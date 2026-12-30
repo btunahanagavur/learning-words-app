@@ -53,7 +53,11 @@ class MixedWriter(
     private val modelProvider: () -> String,
     private val onlineEnrichmentEnabled: () -> Boolean,
     private val autoSaveProvider: () -> Boolean = { true },
-    private val transportProvider: () -> HttpTransport = { defaultHttpTransport() }
+    private val transportProvider: () -> HttpTransport = { defaultHttpTransport() },
+    private val aiProxyEnabled: () -> Boolean = { false },
+    private val proxyUrlProvider: () -> String = { "" },
+    private val idTokenProvider: suspend () -> String = { "" },
+    private val proxyTransportProvider: ((String) -> HttpTransport)? = null
 ) {
     suspend fun complete(
         rawText: String,
@@ -67,9 +71,14 @@ class MixedWriter(
             return MixedResult.Failed("Metin çok uzun (en fazla ${GeminiTranslator.MAX_MIXED_LENGTH} karakter).")
         }
 
+        if (!onlineEnrichmentEnabled()) {
+            return offlineSuggestions(clean)
+        }
+
         val apiKey = apiKeyProvider().trim()
-        val canUseOnline = onlineEnrichmentEnabled() && apiKey.isNotEmpty()
-        if (!canUseOnline) {
+        val proxyUrl = proxyUrlProvider().trim()
+        val useProxy = apiKey.isEmpty() && aiProxyEnabled() && proxyUrl.isNotEmpty()
+        if (apiKey.isEmpty() && !useProxy) {
             return offlineSuggestions(clean)
         }
 
@@ -80,6 +89,32 @@ class MixedWriter(
                     reason = sensitive.label,
                     text = clean
                 )
+            }
+        }
+
+        if (useProxy) {
+            val pTransport = proxyTransportProvider?.invoke(proxyUrl)
+            val outcome = com.snapword.app.data.remote.AiGateway.completeMixed(
+                text = clean,
+                userApiKey = "",
+                model = modelProvider(),
+                idTokenProvider = idTokenProvider,
+                proxyBaseUrl = proxyUrl,
+                proxyTransport = pTransport
+            )
+            return when (outcome) {
+                is com.snapword.app.data.remote.GatewayOutcome.Ok -> {
+                    val queued = if (autoSaveProvider()) {
+                        queueWords(outcome.value.words, outcome.value.text)
+                    } else {
+                        emptyList()
+                    }
+                    MixedResult.Done(text = outcome.value.text, words = outcome.value.words, queued = queued)
+                }
+                is com.snapword.app.data.remote.GatewayOutcome.DailyLimit -> MixedResult.Failed(outcome.message)
+                com.snapword.app.data.remote.GatewayOutcome.Busy,
+                com.snapword.app.data.remote.GatewayOutcome.Unauthorized -> offlineSuggestions(clean)
+                is com.snapword.app.data.remote.GatewayOutcome.Failed -> MixedResult.Failed(outcome.message)
             }
         }
 

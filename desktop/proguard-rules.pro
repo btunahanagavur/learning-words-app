@@ -45,3 +45,8 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 -dontwarn kotlinx.coroutines.**
+
+# ZXing QR decoding & JDK HttpServer
+-keep class com.google.zxing.qrcode.** { *; }
+-dontwarn com.google.zxing.**
+-dontwarn com.sun.net.httpserver.**

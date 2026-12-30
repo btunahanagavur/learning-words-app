@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS usage (
+  id TEXT NOT NULL,
+  day TEXT NOT NULL,
+  n INTEGER NOT NULL,
+  PRIMARY KEY (id, day)
+);

@@ -1131,6 +1131,114 @@ fun SettingsScreen(
                 )
             }
         }
+
+        // Aşama 9: Anahtarsız AI Aracısı (eşitlemeden bağımsız) + Gizlilik / Lisanslar
+        var showProxyDisclosure by remember { mutableStateOf(false) }
+        var showLicensesDialog by remember { mutableStateOf(false) }
+        var showPrivacyDialog by remember { mutableStateOf(false) }
+
+        SnapCard(modifier = Modifier.fillMaxWidth()) {
+            SectionHeader(VbIcons.Book, s.legalSectionTitle)
+            Spacer(Modifier.height(6.dp))
+            SwitchRow(
+                title = s.aiProxyTitle,
+                subtitle = s.aiProxyDesc,
+                checked = settings.aiProxyEnabled,
+                onCheckedChange = { enabled ->
+                    if (enabled && !settings.aiProxyNoticeSeen) {
+                        showProxyDisclosure = true
+                    } else {
+                        prefs.setAiProxyEnabled(enabled)
+                    }
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TactileSecondaryButton(
+                    onClick = { showLicensesDialog = true },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(s.licensesButton)
+                }
+                TactileSecondaryButton(
+                    onClick = { showPrivacyDialog = true },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(s.privacySummaryButton)
+                }
+            }
+        }
+
+        if (showProxyDisclosure) {
+            AlertDialog(
+                onDismissRequest = { showProxyDisclosure = false },
+                title = { Text(s.aiProxyTitle) },
+                text = { Text(s.aiProxyDisclosure) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        prefs.setAiProxyNoticeSeen(true)
+                        prefs.setAiProxyEnabled(true)
+                        showProxyDisclosure = false
+                    }) { Text(s.actionSave) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showProxyDisclosure = false }) { Text(s.actionCancel) }
+                }
+            )
+        }
+
+        if (showLicensesDialog) {
+            AlertDialog(
+                onDismissRequest = { showLicensesDialog = false },
+                title = { Text(s.licensesDialogTitle) },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        com.snapword.app.domain.OpenSourceLicenses.items.forEach { item ->
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "${item.name} — ${item.license}",
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                                )
+                                Text(
+                                    text = item.summary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = item.url,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showLicensesDialog = false }) { Text(s.actionClose) }
+                }
+            )
+        }
+
+        if (showPrivacyDialog) {
+            AlertDialog(
+                onDismissRequest = { showPrivacyDialog = false },
+                title = { Text(s.privacySummaryButton) },
+                text = {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Text(
+                            text = com.snapword.app.domain.OpenSourceLicenses.PRIVACY_SUMMARY_TR,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showPrivacyDialog = false }) { Text(s.actionClose) }
+                }
+            )
+        }
     }
 
     if (showPlainImport) {

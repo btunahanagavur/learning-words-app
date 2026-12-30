@@ -179,7 +179,7 @@ compose.desktop {
             description = "VocaBolt - Instant Translation and Vocabulary Notebook"
             vendor = "VocaBolt"
             appResourcesRootDir.set(generatedAppResourcesDir)
-            modules("java.sql", "java.desktop", "java.naming", "java.logging", "jdk.unsupported", "jdk.crypto.ec")
+            modules("java.sql", "java.desktop", "java.naming", "java.logging", "jdk.unsupported", "jdk.crypto.ec", "jdk.httpserver")
 
             windows {
                 perUserInstall = true

@@ -128,7 +128,8 @@ class TranslationPipeline(
     private val onRateLimited: () -> Unit = {},
     private val recallGateEnabled: () -> Boolean = { true },
     private val trLinkLookup: suspend (String) -> TrLink? = { null },
-    private val clock: () -> Long = { nowMillis() }
+    private val clock: () -> Long = { nowMillis() },
+    private val proxySentenceTranslate: (suspend (sentence: String) -> com.snapword.app.data.remote.GatewayOutcome<SentenceTranslation>)? = null
 ) {
     private val sentenceCacheMutex = kotlinx.coroutines.sync.Mutex()
     private val sentenceCache = mutableMapOf<String, Pair<SentenceTranslation, LookupSource>>()
@@ -545,6 +546,22 @@ class TranslationPipeline(
                 } else if (err != null) {
                     failureReason = err.message
                 }
+            }
+        }
+
+        // 1b. Keyless AI proxy (ONLY when user has no own key, online enabled, and proxy configured)
+        if (outcome == null && !useAi && onlineAllowed && proxySentenceTranslate != null && !isConfigErr && !isOfflineErr) {
+            val aiTimeoutMs = minOf(8_000L, (popupTimeoutMs * 2) / 3)
+            val proxyRes = withTimeoutOrNull(aiTimeoutMs) {
+                suspendRunCatching { proxySentenceTranslate.invoke(clean) }.getOrNull()
+            }
+            when (proxyRes) {
+                is com.snapword.app.data.remote.GatewayOutcome.Ok -> outcome = proxyRes.value to LookupSource.AI
+                is com.snapword.app.data.remote.GatewayOutcome.DailyLimit -> failureReason = proxyRes.message
+                com.snapword.app.data.remote.GatewayOutcome.Busy,
+                com.snapword.app.data.remote.GatewayOutcome.Unauthorized,
+                is com.snapword.app.data.remote.GatewayOutcome.Failed,
+                null -> Unit
             }
         }
 

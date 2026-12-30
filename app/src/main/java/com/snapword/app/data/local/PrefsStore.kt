@@ -46,7 +46,9 @@ data class AppSettings(
     val syncAccountEmail: String = "",
     val lastSyncAt: Long = 0L,
     val syncFirstConfirmed: Boolean = false,
-    val syncCachedChecksums: Map<String, String> = emptyMap()
+    val syncCachedChecksums: Map<String, String> = emptyMap(),
+    val aiProxyEnabled: Boolean = false,
+    val aiProxyNoticeSeen: Boolean = false
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -124,7 +126,9 @@ class PrefsStore(
             syncAccountEmail = sp.getString(KEY_SYNC_EMAIL, "").orEmpty(),
             lastSyncAt = sp.getLong(KEY_LAST_SYNC_AT, 0L),
             syncFirstConfirmed = sp.getBoolean(KEY_SYNC_FIRST_CONFIRMED, false),
-            syncCachedChecksums = checksums
+            syncCachedChecksums = checksums,
+            aiProxyEnabled = sp.getBoolean(KEY_AI_PROXY_ENABLED, false),
+            aiProxyNoticeSeen = sp.getBoolean(KEY_AI_PROXY_NOTICE_SEEN, false)
         )
     }
 
@@ -373,6 +377,16 @@ class PrefsStore(
         _settings.update { it.copy(syncFirstConfirmed = confirmed) }
     }
 
+    fun setAiProxyEnabled(enabled: Boolean) {
+        sp.edit().putBoolean(KEY_AI_PROXY_ENABLED, enabled).apply()
+        _settings.update { it.copy(aiProxyEnabled = enabled) }
+    }
+
+    fun setAiProxyNoticeSeen(seen: Boolean) {
+        sp.edit().putBoolean(KEY_AI_PROXY_NOTICE_SEEN, seen).apply()
+        _settings.update { it.copy(aiProxyNoticeSeen = seen) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -410,6 +424,8 @@ class PrefsStore(
         private const val KEY_LAST_SYNC_AT = "last_sync_at"
         private const val KEY_SYNC_FIRST_CONFIRMED = "sync_first_confirmed"
         private const val KEY_SYNC_CHECKSUMS = "sync_checksums"
+        private const val KEY_AI_PROXY_ENABLED = "ai_proxy_enabled"
+        private const val KEY_AI_PROXY_NOTICE_SEEN = "ai_proxy_notice_seen"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

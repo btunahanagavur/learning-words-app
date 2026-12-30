@@ -48,6 +48,7 @@
     public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
 
-# Android Components (Widget & TileService)
--keep class com.snapword.app.widget.WordWidgetProvider { *; }
--keep class com.snapword.app.ui.popup.SnapWordTileService { *; }
+# Android Components (Widgets & Popup / TileService / WriteTextActivity)
+-keep class com.snapword.app.widget.** { *; }
+-keep class com.snapword.app.ui.popup.** { *; }
+-dontwarn com.google.zxing.**

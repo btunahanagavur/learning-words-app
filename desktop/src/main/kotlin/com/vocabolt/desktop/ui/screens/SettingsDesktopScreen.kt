@@ -581,6 +581,94 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 }
             }
 
+            SettingsSection(s.legalSectionTitle) {
+                var showProxyDisclosure by remember { mutableStateOf(false) }
+                var showLicensesDialog by remember { mutableStateOf(false) }
+                var showPrivacyDialog by remember { mutableStateOf(false) }
+
+                ToggleRow(
+                    title = s.aiProxyTitle,
+                    subtitle = s.aiProxyDesc,
+                    checked = settings.aiProxyEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled && !settings.aiProxyNoticeSeen) {
+                            showProxyDisclosure = true
+                        } else {
+                            appState.prefs.setAiProxyEnabled(enabled)
+                        }
+                    }
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VbButton(text = s.licensesButton, onClick = { showLicensesDialog = true })
+                    VbButton(text = s.privacySummaryButton, onClick = { showPrivacyDialog = true })
+                }
+
+                if (showProxyDisclosure) {
+                    AlertDialog(
+                        onDismissRequest = { showProxyDisclosure = false },
+                        title = { Text(s.aiProxyTitle) },
+                        text = { Text(s.aiProxyDisclosure) },
+                        confirmButton = {
+                            VbButton(
+                                text = s.actionSave,
+                                primary = true,
+                                onClick = {
+                                    appState.prefs.setAiProxyNoticeSeen(true)
+                                    appState.prefs.setAiProxyEnabled(true)
+                                    showProxyDisclosure = false
+                                }
+                            )
+                        },
+                        dismissButton = {
+                            VbTextButton(text = s.actionCancel, onClick = { showProxyDisclosure = false })
+                        }
+                    )
+                }
+
+                if (showLicensesDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showLicensesDialog = false },
+                        title = { Text(s.licensesDialogTitle) },
+                        text = {
+                            Column(
+                                modifier = Modifier.verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                com.snapword.app.domain.OpenSourceLicenses.items.forEach { item ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text("${item.name} — ${item.license}", style = MaterialTheme.typography.labelLarge, color = c.text)
+                                        Text(item.summary, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                        Text(item.url, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            VbButton(text = s.actionClose, onClick = { showLicensesDialog = false })
+                        }
+                    )
+                }
+
+                if (showPrivacyDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showPrivacyDialog = false },
+                        title = { Text(s.privacySummaryButton) },
+                        text = {
+                            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                                Text(
+                                    com.snapword.app.domain.OpenSourceLicenses.PRIVACY_SUMMARY_TR,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.text
+                                )
+                            }
+                        },
+                        confirmButton = {
+                            VbButton(text = s.actionClose, onClick = { showPrivacyDialog = false })
+                        }
+                    )
+                }
+            }
+
             crashText?.let { log ->
                 SettingsSection("Son çökme kaydı") {
                     Text("Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez.", style = MaterialTheme.typography.bodySmall, color = c.dim)

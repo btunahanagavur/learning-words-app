@@ -1,0 +1,20 @@
+name = "vocabolt-ai-proxy"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+CLIENT_IDS = ""
+MODEL = "gemini-2.5-flash-lite"
+DAILY_LIMIT = "30"
+TOTAL_LIMIT = "1000"
+DISABLE_PROXY = "false"
+DISABLE_MIXED = "false"
+DISABLE_SENTENCE = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vocabolt-usage"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[triggers]
+crons = ["0 3 * * *"]

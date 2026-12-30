@@ -54,7 +54,9 @@ private data class DesktopPrefsDto(
     val syncAccountEmail: String = "",
     val lastSyncAt: Long = 0L,
     val syncFirstConfirmed: Boolean = false,
-    val syncCachedChecksums: Map<String, String> = emptyMap()
+    val syncCachedChecksums: Map<String, String> = emptyMap(),
+    val aiProxyEnabled: Boolean = false,
+    val aiProxyNoticeSeen: Boolean = false
 )
 
 data class DesktopSettings(
@@ -98,7 +100,9 @@ data class DesktopSettings(
     val syncAccountEmail: String = "",
     val lastSyncAt: Long = 0L,
     val syncFirstConfirmed: Boolean = false,
-    val syncCachedChecksums: Map<String, String> = emptyMap()
+    val syncCachedChecksums: Map<String, String> = emptyMap(),
+    val aiProxyEnabled: Boolean = false,
+    val aiProxyNoticeSeen: Boolean = false
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -183,7 +187,9 @@ class DesktopPrefsStore(
             syncAccountEmail = dto.syncAccountEmail,
             lastSyncAt = dto.lastSyncAt,
             syncFirstConfirmed = dto.syncFirstConfirmed,
-            syncCachedChecksums = dto.syncCachedChecksums
+            syncCachedChecksums = dto.syncCachedChecksums,
+            aiProxyEnabled = dto.aiProxyEnabled,
+            aiProxyNoticeSeen = dto.aiProxyNoticeSeen
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -239,7 +245,9 @@ class DesktopPrefsStore(
             syncAccountEmail = s.syncAccountEmail,
             lastSyncAt = s.lastSyncAt,
             syncFirstConfirmed = s.syncFirstConfirmed,
-            syncCachedChecksums = s.syncCachedChecksums
+            syncCachedChecksums = s.syncCachedChecksums,
+            aiProxyEnabled = s.aiProxyEnabled,
+            aiProxyNoticeSeen = s.aiProxyNoticeSeen
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -361,5 +369,13 @@ class DesktopPrefsStore(
 
     fun setSyncFirstConfirmed(confirmed: Boolean) = updateAndPersist {
         it.copy(syncFirstConfirmed = confirmed)
+    }
+
+    fun setAiProxyEnabled(enabled: Boolean) = updateAndPersist {
+        it.copy(aiProxyEnabled = enabled)
+    }
+
+    fun setAiProxyNoticeSeen(seen: Boolean) = updateAndPersist {
+        it.copy(aiProxyNoticeSeen = seen)
     }
 }

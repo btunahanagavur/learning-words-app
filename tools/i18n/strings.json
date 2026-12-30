@@ -823,6 +823,46 @@
       "tr": "Eşitleme tamamlandı",
       "en": "Sync completed",
       "de": "Synchronisierung abgeschlossen"
+    },
+    "ai_proxy_title": {
+      "tr": "Anahtarsız Yapay Zekâ (Aracı)",
+      "en": "Keyless AI (Proxy)",
+      "de": "KI ohne eigenen Schlüssel"
+    },
+    "ai_proxy_desc": {
+      "tr": "Kendi Gemini anahtarın yoksa Google kimliğiyle günlük sınırlı yapay zekâ kullanabilirsin. Kendi anahtarın varsa aracı hiç kullanılmaz.",
+      "en": "If you do not have your own Gemini key, you can use a daily-limited AI proxy with your Google ID. Your own key always bypasses the proxy.",
+      "de": "Ohne eigenen Gemini-Schlüssel kannst du einen täglich begrenzten KI-Proxy mit Google-ID nutzen. Ein eigener Schlüssel umgeht den Proxy immer."
+    },
+    "ai_proxy_disclosure": {
+      "tr": "Seçtiğin cümle çeviri için Google Gemini'ye gönderilir.",
+      "en": "The selected sentence is sent to Google Gemini for translation.",
+      "de": "Der ausgewählte Satz wird zur Übersetzung an Google Gemini gesendet."
+    },
+    "ai_proxy_daily_limit": {
+      "tr": "Bugünkü yapay zekâ hakkın bitti. Yarın yenilenir veya kendi anahtarını ekleyebilirsin.",
+      "en": "Today's AI quota is used up. It resets tomorrow, or you can add your own key.",
+      "de": "Dein heutiges KI-Kontingent ist aufgebraucht. Morgen neu oder eigenen Schlüssel nutzen."
+    },
+    "legal_section_title": {
+      "tr": "Gizlilik, Güvenlik ve Lisanslar",
+      "en": "Privacy, Security & Licenses",
+      "de": "Datenschutz, Sicherheit & Lizenzen"
+    },
+    "licenses_button": {
+      "tr": "Açık kaynak lisansları",
+      "en": "Open-source licenses",
+      "de": "Open-Source-Lizenzen"
+    },
+    "privacy_summary_button": {
+      "tr": "Gizlilik ve veri özeti",
+      "en": "Privacy & data summary",
+      "de": "Datenschutz-Übersicht"
+    },
+    "licenses_dialog_title": {
+      "tr": "Açık Kaynak ve Veri Lisansları",
+      "en": "Open-Source & Data Licenses",
+      "de": "Open-Source- & Datenlizenzen"
     }
   },
   "plurals": {

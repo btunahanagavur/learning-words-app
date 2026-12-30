@@ -27,252 +27,260 @@ data class PluralText(val one: String, val other: String) {
         (if (count == 1) one else other).replace("{count}", count.toString())
 }
 
-data class AppStrings(
-    val tabToday: String,
-    val tabLibrary: String,
-    val tabPacks: String,
-    val tabStats: String,
-    val tabSettings: String,
-    val statusQueued: String,
-    val statusLearning: String,
-    val statusLearned: String,
-    val statusPaused: String,
-    val filterAll: String,
-    val filterQueued: String,
-    val filterLearning: String,
-    val filterLearned: String,
-    val filterPaused: String,
-    val sortRecent: String,
-    val sortAlphabetic: String,
-    val sortMostLooked: String,
-    val sortDueSoon: String,
-    val sortHardest: String,
-    val themeSystem: String,
-    val themeLight: String,
-    val themeDark: String,
-    val themeAmoled: String,
-    val langSystem: String,
-    val langTr: String,
-    val langEn: String,
-    val langDe: String,
-    val gradeAgain: String,
-    val gradeHard: String,
-    val gradeGood: String,
-    val gradeEasy: String,
-    val sourceOfflineDict: String,
-    val sourceOfflineMlkit: String,
-    val sourceSaved: String,
-    val sourceAi: String,
-    val sourceFree: String,
-    val actionBack: String,
-    val actionSave: String,
-    val actionCancel: String,
-    val actionClose: String,
-    val actionDelete: String,
-    val actionUndo: String,
-    val actionClear: String,
-    val actionCopy: String,
-    val actionSearch: String,
-    val actionSortPrefix: String,
-    val actionOpenFile: String,
-    val actionTransferNotebook: String,
-    val actionAddGeminiKey: String,
-    val actionQuickLookup: String,
-    val actionCreatePack: String,
-    val actionAddToNotebook: String,
-    val actionStudyNow: String,
-    val actionStartStudy: String,
-    val actionPracticeAnyway: String,
-    val settingsLanguageTitle: String,
-    val settingsThemeTitle: String,
-    val settingsBackupTitle: String,
-    val packsTitle: String,
-    val packsAdd: String,
-    val packsEmpty: String,
-    val packsPaste: String,
-    val packsSearchPlaceholder: String,
-    val packsAllRound: String,
-    val packsRename: String,
-    val packsAddWords: String,
-    val packsShare: String,
-    val packsReset: String,
-    val packsMissingMeaning: String,
-    val packsSuspectJoined: String,
-    val packsDuplicateTitle: String,
-    val packsDuplicateUpdate: String,
-    val packsDuplicateSeparate: String,
-    val popupGlossaryTitle: String,
-    val msgInvalidWord: String,
-    val msgInvalidText: String,
-    val msgOffline: String,
-    val msgTimeout: String,
-    val msgRateLimited: String,
-    val msgMissingApiKey: String,
-    val msgNewerFileVersion: String,
-    val msgInvalidBackup: String,
-    val msgSessionSaveError: String,
-    val msgUnknownError: String,
-    val trayOpen: String,
-    val trayLookup: String,
-    val trayExit: String,
-    val consentOnlineTitle: String,
-    val consentOnlineBody: String,
-    val consentOnlineAllow: String,
-    val consentOnlineDeny: String,
-    val sensitiveWarningTitle: String,
-    val sensitiveWarningBody: String,
-    val sensitiveSendAnyway: String,
-    val sensitiveSkippedNote: String,
-    val sensitiveKindCard: String,
-    val sensitiveKindIban: String,
-    val sensitiveKindNationalId: String,
-    val sensitiveKindEmail: String,
-    val sensitiveKindSecret: String,
-    val sensitiveKindPhone: String,
-    val apiKeySavedHint: String,
-    val apiKeyDelete: String,
-    val apiKeyLeakedTitle: String,
-    val apiKeyLeakedBody: String,
-    val backupTruncatedNote: String,
-    val settingsDailyGoalLabel: String,
-    val settingsShortcutTranslation: String,
-    val settingsDailySession: String,
-    val settingsSystemAppearance: String,
-    val settingsOfflineDictionary: String,
-    val settingsTestConnection: String,
-    val settingsAutoSave: String,
-    val settingsOnlineEnrichment: String,
-    val settingsAutoSpeak: String,
-    val settingsTypingQuestions: String,
-    val settingsLaunchStartup: String,
-    val actionRetry: String,
-    val actionRefresh: String,
-    val popupChooseMeaning: String,
-    val popupTranslating: String,
-    val popupTitle: String,
-    val settingsRecallGate: String,
-    val settingsRecallGateSub: String,
-    val recallPromptDays: String,
-    val recallPromptToday: String,
-    val recallRevealTap: String,
-    val recallRevealDesktop: String,
-    val recallKnew: String,
-    val recallForgot: String,
-    val recallDisableLink: String,
-    val reportTitle: String,
-    val reportNotEnough: String,
-    val reportRecallRate: String,
-    val reportForgetMedian: String,
-    val reportStubbornTitle: String,
-    val reportStudyStubborn: String,
-    val missingTitle: String,
-    val missingFillAll: String,
-    val missingCopyList: String,
-    val missingCopied: String,
-    val popupWriteMeaning: String,
-    val trLinkSame: String,
-    val trLinkTrapPrefix: String,
-    val trLinkTrapUse: String,
-    val examSetDate: String,
-    val examChangeDate: String,
-    val examClearDate: String,
-    val examDaysLeft: String,
-    val examTodaySummary: String,
-    val examLoadPreview: String,
-    val examWordsLeftOut: String,
-    val examSplitNotice: String,
-    val examDateLabel: String,
-    val examOsymCheck: String,
-    val examReviewPhase: String,
-    val examInvalidDate: String,
-    val packsReadyDownload: String,
-    val packsReadyTitle: String,
-    val packsReadyNote: String,
-    val packsOsymDisclaimer: String,
-    val packsInstall: String,
-    val packsUpdate: String,
-    val packsLoadingCatalog: String,
-    val settingsTeacherMode: String,
-    val settingsTeacherModeDesc: String,
-    val classSectionTitle: String,
-    val classAddByQr: String,
-    val classMakeClassPack: String,
-    val classShowPackQr: String,
-    val classShowMyResult: String,
-    val classCollectResults: String,
-    val classStudentNumber: String,
-    val classResultDisclaimer: String,
-    val classReportTitle: String,
-    val classHardestWords: String,
-    val classMakePackFromHardest: String,
-    val classDelete: String,
-    val classStaleNotice: String,
-    val classTooManyWords: String,
-    val classOrderLocked: String,
-    val classScanCamera: String,
-    val classScanImage: String,
-    val classScanClipboard: String,
-    val classPasteQrText: String,
-    val writeTitle: String,
-    val writeHotkeyLabel: String,
-    val writeReplaceAction: String,
-    val writeSelectFirst: String,
-    val writeQueuedSummary: String,
-    val writeOfflineSuggestions: String,
-    val writeTooLong: String,
-    val writeSensitiveTitle: String,
-    val writeSendAnyway: String,
-    val writeSaveWords: String,
-    val writeLoading: String,
-    val writeCopied: String,
-    val streakFreezesLeft: String,
-    val streakBrokenGentle: String,
-    val streakRuleNotice: String,
-    val statsWeekCompare: String,
-    val statsMonthHeatmap: String,
-    val statsTopField: String,
-    val badgesTitle: String,
-    val badgesEarnedSession: String,
-    val shareAchievement: String,
-    val shareIncludeWords: String,
-    val shareCopyImage: String,
-    val shareSaveImage: String,
-    val shareTypeBadge: String,
-    val shareTypeWeekly: String,
-    val shareTypeStreak: String,
-    val shareTypeMonthly: String,
-    val miniCardTitle: String,
-    val miniCardShow: String,
-    val miniCardAlwaysOnTop: String,
-    val storyGenreAuto: String,
-    val storyAnother: String,
-    val storyQuestionsTitle: String,
-    val widgetRemembered: String,
-    val widgetForgot: String,
-    val widgetTapMeaning: String,
-    val syncSectionTitle: String,
-    val syncSectionDesc: String,
-    val syncSignIn: String,
-    val syncSignOut: String,
-    val syncNow: String,
-    val syncInProgress: String,
-    val syncLastAt: String,
-    val syncNever: String,
-    val syncDevicesTitle: String,
-    val syncDevicesEmpty: String,
-    val syncDeleteCloud: String,
-    val syncDeleteCloudConfirm: String,
-    val syncClockSkew: String,
-    val syncUpdateRequired: String,
-    val syncFirstTitle: String,
-    val syncLargeDeleteTitle: String,
-    val syncOauthNotConfigured: String,
-    val syncSuccessToast: String,
-    val wordsCount: PluralText,
-    val packsCount: PluralText,
-    val selectedCount: PluralText,
+interface AppStrings {
+    val tabToday: String
+    val tabLibrary: String
+    val tabPacks: String
+    val tabStats: String
+    val tabSettings: String
+    val statusQueued: String
+    val statusLearning: String
+    val statusLearned: String
+    val statusPaused: String
+    val filterAll: String
+    val filterQueued: String
+    val filterLearning: String
+    val filterLearned: String
+    val filterPaused: String
+    val sortRecent: String
+    val sortAlphabetic: String
+    val sortMostLooked: String
+    val sortDueSoon: String
+    val sortHardest: String
+    val themeSystem: String
+    val themeLight: String
+    val themeDark: String
+    val themeAmoled: String
+    val langSystem: String
+    val langTr: String
+    val langEn: String
+    val langDe: String
+    val gradeAgain: String
+    val gradeHard: String
+    val gradeGood: String
+    val gradeEasy: String
+    val sourceOfflineDict: String
+    val sourceOfflineMlkit: String
+    val sourceSaved: String
+    val sourceAi: String
+    val sourceFree: String
+    val actionBack: String
+    val actionSave: String
+    val actionCancel: String
+    val actionClose: String
+    val actionDelete: String
+    val actionUndo: String
+    val actionClear: String
+    val actionCopy: String
+    val actionSearch: String
+    val actionSortPrefix: String
+    val actionOpenFile: String
+    val actionTransferNotebook: String
+    val actionAddGeminiKey: String
+    val actionQuickLookup: String
+    val actionCreatePack: String
+    val actionAddToNotebook: String
+    val actionStudyNow: String
+    val actionStartStudy: String
+    val actionPracticeAnyway: String
+    val settingsLanguageTitle: String
+    val settingsThemeTitle: String
+    val settingsBackupTitle: String
+    val packsTitle: String
+    val packsAdd: String
+    val packsEmpty: String
+    val packsPaste: String
+    val packsSearchPlaceholder: String
+    val packsAllRound: String
+    val packsRename: String
+    val packsAddWords: String
+    val packsShare: String
+    val packsReset: String
+    val packsMissingMeaning: String
+    val packsSuspectJoined: String
+    val packsDuplicateTitle: String
+    val packsDuplicateUpdate: String
+    val packsDuplicateSeparate: String
+    val popupGlossaryTitle: String
+    val msgInvalidWord: String
+    val msgInvalidText: String
+    val msgOffline: String
+    val msgTimeout: String
+    val msgRateLimited: String
+    val msgMissingApiKey: String
+    val msgNewerFileVersion: String
+    val msgInvalidBackup: String
+    val msgSessionSaveError: String
+    val msgUnknownError: String
+    val trayOpen: String
+    val trayLookup: String
+    val trayExit: String
+    val consentOnlineTitle: String
+    val consentOnlineBody: String
+    val consentOnlineAllow: String
+    val consentOnlineDeny: String
+    val sensitiveWarningTitle: String
+    val sensitiveWarningBody: String
+    val sensitiveSendAnyway: String
+    val sensitiveSkippedNote: String
+    val sensitiveKindCard: String
+    val sensitiveKindIban: String
+    val sensitiveKindNationalId: String
+    val sensitiveKindEmail: String
+    val sensitiveKindSecret: String
+    val sensitiveKindPhone: String
+    val apiKeySavedHint: String
+    val apiKeyDelete: String
+    val apiKeyLeakedTitle: String
+    val apiKeyLeakedBody: String
+    val backupTruncatedNote: String
+    val settingsDailyGoalLabel: String
+    val settingsShortcutTranslation: String
+    val settingsDailySession: String
+    val settingsSystemAppearance: String
+    val settingsOfflineDictionary: String
+    val settingsTestConnection: String
+    val settingsAutoSave: String
+    val settingsOnlineEnrichment: String
+    val settingsAutoSpeak: String
+    val settingsTypingQuestions: String
+    val settingsLaunchStartup: String
+    val actionRetry: String
+    val actionRefresh: String
+    val popupChooseMeaning: String
+    val popupTranslating: String
+    val popupTitle: String
+    val settingsRecallGate: String
+    val settingsRecallGateSub: String
+    val recallPromptDays: String
+    val recallPromptToday: String
+    val recallRevealTap: String
+    val recallRevealDesktop: String
+    val recallKnew: String
+    val recallForgot: String
+    val recallDisableLink: String
+    val reportTitle: String
+    val reportNotEnough: String
+    val reportRecallRate: String
+    val reportForgetMedian: String
+    val reportStubbornTitle: String
+    val reportStudyStubborn: String
+    val missingTitle: String
+    val missingFillAll: String
+    val missingCopyList: String
+    val missingCopied: String
+    val popupWriteMeaning: String
+    val trLinkSame: String
+    val trLinkTrapPrefix: String
+    val trLinkTrapUse: String
+    val examSetDate: String
+    val examChangeDate: String
+    val examClearDate: String
+    val examDaysLeft: String
+    val examTodaySummary: String
+    val examLoadPreview: String
+    val examWordsLeftOut: String
+    val examSplitNotice: String
+    val examDateLabel: String
+    val examOsymCheck: String
+    val examReviewPhase: String
+    val examInvalidDate: String
+    val packsReadyDownload: String
+    val packsReadyTitle: String
+    val packsReadyNote: String
+    val packsOsymDisclaimer: String
+    val packsInstall: String
+    val packsUpdate: String
+    val packsLoadingCatalog: String
+    val settingsTeacherMode: String
+    val settingsTeacherModeDesc: String
+    val classSectionTitle: String
+    val classAddByQr: String
+    val classMakeClassPack: String
+    val classShowPackQr: String
+    val classShowMyResult: String
+    val classCollectResults: String
+    val classStudentNumber: String
+    val classResultDisclaimer: String
+    val classReportTitle: String
+    val classHardestWords: String
+    val classMakePackFromHardest: String
+    val classDelete: String
+    val classStaleNotice: String
+    val classTooManyWords: String
+    val classOrderLocked: String
+    val classScanCamera: String
+    val classScanImage: String
+    val classScanClipboard: String
+    val classPasteQrText: String
+    val writeTitle: String
+    val writeHotkeyLabel: String
+    val writeReplaceAction: String
+    val writeSelectFirst: String
+    val writeQueuedSummary: String
+    val writeOfflineSuggestions: String
+    val writeTooLong: String
+    val writeSensitiveTitle: String
+    val writeSendAnyway: String
+    val writeSaveWords: String
+    val writeLoading: String
+    val writeCopied: String
+    val streakFreezesLeft: String
+    val streakBrokenGentle: String
+    val streakRuleNotice: String
+    val statsWeekCompare: String
+    val statsMonthHeatmap: String
+    val statsTopField: String
+    val badgesTitle: String
+    val badgesEarnedSession: String
+    val shareAchievement: String
+    val shareIncludeWords: String
+    val shareCopyImage: String
+    val shareSaveImage: String
+    val shareTypeBadge: String
+    val shareTypeWeekly: String
+    val shareTypeStreak: String
+    val shareTypeMonthly: String
+    val miniCardTitle: String
+    val miniCardShow: String
+    val miniCardAlwaysOnTop: String
+    val storyGenreAuto: String
+    val storyAnother: String
+    val storyQuestionsTitle: String
+    val widgetRemembered: String
+    val widgetForgot: String
+    val widgetTapMeaning: String
+    val syncSectionTitle: String
+    val syncSectionDesc: String
+    val syncSignIn: String
+    val syncSignOut: String
+    val syncNow: String
+    val syncInProgress: String
+    val syncLastAt: String
+    val syncNever: String
+    val syncDevicesTitle: String
+    val syncDevicesEmpty: String
+    val syncDeleteCloud: String
+    val syncDeleteCloudConfirm: String
+    val syncClockSkew: String
+    val syncUpdateRequired: String
+    val syncFirstTitle: String
+    val syncLargeDeleteTitle: String
+    val syncOauthNotConfigured: String
+    val syncSuccessToast: String
+    val aiProxyTitle: String
+    val aiProxyDesc: String
+    val aiProxyDisclosure: String
+    val aiProxyDailyLimit: String
+    val legalSectionTitle: String
+    val licensesButton: String
+    val privacySummaryButton: String
+    val licensesDialogTitle: String
+    val wordsCount: PluralText
+    val packsCount: PluralText
+    val selectedCount: PluralText
     val readyCount: PluralText
-) {
+
     fun resolve(message: UiMessage): String = when (message) {
         UiMessage.INVALID_WORD -> msgInvalidWord
         UiMessage.INVALID_TEXT -> msgInvalidText
@@ -339,746 +347,770 @@ data class AppStrings(
     }
 }
 
-val TurkishStrings = AppStrings(
-    tabToday = "Bugün",
-    tabLibrary = "Defter",
-    tabPacks = "Paketler",
-    tabStats = "İstatistik",
-    tabSettings = "Ayarlar",
-    statusQueued = "Sırada",
-    statusLearning = "Öğreniliyor",
-    statusLearned = "Öğrenildi",
-    statusPaused = "Duraklatıldı",
-    filterAll = "Tümü",
-    filterQueued = "Sırada",
-    filterLearning = "Öğreniliyor",
-    filterLearned = "Öğrenildi",
-    filterPaused = "Duraklatıldı",
-    sortRecent = "En yeni",
-    sortAlphabetic = "A–Z",
-    sortMostLooked = "En çok aranan",
-    sortDueSoon = "Tekrarı yakın",
-    sortHardest = "En zor",
-    themeSystem = "Sistem",
-    themeLight = "Açık",
-    themeDark = "Koyu",
-    themeAmoled = "AMOLED",
-    langSystem = "Sistem",
-    langTr = "Türkçe",
-    langEn = "English",
-    langDe = "Deutsch",
-    gradeAgain = "Tekrar",
-    gradeHard = "Zor",
-    gradeGood = "İyi",
-    gradeEasy = "Kolay",
-    sourceOfflineDict = "Çevrimdışı sözlük",
-    sourceOfflineMlkit = "Cihaz içi çeviri",
-    sourceSaved = "Defterde kayıtlı",
-    sourceAi = "Gemini AI",
-    sourceFree = "Ücretsiz çeviri",
-    actionBack = "Geri",
-    actionSave = "Kaydet",
-    actionCancel = "İptal",
-    actionClose = "Kapat",
-    actionDelete = "Sil",
-    actionUndo = "Geri al",
-    actionClear = "Temizle",
-    actionCopy = "Kopyala",
-    actionSearch = "Ara…",
-    actionSortPrefix = "Sırala:",
-    actionOpenFile = "Dosya aç",
-    actionTransferNotebook = "Defterimi taşı",
-    actionAddGeminiKey = "Gemini anahtarı ekle",
-    actionQuickLookup = "Hızlı çeviri",
-    actionCreatePack = "Paket oluştur",
-    actionAddToNotebook = "Deftere ekle",
-    actionStudyNow = "Şimdi çalış",
-    actionStartStudy = "Çalışmaya başla",
-    actionPracticeAnyway = "Yine de çalış",
-    settingsLanguageTitle = "Uygulama Dili",
-    settingsThemeTitle = "Tema Görünümü",
-    settingsBackupTitle = "Yedekle ve İçe Aktar",
-    packsTitle = "Paketler",
-    packsAdd = "Paket ekle",
-    packsEmpty = "Kendi kelime listeni ekle, burada ayrı çalış.",
-    packsPaste = "Metin yapıştır",
-    packsSearchPlaceholder = "Pakette ara…",
-    packsAllRound = "Tümü",
-    packsRename = "Yeniden adlandır",
-    packsAddWords = "Kelime ekle",
-    packsShare = "Paylaş (.vocabolt)",
-    packsReset = "İlerlemeyi sıfırla",
-    packsMissingMeaning = "Anlam yok",
-    packsSuspectJoined = "Bitişik yazılmış olabilir",
-    packsDuplicateTitle = "Aynı paket zaten var",
-    packsDuplicateUpdate = "Güncelle",
-    packsDuplicateSeparate = "Ayrı paket olarak ekle",
-    popupGlossaryTitle = "Cümle çevrilemedi, kelimelerin anlamları",
-    msgInvalidWord = "Geçerli bir kelime seçilmedi.",
-    msgInvalidText = "Çevrilecek geçerli bir metin bulunamadı.",
-    msgOffline = "İnternet bağlantısı yok.",
-    msgTimeout = "Sunucu zamanında yanıt vermedi.",
-    msgRateLimited = "Ücretsiz çeviri sunucusu geçici olarak beklemede.",
-    msgMissingApiKey = "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.",
-    msgNewerFileVersion = "Bu dosya daha yeni bir VocaBolt ile oluşturulmuş.",
-    msgInvalidBackup = "Geçersiz VocaBolt dosyası.",
-    msgSessionSaveError = "Oturum kaydedilemedi. Tekrar dene.",
-    msgUnknownError = "Beklenmeyen bir hata oluştu.",
-    trayOpen = "VocaBolt'u aç",
-    trayLookup = "Hızlı çeviri",
-    trayExit = "Çıkış",
-    consentOnlineTitle = "Çevrimiçi arama izni",
-    consentOnlineBody = "Sözlükte olmayan kelimeler internetten aransın mı? Seçtiğin metin MyMemory ve Free Dictionary'ye, anahtar eklediysen Google Gemini'ye gider.",
-    consentOnlineAllow = "İzin ver",
-    consentOnlineDeny = "Kapalı kalsın",
-    sensitiveWarningTitle = "Hassas bilgi algılandı",
-    sensitiveWarningBody = "Bu metin {kind} içeriyor olabilir. Gizliliğin için internete gönderilmedi.",
-    sensitiveSendAnyway = "Yine de gönder",
-    sensitiveSkippedNote = "Hassas bilgi algılandı — çevrimiçi gönderilmedi.",
-    sensitiveKindCard = "kart numarası",
-    sensitiveKindIban = "IBAN",
-    sensitiveKindNationalId = "kimlik numarası",
-    sensitiveKindEmail = "e-posta adresi",
-    sensitiveKindSecret = "şifre veya anahtar",
-    sensitiveKindPhone = "telefon numarası",
-    apiKeySavedHint = "Kayıtlı anahtar: {mask}",
-    apiKeyDelete = "Anahtarı sil",
-    apiKeyLeakedTitle = "Anahtarım çalındıysa",
-    apiKeyLeakedBody = "1. Google AI Studio'yu aç ve eski anahtarı hemen sil.\n2. Yeni bir anahtar oluştur.\n3. Yukarıdaki alana yapıştırıp kaydet.",
-    backupTruncatedNote = "{count} uzun alan kısaltıldı.",
-    settingsDailyGoalLabel = "Günlük hedef (kelime/tekrar)",
-    settingsShortcutTranslation = "Kısayol ve çeviri",
-    settingsDailySession = "Günlük oturum",
-    settingsSystemAppearance = "Sistem ve görünüm",
-    settingsOfflineDictionary = "Çevrimdışı Sözlük",
-    settingsTestConnection = "Bağlantıyı test et",
-    settingsAutoSave = "Otomatik kaydet",
-    settingsOnlineEnrichment = "Çevrimiçi zenginleştirme",
-    settingsAutoSpeak = "Otomatik seslendirme",
-    settingsTypingQuestions = "Yazma soruları",
-    settingsLaunchStartup = "Windows ile başlat",
-    actionRetry = "Tekrar dene",
-    actionRefresh = "Yenile",
-    popupChooseMeaning = "Hangi karşılığı arıyorsun?",
-    popupTranslating = "Çevriliyor…",
-    popupTitle = "VocaBolt Hızlı Çeviri",
-    settingsRecallGate = "Bilinen kelimede önce sor",
-    settingsRecallGateSub = "Defterindeki bir kelimeye tekrar bakarken anlamını göstermeden önce hatırla",
-    recallPromptDays = "Bu kelimeye {days} gün önce bakmıştın. Anlamı neydi?",
-    recallPromptToday = "Bu kelimeye daha önce bakmıştın. Anlamı neydi?",
-    recallRevealTap = "Anlamı göster",
-    recallRevealDesktop = "Anlamı göster (Boşluk)",
-    recallKnew = "Biliyordum",
-    recallForgot = "Unutmuşum",
-    recallDisableLink = "Bunu kapat",
-    reportTitle = "Öğrenme karnesi",
-    reportNotEnough = "Henüz yeterli cevap yok ({count}/{min})",
-    reportRecallRate = "Hatırlama oranı",
-    reportForgetMedian = "Ortanca unutma süresi",
-    reportStubbornTitle = "Sık unutulanlar",
-    reportStudyStubborn = "Bunları çalış",
-    missingTitle = "Çıkmayanlar",
-    missingFillAll = "Hepsini tamamla",
-    missingCopyList = "Listeyi kopyala",
-    missingCopied = "Liste kopyalandı",
-    popupWriteMeaning = "Anlamını yaz",
-    trLinkSame = "Türkçedeki '{word}' ile aynı",
-    trLinkTrapPrefix = "Dikkat: '{lookalike}' değil — {meaning}",
-    trLinkTrapUse = "('{lookalike}' için: {instead})",
-    examSetDate = "Sınav tarihi belirle",
-    examChangeDate = "Tarihi değiştir",
-    examClearDate = "Tarihi kaldır",
-    examDaysLeft = "{days} gün kaldı",
-    examTodaySummary = "Bugün {new} yeni, {due} tekrar",
-    examLoadPreview = "Günde {new} yeni kelime, tekrarlarla yaklaşık {answers} cevap. {min}-{max} dakika.",
-    examWordsLeftOut = "{count} kelime bu süreye sığmıyor. En önemlilerden başlıyoruz.",
-    examSplitNotice = "Günlük yük yüksek olduğu için oturumlar küçük parçalara bölünecek.",
-    examDateLabel = "Sınav tarihi (YYYY-AA-GG veya GG.AA.YYYY)",
-    examOsymCheck = "Tarihi ÖSYM'den kontrol et",
-    examReviewPhase = "Son tekrar dönemi",
-    examInvalidDate = "Bugünden sonraki geçerli bir tarih gir.",
-    packsReadyDownload = "Hazır paket indir",
-    packsReadyTitle = "Hazır Sınav Paketleri",
-    packsReadyNote = "GitHub'dan indirilir · kişisel veri veya anahtar gönderilmez",
-    packsOsymDisclaimer = "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
-    packsInstall = "İndir",
-    packsUpdate = "Güncelle",
-    packsLoadingCatalog = "Paket listesi yükleniyor…",
-    settingsTeacherMode = "Öğretmenim",
-    settingsTeacherModeDesc = "Paketler ekranında Sınıflarım bölümünü ve QR araçlarını açar",
-    classSectionTitle = "Sınıflarım",
-    classAddByQr = "QR ile paket ekle",
-    classMakeClassPack = "Sınıf paketi yap (QR)",
-    classShowPackQr = "Paket QR'larını göster",
-    classShowMyResult = "Sonucumu göster",
-    classCollectResults = "Sonuç topla",
-    classStudentNumber = "Sıra numarası (en fazla 4 rakam)",
-    classResultDisclaimer = "Sonucu öğrencinin telefonu hazırlar, değiştirilebilir. Not vermek için kullanma.",
-    classReportTitle = "Sınıf özeti",
-    classHardestWords = "En çok zorlanılan kelimeler",
-    classMakePackFromHardest = "Bu kelimelerden paket yap",
-    classDelete = "Sınıfı sil",
-    classStaleNotice = "Bu sınıf 180 gündür güncellenmedi. İstersen sınıfı ve sonuçları silebilirsin.",
-    classTooManyWords = "400 kelimeden büyük liste QR'a uygun değil. Dosya olarak paylaş (.vocabolt).",
-    classOrderLocked = "Sınıf paketi · kelime sırası kilitli",
-    classScanCamera = "Kamera ile tara",
-    classScanImage = "Resimden oku",
-    classScanClipboard = "Panodan oku",
-    classPasteQrText = "QR metni yapıştır",
-    writeTitle = "Karışık yaz",
-    writeHotkeyLabel = "Karışık yaz kısayolu",
-    writeReplaceAction = "Yerine yaz",
-    writeSelectFirst = "Önce cümleyi seç",
-    writeQueuedSummary = "{tr} → {en}, sıraya eklendi",
-    writeOfflineSuggestions = "Çevrimdışı sözlük önerileri",
-    writeTooLong = "Metin en fazla 400 karakter olabilir.",
-    writeSensitiveTitle = "Hassas veri algılandı ({reason}). Gönderilsin mi?",
-    writeSendAnyway = "Yine de gönder",
-    writeSaveWords = "Kelimeleri kaydet",
-    writeLoading = "İngilizceye tamamlanıyor…",
-    writeCopied = "Kopyalandı",
-    streakFreezesLeft = "{count} dondurma hakkı",
-    streakBrokenGentle = "En uzun serin {best} gün. Bugün yeniden başlayabilirsin.",
-    streakRuleNotice = "Seri artık günde en az 5 cevapla ilerler (kelime kaydetmek sayılmaz). En uzun serin korundu.",
-    statsWeekCompare = "Bu hafta: {cur} · Geçen haftanın aynı gününe kadar: {prev}",
-    statsMonthHeatmap = "Son 30 gün",
-    statsTopField = "En çok gelişen alan: {field}",
-    badgesTitle = "Rozetler",
-    badgesEarnedSession = "Yeni rozet kazandın!",
-    shareAchievement = "Başarını paylaş",
-    shareIncludeWords = "Kelimelerimi de göster",
-    shareCopyImage = "Resmi kopyala",
-    shareSaveImage = "Kaydet",
-    shareTypeBadge = "Rozet",
-    shareTypeWeekly = "Haftalık",
-    shareTypeStreak = "Seri",
-    shareTypeMonthly = "Aylık",
-    miniCardTitle = "Mini kart",
-    miniCardShow = "Mini kartı göster (280×120)",
-    miniCardAlwaysOnTop = "Her zaman üstte tut",
-    storyGenreAuto = "Otomatik tür",
-    storyAnother = "Başka bir hikâye",
-    storyQuestionsTitle = "Anlama soruları",
-    widgetRemembered = "Hatırladım",
-    widgetForgot = "Unuttum",
-    widgetTapMeaning = "Anlamı görmek için dokun",
-    syncSectionTitle = "Google Drive Eşitleme",
-    syncSectionDesc = "Kelime defterin ve paketlerin yalnızca kendi Drive uygulama klasöründe (appDataFolder) saklanır. API anahtarı ve ayarlar eşitlenmez.",
-    syncSignIn = "Google ile bağlan",
-    syncSignOut = "Bağlantıyı kes",
-    syncNow = "Şimdi eşitle",
-    syncInProgress = "Eşitleniyor…",
-    syncLastAt = "Son eşitleme:",
-    syncNever = "Henüz eşitlenmedi",
-    syncDevicesTitle = "Bağlı cihazlar",
-    syncDevicesEmpty = "Bulutta henüz cihaz dosyası yok.",
-    syncDeleteCloud = "Buluttaki veriyi sil",
-    syncDeleteCloudConfirm = "Google Drive'daki tüm VocaBolt eşitleme dosyaları silinecek. Bu cihazdaki kelimelerin etkilenmez.",
-    syncClockSkew = "Cihazının saati sunucu saatinden 5 dakikadan fazla sapıyor. Eşitleme durduruldu; saatini düzeltip tekrar dene.",
-    syncUpdateRequired = "Bulutta daha yeni bir VocaBolt sürümüyle oluşturulmuş dosya var. Veri kaybını önlemek için uygulamayı güncelle.",
-    syncFirstTitle = "İlk eşitleme özeti",
-    syncLargeDeleteTitle = "Çok sayıda kelime silinecek",
-    syncOauthNotConfigured = "Masaüstü Google Drive istemci kimliği yapılandırılmamış (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID).",
-    syncSuccessToast = "Eşitleme tamamlandı",
-    wordsCount = PluralText(one = "{count} kelime", other = "{count} kelime"),
-    packsCount = PluralText(one = "{count} paket", other = "{count} paket"),
-    selectedCount = PluralText(one = "{count} seçili", other = "{count} seçili"),
-    readyCount = PluralText(one = "{count} hazır", other = "{count} hazır")
-)
+val TurkishStrings: AppStrings = object : AppStrings {
+    override val tabToday: String = "Bugün"
+    override val tabLibrary: String = "Defter"
+    override val tabPacks: String = "Paketler"
+    override val tabStats: String = "İstatistik"
+    override val tabSettings: String = "Ayarlar"
+    override val statusQueued: String = "Sırada"
+    override val statusLearning: String = "Öğreniliyor"
+    override val statusLearned: String = "Öğrenildi"
+    override val statusPaused: String = "Duraklatıldı"
+    override val filterAll: String = "Tümü"
+    override val filterQueued: String = "Sırada"
+    override val filterLearning: String = "Öğreniliyor"
+    override val filterLearned: String = "Öğrenildi"
+    override val filterPaused: String = "Duraklatıldı"
+    override val sortRecent: String = "En yeni"
+    override val sortAlphabetic: String = "A–Z"
+    override val sortMostLooked: String = "En çok aranan"
+    override val sortDueSoon: String = "Tekrarı yakın"
+    override val sortHardest: String = "En zor"
+    override val themeSystem: String = "Sistem"
+    override val themeLight: String = "Açık"
+    override val themeDark: String = "Koyu"
+    override val themeAmoled: String = "AMOLED"
+    override val langSystem: String = "Sistem"
+    override val langTr: String = "Türkçe"
+    override val langEn: String = "English"
+    override val langDe: String = "Deutsch"
+    override val gradeAgain: String = "Tekrar"
+    override val gradeHard: String = "Zor"
+    override val gradeGood: String = "İyi"
+    override val gradeEasy: String = "Kolay"
+    override val sourceOfflineDict: String = "Çevrimdışı sözlük"
+    override val sourceOfflineMlkit: String = "Cihaz içi çeviri"
+    override val sourceSaved: String = "Defterde kayıtlı"
+    override val sourceAi: String = "Gemini AI"
+    override val sourceFree: String = "Ücretsiz çeviri"
+    override val actionBack: String = "Geri"
+    override val actionSave: String = "Kaydet"
+    override val actionCancel: String = "İptal"
+    override val actionClose: String = "Kapat"
+    override val actionDelete: String = "Sil"
+    override val actionUndo: String = "Geri al"
+    override val actionClear: String = "Temizle"
+    override val actionCopy: String = "Kopyala"
+    override val actionSearch: String = "Ara…"
+    override val actionSortPrefix: String = "Sırala:"
+    override val actionOpenFile: String = "Dosya aç"
+    override val actionTransferNotebook: String = "Defterimi taşı"
+    override val actionAddGeminiKey: String = "Gemini anahtarı ekle"
+    override val actionQuickLookup: String = "Hızlı çeviri"
+    override val actionCreatePack: String = "Paket oluştur"
+    override val actionAddToNotebook: String = "Deftere ekle"
+    override val actionStudyNow: String = "Şimdi çalış"
+    override val actionStartStudy: String = "Çalışmaya başla"
+    override val actionPracticeAnyway: String = "Yine de çalış"
+    override val settingsLanguageTitle: String = "Uygulama Dili"
+    override val settingsThemeTitle: String = "Tema Görünümü"
+    override val settingsBackupTitle: String = "Yedekle ve İçe Aktar"
+    override val packsTitle: String = "Paketler"
+    override val packsAdd: String = "Paket ekle"
+    override val packsEmpty: String = "Kendi kelime listeni ekle, burada ayrı çalış."
+    override val packsPaste: String = "Metin yapıştır"
+    override val packsSearchPlaceholder: String = "Pakette ara…"
+    override val packsAllRound: String = "Tümü"
+    override val packsRename: String = "Yeniden adlandır"
+    override val packsAddWords: String = "Kelime ekle"
+    override val packsShare: String = "Paylaş (.vocabolt)"
+    override val packsReset: String = "İlerlemeyi sıfırla"
+    override val packsMissingMeaning: String = "Anlam yok"
+    override val packsSuspectJoined: String = "Bitişik yazılmış olabilir"
+    override val packsDuplicateTitle: String = "Aynı paket zaten var"
+    override val packsDuplicateUpdate: String = "Güncelle"
+    override val packsDuplicateSeparate: String = "Ayrı paket olarak ekle"
+    override val popupGlossaryTitle: String = "Cümle çevrilemedi, kelimelerin anlamları"
+    override val msgInvalidWord: String = "Geçerli bir kelime seçilmedi."
+    override val msgInvalidText: String = "Çevrilecek geçerli bir metin bulunamadı."
+    override val msgOffline: String = "İnternet bağlantısı yok."
+    override val msgTimeout: String = "Sunucu zamanında yanıt vermedi."
+    override val msgRateLimited: String = "Ücretsiz çeviri sunucusu geçici olarak beklemede."
+    override val msgMissingApiKey: String = "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir."
+    override val msgNewerFileVersion: String = "Bu dosya daha yeni bir VocaBolt ile oluşturulmuş."
+    override val msgInvalidBackup: String = "Geçersiz VocaBolt dosyası."
+    override val msgSessionSaveError: String = "Oturum kaydedilemedi. Tekrar dene."
+    override val msgUnknownError: String = "Beklenmeyen bir hata oluştu."
+    override val trayOpen: String = "VocaBolt'u aç"
+    override val trayLookup: String = "Hızlı çeviri"
+    override val trayExit: String = "Çıkış"
+    override val consentOnlineTitle: String = "Çevrimiçi arama izni"
+    override val consentOnlineBody: String = "Sözlükte olmayan kelimeler internetten aransın mı? Seçtiğin metin MyMemory ve Free Dictionary'ye, anahtar eklediysen Google Gemini'ye gider."
+    override val consentOnlineAllow: String = "İzin ver"
+    override val consentOnlineDeny: String = "Kapalı kalsın"
+    override val sensitiveWarningTitle: String = "Hassas bilgi algılandı"
+    override val sensitiveWarningBody: String = "Bu metin {kind} içeriyor olabilir. Gizliliğin için internete gönderilmedi."
+    override val sensitiveSendAnyway: String = "Yine de gönder"
+    override val sensitiveSkippedNote: String = "Hassas bilgi algılandı — çevrimiçi gönderilmedi."
+    override val sensitiveKindCard: String = "kart numarası"
+    override val sensitiveKindIban: String = "IBAN"
+    override val sensitiveKindNationalId: String = "kimlik numarası"
+    override val sensitiveKindEmail: String = "e-posta adresi"
+    override val sensitiveKindSecret: String = "şifre veya anahtar"
+    override val sensitiveKindPhone: String = "telefon numarası"
+    override val apiKeySavedHint: String = "Kayıtlı anahtar: {mask}"
+    override val apiKeyDelete: String = "Anahtarı sil"
+    override val apiKeyLeakedTitle: String = "Anahtarım çalındıysa"
+    override val apiKeyLeakedBody: String = "1. Google AI Studio'yu aç ve eski anahtarı hemen sil.\n2. Yeni bir anahtar oluştur.\n3. Yukarıdaki alana yapıştırıp kaydet."
+    override val backupTruncatedNote: String = "{count} uzun alan kısaltıldı."
+    override val settingsDailyGoalLabel: String = "Günlük hedef (kelime/tekrar)"
+    override val settingsShortcutTranslation: String = "Kısayol ve çeviri"
+    override val settingsDailySession: String = "Günlük oturum"
+    override val settingsSystemAppearance: String = "Sistem ve görünüm"
+    override val settingsOfflineDictionary: String = "Çevrimdışı Sözlük"
+    override val settingsTestConnection: String = "Bağlantıyı test et"
+    override val settingsAutoSave: String = "Otomatik kaydet"
+    override val settingsOnlineEnrichment: String = "Çevrimiçi zenginleştirme"
+    override val settingsAutoSpeak: String = "Otomatik seslendirme"
+    override val settingsTypingQuestions: String = "Yazma soruları"
+    override val settingsLaunchStartup: String = "Windows ile başlat"
+    override val actionRetry: String = "Tekrar dene"
+    override val actionRefresh: String = "Yenile"
+    override val popupChooseMeaning: String = "Hangi karşılığı arıyorsun?"
+    override val popupTranslating: String = "Çevriliyor…"
+    override val popupTitle: String = "VocaBolt Hızlı Çeviri"
+    override val settingsRecallGate: String = "Bilinen kelimede önce sor"
+    override val settingsRecallGateSub: String = "Defterindeki bir kelimeye tekrar bakarken anlamını göstermeden önce hatırla"
+    override val recallPromptDays: String = "Bu kelimeye {days} gün önce bakmıştın. Anlamı neydi?"
+    override val recallPromptToday: String = "Bu kelimeye daha önce bakmıştın. Anlamı neydi?"
+    override val recallRevealTap: String = "Anlamı göster"
+    override val recallRevealDesktop: String = "Anlamı göster (Boşluk)"
+    override val recallKnew: String = "Biliyordum"
+    override val recallForgot: String = "Unutmuşum"
+    override val recallDisableLink: String = "Bunu kapat"
+    override val reportTitle: String = "Öğrenme karnesi"
+    override val reportNotEnough: String = "Henüz yeterli cevap yok ({count}/{min})"
+    override val reportRecallRate: String = "Hatırlama oranı"
+    override val reportForgetMedian: String = "Ortanca unutma süresi"
+    override val reportStubbornTitle: String = "Sık unutulanlar"
+    override val reportStudyStubborn: String = "Bunları çalış"
+    override val missingTitle: String = "Çıkmayanlar"
+    override val missingFillAll: String = "Hepsini tamamla"
+    override val missingCopyList: String = "Listeyi kopyala"
+    override val missingCopied: String = "Liste kopyalandı"
+    override val popupWriteMeaning: String = "Anlamını yaz"
+    override val trLinkSame: String = "Türkçedeki '{word}' ile aynı"
+    override val trLinkTrapPrefix: String = "Dikkat: '{lookalike}' değil — {meaning}"
+    override val trLinkTrapUse: String = "('{lookalike}' için: {instead})"
+    override val examSetDate: String = "Sınav tarihi belirle"
+    override val examChangeDate: String = "Tarihi değiştir"
+    override val examClearDate: String = "Tarihi kaldır"
+    override val examDaysLeft: String = "{days} gün kaldı"
+    override val examTodaySummary: String = "Bugün {new} yeni, {due} tekrar"
+    override val examLoadPreview: String = "Günde {new} yeni kelime, tekrarlarla yaklaşık {answers} cevap. {min}-{max} dakika."
+    override val examWordsLeftOut: String = "{count} kelime bu süreye sığmıyor. En önemlilerden başlıyoruz."
+    override val examSplitNotice: String = "Günlük yük yüksek olduğu için oturumlar küçük parçalara bölünecek."
+    override val examDateLabel: String = "Sınav tarihi (YYYY-AA-GG veya GG.AA.YYYY)"
+    override val examOsymCheck: String = "Tarihi ÖSYM'den kontrol et"
+    override val examReviewPhase: String = "Son tekrar dönemi"
+    override val examInvalidDate: String = "Bugünden sonraki geçerli bir tarih gir."
+    override val packsReadyDownload: String = "Hazır paket indir"
+    override val packsReadyTitle: String = "Hazır Sınav Paketleri"
+    override val packsReadyNote: String = "GitHub'dan indirilir · kişisel veri veya anahtar gönderilmez"
+    override val packsOsymDisclaimer: String = "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır."
+    override val packsInstall: String = "İndir"
+    override val packsUpdate: String = "Güncelle"
+    override val packsLoadingCatalog: String = "Paket listesi yükleniyor…"
+    override val settingsTeacherMode: String = "Öğretmenim"
+    override val settingsTeacherModeDesc: String = "Paketler ekranında Sınıflarım bölümünü ve QR araçlarını açar"
+    override val classSectionTitle: String = "Sınıflarım"
+    override val classAddByQr: String = "QR ile paket ekle"
+    override val classMakeClassPack: String = "Sınıf paketi yap (QR)"
+    override val classShowPackQr: String = "Paket QR'larını göster"
+    override val classShowMyResult: String = "Sonucumu göster"
+    override val classCollectResults: String = "Sonuç topla"
+    override val classStudentNumber: String = "Sıra numarası (en fazla 4 rakam)"
+    override val classResultDisclaimer: String = "Sonucu öğrencinin telefonu hazırlar, değiştirilebilir. Not vermek için kullanma."
+    override val classReportTitle: String = "Sınıf özeti"
+    override val classHardestWords: String = "En çok zorlanılan kelimeler"
+    override val classMakePackFromHardest: String = "Bu kelimelerden paket yap"
+    override val classDelete: String = "Sınıfı sil"
+    override val classStaleNotice: String = "Bu sınıf 180 gündür güncellenmedi. İstersen sınıfı ve sonuçları silebilirsin."
+    override val classTooManyWords: String = "400 kelimeden büyük liste QR'a uygun değil. Dosya olarak paylaş (.vocabolt)."
+    override val classOrderLocked: String = "Sınıf paketi · kelime sırası kilitli"
+    override val classScanCamera: String = "Kamera ile tara"
+    override val classScanImage: String = "Resimden oku"
+    override val classScanClipboard: String = "Panodan oku"
+    override val classPasteQrText: String = "QR metni yapıştır"
+    override val writeTitle: String = "Karışık yaz"
+    override val writeHotkeyLabel: String = "Karışık yaz kısayolu"
+    override val writeReplaceAction: String = "Yerine yaz"
+    override val writeSelectFirst: String = "Önce cümleyi seç"
+    override val writeQueuedSummary: String = "{tr} → {en}, sıraya eklendi"
+    override val writeOfflineSuggestions: String = "Çevrimdışı sözlük önerileri"
+    override val writeTooLong: String = "Metin en fazla 400 karakter olabilir."
+    override val writeSensitiveTitle: String = "Hassas veri algılandı ({reason}). Gönderilsin mi?"
+    override val writeSendAnyway: String = "Yine de gönder"
+    override val writeSaveWords: String = "Kelimeleri kaydet"
+    override val writeLoading: String = "İngilizceye tamamlanıyor…"
+    override val writeCopied: String = "Kopyalandı"
+    override val streakFreezesLeft: String = "{count} dondurma hakkı"
+    override val streakBrokenGentle: String = "En uzun serin {best} gün. Bugün yeniden başlayabilirsin."
+    override val streakRuleNotice: String = "Seri artık günde en az 5 cevapla ilerler (kelime kaydetmek sayılmaz). En uzun serin korundu."
+    override val statsWeekCompare: String = "Bu hafta: {cur} · Geçen haftanın aynı gününe kadar: {prev}"
+    override val statsMonthHeatmap: String = "Son 30 gün"
+    override val statsTopField: String = "En çok gelişen alan: {field}"
+    override val badgesTitle: String = "Rozetler"
+    override val badgesEarnedSession: String = "Yeni rozet kazandın!"
+    override val shareAchievement: String = "Başarını paylaş"
+    override val shareIncludeWords: String = "Kelimelerimi de göster"
+    override val shareCopyImage: String = "Resmi kopyala"
+    override val shareSaveImage: String = "Kaydet"
+    override val shareTypeBadge: String = "Rozet"
+    override val shareTypeWeekly: String = "Haftalık"
+    override val shareTypeStreak: String = "Seri"
+    override val shareTypeMonthly: String = "Aylık"
+    override val miniCardTitle: String = "Mini kart"
+    override val miniCardShow: String = "Mini kartı göster (280×120)"
+    override val miniCardAlwaysOnTop: String = "Her zaman üstte tut"
+    override val storyGenreAuto: String = "Otomatik tür"
+    override val storyAnother: String = "Başka bir hikâye"
+    override val storyQuestionsTitle: String = "Anlama soruları"
+    override val widgetRemembered: String = "Hatırladım"
+    override val widgetForgot: String = "Unuttum"
+    override val widgetTapMeaning: String = "Anlamı görmek için dokun"
+    override val syncSectionTitle: String = "Google Drive Eşitleme"
+    override val syncSectionDesc: String = "Kelime defterin ve paketlerin yalnızca kendi Drive uygulama klasöründe (appDataFolder) saklanır. API anahtarı ve ayarlar eşitlenmez."
+    override val syncSignIn: String = "Google ile bağlan"
+    override val syncSignOut: String = "Bağlantıyı kes"
+    override val syncNow: String = "Şimdi eşitle"
+    override val syncInProgress: String = "Eşitleniyor…"
+    override val syncLastAt: String = "Son eşitleme:"
+    override val syncNever: String = "Henüz eşitlenmedi"
+    override val syncDevicesTitle: String = "Bağlı cihazlar"
+    override val syncDevicesEmpty: String = "Bulutta henüz cihaz dosyası yok."
+    override val syncDeleteCloud: String = "Buluttaki veriyi sil"
+    override val syncDeleteCloudConfirm: String = "Google Drive'daki tüm VocaBolt eşitleme dosyaları silinecek. Bu cihazdaki kelimelerin etkilenmez."
+    override val syncClockSkew: String = "Cihazının saati sunucu saatinden 5 dakikadan fazla sapıyor. Eşitleme durduruldu; saatini düzeltip tekrar dene."
+    override val syncUpdateRequired: String = "Bulutta daha yeni bir VocaBolt sürümüyle oluşturulmuş dosya var. Veri kaybını önlemek için uygulamayı güncelle."
+    override val syncFirstTitle: String = "İlk eşitleme özeti"
+    override val syncLargeDeleteTitle: String = "Çok sayıda kelime silinecek"
+    override val syncOauthNotConfigured: String = "Masaüstü Google Drive istemci kimliği yapılandırılmamış (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID)."
+    override val syncSuccessToast: String = "Eşitleme tamamlandı"
+    override val aiProxyTitle: String = "Anahtarsız Yapay Zekâ (Aracı)"
+    override val aiProxyDesc: String = "Kendi Gemini anahtarın yoksa Google kimliğiyle günlük sınırlı yapay zekâ kullanabilirsin. Kendi anahtarın varsa aracı hiç kullanılmaz."
+    override val aiProxyDisclosure: String = "Seçtiğin cümle çeviri için Google Gemini'ye gönderilir."
+    override val aiProxyDailyLimit: String = "Bugünkü yapay zekâ hakkın bitti. Yarın yenilenir veya kendi anahtarını ekleyebilirsin."
+    override val legalSectionTitle: String = "Gizlilik, Güvenlik ve Lisanslar"
+    override val licensesButton: String = "Açık kaynak lisansları"
+    override val privacySummaryButton: String = "Gizlilik ve veri özeti"
+    override val licensesDialogTitle: String = "Açık Kaynak ve Veri Lisansları"
+    override val wordsCount: PluralText = PluralText(one = "{count} kelime", other = "{count} kelime")
+    override val packsCount: PluralText = PluralText(one = "{count} paket", other = "{count} paket")
+    override val selectedCount: PluralText = PluralText(one = "{count} seçili", other = "{count} seçili")
+    override val readyCount: PluralText = PluralText(one = "{count} hazır", other = "{count} hazır")
+}
 
-val EnglishStrings = AppStrings(
-    tabToday = "Today",
-    tabLibrary = "Notebook",
-    tabPacks = "Packs",
-    tabStats = "Stats",
-    tabSettings = "Settings",
-    statusQueued = "Queued",
-    statusLearning = "Learning",
-    statusLearned = "Learned",
-    statusPaused = "Paused",
-    filterAll = "All",
-    filterQueued = "Queued",
-    filterLearning = "Learning",
-    filterLearned = "Learned",
-    filterPaused = "Paused",
-    sortRecent = "Newest",
-    sortAlphabetic = "A–Z",
-    sortMostLooked = "Most looked up",
-    sortDueSoon = "Due soon",
-    sortHardest = "Hardest",
-    themeSystem = "System",
-    themeLight = "Light",
-    themeDark = "Dark",
-    themeAmoled = "AMOLED",
-    langSystem = "System",
-    langTr = "Türkçe",
-    langEn = "English",
-    langDe = "Deutsch",
-    gradeAgain = "Again",
-    gradeHard = "Hard",
-    gradeGood = "Good",
-    gradeEasy = "Easy",
-    sourceOfflineDict = "Offline dictionary",
-    sourceOfflineMlkit = "On-device translate",
-    sourceSaved = "Saved in notebook",
-    sourceAi = "Gemini AI",
-    sourceFree = "Free translation",
-    actionBack = "Back",
-    actionSave = "Save",
-    actionCancel = "Cancel",
-    actionClose = "Close",
-    actionDelete = "Delete",
-    actionUndo = "Undo",
-    actionClear = "Clear",
-    actionCopy = "Copy",
-    actionSearch = "Search…",
-    actionSortPrefix = "Sort:",
-    actionOpenFile = "Open file",
-    actionTransferNotebook = "Export notebook",
-    actionAddGeminiKey = "Add Gemini key",
-    actionQuickLookup = "Quick lookup",
-    actionCreatePack = "Create pack",
-    actionAddToNotebook = "Add to notebook",
-    actionStudyNow = "Study now",
-    actionStartStudy = "Start studying",
-    actionPracticeAnyway = "Practice anyway",
-    settingsLanguageTitle = "App Language",
-    settingsThemeTitle = "Theme",
-    settingsBackupTitle = "Backup & Import",
-    packsTitle = "Packs",
-    packsAdd = "Add pack",
-    packsEmpty = "Add your own word list and study it separately.",
-    packsPaste = "Paste text",
-    packsSearchPlaceholder = "Search in pack…",
-    packsAllRound = "All",
-    packsRename = "Rename",
-    packsAddWords = "Add words",
-    packsShare = "Share (.vocabolt)",
-    packsReset = "Reset progress",
-    packsMissingMeaning = "No meaning",
-    packsSuspectJoined = "May contain joined words",
-    packsDuplicateTitle = "Pack already exists",
-    packsDuplicateUpdate = "Update",
-    packsDuplicateSeparate = "Add as separate pack",
-    popupGlossaryTitle = "Sentence unavailable — word meanings",
-    msgInvalidWord = "No valid word selected.",
-    msgInvalidText = "No valid text to translate.",
-    msgOffline = "No internet connection.",
-    msgTimeout = "Server timed out.",
-    msgRateLimited = "Free translation server is temporarily cooling down.",
-    msgMissingApiKey = "Gemini API key is not set. Add your free key in Settings.",
-    msgNewerFileVersion = "This file was created with a newer version of VocaBolt.",
-    msgInvalidBackup = "Invalid VocaBolt file.",
-    msgSessionSaveError = "Could not save session. Please try again.",
-    msgUnknownError = "An unexpected error occurred.",
-    trayOpen = "Open VocaBolt",
-    trayLookup = "Quick lookup",
-    trayExit = "Quit",
-    consentOnlineTitle = "Online lookup permission",
-    consentOnlineBody = "Look up words missing from the offline dictionary online? Selected text is sent to MyMemory and Free Dictionary, or Google Gemini if you added a key.",
-    consentOnlineAllow = "Allow",
-    consentOnlineDeny = "Keep off",
-    sensitiveWarningTitle = "Sensitive info detected",
-    sensitiveWarningBody = "This text may contain {kind}. It was not sent online for your privacy.",
-    sensitiveSendAnyway = "Send anyway",
-    sensitiveSkippedNote = "Sensitive info detected — not sent online.",
-    sensitiveKindCard = "a card number",
-    sensitiveKindIban = "an IBAN",
-    sensitiveKindNationalId = "a national ID",
-    sensitiveKindEmail = "an email address",
-    sensitiveKindSecret = "a password or key",
-    sensitiveKindPhone = "a phone number",
-    apiKeySavedHint = "Saved key: {mask}",
-    apiKeyDelete = "Delete key",
-    apiKeyLeakedTitle = "If my key was leaked",
-    apiKeyLeakedBody = "1. Open Google AI Studio and delete the old key immediately.\n2. Create a new key.\n3. Paste and save it above.",
-    backupTruncatedNote = "{count} oversized fields were truncated.",
-    settingsDailyGoalLabel = "Daily goal (words/reviews)",
-    settingsShortcutTranslation = "Shortcut and translation",
-    settingsDailySession = "Daily session",
-    settingsSystemAppearance = "System and appearance",
-    settingsOfflineDictionary = "Offline Dictionary",
-    settingsTestConnection = "Test connection",
-    settingsAutoSave = "Auto-save",
-    settingsOnlineEnrichment = "Online enrichment",
-    settingsAutoSpeak = "Auto-pronounce",
-    settingsTypingQuestions = "Typing questions",
-    settingsLaunchStartup = "Launch with Windows",
-    actionRetry = "Retry",
-    actionRefresh = "Refresh",
-    popupChooseMeaning = "Which meaning are you looking for?",
-    popupTranslating = "Translating…",
-    popupTitle = "VocaBolt Quick Lookup",
-    settingsRecallGate = "Quiz saved words first",
-    settingsRecallGateSub = "Recall the meaning before revealing when looking up a saved word again",
-    recallPromptDays = "You looked up this word {days} days ago. What did it mean?",
-    recallPromptToday = "You looked up this word earlier. What did it mean?",
-    recallRevealTap = "Show meaning",
-    recallRevealDesktop = "Show meaning (Space)",
-    recallKnew = "I knew it",
-    recallForgot = "I forgot",
-    recallDisableLink = "Turn this off",
-    reportTitle = "Learning report",
-    reportNotEnough = "Not enough answers yet ({count}/{min})",
-    reportRecallRate = "Recall rate",
-    reportForgetMedian = "Median forget time",
-    reportStubbornTitle = "Frequently forgotten",
-    reportStudyStubborn = "Study these",
-    missingTitle = "Not found",
-    missingFillAll = "Fill all",
-    missingCopyList = "Copy list",
-    missingCopied = "List copied",
-    popupWriteMeaning = "Write meaning",
-    trLinkSame = "Same as Turkish '{word}'",
-    trLinkTrapPrefix = "Watch out: not '{lookalike}' — {meaning}",
-    trLinkTrapUse = "(for '{lookalike}': {instead})",
-    examSetDate = "Set exam date",
-    examChangeDate = "Change date",
-    examClearDate = "Remove date",
-    examDaysLeft = "{days} days left",
-    examTodaySummary = "Today: {new} new, {due} review",
-    examLoadPreview = "{new} new words/day, ~{answers} answers with reviews. {min}-{max} minutes.",
-    examWordsLeftOut = "{count} words do not fit in this timeframe. Starting with the most important ones.",
-    examSplitNotice = "Daily load is high, so sessions will be split into smaller parts.",
-    examDateLabel = "Exam date (YYYY-MM-DD or DD.MM.YYYY)",
-    examOsymCheck = "Verify the date on ÖSYM",
-    examReviewPhase = "Final review phase",
-    examInvalidDate = "Enter a valid date after today.",
-    packsReadyDownload = "Download starter pack",
-    packsReadyTitle = "Starter Exam Packs",
-    packsReadyNote = "Downloaded from GitHub · no personal data or API key sent",
-    packsOsymDisclaimer = "This pack is not prepared or endorsed by ÖSYM.",
-    packsInstall = "Download",
-    packsUpdate = "Update",
-    packsLoadingCatalog = "Loading pack catalog…",
-    settingsTeacherMode = "I'm a teacher",
-    settingsTeacherModeDesc = "Shows My Classes and QR tools on the Packs screen",
-    classSectionTitle = "My Classes",
-    classAddByQr = "Add pack via QR",
-    classMakeClassPack = "Make class pack (QR)",
-    classShowPackQr = "Show pack QRs",
-    classShowMyResult = "Show my result",
-    classCollectResults = "Collect results",
-    classStudentNumber = "Roll number (up to 4 digits)",
-    classResultDisclaimer = "Prepared on the student's phone and can be modified. Do not use for grading.",
-    classReportTitle = "Class summary",
-    classHardestWords = "Hardest words",
-    classMakePackFromHardest = "Create pack from these words",
-    classDelete = "Delete class",
-    classStaleNotice = "This class has been inactive for 180 days. You can delete it and its results.",
-    classTooManyWords = "Lists over 400 words are too large for QR. Share as a .vocabolt file instead.",
-    classOrderLocked = "Class pack · word order locked",
-    classScanCamera = "Scan with camera",
-    classScanImage = "Read from image",
-    classScanClipboard = "Read from clipboard",
-    classPasteQrText = "Paste QR text",
-    writeTitle = "Mixed writing",
-    writeHotkeyLabel = "Mixed writing hotkey",
-    writeReplaceAction = "Replace text",
-    writeSelectFirst = "Select a sentence first",
-    writeQueuedSummary = "{tr} → {en}, queued",
-    writeOfflineSuggestions = "Offline dictionary suggestions",
-    writeTooLong = "Text can be at most 400 characters.",
-    writeSensitiveTitle = "Sensitive data detected ({reason}). Send anyway?",
-    writeSendAnyway = "Send anyway",
-    writeSaveWords = "Save words",
-    writeLoading = "Completing in English…",
-    writeCopied = "Copied",
-    streakFreezesLeft = "{count} streak freezes left",
-    streakBrokenGentle = "Your best streak is {best} days. You can start fresh today.",
-    streakRuleNotice = "Streaks now require at least 5 answers per day (saving words doesn't count). Your best streak is preserved.",
-    statsWeekCompare = "This week: {cur} · Same point last week: {prev}",
-    statsMonthHeatmap = "Last 30 days",
-    statsTopField = "Strongest field: {field}",
-    badgesTitle = "Badges",
-    badgesEarnedSession = "New badge earned!",
-    shareAchievement = "Share progress",
-    shareIncludeWords = "Also show my words",
-    shareCopyImage = "Copy image",
-    shareSaveImage = "Save",
-    shareTypeBadge = "Badge",
-    shareTypeWeekly = "Weekly",
-    shareTypeStreak = "Streak",
-    shareTypeMonthly = "Monthly",
-    miniCardTitle = "Mini card",
-    miniCardShow = "Show mini card (280×120)",
-    miniCardAlwaysOnTop = "Keep always on top",
-    storyGenreAuto = "Auto genre",
-    storyAnother = "Another story",
-    storyQuestionsTitle = "Comprehension check",
-    widgetRemembered = "Remembered",
-    widgetForgot = "Forgot",
-    widgetTapMeaning = "Tap to reveal meaning",
-    syncSectionTitle = "Google Drive Sync",
-    syncSectionDesc = "Your notebook and packs are stored only in your private Drive app folder (appDataFolder). API keys and settings are never synced.",
-    syncSignIn = "Connect with Google",
-    syncSignOut = "Disconnect",
-    syncNow = "Sync now",
-    syncInProgress = "Syncing…",
-    syncLastAt = "Last sync:",
-    syncNever = "Not synced yet",
-    syncDevicesTitle = "Connected devices",
-    syncDevicesEmpty = "No device files in cloud yet.",
-    syncDeleteCloud = "Delete cloud data",
-    syncDeleteCloudConfirm = "All VocaBolt sync files in Google Drive will be deleted. Words on this device will not be affected.",
-    syncClockSkew = "Device clock differs from server time by more than 5 minutes. Sync stopped; fix your clock and try again.",
-    syncUpdateRequired = "A cloud file was created by a newer VocaBolt version. Update the app to avoid data loss.",
-    syncFirstTitle = "First sync summary",
-    syncLargeDeleteTitle = "Many words will be deleted",
-    syncOauthNotConfigured = "Desktop Google Drive client ID is not configured (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID).",
-    syncSuccessToast = "Sync completed",
-    wordsCount = PluralText(one = "{count} word", other = "{count} words"),
-    packsCount = PluralText(one = "{count} pack", other = "{count} packs"),
-    selectedCount = PluralText(one = "{count} selected", other = "{count} selected"),
-    readyCount = PluralText(one = "{count} ready", other = "{count} ready")
-)
+val EnglishStrings: AppStrings = object : AppStrings {
+    override val tabToday: String = "Today"
+    override val tabLibrary: String = "Notebook"
+    override val tabPacks: String = "Packs"
+    override val tabStats: String = "Stats"
+    override val tabSettings: String = "Settings"
+    override val statusQueued: String = "Queued"
+    override val statusLearning: String = "Learning"
+    override val statusLearned: String = "Learned"
+    override val statusPaused: String = "Paused"
+    override val filterAll: String = "All"
+    override val filterQueued: String = "Queued"
+    override val filterLearning: String = "Learning"
+    override val filterLearned: String = "Learned"
+    override val filterPaused: String = "Paused"
+    override val sortRecent: String = "Newest"
+    override val sortAlphabetic: String = "A–Z"
+    override val sortMostLooked: String = "Most looked up"
+    override val sortDueSoon: String = "Due soon"
+    override val sortHardest: String = "Hardest"
+    override val themeSystem: String = "System"
+    override val themeLight: String = "Light"
+    override val themeDark: String = "Dark"
+    override val themeAmoled: String = "AMOLED"
+    override val langSystem: String = "System"
+    override val langTr: String = "Türkçe"
+    override val langEn: String = "English"
+    override val langDe: String = "Deutsch"
+    override val gradeAgain: String = "Again"
+    override val gradeHard: String = "Hard"
+    override val gradeGood: String = "Good"
+    override val gradeEasy: String = "Easy"
+    override val sourceOfflineDict: String = "Offline dictionary"
+    override val sourceOfflineMlkit: String = "On-device translate"
+    override val sourceSaved: String = "Saved in notebook"
+    override val sourceAi: String = "Gemini AI"
+    override val sourceFree: String = "Free translation"
+    override val actionBack: String = "Back"
+    override val actionSave: String = "Save"
+    override val actionCancel: String = "Cancel"
+    override val actionClose: String = "Close"
+    override val actionDelete: String = "Delete"
+    override val actionUndo: String = "Undo"
+    override val actionClear: String = "Clear"
+    override val actionCopy: String = "Copy"
+    override val actionSearch: String = "Search…"
+    override val actionSortPrefix: String = "Sort:"
+    override val actionOpenFile: String = "Open file"
+    override val actionTransferNotebook: String = "Export notebook"
+    override val actionAddGeminiKey: String = "Add Gemini key"
+    override val actionQuickLookup: String = "Quick lookup"
+    override val actionCreatePack: String = "Create pack"
+    override val actionAddToNotebook: String = "Add to notebook"
+    override val actionStudyNow: String = "Study now"
+    override val actionStartStudy: String = "Start studying"
+    override val actionPracticeAnyway: String = "Practice anyway"
+    override val settingsLanguageTitle: String = "App Language"
+    override val settingsThemeTitle: String = "Theme"
+    override val settingsBackupTitle: String = "Backup & Import"
+    override val packsTitle: String = "Packs"
+    override val packsAdd: String = "Add pack"
+    override val packsEmpty: String = "Add your own word list and study it separately."
+    override val packsPaste: String = "Paste text"
+    override val packsSearchPlaceholder: String = "Search in pack…"
+    override val packsAllRound: String = "All"
+    override val packsRename: String = "Rename"
+    override val packsAddWords: String = "Add words"
+    override val packsShare: String = "Share (.vocabolt)"
+    override val packsReset: String = "Reset progress"
+    override val packsMissingMeaning: String = "No meaning"
+    override val packsSuspectJoined: String = "May contain joined words"
+    override val packsDuplicateTitle: String = "Pack already exists"
+    override val packsDuplicateUpdate: String = "Update"
+    override val packsDuplicateSeparate: String = "Add as separate pack"
+    override val popupGlossaryTitle: String = "Sentence unavailable — word meanings"
+    override val msgInvalidWord: String = "No valid word selected."
+    override val msgInvalidText: String = "No valid text to translate."
+    override val msgOffline: String = "No internet connection."
+    override val msgTimeout: String = "Server timed out."
+    override val msgRateLimited: String = "Free translation server is temporarily cooling down."
+    override val msgMissingApiKey: String = "Gemini API key is not set. Add your free key in Settings."
+    override val msgNewerFileVersion: String = "This file was created with a newer version of VocaBolt."
+    override val msgInvalidBackup: String = "Invalid VocaBolt file."
+    override val msgSessionSaveError: String = "Could not save session. Please try again."
+    override val msgUnknownError: String = "An unexpected error occurred."
+    override val trayOpen: String = "Open VocaBolt"
+    override val trayLookup: String = "Quick lookup"
+    override val trayExit: String = "Quit"
+    override val consentOnlineTitle: String = "Online lookup permission"
+    override val consentOnlineBody: String = "Look up words missing from the offline dictionary online? Selected text is sent to MyMemory and Free Dictionary, or Google Gemini if you added a key."
+    override val consentOnlineAllow: String = "Allow"
+    override val consentOnlineDeny: String = "Keep off"
+    override val sensitiveWarningTitle: String = "Sensitive info detected"
+    override val sensitiveWarningBody: String = "This text may contain {kind}. It was not sent online for your privacy."
+    override val sensitiveSendAnyway: String = "Send anyway"
+    override val sensitiveSkippedNote: String = "Sensitive info detected — not sent online."
+    override val sensitiveKindCard: String = "a card number"
+    override val sensitiveKindIban: String = "an IBAN"
+    override val sensitiveKindNationalId: String = "a national ID"
+    override val sensitiveKindEmail: String = "an email address"
+    override val sensitiveKindSecret: String = "a password or key"
+    override val sensitiveKindPhone: String = "a phone number"
+    override val apiKeySavedHint: String = "Saved key: {mask}"
+    override val apiKeyDelete: String = "Delete key"
+    override val apiKeyLeakedTitle: String = "If my key was leaked"
+    override val apiKeyLeakedBody: String = "1. Open Google AI Studio and delete the old key immediately.\n2. Create a new key.\n3. Paste and save it above."
+    override val backupTruncatedNote: String = "{count} oversized fields were truncated."
+    override val settingsDailyGoalLabel: String = "Daily goal (words/reviews)"
+    override val settingsShortcutTranslation: String = "Shortcut and translation"
+    override val settingsDailySession: String = "Daily session"
+    override val settingsSystemAppearance: String = "System and appearance"
+    override val settingsOfflineDictionary: String = "Offline Dictionary"
+    override val settingsTestConnection: String = "Test connection"
+    override val settingsAutoSave: String = "Auto-save"
+    override val settingsOnlineEnrichment: String = "Online enrichment"
+    override val settingsAutoSpeak: String = "Auto-pronounce"
+    override val settingsTypingQuestions: String = "Typing questions"
+    override val settingsLaunchStartup: String = "Launch with Windows"
+    override val actionRetry: String = "Retry"
+    override val actionRefresh: String = "Refresh"
+    override val popupChooseMeaning: String = "Which meaning are you looking for?"
+    override val popupTranslating: String = "Translating…"
+    override val popupTitle: String = "VocaBolt Quick Lookup"
+    override val settingsRecallGate: String = "Quiz saved words first"
+    override val settingsRecallGateSub: String = "Recall the meaning before revealing when looking up a saved word again"
+    override val recallPromptDays: String = "You looked up this word {days} days ago. What did it mean?"
+    override val recallPromptToday: String = "You looked up this word earlier. What did it mean?"
+    override val recallRevealTap: String = "Show meaning"
+    override val recallRevealDesktop: String = "Show meaning (Space)"
+    override val recallKnew: String = "I knew it"
+    override val recallForgot: String = "I forgot"
+    override val recallDisableLink: String = "Turn this off"
+    override val reportTitle: String = "Learning report"
+    override val reportNotEnough: String = "Not enough answers yet ({count}/{min})"
+    override val reportRecallRate: String = "Recall rate"
+    override val reportForgetMedian: String = "Median forget time"
+    override val reportStubbornTitle: String = "Frequently forgotten"
+    override val reportStudyStubborn: String = "Study these"
+    override val missingTitle: String = "Not found"
+    override val missingFillAll: String = "Fill all"
+    override val missingCopyList: String = "Copy list"
+    override val missingCopied: String = "List copied"
+    override val popupWriteMeaning: String = "Write meaning"
+    override val trLinkSame: String = "Same as Turkish '{word}'"
+    override val trLinkTrapPrefix: String = "Watch out: not '{lookalike}' — {meaning}"
+    override val trLinkTrapUse: String = "(for '{lookalike}': {instead})"
+    override val examSetDate: String = "Set exam date"
+    override val examChangeDate: String = "Change date"
+    override val examClearDate: String = "Remove date"
+    override val examDaysLeft: String = "{days} days left"
+    override val examTodaySummary: String = "Today: {new} new, {due} review"
+    override val examLoadPreview: String = "{new} new words/day, ~{answers} answers with reviews. {min}-{max} minutes."
+    override val examWordsLeftOut: String = "{count} words do not fit in this timeframe. Starting with the most important ones."
+    override val examSplitNotice: String = "Daily load is high, so sessions will be split into smaller parts."
+    override val examDateLabel: String = "Exam date (YYYY-MM-DD or DD.MM.YYYY)"
+    override val examOsymCheck: String = "Verify the date on ÖSYM"
+    override val examReviewPhase: String = "Final review phase"
+    override val examInvalidDate: String = "Enter a valid date after today."
+    override val packsReadyDownload: String = "Download starter pack"
+    override val packsReadyTitle: String = "Starter Exam Packs"
+    override val packsReadyNote: String = "Downloaded from GitHub · no personal data or API key sent"
+    override val packsOsymDisclaimer: String = "This pack is not prepared or endorsed by ÖSYM."
+    override val packsInstall: String = "Download"
+    override val packsUpdate: String = "Update"
+    override val packsLoadingCatalog: String = "Loading pack catalog…"
+    override val settingsTeacherMode: String = "I'm a teacher"
+    override val settingsTeacherModeDesc: String = "Shows My Classes and QR tools on the Packs screen"
+    override val classSectionTitle: String = "My Classes"
+    override val classAddByQr: String = "Add pack via QR"
+    override val classMakeClassPack: String = "Make class pack (QR)"
+    override val classShowPackQr: String = "Show pack QRs"
+    override val classShowMyResult: String = "Show my result"
+    override val classCollectResults: String = "Collect results"
+    override val classStudentNumber: String = "Roll number (up to 4 digits)"
+    override val classResultDisclaimer: String = "Prepared on the student's phone and can be modified. Do not use for grading."
+    override val classReportTitle: String = "Class summary"
+    override val classHardestWords: String = "Hardest words"
+    override val classMakePackFromHardest: String = "Create pack from these words"
+    override val classDelete: String = "Delete class"
+    override val classStaleNotice: String = "This class has been inactive for 180 days. You can delete it and its results."
+    override val classTooManyWords: String = "Lists over 400 words are too large for QR. Share as a .vocabolt file instead."
+    override val classOrderLocked: String = "Class pack · word order locked"
+    override val classScanCamera: String = "Scan with camera"
+    override val classScanImage: String = "Read from image"
+    override val classScanClipboard: String = "Read from clipboard"
+    override val classPasteQrText: String = "Paste QR text"
+    override val writeTitle: String = "Mixed writing"
+    override val writeHotkeyLabel: String = "Mixed writing hotkey"
+    override val writeReplaceAction: String = "Replace text"
+    override val writeSelectFirst: String = "Select a sentence first"
+    override val writeQueuedSummary: String = "{tr} → {en}, queued"
+    override val writeOfflineSuggestions: String = "Offline dictionary suggestions"
+    override val writeTooLong: String = "Text can be at most 400 characters."
+    override val writeSensitiveTitle: String = "Sensitive data detected ({reason}). Send anyway?"
+    override val writeSendAnyway: String = "Send anyway"
+    override val writeSaveWords: String = "Save words"
+    override val writeLoading: String = "Completing in English…"
+    override val writeCopied: String = "Copied"
+    override val streakFreezesLeft: String = "{count} streak freezes left"
+    override val streakBrokenGentle: String = "Your best streak is {best} days. You can start fresh today."
+    override val streakRuleNotice: String = "Streaks now require at least 5 answers per day (saving words doesn't count). Your best streak is preserved."
+    override val statsWeekCompare: String = "This week: {cur} · Same point last week: {prev}"
+    override val statsMonthHeatmap: String = "Last 30 days"
+    override val statsTopField: String = "Strongest field: {field}"
+    override val badgesTitle: String = "Badges"
+    override val badgesEarnedSession: String = "New badge earned!"
+    override val shareAchievement: String = "Share progress"
+    override val shareIncludeWords: String = "Also show my words"
+    override val shareCopyImage: String = "Copy image"
+    override val shareSaveImage: String = "Save"
+    override val shareTypeBadge: String = "Badge"
+    override val shareTypeWeekly: String = "Weekly"
+    override val shareTypeStreak: String = "Streak"
+    override val shareTypeMonthly: String = "Monthly"
+    override val miniCardTitle: String = "Mini card"
+    override val miniCardShow: String = "Show mini card (280×120)"
+    override val miniCardAlwaysOnTop: String = "Keep always on top"
+    override val storyGenreAuto: String = "Auto genre"
+    override val storyAnother: String = "Another story"
+    override val storyQuestionsTitle: String = "Comprehension check"
+    override val widgetRemembered: String = "Remembered"
+    override val widgetForgot: String = "Forgot"
+    override val widgetTapMeaning: String = "Tap to reveal meaning"
+    override val syncSectionTitle: String = "Google Drive Sync"
+    override val syncSectionDesc: String = "Your notebook and packs are stored only in your private Drive app folder (appDataFolder). API keys and settings are never synced."
+    override val syncSignIn: String = "Connect with Google"
+    override val syncSignOut: String = "Disconnect"
+    override val syncNow: String = "Sync now"
+    override val syncInProgress: String = "Syncing…"
+    override val syncLastAt: String = "Last sync:"
+    override val syncNever: String = "Not synced yet"
+    override val syncDevicesTitle: String = "Connected devices"
+    override val syncDevicesEmpty: String = "No device files in cloud yet."
+    override val syncDeleteCloud: String = "Delete cloud data"
+    override val syncDeleteCloudConfirm: String = "All VocaBolt sync files in Google Drive will be deleted. Words on this device will not be affected."
+    override val syncClockSkew: String = "Device clock differs from server time by more than 5 minutes. Sync stopped; fix your clock and try again."
+    override val syncUpdateRequired: String = "A cloud file was created by a newer VocaBolt version. Update the app to avoid data loss."
+    override val syncFirstTitle: String = "First sync summary"
+    override val syncLargeDeleteTitle: String = "Many words will be deleted"
+    override val syncOauthNotConfigured: String = "Desktop Google Drive client ID is not configured (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID)."
+    override val syncSuccessToast: String = "Sync completed"
+    override val aiProxyTitle: String = "Keyless AI (Proxy)"
+    override val aiProxyDesc: String = "If you do not have your own Gemini key, you can use a daily-limited AI proxy with your Google ID. Your own key always bypasses the proxy."
+    override val aiProxyDisclosure: String = "The selected sentence is sent to Google Gemini for translation."
+    override val aiProxyDailyLimit: String = "Today's AI quota is used up. It resets tomorrow, or you can add your own key."
+    override val legalSectionTitle: String = "Privacy, Security & Licenses"
+    override val licensesButton: String = "Open-source licenses"
+    override val privacySummaryButton: String = "Privacy & data summary"
+    override val licensesDialogTitle: String = "Open-Source & Data Licenses"
+    override val wordsCount: PluralText = PluralText(one = "{count} word", other = "{count} words")
+    override val packsCount: PluralText = PluralText(one = "{count} pack", other = "{count} packs")
+    override val selectedCount: PluralText = PluralText(one = "{count} selected", other = "{count} selected")
+    override val readyCount: PluralText = PluralText(one = "{count} ready", other = "{count} ready")
+}
 
-val GermanStrings = AppStrings(
-    tabToday = "Heute",
-    tabLibrary = "Wörterbuch",
-    tabPacks = "Pakete",
-    tabStats = "Statistik",
-    tabSettings = "Einstellungen",
-    statusQueued = "Fällig",
-    statusLearning = "Lernend",
-    statusLearned = "Gelernt",
-    statusPaused = "Pausiert",
-    filterAll = "Alle",
-    filterQueued = "Fällig",
-    filterLearning = "Lernend",
-    filterLearned = "Gelernt",
-    filterPaused = "Pausiert",
-    sortRecent = "Neueste",
-    sortAlphabetic = "A–Z",
-    sortMostLooked = "Häufig gesucht",
-    sortDueSoon = "Bald fällig",
-    sortHardest = "Schwierigste",
-    themeSystem = "System",
-    themeLight = "Hell",
-    themeDark = "Dunkel",
-    themeAmoled = "AMOLED",
-    langSystem = "System",
-    langTr = "Türkçe",
-    langEn = "English",
-    langDe = "Deutsch",
-    gradeAgain = "Nochmal",
-    gradeHard = "Schwer",
-    gradeGood = "Gut",
-    gradeEasy = "Einfach",
-    sourceOfflineDict = "Offline-Wörterbuch",
-    sourceOfflineMlkit = "Geräteübersetzung",
-    sourceSaved = "Gespeichert",
-    sourceAi = "Gemini AI",
-    sourceFree = "Gratis-Übersetzung",
-    actionBack = "Zurück",
-    actionSave = "Speichern",
-    actionCancel = "Abbrechen",
-    actionClose = "Schließen",
-    actionDelete = "Löschen",
-    actionUndo = "Rückgängig",
-    actionClear = "Leeren",
-    actionCopy = "Kopieren",
-    actionSearch = "Suchen…",
-    actionSortPrefix = "Sortieren:",
-    actionOpenFile = "Datei öffnen",
-    actionTransferNotebook = "Wörterbuch exportieren",
-    actionAddGeminiKey = "Gemini-Schlüssel hinzufügen",
-    actionQuickLookup = "Schnellsuche",
-    actionCreatePack = "Paket erstellen",
-    actionAddToNotebook = "Ins Wörterbuch",
-    actionStudyNow = "Jetzt lernen",
-    actionStartStudy = "Lernen starten",
-    actionPracticeAnyway = "Trotzdem üben",
-    settingsLanguageTitle = "App-Sprache",
-    settingsThemeTitle = "Design",
-    settingsBackupTitle = "Sicherung & Import",
-    packsTitle = "Pakete",
-    packsAdd = "Paket hinzufügen",
-    packsEmpty = "Eigene Wortliste hinzufügen und separat lernen.",
-    packsPaste = "Text einfügen",
-    packsSearchPlaceholder = "Im Paket suchen…",
-    packsAllRound = "Alle",
-    packsRename = "Umbenennen",
-    packsAddWords = "Wörter hinzufügen",
-    packsShare = "Teilen (.vocabolt)",
-    packsReset = "Fortschritt zurücksetzen",
-    packsMissingMeaning = "Keine Bedeutung",
-    packsSuspectJoined = "Möglicherweise zusammengeschrieben",
-    packsDuplicateTitle = "Paket existiert bereits",
-    packsDuplicateUpdate = "Aktualisieren",
-    packsDuplicateSeparate = "Als separates Paket",
-    popupGlossaryTitle = "Satz nicht verfügbar — Wortbedeutungen",
-    msgInvalidWord = "Kein gültiges Wort ausgewählt.",
-    msgInvalidText = "Kein gültiger Text zum Übersetzen.",
-    msgOffline = "Keine Internetverbindung.",
-    msgTimeout = "Zeitüberschreitung beim Server.",
-    msgRateLimited = "Gratis-Übersetzer pausiert vorübergehend.",
-    msgMissingApiKey = "Gemini-API-Schlüssel fehlt. In Einstellungen hinzufügen.",
-    msgNewerFileVersion = "Diese Datei wurde mit einer neueren VocaBolt-Version erstellt.",
-    msgInvalidBackup = "Ungültige VocaBolt-Datei.",
-    msgSessionSaveError = "Sitzung konnte nicht gespeichert werden.",
-    msgUnknownError = "Ein unerwarteter Fehler ist aufgetreten.",
-    trayOpen = "VocaBolt öffnen",
-    trayLookup = "Schnellsuche",
-    trayExit = "Beenden",
-    consentOnlineTitle = "Online-Suche erlauben",
-    consentOnlineBody = "Fehlende Wörter online suchen? Ausgewählter Text wird an MyMemory und Free Dictionary oder bei eigenem Schlüssel an Google Gemini gesendet.",
-    consentOnlineAllow = "Erlauben",
-    consentOnlineDeny = "Aus lassen",
-    sensitiveWarningTitle = "Sensible Daten erkannt",
-    sensitiveWarningBody = "Dieser Text könnte {kind} enthalten. Zum Schutz deiner Privatsphäre wurde er nicht online gesendet.",
-    sensitiveSendAnyway = "Trotzdem senden",
-    sensitiveSkippedNote = "Sensible Daten erkannt — nicht online gesendet.",
-    sensitiveKindCard = "eine Kartennummer",
-    sensitiveKindIban = "eine IBAN",
-    sensitiveKindNationalId = "eine Ausweisnummer",
-    sensitiveKindEmail = "eine E-Mail-Adresse",
-    sensitiveKindSecret = "ein Passwort oder Schlüssel",
-    sensitiveKindPhone = "eine Telefonnummer",
-    apiKeySavedHint = "Gespeicherter Schlüssel: {mask}",
-    apiKeyDelete = "Schlüssel löschen",
-    apiKeyLeakedTitle = "Falls mein Schlüssel geleakt wurde",
-    apiKeyLeakedBody = "1. Google AI Studio öffnen und den alten Schlüssel sofort löschen.\n2. Neuen Schlüssel erstellen.\n3. Oben einfügen und speichern.",
-    backupTruncatedNote = "{count} überlange Felder wurden gekürzt.",
-    settingsDailyGoalLabel = "Tagesziel (Wörter/Wiederholungen)",
-    settingsShortcutTranslation = "Tastenkürzel und Übersetzung",
-    settingsDailySession = "Tägliche Sitzung",
-    settingsSystemAppearance = "System und Darstellung",
-    settingsOfflineDictionary = "Offline-Wörterbuch",
-    settingsTestConnection = "Verbindung testen",
-    settingsAutoSave = "Automatisch speichern",
-    settingsOnlineEnrichment = "Online-Anreicherung",
-    settingsAutoSpeak = "Automatisch vorlesen",
-    settingsTypingQuestions = "Tippfragen",
-    settingsLaunchStartup = "Mit Windows starten",
-    actionRetry = "Erneut versuchen",
-    actionRefresh = "Aktualisieren",
-    popupChooseMeaning = "Welche Bedeutung suchst du?",
-    popupTranslating = "Wird übersetzt…",
-    popupTitle = "VocaBolt Schnellsuche",
-    settingsRecallGate = "Gespeicherte Wörter erst abfragen",
-    settingsRecallGateSub = "Erinnere dich vor dem Aufdecken an die Bedeutung gespeicherter Wörter",
-    recallPromptDays = "Du hast dieses Wort vor {days} Tagen nachgeschlagen. Was bedeutet es?",
-    recallPromptToday = "Du hast dieses Wort bereits nachgeschlagen. Was bedeutet es?",
-    recallRevealTap = "Bedeutung zeigen",
-    recallRevealDesktop = "Bedeutung zeigen (Leertaste)",
-    recallKnew = "Wusste ich",
-    recallForgot = "Vergessen",
-    recallDisableLink = "Ausschalten",
-    reportTitle = "Lernbericht",
-    reportNotEnough = "Noch nicht genug Antworten ({count}/{min})",
-    reportRecallRate = "Erinnerungsquote",
-    reportForgetMedian = "Mittlere Vergessenszeit",
-    reportStubbornTitle = "Häufig vergessen",
-    reportStudyStubborn = "Diese üben",
-    missingTitle = "Nicht gefunden",
-    missingFillAll = "Alle ergänzen",
-    missingCopyList = "Liste kopieren",
-    missingCopied = "Liste kopiert",
-    popupWriteMeaning = "Bedeutung eingeben",
-    trLinkSame = "Wie türkisch '{word}'",
-    trLinkTrapPrefix = "Achtung: nicht '{lookalike}' — {meaning}",
-    trLinkTrapUse = "(für '{lookalike}': {instead})",
-    examSetDate = "Prüfungsdatum festlegen",
-    examChangeDate = "Datum ändern",
-    examClearDate = "Datum entfernen",
-    examDaysLeft = "Noch {days} Tage",
-    examTodaySummary = "Heute: {new} neu, {due} Wiederholung",
-    examLoadPreview = "{new} neue Wörter/Tag, ca. {answers} Antworten mit Wiederholungen. {min}-{max} Min.",
-    examWordsLeftOut = "{count} Wörter passen nicht in diesen Zeitraum. Wir starten mit den wichtigsten.",
-    examSplitNotice = "Bei hoher Tageslast werden die Sitzungen in kleinere Teile aufgeteilt.",
-    examDateLabel = "Prüfungsdatum (JJJJ-MM-TT oder TT.MM.JJJJ)",
-    examOsymCheck = "Datum bei ÖSYM prüfen",
-    examReviewPhase = "Letzte Wiederholungsphase",
-    examInvalidDate = "Gib ein gültiges Datum nach heute ein.",
-    packsReadyDownload = "Fertiges Paket laden",
-    packsReadyTitle = "Fertige Prüfungspakete",
-    packsReadyNote = "Download von GitHub · keine persönlichen Daten oder API-Schlüssel",
-    packsOsymDisclaimer = "Dieses Paket wurde weder von ÖSYM erstellt noch genehmigt.",
-    packsInstall = "Laden",
-    packsUpdate = "Aktualisieren",
-    packsLoadingCatalog = "Paketliste wird geladen…",
-    settingsTeacherMode = "Ich bin Lehrkraft",
-    settingsTeacherModeDesc = "Zeigt Meine Klassen und QR-Werkzeuge bei Paketen an",
-    classSectionTitle = "Meine Klassen",
-    classAddByQr = "Paket per QR hinzufügen",
-    classMakeClassPack = "Klassenpaket erstellen (QR)",
-    classShowPackQr = "Paket-QRs anzeigen",
-    classShowMyResult = "Mein Ergebnis zeigen",
-    classCollectResults = "Ergebnisse sammeln",
-    classStudentNumber = "Nummer (max. 4 Ziffern)",
-    classResultDisclaimer = "Auf dem Schülergerät erstellt und veränderbar. Nicht zur Benotung nutzen.",
-    classReportTitle = "Klassenübersicht",
-    classHardestWords = "Schwierigste Wörter",
-    classMakePackFromHardest = "Paket aus diesen Wörtern",
-    classDelete = "Klasse löschen",
-    classStaleNotice = "Diese Klasse war 180 Tage inaktiv. Du kannst sie samt Ergebnissen löschen.",
-    classTooManyWords = "Listen über 400 Wörter sind zu groß für QR. Als .vocabolt-Datei teilen.",
-    classOrderLocked = "Klassenpaket · Reihenfolge gesperrt",
-    classScanCamera = "Mit Kamera scannen",
-    classScanImage = "Aus Bild lesen",
-    classScanClipboard = "Aus Zwischenablage",
-    classPasteQrText = "QR-Text einfügen",
-    writeTitle = "Gemischt schreiben",
-    writeHotkeyLabel = "Tastenkürzel Gemischt schreiben",
-    writeReplaceAction = "Text ersetzen",
-    writeSelectFirst = "Wähle zuerst einen Satz",
-    writeQueuedSummary = "{tr} → {en}, vorgemerkt",
-    writeOfflineSuggestions = "Offline-Wörterbuchvorschläge",
-    writeTooLong = "Der Text darf höchstens 400 Zeichen lang sein.",
-    writeSensitiveTitle = "Sensible Daten erkannt ({reason}). Trotzdem senden?",
-    writeSendAnyway = "Trotzdem senden",
-    writeSaveWords = "Wörter speichern",
-    writeLoading = "Wird auf Englisch ergänzt…",
-    writeCopied = "Kopiert",
-    streakFreezesLeft = "{count} Pausen übrig",
-    streakBrokenGentle = "Deine beste Serie sind {best} Tage. Heute kannst du neu starten.",
-    streakRuleNotice = "Serien zählen nun ab mindestens 5 Antworten pro Tag (Speichern zählt nicht). Deine Bestmarke bleibt erhalten.",
-    statsWeekCompare = "Diese Woche: {cur} · Gleicher Stand letzte Woche: {prev}",
-    statsMonthHeatmap = "Letzte 30 Tage",
-    statsTopField = "Stärkstes Gebiet: {field}",
-    badgesTitle = "Abzeichen",
-    badgesEarnedSession = "Neues Abzeichen erhalten!",
-    shareAchievement = "Fortschritt teilen",
-    shareIncludeWords = "Meine Wörter auch zeigen",
-    shareCopyImage = "Bild kopieren",
-    shareSaveImage = "Speichern",
-    shareTypeBadge = "Abzeichen",
-    shareTypeWeekly = "Wöchentlich",
-    shareTypeStreak = "Serie",
-    shareTypeMonthly = "Monatlich",
-    miniCardTitle = "Minikarte",
-    miniCardShow = "Minikarte zeigen (280×120)",
-    miniCardAlwaysOnTop = "Immer im Vordergrund",
-    storyGenreAuto = "Auto-Genre",
-    storyAnother = "Andere Geschichte",
-    storyQuestionsTitle = "Verständnisfragen",
-    widgetRemembered = "Gewusst",
-    widgetForgot = "Vergessen",
-    widgetTapMeaning = "Tippen für Bedeutung",
-    syncSectionTitle = "Google Drive-Synchronisierung",
-    syncSectionDesc = "Dein Wörterbuch und deine Pakete werden nur im privaten Drive-App-Ordner (appDataFolder) gespeichert. API-Schlüssel und Einstellungen werden nie synchronisiert.",
-    syncSignIn = "Mit Google verbinden",
-    syncSignOut = "Trennen",
-    syncNow = "Jetzt synchronisieren",
-    syncInProgress = "Synchronisiert…",
-    syncLastAt = "Letzte Synchronisierung:",
-    syncNever = "Noch nicht synchronisiert",
-    syncDevicesTitle = "Verbundene Geräte",
-    syncDevicesEmpty = "Noch keine Gerätedateien in der Cloud.",
-    syncDeleteCloud = "Cloud-Daten löschen",
-    syncDeleteCloudConfirm = "Alle VocaBolt-Synchronisierungsdateien in Google Drive werden gelöscht. Wörter auf diesem Gerät bleiben erhalten.",
-    syncClockSkew = "Die Geräteuhr weicht um mehr als 5 Minuten von der Serverzeit ab. Synchronisierung gestoppt.",
-    syncUpdateRequired = "Eine Cloud-Datei wurde mit einer neueren VocaBolt-Version erstellt. Bitte die App aktualisieren.",
-    syncFirstTitle = "Erste Synchronisierung",
-    syncLargeDeleteTitle = "Viele Wörter werden gelöscht",
-    syncOauthNotConfigured = "Desktop-Client-ID für Google Drive ist nicht konfiguriert (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID).",
-    syncSuccessToast = "Synchronisierung abgeschlossen",
-    wordsCount = PluralText(one = "{count} Wort", other = "{count} Wörter"),
-    packsCount = PluralText(one = "{count} Paket", other = "{count} Pakete"),
-    selectedCount = PluralText(one = "{count} ausgewählt", other = "{count} ausgewählt"),
-    readyCount = PluralText(one = "{count} bereit", other = "{count} bereit")
-)
+val GermanStrings: AppStrings = object : AppStrings {
+    override val tabToday: String = "Heute"
+    override val tabLibrary: String = "Wörterbuch"
+    override val tabPacks: String = "Pakete"
+    override val tabStats: String = "Statistik"
+    override val tabSettings: String = "Einstellungen"
+    override val statusQueued: String = "Fällig"
+    override val statusLearning: String = "Lernend"
+    override val statusLearned: String = "Gelernt"
+    override val statusPaused: String = "Pausiert"
+    override val filterAll: String = "Alle"
+    override val filterQueued: String = "Fällig"
+    override val filterLearning: String = "Lernend"
+    override val filterLearned: String = "Gelernt"
+    override val filterPaused: String = "Pausiert"
+    override val sortRecent: String = "Neueste"
+    override val sortAlphabetic: String = "A–Z"
+    override val sortMostLooked: String = "Häufig gesucht"
+    override val sortDueSoon: String = "Bald fällig"
+    override val sortHardest: String = "Schwierigste"
+    override val themeSystem: String = "System"
+    override val themeLight: String = "Hell"
+    override val themeDark: String = "Dunkel"
+    override val themeAmoled: String = "AMOLED"
+    override val langSystem: String = "System"
+    override val langTr: String = "Türkçe"
+    override val langEn: String = "English"
+    override val langDe: String = "Deutsch"
+    override val gradeAgain: String = "Nochmal"
+    override val gradeHard: String = "Schwer"
+    override val gradeGood: String = "Gut"
+    override val gradeEasy: String = "Einfach"
+    override val sourceOfflineDict: String = "Offline-Wörterbuch"
+    override val sourceOfflineMlkit: String = "Geräteübersetzung"
+    override val sourceSaved: String = "Gespeichert"
+    override val sourceAi: String = "Gemini AI"
+    override val sourceFree: String = "Gratis-Übersetzung"
+    override val actionBack: String = "Zurück"
+    override val actionSave: String = "Speichern"
+    override val actionCancel: String = "Abbrechen"
+    override val actionClose: String = "Schließen"
+    override val actionDelete: String = "Löschen"
+    override val actionUndo: String = "Rückgängig"
+    override val actionClear: String = "Leeren"
+    override val actionCopy: String = "Kopieren"
+    override val actionSearch: String = "Suchen…"
+    override val actionSortPrefix: String = "Sortieren:"
+    override val actionOpenFile: String = "Datei öffnen"
+    override val actionTransferNotebook: String = "Wörterbuch exportieren"
+    override val actionAddGeminiKey: String = "Gemini-Schlüssel hinzufügen"
+    override val actionQuickLookup: String = "Schnellsuche"
+    override val actionCreatePack: String = "Paket erstellen"
+    override val actionAddToNotebook: String = "Ins Wörterbuch"
+    override val actionStudyNow: String = "Jetzt lernen"
+    override val actionStartStudy: String = "Lernen starten"
+    override val actionPracticeAnyway: String = "Trotzdem üben"
+    override val settingsLanguageTitle: String = "App-Sprache"
+    override val settingsThemeTitle: String = "Design"
+    override val settingsBackupTitle: String = "Sicherung & Import"
+    override val packsTitle: String = "Pakete"
+    override val packsAdd: String = "Paket hinzufügen"
+    override val packsEmpty: String = "Eigene Wortliste hinzufügen und separat lernen."
+    override val packsPaste: String = "Text einfügen"
+    override val packsSearchPlaceholder: String = "Im Paket suchen…"
+    override val packsAllRound: String = "Alle"
+    override val packsRename: String = "Umbenennen"
+    override val packsAddWords: String = "Wörter hinzufügen"
+    override val packsShare: String = "Teilen (.vocabolt)"
+    override val packsReset: String = "Fortschritt zurücksetzen"
+    override val packsMissingMeaning: String = "Keine Bedeutung"
+    override val packsSuspectJoined: String = "Möglicherweise zusammengeschrieben"
+    override val packsDuplicateTitle: String = "Paket existiert bereits"
+    override val packsDuplicateUpdate: String = "Aktualisieren"
+    override val packsDuplicateSeparate: String = "Als separates Paket"
+    override val popupGlossaryTitle: String = "Satz nicht verfügbar — Wortbedeutungen"
+    override val msgInvalidWord: String = "Kein gültiges Wort ausgewählt."
+    override val msgInvalidText: String = "Kein gültiger Text zum Übersetzen."
+    override val msgOffline: String = "Keine Internetverbindung."
+    override val msgTimeout: String = "Zeitüberschreitung beim Server."
+    override val msgRateLimited: String = "Gratis-Übersetzer pausiert vorübergehend."
+    override val msgMissingApiKey: String = "Gemini-API-Schlüssel fehlt. In Einstellungen hinzufügen."
+    override val msgNewerFileVersion: String = "Diese Datei wurde mit einer neueren VocaBolt-Version erstellt."
+    override val msgInvalidBackup: String = "Ungültige VocaBolt-Datei."
+    override val msgSessionSaveError: String = "Sitzung konnte nicht gespeichert werden."
+    override val msgUnknownError: String = "Ein unerwarteter Fehler ist aufgetreten."
+    override val trayOpen: String = "VocaBolt öffnen"
+    override val trayLookup: String = "Schnellsuche"
+    override val trayExit: String = "Beenden"
+    override val consentOnlineTitle: String = "Online-Suche erlauben"
+    override val consentOnlineBody: String = "Fehlende Wörter online suchen? Ausgewählter Text wird an MyMemory und Free Dictionary oder bei eigenem Schlüssel an Google Gemini gesendet."
+    override val consentOnlineAllow: String = "Erlauben"
+    override val consentOnlineDeny: String = "Aus lassen"
+    override val sensitiveWarningTitle: String = "Sensible Daten erkannt"
+    override val sensitiveWarningBody: String = "Dieser Text könnte {kind} enthalten. Zum Schutz deiner Privatsphäre wurde er nicht online gesendet."
+    override val sensitiveSendAnyway: String = "Trotzdem senden"
+    override val sensitiveSkippedNote: String = "Sensible Daten erkannt — nicht online gesendet."
+    override val sensitiveKindCard: String = "eine Kartennummer"
+    override val sensitiveKindIban: String = "eine IBAN"
+    override val sensitiveKindNationalId: String = "eine Ausweisnummer"
+    override val sensitiveKindEmail: String = "eine E-Mail-Adresse"
+    override val sensitiveKindSecret: String = "ein Passwort oder Schlüssel"
+    override val sensitiveKindPhone: String = "eine Telefonnummer"
+    override val apiKeySavedHint: String = "Gespeicherter Schlüssel: {mask}"
+    override val apiKeyDelete: String = "Schlüssel löschen"
+    override val apiKeyLeakedTitle: String = "Falls mein Schlüssel geleakt wurde"
+    override val apiKeyLeakedBody: String = "1. Google AI Studio öffnen und den alten Schlüssel sofort löschen.\n2. Neuen Schlüssel erstellen.\n3. Oben einfügen und speichern."
+    override val backupTruncatedNote: String = "{count} überlange Felder wurden gekürzt."
+    override val settingsDailyGoalLabel: String = "Tagesziel (Wörter/Wiederholungen)"
+    override val settingsShortcutTranslation: String = "Tastenkürzel und Übersetzung"
+    override val settingsDailySession: String = "Tägliche Sitzung"
+    override val settingsSystemAppearance: String = "System und Darstellung"
+    override val settingsOfflineDictionary: String = "Offline-Wörterbuch"
+    override val settingsTestConnection: String = "Verbindung testen"
+    override val settingsAutoSave: String = "Automatisch speichern"
+    override val settingsOnlineEnrichment: String = "Online-Anreicherung"
+    override val settingsAutoSpeak: String = "Automatisch vorlesen"
+    override val settingsTypingQuestions: String = "Tippfragen"
+    override val settingsLaunchStartup: String = "Mit Windows starten"
+    override val actionRetry: String = "Erneut versuchen"
+    override val actionRefresh: String = "Aktualisieren"
+    override val popupChooseMeaning: String = "Welche Bedeutung suchst du?"
+    override val popupTranslating: String = "Wird übersetzt…"
+    override val popupTitle: String = "VocaBolt Schnellsuche"
+    override val settingsRecallGate: String = "Gespeicherte Wörter erst abfragen"
+    override val settingsRecallGateSub: String = "Erinnere dich vor dem Aufdecken an die Bedeutung gespeicherter Wörter"
+    override val recallPromptDays: String = "Du hast dieses Wort vor {days} Tagen nachgeschlagen. Was bedeutet es?"
+    override val recallPromptToday: String = "Du hast dieses Wort bereits nachgeschlagen. Was bedeutet es?"
+    override val recallRevealTap: String = "Bedeutung zeigen"
+    override val recallRevealDesktop: String = "Bedeutung zeigen (Leertaste)"
+    override val recallKnew: String = "Wusste ich"
+    override val recallForgot: String = "Vergessen"
+    override val recallDisableLink: String = "Ausschalten"
+    override val reportTitle: String = "Lernbericht"
+    override val reportNotEnough: String = "Noch nicht genug Antworten ({count}/{min})"
+    override val reportRecallRate: String = "Erinnerungsquote"
+    override val reportForgetMedian: String = "Mittlere Vergessenszeit"
+    override val reportStubbornTitle: String = "Häufig vergessen"
+    override val reportStudyStubborn: String = "Diese üben"
+    override val missingTitle: String = "Nicht gefunden"
+    override val missingFillAll: String = "Alle ergänzen"
+    override val missingCopyList: String = "Liste kopieren"
+    override val missingCopied: String = "Liste kopiert"
+    override val popupWriteMeaning: String = "Bedeutung eingeben"
+    override val trLinkSame: String = "Wie türkisch '{word}'"
+    override val trLinkTrapPrefix: String = "Achtung: nicht '{lookalike}' — {meaning}"
+    override val trLinkTrapUse: String = "(für '{lookalike}': {instead})"
+    override val examSetDate: String = "Prüfungsdatum festlegen"
+    override val examChangeDate: String = "Datum ändern"
+    override val examClearDate: String = "Datum entfernen"
+    override val examDaysLeft: String = "Noch {days} Tage"
+    override val examTodaySummary: String = "Heute: {new} neu, {due} Wiederholung"
+    override val examLoadPreview: String = "{new} neue Wörter/Tag, ca. {answers} Antworten mit Wiederholungen. {min}-{max} Min."
+    override val examWordsLeftOut: String = "{count} Wörter passen nicht in diesen Zeitraum. Wir starten mit den wichtigsten."
+    override val examSplitNotice: String = "Bei hoher Tageslast werden die Sitzungen in kleinere Teile aufgeteilt."
+    override val examDateLabel: String = "Prüfungsdatum (JJJJ-MM-TT oder TT.MM.JJJJ)"
+    override val examOsymCheck: String = "Datum bei ÖSYM prüfen"
+    override val examReviewPhase: String = "Letzte Wiederholungsphase"
+    override val examInvalidDate: String = "Gib ein gültiges Datum nach heute ein."
+    override val packsReadyDownload: String = "Fertiges Paket laden"
+    override val packsReadyTitle: String = "Fertige Prüfungspakete"
+    override val packsReadyNote: String = "Download von GitHub · keine persönlichen Daten oder API-Schlüssel"
+    override val packsOsymDisclaimer: String = "Dieses Paket wurde weder von ÖSYM erstellt noch genehmigt."
+    override val packsInstall: String = "Laden"
+    override val packsUpdate: String = "Aktualisieren"
+    override val packsLoadingCatalog: String = "Paketliste wird geladen…"
+    override val settingsTeacherMode: String = "Ich bin Lehrkraft"
+    override val settingsTeacherModeDesc: String = "Zeigt Meine Klassen und QR-Werkzeuge bei Paketen an"
+    override val classSectionTitle: String = "Meine Klassen"
+    override val classAddByQr: String = "Paket per QR hinzufügen"
+    override val classMakeClassPack: String = "Klassenpaket erstellen (QR)"
+    override val classShowPackQr: String = "Paket-QRs anzeigen"
+    override val classShowMyResult: String = "Mein Ergebnis zeigen"
+    override val classCollectResults: String = "Ergebnisse sammeln"
+    override val classStudentNumber: String = "Nummer (max. 4 Ziffern)"
+    override val classResultDisclaimer: String = "Auf dem Schülergerät erstellt und veränderbar. Nicht zur Benotung nutzen."
+    override val classReportTitle: String = "Klassenübersicht"
+    override val classHardestWords: String = "Schwierigste Wörter"
+    override val classMakePackFromHardest: String = "Paket aus diesen Wörtern"
+    override val classDelete: String = "Klasse löschen"
+    override val classStaleNotice: String = "Diese Klasse war 180 Tage inaktiv. Du kannst sie samt Ergebnissen löschen."
+    override val classTooManyWords: String = "Listen über 400 Wörter sind zu groß für QR. Als .vocabolt-Datei teilen."
+    override val classOrderLocked: String = "Klassenpaket · Reihenfolge gesperrt"
+    override val classScanCamera: String = "Mit Kamera scannen"
+    override val classScanImage: String = "Aus Bild lesen"
+    override val classScanClipboard: String = "Aus Zwischenablage"
+    override val classPasteQrText: String = "QR-Text einfügen"
+    override val writeTitle: String = "Gemischt schreiben"
+    override val writeHotkeyLabel: String = "Tastenkürzel Gemischt schreiben"
+    override val writeReplaceAction: String = "Text ersetzen"
+    override val writeSelectFirst: String = "Wähle zuerst einen Satz"
+    override val writeQueuedSummary: String = "{tr} → {en}, vorgemerkt"
+    override val writeOfflineSuggestions: String = "Offline-Wörterbuchvorschläge"
+    override val writeTooLong: String = "Der Text darf höchstens 400 Zeichen lang sein."
+    override val writeSensitiveTitle: String = "Sensible Daten erkannt ({reason}). Trotzdem senden?"
+    override val writeSendAnyway: String = "Trotzdem senden"
+    override val writeSaveWords: String = "Wörter speichern"
+    override val writeLoading: String = "Wird auf Englisch ergänzt…"
+    override val writeCopied: String = "Kopiert"
+    override val streakFreezesLeft: String = "{count} Pausen übrig"
+    override val streakBrokenGentle: String = "Deine beste Serie sind {best} Tage. Heute kannst du neu starten."
+    override val streakRuleNotice: String = "Serien zählen nun ab mindestens 5 Antworten pro Tag (Speichern zählt nicht). Deine Bestmarke bleibt erhalten."
+    override val statsWeekCompare: String = "Diese Woche: {cur} · Gleicher Stand letzte Woche: {prev}"
+    override val statsMonthHeatmap: String = "Letzte 30 Tage"
+    override val statsTopField: String = "Stärkstes Gebiet: {field}"
+    override val badgesTitle: String = "Abzeichen"
+    override val badgesEarnedSession: String = "Neues Abzeichen erhalten!"
+    override val shareAchievement: String = "Fortschritt teilen"
+    override val shareIncludeWords: String = "Meine Wörter auch zeigen"
+    override val shareCopyImage: String = "Bild kopieren"
+    override val shareSaveImage: String = "Speichern"
+    override val shareTypeBadge: String = "Abzeichen"
+    override val shareTypeWeekly: String = "Wöchentlich"
+    override val shareTypeStreak: String = "Serie"
+    override val shareTypeMonthly: String = "Monatlich"
+    override val miniCardTitle: String = "Minikarte"
+    override val miniCardShow: String = "Minikarte zeigen (280×120)"
+    override val miniCardAlwaysOnTop: String = "Immer im Vordergrund"
+    override val storyGenreAuto: String = "Auto-Genre"
+    override val storyAnother: String = "Andere Geschichte"
+    override val storyQuestionsTitle: String = "Verständnisfragen"
+    override val widgetRemembered: String = "Gewusst"
+    override val widgetForgot: String = "Vergessen"
+    override val widgetTapMeaning: String = "Tippen für Bedeutung"
+    override val syncSectionTitle: String = "Google Drive-Synchronisierung"
+    override val syncSectionDesc: String = "Dein Wörterbuch und deine Pakete werden nur im privaten Drive-App-Ordner (appDataFolder) gespeichert. API-Schlüssel und Einstellungen werden nie synchronisiert."
+    override val syncSignIn: String = "Mit Google verbinden"
+    override val syncSignOut: String = "Trennen"
+    override val syncNow: String = "Jetzt synchronisieren"
+    override val syncInProgress: String = "Synchronisiert…"
+    override val syncLastAt: String = "Letzte Synchronisierung:"
+    override val syncNever: String = "Noch nicht synchronisiert"
+    override val syncDevicesTitle: String = "Verbundene Geräte"
+    override val syncDevicesEmpty: String = "Noch keine Gerätedateien in der Cloud."
+    override val syncDeleteCloud: String = "Cloud-Daten löschen"
+    override val syncDeleteCloudConfirm: String = "Alle VocaBolt-Synchronisierungsdateien in Google Drive werden gelöscht. Wörter auf diesem Gerät bleiben erhalten."
+    override val syncClockSkew: String = "Die Geräteuhr weicht um mehr als 5 Minuten von der Serverzeit ab. Synchronisierung gestoppt."
+    override val syncUpdateRequired: String = "Eine Cloud-Datei wurde mit einer neueren VocaBolt-Version erstellt. Bitte die App aktualisieren."
+    override val syncFirstTitle: String = "Erste Synchronisierung"
+    override val syncLargeDeleteTitle: String = "Viele Wörter werden gelöscht"
+    override val syncOauthNotConfigured: String = "Desktop-Client-ID für Google Drive ist nicht konfiguriert (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID)."
+    override val syncSuccessToast: String = "Synchronisierung abgeschlossen"
+    override val aiProxyTitle: String = "KI ohne eigenen Schlüssel"
+    override val aiProxyDesc: String = "Ohne eigenen Gemini-Schlüssel kannst du einen täglich begrenzten KI-Proxy mit Google-ID nutzen. Ein eigener Schlüssel umgeht den Proxy immer."
+    override val aiProxyDisclosure: String = "Der ausgewählte Satz wird zur Übersetzung an Google Gemini gesendet."
+    override val aiProxyDailyLimit: String = "Dein heutiges KI-Kontingent ist aufgebraucht. Morgen neu oder eigenen Schlüssel nutzen."
+    override val legalSectionTitle: String = "Datenschutz, Sicherheit & Lizenzen"
+    override val licensesButton: String = "Open-Source-Lizenzen"
+    override val privacySummaryButton: String = "Datenschutz-Übersicht"
+    override val licensesDialogTitle: String = "Open-Source- & Datenlizenzen"
+    override val wordsCount: PluralText = PluralText(one = "{count} Wort", other = "{count} Wörter")
+    override val packsCount: PluralText = PluralText(one = "{count} Paket", other = "{count} Pakete")
+    override val selectedCount: PluralText = PluralText(one = "{count} ausgewählt", other = "{count} ausgewählt")
+    override val readyCount: PluralText = PluralText(one = "{count} bereit", other = "{count} bereit")
+}
 
 fun stringsFor(language: AppLanguage): AppStrings = when (AppLanguage.resolve(language)) {
     AppLanguage.TR -> TurkishStrings

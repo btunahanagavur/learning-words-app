@@ -95,18 +95,15 @@ def render_kotlin(catalog: dict) -> str:
         '        (if (count == 1) one else other).replace("{count}", count.toString())',
         "}",
         "",
-        "data class AppStrings(",
+        "interface AppStrings {",
     ])
 
-    all_props: list[str] = []
     for k in strings.keys():
-        all_props.append(f"    val {to_camel(k)}: String,")
-    for idx, k in enumerate(plurals.keys()):
-        comma = "," if idx < len(plurals) - 1 else ""
-        all_props.append(f"    val {to_camel(k)}: PluralText{comma}")
-    lines.extend(all_props)
+        lines.append(f"    val {to_camel(k)}: String")
+    for k in plurals.keys():
+        lines.append(f"    val {to_camel(k)}: PluralText")
     lines.extend([
-        ") {",
+        "",
         "    fun resolve(message: UiMessage): String = when (message) {",
     ])
     for k in msg_keys:
@@ -171,16 +168,14 @@ def render_kotlin(catalog: dict) -> str:
 
     val_names = {"tr": "TurkishStrings", "en": "EnglishStrings", "de": "GermanStrings"}
     for lang in LANGS:
-        lines.append(f"val {val_names[lang]} = AppStrings(")
+        lines.append(f"val {val_names[lang]}: AppStrings = object : AppStrings {{")
         for k, vals in strings.items():
-            lines.append(f'    {to_camel(k)} = "{kt_escape(vals[lang])}",')
-        p_items = list(plurals.items())
-        for idx, (k, vals) in enumerate(p_items):
-            comma = "," if idx < len(p_items) - 1 else ""
+            lines.append(f'    override val {to_camel(k)}: String = "{kt_escape(vals[lang])}"')
+        for k, vals in plurals.items():
             one = kt_escape(vals[lang]["one"])
             other = kt_escape(vals[lang]["other"])
-            lines.append(f'    {to_camel(k)} = PluralText(one = "{one}", other = "{other}"){comma}')
-        lines.append(")")
+            lines.append(f'    override val {to_camel(k)}: PluralText = PluralText(one = "{one}", other = "{other}")')
+        lines.append("}")
         lines.append("")
 
     lines.extend([
