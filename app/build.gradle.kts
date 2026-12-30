@@ -127,7 +127,7 @@ dependencies {
 
     implementation("androidx.navigation:navigation-compose:2.8.3")
 
-    implementation("androidx.room:room-runtime:2.7.2")
+    implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.7.2")
     ksp("androidx.room:room-compiler:2.7.2")
 
