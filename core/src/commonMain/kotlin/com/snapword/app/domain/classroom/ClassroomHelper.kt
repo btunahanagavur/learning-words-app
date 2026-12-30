@@ -58,7 +58,8 @@ object ClassroomHelper {
         if (report.hardest.isEmpty() || words.isEmpty()) return emptyList()
         val byKey = LinkedHashMap<String, PackWord>(words.size)
         for (w in words) {
-            byKey.putIfAbsent(SearchFold.normalizeKey(w.word), w)
+            val k = SearchFold.normalizeKey(w.word)
+            if (k !in byKey) byKey[k] = w
         }
         val out = ArrayList<PackWord>(report.hardest.size)
         val seen = HashSet<String>()
