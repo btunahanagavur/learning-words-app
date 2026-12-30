@@ -1,8 +1,8 @@
-# VocaBolt — Durum Özeti (Aşama 9)
+# VocaBolt — Durum Özeti (Aşama 9 + iOS v1.1.0 Eşitleme)
 
-- **Dal:** `stage-9-release-prep` (taban: `stage-8-sync` / `441e947`)
-- **Sürümler:** Android `5.1` (`com.vocabolt.app`), Windows `1.0`, iOS `1.0` (Aşama 9 sonrası eşitleme sırada — `docs/IOS_BEKLEYENLER.md`)
-- **Kapsam:** Aşama 1–8 + **Aşama 9 (Anahtarsız AI aracısı Cloudflare Worker + testler, `AiGateway` öncelik yönlendirmesi, `AppStrings` arayüz dönüşümü, `SECURITY.md`, KVKK/gizlilik ve mağaza kontrol belgeleri, uygulama içi lisans/gizlilik pencereleri, Windows/Android paketleme/ProGuard güçlendirmeleri)**. `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS` ve `app/schemas/` korundu; `targetSdk = 35`; `CAMERA` izni yok.
+- **Dal:** `ios-catchup` (taban: `stage-9-release-prep` / `2a841bb`)
+- **Sürümler:** Android `5.1` (`com.vocabolt.app`), Windows `1.1.0` (`pc-v1.1.0` yayınlanacak), iOS **`1.1.0`** (`com.vocabolt.ios`, build `2`, `ios-v1.1.0` imzasız IPA yayınlanacak)
+- **Kapsam:** Aşama 1–9 + **iOS v1.1.0 eşitleme** (`GzipCodec.ios.kt` gerçek `platform.zlib`, sertleştirilmiş `IosHttpTransport` & `IosPackDownloadTransport`, tam v5 `IosDatabase`, tüm Aşama 1–9 Compose ekranları, TR/EN/DE `today_*` yerelleştirme). `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS` ve `app/schemas/` korundu; `targetSdk = 35`; `CAMERA` izni yok.
 
 ## Aşama 9'da Yapılanlar
 - **9.1 Sunucu (`sunucu/`):** `worker.js` (RS256 JWKS doğrulama, `mixed` ≤400 / `sentence` ≤1000, atomik D1 `DAILY_LIMIT`/`TOTAL_LIMIT`, `GET /config` acil kapatma anahtarları, `scheduled()` >2 gün temizlik, metin/anahtar loglanmaz), `schema.sql`, `wrangler.toml`, `README.md`, `worker.test.mjs` (`node --test`: **4/4**).

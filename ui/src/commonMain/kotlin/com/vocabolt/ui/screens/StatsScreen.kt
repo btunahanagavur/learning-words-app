@@ -1,13 +1,19 @@
 package com.vocabolt.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -17,16 +23,20 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.snapword.app.domain.WordStatus
+import com.snapword.app.domain.study.LearningReport
 import com.vocabolt.ui.VocaIosHost
+import com.vocabolt.ui.components.VbPrimaryButton
 import com.vocabolt.ui.components.VbSectionCard
 import com.vocabolt.ui.components.VbSevenDayChart
 import com.vocabolt.ui.components.VbStatus
 import com.vocabolt.ui.theme.VocaTheme
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatsScreen(
     host: VocaIosHost,
@@ -36,6 +46,9 @@ fun StatsScreen(
     val s = VocaTheme.strings
     val stats by host.stats.collectAsState()
     val counts by host.statusCounts.collectAsState()
+    val report by host.learningReport.collectAsState()
+    val badges by host.badges.collectAsState()
+    val topField by host.topField.collectAsState()
 
     Column(
         modifier = modifier
@@ -55,19 +68,125 @@ fun StatsScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            MetricCard(title = "Seri", value = "${stats.streak} gün", modifier = Modifier.weight(1f))
+            MetricCard(
+                title = "Seri",
+                value = if (stats.freezesLeft > 0) "${stats.streak}g · ❄${stats.freezesLeft}" else "${stats.streak} gün",
+                modifier = Modifier.weight(1f)
+            )
             MetricCard(title = "Doğruluk", value = "${stats.accuracyPct}%", modifier = Modifier.weight(1f))
+        }
+
+        VbSectionCard {
+            Text("İlerleme ve karşılaştırma", style = MaterialTheme.typography.titleMedium, color = c.text)
+            Text(
+                text = "En iyi seri: ${stats.bestStreak} gün · Bu hafta: ${stats.weekCurrent} (önceki ${stats.weekPrevious}) · Bu ay: ${stats.monthCurrent} (önceki ${stats.monthPrevious})",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.dim
+            )
+            if (stats.last30Days.isNotEmpty()) {
+                Text(s.statsMonthHeatmap, style = MaterialTheme.typography.labelMedium, color = c.dim)
+                val maxVal = stats.last30Days.maxOfOrNull { it.count }?.coerceAtLeast(1) ?: 1
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    stats.last30Days.forEach { d ->
+                        val alpha = when {
+                            d.count <= 0 -> 0.12f
+                            else -> 0.25f + 0.75f * (d.count.toFloat() / maxVal.toFloat()).coerceIn(0f, 1f)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(if (d.count > 0) c.accent.copy(alpha = alpha) else c.line)
+                        )
+                    }
+                }
+            }
         }
 
         if (stats.last7Days.isNotEmpty()) {
             VbSectionCard {
-                Text("Son 7 gün", style = MaterialTheme.typography.titleMedium, color = c.text)
+                Text(s.todayLast7Days, style = MaterialTheme.typography.titleMedium, color = c.text)
                 VbSevenDayChart(days = stats.last7Days)
                 Text(
                     text = "Toplam ${stats.totalReviews} tekrar",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.dim
                 )
+            }
+        }
+
+        VbSectionCard {
+            Text(s.reportTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+            if (!report.hasEnoughData) {
+                Text(
+                    text = s.reportNotEnough
+                        .replace("{count}", report.answerCount.toString())
+                        .replace("{min}", LearningReport.MIN_ANSWERS.toString()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim
+                )
+            } else {
+                Text(
+                    text = "${s.reportRecallRate}: %${report.recallRatePct ?: 0} (${report.knewCount}/${report.answerCount})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.text
+                )
+                report.medianForgetDays?.let { days ->
+                    Text(
+                        text = "${s.reportForgetMedian}: ${days.toInt().coerceAtLeast(1)} gün",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.dim
+                    )
+                }
+                if (report.stubbornWords.isNotEmpty()) {
+                    HorizontalDivider(color = c.line)
+                    Text(s.reportStubbornTitle, style = MaterialTheme.typography.labelLarge, color = c.dim)
+                    report.stubbornWords.take(5).forEach { sw ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(sw.entry.word, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                            Text("${sw.forgotCount}×", style = MaterialTheme.typography.labelMedium, color = c.bad)
+                        }
+                    }
+                    VbPrimaryButton(
+                        text = s.reportStudyStubborn,
+                        onClick = { host.startSelectedSession(report.stubbornWords.map { it.entry.id }.toSet()) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        if (badges.isNotEmpty()) {
+            VbSectionCard {
+                Text(s.badgesTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+                if (!topField.isNullOrBlank()) {
+                    Text(s.statsTopField.replace("{field}", topField.orEmpty()), style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    badges.forEach { b ->
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (b.level > 0) c.accent.copy(alpha = 0.16f) else c.raised)
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = "${b.title} · Sv ${b.level}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (b.level > 0) c.accentText else c.dim
+                            )
+                        }
+                    }
+                }
             }
         }
 

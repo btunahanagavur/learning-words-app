@@ -61,6 +61,7 @@ import com.vocabolt.ui.components.VbTabItem
 import com.vocabolt.ui.components.VbTabs
 import com.vocabolt.ui.components.VbTextButton
 import com.vocabolt.ui.theme.VocaTheme
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -143,6 +144,11 @@ fun LibraryScreen(
             }
         }
 
+        val missingWords by host.missingWords.collectAsState()
+        var missingExpanded by remember { mutableStateOf(false) }
+        var fillingMissing by remember { mutableStateOf(false) }
+        val missingScope = androidx.compose.runtime.rememberCoroutineScope()
+
         val tabs = listOf(
             VbTabItem(s.filterAll, counts.total),
             VbTabItem(s.filterQueued, counts.queued),
@@ -155,6 +161,82 @@ fun LibraryScreen(
             selectedIndex = FilterMode.entries.indexOf(filter).coerceAtLeast(0),
             onSelect = { idx -> filter = FilterMode.entries[idx] }
         )
+
+        if (missingWords.isNotEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = c.panel,
+                border = BorderStroke(1.dp, c.line)
+            ) {
+                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { missingExpanded = !missingExpanded },
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${s.missingTitle} (${missingWords.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = c.accentText
+                        )
+                        Text(
+                            text = if (missingExpanded) "▲" else "▼",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.dim
+                        )
+                    }
+                    if (missingExpanded) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            VbSecondaryButton(
+                                text = s.missingCopyList,
+                                onClick = {
+                                    host.copyToClipboard(missingWords.joinToString("\n"))
+                                    host.showToast(s.missingCopied)
+                                }
+                            )
+                            VbPrimaryButton(
+                                text = if (fillingMissing) s.writeLoading else s.missingFillAll,
+                                enabled = !fillingMissing,
+                                onClick = {
+                                    fillingMissing = true
+                                    missingScope.launch {
+                                        val res = host.fillMissingWordsWithGemini(missingWords)
+                                        fillingMissing = false
+                                        res.fold(
+                                            onSuccess = { n -> host.showToast("$n kelime eklendi.") },
+                                            onFailure = { err -> host.showToast(err.message ?: "Tamamlanamadı.") }
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            missingWords.take(20).forEach { w ->
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = c.raised,
+                                    modifier = Modifier.clickable { host.clearMissingWord(w) }
+                                ) {
+                                    Text(
+                                        text = "$w ×",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = c.dim,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -1,6 +1,7 @@
 package com.vocabolt.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,16 +51,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.snapword.app.data.remote.PackCatalogClient
+import com.snapword.app.data.remote.PackCatalogIndex
 import com.snapword.app.domain.PackImportPreview
 import com.snapword.app.domain.PackSummary
 import com.snapword.app.domain.PackTextParser
 import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.WordListSplitter
+import com.snapword.app.domain.classroom.ClassQr
+import com.snapword.app.domain.classroom.ClassroomHelper
+import com.snapword.app.domain.classroom.QrEncoder
+import com.snapword.app.domain.study.ExamPlanner
 import com.snapword.app.platform.nowMillis
 import com.vocabolt.ui.VocaIosHost
 import com.vocabolt.ui.components.VbBanner
@@ -86,6 +97,8 @@ fun PacksScreen(
     var importTargetPackId by remember { mutableStateOf<Long?>(null) }
     var importInitialName by remember { mutableStateOf("") }
     var importInitialText by remember { mutableStateOf("") }
+    var catalogOpen by remember { mutableStateOf(false) }
+    var qrPasteOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(pendingFile) {
         val pf = pendingFile ?: return@LaunchedEffect
@@ -125,6 +138,8 @@ fun PacksScreen(
                     importOpen = true
                 },
                 onOpenFile = { host.pickImportFile() },
+                onOpenCatalog = { catalogOpen = true },
+                onOpenQrPaste = { qrPasteOpen = true },
                 modifier = Modifier.weight(0.42f)
             )
             Box(modifier = Modifier.width(1.dp).fillMaxSize().background(VocaTheme.colors.line))
@@ -175,6 +190,8 @@ fun PacksScreen(
                     importOpen = true
                 },
                 onOpenFile = { host.pickImportFile() },
+                onOpenCatalog = { catalogOpen = true },
+                onOpenQrPaste = { qrPasteOpen = true },
                 modifier = modifier.fillMaxSize()
             )
         }
@@ -189,8 +206,25 @@ fun PacksScreen(
             onDismiss = { importOpen = false }
         )
     }
+
+    if (catalogOpen) {
+        ReadyPacksCatalogDialog(
+            host = host,
+            onDismiss = { catalogOpen = false }
+        )
+    }
+
+    if (qrPasteOpen) {
+        QrPasteDialog(
+            host = host,
+            title = VocaTheme.strings.classAddByQr,
+            targetPackId = null,
+            onDismiss = { qrPasteOpen = false }
+        )
+    }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PackListPane(
     summaries: List<PackSummary>,
@@ -198,6 +232,8 @@ private fun PackListPane(
     onSelectPack: (Long) -> Unit,
     onAddPack: () -> Unit,
     onOpenFile: () -> Unit,
+    onOpenCatalog: () -> Unit,
+    onOpenQrPaste: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = VocaTheme.colors
@@ -216,6 +252,13 @@ private fun PackListPane(
         ) {
             VbPrimaryButton(text = s.packsAdd, onClick = onAddPack, modifier = Modifier.weight(1f))
             VbSecondaryButton(text = s.actionOpenFile, onClick = onOpenFile)
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VbSecondaryButton(text = s.packsReadyDownload, onClick = onOpenCatalog)
+            VbSecondaryButton(text = s.classAddByQr, onClick = onOpenQrPaste)
         }
 
         if (summaries.isEmpty()) {
@@ -389,6 +432,169 @@ private fun PackDetailPane(
                     }
                 )
             }
+        }
+
+        val todayEpoch = ExamPlanner.epochDayOf(now)
+        val examPlan = if (summary.pack.examDay > 0L) {
+            ExamPlanner.plan(
+                unseen = summary.unseenCount,
+                today = todayEpoch,
+                examDay = summary.pack.examDay,
+                startDay = summary.pack.examStartDay.takeIf { it > 0L } ?: todayEpoch
+            )
+        } else null
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(10.dp),
+            color = c.raised,
+            border = BorderStroke(1.dp, c.line)
+        ) {
+            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = if (examPlan != null) {
+                        s.examDaysLeft.replace("{days}", examPlan.daysLeft.toString()) + " · " +
+                            s.examTodaySummary
+                                .replace("{new}", examPlan.newPerDay.toString())
+                                .replace("{due}", summary.dueCount.toString())
+                    } else {
+                        s.examSetDate
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (examPlan != null) c.accentText else c.dim
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(30L to "+30g", 60L to "+60g", 90L to "+90g").forEach { (offset, lbl) ->
+                        VbChoicePill(
+                            text = lbl,
+                            selected = summary.pack.examDay == todayEpoch + offset,
+                            onClick = { host.setPackExamDate(summary.pack.id, todayEpoch + offset) }
+                        )
+                    }
+                    if (summary.pack.examDay > 0L) {
+                        VbChoicePill(
+                            text = s.examClearDate,
+                            selected = false,
+                            onClick = { host.setPackExamDate(summary.pack.id, 0L) }
+                        )
+                    }
+                }
+            }
+        }
+
+        val qrScope = rememberCoroutineScope()
+        var qrPayloads by remember { mutableStateOf<List<String>?>(null) }
+        var qrDialogTitle by remember { mutableStateOf("") }
+        var collectResultOpen by remember { mutableStateOf(false) }
+        var studentNumOpen by remember { mutableStateOf(false) }
+        val classId = summary.pack.classId
+        val classResults by remember(classId) {
+            if (classId.isNotBlank()) host.observeClassResults(classId) else kotlinx.coroutines.flow.flowOf(emptyList())
+        }.collectAsState(initial = emptyList())
+
+        if (settings.teacherMode || classId.isNotBlank()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (settings.teacherMode) {
+                    VbSecondaryButton(
+                        text = s.classShowPackQr,
+                        onClick = {
+                            qrScope.launch {
+                                host.buildPackQrPayloads(summary.pack.id).fold(
+                                    onSuccess = { list ->
+                                        qrDialogTitle = summary.pack.name
+                                        qrPayloads = list
+                                    },
+                                    onFailure = { host.showToast(it.message ?: "QR oluşturulamadı.") }
+                                )
+                            }
+                        }
+                    )
+                }
+                if (settings.teacherMode && classId.isNotBlank()) {
+                    VbSecondaryButton(
+                        text = s.classCollectResults,
+                        onClick = { collectResultOpen = true }
+                    )
+                }
+                if (classId.isNotBlank()) {
+                    VbSecondaryButton(
+                        text = s.classShowMyResult,
+                        onClick = { studentNumOpen = true }
+                    )
+                }
+            }
+        }
+
+        if (settings.teacherMode && classId.isNotBlank() && classResults.isNotEmpty()) {
+            val classPack = remember(summary.pack, words) { ClassroomHelper.toClassPack(summary.pack, words) }
+            val report = remember(classPack, classResults) {
+                val decoded = classResults.mapNotNull { rec -> ClassQr.decodeResult(rec.payload, classPack) }
+                ClassQr.report(classPack, decoded)
+            }
+            if (report.students > 0) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    color = c.panel,
+                    border = BorderStroke(1.dp, c.line)
+                ) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "${s.classReportTitle}: ${report.students} öğrenci · %${report.averagePercent}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = c.accentText
+                        )
+                        if (report.hardest.isNotEmpty()) {
+                            Text(
+                                text = "${s.classHardestWords}: ${report.hardest.take(5).joinToString(", ") { "${it.first} (${it.second})" }}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.dim
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        qrPayloads?.let { list ->
+            QrDisplayDialog(
+                title = qrDialogTitle,
+                payloads = list,
+                onCopy = { host.copyToClipboard(it) },
+                onDismiss = { qrPayloads = null }
+            )
+        }
+
+        if (collectResultOpen) {
+            QrPasteDialog(
+                host = host,
+                title = s.classCollectResults,
+                targetPackId = summary.pack.id,
+                onDismiss = { collectResultOpen = false }
+            )
+        }
+
+        if (studentNumOpen) {
+            StudentNumberDialog(
+                onSubmit = { num ->
+                    studentNumOpen = false
+                    qrScope.launch {
+                        val payload = host.buildStudentResultQrPayload(summary.pack.id, num)
+                        if (payload != null) {
+                            qrDialogTitle = "${summary.pack.name} · No $num"
+                            qrPayloads = listOf(payload)
+                        } else {
+                            host.showToast("Sonuç QR oluşturulamadı.")
+                        }
+                    }
+                },
+                onDismiss = { studentNumOpen = false }
+            )
         }
 
         VbSearchField(
@@ -790,6 +996,282 @@ private fun PackImportDialog(
                     )
                 }
             }
+        }
+    )
+}
+
+@Composable
+private fun ReadyPacksCatalogDialog(
+    host: VocaIosHost,
+    onDismiss: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val scope = rememberCoroutineScope()
+    var loading by remember { mutableStateOf(true) }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var catalog by remember { mutableStateOf<PackCatalogIndex?>(null) }
+    var installingId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        loading = true
+        errorMsg = null
+        host.fetchReadyPackCatalog().fold(
+            onSuccess = { catalog = it },
+            onFailure = { errorMsg = it.message ?: "Katalog yüklenemedi." }
+        )
+        loading = false
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.panel,
+        title = { Text(s.packsReadyTitle, color = c.text) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(PackCatalogClient.OSYM_DISCLAIMER, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                when {
+                    loading -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CircularProgressIndicator(color = c.accent, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                            Text(s.packsLoadingCatalog, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                        }
+                    }
+                    errorMsg != null -> {
+                        Text(errorMsg.orEmpty(), style = MaterialTheme.typography.bodySmall, color = c.bad)
+                    }
+                    catalog != null -> {
+                        val packs = catalog!!.packs
+                        if (packs.isEmpty()) {
+                            Text(s.packsEmpty, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                        } else {
+                            packs.forEach { item ->
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = c.raised,
+                                    border = BorderStroke(1.dp, c.line)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(item.name, style = MaterialTheme.typography.titleSmall, color = c.text)
+                                        Text(
+                                            text = "${item.description} (${s.wordsCount.format(item.wordCount)})",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = c.dim
+                                        )
+                                        VbPrimaryButton(
+                                            text = if (installingId == item.id) s.writeLoading else s.packsInstall,
+                                            enabled = installingId == null,
+                                            onClick = {
+                                                installingId = item.id
+                                                scope.launch {
+                                                    host.downloadReadyPack(item).fold(
+                                                        onSuccess = { p ->
+                                                            host.showToast("\"${p.name}\" yüklendi.")
+                                                            onDismiss()
+                                                        },
+                                                        onFailure = { err ->
+                                                            host.showToast(err.message ?: "Paket indirilemedi.")
+                                                        }
+                                                    )
+                                                    installingId = null
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { VbTextButton(text = s.actionClose, onClick = onDismiss) }
+    )
+}
+
+@Composable
+private fun QrPasteDialog(
+    host: VocaIosHost,
+    title: String,
+    targetPackId: Long?,
+    onDismiss: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val scope = rememberCoroutineScope()
+    var raw by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.panel,
+        title = { Text(title, color = c.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = raw,
+                    onValueChange = { raw = it },
+                    label = { Text(s.classPasteQrText) },
+                    minLines = 3,
+                    maxLines = 6,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.accent,
+                        unfocusedBorderColor = c.line,
+                        focusedTextColor = c.text,
+                        unfocusedTextColor = c.text
+                    )
+                )
+                VbSecondaryButton(
+                    text = s.todayPasteTranslate.substringBefore(" "),
+                    onClick = {
+                        val clip = host.pasteIntoMixedWrite()
+                        if (clip.isNotBlank()) raw = clip
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        dismissButton = { VbTextButton(text = s.actionCancel, onClick = onDismiss) },
+        confirmButton = {
+            VbPrimaryButton(
+                text = s.actionSave,
+                enabled = raw.isNotBlank() && !busy,
+                onClick = {
+                    busy = true
+                    scope.launch {
+                        host.importClassQrPayload(raw, targetPackId = targetPackId).fold(
+                            onSuccess = { msg ->
+                                host.showToast(msg)
+                                onDismiss()
+                            },
+                            onFailure = { err -> host.showToast(err.message ?: "Kod okunamadı.") }
+                        )
+                        busy = false
+                    }
+                }
+            )
+        }
+    )
+}
+
+@Composable
+private fun QrDisplayDialog(
+    title: String,
+    payloads: List<String>,
+    onCopy: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    var page by remember(payloads) { mutableStateOf(0) }
+    val safePage = page.coerceIn(0, (payloads.size - 1).coerceAtLeast(0))
+    val current = payloads.getOrNull(safePage).orEmpty()
+    val matrix = remember(current) { if (current.isNotBlank()) runCatching { QrEncoder.encode(current) }.getOrNull() else null }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.panel,
+        title = { Text("$title (${safePage + 1}/${payloads.size.coerceAtLeast(1)})", color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (matrix != null) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color.White)
+                    ) {
+                        drawRect(Color.White)
+                        val quiet = 4
+                        val total = matrix.size + quiet * 2
+                        val cell = size.width / total.toFloat()
+                        for (y in 0 until matrix.size) {
+                            for (x in 0 until matrix.size) {
+                                if (matrix.get(x, y)) {
+                                    drawRect(
+                                        color = Color.Black,
+                                        topLeft = Offset((x + quiet) * cell, (y + quiet) * cell),
+                                        size = Size(cell + 0.5f, cell + 0.5f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                if (payloads.size > 1) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        VbSecondaryButton(text = "◀", enabled = safePage > 0, onClick = { page = safePage - 1 })
+                        VbSecondaryButton(text = "▶", enabled = safePage < payloads.lastIndex, onClick = { page = safePage + 1 })
+                    }
+                }
+                VbSecondaryButton(
+                    text = s.actionCopy,
+                    onClick = { onCopy(current) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = { VbTextButton(text = s.actionClose, onClick = onDismiss) }
+    )
+}
+
+@Composable
+private fun StudentNumberDialog(
+    onSubmit: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    var number by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.panel,
+        title = { Text(s.classShowMyResult, color = c.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(s.classResultDisclaimer, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                OutlinedTextField(
+                    value = number,
+                    onValueChange = { number = it.filter(Char::isDigit).take(4) },
+                    label = { Text(s.classStudentNumber) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.accent,
+                        unfocusedBorderColor = c.line,
+                        focusedTextColor = c.text,
+                        unfocusedTextColor = c.text
+                    )
+                )
+            }
+        },
+        dismissButton = { VbTextButton(text = s.actionCancel, onClick = onDismiss) },
+        confirmButton = {
+            VbPrimaryButton(
+                text = s.actionSave,
+                enabled = number.isNotBlank(),
+                onClick = { onSubmit(number) }
+            )
         }
     )
 }

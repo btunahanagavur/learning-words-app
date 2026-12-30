@@ -214,11 +214,25 @@ fun LookupSheet(
                             VbPrimaryButton(text = "Tekrar dene", onClick = { host.lookupRetry() })
                         }
                         is SentenceLookupEvent.NeedsConsent -> {
-                            Text(
+                            VbBanner(
                                 text = "Hassas bilgi algılandı (${sev.kind.label}). Çevrimiçi gönderilmedi.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = c.accentText
+                                dotColor = c.accent
                             )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                VbSecondaryButton(
+                                    text = s.actionCancel,
+                                    onClick = { host.lookupDeclineSensitive() },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                VbPrimaryButton(
+                                    text = s.sensitiveSendAnyway,
+                                    onClick = { host.lookupConfirmSensitive() },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                         null -> Unit
                     }
@@ -234,11 +248,25 @@ fun LookupSheet(
                             }
                         }
                         is LookupEvent.NeedsConsent -> {
-                            Text(
+                            VbBanner(
                                 text = "Hassas bilgi algılandı (${ev.kind.label}). Çevrimiçi gönderilmedi.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = c.accentText
+                                dotColor = c.accent
                             )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                VbSecondaryButton(
+                                    text = s.actionCancel,
+                                    onClick = { host.lookupDeclineSensitive() },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                VbPrimaryButton(
+                                    text = s.sensitiveSendAnyway,
+                                    onClick = { host.lookupConfirmSensitive() },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                         is LookupEvent.Choices -> {
                             Text(
@@ -293,27 +321,91 @@ fun LookupSheet(
                                     Icon(VbIcons.VolumeUp, contentDescription = null, tint = c.accentText)
                                 }
                             }
-                            Text(text = e.turkish, style = MaterialTheme.typography.titleLarge, color = c.accentText)
-                            if (e.exampleEn.isNotBlank()) {
+                            val gateHidden = ev.recallGate && !state.recallRevealed
+                            if (gateHidden) {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(c.raised)
+                                        .border(1.dp, c.accent.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
                                         .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(text = e.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
-                                    if (e.exampleTr.isNotBlank()) {
-                                        Text(text = e.exampleTr, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                    Text(
+                                        text = if (ev.recallDaysAgo > 0) {
+                                            s.recallPromptDays.replace("{days}", ev.recallDaysAgo.toString())
+                                        } else {
+                                            s.recallPromptToday
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = c.text
+                                    )
+                                    VbPrimaryButton(
+                                        text = s.recallRevealTap,
+                                        onClick = { host.lookupRevealRecall() },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    VbTextButton(
+                                        text = s.recallDisableLink,
+                                        onClick = { host.lookupDisableRecallGate() }
+                                    )
+                                }
+                            } else {
+                                Text(text = e.turkish, style = MaterialTheme.typography.titleLarge, color = c.accentText)
+                                if (ev.recallGate) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        VbSecondaryButton(
+                                            text = s.recallForgot,
+                                            onClick = { host.lookupAnswerRecall(false) },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        VbPrimaryButton(
+                                            text = s.recallKnew,
+                                            onClick = { host.lookupAnswerRecall(true) },
+                                            modifier = Modifier.weight(1f)
+                                        )
                                     }
                                 }
-                            }
-                            if (e.synonyms.isNotBlank()) {
-                                Text("Eş anlam: ${e.synonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
-                            }
-                            if (e.antonyms.isNotBlank()) {
-                                Text("Zıt anlam: ${e.antonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                ev.trLink?.let { link ->
+                                    val msg = if (link.isTrap) {
+                                        val head = s.trLinkTrapPrefix
+                                            .replace("{lookalike}", link.lookalike)
+                                            .replace("{meaning}", link.realMeaning.ifBlank { e.turkish })
+                                        if (link.useInstead.isNotBlank()) {
+                                            "$head " + s.trLinkTrapUse
+                                                .replace("{lookalike}", link.lookalike)
+                                                .replace("{instead}", link.useInstead)
+                                        } else head
+                                    } else {
+                                        s.trLinkSame.replace("{word}", link.lookalike)
+                                    }
+                                    VbBanner(text = msg, dotColor = if (link.isTrap) c.bad else c.accent)
+                                }
+                                if (e.exampleEn.isNotBlank()) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(c.raised)
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(text = e.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                                        if (e.exampleTr.isNotBlank()) {
+                                            Text(text = e.exampleTr, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                        }
+                                    }
+                                }
+                                if (e.synonyms.isNotBlank()) {
+                                    Text("Eş anlam: ${e.synonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                }
+                                if (e.antonyms.isNotBlank()) {
+                                    Text("Zıt anlam: ${e.antonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                }
                             }
                             if (!ev.enrichmentNote.isNullOrBlank()) {
                                 VbBanner(
@@ -334,7 +426,7 @@ fun LookupSheet(
                                     VbSecondaryButton(text = s.actionUndo, onClick = { host.lookupUndo() })
                                 }
                                 IconButton(onClick = { host.lookupRefresh() }) {
-                                    Icon(VbIcons.Refresh, contentDescription = "Yenile", tint = c.dim)
+                                    Icon(VbIcons.Refresh, contentDescription = s.actionRefresh, tint = c.dim)
                                 }
                                 IconButton(onClick = { host.copyToClipboard("${e.word} — ${e.turkish}") }) {
                                     Icon(VbIcons.ContentCopy, contentDescription = s.actionCopy, tint = c.dim)
@@ -348,13 +440,37 @@ fun LookupSheet(
                             }
                         }
                         is LookupEvent.Error -> {
+                            var manualMeaning by remember(state.requestSeq) { mutableStateOf("") }
                             Text(text = ev.message, style = MaterialTheme.typography.bodyMedium, color = c.bad)
-                            VbPrimaryButton(text = "Tekrar dene", onClick = { host.lookupRetry() })
+                            VbPrimaryButton(text = s.actionRetry, onClick = { host.lookupRetry() })
+                            val targetWord = queryText.ifBlank { state.activeQuery }.trim()
+                            if (targetWord.isNotEmpty()) {
+                                HorizontalDivider(color = c.line)
+                                androidx.compose.material3.OutlinedTextField(
+                                    value = manualMeaning,
+                                    onValueChange = { manualMeaning = it },
+                                    label = { Text(s.popupWriteMeaning) },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = c.accent,
+                                        unfocusedBorderColor = c.line,
+                                        focusedTextColor = c.text,
+                                        unfocusedTextColor = c.text
+                                    )
+                                )
+                                VbSecondaryButton(
+                                    text = s.actionSave,
+                                    enabled = manualMeaning.isNotBlank(),
+                                    onClick = { host.lookupSaveCustomMeaning(targetWord, manualMeaning) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                         null -> {
                             if (state.pickableWords.isEmpty()) {
                                 Text(
-                                    text = "İngilizce veya Türkçe kelime yazıp ara.",
+                                    text = s.todayEmptyHint,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = c.dim
                                 )

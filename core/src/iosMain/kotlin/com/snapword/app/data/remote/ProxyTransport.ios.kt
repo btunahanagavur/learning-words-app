@@ -4,6 +4,9 @@ actual fun createProxyHttpTransport(
     proxyBaseUrl: String,
     allowLocalHttpForTests: Boolean
 ): HttpTransport {
-    AllowedRemoteHosts.validateProxyUrl(proxyBaseUrl, allowHttpForLocalTests = allowLocalHttpForTests)
-    return IosHttpTransport()
+    val host = AllowedRemoteHosts.validateProxyUrl(proxyBaseUrl, allowHttpForLocalTests = allowLocalHttpForTests)
+    return IosHttpTransport(
+        allowedHosts = setOf(host),
+        allowLocalHttpForTests = allowLocalHttpForTests
+    )
 }

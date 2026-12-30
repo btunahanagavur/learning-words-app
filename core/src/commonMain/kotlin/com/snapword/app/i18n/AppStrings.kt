@@ -276,6 +276,11 @@ interface AppStrings {
     val licensesButton: String
     val privacySummaryButton: String
     val licensesDialogTitle: String
+    val todayPasteTranslate: String
+    val todayReady: String
+    val todayNewLabel: String
+    val todayEmptyHint: String
+    val todayLast7Days: String
     val wordsCount: PluralText
     val packsCount: PluralText
     val selectedCount: PluralText
@@ -596,6 +601,11 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val licensesButton: String = "Açık kaynak lisansları"
     override val privacySummaryButton: String = "Gizlilik ve veri özeti"
     override val licensesDialogTitle: String = "Açık Kaynak ve Veri Lisansları"
+    override val todayPasteTranslate: String = "Yapıştır ve çevir"
+    override val todayReady: String = "Bugünlük hazır"
+    override val todayNewLabel: String = "Yeni"
+    override val todayEmptyHint: String = "Başlamak için yukarıdan kelime ara veya yapıştır."
+    override val todayLast7Days: String = "Son 7 gün"
     override val wordsCount: PluralText = PluralText(one = "{count} kelime", other = "{count} kelime")
     override val packsCount: PluralText = PluralText(one = "{count} paket", other = "{count} paket")
     override val selectedCount: PluralText = PluralText(one = "{count} seçili", other = "{count} seçili")
@@ -851,6 +861,11 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val licensesButton: String = "Open-source licenses"
     override val privacySummaryButton: String = "Privacy & data summary"
     override val licensesDialogTitle: String = "Open-Source & Data Licenses"
+    override val todayPasteTranslate: String = "Paste and translate"
+    override val todayReady: String = "All caught up today"
+    override val todayNewLabel: String = "New"
+    override val todayEmptyHint: String = "Search or paste a word above to get started."
+    override val todayLast7Days: String = "Last 7 days"
     override val wordsCount: PluralText = PluralText(one = "{count} word", other = "{count} words")
     override val packsCount: PluralText = PluralText(one = "{count} pack", other = "{count} packs")
     override val selectedCount: PluralText = PluralText(one = "{count} selected", other = "{count} selected")
@@ -1106,6 +1121,11 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val licensesButton: String = "Open-Source-Lizenzen"
     override val privacySummaryButton: String = "Datenschutz-Übersicht"
     override val licensesDialogTitle: String = "Open-Source- & Datenlizenzen"
+    override val todayPasteTranslate: String = "Einfügen und übersetzen"
+    override val todayReady: String = "Für heute bereit"
+    override val todayNewLabel: String = "Neu"
+    override val todayEmptyHint: String = "Suche oben nach einem Wort oder füge eines ein."
+    override val todayLast7Days: String = "Letzte 7 Tage"
     override val wordsCount: PluralText = PluralText(one = "{count} Wort", other = "{count} Wörter")
     override val packsCount: PluralText = PluralText(one = "{count} Paket", other = "{count} Pakete")
     override val selectedCount: PluralText = PluralText(one = "{count} ausgewählt", other = "{count} ausgewählt")

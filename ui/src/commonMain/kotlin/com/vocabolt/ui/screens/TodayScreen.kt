@@ -98,6 +98,7 @@ private fun TodayDashboard(
     val statusCounts by host.statusCounts.collectAsState()
     val sessionCounts by host.sessionCounts.collectAsState()
     var quickQuery by remember { mutableStateOf("") }
+    var mixedDialogOpen by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -119,11 +120,23 @@ private fun TodayDashboard(
             }
         )
 
-        VbSecondaryButton(
-            text = "Yapıştır ve çevir",
-            onClick = { host.pasteAndTranslate() },
-            modifier = Modifier.fillMaxWidth()
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VbSecondaryButton(
+                text = s.todayPasteTranslate,
+                onClick = { host.pasteAndTranslate() },
+                modifier = Modifier.weight(1f)
+            )
+            VbSecondaryButton(
+                text = s.writeTitle,
+                onClick = {
+                    host.clearMixedResult()
+                    mixedDialogOpen = true
+                }
+            )
+        }
 
         VbSectionCard {
             Row(
@@ -141,15 +154,15 @@ private fun TodayDashboard(
                     )
                     Text(
                         text = if (sessionCounts.total > 0) {
-                            "${sessionCounts.total} kelime · ~${sessionCounts.minutes} dk"
+                            "${sessionCounts.total} · ~${sessionCounts.minutes} dk"
                         } else {
-                            "Bugünlük hazır"
+                            s.todayReady
                         },
                         style = MaterialTheme.typography.headlineMedium,
                         color = c.text
                     )
                 }
-                if (stats.streak > 0) {
+                if (stats.streak > 0 || stats.freezesLeft > 0) {
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
@@ -165,7 +178,7 @@ private fun TodayDashboard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "${stats.streak}",
+                            text = if (stats.freezesLeft > 0) "${stats.streak} · ❄${stats.freezesLeft}" else "${stats.streak}",
                             style = MaterialTheme.typography.labelLarge,
                             color = c.accentText,
                             maxLines = 1
@@ -179,8 +192,8 @@ private fun TodayDashboard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 MiniStatPill(label = s.statusQueued, value = sessionCounts.reviews.toString(), accent = true, modifier = Modifier.weight(1f))
-                MiniStatPill(label = "Yeni", value = sessionCounts.fresh.toString(), accent = false, modifier = Modifier.weight(1f))
-                MiniStatPill(label = "Bugün", value = "${stats.todayCount}/${stats.dailyGoal}", accent = false, modifier = Modifier.weight(1f))
+                MiniStatPill(label = s.todayNewLabel, value = sessionCounts.fresh.toString(), accent = false, modifier = Modifier.weight(1f))
+                MiniStatPill(label = s.tabToday, value = "${stats.todayCount}/${stats.dailyGoal}", accent = false, modifier = Modifier.weight(1f))
             }
 
             val goalFraction = (stats.todayCount.toFloat() / stats.dailyGoal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
@@ -199,7 +212,7 @@ private fun TodayDashboard(
             )
             if (statusCounts.total == 0) {
                 Text(
-                    text = "Başlamak için yukarıdan kelime ara veya yapıştır.",
+                    text = s.todayEmptyHint,
                     style = MaterialTheme.typography.bodySmall,
                     color = c.dim
                 )
@@ -227,7 +240,7 @@ private fun TodayDashboard(
         if (stats.last7Days.isNotEmpty()) {
             VbSectionCard {
                 Text(
-                    text = "Son 7 gün",
+                    text = s.todayLast7Days,
                     style = MaterialTheme.typography.titleMedium,
                     color = c.text
                 )
@@ -258,6 +271,104 @@ private fun TodayDashboard(
             Icon(VbIcons.PlayArrow, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
         }
     }
+
+    if (mixedDialogOpen) {
+        MixedWriteDialog(host = host, onDismiss = { mixedDialogOpen = false })
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MixedWriteDialog(
+    host: VocaIosHost,
+    onDismiss: () -> Unit
+) {
+    val c = VocaTheme.colors
+    val s = VocaTheme.strings
+    val loading by host.mixedLoading.collectAsState()
+    val result by host.mixedResult.collectAsState()
+    var input by remember { mutableStateOf("") }
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.panel,
+        title = { Text(s.writeTitle, color = c.text) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it.take(400) },
+                    label = { Text("Türkçe / karışık cümle (≤400)") },
+                    minLines = 3,
+                    maxLines = 5,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.accent,
+                        unfocusedBorderColor = c.line,
+                        focusedTextColor = c.text,
+                        unfocusedTextColor = c.text
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VbSecondaryButton(
+                        text = s.todayPasteTranslate.substringBefore(" "),
+                        onClick = {
+                            val pasted = host.pasteIntoMixedWrite()
+                            if (pasted.isNotBlank()) input = pasted
+                        }
+                    )
+                    VbPrimaryButton(
+                        text = if (loading) s.writeLoading else s.writeReplaceAction,
+                        enabled = !loading && input.isNotBlank(),
+                        onClick = { host.runMixedWrite(input) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                when (val r = result) {
+                    is com.snapword.app.data.repository.MixedResult.Done -> {
+                        HorizontalDivider(color = c.line)
+                        Text(r.text, style = MaterialTheme.typography.bodyLarge, color = c.text)
+                        VbSecondaryButton(
+                            text = s.actionCopy,
+                            onClick = { host.copyToClipboard(r.text) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    is com.snapword.app.data.repository.MixedResult.Suggestions -> {
+                        HorizontalDivider(color = c.line)
+                        Text(s.writeOfflineSuggestions, style = MaterialTheme.typography.labelLarge, color = c.accentText)
+                        r.byWord.forEach { (tr, hits) ->
+                            if (hits.isNotEmpty()) {
+                                Text(
+                                    text = "$tr → ${hits.take(3).joinToString(", ") { it.word }}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.dim
+                                )
+                            }
+                        }
+                    }
+                    is com.snapword.app.data.repository.MixedResult.NeedsConsent -> {
+                        VbBanner(text = "${s.writeSensitiveTitle}: ${r.reason}", dotColor = c.accent)
+                        VbSecondaryButton(
+                            text = s.writeSendAnyway,
+                            onClick = { host.runMixedWrite(r.text, userConfirmed = true) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    is com.snapword.app.data.repository.MixedResult.Failed -> {
+                        Text(r.message, style = MaterialTheme.typography.bodySmall, color = c.bad)
+                    }
+                    null -> Unit
+                }
+            }
+        },
+        confirmButton = {
+            VbTextButton(text = s.actionClose, onClick = onDismiss)
+        }
+    )
 }
 
 @Composable
@@ -406,6 +517,17 @@ private fun SessionSummaryCard(
             MiniStatPill(label = "Tamamlanan", value = state.completed.toString(), accent = true, modifier = Modifier.weight(1f))
             MiniStatPill(label = "İlk deneme", value = state.firstTryCorrect.toString(), accent = false, modifier = Modifier.weight(1f))
             MiniStatPill(label = "Yeni", value = state.newWords.toString(), accent = false, modifier = Modifier.weight(1f))
+        }
+        if (state.newlyEarnedBadges.isNotEmpty()) {
+            HorizontalDivider(color = c.line)
+            Text(text = s.badgesEarnedSession, style = MaterialTheme.typography.titleSmall, color = c.accentText)
+            state.newlyEarnedBadges.forEach { b ->
+                Text(
+                    text = "★ ${b.title} (Sv ${b.level})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.text
+                )
+            }
         }
         if (state.struggled.isNotEmpty()) {
             HorizontalDivider(color = c.line)

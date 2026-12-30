@@ -1,12 +1,18 @@
 package com.vocabolt.ui
 
 import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.remote.CatalogPackItem
 import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.PackCatalogClient
+import com.snapword.app.data.remote.PackCatalogIndex
+import com.snapword.app.data.repository.MixedResult
+import com.snapword.app.data.repository.MixedWriter
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.AppLanguage
 import com.snapword.app.domain.BackupManager
+import com.snapword.app.domain.BadgeState
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.Pack
 import com.snapword.app.domain.PackImportPreview
@@ -19,6 +25,11 @@ import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.classroom.ClassQr
+import com.snapword.app.domain.classroom.ClassResultRecord
+import com.snapword.app.domain.classroom.ClassroomHelper
+import com.snapword.app.domain.classroom.PackPart
+import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.i18n.stringsFor
 import com.snapword.app.platform.ioDispatcher
@@ -66,6 +77,7 @@ class IosAppController : VocaIosHost {
     private val prefs = IosPrefsStore(secretStore)
     private val speaker = IosSpeaker { prefs.settings.value.speechRate }
     private val reminderScheduler = IosReminderScheduler()
+    private val packCatalogClient = PackCatalogClient()
 
     private val packRepository = PackRepository(store = db, txRunner = db)
     private val wordRepository = WordRepository(
@@ -74,6 +86,7 @@ class IosAppController : VocaIosHost {
         extraStreakDaysFlow = packRepository.observePackReviewDays()
     )
     private val backupService = IosBackupService(wordRepository, packRepository, prefs)
+    private val pendingQrParts = LinkedHashMap<String, MutableList<PackPart>>()
 
     override val dictMeta: DictMeta = dictionary.getMeta()
 
@@ -82,9 +95,28 @@ class IosAppController : VocaIosHost {
         offlineLookup = { q -> dictionary.lookup(q) },
         apiKeyProvider = { prefs.getApiKey() },
         modelProvider = { prefs.getModel() },
-        onlineEnrichmentEnabled = { prefs.settings.value.onlineEnrichment },
+        onlineEnrichmentEnabled = {
+            val s = prefs.settings.value
+            s.onlineConsentAsked && s.onlineEnrichment
+        },
         turkishCandidates = { q -> dictionary.turkishCandidates(q) },
-        spellSuggestions = { q -> dictionary.spellSuggestions(q) }
+        spellSuggestions = { q -> dictionary.spellSuggestions(q) },
+        recallGateEnabled = { prefs.settings.value.recallGateEnabled },
+        trLinkLookup = { w -> dictionary.lookupTrLink(w) }
+    )
+
+    private val mixedWriter = MixedWriter(
+        repository = wordRepository,
+        offlineLookup = { q -> dictionary.lookup(q) },
+        turkishCandidates = { q -> dictionary.turkishCandidates(q) },
+        apiKeyProvider = { prefs.getApiKey() },
+        modelProvider = { prefs.getModel() },
+        onlineEnrichmentEnabled = {
+            val s = prefs.settings.value
+            s.onlineConsentAsked && s.onlineEnrichment
+        },
+        autoSaveProvider = { prefs.settings.value.autoSave },
+        aiProxyEnabled = { prefs.settings.value.aiProxyEnabled }
     )
 
     private val lookupController = LookupController(
@@ -105,7 +137,10 @@ class IosAppController : VocaIosHost {
                 typingEnabled = s.typingQuestions
             )
         },
-        autoStart = false
+        autoStart = false,
+        trLinkLookup = { w -> dictionary.lookupTrLink(w) },
+        extraExamplesProvider = { w -> dictionary.examplesForWord(w, 5) },
+        badgeSnapshotProvider = { computeCurrentBadges().first }
     )
 
     override val settings: StateFlow<IosUiSettings> = prefs.settings
@@ -125,6 +160,26 @@ class IosAppController : VocaIosHost {
         .map { it.sessionSize to it.dailyNewLimit }
         .flatMapLatest { (size, newLimit) -> wordRepository.observeSessionCounts(size, newLimit) }
         .stateIn(scope, SharingStarted.Eagerly, SessionCounts())
+
+    override val learningReport: StateFlow<LearningReport> = wordRepository
+        .observeLearningReport()
+        .stateIn(scope, SharingStarted.Eagerly, LearningReport())
+
+    override val missingWords: StateFlow<List<String>> = wordRepository
+        .observeMissingLookupWords()
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    private val _badges = MutableStateFlow<List<BadgeState>>(emptyList())
+    override val badges: StateFlow<List<BadgeState>> = _badges.asStateFlow()
+
+    private val _topField = MutableStateFlow<String?>(null)
+    override val topField: StateFlow<String?> = _topField.asStateFlow()
+
+    private val _mixedResult = MutableStateFlow<MixedResult?>(null)
+    override val mixedResult: StateFlow<MixedResult?> = _mixedResult.asStateFlow()
+
+    private val _mixedLoading = MutableStateFlow(false)
+    override val mixedLoading: StateFlow<Boolean> = _mixedLoading.asStateFlow()
 
     override val allWords: StateFlow<List<WordEntry>> = wordRepository
         .observeAllWords()
@@ -160,6 +215,26 @@ class IosAppController : VocaIosHost {
         println(bootMsg)
         scope.launch(ioDispatcher) {
             backupService.maybeRunWeeklyAutoBackup()
+        }
+        scope.launch {
+            stats.collect { refreshBadges() }
+        }
+    }
+
+    private suspend fun computeCurrentBadges(): Pair<List<BadgeState>, String?> {
+        val (facts, list) = wordRepository.computeProgressBadges(
+            fieldLookup = { words -> dictionary.fieldsForWords(words) },
+            trapLookup = { words -> dictionary.trapWords(words) }
+        )
+        return list to facts.topField
+    }
+
+    private fun refreshBadges() {
+        scope.launch {
+            runCatching { computeCurrentBadges() }.onSuccess { (list, field) ->
+                _badges.value = list
+                _topField.value = field
+            }
         }
     }
 
@@ -307,6 +382,33 @@ class IosAppController : VocaIosHost {
         lookupController.translateWholeMessage()
     }
 
+    override fun lookupConfirmSensitive() {
+        lookupController.confirmSensitiveLookup()
+    }
+
+    override fun lookupDeclineSensitive() {
+        lookupController.declineSensitiveLookup()
+    }
+
+    override fun lookupRevealRecall() {
+        lookupController.revealRecall()
+    }
+
+    override fun lookupAnswerRecall(remembered: Boolean) {
+        lookupController.answerRecall(remembered)
+    }
+
+    override fun lookupDisableRecallGate() {
+        prefs.setRecallGateEnabled(false)
+        lookupController.disableRecallGateAndReveal()
+        showToast("Hatırlama kontrolü kapatıldı.")
+    }
+
+    override fun lookupSaveCustomMeaning(word: String, turkish: String) {
+        lookupController.saveCustomMeaning(word, turkish)
+        showToast("Deftere kaydedildi.")
+    }
+
     override fun lookupRefresh() {
         lookupController.refreshCurrent()
     }
@@ -333,6 +435,29 @@ class IosAppController : VocaIosHost {
         IosClipboard.copyText(text)
         showToast("Kopyalandı.")
     }
+
+    // --- Mixed writing ---
+
+    override fun runMixedWrite(text: String, userConfirmed: Boolean) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        scope.launch {
+            _mixedLoading.value = true
+            val res = runCatching {
+                mixedWriter.complete(clean, allowSensitiveOnce = userConfirmed)
+            }.getOrElse {
+                MixedResult.Failed(it.message ?: "Tamamlama başarısız.")
+            }
+            _mixedResult.value = res
+            _mixedLoading.value = false
+        }
+    }
+
+    override fun clearMixedResult() {
+        _mixedResult.value = null
+    }
+
+    override fun pasteIntoMixedWrite(): String = IosClipboard.readTextOnUserTap().take(400)
 
     // --- Study session ---
 
@@ -365,6 +490,7 @@ class IosAppController : VocaIosHost {
         scope.launch {
             sessionController.flushPendingReviewDirect()
             _sessionActive.value = false
+            refreshBadges()
         }
     }
 
@@ -392,6 +518,7 @@ class IosAppController : VocaIosHost {
                     overwriteContent = true,
                     incrementLookup = false
                 )
+                wordRepository.clearMissingLookupWords(entry.word.trim().lowercase())
                 showToast("Kelime eklendi.")
             }
         }
@@ -445,6 +572,40 @@ class IosAppController : VocaIosHost {
         }
     }
 
+    override fun clearMissingWord(word: String) {
+        scope.launch {
+            wordRepository.clearMissingLookupWords(word.trim().lowercase())
+        }
+    }
+
+    override suspend fun fillMissingWordsWithGemini(words: List<String>): Result<Int> = runCatching {
+        val key = prefs.getApiKey()
+        require(key.isNotBlank()) { "Önce Ayarlar'dan Gemini API anahtarını ekle." }
+        val translated = GeminiTranslator.translateBatch(words.take(40), key, prefs.getModel())
+        var added = 0
+        val now = nowMillis()
+        for ((w, line) in translated) {
+            if (line.meaning.isBlank()) continue
+            wordRepository.upsertWord(
+                entry = WordEntry(
+                    word = line.word.ifBlank { w },
+                    turkish = line.meaning,
+                    exampleEn = line.example,
+                    exampleTr = line.exampleMeaning,
+                    createdAt = now,
+                    updatedAt = now,
+                    dueAt = now,
+                    enrichState = WordEntry.ENRICH_DONE
+                ),
+                overwriteContent = false,
+                incrementLookup = false
+            )
+            wordRepository.clearMissingLookupWords(w.trim().lowercase())
+            added++
+        }
+        added
+    }
+
     // --- Packs ---
 
     override fun observePackWords(packId: Long): Flow<List<PackWord>> = packRepository.observePackWords(packId)
@@ -490,6 +651,63 @@ class IosAppController : VocaIosHost {
             showToast("Paket ilerlemesi sıfırlandı.")
         }
     }
+
+    override fun setPackExamDate(packId: Long, examDay: Long) {
+        scope.launch {
+            packRepository.setPackExamDate(packId, examDay, nowMillis())
+            showToast(if (examDay > 0L) "Sınav planı güncellendi." else "Sınav tarihi kaldırıldı.")
+        }
+    }
+
+    override suspend fun fetchReadyPackCatalog(): Result<PackCatalogIndex> = runCatching {
+        packCatalogClient.fetchCatalog()
+    }
+
+    override suspend fun downloadReadyPack(item: CatalogPackItem): Result<Pack> = runCatching {
+        val lines = packCatalogClient.downloadPackLines(item)
+        val packId = packRepository.createPackWithWords(name = item.name, lines = lines)
+        packRepository.getPackById(packId) ?: Pack(id = packId, name = item.name)
+    }
+
+    override suspend fun buildPackQrPayloads(packId: Long): Result<List<String>> = runCatching {
+        val classPack = packRepository.enableClassModeOnPack(packId)
+        ClassQr.encodePack(classPack.name, classPack.words)
+    }
+
+    override suspend fun buildStudentResultQrPayload(packId: Long, studentNumber: String): String? {
+        val pack = packRepository.getPackById(packId) ?: return null
+        val words = packRepository.getPackWordsOnce(packId)
+        val classPack = ClassroomHelper.toClassPack(pack, words)
+        val res = ClassroomHelper.buildStudentResult(classPack.id, studentNumber, words)
+        return ClassQr.encodeResult(res)
+    }
+
+    override suspend fun importClassQrPayload(raw: String, targetPackId: Long?): Result<String> = runCatching {
+        val clean = raw.trim()
+        if (clean.startsWith("VBR1|")) {
+            val packId = targetPackId ?: error("Öğrenci sonucunu eklemek için önce ilgili sınıf paketini aç.")
+            val res = packRepository.saveScannedStudentResult(packId, clean)
+                ?: error("Öğrenci sonuç kodu bu paketle eşleşmiyor.")
+            return@runCatching "No ${res.number} sonucu kaydedildi."
+        }
+        val part = ClassQr.decodePart(clean) ?: error("Geçersiz QR / paket kodu.")
+        val list = pendingQrParts.getOrPut(part.id) { mutableListOf() }
+        list.removeAll { it.index == part.index }
+        list.add(part)
+        val assembled = ClassQr.assemble(list)
+        if (assembled != null) {
+            pendingQrParts.remove(part.id)
+            val rawText = assembled.words.joinToString("\n") { "${it.first}\t${it.second}" }
+            val preview = buildPackPreview(rawText)
+            packRepository.createClassPackFromQr(assembled, preview.items)
+            "\"${assembled.name}\" sınıf paketi eklendi (${assembled.words.size} kelime)."
+        } else {
+            "Parça ${list.size}/${part.total} alındı. Kalan parçaları yapıştır."
+        }
+    }
+
+    override fun observeClassResults(classId: String): Flow<List<ClassResultRecord>> =
+        packRepository.observeClassResults(classId)
 
     override fun sharePack(packId: Long) {
         scope.launch {
@@ -595,7 +813,13 @@ class IosAppController : VocaIosHost {
     }
 
     override fun setModel(model: String) = prefs.setModel(model)
+    override fun completeOnlineConsent(allowOnline: Boolean) = prefs.completeOnlineConsent(allowOnline)
     override fun setOnlineEnrichment(v: Boolean) = prefs.setOnlineEnrichment(v)
+    override fun setRecallGateEnabled(v: Boolean) = prefs.setRecallGateEnabled(v)
+    override fun markRecallGateIntroSeen() = prefs.markRecallGateIntroSeen()
+    override fun setTeacherMode(v: Boolean) = prefs.setTeacherMode(v)
+    override fun setAiProxyEnabled(v: Boolean) = prefs.setAiProxyEnabled(v)
+    override fun markAiProxyNoticeSeen() = prefs.markAiProxyNoticeSeen()
     override fun setAutoSave(v: Boolean) = prefs.setAutoSave(v)
     override fun setAutoSpeak(v: Boolean) = prefs.setAutoSpeak(v)
     override fun setSortMode(mode: SortMode) = prefs.setSortMode(mode)
@@ -633,23 +857,34 @@ class IosAppController : VocaIosHost {
         )
     }
 
-    private fun IosSettings.toUi(): IosUiSettings = IosUiSettings(
-        hasApiKey = hasApiKey,
-        model = model,
-        onlineEnrichment = onlineEnrichment,
-        autoSave = autoSave,
-        autoSpeak = autoSpeak,
-        sortMode = sortMode,
-        speechRate = speechRate,
-        themeMode = themeMode,
-        appLanguage = appLanguage,
-        dailyGoal = dailyGoal,
-        sessionSize = sessionSize,
-        dailyNewLimit = dailyNewLimit,
-        typingQuestions = typingQuestions,
-        packRoundSize = packRoundSize,
-        reminderEnabled = reminderEnabled,
-        reminderHour = reminderHour,
-        lastAutoBackupAt = lastAutoBackupAt
-    )
+    private fun IosSettings.toUi(): IosUiSettings {
+        val storedKey = if (hasApiKey) prefs.getApiKey() else ""
+        val hint = if (storedKey.length >= 4) "••••${storedKey.takeLast(4)}" else if (hasApiKey) "••••" else ""
+        return IosUiSettings(
+            hasApiKey = hasApiKey,
+            apiKeyMaskedHint = hint,
+            model = model,
+            onlineEnrichment = onlineEnrichment,
+            onlineConsentAsked = onlineConsentAsked,
+            recallGateEnabled = recallGateEnabled,
+            recallGateIntroSeen = recallGateIntroSeen,
+            teacherMode = teacherMode,
+            aiProxyEnabled = aiProxyEnabled,
+            aiProxyNoticeSeen = aiProxyNoticeSeen,
+            autoSave = autoSave,
+            autoSpeak = autoSpeak,
+            sortMode = sortMode,
+            speechRate = speechRate,
+            themeMode = themeMode,
+            appLanguage = appLanguage,
+            dailyGoal = dailyGoal,
+            sessionSize = sessionSize,
+            dailyNewLimit = dailyNewLimit,
+            typingQuestions = typingQuestions,
+            packRoundSize = packRoundSize,
+            reminderEnabled = reminderEnabled,
+            reminderHour = reminderHour,
+            lastAutoBackupAt = lastAutoBackupAt
+        )
+    }
 }

@@ -28,10 +28,23 @@ import kotlin.coroutines.resumeWithException
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 class IosHttpTransport(
-    private val session: NSURLSession = NSURLSession.sharedSession
+    private val session: NSURLSession = NSURLSession.sharedSession,
+    private val allowedHosts: Set<String> = AllowedRemoteHosts.ALLOWED_HOSTS,
+    private val allowLocalHttpForTests: Boolean = false,
+    private val maxResponseBytes: Long = MAX_RESPONSE_BYTES
 ) : HttpTransport {
 
     override suspend fun execute(request: HttpRequest, timeoutMs: Long): HttpResponse {
+        try {
+            AllowedRemoteHosts.validateUrl(
+                rawUrl = request.url,
+                allowedHosts = allowedHosts,
+                allowHttpForLocalTests = allowLocalHttpForTests
+            )
+        } catch (e: IllegalArgumentException) {
+            throw NetworkException(NetworkException.Kind.OTHER, e, message = e.message)
+        }
+
         val nsUrl = NSURL.URLWithString(request.url)
             ?: throw NetworkException(NetworkException.Kind.OTHER, message = "Invalid URL")
         val urlRequest = NSMutableURLRequest.requestWithURL(
@@ -67,12 +80,37 @@ class IosHttpTransport(
                     cont.resumeWithException(NetworkException(NetworkException.Kind.OTHER, message = "Non-HTTP response"))
                     return@dataTaskWithRequest
                 }
+                val finalUrl = httpResp.URL?.absoluteString
+                if (!finalUrl.isNullOrBlank()) {
+                    try {
+                        AllowedRemoteHosts.validateUrl(
+                            rawUrl = finalUrl,
+                            allowedHosts = allowedHosts,
+                            allowHttpForLocalTests = allowLocalHttpForTests
+                        )
+                    } catch (e: IllegalArgumentException) {
+                        cont.resumeWithException(NetworkException(NetworkException.Kind.OTHER, e, message = "İzin verilmeyen yönlendirme"))
+                        return@dataTaskWithRequest
+                    }
+                }
+                if (data != null && data.length > maxResponseBytes.toULong()) {
+                    cont.resumeWithException(NetworkException(NetworkException.Kind.OTHER, message = "Cevap çok büyük"))
+                    return@dataTaskWithRequest
+                }
                 val bodyText = if (data != null && data.length > 0u) {
                     NSString.create(data = data, encoding = NSUTF8StringEncoding)?.toString().orEmpty()
                 } else {
                     ""
                 }
-                cont.resume(HttpResponse(code = httpResp.statusCode.toInt(), body = bodyText))
+                val hdrs = HashMap<String, String>()
+                httpResp.allHeaderFields.forEach { (k, v) ->
+                    val key = k as? String
+                    val value = v as? String
+                    if (key != null && value != null && key.equals("Date", ignoreCase = true)) {
+                        hdrs["date"] = value
+                    }
+                }
+                cont.resume(HttpResponse(code = httpResp.statusCode.toInt(), body = bodyText, headers = hdrs))
             }
             cont.invokeOnCancellation { task.cancel() }
             task.resume()
@@ -89,6 +127,10 @@ class IosHttpTransport(
             else -> NetworkException.Kind.OTHER
         }
         return NetworkException(kind = kind, message = error.localizedDescription)
+    }
+
+    companion object {
+        const val MAX_RESPONSE_BYTES: Long = 1_000_000L
     }
 }
 

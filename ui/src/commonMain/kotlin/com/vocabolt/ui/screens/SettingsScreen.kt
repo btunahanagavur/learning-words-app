@@ -7,10 +7,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.vocabolt.ui.components.VbIcons
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,18 +31,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.remote.ModelCatalog
 import com.snapword.app.domain.AppLanguage
+import com.snapword.app.domain.OpenSourceLicenses
 import com.snapword.app.domain.ThemeMode
 import com.vocabolt.ui.VocaIosHost
 import com.vocabolt.ui.components.VbChoicePill
+import com.vocabolt.ui.components.VbIcons
 import com.vocabolt.ui.components.VbPrimaryButton
 import com.vocabolt.ui.components.VbSecondaryButton
 import com.vocabolt.ui.components.VbSectionCard
+import com.vocabolt.ui.components.VbTextButton
 import com.vocabolt.ui.theme.VocaTheme
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
@@ -57,10 +62,14 @@ fun SettingsScreen(
     val s = VocaTheme.strings
     val settings by host.settings.collectAsState()
 
-    var apiKeyInput by remember { mutableStateOf(host.getApiKey()) }
+    var apiKeyInput by remember { mutableStateOf("") }
     var showKey by remember { mutableStateOf(false) }
     var testingConnection by remember { mutableStateOf(false) }
     var testStatus by remember { mutableStateOf<String?>(null) }
+    var leakedHelpOpen by remember { mutableStateOf(false) }
+    var proxyDisclosureOpen by remember { mutableStateOf(false) }
+    var licensesOpen by remember { mutableStateOf(false) }
+    var privacyOpen by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -101,13 +110,15 @@ fun SettingsScreen(
 
         VbSectionCard {
             Text("Çalışma ve arama", style = MaterialTheme.typography.titleMedium, color = c.text)
-            SettingSwitchRow("Çevrimiçi zenginleştirme", settings.onlineEnrichment) { host.setOnlineEnrichment(it) }
-            SettingSwitchRow("Otomatik kaydet", settings.autoSave) { host.setAutoSave(it) }
-            SettingSwitchRow("Otomatik seslendir", settings.autoSpeak) { host.setAutoSpeak(it) }
-            SettingSwitchRow("Yazmalı sorular", settings.typingQuestions) { host.setTypingQuestions(it) }
+            SettingSwitchRow(s.settingsOnlineEnrichment, settings.onlineEnrichment) { host.setOnlineEnrichment(it) }
+            SettingSwitchRow(s.settingsRecallGate, settings.recallGateEnabled) { host.setRecallGateEnabled(it) }
+            SettingSwitchRow(s.settingsTeacherMode, settings.teacherMode) { host.setTeacherMode(it) }
+            SettingSwitchRow(s.settingsAutoSave, settings.autoSave) { host.setAutoSave(it) }
+            SettingSwitchRow(s.settingsAutoSpeak, settings.autoSpeak) { host.setAutoSpeak(it) }
+            SettingSwitchRow(s.settingsTypingQuestions, settings.typingQuestions) { host.setTypingQuestions(it) }
 
             HorizontalDivider(color = c.line)
-            Text("Günlük hedef: ${settings.dailyGoal}", style = MaterialTheme.typography.labelLarge, color = c.text)
+            Text("${s.settingsDailyGoalLabel}: ${settings.dailyGoal}", style = MaterialTheme.typography.labelLarge, color = c.text)
             Slider(
                 value = settings.dailyGoal.toFloat(),
                 onValueChange = { host.setDailyGoal(it.toInt()) },
@@ -115,7 +126,7 @@ fun SettingsScreen(
                 colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent)
             )
 
-            Text("Oturum boyutu: ${settings.sessionSize}", style = MaterialTheme.typography.labelLarge, color = c.text)
+            Text("${s.settingsDailySession}: ${settings.sessionSize}", style = MaterialTheme.typography.labelLarge, color = c.text)
             Slider(
                 value = settings.sessionSize.toFloat(),
                 onValueChange = { host.setSessionSize(it.toInt()) },
@@ -167,10 +178,18 @@ fun SettingsScreen(
 
         VbSectionCard {
             Text("Gemini AI (Keychain)", style = MaterialTheme.typography.titleMedium, color = c.text)
+            if (settings.hasApiKey && settings.apiKeyMaskedHint.isNotBlank()) {
+                Text(
+                    text = s.apiKeySavedHint.replace("{mask}", settings.apiKeyMaskedHint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.accentText
+                )
+            }
             OutlinedTextField(
                 value = apiKeyInput,
                 onValueChange = { apiKeyInput = it },
                 label = { Text("API Anahtarı") },
+                placeholder = { if (settings.hasApiKey) Text(settings.apiKeyMaskedHint.ifBlank { "••••" }) },
                 singleLine = true,
                 visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
@@ -208,19 +227,22 @@ fun SettingsScreen(
             ) {
                 VbPrimaryButton(
                     text = s.actionSave,
+                    enabled = apiKeyInput.isNotBlank(),
                     onClick = {
                         val ok = host.setApiKey(apiKeyInput.trim())
+                        if (ok) apiKeyInput = ""
                         host.showToast(if (ok) "API anahtarı Keychain'e kaydedildi." else "API anahtarı kaydedilemedi.")
                     },
                     modifier = Modifier.weight(1f)
                 )
                 VbSecondaryButton(
-                    text = if (testingConnection) "Test…" else "Test et",
+                    text = if (testingConnection) "Test…" else s.settingsTestConnection,
                     enabled = !testingConnection,
                     onClick = {
+                        val keyToTest = apiKeyInput.trim().ifBlank { host.getApiKey() }
                         testingConnection = true
                         testStatus = null
-                        host.testGeminiConnection(apiKeyInput.trim(), settings.model) { res ->
+                        host.testGeminiConnection(keyToTest, settings.model) { res ->
                             testingConnection = false
                             testStatus = res.fold(
                                 onSuccess = { "Bağlandı: $it" },
@@ -230,9 +252,35 @@ fun SettingsScreen(
                     }
                 )
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                VbTextButton(text = s.apiKeyLeakedTitle, onClick = { leakedHelpOpen = true })
+                if (settings.hasApiKey) {
+                    VbTextButton(
+                        text = s.apiKeyDelete,
+                        destructive = true,
+                        onClick = {
+                            host.setApiKey("")
+                            apiKeyInput = ""
+                            host.showToast("API anahtarı silindi.")
+                        }
+                    )
+                }
+            }
             if (!testStatus.isNullOrBlank()) {
                 Text(testStatus.orEmpty(), style = MaterialTheme.typography.bodySmall, color = c.accentText)
             }
+            HorizontalDivider(color = c.line)
+            SettingSwitchRow(s.aiProxyTitle, settings.aiProxyEnabled) { enabled ->
+                if (enabled && !settings.aiProxyNoticeSeen) {
+                    proxyDisclosureOpen = true
+                } else {
+                    host.setAiProxyEnabled(enabled)
+                }
+            }
+            Text(s.aiProxyDesc, style = MaterialTheme.typography.bodySmall, color = c.dim)
         }
 
         VbSectionCard {
@@ -269,6 +317,20 @@ fun SettingsScreen(
         }
 
         VbSectionCard {
+            Text(s.legalSectionTitle, style = MaterialTheme.typography.titleMedium, color = c.text)
+            VbSecondaryButton(
+                text = s.licensesButton,
+                onClick = { licensesOpen = true },
+                modifier = Modifier.fillMaxWidth()
+            )
+            VbSecondaryButton(
+                text = s.privacySummaryButton,
+                onClick = { privacyOpen = true },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        VbSectionCard {
             Text("Apple Kısayollar ve sözlük", style = MaterialTheme.typography.titleMedium, color = c.text)
             Text(
                 text = "Seçili metni başka uygulamadan çevirmek için Kısayollar'da \"VocaBolt'ta çevir\" oluştur:\n" +
@@ -284,12 +346,86 @@ fun SettingsScreen(
                 text = if (meta.error != null) {
                     "Sözlük hatası: ${meta.error}"
                 } else {
-                    "Çevrimdışı sözlük: ${meta.entryCount} kayıt (v${meta.version})"
+                    "${s.settingsOfflineDictionary}: ${meta.entryCount} kayıt (v${meta.version})"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (meta.error != null) c.bad else c.dim
             )
         }
+    }
+
+    if (leakedHelpOpen) {
+        AlertDialog(
+            onDismissRequest = { leakedHelpOpen = false },
+            containerColor = c.panel,
+            title = { Text(s.apiKeyLeakedTitle, color = c.text) },
+            text = { Text(s.apiKeyLeakedBody, style = MaterialTheme.typography.bodyMedium, color = c.dim) },
+            confirmButton = { VbPrimaryButton(text = s.actionClose, onClick = { leakedHelpOpen = false }) }
+        )
+    }
+
+    if (proxyDisclosureOpen) {
+        AlertDialog(
+            onDismissRequest = { proxyDisclosureOpen = false },
+            containerColor = c.panel,
+            title = { Text(s.aiProxyTitle, color = c.text) },
+            text = { Text(s.aiProxyDisclosure, style = MaterialTheme.typography.bodyMedium, color = c.dim) },
+            dismissButton = { VbTextButton(text = s.actionCancel, onClick = { proxyDisclosureOpen = false }) },
+            confirmButton = {
+                VbPrimaryButton(
+                    text = s.consentOnlineAllow,
+                    onClick = {
+                        host.markAiProxyNoticeSeen()
+                        host.setAiProxyEnabled(true)
+                        proxyDisclosureOpen = false
+                    }
+                )
+            }
+        )
+    }
+
+    if (licensesOpen) {
+        AlertDialog(
+            onDismissRequest = { licensesOpen = false },
+            containerColor = c.panel,
+            title = { Text(s.licensesDialogTitle, color = c.text) },
+            text = {
+                Column(
+                    modifier = Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OpenSourceLicenses.items.forEach { item ->
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "${item.name} (${item.license})",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = c.text
+                            )
+                            Text(item.summary, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            Text(item.url, style = MaterialTheme.typography.labelSmall, color = c.accentText)
+                        }
+                    }
+                }
+            },
+            confirmButton = { VbPrimaryButton(text = s.actionClose, onClick = { licensesOpen = false }) }
+        )
+    }
+
+    if (privacyOpen) {
+        AlertDialog(
+            onDismissRequest = { privacyOpen = false },
+            containerColor = c.panel,
+            title = { Text(s.privacySummaryButton, color = c.text) },
+            text = {
+                Text(
+                    text = OpenSourceLicenses.PRIVACY_SUMMARY_TR,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.dim,
+                    modifier = Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())
+                )
+            },
+            confirmButton = { VbPrimaryButton(text = s.actionClose, onClick = { privacyOpen = false }) }
+        )
     }
 }
 

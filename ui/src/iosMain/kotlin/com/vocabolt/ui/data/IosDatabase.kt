@@ -529,6 +529,90 @@ class IosDatabase(
         }
     }
 
+    override suspend fun insertLookupEvent(event: com.snapword.app.data.local.LookupEventRecord): Long = withDb(isWrite = true) { conn ->
+        conn.execUpdate(
+            "INSERT INTO lookup_events (word_lower, at, source, result) VALUES (?,?,?,?)",
+            listOf(event.wordLower, event.at, event.source, event.result)
+        )
+        conn.lastInsertRowId()
+    }
+
+    override suspend fun getLastLookupEventAt(wordLower: String): Long = withDb { conn ->
+        conn.queryOne(
+            "SELECT COALESCE(MAX(at), 0) FROM lookup_events WHERE word_lower = ? AND result != 'missing'",
+            listOf(wordLower)
+        ) { it.getLong(0) } ?: 0L
+    }
+
+    override suspend fun getLookupEventsSince(since: Long): List<com.snapword.app.data.local.LookupEventRecord> = withDb { conn ->
+        conn.queryList(
+            "SELECT id, word_lower, at, source, result FROM lookup_events WHERE at >= ? ORDER BY at ASC, id ASC",
+            listOf(since)
+        ) { stmt ->
+            com.snapword.app.data.local.LookupEventRecord(
+                id = stmt.getLong(0),
+                wordLower = stmt.getText(1),
+                at = stmt.getLong(2),
+                source = stmt.getText(3),
+                result = stmt.getText(4)
+            )
+        }
+    }
+
+    override fun observeLookupEventsSince(since: Long): Flow<List<com.snapword.app.data.local.LookupEventRecord>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT id, word_lower, at, source, result FROM lookup_events WHERE at >= ? ORDER BY at ASC, id ASC",
+            listOf(since)
+        ) { stmt ->
+            com.snapword.app.data.local.LookupEventRecord(
+                id = stmt.getLong(0),
+                wordLower = stmt.getText(1),
+                at = stmt.getLong(2),
+                source = stmt.getText(3),
+                result = stmt.getText(4)
+            )
+        }
+    }
+
+    override fun observeMissingLookupWords(): Flow<List<String>> = observeQuery { conn ->
+        conn.queryList(
+            "SELECT word_lower FROM lookup_events WHERE result = 'missing' GROUP BY word_lower ORDER BY MAX(at) DESC"
+        ) { stmt -> stmt.getText(0) }
+    }
+
+    override suspend fun clearMissingLookupWords(wordLower: String) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "DELETE FROM lookup_events WHERE word_lower = ? AND result = 'missing'",
+                listOf(wordLower)
+            )
+        }
+    }
+
+    override suspend fun recordDeletedWord(wordLower: String, deletedAt: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate(
+                "INSERT OR REPLACE INTO deleted_words (word_lower, deleted_at) VALUES (?, ?)",
+                listOf(wordLower, deletedAt)
+            )
+        }
+    }
+
+    override suspend fun removeDeletedWord(wordLower: String) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("DELETE FROM deleted_words WHERE word_lower = ?", listOf(wordLower))
+        }
+    }
+
+    override suspend fun getDeletedWordsOnce(): List<com.snapword.app.data.local.DeletedWordRecord> = withDb { conn ->
+        conn.queryList("SELECT word_lower, deleted_at FROM deleted_words ORDER BY deleted_at DESC") { stmt ->
+            com.snapword.app.data.local.DeletedWordRecord(
+                wordLower = stmt.getText(0),
+                deletedAt = stmt.getLong(1)
+            )
+        }
+    }
+
     // --- PackStore ---
 
     override fun observePacks(): Flow<List<Pack>> = observeQuery { conn ->

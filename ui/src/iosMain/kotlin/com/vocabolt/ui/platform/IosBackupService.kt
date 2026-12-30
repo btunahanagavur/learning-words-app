@@ -104,6 +104,9 @@ class IosBackupService(
 
     suspend fun readFileBytes(path: String): ByteArray = withContext(ioDispatcher) {
         val data = NSData.dataWithContentsOfFile(path) ?: error("Dosya okunamadı: $path")
+        if (data.length > MAX_IMPORT_BYTES.toULong()) {
+            error("Dosya izin verilen 20 MB sınırını aşıyor.")
+        }
         val len = data.length.toInt()
         if (len == 0) return@withContext ByteArray(0)
         val out = ByteArray(len)
@@ -162,6 +165,10 @@ class IosBackupService(
                         val path = url.path ?: return
                         val data = NSData.dataWithContentsOfFile(path) ?: run {
                             onError("Dosya okunamadı.")
+                            return
+                        }
+                        if (data.length > MAX_IMPORT_BYTES.toULong()) {
+                            onError("Dosya izin verilen 20 MB sınırını aşıyor.")
                             return
                         }
                         val len = data.length.toInt()
@@ -235,5 +242,6 @@ class IosBackupService(
     companion object {
         private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
         private const val AUTO_PREFIX = "vocabolt-ios-otomatik-"
+        private const val MAX_IMPORT_BYTES = 20L * 1024L * 1024L
     }
 }

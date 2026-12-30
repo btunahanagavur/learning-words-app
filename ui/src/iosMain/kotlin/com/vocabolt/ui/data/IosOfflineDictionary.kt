@@ -94,6 +94,18 @@ class IosOfflineDictionary(
     fun spellSuggestions(rawQuery: String, limit: Int = 4): List<DictHit> =
         queries?.spellSuggestions(rawQuery, limit).orEmpty()
 
+    fun lookupTrLink(rawWord: String): com.snapword.app.data.local.TrLink? =
+        queries?.lookupTrLink(rawWord)
+
+    fun fieldsForWords(words: Collection<String>): Map<String, List<String>> =
+        queries?.fieldsForWords(words).orEmpty()
+
+    fun trapWords(words: Collection<String>): Set<String> =
+        queries?.trapWords(words).orEmpty()
+
+    fun examplesForWord(rawWord: String, limit: Int = 5): List<com.snapword.app.domain.ExamplePair> =
+        queries?.examplesForWord(rawWord, limit).orEmpty()
+
     fun close() {
         lock.lock()
         try {

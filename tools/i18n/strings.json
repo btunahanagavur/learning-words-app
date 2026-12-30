@@ -863,6 +863,31 @@
       "tr": "Açık Kaynak ve Veri Lisansları",
       "en": "Open-Source & Data Licenses",
       "de": "Open-Source- & Datenlizenzen"
+    },
+    "today_paste_translate": {
+      "tr": "Yapıştır ve çevir",
+      "en": "Paste and translate",
+      "de": "Einfügen und übersetzen"
+    },
+    "today_ready": {
+      "tr": "Bugünlük hazır",
+      "en": "All caught up today",
+      "de": "Für heute bereit"
+    },
+    "today_new_label": {
+      "tr": "Yeni",
+      "en": "New",
+      "de": "Neu"
+    },
+    "today_empty_hint": {
+      "tr": "Başlamak için yukarıdan kelime ara veya yapıştır.",
+      "en": "Search or paste a word above to get started.",
+      "de": "Suche oben nach einem Wort oder füge eines ein."
+    },
+    "today_last_7_days": {
+      "tr": "Son 7 gün",
+      "en": "Last 7 days",
+      "de": "Letzte 7 Tage"
     }
   },
   "plurals": {

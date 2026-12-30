@@ -232,6 +232,33 @@ fun VocaBoltIosApp(host: VocaIosHost) {
                 }
             )
         }
+
+        if (!settings.onlineConsentAsked) {
+            AlertDialog(
+                onDismissRequest = {},
+                containerColor = c.panel,
+                title = { Text(s.consentOnlineTitle, color = c.text) },
+                text = {
+                    Text(
+                        text = s.consentOnlineBody,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.dim
+                    )
+                },
+                dismissButton = {
+                    VbSecondaryButton(
+                        text = s.consentOnlineDeny,
+                        onClick = { host.completeOnlineConsent(false) }
+                    )
+                },
+                confirmButton = {
+                    VbPrimaryButton(
+                        text = s.consentOnlineAllow,
+                        onClick = { host.completeOnlineConsent(true) }
+                    )
+                }
+            )
+        }
     }
 }
 

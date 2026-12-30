@@ -1,7 +1,11 @@
 package com.vocabolt.ui
 
 import com.snapword.app.data.local.DictMeta
+import com.snapword.app.data.remote.CatalogPackItem
+import com.snapword.app.data.remote.PackCatalogIndex
+import com.snapword.app.data.repository.MixedResult
 import com.snapword.app.domain.AppLanguage
+import com.snapword.app.domain.BadgeState
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.Pack
 import com.snapword.app.domain.PackImportPreview
@@ -13,6 +17,8 @@ import com.snapword.app.domain.ThemeMode
 import com.snapword.app.domain.VocaboltFile
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordStatusCounts
+import com.snapword.app.domain.classroom.ClassResultRecord
+import com.snapword.app.domain.study.LearningReport
 import com.snapword.app.domain.study.SessionCounts
 import com.snapword.app.ui.popup.LookupUiState
 import com.snapword.app.ui.screens.DailySessionUiState
@@ -25,8 +31,15 @@ enum class IosTab {
 
 data class IosUiSettings(
     val hasApiKey: Boolean = false,
+    val apiKeyMaskedHint: String = "",
     val model: String = "",
-    val onlineEnrichment: Boolean = true,
+    val onlineEnrichment: Boolean = false,
+    val onlineConsentAsked: Boolean = false,
+    val recallGateEnabled: Boolean = true,
+    val recallGateIntroSeen: Boolean = false,
+    val teacherMode: Boolean = false,
+    val aiProxyEnabled: Boolean = false,
+    val aiProxyNoticeSeen: Boolean = false,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val sortMode: SortMode = SortMode.RECENT,
@@ -51,6 +64,12 @@ interface VocaIosHost {
     val stats: StateFlow<DashboardStats>
     val statusCounts: StateFlow<WordStatusCounts>
     val sessionCounts: StateFlow<SessionCounts>
+    val learningReport: StateFlow<LearningReport>
+    val missingWords: StateFlow<List<String>>
+    val badges: StateFlow<List<BadgeState>>
+    val topField: StateFlow<String?>
+    val mixedResult: StateFlow<MixedResult?>
+    val mixedLoading: StateFlow<Boolean>
     val allWords: StateFlow<List<WordEntry>>
     val packSummaries: StateFlow<List<PackSummary>>
     val sessionState: StateFlow<DailySessionUiState>
@@ -76,12 +95,23 @@ interface VocaIosHost {
     fun lookupSelectWord(word: String)
     fun lookupSelectCandidate(word: String)
     fun lookupTranslateSentence()
+    fun lookupConfirmSensitive()
+    fun lookupDeclineSensitive()
+    fun lookupRevealRecall()
+    fun lookupAnswerRecall(remembered: Boolean)
+    fun lookupDisableRecallGate()
+    fun lookupSaveCustomMeaning(word: String, turkish: String)
     fun lookupRefresh()
     fun lookupRetry()
     fun lookupSaveManual()
     fun lookupUndo()
     fun speak(text: String)
     fun copyToClipboard(text: String)
+
+    // Mixed writing (explicit tap only for pasteboard)
+    fun runMixedWrite(text: String, userConfirmed: Boolean = false)
+    fun clearMixedResult()
+    fun pasteIntoMixedWrite(): String
 
     // Study session (aligned with DailySessionController)
     fun startDailySession()
@@ -98,7 +128,7 @@ interface VocaIosHost {
     fun sessionAcceptAnyway()
     fun sessionNext()
 
-    // Library words
+    // Library words & missing lookups
     fun addOrUpdateWord(entry: WordEntry)
     fun deleteWords(ids: Collection<Long>)
     fun requeueWords(ids: Collection<Long>)
@@ -106,8 +136,10 @@ interface VocaIosHost {
     fun pauseWords(ids: Collection<Long>)
     fun addTagToWords(ids: Collection<Long>, tag: String)
     fun createPackFromWords(name: String, entries: List<WordEntry>)
+    fun clearMissingWord(word: String)
+    suspend fun fillMissingWordsWithGemini(words: List<String>): Result<Int>
 
-    // Packs
+    // Packs, exam plan, catalog & classroom QR
     fun observePackWords(packId: Long): Flow<List<PackWord>>
     suspend fun buildPackPreview(raw: String): PackImportPreview
     suspend fun fillMissingWithGemini(words: List<String>): Result<Map<String, PackLine>>
@@ -115,6 +147,13 @@ interface VocaIosHost {
     fun renamePack(packId: Long, newName: String)
     fun deletePack(packId: Long)
     fun resetPackProgress(packId: Long)
+    fun setPackExamDate(packId: Long, examDay: Long)
+    suspend fun fetchReadyPackCatalog(): Result<PackCatalogIndex>
+    suspend fun downloadReadyPack(item: CatalogPackItem): Result<Pack>
+    suspend fun buildPackQrPayloads(packId: Long): Result<List<String>>
+    suspend fun buildStudentResultQrPayload(packId: Long, studentNumber: String): String?
+    suspend fun importClassQrPayload(raw: String, targetPackId: Long? = null): Result<String>
+    fun observeClassResults(classId: String): Flow<List<ClassResultRecord>>
     fun sharePack(packId: Long)
     fun copyPackWordToNotebook(packWord: PackWord)
     fun copyPackToNotebook(packWords: List<PackWord>)
@@ -132,7 +171,13 @@ interface VocaIosHost {
     fun setApiKey(key: String): Boolean
     fun testGeminiConnection(key: String, model: String, onResult: (Result<String>) -> Unit)
     fun setModel(model: String)
+    fun completeOnlineConsent(allowOnline: Boolean)
     fun setOnlineEnrichment(v: Boolean)
+    fun setRecallGateEnabled(v: Boolean)
+    fun markRecallGateIntroSeen()
+    fun setTeacherMode(v: Boolean)
+    fun setAiProxyEnabled(v: Boolean)
+    fun markAiProxyNoticeSeen()
     fun setAutoSave(v: Boolean)
     fun setAutoSpeak(v: Boolean)
     fun setSortMode(mode: SortMode)

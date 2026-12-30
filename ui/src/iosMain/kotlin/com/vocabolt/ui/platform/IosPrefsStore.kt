@@ -13,7 +13,13 @@ import platform.Foundation.NSUserDefaults
 data class IosSettings(
     val hasApiKey: Boolean = false,
     val model: String = ModelCatalog.DEFAULT_MODEL,
-    val onlineEnrichment: Boolean = true,
+    val onlineEnrichment: Boolean = false,
+    val onlineConsentAsked: Boolean = false,
+    val recallGateEnabled: Boolean = true,
+    val recallGateIntroSeen: Boolean = false,
+    val teacherMode: Boolean = false,
+    val aiProxyEnabled: Boolean = false,
+    val aiProxyNoticeSeen: Boolean = false,
     val autoSave: Boolean = true,
     val autoSpeak: Boolean = false,
     val sortMode: SortMode = SortMode.RECENT,
@@ -56,14 +62,33 @@ class IosPrefsStore(
         val hasRate = defaults.objectForKey(KEY_SPEECH_RATE) != null
         val hasAutoSave = defaults.objectForKey(KEY_AUTO_SAVE) != null
         val hasOnline = defaults.objectForKey(KEY_ONLINE_ENRICH) != null
+        val hasConsentAsked = defaults.objectForKey(KEY_ONLINE_CONSENT_ASKED) != null
+        val hasRecallGate = defaults.objectForKey(KEY_RECALL_GATE) != null
         val hasTyping = defaults.objectForKey(KEY_TYPING) != null
         val hasPackRound = defaults.objectForKey(KEY_PACK_ROUND) != null
         val hasRemHour = defaults.objectForKey(KEY_REMINDER_HOUR) != null
 
+        val consentAsked = if (hasConsentAsked) {
+            defaults.boolForKey(KEY_ONLINE_CONSENT_ASKED)
+        } else {
+            hasOnline || hasKey
+        }
+        val onlineEnabled = when {
+            hasOnline -> defaults.boolForKey(KEY_ONLINE_ENRICH)
+            consentAsked -> true
+            else -> false
+        }
+
         return IosSettings(
             hasApiKey = hasKey,
             model = model,
-            onlineEnrichment = if (hasOnline) defaults.boolForKey(KEY_ONLINE_ENRICH) else true,
+            onlineEnrichment = onlineEnabled,
+            onlineConsentAsked = consentAsked,
+            recallGateEnabled = if (hasRecallGate) defaults.boolForKey(KEY_RECALL_GATE) else true,
+            recallGateIntroSeen = defaults.boolForKey(KEY_RECALL_INTRO_SEEN),
+            teacherMode = defaults.boolForKey(KEY_TEACHER_MODE),
+            aiProxyEnabled = defaults.boolForKey(KEY_AI_PROXY_ENABLED),
+            aiProxyNoticeSeen = defaults.boolForKey(KEY_AI_PROXY_NOTICE_SEEN),
             autoSave = if (hasAutoSave) defaults.boolForKey(KEY_AUTO_SAVE) else true,
             autoSpeak = defaults.boolForKey(KEY_AUTO_SPEAK),
             sortMode = sortMode,
@@ -96,9 +121,41 @@ class IosPrefsStore(
         _settings.update { it.copy(model = clean) }
     }
 
+    fun completeOnlineConsent(allowOnline: Boolean) {
+        defaults.setBool(true, forKey = KEY_ONLINE_CONSENT_ASKED)
+        defaults.setBool(allowOnline, forKey = KEY_ONLINE_ENRICH)
+        _settings.update { it.copy(onlineConsentAsked = true, onlineEnrichment = allowOnline) }
+    }
+
     fun setOnlineEnrichment(v: Boolean) {
+        defaults.setBool(true, forKey = KEY_ONLINE_CONSENT_ASKED)
         defaults.setBool(v, forKey = KEY_ONLINE_ENRICH)
-        _settings.update { it.copy(onlineEnrichment = v) }
+        _settings.update { it.copy(onlineConsentAsked = true, onlineEnrichment = v) }
+    }
+
+    fun setRecallGateEnabled(v: Boolean) {
+        defaults.setBool(v, forKey = KEY_RECALL_GATE)
+        _settings.update { it.copy(recallGateEnabled = v) }
+    }
+
+    fun markRecallGateIntroSeen() {
+        defaults.setBool(true, forKey = KEY_RECALL_INTRO_SEEN)
+        _settings.update { it.copy(recallGateIntroSeen = true) }
+    }
+
+    fun setTeacherMode(v: Boolean) {
+        defaults.setBool(v, forKey = KEY_TEACHER_MODE)
+        _settings.update { it.copy(teacherMode = v) }
+    }
+
+    fun setAiProxyEnabled(v: Boolean) {
+        defaults.setBool(v, forKey = KEY_AI_PROXY_ENABLED)
+        _settings.update { it.copy(aiProxyEnabled = v) }
+    }
+
+    fun markAiProxyNoticeSeen() {
+        defaults.setBool(true, forKey = KEY_AI_PROXY_NOTICE_SEEN)
+        _settings.update { it.copy(aiProxyNoticeSeen = true) }
     }
 
     fun setAutoSave(v: Boolean) {
@@ -180,6 +237,12 @@ class IosPrefsStore(
     companion object {
         private const val KEY_MODEL = "vb_model"
         private const val KEY_ONLINE_ENRICH = "vb_online_enrich"
+        private const val KEY_ONLINE_CONSENT_ASKED = "vb_online_consent_asked"
+        private const val KEY_RECALL_GATE = "vb_recall_gate"
+        private const val KEY_RECALL_INTRO_SEEN = "vb_recall_intro_seen"
+        private const val KEY_TEACHER_MODE = "vb_teacher_mode"
+        private const val KEY_AI_PROXY_ENABLED = "vb_ai_proxy_enabled"
+        private const val KEY_AI_PROXY_NOTICE_SEEN = "vb_ai_proxy_notice_seen"
         private const val KEY_AUTO_SAVE = "vb_auto_save"
         private const val KEY_AUTO_SPEAK = "vb_auto_speak"
         private const val KEY_SORT = "vb_sort"
