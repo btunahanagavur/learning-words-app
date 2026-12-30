@@ -177,7 +177,7 @@ jobs:
             TAG="$REF_NAME"
             VERSION="${TAG#android-v}"
           else
-            VERSION="5.1.${{ github.run_number }}"
+            VERSION="5.3.${{ github.run_number }}"
             TAG="android-v${VERSION}"
           fi
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
@@ -260,7 +260,7 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           fi
 
-      - name: Build Development Debug APK
+      - name: Build Development R8 APKs (arm64-v8a + universal)
         run: |
           cat <<'EOF' > "$RUNNER_TEMP/gradle-mirror.gradle"
           def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2"
@@ -281,9 +281,24 @@ jobs:
               }
           }
           EOF
-          ./gradlew -I "$RUNNER_TEMP/gradle-mirror.gradle" :app:assembleDebug --stacktrace
+          ./gradlew -I "$RUNNER_TEMP/gradle-mirror.gradle" :app:assembleDev -PenableAbiSplits=true --stacktrace
 
-      - name: Scan Debug APK for Secrets
+      - name: Verify Dev APK Signatures and 16 KB Alignment
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          test -n "$ZIPALIGN"
+          for APK in \
+            app/build/outputs/apk/dev/app-arm64-v8a-dev.apk \
+            app/build/outputs/apk/dev/app-universal-dev.apk; do
+            test -f "$APK"
+            echo "=== Verify $APK ==="
+            "$APKSIGNER" verify -v --print-certs "$APK"
+            "$ZIPALIGN" -c -v -P 16 4 "$APK" | tail -n 5
+          done
+
+      - name: Scan Dev APKs for Secrets
         run: |
           python3 - <<'PY'
           import re, sys, zipfile
@@ -291,24 +306,28 @@ jobs:
               ("Google API Key", re.compile(rb"AIza[0-9A-Za-z_-]{30,}")),
               ("Private Key", re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY")),
           ]
-          apk = "app/build/outputs/apk/debug/app-debug.apk"
+          apks = [
+              "app/build/outputs/apk/dev/app-arm64-v8a-dev.apk",
+              "app/build/outputs/apk/dev/app-universal-dev.apk",
+          ]
           hits = []
-          with zipfile.ZipFile(apk) as zf:
-              for info in zf.infolist():
-                  if info.file_size > 20 * 1024 * 1024:
-                      continue
-                  data = zf.read(info.filename)
-                  for label, pat in patterns:
-                      if pat.search(data):
-                          hits.append((info.filename, label))
+          for apk in apks:
+              with zipfile.ZipFile(apk) as zf:
+                  for info in zf.infolist():
+                      if info.file_size > 20 * 1024 * 1024:
+                          continue
+                      data = zf.read(info.filename)
+                      for label, pat in patterns:
+                          if pat.search(data):
+                              hits.append((apk, info.filename, label))
           if hits:
-              for name, label in hits:
-                  print(f"::error::Gizli kalıp bulundu: {label} ({name})")
+              for apk, name, label in hits:
+                  print(f"::error::Gizli kalıp bulundu: {label} ({apk} :: {name})")
               sys.exit(1)
           print("Secret scan clean.")
           PY
 
-      - name: Stage Dev APK and SHA-256 Sums
+      - name: Stage Dev APKs and SHA-256 Sums
         env:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
@@ -323,9 +342,11 @@ jobs:
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
           echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
           mkdir -p dist
-          DST="dist/VocaBolt-Android-${VERSION}-debug.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$DST"
-          (cd dist && sha256sum "$(basename "$DST")" > SHA256SUMS.txt)
+          ARM64_DST="dist/VocaBolt-Android-${VERSION}-arm64-v8a.apk"
+          UNIV_DST="dist/VocaBolt-Android-${VERSION}-universal.apk"
+          cp app/build/outputs/apk/dev/app-arm64-v8a-dev.apk "$ARM64_DST"
+          cp app/build/outputs/apk/dev/app-universal-dev.apk "$UNIV_DST"
+          (cd dist && sha256sum "$(basename "$ARM64_DST")" "$(basename "$UNIV_DST")" > SHA256SUMS.txt)
           ls -lh dist/
           cat dist/SHA256SUMS.txt
 
@@ -340,17 +361,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          DST="dist/VocaBolt-Android-${RELEASE_VERSION}-debug.apk"
+          ARM64_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk"
+          UNIV_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-universal.apk"
           SUMS="dist/SHA256SUMS.txt"
-          NOTES="VocaBolt Android v${RELEASE_VERSION} (**Geliştirme APK'sı** — mevcut debug anahtarıyla imzalı, önceki geliştirme sürümlerinin üzerine doğrudan kurulur).
+          NOTES="VocaBolt Android v${RELEASE_VERSION} (**Geliştirme APK'sı — R8 küçültmeli**, mevcut debug anahtarıyla v1+v2+v3 imzalı; önceki geliştirme sürümlerinin üzerine doğrudan kurulur).
 
-          - Dosya: \`VocaBolt-Android-${RELEASE_VERSION}-debug.apk\`
+          - Modern telefonlar (önerilen, ~24 MB): \`VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk\`
+          - Eski 32-bit veya farklı işlemciler için: \`VocaBolt-Android-${RELEASE_VERSION}-universal.apk\`
           - Bütünlük doğrulaması için: \`SHA256SUMS.txt\`
           - Not: Mağaza yayını öncesi imzalı Release (\`android-v*\`) ayrı olarak korunmaktadır."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "$DST" "$SUMS" --clobber
+            gh release upload "$RELEASE_TAG" "$ARM64_DST" "$UNIV_DST" "$SUMS" --clobber
           else
-            gh release create "$RELEASE_TAG" "$DST" "$SUMS" \
+            gh release create "$RELEASE_TAG" "$ARM64_DST" "$UNIV_DST" "$SUMS" \
               --target "${{ github.sha }}" \
               --title "VocaBolt Android v${RELEASE_VERSION} (Geliştirme APK)" \
               --notes "$NOTES"

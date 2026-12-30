@@ -1,30 +1,35 @@
-# VocaBolt — Durum Özeti (Aşama 10 / Geliştirme Sürümleri)
+# VocaBolt — Durum Özeti (Android v5.3.1 / Aşama 10)
 
-- **Sürümler:** Android **`5.3`** (`android-dev-v5.3.0` geliştirme APK'sı), Windows **`1.3.0`** (`pc-v1.3.0`), iOS **`1.3.0`** build **`4`** (yalnızca kod güncellendi; iOS yayını yapılmadı).
+- **Sürümler:** Android **`5.3.1`** (`android-dev-v5.3.1`, R8 küçültmeli geliştirme APK'sı), Windows **`1.3.0`** (`pc-v1.3.0`, `68,381,696` B), iOS **`1.3.0`** build **`4`** (yalnızca kod güncellendi; son IPA `ios-v1.2.0`: `18,435,880` B).
 - **Korunan Kurallar:** `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS`, `app/schemas/`, Room DB v5, `targetSdk = 35`, Android `CAMERA` izni yok, `app/build.gradle.kts` imzasız `assembleRelease` engeli, `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"`.
 
-## Aşama 10'da Tamamlananlar
-- **`:core` (Saf KMP + Testler):**
-  - `domain/duel/WordDuel.kt`: 10 soruluk çevrimdışı Kelime Düellosu (`VBD1|...` / `VBDR1|...` FNV-1a doğrulamalı QR metni, tuzak çeldirici desteği, skor + süre karşılaştırması).
-  - `domain/study/AudioStudy.kt`: `AudioStudyPlanner` ve `AudioStudyController` (İngilizce kelime → düşünme geri sayımı → Türkçe anlam → isteğe bağlı örnek döngüsü).
-  - `domain/study/BestStudyHour.kt`: Son 90 gündeki yerel `ReviewRecord` kayıtlarıyla Empirical Bayes düzeltmeli "En iyi saatin" analizi (en az 20 tekrar ve bir saatte 5 kayıt eşiği).
-  - `domain/study/PackExam.kt`: Herhangi bir paketten süreli deneme sınavı motoru (tuzak çeldirici ve yanlış/boş raporu).
-  - `core/src/commonTest/.../Stage10FeaturesTest.kt` eklendi.
-- **Windows (`:desktop`, v1.3.0):**
-  - `AudioStudyDesktopScreen.kt`, `WordDuelDesktopScreen.kt`, `PackExamDesktopScreen.kt`, `DesktopSpeaker` isteğe bağlı `TR|` Türkçe ses + `speakAndWait`, `QrCodeBox` düello ön ekleri (`VBD1|`/`VBDR1|`).
-  - Sistem tepsisi günlük hatırlatıcısı (`DesktopPrefsStore` + `DesktopAppState.startDailyReminderLoop`), `StatsDesktopScreen` "En iyi saatin" grafiği + tek tık hatırlatma ve `SettingsDesktopScreen` hatırlatma ayarları.
-- **Android (`:app`, v5.3):**
-  - `AudioStudyScreen.kt`, `WordDuelScreen.kt` (Google Code Scanner + galeri + kod yapıştırma; yeni izin yok), `PackExamDialog.kt`.
-  - `Speaker.kt` (`speakAndWait` + Türkçe ses desteği), `StatsViewModel.bestHour`, `StatsScreen` "En iyi saatin" + Android 13+ bildirim izinli tek tık hatırlatma.
-  - `.github/workflows/main.yml`: mevcut imzalı `release` işi korunarak `android-dev-v*` / `dev_apk` geliştirme Debug APK yayın işi eklendi.
-- **iOS (`:ui` + `iosApp/`, v1.3.0 build `4` — yalnızca kod):**
-  - `IosSpeaker.kt` (`tr-TR` ses + `speakAndWait`), `AudioStudySheet.kt`, `WordDuelSheet.kt`, `PackExamSheet.kt`, `StatsScreen` "En iyi saatin", `TodayScreen` ve `PacksScreen` bağlantıları eklendi.
+## Android v5.3.1 Kurulum ve Boyut Düzeltmeleri
+- **Boyut düşüşü (`83.2 MB` → `24.5 MB`):** `5.1.21`'de eklenen `com.google.mlkit:translate:17.0.3`, 4 ABI için sıkıştırılmamış `libtranslate_jni.so` (`62.64 MB`) ekliyordu; `5.3.0` ham `assembleDebug` olduğu için `83,235,808` B idi. Yeni `:app` `dev` buildType'ı (R8 + kaynak küçültme + `-PenableAbiSplits=true`) ile:
+  - `arm64-v8a` APK: **`24,479,466` B** (`~23.3 MiB`; `16.36 MB` ML Kit + `4.68 MB` sözlük + `2.45 MB` tek `classes.dex`).
+  - `universal` APK: **`70,792,816` B** (`~67.5 MiB`, eski 32-bit/x86 cihazlar için).
+- **Kurulum güvenilirliği:**
+  - `dev` buildType: `isDebuggable = false`, `PreviewActivity` çıkarıldı, `versionCode = 5300 + runNumber`, mevcut `app/debug.keystore` ile `v1 + v2 + v3` imza (`SHA-256: 3bef1883e36bb464fe1ac5003bcd479c0986a0d0af310c2558450e6dbd77f1f4`).
+  - `AndroidManifest.xml`: `android.hardware.screen.portrait` (`required="false"`) eklendi (`GmsBarcodeScanningDelegateActivity` kaynaklı zorunlu özellik kaldırıldı).
+  - Uyarlanabilir simgeler: API 33+ `<monochrome>` etiketi `mipmap-anydpi-v33/` altına taşındı (`mipmap-anydpi-v26/` API 26–32 için temizlendi).
+  - `proguard-rules.pro`: Room `*Row` ve `*_Impl` sınıfları, `SnapWordApp`, `MainActivity` koruma kuralları eklendi; `mapping.txt` ile doğrulandı.
+  - `.github/workflows/main.yml`: `dev-release` işi `assembleDev -PenableAbiSplits=true`, `apksigner` + `zipalign -P 16` doğrulaması ve iki APK yayını yapacak şekilde güncellendi (imzalı `release` işi ve koruma değişmedi).
 
 ## Nasıl Denenir (3 Adım)
-1. **Bugün** ekranında **Kulaklıkla 5 dk** veya **Kelime düellosu** düğmesine dokunup kaynak (Defter/Paket) seçerek başlat.
-2. **Paketler** sekmesinde en az 4 kelimeli bir paketi açıp **Sınav yap** ile süreli deneme sınavını çöz ve yanlışları deftere ekle.
-3. **İstatistik** sekmesinde **En iyi saatin** kartını gör; yeterli kayıt varsa tek tıkla hatırlatmayı o saate kur.
+1. Modern telefonda `VocaBolt-Android-5.3.1-arm64-v8a.apk` dosyasını indirip kur (önceki `5.1.x`/`5.3.0` debug imzalı sürümle aynı anahtarı taşır; kurulum yine takılırsa önce **Ayarlar → Defterimi taşı** ile yedek alıp eski sürümü kaldır ve tekrar kur).
+2. **Bugün** ekranında **Kulaklıkla 5 dk** veya **Kelime düellosu** modunu aç.
+3. **Paketler** sekmesinde **Sınav yap** ile süreli deneme sınavını, **İstatistik** sekmesinde **En iyi saatin** kartını dene.
 
-## Kapsam Dışı / Sonraya Bırakılanlar
-- **Canlı sınıf (sunuculu):** Sunucu, veli onayı ve hukuk kontrolü gerektirdiği için bilinçli olarak uygulanmadı.
-- **Mağaza/imzalı yayın:** Geliştirme aşamasında `android-dev-v*` debug APK'sı ve Windows EXE kullanılıyor; imzalı `android-v*` ve iOS WidgetKit/mağaza imzalaması yayın aşamasında açılacak.
+## Doğrulanan Testler
+- `python3 tools/gen_i18n.py --check` — OK.
+- `python3 tools/dict_coverage.py` — `2459/2459`, top-5000 `%95.14`.
+- `node --test sunucu/worker.test.mjs` — `4/4` geçti.
+- `:core:jvmTest` (`29` suite, `131` test), `:app:testDebugUnitTest` (`15` suite, `103` test), `:desktop:test` (`16` suite, `51` test) — `0` hata.
+- `:app:lintDebug` — `0` hata, `102` uyarı.
+- `:app:assembleDev -PenableAbiSplits=true` — başarılı; `apksigner` `v1+v2+v3` OK, `zipalign -c -v -P 16 4` OK, gizli anahtar taraması temiz.
+- İmzasız `:app:assembleRelease` — imza korumasıyla beklendiği gibi durduruldu.
+- `:desktop:run --args="--smoke-test"` — `SMOKE_TEST_OK`.
+
+## Kalan / İsteğe Bağlı ve Ertelenen İşler
+- **Aşama 1.10 (P2):** Android/Desktop UI ekranlarındaki bazı sabit Türkçe metinlerin `tools/i18n/strings.json` kataloğuna taşınması sürüyor.
+- **Gerçek cihaz testleri (denenmedi):** Telefon üzerinde `5.3.1` R8 APK kurulumu, ML Kit indirme, QR kamera okuma ve Drive eşitleme.
+- **Ertelenenler:** Canlı sınıf (sunucu/veli onayı/hukuk), mağaza imzalı `android-v*` ve `targetSdk 36`, Windows MSIX, iOS WidgetKit/mağaza imzalaması.

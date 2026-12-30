@@ -16,8 +16,8 @@ android {
         applicationId = "com.vocabolt.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 800 + runNumber
-        versionName = if (runNumber > 0) "5.3.$runNumber" else "5.3"
+        versionCode = 5300 + runNumber
+        versionName = if (runNumber > 0) "5.3.$runNumber" else "5.3.1"
         val aiProxyUrl = (System.getenv("VOCABOLT_AI_PROXY_URL") ?: "").replace("\\", "").replace("\"", "")
         val aiProxyWebClientId = (System.getenv("VOCABOLT_AI_PROXY_WEB_CLIENT_ID") ?: "").replace("\\", "").replace("\"", "")
         buildConfigField("String", "AI_PROXY_URL", "\"$aiProxyUrl\"")
@@ -36,6 +36,9 @@ android {
                 storePassword = "android"
                 keyAlias = "androiddebugkey"
                 keyPassword = "android"
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
 
@@ -46,6 +49,9 @@ android {
                 storePassword = System.getenv("SIGNING_STORE_PASSWORD")
                 keyAlias = System.getenv("SIGNING_KEY_ALIAS")
                 keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -55,6 +61,16 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        create("dev") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
+            signingConfig = signingConfigs.findByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

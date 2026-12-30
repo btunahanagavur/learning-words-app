@@ -49,6 +49,10 @@
 }
 
 # Android Components (Widgets & Popup / TileService / WriteTextActivity)
+-keep class com.snapword.app.data.local.**Row { *; }
+-keep class com.snapword.app.data.local.*_Impl { *; }
+-keep class com.snapword.app.SnapWordApp { *; }
+-keep class com.snapword.app.ui.MainActivity { *; }
 -keep class com.snapword.app.widget.** { *; }
 -keep class com.snapword.app.ui.popup.** { *; }
 -dontwarn com.google.zxing.**
