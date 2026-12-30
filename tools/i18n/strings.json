@@ -19,6 +19,11 @@
       "tr": "Günün kelimesi ve tekrar sayısını ana ekranda gösterir.",
       "en": "Shows word of the day and review count on the home screen.",
       "de": "Zeigt Wort des Tages und Wiederholungen auf dem Startbildschirm."
+    },
+    "write_text_label": {
+      "tr": "İngilizceye tamamla",
+      "en": "Complete in English",
+      "de": "Auf Englisch ergänzen"
     }
   },
   "strings": {
@@ -518,6 +523,66 @@
       "tr": "QR metni yapıştır",
       "en": "Paste QR text",
       "de": "QR-Text einfügen"
+    },
+    "write_title": {
+      "tr": "Karışık yaz",
+      "en": "Mixed writing",
+      "de": "Gemischt schreiben"
+    },
+    "write_hotkey_label": {
+      "tr": "Karışık yaz kısayolu",
+      "en": "Mixed writing hotkey",
+      "de": "Tastenkürzel Gemischt schreiben"
+    },
+    "write_replace_action": {
+      "tr": "Yerine yaz",
+      "en": "Replace text",
+      "de": "Text ersetzen"
+    },
+    "write_select_first": {
+      "tr": "Önce cümleyi seç",
+      "en": "Select a sentence first",
+      "de": "Wähle zuerst einen Satz"
+    },
+    "write_queued_summary": {
+      "tr": "{tr} → {en}, sıraya eklendi",
+      "en": "{tr} → {en}, queued",
+      "de": "{tr} → {en}, vorgemerkt"
+    },
+    "write_offline_suggestions": {
+      "tr": "Çevrimdışı sözlük önerileri",
+      "en": "Offline dictionary suggestions",
+      "de": "Offline-Wörterbuchvorschläge"
+    },
+    "write_too_long": {
+      "tr": "Metin en fazla 400 karakter olabilir.",
+      "en": "Text can be at most 400 characters.",
+      "de": "Der Text darf höchstens 400 Zeichen lang sein."
+    },
+    "write_sensitive_title": {
+      "tr": "Hassas veri algılandı ({reason}). Gönderilsin mi?",
+      "en": "Sensitive data detected ({reason}). Send anyway?",
+      "de": "Sensible Daten erkannt ({reason}). Trotzdem senden?"
+    },
+    "write_send_anyway": {
+      "tr": "Yine de gönder",
+      "en": "Send anyway",
+      "de": "Trotzdem senden"
+    },
+    "write_save_words": {
+      "tr": "Kelimeleri kaydet",
+      "en": "Save words",
+      "de": "Wörter speichern"
+    },
+    "write_loading": {
+      "tr": "İngilizceye tamamlanıyor…",
+      "en": "Completing in English…",
+      "de": "Wird auf Englisch ergänzt…"
+    },
+    "write_copied": {
+      "tr": "Kopyalandı",
+      "en": "Copied",
+      "de": "Kopiert"
     }
   },
   "plurals": {

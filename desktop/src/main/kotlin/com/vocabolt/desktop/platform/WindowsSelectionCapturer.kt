@@ -30,10 +30,13 @@ interface ClipboardNativeBridge {
     fun backupFormats(): Map<Int, ByteArray>
     fun restoreFormats(formats: Map<Int, ByteArray>): Boolean
     fun readUnicodeText(): String?
+    fun writeUnicodeText(text: String): Boolean = false
     fun getSequenceNumber(): Int
+    fun foregroundWindowHandle(): Long = 0L
     fun areTriggerKeysDown(hotkeyVk: Int): Boolean
     fun releaseTriggerKeys(hotkeyVk: Int)
     fun sendCtrlC(): Boolean
+    fun sendCtrlV(): Boolean = false
     fun sleepMs(ms: Long)
 }
 
@@ -122,6 +125,31 @@ class WindowsSelectionCapturer(
         return CaptureResult.SelectedText(cleaned, CopiedText.hyphenAlternatives(text))
     }
 
+    fun foregroundWindow(): Long = bridge.foregroundWindowHandle()
+
+    /**
+     * Panoyu yedekler, Unicode metni yazar, yalnızca Ctrl+V gönderir (Enter/Delete ASLA yok),
+     * 300 ms bekler ve kullanıcı araya girmediyse panoyu geri yükler.
+     */
+    fun replaceSelection(text: String): Boolean {
+        val backup = withClipboard { bridge.backupFormats() }
+        val wrote = withClipboard { bridge.writeUnicodeText(text) } == true
+        if (!wrote) return false
+        val ownSeq = bridge.getSequenceNumber()
+        val pasted = bridge.sendCtrlV()
+        if (!pasted) {
+            if (backup != null && bridge.getSequenceNumber() == ownSeq) {
+                withClipboard { bridge.restoreFormats(backup) }
+            }
+            return false
+        }
+        bridge.sleepMs(RESTORE_AFTER_PASTE_MS)
+        if (backup != null && bridge.getSequenceNumber() == ownSeq) {
+            withClipboard { bridge.restoreFormats(backup) }
+        }
+        return true
+    }
+
     private fun waitUntilMeasured(timeoutMs: Long, done: () -> Boolean): Long {
         var waited = 0L
         while (!done()) {
@@ -145,6 +173,7 @@ class WindowsSelectionCapturer(
         const val POLL_STEP_MS = 10L
         const val RELEASE_TIMEOUT_MS = 600L
         const val READ_TIMEOUT_MS = 300L
+        const val RESTORE_AFTER_PASTE_MS = 300L
         val COPY_TIMEOUTS_MS = longArrayOf(500L, 400L)
         const val MAX_BACKUP_BYTES = 64L * 1024 * 1024
 
@@ -245,7 +274,33 @@ private class Win32ClipboardBridge(
         }
     }
 
+    override fun writeUnicodeText(text: String): Boolean {
+        if (!user32Ext.EmptyClipboard()) return false
+        val bytes = (text + "\u0000").toByteArray(Charsets.UTF_16LE)
+        val hMem = kernel32Ext.GlobalAlloc(ExtendedKernel32.GMEM_MOVEABLE, BaseTSD.SIZE_T(bytes.size.toLong()))
+            ?: return false
+        val ptr: Pointer? = kernel32Ext.GlobalLock(hMem)
+        if (ptr == null) {
+            kernel32Ext.GlobalFree(hMem)
+            return false
+        }
+        try {
+            ptr.write(0L, bytes, 0, bytes.size)
+        } finally {
+            kernel32Ext.GlobalUnlock(hMem)
+        }
+        return if (user32Ext.SetClipboardData(CF_UNICODETEXT, hMem) != null) {
+            true
+        } else {
+            kernel32Ext.GlobalFree(hMem)
+            false
+        }
+    }
+
     override fun getSequenceNumber(): Int = user32Ext.GetClipboardSequenceNumber()
+
+    override fun foregroundWindowHandle(): Long =
+        user32.GetForegroundWindow()?.pointer?.let { Pointer.nativeValue(it) } ?: 0L
 
     override fun areTriggerKeysDown(hotkeyVk: Int): Boolean {
         val keys = intArrayOf(
@@ -286,6 +341,16 @@ private class Win32ClipboardBridge(
         setKeyInput(inputs[0], VK_CONTROL, keyUp = false)
         setKeyInput(inputs[1], 'C'.code, keyUp = false)
         setKeyInput(inputs[2], 'C'.code, keyUp = true)
+        setKeyInput(inputs[3], VK_CONTROL, keyUp = true)
+        return user32.SendInput(DWORD(4), inputs, inputs[0].size()).toInt() == 4
+    }
+
+    override fun sendCtrlV(): Boolean {
+        @Suppress("UNCHECKED_CAST")
+        val inputs = INPUT().toArray(4) as Array<INPUT>
+        setKeyInput(inputs[0], VK_CONTROL, keyUp = false)
+        setKeyInput(inputs[1], 'V'.code, keyUp = false)
+        setKeyInput(inputs[2], 'V'.code, keyUp = true)
         setKeyInput(inputs[3], VK_CONTROL, keyUp = true)
         return user32.SendInput(DWORD(4), inputs, inputs[0].size()).toInt() == 4
     }

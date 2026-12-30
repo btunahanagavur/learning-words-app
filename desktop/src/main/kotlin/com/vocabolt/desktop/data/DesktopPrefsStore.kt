@@ -34,6 +34,7 @@ private data class DesktopPrefsDto(
     val lastBackupAt: Long = 0L,
     val backupError: String = "",
     val hotkeySpec: String = HotkeySpec.DEFAULT,
+    val writeHotkeySpec: String = HotkeySpec.DEFAULT_WRITE,
     val launchOnStartup: Boolean = false,
     val trayNoticeShown: Boolean = false,
     val packRoundSize: Int = 10,
@@ -64,6 +65,7 @@ data class DesktopSettings(
     val lastBackupAt: Long = 0L,
     val backupError: String = "",
     val hotkeySpec: String = HotkeySpec.DEFAULT,
+    val writeHotkeySpec: String = HotkeySpec.DEFAULT_WRITE,
     val launchOnStartup: Boolean = false,
     val trayNoticeShown: Boolean = false,
     val packRoundSize: Int = 10,
@@ -108,6 +110,11 @@ class DesktopPrefsStore(
         val themeMode = runCatching { ThemeMode.valueOf(dto.themeMode) }.getOrDefault(ThemeMode.SYSTEM)
         val parsedHotkey = HotkeySpec.parse(dto.hotkeySpec)?.takeIf { !it.isBlocked() }?.format()
             ?: HotkeySpec.DEFAULT
+        val parsedWriteHotkey = HotkeySpec.parse(dto.writeHotkeySpec)
+            ?.takeIf { !it.isBlocked() && it.format() != parsedHotkey }
+            ?.format()
+            ?: HotkeySpec.DEFAULT_WRITE.takeIf { it != parsedHotkey }
+            ?: "Ctrl+Shift+W"
 
         val loaded = DesktopSettings(
             hasApiKey = secretStore.hasStoredKey(),
@@ -130,6 +137,7 @@ class DesktopPrefsStore(
             lastBackupAt = dto.lastBackupAt,
             backupError = dto.backupError,
             hotkeySpec = parsedHotkey,
+            writeHotkeySpec = parsedWriteHotkey,
             launchOnStartup = dto.launchOnStartup,
             trayNoticeShown = dto.trayNoticeShown,
             packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20) dto.packRoundSize else 10,
@@ -172,6 +180,7 @@ class DesktopPrefsStore(
             lastBackupAt = s.lastBackupAt,
             backupError = s.backupError,
             hotkeySpec = s.hotkeySpec,
+            writeHotkeySpec = s.writeHotkeySpec,
             launchOnStartup = s.launchOnStartup,
             trayNoticeShown = s.trayNoticeShown,
             packRoundSize = s.packRoundSize,
@@ -246,6 +255,7 @@ class DesktopPrefsStore(
     fun setBackupSuccess(at: Long) = updateAndPersist { it.copy(lastBackupAt = at, backupError = "") }
     fun setBackupError(message: String) = updateAndPersist { it.copy(backupError = message) }
     fun setHotkeySpec(spec: String) = updateAndPersist { it.copy(hotkeySpec = spec) }
+    fun setWriteHotkeySpec(spec: String) = updateAndPersist { it.copy(writeHotkeySpec = spec) }
     fun setLaunchOnStartup(v: Boolean) = updateAndPersist { it.copy(launchOnStartup = v) }
     fun setTrayNoticeShown(v: Boolean) = updateAndPersist { it.copy(trayNoticeShown = v) }
     fun setPackRoundSize(size: Int) = updateAndPersist {

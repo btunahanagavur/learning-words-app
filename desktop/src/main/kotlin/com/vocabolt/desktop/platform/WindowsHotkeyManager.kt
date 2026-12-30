@@ -36,13 +36,21 @@ data class HotkeyRegistrationState(
  */
 class WindowsHotkeyManager(
     initialSpec: HotkeySpec,
-    private val onHotkeyPressed: () -> Unit
+    private val onHotkeyPressed: () -> Unit,
+    initialWriteSpec: HotkeySpec? = null,
+    private val onWriteHotkeyPressed: () -> Unit = {}
 ) {
     private val _state = MutableStateFlow(HotkeyRegistrationState(activeSpec = initialSpec.format()))
     val state: StateFlow<HotkeyRegistrationState> = _state.asStateFlow()
 
+    private val _writeState = MutableStateFlow(
+        HotkeyRegistrationState(activeSpec = (initialWriteSpec ?: HotkeySpec.parse(HotkeySpec.DEFAULT_WRITE)!!).format())
+    )
+    val writeState: StateFlow<HotkeyRegistrationState> = _writeState.asStateFlow()
+
     private val running = AtomicBoolean(false)
     private val currentSpec = AtomicReference(initialSpec)
+    private val currentWriteSpec = AtomicReference(initialWriteSpec)
     private val readyLatch = CountDownLatch(1)
 
     @Volatile
@@ -61,6 +69,13 @@ class WindowsHotkeyManager(
                 registered = false,
                 errorMessage = "Global kısayol yalnızca Windows'ta etkinleşir."
             )
+            currentWriteSpec.get()?.let { ws ->
+                _writeState.value = HotkeyRegistrationState(
+                    activeSpec = ws.format(),
+                    registered = false,
+                    errorMessage = "Global kısayol yalnızca Windows'ta etkinleşir."
+                )
+            }
             return
         }
         if (!running.compareAndSet(false, true)) return
@@ -75,6 +90,17 @@ class WindowsHotkeyManager(
         currentSpec.set(spec)
         if (!DesktopPaths.isWindows()) {
             _state.value = HotkeyRegistrationState(spec.format(), false, "Global kısayol yalnızca Windows'ta etkinleşir.")
+            return false
+        }
+        val window = hwnd ?: return false
+        User32.INSTANCE.PostMessage(window, WM_REBIND_HOTKEY, WPARAM(0), LPARAM(0))
+        return true
+    }
+
+    fun updateWriteHotkey(spec: HotkeySpec): Boolean {
+        currentWriteSpec.set(spec)
+        if (!DesktopPaths.isWindows()) {
+            _writeState.value = HotkeyRegistrationState(spec.format(), false, "Global kısayol yalnızca Windows'ta etkinleşir.")
             return false
         }
         val window = hwnd ?: return false
@@ -102,24 +128,26 @@ class WindowsHotkeyManager(
         val proc = WindowProc { window, uMsg, wParam, lParam ->
             when (uMsg) {
                 WinUser.WM_HOTKEY -> {
-                    if (wParam.toInt() == HOTKEY_ID) {
-                        onHotkeyPressed()
+                    when (wParam.toInt()) {
+                        HOTKEY_ID -> onHotkeyPressed()
+                        HOTKEY_WRITE_ID -> onWriteHotkeyPressed()
                     }
                     LRESULT(0)
                 }
                 WM_POWERBROADCAST -> {
                     val event = wParam.toInt()
                     if (event == PBT_APMRESUMEAUTOMATIC || event == PBT_APMRESUMESUSPEND) {
-                        registerCurrent(window)
+                        registerAll(window)
                     }
                     LRESULT(1)
                 }
                 WM_REBIND_HOTKEY -> {
-                    registerCurrent(window)
+                    registerAll(window)
                     LRESULT(0)
                 }
                 WinUser.WM_CLOSE -> {
                     runCatching { user32.UnregisterHotKey(window.pointer, HOTKEY_ID) }
+                    runCatching { user32.UnregisterHotKey(window.pointer, HOTKEY_WRITE_ID) }
                     user32.DestroyWindow(window)
                     LRESULT(0)
                 }
@@ -162,7 +190,7 @@ class WindowsHotkeyManager(
             return
         }
         hwnd = window
-        registerCurrent(window)
+        registerAll(window)
         readyLatch.countDown()
 
         val msg = MSG()
@@ -171,23 +199,35 @@ class WindowsHotkeyManager(
             user32.DispatchMessage(msg)
         }
         runCatching { user32.UnregisterHotKey(window.pointer, HOTKEY_ID) }
+        runCatching { user32.UnregisterHotKey(window.pointer, HOTKEY_WRITE_ID) }
         runCatching { user32.UnregisterClass(className, hInst) }
     }
 
-    private fun registerCurrent(window: HWND) {
-        val spec = currentSpec.get()
+    private fun registerAll(window: HWND) {
+        registerOne(window, HOTKEY_ID, currentSpec.get(), _state)
+        currentWriteSpec.get()?.let { ws ->
+            registerOne(window, HOTKEY_WRITE_ID, ws, _writeState)
+        }
+    }
+
+    private fun registerOne(
+        window: HWND,
+        id: Int,
+        spec: HotkeySpec,
+        target: MutableStateFlow<HotkeyRegistrationState>
+    ) {
         val user32 = User32.INSTANCE
-        runCatching { user32.UnregisterHotKey(window.pointer, HOTKEY_ID) }
+        runCatching { user32.UnregisterHotKey(window.pointer, id) }
         if (spec.isBlocked()) {
-            _state.value = HotkeyRegistrationState(
+            target.value = HotkeyRegistrationState(
                 activeSpec = spec.format(),
                 registered = false,
                 errorMessage = spec.validationWarning() ?: "Geçersiz kısayol."
             )
             return
         }
-        val ok = user32.RegisterHotKey(window, HOTKEY_ID, spec.winModifiers(), spec.keyCode)
-        _state.value = if (ok) {
+        val ok = user32.RegisterHotKey(window, id, spec.winModifiers(), spec.keyCode)
+        target.value = if (ok) {
             HotkeyRegistrationState(
                 activeSpec = spec.format(),
                 registered = true,
@@ -207,6 +247,7 @@ class WindowsHotkeyManager(
 
     companion object {
         private const val HOTKEY_ID = 0x5642
+        private const val HOTKEY_WRITE_ID = 0x5643
         private const val WM_POWERBROADCAST = 0x0218
         private const val PBT_APMRESUMESUSPEND = 0x0007
         private const val PBT_APMRESUMEAUTOMATIC = 0x0012

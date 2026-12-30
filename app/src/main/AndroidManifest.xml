@@ -72,6 +72,21 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.popup.WriteTextActivity"
+            android:exported="true"
+            android:label="@string/write_text_label"
+            android:launchMode="standard"
+            android:theme="@style/Theme.SnapWord.Popup"
+            android:taskAffinity=""
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".widget.WordWidgetProvider"
             android:exported="true"

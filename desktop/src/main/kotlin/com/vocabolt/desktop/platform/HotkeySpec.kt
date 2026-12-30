@@ -49,6 +49,7 @@ data class HotkeySpec(
 
     companion object {
         const val DEFAULT = "Ctrl+Shift+Space"
+        const val DEFAULT_WRITE = "Ctrl+Shift+Y"
         const val MOD_NOREPEAT = 0x4000
         const val VK_SPACE = 0x20
 
@@ -57,6 +58,13 @@ data class HotkeySpec(
             "Ctrl+Shift+Q",
             "Ctrl+Shift+D",
             "Alt+Shift+Space"
+        )
+
+        val WRITE_PRESETS = listOf(
+            "Ctrl+Shift+Y",
+            "Ctrl+Shift+W",
+            "Ctrl+Shift+K",
+            "Alt+Shift+Y"
         )
 
         private fun isLetterKey(vk: Int): Boolean = vk in 'A'.code..'Z'.code

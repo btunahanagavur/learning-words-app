@@ -5,4 +5,5 @@
     <string name="process_text_label">VocaBolt\'de Çevir</string>
     <string name="tile_label">VocaBolt Çevir</string>
     <string name="widget_description">Günün kelimesi ve tekrar sayısını ana ekranda gösterir.</string>
+    <string name="write_text_label">İngilizceye tamamla</string>
 </resources>

@@ -5,4 +5,5 @@
     <string name="process_text_label">In VocaBolt übersetzen</string>
     <string name="tile_label">VocaBolt Suche</string>
     <string name="widget_description">Zeigt Wort des Tages und Wiederholungen auf dem Startbildschirm.</string>
+    <string name="write_text_label">Auf Englisch ergänzen</string>
 </resources>

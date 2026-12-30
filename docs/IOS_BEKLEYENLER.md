@@ -32,3 +32,4 @@
    - Öğretmen "Paket QR'larını göster", `Sonuç topla`, sınıf özeti ve "Bu kelimelerden paket yap" akışları.
 
 
+7. **Aşama 6 (Türkçe Karışık Yaz):** `:core` içindeki `MixedText.kt` (Kotlin/Native uyumlu `Char.isLetter()` döngüsü, `\p{L}` regex yok), `MixedWriter.kt` ve `GeminiTranslator.completeMixed` KMP/iOS derlemeye hazır olarak eklendi; iOS kullanıcı arayüzü (paylaşım / metin tamamlama ekranı ve pano eylemi) Aşama 9 sonrası iOS güncellemesine bırakıldı.

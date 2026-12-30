@@ -10,6 +10,7 @@ import com.snapword.app.data.local.SecretStore
 import com.snapword.app.data.local.SnapWordDatabase
 import com.snapword.app.data.remote.AndroidMlKitTranslator
 import com.snapword.app.data.remote.PackCatalogClient
+import com.snapword.app.data.repository.MixedWriter
 import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.data.repository.TranslationPipeline
@@ -56,6 +57,17 @@ class AppContainer(context: Context) {
             offlineSentenceTranslate = { sentence -> mlKitTranslator.translateSentenceIfReady(sentence) },
             onScheduleDeferredEnrich = { wordId -> EnrichWordWorker.enqueue(appContext, wordId) },
             onScheduleDelayedSweep = { EnrichSweepWorker.enqueueDelayed(appContext) }
+        )
+    }
+    val mixedWriter: MixedWriter by lazy {
+        MixedWriter(
+            repository = repository,
+            offlineLookup = { query -> offlineDictionary.lookup(query) },
+            turkishCandidates = { query -> offlineDictionary.turkishCandidates(query) },
+            apiKeyProvider = { prefs.getApiKey() },
+            modelProvider = { prefs.getModel() },
+            onlineEnrichmentEnabled = { prefs.settings.value.effectiveOnlineEnrichment },
+            autoSaveProvider = { prefs.settings.value.autoSave }
         )
     }
 }

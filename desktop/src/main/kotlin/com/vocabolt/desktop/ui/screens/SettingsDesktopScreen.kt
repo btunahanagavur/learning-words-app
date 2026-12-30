@@ -71,6 +71,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
     val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
     val hotkeyState by appState.hotkeyManager.state.collectAsState()
+    val writeHotkeyState by appState.hotkeyManager.writeState.collectAsState()
     val captureDiag by appState.selectionCapturer.lastDiagnostic.collectAsState()
     val scope = rememberCoroutineScope()
 
@@ -78,6 +79,8 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
     var testResult by remember { mutableStateOf<String?>(null) }
     var recordingHotkey by remember { mutableStateOf(false) }
     var hotkeyWarning by remember { mutableStateOf<String?>(null) }
+    var recordingWriteHotkey by remember { mutableStateOf(false) }
+    var writeHotkeyWarning by remember { mutableStateOf<String?>(null) }
     var dictMeta by remember { mutableStateOf<DictMeta?>(null) }
     var crashText by remember { mutableStateOf(appState.crashLog.read()) }
 
@@ -136,6 +139,49 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             selected = settings.hotkeySpec == preset,
                             onClick = {
                                 HotkeySpec.parse(preset)?.let { hotkeyWarning = appState.applyHotkey(it) }
+                            }
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("${s.writeHotkeyLabel}: ${settings.writeHotkeySpec}", style = MaterialTheme.typography.titleMedium, color = c.text)
+                        Text(
+                            if (writeHotkeyState.registered) "Etkin ve hazır" else writeHotkeyState.errorMessage ?: "Kaydedilmedi",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (writeHotkeyState.registered) c.ok else c.accentText
+                        )
+                    }
+                    VbButton(
+                        text = if (recordingWriteHotkey) "Tuşlara bas…" else "Kısayol değiştir",
+                        primary = recordingWriteHotkey,
+                        onClick = { recordingWriteHotkey = !recordingWriteHotkey },
+                        modifier = Modifier.onPreviewKeyEvent { ev ->
+                            if (recordingWriteHotkey && ev.type == KeyEventType.KeyDown) {
+                                val spec = HotkeySpec.fromAwtKeyCode(
+                                    awtCode = ev.key.nativeKeyCode,
+                                    ctrl = ev.isCtrlPressed,
+                                    shift = ev.isShiftPressed,
+                                    alt = ev.isAltPressed,
+                                    win = ev.isMetaPressed
+                                )
+                                if (spec != null) {
+                                    recordingWriteHotkey = false
+                                    writeHotkeyWarning = appState.applyWriteHotkey(spec)
+                                    true
+                                } else false
+                            } else false
+                        }
+                    )
+                }
+                writeHotkeyWarning?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.bad) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HotkeySpec.WRITE_PRESETS.forEach { preset ->
+                        VbChoicePill(
+                            text = preset,
+                            selected = settings.writeHotkeySpec == preset,
+                            onClick = {
+                                HotkeySpec.parse(preset)?.let { writeHotkeyWarning = appState.applyWriteHotkey(it) }
                             }
                         )
                     }
