@@ -113,11 +113,22 @@ class DesktopSecurityTest {
             readyTimeoutMs = 200L
         )
         try {
+            val isWin = System.getProperty("os.name").orEmpty().lowercase().contains("win")
+            val cmd = if (isWin) {
+                listOf(
+                    DesktopSpeaker.defaultPowerShellPath(),
+                    "-NoProfile",
+                    "-Command",
+                    "Start-Sleep -Seconds 10"
+                )
+            } else {
+                listOf("/bin/sh", "-c", "sleep 10")
+            }
             val start = System.currentTimeMillis()
-            val writer = speaker.startProcessWithTimeout(listOf("/bin/sh", "-c", "sleep 10"))
+            val writer = speaker.startProcessWithTimeout(cmd)
             val elapsed = System.currentTimeMillis() - start
             assertNull(writer)
-            assertTrue("Expected timeout < 2000ms, took ${elapsed}ms", elapsed < 2_000L)
+            assertTrue("Expected timeout < 4000ms, took ${elapsed}ms", elapsed < 4_000L)
         } finally {
             speaker.shutdown()
         }

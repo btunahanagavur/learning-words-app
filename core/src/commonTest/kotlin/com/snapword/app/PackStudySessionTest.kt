@@ -232,6 +232,9 @@ class PackStudySessionTest {
             }
             assertTrue(controller.state.value.practiceMode)
             controller.choose(q.correctOption)
+            withTimeout(5_000L) {
+                controller.state.first { it.verdict != null }
+            }
             controller.next()
             withTimeout(5_000L) {
                 controller.state.first { it.completed >= 1 }
