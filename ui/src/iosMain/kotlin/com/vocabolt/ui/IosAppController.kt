@@ -896,8 +896,8 @@ class IosAppController : VocaIosHost {
                 PackLine(
                     word = it.word,
                     meaning = it.meaning,
-                    example = it.example,
-                    exampleMeaning = it.exampleMeaning
+                    example = it.exampleSource,
+                    exampleMeaning = it.exampleTarget
                 )
             }
             val newName = "$className — Zorlanılanlar"

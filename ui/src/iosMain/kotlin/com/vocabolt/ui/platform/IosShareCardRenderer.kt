@@ -206,8 +206,8 @@ object IosShareCardRenderer {
         centered: Boolean
     ) {
         val style = NSMutableParagraphStyle().apply {
-            alignment = if (centered) NSTextAlignmentCenter else NSTextAlignmentLeft
-            lineBreakMode = NSLineBreakByWordWrapping
+            setAlignment(if (centered) NSTextAlignmentCenter else NSTextAlignmentLeft)
+            setLineBreakMode(NSLineBreakByWordWrapping)
         }
         val attrs: Map<Any?, Any?> = mapOf(
             NSFontAttributeName to font,

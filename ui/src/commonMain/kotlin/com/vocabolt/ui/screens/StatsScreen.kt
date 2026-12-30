@@ -312,7 +312,7 @@ fun StatsScreen(
             dismissButton = { VbTextButton(text = s.actionCancel, onClick = { shareOpen = false }) },
             confirmButton = {
                 VbPrimaryButton(
-                    text = s.actionShare,
+                    text = s.shareAchievement,
                     onClick = {
                         shareOpen = false
                         host.shareAchievementCard(cardType, includeWords)
