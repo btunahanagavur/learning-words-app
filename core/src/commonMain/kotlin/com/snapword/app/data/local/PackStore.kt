@@ -2,6 +2,7 @@ package com.snapword.app.data.local
 
 import com.snapword.app.domain.Pack
 import com.snapword.app.domain.PackReview
+import com.snapword.app.domain.PackSyncMark
 import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.classroom.ClassResultRecord
 import kotlinx.coroutines.flow.Flow
@@ -12,6 +13,7 @@ interface PackStore {
     fun observePackWords(packId: Long): Flow<List<PackWord>>
     fun observeAllPackWords(): Flow<List<PackWord>>
     fun observePackReviewDays(): Flow<List<String>>
+    fun observePackDailyStats(): Flow<List<DailyReviewStat>> = flowOf(emptyList())
 
     suspend fun getPacksOnce(): List<Pack>
     suspend fun getPackById(id: Long): Pack?
@@ -34,6 +36,12 @@ interface PackStore {
     suspend fun getPackReviewsForPackOnce(packId: Long): List<PackReview>
     suspend fun countMatchingPackReview(packWordId: Long, reviewedAt: Long): Int
 
+    /** Eşitleme damgaları (v6). Desteklemeyen depo boş döner, eski davranış sürer. */
+    suspend fun getSyncMarksOnce(): List<PackSyncMark> = emptyList()
+    suspend fun putSyncMarks(marks: List<PackSyncMark>) = Unit
+
+    suspend fun deletePackReviewsForWord(packWordId: Long) = Unit
+    suspend fun updatePackDailyNew(packId: Long, dailyNew: Int) = Unit
     suspend fun updatePackExam(packId: Long, examDay: Long, examStartDay: Long) = Unit
     suspend fun countPackWordsIntroducedSince(packId: Long, since: Long): Int = 0
 

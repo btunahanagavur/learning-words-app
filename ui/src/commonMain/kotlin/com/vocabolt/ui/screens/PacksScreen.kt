@@ -71,6 +71,7 @@ import com.snapword.app.domain.classroom.ClassroomHelper
 import com.snapword.app.domain.classroom.QrEncoder
 import com.snapword.app.domain.study.ExamPlanner
 import com.snapword.app.platform.nowMillis
+import com.snapword.app.ui.screens.DailySessionController
 import com.vocabolt.ui.VocaIosHost
 import com.vocabolt.ui.components.VbBanner
 import com.vocabolt.ui.components.VbChoicePill
@@ -430,8 +431,8 @@ private fun PackDetailPane(
                         host.startPackSession(
                             packId = summary.pack.id,
                             packName = summary.pack.name,
-                            roundSize = 0,
-                            practiceMode = !hasWork
+                            roundSize = DailySessionController.WHOLE_PACK,
+                            practiceMode = true
                         )
                     }
                 )
@@ -460,7 +461,8 @@ private fun PackDetailPane(
                 unseen = summary.unseenCount,
                 today = todayEpoch,
                 examDay = summary.pack.examDay,
-                startDay = summary.pack.examStartDay.takeIf { it > 0L } ?: todayEpoch
+                startDay = summary.pack.examStartDay.takeIf { it > 0L } ?: todayEpoch,
+                chosenPerDay = summary.pack.dailyNew
             )
         } else null
         val examLoad = remember(examPlan, summary.unseenCount, summary.dueCount) {
@@ -552,6 +554,7 @@ private fun PackDetailPane(
                     if (summary.pack.examDay > 0L) ExamPlanner.formatIsoDate(summary.pack.examDay) else ""
                 )
             }
+            var dailyChoice by remember(summary.pack.id) { mutableStateOf(summary.pack.dailyNew) }
             var dateError by remember { mutableStateOf<String?>(null) }
             AlertDialog(
                 onDismissRequest = { customDateOpen = false },
@@ -576,6 +579,19 @@ private fun PackDetailPane(
                             )
                         )
                         dateError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.bad) }
+                        Text(s.packDailyTitle, style = MaterialTheme.typography.labelLarge, color = c.text)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            listOf(0, 5, 10, 15, 20, 30, 40).forEach { n ->
+                                VbChoicePill(
+                                    text = if (n == 0) s.packDailyAuto else n.toString(),
+                                    selected = dailyChoice == n,
+                                    onClick = { dailyChoice = n }
+                                )
+                            }
+                        }
                         Text(s.examOsymCheck, style = MaterialTheme.typography.bodySmall, color = c.dim)
                     }
                 },
@@ -589,6 +605,7 @@ private fun PackDetailPane(
                                 dateError = s.examInvalidDate
                             } else {
                                 host.setPackExamDate(summary.pack.id, parsed)
+                                host.setPackDailyNew(summary.pack.id, dailyChoice)
                                 customDateOpen = false
                             }
                         }
@@ -1285,7 +1302,7 @@ private fun QrPasteDialog(
         title = { Text(title, color = c.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(s.packsQrImportHint, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                Text("${s.packsQrImportHint}\n${s.qrPlainHint}", style = MaterialTheme.typography.bodySmall, color = c.dim)
                 OutlinedTextField(
                     value = raw,
                     onValueChange = { raw = it },

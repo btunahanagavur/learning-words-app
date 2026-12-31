@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.snapword.app.data.remote.GeminiTranslator
+import com.snapword.app.data.remote.PackCatalogClient
 import com.snapword.app.data.remote.PackCatalogIndex
 import com.snapword.app.domain.BackupManager
 import com.snapword.app.domain.Pack
@@ -69,6 +70,7 @@ import com.snapword.app.domain.readAtMost
 import com.snapword.app.domain.study.ExamPlanner
 import com.snapword.app.domain.study.ExamPreset
 import com.snapword.app.platform.nowMillis
+import com.snapword.app.ui.screens.DailySessionController
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.DesktopTab
 import com.vocabolt.desktop.ui.components.QrCodeBox
@@ -122,14 +124,14 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
     var pendingClassPack by remember { mutableStateOf<ClassPack?>(null) }
 
     fun handleIncomingQrPart(raw: String) {
-        val part = ClassQr.decodePart(raw.trim())
+        val part = ClassQr.decodePart(raw.trim()) ?: ClassQr.plainTextPart(raw.trim())
         if (part == null) {
-            appState.showToast("Geçersiz veya bozuk QR parçası.")
+            appState.showToast(s.packsQrInvalidPart)
             return
         }
         val existingFirst = qrParts.values.firstOrNull()
         if (existingFirst != null && (existingFirst.id != part.id || existingFirst.total != part.total)) {
-            appState.showToast("Bu parça başka bir sınıf paketine ait.")
+            appState.showToast(s.packsQrWrongPack)
             return
         }
         val next = qrParts + (part.index to part)
@@ -151,7 +153,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                 previewData = built
             }
         } else {
-            appState.showToast("Parça ${part.index}/${part.total} okundu (${next.size}/${part.total}).")
+            appState.showToast(s.packsQrPartRead.replace("{idx}", part.index.toString()).replace("{total}", part.total.toString()).replace("{have}", next.size.toString()))
         }
     }
 
@@ -161,7 +163,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
             catalogError = null
             runCatching { appState.packCatalog.fetchCatalog() }
                 .onSuccess { catalogIndex = it }
-                .onFailure { catalogError = it.message ?: "Paket listesi yüklenemedi." }
+                .onFailure { catalogError = it.message ?: s.packsCatalogFail }
             catalogLoading = false
         }
     }
@@ -210,11 +212,11 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                         }
                         is VocaboltFile.NotebookFile -> {
                             val (stats, safety) = appState.backupService.importNotebookBackup(parsed.backup)
-                            val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
+                            val note = if (safety != null) s.packsSafetyBackupNote else ""
                             val pCount = parsed.backup.packs.size
                             val pSuffix = if (pCount > 0) ", $pCount paket" else ""
-                            val truncSuffix = if (parsed.backup.truncatedFieldCount > 0) " (${parsed.backup.truncatedFieldCount} uzun alan kısaltıldı)" else ""
-                            appState.showToast("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$pSuffix$note$truncSuffix.")
+                            val truncSuffix = if (parsed.backup.truncatedFieldCount > 0) s.packsTruncatedNote.replace("{count}", parsed.backup.truncatedFieldCount.toString()) else ""
+                            appState.showToast(s.packsImportedSummary.replace("{added}", stats.added.toString()).replace("{updated}", stats.updated.toString()).replace("{extra}", pSuffix + note + truncSuffix))
                         }
                     }
                 } else {
@@ -222,7 +224,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     openPreview(guessedName, decoded, targetPackId = pasteTargetPackId, checkSplitter = true)
                 }
             }.onFailure {
-                appState.showToast(it.message ?: "Dosya açılamadı.")
+                appState.showToast(it.message ?: s.packsFileOpenErr)
             }
         }
     }
@@ -234,7 +236,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
         val built = withContext(Dispatchers.IO) {
             PackTextParser.buildPreview(lines) { appState.dictionary.lookup(it) }
         }
-        previewName = "Defter Seçimi"
+        previewName = s.packsNotebookSelection
         previewTargetPackId = null
         splitterSuggestion = null
         previewData = built
@@ -281,8 +283,10 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     qrPasteInput = ""
                     showQrImportDialog = true
                 })
-                Spacer(Modifier.width(8.dp))
-                VbButton(s.packsReadyDownload, primary = false, onClick = { showCatalogDialog = true })
+                if (PackCatalogClient.CATALOG_PUBLIC_KEY_HEX.isNotBlank()) {
+                    Spacer(Modifier.width(8.dp))
+                    VbButton(s.packsReadyDownload, primary = false, onClick = { showCatalogDialog = true })
+                }
                 Spacer(Modifier.width(8.dp))
                 VbButton("Paket ekle", primary = true, onClick = {
                     pasteTargetPackId = null
@@ -297,7 +301,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            "Kendi kelime listeni ekle, burada ayrı çalış.",
+                            s.packsEmpty,
                             style = MaterialTheme.typography.bodyLarge,
                             color = c.dim
                         )
@@ -307,7 +311,9 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                                 qrPasteInput = ""
                                 showQrImportDialog = true
                             })
-                            VbButton(s.packsReadyDownload, primary = false, onClick = { showCatalogDialog = true })
+                            if (PackCatalogClient.CATALOG_PUBLIC_KEY_HEX.isNotBlank()) {
+                                VbButton(s.packsReadyDownload, primary = false, onClick = { showCatalogDialog = true })
+                            }
                             VbButton("Paket ekle", primary = true, onClick = {
                                 pasteTargetPackId = null
                                 showAddChooser = true
@@ -385,7 +391,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 VbButton(
-                    text = "Dosya aç (.vocabolt, .json, .csv, .txt)",
+                    text = s.packsOpenFileTypes,
                     primary = true,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -394,7 +400,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     }
                 )
                 VbButton(
-                    text = "Metin yapıştır",
+                    text = s.packsPaste,
                     primary = false,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -409,9 +415,9 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
 
     if (showPasteModal) {
         VbDialog(
-            title = if (pasteTargetPackId == null) "Liste yapıştır" else "Pakete kelime yapıştır",
+            title = if (pasteTargetPackId == null) s.packsPasteTitle else s.packsPasteIntoTitle,
             onDismiss = { showPasteModal = false },
-            confirmText = "Önizle",
+            confirmText = s.actionPreview,
             onConfirm = {
                 val raw = pasteText
                 showPasteModal = false
@@ -421,7 +427,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
             }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("Örnek biçim (yalnızca kelime yazarsan anlamı sözlük doldurur):", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                Text(s.packsExampleFormatHint, style = MaterialTheme.typography.bodySmall, color = c.dim)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -444,7 +450,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                                     null
                                 )
                             }
-                            appState.showToast("Örnek biçim kopyalandı.")
+                            appState.showToast(s.packsExampleCopied)
                         })
                     }
                 }
@@ -461,7 +467,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
     val currentPreview = previewData
     if (currentPreview != null) {
         VbDialog(
-            title = if (previewTargetPackId == null) "Paket önizleme" else "Eklenecek kelimeler",
+            title = if (previewTargetPackId == null) s.packsPreviewTitle else s.packsPreviewAddTitle,
             onDismiss = {
                 if (!fillingGemini) {
                     previewData = null
@@ -481,11 +487,11 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     if (classPack != null && targetId == null) {
                         val newId = appState.packRepository.createClassPackFromQr(classPack.copy(name = name), items)
                         appState.selectedPackId = newId
-                        appState.showToast("\"$name\" sınıf paketi eklendi (${classPack.words.size} kelime).")
+                        appState.showToast(s.packsClassCreated.replace("{name}", name).replace("{count}", classPack.words.size.toString()))
                     } else if (targetId == null) {
                         val newId = appState.packRepository.createPackWithPreview(name, items)
                         appState.selectedPackId = newId
-                        appState.showToast("\"$name\" oluşturuldu (${items.size} kelime).")
+                        appState.showToast(s.packsCreatedToast.replace("{name}", name).replace("{count}", items.size.toString()))
                     } else {
                         val added = appState.packRepository.addWordsToPack(targetId, items)
                         appState.showToast("$added yeni kelime eklendi.")
@@ -498,14 +504,14 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     OutlinedTextField(
                         value = previewName,
                         onValueChange = { previewName = it },
-                        label = { Text("Paket adı") },
+                        label = { Text(s.packsNameLabel) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
                 val dupNote = if (currentPreview.duplicateCount > 0) ", ${currentPreview.duplicateCount} tekrar eden" else ""
                 Text(
-                    "${currentPreview.readyCount} hazır, ${currentPreview.missingCount} anlamı eksik$dupNote",
+                    s.packsPreviewCounts.replace("{ready}", currentPreview.readyCount.toString()).replace("{missing}", currentPreview.missingCount.toString()).replace("{dup}", dupNote),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = c.text
                 )
@@ -520,8 +526,8 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text("Bunlar ${sug.size} ayrı kelime mi?", style = MaterialTheme.typography.bodySmall, color = c.text, modifier = Modifier.weight(1f))
-                        VbTextButton("Evet, ayır", accent = true, onClick = {
+                        Text(s.packsSplitQuestion.replace("{count}", sug.size.toString()), style = MaterialTheme.typography.bodySmall, color = c.text, modifier = Modifier.weight(1f))
+                        VbTextButton(s.packsSplitYes, accent = true, onClick = {
                             splitterSuggestion = null
                             val lines = sug.map { PackLine(it, "") }
                             scope.launch {
@@ -530,7 +536,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                                 }
                             }
                         })
-                        VbTextButton("Kalsın", onClick = { splitterSuggestion = null })
+                        VbTextButton(s.actionKeep, onClick = { splitterSuggestion = null })
                     }
                 }
                 if (currentPreview.missingCount > 0) {
@@ -547,7 +553,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                                         val missingWords = allMissing.filter { SensitiveText.find(it) == null }
                                         val skipped = allMissing.size - missingWords.size
                                         if (skipped > 0) {
-                                            appState.showToast("$skipped hassas görünümlü kelime çevrimiçi gönderilmedi.")
+                                            appState.showToast(s.packsSensitiveSkipped.replace("{count}", skipped.toString()))
                                         }
                                         if (missingWords.isEmpty()) emptyMap()
                                         else GeminiTranslator.translateBatch(missingWords, appState.prefs.getApiKey(), appState.prefs.getModel())
@@ -569,14 +575,14 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                                             missingCount = missing
                                         )
                                     }.onFailure {
-                                        appState.showToast(it.message ?: "Gemini doldurulamadı.")
+                                        appState.showToast(it.message ?: s.packsGeminiFail)
                                     }
                                     fillingGemini = false
                                 }
                             }
                         )
                     } else {
-                        VbTextButton("Gemini anahtarı ekle", accent = true, onClick = {
+                        VbTextButton(s.actionAddGeminiKey, accent = true, onClick = {
                             previewData = null
                             appState.selectedTab = DesktopTab.SETTINGS
                         })
@@ -606,25 +612,25 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
     if (dup != null) {
         val (existingPack, incoming) = dup
         VbDialog(
-            title = "Aynı paket zaten var",
+            title = s.packsDuplicateTitle,
             onDismiss = { duplicateDialog = null },
-            confirmText = "Güncelle",
+            confirmText = s.packsDuplicateUpdate,
             onConfirm = {
                 duplicateDialog = null
-                appState.launchAction("Güncelleme başarısız.") {
+                appState.launchAction(s.packsUpdateFail) {
                     val (added, updated) = appState.packRepository.updatePackPreservingProgress(existingPack.id, incoming.words)
                     appState.selectedPackId = existingPack.id
-                    appState.showToast("Güncellendi: $added yeni, $updated tamamlanan (ilerleme korundu).")
+                    appState.showToast(s.packsUpdatedToast.replace("{added}", added.toString()).replace("{updated}", updated.toString()))
                 }
             }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "\"${existingPack.name}\" paketi zaten mevcut. İlerlemeyi koruyarak güncellemek mi, ayrı paket olarak eklemek mi istersin?",
+                    s.packsDuplicateBody.replace("{name}", existingPack.name),
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.dim
                 )
-                VbButton("Ayrı paket olarak ekle", primary = false, onClick = {
+                VbButton(s.packsDuplicateSeparate, primary = false, onClick = {
                     duplicateDialog = null
                     scope.launch {
                         val built = withContext(Dispatchers.IO) {
@@ -661,7 +667,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     catalogIndex != null -> {
                         val items = catalogIndex?.packs.orEmpty()
                         if (items.isEmpty()) {
-                            Text("Listede henüz hazır paket yok.", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                            Text(s.packsCatalogEmpty, style = MaterialTheme.typography.bodyMedium, color = c.dim)
                         } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
@@ -699,7 +705,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                                                             if (existing != null) {
                                                                 val (added, updated) = appState.packRepository.updatePackPreservingProgress(existing.id, lines)
                                                                 appState.selectedPackId = existing.id
-                                                                "Güncellendi: $added yeni, $updated tamamlanan (ilerleme korundu)."
+                                                                s.packsUpdatedToast.replace("{added}", added.toString()).replace("{updated}", updated.toString())
                                                             } else {
                                                                 val built = withContext(Dispatchers.IO) {
                                                                     PackTextParser.buildPreview(lines) { appState.dictionary.lookup(it) }
@@ -750,14 +756,14 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 if (firstPart != null) {
                     Text(
-                        "${firstPart.name}: ${qrParts.size} / $totalParts parça okundu" +
+                        s.packsQrProgress.replace("{name}", firstPart.name).replace("{have}", qrParts.size.toString()).replace("{total}", totalParts.toString()) +
                             if (missingIndices.isNotEmpty()) " (Eksik: ${missingIndices.joinToString(", ")})" else "",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = c.accentText
                     )
                 } else {
                     Text(
-                        s.packsQrImportHint,
+                        "${s.packsQrImportHint}\n${s.qrPlainHint}",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim
                     )
@@ -771,14 +777,14 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                             scope.launch {
                                 val decoded = withContext(Dispatchers.IO) { decodeQrFromFile(file) }
                                 if (decoded != null) handleIncomingQrPart(decoded)
-                                else appState.showToast("Resimde geçerli bir QR kodu bulunamadı.")
+                                else appState.showToast(s.packsQrNotFound)
                             }
                         }
                     })
                     VbButton(s.classScanClipboard, primary = false, onClick = {
                         val decoded = decodeQrFromClipboard()
                         if (decoded != null) handleIncomingQrPart(decoded)
-                        else appState.showToast("Panoda geçerli bir QR resmi veya metni yok.")
+                        else appState.showToast(s.packsQrClipEmpty)
                     })
                 }
                 OutlinedTextField(
@@ -790,7 +796,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 VbButton(
-                    text = "Parçayı ekle",
+                    text = s.packsQrAddPart,
                     primary = false,
                     enabled = qrPasteInput.isNotBlank(),
                     onClick = {
@@ -807,6 +813,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
 @Composable
 private fun DesktopPreviewRow(item: PackPreviewItem, onRemove: () -> Unit) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -820,8 +827,8 @@ private fun DesktopPreviewRow(item: PackPreviewItem, onRemove: () -> Unit) {
             Text(
                 when {
                     item.meaning.isNotBlank() -> item.meaning
-                    item.suspectJoined -> "Bitişik yazılmış olabilir"
-                    else -> "Anlam yok"
+                    item.suspectJoined -> s.packsSuspectJoined
+                    else -> s.packsMissingMeaning
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (item.meaning.isNotBlank()) c.dim else c.bad,
@@ -829,7 +836,7 @@ private fun DesktopPreviewRow(item: PackPreviewItem, onRemove: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
         }
-        VbTextButton("Çıkar", onClick = onRemove)
+        VbTextButton(s.actionRemove, onClick = onRemove)
     }
 }
 
@@ -857,11 +864,11 @@ private fun DesktopPackSummaryCard(summary: PackSummary, onClick: () -> Unit) {
                 modifier = Modifier.weight(1f)
             )
             if (summary.dueCount > 0) {
-                Text("${summary.dueCount} hazır", style = MaterialTheme.typography.labelMedium, color = c.accentText)
+                Text(s.packsDueReady.replace("{count}", summary.dueCount.toString()), style = MaterialTheme.typography.labelMedium, color = c.accentText)
             }
         }
         Text(
-            "${summary.totalCount} kelime, ${summary.studiedCount} çalışıldı, ${summary.learnedCount} öğrenildi",
+            s.packsCardSummary.replace("{total}", summary.totalCount.toString()).replace("{studied}", summary.studiedCount.toString()).replace("{learned}", summary.learnedCount.toString()),
             style = MaterialTheme.typography.bodySmall,
             color = c.dim
         )
@@ -962,7 +969,7 @@ private fun DesktopPackDetail(
             )
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(VbIcons.MoreHoriz, contentDescription = "Menü", tint = c.text)
+                    Icon(VbIcons.MoreHoriz, contentDescription = s.actionMenu, tint = c.text)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(text = { Text(if (plan == null) s.examSetDate else s.examChangeDate) }, onClick = {
@@ -978,12 +985,12 @@ private fun DesktopPackDetail(
                         DropdownMenuItem(text = { Text(s.classMakeClassPack) }, onClick = {
                             menuOpen = false
                             if (words.size > ClassQr.MAX_WORDS || words.isEmpty()) {
-                                appState.showToast(if (words.isEmpty()) "Pakette henüz kelime yok." else s.classTooManyWords)
+                                appState.showToast(if (words.isEmpty()) s.packsDetailEmpty else s.classTooManyWords)
                             } else {
                                 scope.launch {
                                     runCatching { appState.packRepository.enableClassModeOnPack(summary.pack.id) }
                                         .onSuccess { packQrIndex = 0; packQrDialogOpen = true }
-                                        .onFailure { appState.showToast(it.message ?: "Sınıf paketi oluşturulamadı.") }
+                                        .onFailure { appState.showToast(it.message ?: s.packsClassCreateErr) }
                                 }
                             }
                         })
@@ -1054,7 +1061,7 @@ private fun DesktopPackDetail(
                 }
                 if (teacherMode) {
                     Text(
-                        "${s.classReportTitle}: ${report.students} öğrenci · ortalama %${report.averagePercent}",
+                        s.packsClassReportLine.replace("{title}", s.classReportTitle).replace("{students}", report.students.toString()).replace("{avg}", report.averagePercent.toString()),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = c.text
                     )
@@ -1082,7 +1089,7 @@ private fun DesktopPackDetail(
                                     }
                                     val newId = appState.packRepository.createPackWithPreview("${summary.pack.name} — Zor kelimeler", items)
                                     appState.selectedPackId = newId
-                                    appState.showToast("Zor kelimelerden yeni paket oluşturuldu (${items.size}).")
+                                    appState.showToast(s.packsHardPackCreated.replace("{count}", items.size.toString()))
                                 }
                             }
                         })
@@ -1135,7 +1142,7 @@ private fun DesktopPackDetail(
                     trackColor = c.line
                 )
                 Text(
-                    "${summary.studiedCount}/${summary.totalCount} çalışıldı · ${summary.learnedCount} öğrenildi",
+                    s.packsDetailSummary.replace("{studied}", summary.studiedCount.toString()).replace("{total}", summary.totalCount.toString()).replace("{learned}", summary.learnedCount.toString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.dim
                 )
@@ -1160,7 +1167,7 @@ private fun DesktopPackDetail(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "${summary.studiedCount}/${summary.totalCount} çalışıldı · ${summary.learnedCount} öğrenildi",
+                    s.packsDetailSummary.replace("{studied}", summary.studiedCount.toString()).replace("{total}", summary.totalCount.toString()).replace("{learned}", summary.learnedCount.toString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.dim
                 )
@@ -1186,13 +1193,13 @@ private fun DesktopPackDetail(
                     appState.startPackSession(summary.pack.id, summary.pack.name, roundSize, practiceMode = false)
                 })
             } else if (words.isNotEmpty()) {
-                VbButton("Yine de çalış", primary = false, onClick = {
+                VbButton(s.actionPracticeAnyway, primary = false, onClick = {
                     appState.startPackSession(summary.pack.id, summary.pack.name, roundSize, practiceMode = true)
                 })
             }
             if (words.isNotEmpty()) {
                 VbButton(s.packsStudyAll, primary = false, onClick = {
-                    appState.startPackSession(summary.pack.id, summary.pack.name, roundSize = 0, practiceMode = !hasDueOrNew)
+                    appState.startPackSession(summary.pack.id, summary.pack.name, roundSize = DailySessionController.WHOLE_PACK, practiceMode = true)
                 })
             }
             if (words.size in 1..ClassQr.MAX_WORDS) {
@@ -1225,7 +1232,7 @@ private fun DesktopPackDetail(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("${selectedIds.size} seçili", color = c.text, style = MaterialTheme.typography.labelLarge)
+                Text(s.packsSelectedCount.replace("{count}", selectedIds.size.toString()), color = c.text, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.weight(1f))
                 VbButton("Deftere ekle", primary = true, onClick = {
                     val picked = words.filter { it.id in selectedIds }
@@ -1285,12 +1292,12 @@ private fun DesktopPackDetail(
 
     if (renameOpen) {
         VbDialog(
-            title = "Paketi yeniden adlandır",
+            title = s.packsRenameTitle,
             onDismiss = { renameOpen = false },
             confirmText = "Kaydet",
             onConfirm = {
                 renameOpen = false
-                appState.launchAction("Yeniden adlandırılamadı.") {
+                appState.launchAction(s.packsRenameErr) {
                     appState.packRepository.renamePack(summary.pack.id, renameInput)
                 }
             }
@@ -1306,19 +1313,19 @@ private fun DesktopPackDetail(
 
     if (resetConfirm) {
         VbDialog(
-            title = "İlerlemeyi sıfırla",
+            title = s.packsReset,
             onDismiss = { resetConfirm = false },
-            confirmText = "Sıfırla",
+            confirmText = s.actionReset,
             destructive = true,
             onConfirm = {
                 resetConfirm = false
-                appState.launchAction("Sıfırlanamadı.") {
+                appState.launchAction(s.packsResetErr) {
                     appState.packRepository.resetProgress(summary.pack.id)
-                    appState.showToast("Paket ilerlemesi sıfırlandı.")
+                    appState.showToast(s.packsResetDone)
                 }
             }
         ) {
-            Text("Bu paketteki kelimeler silinmez; yalnızca tekrar ilerlemesi ve geçmişi sıfırlanır.", color = c.dim)
+            Text(s.packsResetBody, color = c.dim)
         }
     }
 
@@ -1337,15 +1344,16 @@ private fun DesktopPackDetail(
                 }
             }
         ) {
-            Text("\"${summary.pack.name}\" paketi kalıcı olarak silinecek. Defterindeki kelimeler etkilenmez.", color = c.dim)
+            Text(s.packsDeleteBody.replace("{name}", summary.pack.name), color = c.dim)
         }
     }
 
     if (examDialogOpen) {
+        var dailyChoice by remember(summary.pack.id) { mutableStateOf(summary.pack.dailyNew) }
         val parsedDay = ExamPlanner.parseIsoDateEpochDay(dateInput)
         val validDay = parsedDay != null && parsedDay > todayDay
         val previewPlan = if (validDay) {
-            ExamPlanner.plan(summary.unseenCount, todayDay, parsedDay!!)
+            ExamPlanner.plan(summary.unseenCount, todayDay, parsedDay!!, chosenPerDay = dailyChoice)
         } else null
         val load = if (previewPlan != null) {
             ExamPlanner.estimateLoad(summary.unseenCount, summary.dueReviewsCount, previewPlan, avgSecPerAnswer)
@@ -1367,9 +1375,10 @@ private fun DesktopPackDetail(
                 }
                 val chosenDay = parsedDay!!
                 examDialogOpen = false
-                appState.launchAction("Sınav tarihi kaydedilemedi.") {
+                appState.launchAction(s.packsExamSaveErr) {
                     appState.packRepository.setPackExamDate(summary.pack.id, chosenDay)
-                    appState.showToast("Sınav tarihi kaydedildi.")
+                    appState.packRepository.setPackDailyNew(summary.pack.id, dailyChoice)
+                    appState.showToast(s.packsExamSaved)
                 }
             }
         ) {
@@ -1421,6 +1430,19 @@ private fun DesktopPackDetail(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text(s.packDailyTitle, style = MaterialTheme.typography.labelLarge, color = c.text)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(0, 5, 10, 15, 20, 30, 40).forEach { n ->
+                        VbChoicePill(
+                            text = if (n == 0) s.packDailyAuto else n.toString(),
+                            selected = dailyChoice == n,
+                            onClick = { dailyChoice = n }
+                        )
+                    }
+                }
                 if (validDay && load != null) {
                     val previewText = s.examLoadPreview
                         .replace("{new}", load.newPerDay.toString())
@@ -1474,7 +1496,7 @@ private fun DesktopPackDetail(
             ) {
                 QrCodeBox(matrix = matrix, modifier = Modifier.fillMaxWidth(0.72f))
                 Text(
-                    "Parça ${safeIdx + 1} / ${parts.size} · ${orderedPairs.size} kelime · ${currentText.encodeToByteArray().size} bayt",
+                    s.packsQrMeta.replace("{idx}", (safeIdx + 1).toString()).replace("{total}", parts.size.toString()).replace("{words}", orderedPairs.size.toString()).replace("{bytes}", currentText.encodeToByteArray().size.toString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.dim
                 )
@@ -1482,7 +1504,7 @@ private fun DesktopPackDetail(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    VbButton("Önceki", primary = false, enabled = safeIdx > 0, onClick = { packQrIndex = safeIdx - 1 })
+                    VbButton(s.actionPrevious, primary = false, enabled = safeIdx > 0, onClick = { packQrIndex = safeIdx - 1 })
                     VbButton("Sonraki", primary = true, enabled = safeIdx < parts.lastIndex, onClick = { packQrIndex = safeIdx + 1 })
                     VbButton("PNG kaydet", primary = false, onClick = {
                         val safe = summary.pack.name.replace(Regex("[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ_-]"), "_").ifBlank { "sinif" }
@@ -1500,7 +1522,7 @@ private fun DesktopPackDetail(
                         runCatching {
                             Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(currentText), null)
                         }
-                        appState.showToast("QR metni kopyalandı.")
+                        appState.showToast(s.packsQrCopied)
                     })
                 }
             }
@@ -1538,11 +1560,7 @@ private fun DesktopPackDetail(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Paylaşılacak bilgiler (ad gönderilmez):\n" +
-                        "Sıra no: ${cleanNum.ifEmpty { "-" }}\n" +
-                        "Çalışılan: ${result.studied} / ${orderedWords.size} · Öğrenilen: ${result.learned}\n" +
-                        "Doğru: ${result.correct} · Yanlış: ${result.wrong}\n" +
-                        "Zor kelimeler: ${if (hardNames.isEmpty()) "yok" else hardNames.joinToString(", ")}",
+                    s.packsResultShareBody.replace("{num}", cleanNum.ifEmpty { "-" }).replace("{studied}", result.studied.toString()).replace("{total}", orderedWords.size.toString()).replace("{learned}", result.learned.toString()).replace("{correct}", result.correct.toString()).replace("{wrong}", result.wrong.toString()) + "${s.classHardestWords}: ${if (hardNames.isEmpty()) "-" else hardNames.joinToString(", ")}",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.text,
                     modifier = Modifier.fillMaxWidth()
@@ -1557,7 +1575,7 @@ private fun DesktopPackDetail(
                                     runCatching {
                                         val png = withContext(Dispatchers.Default) { qrMatrixToPng(matrix, modulePx = 8) }
                                         withContext(Dispatchers.IO) { target.writeBytes(png) }
-                                    }.onSuccess { appState.showToast("Sonuç QR kaydedildi.") }
+                                    }.onSuccess { appState.showToast(s.packsQrSaved) }
                                 }
                             }
                         })
@@ -1565,7 +1583,7 @@ private fun DesktopPackDetail(
                             runCatching {
                                 Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(resultText), null)
                             }
-                            appState.showToast("Sonuç metni kopyalandı.")
+                            appState.showToast(s.packsResultCopied)
                         })
                     }
                 }
@@ -1582,7 +1600,7 @@ private fun DesktopPackDetail(
                 lastCollectedLabel = msg
                 appState.showToast(msg)
             } else {
-                appState.showToast("Geçersiz veya bu sınıfa ait olmayan sonuç QR'ı.")
+                appState.showToast(s.packsQrInvalidResult)
             }
         }
         VbDialog(
@@ -1592,7 +1610,7 @@ private fun DesktopPackDetail(
             onConfirm = { collectResultsDialogOpen = false }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("Okutulan sonuç sayısı: ${classResults.size}", style = MaterialTheme.typography.bodyMedium, color = c.text)
+                Text(s.packsResultsScannedCount.replace("{count}", classResults.size.toString()), style = MaterialTheme.typography.bodyMedium, color = c.text)
                 lastCollectedLabel?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = c.accentText)
                 }
@@ -1606,14 +1624,14 @@ private fun DesktopPackDetail(
                             scope.launch {
                                 val decoded = withContext(Dispatchers.IO) { decodeQrFromFile(file) }
                                 if (decoded != null) handleResultRaw(decoded)
-                                else appState.showToast("Resimde geçerli bir QR kodu bulunamadı.")
+                                else appState.showToast(s.packsQrNotFound)
                             }
                         }
                     })
                     VbButton(s.classScanClipboard, primary = false, onClick = {
                         val decoded = decodeQrFromClipboard()
                         if (decoded != null) scope.launch { handleResultRaw(decoded) }
-                        else appState.showToast("Panoda geçerli bir sonuç QR resmi veya metni yok.")
+                        else appState.showToast(s.packsQrResultClipEmpty)
                     })
                 }
                 OutlinedTextField(
@@ -1639,8 +1657,10 @@ private fun DesktopPackDetail(
     }
 }
 
-private fun pickOpenPackFile(): File? {
-    val dialog = FileDialog(null as Frame?, "Dosya aç (.vocabolt, .json, .csv, .txt)", FileDialog.LOAD)
+private fun pickOpenPackFile(
+    title: String = com.snapword.app.i18n.stringsFor(com.snapword.app.domain.AppLanguage.SYSTEM).packsOpenFileTypes
+): File? {
+    val dialog = FileDialog(null as Frame?, title, FileDialog.LOAD)
     dialog.isVisible = true
     val dir = dialog.directory ?: return null
     val name = dialog.file ?: return null

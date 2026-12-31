@@ -78,6 +78,7 @@ import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.components.VbChoicePill
 import com.vocabolt.desktop.ui.components.VbSearchField
 import com.vocabolt.desktop.ui.components.VbTextButton
+import com.vocabolt.desktop.ui.components.boltReveal
 import com.vocabolt.desktop.ui.theme.IpaFontFamily
 import com.vocabolt.desktop.ui.theme.VocaTheme
 import java.awt.event.WindowEvent
@@ -230,7 +231,8 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             },
             onConfirmSensitive = { appState.lookupController.confirmSensitiveLookup() },
             onDeclineSensitive = { appState.lookupController.declineSensitiveLookup() },
-            onDismiss = { appState.dismissPopup() }
+            onDismiss = { appState.dismissPopup() },
+            openedAt = appState.popupOpenedAtMs
         )
     }
 }
@@ -261,7 +263,8 @@ private fun PopupContent(
     onOpenSettings: () -> Unit,
     onConfirmSensitive: () -> Unit,
     onDeclineSensitive: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    openedAt: Long = 0L
 ) {
     val c = VocaTheme.colors
     val s = VocaTheme.strings
@@ -277,7 +280,10 @@ private fun PopupContent(
     }
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(c.panel)
+            .boltReveal(openedAt),
         color = c.panel,
         border = BorderStroke(1.dp, c.line)
     ) {

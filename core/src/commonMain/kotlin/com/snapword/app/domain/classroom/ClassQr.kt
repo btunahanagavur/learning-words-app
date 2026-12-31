@@ -1,5 +1,7 @@
 package com.snapword.app.domain.classroom
 
+import com.snapword.app.domain.PackTextParser
+
 /**
  * Öğretmen paketi ve öğrenci sonucu için QR metinleri. Sunucu yoktur.
  * Paket:  VBP1|kimlik|parça|toplam|ad\nkelime\tanlam\n...
@@ -48,6 +50,20 @@ object ClassQr {
         if (total !in 1..MAX_WORDS || index !in 1..total || !h[1].matches(ID)) return null
         val words = lines.drop(1).map { l -> val c = l.split('\t'); if (c.size != 2 || c[0].isEmpty()) return null; clean(c[0], 120) to clean(c[1], 200) }
         return if (words.isEmpty()) null else PackPart(h[1], index, total, clean(h[4], 60), words)
+    }
+
+    /**
+     * Başka bir QR oluşturucuyla yapılmış düz metin: her satırda "kelime = anlam".
+     * Bağlantı, tek sözcük veya anlamı olmayan satır içeren metin paket sayılmaz.
+     */
+    fun plainTextPart(text: String): PackPart? {
+        if (text.length > MAX_TEXT || "://" in text || text.startsWith("VB")) return null
+        val lines = text.lines().filter { it.isNotBlank() }
+        if (lines.isEmpty() || lines.any { '=' !in it && '\t' !in it }) return null
+        val words = runCatching { PackTextParser.parse(text) }.getOrNull().orEmpty()
+            .map { clean(it.word, 120) to clean(it.meaning, 200) }
+        if (words.isEmpty() || words.size > MAX_WORDS || words.any { it.first.isEmpty() || it.second.isEmpty() }) return null
+        return PackPart(packId(words), 1, 1, "QR paketi", words)
     }
 
     /** Bütün parçalar gelince paketi kurar. Kimlik kelimelerden hesaplandığı için bozuk veya karışık parça kabul edilmez. */

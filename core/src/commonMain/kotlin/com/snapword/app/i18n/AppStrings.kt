@@ -316,6 +316,468 @@ interface AppStrings {
     val packsQrImportHint: String
     val settingsBrowserBridge: String
     val settingsBrowserBridgeDesc: String
+    val settingsSelectionBolt: String
+    val settingsSelectionBoltSub: String
+    val restoredTitle: String
+    val restoredInfo: String
+    val restoredKeep: String
+    val restoredErase: String
+    val packDailyTitle: String
+    val packDailyAuto: String
+    val packStudyAllHint: String
+    val wipeTitle: String
+    val wipeInfo: String
+    val wipeWarning: String
+    val wipeConfirm: String
+    val qrPlainHint: String
+    val duelPlayer1: String
+    val duelPlayer2: String
+    val duelWinnerIcon: String
+    val unitSec: String
+    val actionTranslateSelection: String
+    val homeClipboardReady: String
+    val homeClipboardAlways: String
+    val homeClipboardAction: String
+    val actionAddShort: String
+    val actionHide: String
+    val actionNo: String
+    val actionQueueAll: String
+    val actionRestart: String
+    val actionGoBack: String
+    val actionReturnToday: String
+    val actionStop: String
+    val actionListen: String
+    val actionSpeak: String
+    val actionExit: String
+    val actionPreviousArrow: String
+    val actionNextArrow: String
+    val actionBackArrow: String
+    val actionRepeat: String
+    val homePausedPrompt: String
+    val homeQueuedWords: String
+    val homeEmptyNotebook: String
+    val homeEmptyDesktop: String
+    val homeAllDone: String
+    val homeFirstRoundEta: String
+    val homeRoundEta: String
+    val homeMasteryLabel: String
+    val homePickWords: String
+    val homeAddFirstWord: String
+    val homeAddWordsToNotebook: String
+    val homeMetricWords: String
+    val homeMetricLearned: String
+    val homeMetricStreak: String
+    val homeCardsTitle: String
+    val homeCardsQueued: String
+    val homeCardsFree: String
+    val homeQuizTitle: String
+    val homeQuizSub: String
+    val homeStoryTitle: String
+    val homeStorySub: String
+    val homeAudioShort: String
+    val homeDuelSub: String
+    val homeManualAdd: String
+    val homeManualAddSub: String
+    val homeSavedWords: String
+    val homeOfflineBanner: String
+    val homeDesktopHints: String
+    val homeRequeueError: String
+    val homeRequeuedToast: String
+    val sessionQNewMeaning: String
+    val sessionQMeaning: String
+    val sessionQWord: String
+    val sessionQClozeChoice: String
+    val sessionQTypeCloze: String
+    val sessionQTypeWord: String
+    val sessionQSelf: String
+    val sessionMeaningHint: String
+    val sessionLetterHint: String
+    val sessionTypePlaceholder: String
+    val sessionCheck: String
+    val sessionHintF1: String
+    val sessionRevealSpace: String
+    val sessionSelfNo: String
+    val sessionSelfYes: String
+    val sessionDontKnow: String
+    val sessionAlreadyKnow: String
+    val sessionCorrectBanner: String
+    val sessionTypoBanner: String
+    val sessionWrongBanner: String
+    val sessionAcceptAnyway: String
+    val sessionContinueEnter: String
+    val sessionEmptyTitle: String
+    val sessionDoneTitle: String
+    val sessionDoneSummary: String
+    val sessionBadgeLevel: String
+    val sessionStruggledPrefix: String
+    val sessionContinueRemaining: String
+    val duelQrNotFound: String
+    val duelNameLabel: String
+    val duelSourceLabel: String
+    val duelStartBtn: String
+    val duelNotebookTitle: String
+    val duelDictPrefix: String
+    val duelPackTitle: String
+    val duelMinWords: String
+    val duelCodeHint: String
+    val duelBeginBtn: String
+    val duelInvalidCode: String
+    val duelCorrectCount: String
+    val duelNextQ: String
+    val duelSeeResult: String
+    val duelResultSummary: String
+    val duelSharePrompt: String
+    val duelSendToCreator: String
+    val duelCopyCode: String
+    val duelCodeCopied: String
+    val duelNewBtn: String
+    val duelOppCodeHint: String
+    val duelScanResultQr: String
+    val duelReadResultQr: String
+    val duelReadQrImage: String
+    val duelNoClipCode: String
+    val duelNoClipResult: String
+    val duelQrReadFail: String
+    val duelCompareBtn: String
+    val duelInvalidResult: String
+    val duelQProgress: String
+    val duelFileImages: String
+    val duelFilePng: String
+    val audioSource: String
+    val audioNotebook: String
+    val audioPackFallback: String
+    val audioDuration: String
+    val audioMinShort: String
+    val audioThinkPause: String
+    val audioRepeatWord: String
+    val audioIncludeExample: String
+    val audioFinishedSub: String
+    val audioPhaseWord: String
+    val audioPhaseThink: String
+    val audioPhaseMeaning: String
+    val audioPhaseExample: String
+    val audioPhaseNext: String
+    val audioPhasePaused: String
+    val audioCardsCount: String
+    val audioCardsLeft: String
+    val statsTitle: String
+    val statsDailyStreak: String
+    val statsDaysValue: String
+    val statsLearned: String
+    val statsAccuracy: String
+    val statsTotalReviews: String
+    val statsBestHourDetail: String
+    val statsBestHourBasis: String
+    val statsReminderSet: String
+    val statsLast7Days: String
+    val statsMonthCompare: String
+    val statsMostLooked: String
+    val statsMostLookedEmpty: String
+    val statsHardest: String
+    val statsHardestEmpty: String
+    val statsWrongBadge: String
+    val statsCopyImgFail: String
+    val statsNoData: String
+    val dayMon: String
+    val dayTue: String
+    val dayWed: String
+    val dayThu: String
+    val dayFri: String
+    val daySat: String
+    val daySun: String
+    val storyTitle: String
+    val storySourceLabel: String
+    val storySourceDue: String
+    val storySourceRecent: String
+    val storySourceHardest: String
+    val storySourceRandom: String
+    val storyCefrLabel: String
+    val storyGenreLabel: String
+    val storyGenerate: String
+    val storyGenerating: String
+    val storyShowTr: String
+    val storyWordsHint: String
+    val storyMinWordsErr: String
+    val storyOnlineErr: String
+    val storySensitiveErr: String
+    val storyFailErr: String
+    val sessionContextSentence: String
+    val sessionYourAnswer: String
+    val sessionVerdictCorrect: String
+    val sessionVerdictTypo: String
+    val sessionVerdictWrong: String
+    val sessionYouWrote: String
+    val sessionSurfaceForm: String
+    val sessionMyAnswerCorrect: String
+    val sessionContinue: String
+    val sessionShowAnswer: String
+    val sessionHint: String
+    val sessionEmptyHint: String
+    val sessionDoneDetail: String
+    val sessionDoneNew: String
+    val cardsUndoLast: String
+    val cardsPreparing: String
+    val cardsEmpty: String
+    val cardsDone: String
+    val cardsDoneSub: String
+    val cardsNoneDue: String
+    val cardsBackHome: String
+    val cardsTapFlip: String
+    val cardsContextPrefix: String
+    val cardsPracticePass: String
+    val cardsPracticeGreat: String
+    val quizPreparing: String
+    val quizNeed4: String
+    val quizDone: String
+    val quizScoreSub: String
+    val quizTypeLabel: String
+    val quizHintPrefix: String
+    val quizLetterHint: String
+    val quizCorrectWord: String
+    val quizWrongWord: String
+    val quizNextQ: String
+    val examQCount: String
+    val examIncludeTraps: String
+    val examTimedOut: String
+    val examResultLine: String
+    val examElapsed: String
+    val examWrongBlank: String
+    val examMin4Words: String
+    val actionDismissShort: String
+    val actionMenu: String
+    val actionPreview: String
+    val actionPrevious: String
+    val actionReset: String
+    val actionRemove: String
+    val actionKeep: String
+    val packsQrInvalidPart: String
+    val packsQrWrongPack: String
+    val packsQrPartRead: String
+    val packsQrMissingSuffix: String
+    val packsQrProgress: String
+    val packsQrNotFound: String
+    val packsQrClipEmpty: String
+    val packsQrResultClipEmpty: String
+    val packsQrAddPart: String
+    val packsQrInvalidResult: String
+    val packsQrMeta: String
+    val packsQrCopied: String
+    val packsQrSaved: String
+    val packsCatalogFail: String
+    val packsCatalogEmpty: String
+    val packsOpenFileTypes: String
+    val packsFileOpenErr: String
+    val packsFileReadErr: String
+    val packsShareChooser: String
+    val packsShareErr: String
+    val packsNotebookSelection: String
+    val packsPasteTitle: String
+    val packsPasteIntoTitle: String
+    val packsExampleFormatHint: String
+    val packsExampleCopied: String
+    val packsPreviewTitle: String
+    val packsPreviewAddTitle: String
+    val packsNameLabel: String
+    val packsPreviewCounts: String
+    val packsLimitTruncated: String
+    val packsSplitQuestion: String
+    val packsSplitYes: String
+    val packsSensitiveSkipped: String
+    val packsGeminiFail: String
+    val packsUpdateFail: String
+    val packsUpdatedToast: String
+    val packsDuplicateBody: String
+    val packsClassCreated: String
+    val packsCreatedToast: String
+    val packsDueReady: String
+    val packsCardSummary: String
+    val packsDetailSummary: String
+    val packsDetailEmpty: String
+    val packsClassCreateErr: String
+    val packsClassReportLine: String
+    val packsHardPackCreated: String
+    val packsSelectedCount: String
+    val packsRenameTitle: String
+    val packsRenameErr: String
+    val packsResetErr: String
+    val packsResetDone: String
+    val packsResetBody: String
+    val packsDeleteTitle: String
+    val packsDeleteErr: String
+    val packsDeleteDone: String
+    val packsDeleteBody: String
+    val packsExamSaveErr: String
+    val packsExamSaved: String
+    val packsResultShareBody: String
+    val packsResultCopied: String
+    val packsResultsScannedCount: String
+    val packsImportedSummary: String
+    val packsSafetyBackupNote: String
+    val packsTruncatedNote: String
+    val packsOnlineDisabled: String
+    val actionMore: String
+    val actionMoreActions: String
+    val actionEdit: String
+    val actionSort: String
+    val actionShow: String
+    val actionImport: String
+    val actionLearnedMark: String
+    val actionDontReview: String
+    val actionRefreshOnline: String
+    val actionDeleteLog: String
+    val libSelectedCount: String
+    val libSelectedInView: String
+    val libSelectAll: String
+    val libDeselectList: String
+    val libAllTags: String
+    val libPickBannerAndroid: String
+    val libPickBannerDesktop: String
+    val libNoMatch: String
+    val libEmptyView: String
+    val libShowingCount: String
+    val libSortTitle: String
+    val libDeleteUndoHint: String
+    val libSelectWordHint: String
+    val libUpdateErr: String
+    val libLearnedToast: String
+    val libPausedToast: String
+    val libEnableOnlineGemini: String
+    val libFillMissingErr: String
+    val libWordsAddedToast: String
+    val libNoWordsToAdd: String
+    val libRemoveEntryErr: String
+    val libFillFieldsErr: String
+    val libFillFieldsDone: String
+    val libWordMeaningReq: String
+    val libWordUpdateErr: String
+    val libWordUpdating: String
+    val libWordUpdated: String
+    val libSynonyms: String
+    val libAntonyms: String
+    val libStatsLine: String
+    val libNewWord: String
+    val libFillEmptyBtn: String
+    val libFieldEn: String
+    val libFieldTr: String
+    val libFieldPos: String
+    val libFieldExEn: String
+    val libFieldExTr: String
+    val libFieldTags: String
+    val setReminderOn: String
+    val setReminderNoPerm: String
+    val setReminderSetHour: String
+    val setReminderOff: String
+    val setReminderTitle: String
+    val setReminderNotif: String
+    val setReminderSub: String
+    val setReminderTray: String
+    val setReminderTraySub: String
+    val setTransferErr: String
+    val setStreamOpenErr: String
+    val setStreamWriteErr: String
+    val setRevSuffix: String
+    val setFileImportErr: String
+    val setBackupJsonDone: String
+    val setBackupErr: String
+    val setJsonReadErr: String
+    val setCsvDone: String
+    val setCsvErr: String
+    val setAnkiDone: String
+    val setAnkiErr: String
+    val setGeminiFreeTitle: String
+    val setGeminiOptTitle: String
+    val setGeminiAndroidDesc: String
+    val setGeminiDesktopDesc: String
+    val setKeyUnreadable: String
+    val setKeyMemoryOnly: String
+    val setKeyMemoryDesktop: String
+    val setGeminiKeyLabel: String
+    val setFreeTierModels: String
+    val setModelLabel: String
+    val setModelSaved: String
+    val setKeyEncryptedSaved: String
+    val setKeySavedMem: String
+    val setKeyKeystoreErr: String
+    val setConnOk: String
+    val setConnFail: String
+    val setKeyRemoved: String
+    val setDictLoading: String
+    val setDictErr: String
+    val setDictVersionLine: String
+    val setDictLemmas: String
+    val setDictBilingualEx: String
+    val setDictEx: String
+    val setDictEmpty: String
+    val setMlkitTitle: String
+    val setMlkitDesc: String
+    val setMlkitToggle: String
+    val setMlkitReady: String
+    val setMlkitNeedDl: String
+    val setMlkitTapDl: String
+    val setMlkitOk: String
+    val setMlkitFail: String
+    val setDownloading: String
+    val setTipTitle: String
+    val setTipBody: String
+    val setTileErr: String
+    val setTileLabel: String
+    val setTileAdded: String
+    val setTileExists: String
+    val setTileManual: String
+    val setStudyAudioTitle: String
+    val setOnlineAndroidSub: String
+    val setAutoSaveAndroidSub: String
+    val setAutoSaveDesktopSub: String
+    val setAutoSpeakSub: String
+    val setSpeechRate: String
+    val setSessionSizeLabel: String
+    val setDailyNewLabel: String
+    val setUnlimited: String
+    val setTypingSub: String
+    val setJsonLoad: String
+    val setPlainImport: String
+    val setGoogleAuthFail: String
+    val setSyncMergeNote: String
+    val setProxyConnected: String
+    val setProxySigninFail: String
+    val setProxyUrlLabel: String
+    val setProxyUrlCleared: String
+    val setProxyUrlSaved: String
+    val setProxyHttpsOnly: String
+    val setProxySignedOut: String
+    val setProxyStartFail: String
+    val setPlainDialogTitle: String
+    val setPlainDialogHint: String
+    val setPlainPlaceholder: String
+    val setPlainEmptyErr: String
+    val setPlainDone: String
+    val setHotkeyGlobal: String
+    val setHotkeyReady: String
+    val setHotkeyUnreg: String
+    val setHotkeyPress: String
+    val setHotkeyChange: String
+    val setRequeuePendingErr: String
+    val setTransferBtn: String
+    val setTransferFilter: String
+    val setWriteFileErr: String
+    val setImportDesktopSummary: String
+    val setJsonExport: String
+    val setJsonExportDone: String
+    val setJsonImport: String
+    val setBackupReadErr: String
+    val setAutoBackupOff: String
+    val setAutoBackupOn: String
+    val setAutoBackupPick: String
+    val setAutoBackupChange: String
+    val setAutoBackupFail: String
+    val setAutoBackupStarted: String
+    val setBackupNow: String
+    val setAutoBackupDone: String
+    val setStartupSub: String
+    val setDictDesktopInfo: String
+    val setDataDir: String
+    val setCrashLogTitle: String
+    val setCrashLogDesc: String
     val wordsCount: PluralText
     val packsCount: PluralText
     val selectedCount: PluralText
@@ -676,6 +1138,468 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val packsQrImportHint: String = "Bir paketin içindeki \"QR ile paylaş\" düğmesiyle QR üret. Karşı cihaz \"QR ile paket ekle\" ile okutur (parça sırası fark etmez)."
     override val settingsBrowserBridge: String = "Tarayıcı eklentisi köprüsü"
     override val settingsBrowserBridgeDesc: String = "Chrome/Edge eklentisinin yalnızca bu bilgisayarda (127.0.0.1:47831) çevrimdışı sözlüğe ve deftere bağlanmasına izin verir."
+    override val settingsSelectionBolt: String = "Yazı seçince şimşek göster"
+    override val settingsSelectionBoltSub: String = "Seçimin yanında küçük bir şimşek çıkar. Metin yalnızca şimşeğe tıklarsan okunur."
+    override val restoredTitle: String = "Kelimelerin yedekten geri geldi"
+    override val restoredInfo: String = "Google yedeğinden {count} kelime geri yüklendi. Devam edebilir ya da her şeyi silip sıfırdan başlayabilirsin."
+    override val restoredKeep: String = "Devam et"
+    override val restoredErase: String = "Sil ve sıfırdan başla"
+    override val packDailyTitle: String = "Günde kaç yeni kelime?"
+    override val packDailyAuto: String = "Otomatik"
+    override val packStudyAllHint: String = "Bütün kelimeleri sırayla sorar, tekrar tarihlerini değiştirmez."
+    override val wipeTitle: String = "Tüm verilerimi sil"
+    override val wipeInfo: String = "Programı kaldırmak kelimelerini silmez, bu bilgisayarda kalırlar. Yeniden kurarsan geri gelirler."
+    override val wipeWarning: String = "Defterin, paketlerin, ayarların, API anahtarın ve bu bilgisayardaki güvenlik yedekleri silinecek. Geri alınamaz. Uygulama kapanır, silme bir sonraki açılışta tamamlanır."
+    override val wipeConfirm: String = "Sil ve kapat"
+    override val qrPlainHint: String = "Kendi QR'ını da okutabilirsin: her satıra bir kelime, \"apple = elma\" biçiminde."
+    override val duelPlayer1: String = "1. Oyuncu"
+    override val duelPlayer2: String = "2. Oyuncu"
+    override val duelWinnerIcon: String = "Kazanan"
+    override val unitSec: String = "sn"
+    override val actionTranslateSelection: String = "Seçileni çevir"
+    override val homeClipboardReady: String = "Panoda metin hazır — çevir ve ekle"
+    override val homeClipboardAlways: String = "Panodan çevir ve ekle"
+    override val homeClipboardAction: String = "Panodan ekle"
+    override val actionAddShort: String = "+ Ekle"
+    override val actionHide: String = "Gizle"
+    override val actionNo: String = "Hayır"
+    override val actionQueueAll: String = "Sıraya al"
+    override val actionRestart: String = "Yeniden başlat"
+    override val actionGoBack: String = "Geri dön"
+    override val actionReturnToday: String = "Bugün'e dön"
+    override val actionStop: String = "Durdur"
+    override val actionListen: String = "Dinle"
+    override val actionSpeak: String = "Seslendir"
+    override val actionExit: String = "Çık"
+    override val actionPreviousArrow: String = "← Önceki"
+    override val actionNextArrow: String = "Sonraki →"
+    override val actionBackArrow: String = "← Geri"
+    override val actionRepeat: String = "Tekrar"
+    override val homePausedPrompt: String = "{count} kelime tekrarda sorulmuyor. Hepsi sıraya alınsın mı?"
+    override val homeQueuedWords: String = "kelime sırada"
+    override val homeEmptyNotebook: String = "Henüz kelime yok. Metin seçip çevirdikçe burada birikir."
+    override val homeEmptyDesktop: String = "Defter boş. {hotkey} ile kelime çevirdikçe burada görünür."
+    override val homeAllDone: String = "Sırada kelime yok. Tüm tekrarlar tamamlandı."
+    override val homeFirstRoundEta: String = "İlk tur {count} kelime · yaklaşık {min} dakika"
+    override val homeRoundEta: String = "Yaklaşık {min} dakika sürer"
+    override val homeMasteryLabel: String = "hakim"
+    override val homePickWords: String = "Kelime seçerek çalış"
+    override val homeAddFirstWord: String = "İlk kelimeni ekle"
+    override val homeAddWordsToNotebook: String = "Deftere kelime ekle"
+    override val homeMetricWords: String = "kelime"
+    override val homeMetricLearned: String = "öğrenildi"
+    override val homeMetricStreak: String = "gün seri"
+    override val homeCardsTitle: String = "Kartlar"
+    override val homeCardsQueued: String = "{count} sırada"
+    override val homeCardsFree: String = "Serbest pratik"
+    override val homeQuizTitle: String = "Quiz"
+    override val homeQuizSub: String = "Seçmeli ve yazma"
+    override val homeStoryTitle: String = "Okuma hikâyesi"
+    override val homeStorySub: String = "Kelimelerinle kısa metin"
+    override val homeAudioShort: String = "Kulaklıkla 5 dk"
+    override val homeDuelSub: String = "10 soruluk QR meydan okuma"
+    override val homeManualAdd: String = "Manuel ekle"
+    override val homeManualAddSub: String = "Otomatik tamamlamalı"
+    override val homeSavedWords: String = "{count} kayıtlı kelime"
+    override val homeOfflineBanner: String = "Çevrimdışı sözlük aktif. Gemini anahtarı isteğe bağlıdır."
+    override val homeDesktopHints: String = "Kısayol: metin seç → {hotkey} · Ctrl+F defterde ara · oturumda 1–4 şık, Enter ilerle, F1 ipucu"
+    override val homeRequeueError: String = "Kelimeler sıraya alınamadı."
+    override val homeRequeuedToast: String = "{count} kelime sıraya alındı"
+    override val sessionQNewMeaning: String = "Yeni kelime · anlamı hangisi?"
+    override val sessionQMeaning: String = "Anlamı hangisi?"
+    override val sessionQWord: String = "Hangi kelime?"
+    override val sessionQClozeChoice: String = "Boşluğa hangisi gelir?"
+    override val sessionQTypeCloze: String = "Boşluğu doldur"
+    override val sessionQTypeWord: String = "İngilizcesini yaz"
+    override val sessionQSelf: String = "Hatırlıyor musun?"
+    override val sessionMeaningHint: String = "Anlam ipucu: {meaning}"
+    override val sessionLetterHint: String = "İpucu: {prefix}… ({len} harf)"
+    override val sessionTypePlaceholder: String = "İngilizce karşılığını yaz ve Enter'a bas"
+    override val sessionCheck: String = "Kontrol et"
+    override val sessionHintF1: String = "İpucu (F1)"
+    override val sessionRevealSpace: String = "Anlamı göster (Space)"
+    override val sessionSelfNo: String = "1 · Hatırlamadım"
+    override val sessionSelfYes: String = "2 · Hatırladım"
+    override val sessionDontKnow: String = "Bilmiyorum"
+    override val sessionAlreadyKnow: String = "Zaten biliyorum (+4 gün)"
+    override val sessionCorrectBanner: String = "Doğru · {word} — {meaning}"
+    override val sessionTypoBanner: String = "Neredeyse doğru · yazım: {word}"
+    override val sessionWrongBanner: String = "Doğrusu: {word} — {meaning}"
+    override val sessionAcceptAnyway: String = "Doğru say"
+    override val sessionContinueEnter: String = "Devam (Enter)"
+    override val sessionEmptyTitle: String = "Sırada çalışılacak kelime yok"
+    override val sessionDoneTitle: String = "Tur tamamlandı"
+    override val sessionDoneSummary: String = "{done} kelime tamamlandı · {correct} ilk seferde doğru · {newCount} yeni"
+    override val sessionBadgeLevel: String = "{title} · Seviye {level}"
+    override val sessionStruggledPrefix: String = "Zorlandıkların: "
+    override val sessionContinueRemaining: String = "Devam et ({count} kelime)"
+    override val duelQrNotFound: String = "Resimde QR kodu bulunamadı."
+    override val duelNameLabel: String = "Adın veya takma ad (isteğe bağlı)"
+    override val duelSourceLabel: String = "Kelime kaynağı"
+    override val duelStartBtn: String = "Düelloyu başlat (10 soru)"
+    override val duelNotebookTitle: String = "Defter Düellosu"
+    override val duelDictPrefix: String = "Sözlük"
+    override val duelPackTitle: String = "Paket Düellosu"
+    override val duelMinWords: String = "Düello için en az 4 farklı kelime gerekiyor."
+    override val duelCodeHint: String = "VBD1|... düello kodu"
+    override val duelBeginBtn: String = "Düelloya başla"
+    override val duelInvalidCode: String = "Geçersiz veya bozuk düello kodu."
+    override val duelCorrectCount: String = "Doğru: {count}"
+    override val duelNextQ: String = "Sonraki soru"
+    override val duelSeeResult: String = "Sonucu gör"
+    override val duelResultSummary: String = "{correct} / {total} doğru · {sec} sn"
+    override val duelSharePrompt: String = "Arkadaşına bu QR veya kodu gönder:"
+    override val duelSendToCreator: String = "kurucuya gönder"
+    override val duelCopyCode: String = "Kodu kopyala"
+    override val duelCodeCopied: String = "Düello kodu kopyalandı."
+    override val duelNewBtn: String = "Yeni düello"
+    override val duelOppCodeHint: String = "Rakibin VBDR1|... sonuç kodu"
+    override val duelScanResultQr: String = "Sonuç QR tara"
+    override val duelReadResultQr: String = "Sonuç QR oku"
+    override val duelReadQrImage: String = "Görselden QR oku"
+    override val duelNoClipCode: String = "Panoda düello QR'ı veya kodu yok."
+    override val duelNoClipResult: String = "Panoda sonuç QR'ı yok."
+    override val duelQrReadFail: String = "QR okunamadı."
+    override val duelCompareBtn: String = "Karşılaştır"
+    override val duelInvalidResult: String = "Geçersiz veya farklı bir düelloya ait sonuç kodu."
+    override val duelQProgress: String = "{title} · Soru {idx}/{total}"
+    override val duelFileImages: String = "PNG/JPG Görsel"
+    override val duelFilePng: String = "PNG Görsel"
+    override val audioSource: String = "Kaynak"
+    override val audioNotebook: String = "Defterim"
+    override val audioPackFallback: String = "Paket"
+    override val audioDuration: String = "Süre"
+    override val audioMinShort: String = "{min} dk"
+    override val audioThinkPause: String = "Düşünme beklemesi"
+    override val audioRepeatWord: String = "Kelimeyi iki kez oku"
+    override val audioIncludeExample: String = "Varsa örnek cümleyi oku"
+    override val audioFinishedSub: String = "{count} kart dinlendi · {label}"
+    override val audioPhaseWord: String = "İngilizce okunuyor"
+    override val audioPhaseThink: String = "Düşün… {sec} sn"
+    override val audioPhaseMeaning: String = "Anlam okunuyor"
+    override val audioPhaseExample: String = "Örnek cümle"
+    override val audioPhaseNext: String = "Sonraki kart…"
+    override val audioPhasePaused: String = "Duraklatıldı"
+    override val audioCardsCount: String = "{time} · {count} kart"
+    override val audioCardsLeft: String = "{time} kaldı · {count} kart"
+    override val statsTitle: String = "İstatistikler"
+    override val statsDailyStreak: String = "Günlük Seri"
+    override val statsDaysValue: String = "{days} gün"
+    override val statsLearned: String = "Öğrenilen"
+    override val statsAccuracy: String = "Doğruluk"
+    override val statsTotalReviews: String = "Toplam Tekrar"
+    override val statsBestHourDetail: String = "{start}–{end} · %{pct} doğruluk ({count} tekrar)"
+    override val statsBestHourBasis: String = "{count} tekrar üzerinden (son 90 gün)"
+    override val statsReminderSet: String = "Günlük hatırlatma {hour} olarak ayarlandı."
+    override val statsLast7Days: String = "Son 7 Gün"
+    override val statsMonthCompare: String = "Bu ay: {cur} · Geçen ay aynı güne kadar: {prev}"
+    override val statsMostLooked: String = "En Çok Bakılan Kelimeler"
+    override val statsMostLookedEmpty: String = "Henüz kelime eklenmedi."
+    override val statsHardest: String = "En Çok Zorlanılan Kelimeler"
+    override val statsHardestEmpty: String = "Harika! Henüz yanlış cevaplanan kelime yok."
+    override val statsWrongBadge: String = "{count} yanlış"
+    override val statsCopyImgFail: String = "Resim kopyalanamadı."
+    override val statsNoData: String = "Henüz veri yok."
+    override val dayMon: String = "Pzt"
+    override val dayTue: String = "Sal"
+    override val dayWed: String = "Çar"
+    override val dayThu: String = "Per"
+    override val dayFri: String = "Cum"
+    override val daySat: String = "Cmt"
+    override val daySun: String = "Paz"
+    override val storyTitle: String = "AI Mini Hikâye"
+    override val storySourceLabel: String = "Kelime Kaynağı"
+    override val storySourceDue: String = "Tekrar Bekleyenler"
+    override val storySourceRecent: String = "Son Eklenenler"
+    override val storySourceHardest: String = "Zorlandıklarım"
+    override val storySourceRandom: String = "Rastgele"
+    override val storyCefrLabel: String = "CEFR seviyesi"
+    override val storyGenreLabel: String = "Tür"
+    override val storyGenerate: String = "Hikâye üret"
+    override val storyGenerating: String = "Hikâye yazılıyor…"
+    override val storyShowTr: String = "Türkçesi"
+    override val storyWordsHint: String = "Hikâyedeki Kelimeler (dinlemek & anlamı görmek için dokun)"
+    override val storyMinWordsErr: String = "Hikâye üretmek için defterinde en az 2 kelime olmalı."
+    override val storyOnlineErr: String = "Hikâye üretmek için Ayarlar'dan çevrimiçi aramaya izin ver."
+    override val storySensitiveErr: String = "Hassas bilgi içeren kelimeler atlandı; hikâye için en az 2 uygun kelime gerekli."
+    override val storyFailErr: String = "Hikâye üretilemedi."
+    override val sessionContextSentence: String = "Senin karşılaştığın cümle"
+    override val sessionYourAnswer: String = "Cevabın"
+    override val sessionVerdictCorrect: String = "Doğru"
+    override val sessionVerdictTypo: String = "Çok yakın, yazımına dikkat et"
+    override val sessionVerdictWrong: String = "Doğrusu bu"
+    override val sessionYouWrote: String = "Yazdığın: {answer}"
+    override val sessionSurfaceForm: String = "Cümledeki biçimi: {surface}"
+    override val sessionMyAnswerCorrect: String = "Cevabım da doğruydu"
+    override val sessionContinue: String = "Devam"
+    override val sessionShowAnswer: String = "Cevabı Göster"
+    override val sessionHint: String = "İpucu"
+    override val sessionEmptyHint: String = "Okurken karşılaştığın kelimeleri Boltfolio ile çevir, bir sonraki oturumunda karşına çıksınlar."
+    override val sessionDoneDetail: String = "{done} kelime çalıştın, {correct} tanesini ilk seferde bildin."
+    override val sessionDoneNew: String = " {newCount} yeni kelimeye başladın."
+    override val cardsUndoLast: String = "Son kartı geri al"
+    override val cardsPreparing: String = "Kartlar hazırlanıyor..."
+    override val cardsEmpty: String = "Henüz kelime yok"
+    override val cardsDone: String = "Oturum tamamlandı!"
+    override val cardsDoneSub: String = "{count} kart çalıştın • %{acc} doğruluk"
+    override val cardsNoneDue: String = "Tekrar bekleyen kelime kalmadı. İstersen serbest pratik modunda devam edebilirsin."
+    override val cardsBackHome: String = "Ana Sayfaya Dön"
+    override val cardsTapFlip: String = "Çevirmek için karta dokun"
+    override val cardsContextPrefix: String = "Bağlam: \"{text}\""
+    override val cardsPracticePass: String = "Geç"
+    override val cardsPracticeGreat: String = "Çok iyi"
+    override val quizPreparing: String = "Quiz hazırlanıyor..."
+    override val quizNeed4: String = "Çoktan seçmeli quiz için en az 4 kelime gerekiyor. Yazma modunu deneyebilir veya yeni kelimeler ekleyebilirsin."
+    override val quizDone: String = "Quiz Tamamlandı!"
+    override val quizScoreSub: String = "{score} / {total} doğru (%{pct})"
+    override val quizTypeLabel: String = "İngilizce karşılığını yaz"
+    override val quizHintPrefix: String = "İpucu: {hint}"
+    override val quizLetterHint: String = "Harf İpucu"
+    override val quizCorrectWord: String = "Doğru! {word}"
+    override val quizWrongWord: String = "Doğru cevap: {word}"
+    override val quizNextQ: String = "Sonraki Soru"
+    override val examQCount: String = "Soru sayısı"
+    override val examIncludeTraps: String = "Benzer kelime tuzaklarını ekle"
+    override val examTimedOut: String = "Süre doldu · "
+    override val examResultLine: String = "%{pct} başarı ({ok} D · {wrong} Y · {blank} B)"
+    override val examElapsed: String = "Süre: {sec} sn"
+    override val examWrongBlank: String = "Yanlış / Boş kelimeler"
+    override val examMin4Words: String = "Sınav için en az 4 farklı kelime gerekiyor."
+    override val actionDismissShort: String = "Vazgeç"
+    override val actionMenu: String = "Menü"
+    override val actionPreview: String = "Önizle"
+    override val actionPrevious: String = "Önceki"
+    override val actionReset: String = "Sıfırla"
+    override val actionRemove: String = "Çıkar"
+    override val actionKeep: String = "Kalsın"
+    override val packsQrInvalidPart: String = "Geçersiz veya bozuk QR parçası."
+    override val packsQrWrongPack: String = "Bu parça başka bir sınıf paketine ait."
+    override val packsQrPartRead: String = "Parça {idx}/{total} okundu ({have}/{total})."
+    override val packsQrMissingSuffix: String = " (Eksik: {missing})"
+    override val packsQrProgress: String = "{name}: {have} / {total} parça okundu"
+    override val packsQrNotFound: String = "Resimde geçerli bir QR kodu bulunamadı."
+    override val packsQrClipEmpty: String = "Panoda geçerli bir QR resmi veya metni yok."
+    override val packsQrResultClipEmpty: String = "Panoda geçerli bir sonuç QR resmi veya metni yok."
+    override val packsQrAddPart: String = "Parçayı ekle"
+    override val packsQrInvalidResult: String = "Geçersiz veya bu sınıfa ait olmayan sonuç QR'ı."
+    override val packsQrMeta: String = "Parça {idx} / {total} · {words} kelime · {bytes} bayt"
+    override val packsQrCopied: String = "QR metni kopyalandı."
+    override val packsQrSaved: String = "Sonuç QR kaydedildi."
+    override val packsCatalogFail: String = "Paket listesi yüklenemedi."
+    override val packsCatalogEmpty: String = "Listede henüz hazır paket yok."
+    override val packsOpenFileTypes: String = "Dosya aç (.vocabolt, .json, .csv, .txt)"
+    override val packsFileOpenErr: String = "Dosya açılamadı."
+    override val packsFileReadErr: String = "Dosya okunamadı."
+    override val packsShareChooser: String = "Paketi paylaş"
+    override val packsShareErr: String = "Paket paylaşılamadı: {err}"
+    override val packsNotebookSelection: String = "Defter Seçimi"
+    override val packsPasteTitle: String = "Liste yapıştır"
+    override val packsPasteIntoTitle: String = "Pakete kelime yapıştır"
+    override val packsExampleFormatHint: String = "Örnek biçim (yalnızca kelime yazarsan anlamı sözlük doldurur):"
+    override val packsExampleCopied: String = "Örnek biçim kopyalandı."
+    override val packsPreviewTitle: String = "Paket önizleme"
+    override val packsPreviewAddTitle: String = "Eklenecek kelimeler"
+    override val packsNameLabel: String = "Paket adı"
+    override val packsPreviewCounts: String = "{ready} hazır, {missing} anlamı eksik{dup}"
+    override val packsLimitTruncated: String = "Paket başına en fazla 5.000 kelime alınır ({count} atlandı)."
+    override val packsSplitQuestion: String = "Bunlar {count} ayrı kelime mi?"
+    override val packsSplitYes: String = "Evet, ayır"
+    override val packsSensitiveSkipped: String = "{count} hassas görünümlü kelime çevrimiçi gönderilmedi."
+    override val packsGeminiFail: String = "Gemini doldurulamadı."
+    override val packsUpdateFail: String = "Güncelleme başarısız."
+    override val packsUpdatedToast: String = "Güncellendi: {added} yeni, {updated} tamamlanan (ilerleme korundu)."
+    override val packsDuplicateBody: String = "\"{name}\" paketi zaten mevcut. İlerlemeyi koruyarak güncellemek mi, ayrı paket olarak eklemek mi istersin?"
+    override val packsClassCreated: String = "\"{name}\" sınıf paketi eklendi ({count} kelime)."
+    override val packsCreatedToast: String = "\"{name}\" oluşturuldu ({count} kelime)."
+    override val packsDueReady: String = "{count} hazır"
+    override val packsCardSummary: String = "{total} kelime, {studied} çalışıldı, {learned} öğrenildi"
+    override val packsDetailSummary: String = "{studied}/{total} çalışıldı · {learned} öğrenildi"
+    override val packsDetailEmpty: String = "Pakette henüz kelime yok."
+    override val packsClassCreateErr: String = "Sınıf paketi oluşturulamadı."
+    override val packsClassReportLine: String = "{title}: {students} öğrenci · ortalama %{avg}"
+    override val packsHardPackCreated: String = "Zor kelimelerden yeni paket oluşturuldu ({count})."
+    override val packsSelectedCount: String = "{count} seçili"
+    override val packsRenameTitle: String = "Paketi yeniden adlandır"
+    override val packsRenameErr: String = "Yeniden adlandırılamadı."
+    override val packsResetErr: String = "Sıfırlanamadı."
+    override val packsResetDone: String = "Paket ilerlemesi sıfırlandı."
+    override val packsResetBody: String = "Bu paketteki kelimeler silinmez; yalnızca tekrar ilerlemesi ve geçmişi sıfırlanır."
+    override val packsDeleteTitle: String = "Paketi sil"
+    override val packsDeleteErr: String = "Silinemedi."
+    override val packsDeleteDone: String = "Paket silindi."
+    override val packsDeleteBody: String = "\"{name}\" paketi kalıcı olarak silinecek. Defterindeki kelimeler etkilenmez."
+    override val packsExamSaveErr: String = "Sınav tarihi kaydedilemedi."
+    override val packsExamSaved: String = "Sınav tarihi kaydedildi."
+    override val packsResultShareBody: String = "Paylaşılacak bilgiler (ad gönderilmez):\nSıra no: {num}\nÇalışılan: {studied} / {total} · Öğrenilen: {learned}\nDoğru: {correct} · Yanlış: {wrong}\n"
+    override val packsResultCopied: String = "Sonuç metni kopyalandı."
+    override val packsResultsScannedCount: String = "Okutulan sonuç sayısı: {count}"
+    override val packsImportedSummary: String = "İçe aktarıldı: {added} yeni, {updated} güncel{extra}."
+    override val packsSafetyBackupNote: String = " (güvenlik yedeği alındı)"
+    override val packsTruncatedNote: String = " ({count} uzun alan kısaltıldı)"
+    override val packsOnlineDisabled: String = "{label} kapalı."
+    override val actionMore: String = "Diğer"
+    override val actionMoreActions: String = "Diğer işlemler"
+    override val actionEdit: String = "Düzenle"
+    override val actionSort: String = "Sırala"
+    override val actionShow: String = "Göster"
+    override val actionImport: String = "İçe Aktar"
+    override val actionLearnedMark: String = "Öğrendim"
+    override val actionDontReview: String = "Tekrarda sorma"
+    override val actionRefreshOnline: String = "Çevrimiçi yenile"
+    override val actionDeleteLog: String = "Kaydı sil"
+    override val libSelectedCount: String = "{count} seçildi"
+    override val libSelectedInView: String = "{total} seçildi, {visible} listede"
+    override val libSelectAll: String = "Tümünü seç"
+    override val libDeselectList: String = "Listeyi çıkar"
+    override val libAllTags: String = "Tüm etiketler"
+    override val libPickBannerAndroid: String = "Çalışmak veya düzenlemek istediğin kelimelere dokun"
+    override val libPickBannerDesktop: String = "Çalışmak istediğin kelimeleri işaretle (Ctrl+A tümü, Shift aralık)"
+    override val libNoMatch: String = "Eşleşen kelime bulunamadı."
+    override val libEmptyView: String = "Bu görünümde kelime yok."
+    override val libShowingCount: String = "{count} gösteriliyor"
+    override val libSortTitle: String = "Sıralama"
+    override val libDeleteUndoHint: String = "Silme işlemi sonrasında Geri al ile geri yükleyebilirsin."
+    override val libSelectWordHint: String = "Ayrıntısını görmek için listeden bir kelime seç."
+    override val libUpdateErr: String = "Kelimeler güncellenemedi."
+    override val libLearnedToast: String = "{count} kelime öğrenildi sayıldı"
+    override val libPausedToast: String = "{count} kelime tekrardan çıkarıldı"
+    override val libEnableOnlineGemini: String = "Önce Ayarlar'dan çevrimiçi zenginleştirmeyi açıp Gemini anahtarı ekle."
+    override val libFillMissingErr: String = "Eksik kelimeler doldurulamadı."
+    override val libWordsAddedToast: String = "{count} kelime eklendi."
+    override val libNoWordsToAdd: String = "Eklenecek uygun kelime bulunamadı."
+    override val libRemoveEntryErr: String = "Kayıt kaldırılamadı."
+    override val libFillFieldsErr: String = "Alanlar doldurulamadı."
+    override val libFillFieldsDone: String = "Boş alanlar dolduruldu."
+    override val libWordMeaningReq: String = "Kelime ve Türkçe anlam gerekli."
+    override val libWordUpdateErr: String = "Kelime güncellenemedi."
+    override val libWordUpdating: String = "\"{word}\" güncelleniyor…"
+    override val libWordUpdated: String = "Kelime güncellendi."
+    override val libSynonyms: String = "Eş anlamlılar"
+    override val libAntonyms: String = "Zıt anlamlılar"
+    override val libStatsLine: String = "{due} · {ok} doğru / {wrong} yanlış · {lookups} bakılma"
+    override val libNewWord: String = "Yeni kelime"
+    override val libFillEmptyBtn: String = "Boş alanları doldur"
+    override val libFieldEn: String = "İngilizce"
+    override val libFieldTr: String = "Türkçe anlam"
+    override val libFieldPos: String = "Tür"
+    override val libFieldExEn: String = "İngilizce örnek"
+    override val libFieldExTr: String = "Türkçe örnek"
+    override val libFieldTags: String = "Etiketler (virgülle)"
+    override val setReminderOn: String = "Günlük hatırlatma açıldı."
+    override val setReminderNoPerm: String = "Bildirim izni verilmediği için hatırlatma açılamadı."
+    override val setReminderSetHour: String = "Günlük hatırlatma {hour}:00 olarak ayarlandı."
+    override val setReminderOff: String = "Günlük hatırlatma kapatıldı."
+    override val setReminderTitle: String = "Günlük Hatırlatma"
+    override val setReminderNotif: String = "Hatırlatma bildirimi"
+    override val setReminderSub: String = "Tekrar bekleyen kelime varsa günde 1 kez bildir"
+    override val setReminderTray: String = "Günlük hatırlatma (sistem tepsisi)"
+    override val setReminderTraySub: String = "Tekrar bekleyen kelime varsa günde 1 kez tepsi bildirimi göster"
+    override val setTransferErr: String = "Taşıma hatası: {err}"
+    override val setStreamOpenErr: String = "Dosya okuma akışı açılamadı."
+    override val setStreamWriteErr: String = "Dosya yazma akışı açılamadı."
+    override val setRevSuffix: String = ", {count} tekrar geçmişi"
+    override val setFileImportErr: String = "Dosya içe aktarılamadı: {err}"
+    override val setBackupJsonDone: String = "{words} kelime ve {reviews} tekrar kaydı JSON olarak yedeklendi."
+    override val setBackupErr: String = "Yedekleme hatası: {err}"
+    override val setJsonReadErr: String = "JSON okunamadı: {err}"
+    override val setCsvDone: String = "{count} kelime CSV olarak dışa aktarıldı."
+    override val setCsvErr: String = "CSV hatası: {err}"
+    override val setAnkiDone: String = "{count} kelime Anki destesi olarak aktarıldı."
+    override val setAnkiErr: String = "Anki aktarma hatası: {err}"
+    override val setGeminiFreeTitle: String = "Gemini AI (Ücretsiz)"
+    override val setGeminiOptTitle: String = "Gemini AI (isteğe bağlı)"
+    override val setGeminiAndroidDesc: String = "API anahtarı olmadan da çevrimdışı sözlük + ücretsiz mod çalışır. Anahtarın cihazında Android Keystore ile şifrelenerek saklanır."
+    override val setGeminiDesktopDesc: String = "Ücretsiz Gemini API anahtarı eklersen bağlama duyarlı anlam ve örnekler üretilir."
+    override val setKeyUnreadable: String = "Kayıtlı API anahtarı okunamadı. Güvenlik için anahtarını yeniden girip kaydet."
+    override val setKeyMemoryOnly: String = "Bu cihazda Keystore kullanılamadı; anahtar yalnızca uygulama açıkken bellekte tutuluyor."
+    override val setKeyMemoryDesktop: String = "Test/Linux ortamı: anahtar yalnızca bellekte tutulur."
+    override val setGeminiKeyLabel: String = "Gemini API Anahtarı"
+    override val setFreeTierModels: String = "Ücretsiz Tier Modelleri (0 TL)"
+    override val setModelLabel: String = "Model adı"
+    override val setModelSaved: String = "Model ayarı kaydedildi."
+    override val setKeyEncryptedSaved: String = "API ayarları şifrelenerek kaydedildi."
+    override val setKeySavedMem: String = "Yalnızca bu oturum için belleğe alındı."
+    override val setKeyKeystoreErr: String = "Keystore hatası: anahtar yalnızca bellekte tutuldu."
+    override val setConnOk: String = "Bağlantı başarılı: {model}"
+    override val setConnFail: String = "Bağlantı başarısız."
+    override val setKeyRemoved: String = "API anahtarı kaldırıldı."
+    override val setDictLoading: String = "Çevrimdışı sözlük yükleniyor..."
+    override val setDictErr: String = "Sözlük hatası: {err}"
+    override val setDictVersionLine: String = "Sürüm: {ver} • {count} İngilizce kelime"
+    override val setDictLemmas: String = " • {count} kök"
+    override val setDictBilingualEx: String = "\n{count} kelimede EN+TR örnek cümle"
+    override val setDictEx: String = "\n{count} kelimede örnek cümle"
+    override val setDictEmpty: String = "Çevrimdışı sözlük boş görünüyor."
+    override val setMlkitTitle: String = "Çevrimdışı Cümle Çevirisi (ML Kit)"
+    override val setMlkitDesc: String = "İsteğe bağlı: EN ↔ TR modelini indirirsen (yaklaşık 30 MB) internet olmadan da cümle çevirisi yapılır. Gemini anahtarı varsa önce Gemini kullanılır."
+    override val setMlkitToggle: String = "ML Kit çevrimdışı çeviri"
+    override val setMlkitReady: String = "Model indirildi ve hazır"
+    override val setMlkitNeedDl: String = "Kullanmak için modeli indir"
+    override val setMlkitTapDl: String = "Çevrimdışı çeviri için aşağıdaki \"Modeli indir\" düğmesine dokun."
+    override val setMlkitOk: String = "ML Kit modeli indirildi ve etkinleştirildi."
+    override val setMlkitFail: String = "Model indirilemedi: {err}"
+    override val setDownloading: String = "İndiriliyor…"
+    override val setTipTitle: String = "WhatsApp & Instagram İpucu"
+    override val setTipBody: String = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"Boltfolio Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez."
+    override val setTileErr: String = "Bildirim paneli yöneticisine ulaşılamadı."
+    override val setTileLabel: String = "Boltfolio Çevir"
+    override val setTileAdded: String = "\"Boltfolio Çevir\" bildirim paneline eklendi!"
+    override val setTileExists: String = "\"Boltfolio Çevir\" zaten panelde ekli."
+    override val setTileManual: String = "Bildirim panelini düzenle menüsünden elle ekleyebilirsin."
+    override val setStudyAudioTitle: String = "Çalışma ve Ses"
+    override val setOnlineAndroidSub: String = "Açıkken seçili kelime ile geçtiği tek cümle (link, e-posta ve uzun sayılar maskelenerek) — \"Tümünü çevir\" seçilirse mesajın ilk bölümü — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir"
+    override val setAutoSaveAndroidSub: String = "Kapalıysa çeviri sonrası Kaydet butonuna basarsın"
+    override val setAutoSaveDesktopSub: String = "Çevirdiğin kelimeler doğrudan sıraya eklenir (sık işlev sözcükleri hariç)"
+    override val setAutoSpeakSub: String = "Kart ve popup açıldığında İngilizce kelimeyi oku"
+    override val setSpeechRate: String = "Konuşma hızı: {rate}"
+    override val setSessionSizeLabel: String = "Oturumdaki kelime sayısı"
+    override val setDailyNewLabel: String = "Günlük yeni kelime sınırı"
+    override val setUnlimited: String = "Sınırsız"
+    override val setTypingSub: String = "Kapalıyken tüm sorular seçmeli olur"
+    override val setJsonLoad: String = "JSON Yükle"
+    override val setPlainImport: String = "Düz Metin / Pano İçe Aktar"
+    override val setGoogleAuthFail: String = "Google yetkilendirmesi tamamlanamadı."
+    override val setSyncMergeNote: String = "Birleşince {count} olacak. Devam etmeden önce güvenlik yedeği alınır."
+    override val setProxyConnected: String = "AI aracısı için Google kimliği bağlandı."
+    override val setProxySigninFail: String = "Google girişi başarısız."
+    override val setProxyUrlLabel: String = "Aracı adresi (HTTPS)"
+    override val setProxyUrlCleared: String = "Aracı adresi temizlendi."
+    override val setProxyUrlSaved: String = "Aracı adresi kaydedildi."
+    override val setProxyHttpsOnly: String = "Yalnızca HTTPS aracı adresi kabul edilir."
+    override val setProxySignedOut: String = "AI aracısı Google oturumu kapatıldı."
+    override val setProxyStartFail: String = "Google girişi başlatılamadı."
+    override val setPlainDialogTitle: String = "Düz Metin İçe Aktar"
+    override val setPlainDialogHint: String = "Her satıra bir kelime yaz:\nresilient = dayanıklı\nubiquitous: her yerde bulunan"
+    override val setPlainPlaceholder: String = "Metni buraya yapıştır..."
+    override val setPlainEmptyErr: String = "Geçerli satır bulunamadı."
+    override val setPlainDone: String = "Aktarıldı: {added} yeni, {updated} güncel."
+    override val setHotkeyGlobal: String = "Global kısayol: {hotkey}"
+    override val setHotkeyReady: String = "Etkin ve hazır"
+    override val setHotkeyUnreg: String = "Kaydedilmedi"
+    override val setHotkeyPress: String = "Tuşlara bas…"
+    override val setHotkeyChange: String = "Kısayol değiştir"
+    override val setRequeuePendingErr: String = "Bekleyen kelimeler yeniden kuyruğa alınamadı."
+    override val setTransferBtn: String = "Defterimi taşı (.vocabolt)"
+    override val setTransferFilter: String = "VocaBolt Dosyası (*.vocabolt)"
+    override val setWriteFileErr: String = "Dosya yazılamadı."
+    override val setImportDesktopSummary: String = "{added} yeni, {updated} güncellenen kelime, {reviews} tekrar{extra}."
+    override val setJsonExport: String = "JSON dışa aktar"
+    override val setJsonExportDone: String = "{count} kelime JSON olarak dışa aktarıldı."
+    override val setJsonImport: String = "JSON içe aktar"
+    override val setBackupReadErr: String = "Yedek okunamadı."
+    override val setAutoBackupOff: String = "Haftalık otomatik yedek kapalı (son 4 kopya saklanır)."
+    override val setAutoBackupOn: String = "Otomatik yedek açık: {folder}"
+    override val setAutoBackupPick: String = "Otomatik yedek klasörü seç"
+    override val setAutoBackupChange: String = "Klasörü değiştir"
+    override val setAutoBackupFail: String = "Yedek alınamadı."
+    override val setAutoBackupStarted: String = "Otomatik yedek açıldı ve ilk kopya alındı."
+    override val setBackupNow: String = "Şimdi yedekle"
+    override val setAutoBackupDone: String = "Otomatik yedek alındı."
+    override val setStartupSub: String = "Oturum açınca tepside sessizce hazır bekler"
+    override val setDictDesktopInfo: String = "Çevrimdışı sözlük: {count} kayıt · sürüm {ver}\n"
+    override val setDataDir: String = "Veri klasörü: {path}"
+    override val setCrashLogTitle: String = "Son çökme kaydı"
+    override val setCrashLogDesc: String = "Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez."
     override val wordsCount: PluralText = PluralText(one = "{count} kelime", other = "{count} kelime")
     override val packsCount: PluralText = PluralText(one = "{count} paket", other = "{count} paket")
     override val selectedCount: PluralText = PluralText(one = "{count} seçili", other = "{count} seçili")
@@ -971,6 +1895,468 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val packsQrImportHint: String = "Open any pack and tap \"Share via QR\" to generate QR codes. Scan them with \"Import via QR\" in any order."
     override val settingsBrowserBridge: String = "Browser extension bridge"
     override val settingsBrowserBridgeDesc: String = "Lets the Chrome/Edge extension connect locally (127.0.0.1:47831) to your offline dictionary and notebook."
+    override val settingsSelectionBolt: String = "Show a bolt when I select text"
+    override val settingsSelectionBoltSub: String = "A small bolt appears next to your selection. The text is read only if you click it."
+    override val restoredTitle: String = "Your words were restored"
+    override val restoredInfo: String = "{count} words were restored from your Google backup. Continue, or erase everything and start over."
+    override val restoredKeep: String = "Continue"
+    override val restoredErase: String = "Erase and start over"
+    override val packDailyTitle: String = "New words per day"
+    override val packDailyAuto: String = "Automatic"
+    override val packStudyAllHint: String = "Asks every word in order without changing review dates."
+    override val wipeTitle: String = "Delete all my data"
+    override val wipeInfo: String = "Uninstalling does not delete your words. They stay on this computer and return if you reinstall."
+    override val wipeWarning: String = "Your notebook, packs, settings, API key and the safety backups on this computer will be deleted. This cannot be undone. The app closes and deletion finishes on the next start."
+    override val wipeConfirm: String = "Delete and close"
+    override val qrPlainHint: String = "You can also scan your own QR: one word per line, like \"apple = elma\"."
+    override val duelPlayer1: String = "Player 1"
+    override val duelPlayer2: String = "Player 2"
+    override val duelWinnerIcon: String = "Winner"
+    override val unitSec: String = "s"
+    override val actionTranslateSelection: String = "Translate selection"
+    override val homeClipboardReady: String = "Clipboard ready — translate & add"
+    override val homeClipboardAlways: String = "Translate & add from clipboard"
+    override val homeClipboardAction: String = "Paste & add"
+    override val actionAddShort: String = "+ Add"
+    override val actionHide: String = "Hide"
+    override val actionNo: String = "No"
+    override val actionQueueAll: String = "Queue all"
+    override val actionRestart: String = "Restart"
+    override val actionGoBack: String = "Go back"
+    override val actionReturnToday: String = "Back to Today"
+    override val actionStop: String = "Stop"
+    override val actionListen: String = "Listen"
+    override val actionSpeak: String = "Speak"
+    override val actionExit: String = "Exit"
+    override val actionPreviousArrow: String = "← Previous"
+    override val actionNextArrow: String = "Next →"
+    override val actionBackArrow: String = "← Back"
+    override val actionRepeat: String = "Repeat"
+    override val homePausedPrompt: String = "{count} words are paused from review. Queue them all?"
+    override val homeQueuedWords: String = "words queued"
+    override val homeEmptyNotebook: String = "No words yet. Select and translate text to build your list."
+    override val homeEmptyDesktop: String = "Notebook is empty. Translate with {hotkey} to see words here."
+    override val homeAllDone: String = "Nothing queued. All reviews are done."
+    override val homeFirstRoundEta: String = "First round {count} words · about {min} min"
+    override val homeRoundEta: String = "Takes about {min} min"
+    override val homeMasteryLabel: String = "mastered"
+    override val homePickWords: String = "Pick words to study"
+    override val homeAddFirstWord: String = "Add your first word"
+    override val homeAddWordsToNotebook: String = "Add words to notebook"
+    override val homeMetricWords: String = "words"
+    override val homeMetricLearned: String = "learned"
+    override val homeMetricStreak: String = "day streak"
+    override val homeCardsTitle: String = "Flashcards"
+    override val homeCardsQueued: String = "{count} queued"
+    override val homeCardsFree: String = "Free practice"
+    override val homeQuizTitle: String = "Quiz"
+    override val homeQuizSub: String = "Multiple choice & typing"
+    override val homeStoryTitle: String = "Reading story"
+    override val homeStorySub: String = "Short text with your words"
+    override val homeAudioShort: String = "5-min audio"
+    override val homeDuelSub: String = "10-question QR challenge"
+    override val homeManualAdd: String = "Add manually"
+    override val homeManualAddSub: String = "With auto-complete"
+    override val homeSavedWords: String = "{count} saved words"
+    override val homeOfflineBanner: String = "Offline dictionary active. Gemini key is optional."
+    override val homeDesktopHints: String = "Shortcuts: select text → {hotkey} · Ctrl+F search notebook · session 1–4 pick, Enter next, F1 hint"
+    override val homeRequeueError: String = "Could not queue words."
+    override val homeRequeuedToast: String = "{count} words queued"
+    override val sessionQNewMeaning: String = "New word · what does it mean?"
+    override val sessionQMeaning: String = "What does it mean?"
+    override val sessionQWord: String = "Which word?"
+    override val sessionQClozeChoice: String = "Fill the blank"
+    override val sessionQTypeCloze: String = "Type the missing word"
+    override val sessionQTypeWord: String = "Type in English"
+    override val sessionQSelf: String = "Do you remember it?"
+    override val sessionMeaningHint: String = "Meaning hint: {meaning}"
+    override val sessionLetterHint: String = "Hint: {prefix}… ({len} letters)"
+    override val sessionTypePlaceholder: String = "Type the English word and press Enter"
+    override val sessionCheck: String = "Check"
+    override val sessionHintF1: String = "Hint (F1)"
+    override val sessionRevealSpace: String = "Show meaning (Space)"
+    override val sessionSelfNo: String = "1 · Forgot"
+    override val sessionSelfYes: String = "2 · Remembered"
+    override val sessionDontKnow: String = "I don't know"
+    override val sessionAlreadyKnow: String = "Already know (+4 days)"
+    override val sessionCorrectBanner: String = "Correct · {word} — {meaning}"
+    override val sessionTypoBanner: String = "Almost right · spelling: {word}"
+    override val sessionWrongBanner: String = "Answer: {word} — {meaning}"
+    override val sessionAcceptAnyway: String = "Count as correct"
+    override val sessionContinueEnter: String = "Continue (Enter)"
+    override val sessionEmptyTitle: String = "No words queued to study"
+    override val sessionDoneTitle: String = "Round complete"
+    override val sessionDoneSummary: String = "{done} words done · {correct} first-try correct · {newCount} new"
+    override val sessionBadgeLevel: String = "{title} · Level {level}"
+    override val sessionStruggledPrefix: String = "Struggled with: "
+    override val sessionContinueRemaining: String = "Continue ({count} words)"
+    override val duelQrNotFound: String = "No QR code found in image."
+    override val duelNameLabel: String = "Name or nickname (optional)"
+    override val duelSourceLabel: String = "Word source"
+    override val duelStartBtn: String = "Start duel (10 questions)"
+    override val duelNotebookTitle: String = "Notebook Duel"
+    override val duelDictPrefix: String = "Dictionary"
+    override val duelPackTitle: String = "Pack Duel"
+    override val duelMinWords: String = "At least 4 distinct words are needed for a duel."
+    override val duelCodeHint: String = "VBD1|... duel code"
+    override val duelBeginBtn: String = "Begin duel"
+    override val duelInvalidCode: String = "Invalid or corrupted duel code."
+    override val duelCorrectCount: String = "Correct: {count}"
+    override val duelNextQ: String = "Next question"
+    override val duelSeeResult: String = "See result"
+    override val duelResultSummary: String = "{correct} / {total} correct · {sec} s"
+    override val duelSharePrompt: String = "Send this QR or code to your friend:"
+    override val duelSendToCreator: String = "send to host"
+    override val duelCopyCode: String = "Copy code"
+    override val duelCodeCopied: String = "Duel code copied."
+    override val duelNewBtn: String = "New duel"
+    override val duelOppCodeHint: String = "Opponent VBDR1|... result code"
+    override val duelScanResultQr: String = "Scan result QR"
+    override val duelReadResultQr: String = "Read result QR"
+    override val duelReadQrImage: String = "Read QR from image"
+    override val duelNoClipCode: String = "No duel QR or code on clipboard."
+    override val duelNoClipResult: String = "No result QR on clipboard."
+    override val duelQrReadFail: String = "Could not read QR."
+    override val duelCompareBtn: String = "Compare"
+    override val duelInvalidResult: String = "Invalid or mismatched result code."
+    override val duelQProgress: String = "{title} · Question {idx}/{total}"
+    override val duelFileImages: String = "PNG/JPG Image"
+    override val duelFilePng: String = "PNG Image"
+    override val audioSource: String = "Source"
+    override val audioNotebook: String = "My Notebook"
+    override val audioPackFallback: String = "Pack"
+    override val audioDuration: String = "Duration"
+    override val audioMinShort: String = "{min} min"
+    override val audioThinkPause: String = "Think pause"
+    override val audioRepeatWord: String = "Read English word twice"
+    override val audioIncludeExample: String = "Read example sentence if available"
+    override val audioFinishedSub: String = "{count} cards listened · {label}"
+    override val audioPhaseWord: String = "Speaking English"
+    override val audioPhaseThink: String = "Think… {sec} s"
+    override val audioPhaseMeaning: String = "Speaking meaning"
+    override val audioPhaseExample: String = "Example sentence"
+    override val audioPhaseNext: String = "Next card…"
+    override val audioPhasePaused: String = "Paused"
+    override val audioCardsCount: String = "{time} · {count} cards"
+    override val audioCardsLeft: String = "{time} left · {count} cards"
+    override val statsTitle: String = "Statistics"
+    override val statsDailyStreak: String = "Daily Streak"
+    override val statsDaysValue: String = "{days} days"
+    override val statsLearned: String = "Learned"
+    override val statsAccuracy: String = "Accuracy"
+    override val statsTotalReviews: String = "Total Reviews"
+    override val statsBestHourDetail: String = "{start}–{end} · {pct}% accuracy ({count} reviews)"
+    override val statsBestHourBasis: String = "Based on {count} reviews (last 90 days)"
+    override val statsReminderSet: String = "Daily reminder set for {hour}."
+    override val statsLast7Days: String = "Last 7 Days"
+    override val statsMonthCompare: String = "This month: {cur} · Last month to date: {prev}"
+    override val statsMostLooked: String = "Most Looked Up Words"
+    override val statsMostLookedEmpty: String = "No words added yet."
+    override val statsHardest: String = "Hardest Words"
+    override val statsHardestEmpty: String = "Great! No missed words yet."
+    override val statsWrongBadge: String = "{count} missed"
+    override val statsCopyImgFail: String = "Could not copy image."
+    override val statsNoData: String = "No data yet."
+    override val dayMon: String = "Mon"
+    override val dayTue: String = "Tue"
+    override val dayWed: String = "Wed"
+    override val dayThu: String = "Thu"
+    override val dayFri: String = "Fri"
+    override val daySat: String = "Sat"
+    override val daySun: String = "Sun"
+    override val storyTitle: String = "AI Mini Story"
+    override val storySourceLabel: String = "Word Source"
+    override val storySourceDue: String = "Due Reviews"
+    override val storySourceRecent: String = "Recently Added"
+    override val storySourceHardest: String = "Hardest"
+    override val storySourceRandom: String = "Random"
+    override val storyCefrLabel: String = "CEFR level"
+    override val storyGenreLabel: String = "Genre"
+    override val storyGenerate: String = "Generate story"
+    override val storyGenerating: String = "Writing story…"
+    override val storyShowTr: String = "Translation"
+    override val storyWordsHint: String = "Words in Story (tap to listen & see meaning)"
+    override val storyMinWordsErr: String = "You need at least 2 words in your notebook to generate a story."
+    override val storyOnlineErr: String = "Enable online lookup in Settings to generate a story."
+    override val storySensitiveErr: String = "Sensitive words were skipped; at least 2 safe words are needed."
+    override val storyFailErr: String = "Could not generate story."
+    override val sessionContextSentence: String = "Sentence where you saw it"
+    override val sessionYourAnswer: String = "Your answer"
+    override val sessionVerdictCorrect: String = "Correct"
+    override val sessionVerdictTypo: String = "Very close — watch spelling"
+    override val sessionVerdictWrong: String = "Correct answer"
+    override val sessionYouWrote: String = "You wrote: {answer}"
+    override val sessionSurfaceForm: String = "Form in sentence: {surface}"
+    override val sessionMyAnswerCorrect: String = "My answer was also right"
+    override val sessionContinue: String = "Continue"
+    override val sessionShowAnswer: String = "Show Answer"
+    override val sessionHint: String = "Hint"
+    override val sessionEmptyHint: String = "Translate words you meet while reading with Boltfolio to review them next session."
+    override val sessionDoneDetail: String = "You studied {done} words and got {correct} right on the first try."
+    override val sessionDoneNew: String = " You started {newCount} new words."
+    override val cardsUndoLast: String = "Undo last card"
+    override val cardsPreparing: String = "Preparing cards..."
+    override val cardsEmpty: String = "No words yet"
+    override val cardsDone: String = "Session complete!"
+    override val cardsDoneSub: String = "{count} cards reviewed • {acc}% accuracy"
+    override val cardsNoneDue: String = "No reviews left. You can continue in free practice mode."
+    override val cardsBackHome: String = "Back to Home"
+    override val cardsTapFlip: String = "Tap card to flip"
+    override val cardsContextPrefix: String = "Context: \"{text}\""
+    override val cardsPracticePass: String = "Pass"
+    override val cardsPracticeGreat: String = "Great"
+    override val quizPreparing: String = "Preparing quiz..."
+    override val quizNeed4: String = "At least 4 words are needed for multiple-choice quiz. Try typing mode or add more words."
+    override val quizDone: String = "Quiz Complete!"
+    override val quizScoreSub: String = "{score} / {total} correct ({pct}%)"
+    override val quizTypeLabel: String = "Type the English word"
+    override val quizHintPrefix: String = "Hint: {hint}"
+    override val quizLetterHint: String = "Letter Hint"
+    override val quizCorrectWord: String = "Correct! {word}"
+    override val quizWrongWord: String = "Answer: {word}"
+    override val quizNextQ: String = "Next Question"
+    override val examQCount: String = "Questions"
+    override val examIncludeTraps: String = "Include lookalike traps"
+    override val examTimedOut: String = "Time up · "
+    override val examResultLine: String = "{pct}% score ({ok} C · {wrong} W · {blank} B)"
+    override val examElapsed: String = "Time: {sec} s"
+    override val examWrongBlank: String = "Wrong / Blank words"
+    override val examMin4Words: String = "At least 4 distinct words are needed for an exam."
+    override val actionDismissShort: String = "Cancel"
+    override val actionMenu: String = "Menu"
+    override val actionPreview: String = "Preview"
+    override val actionPrevious: String = "Previous"
+    override val actionReset: String = "Reset"
+    override val actionRemove: String = "Remove"
+    override val actionKeep: String = "Keep"
+    override val packsQrInvalidPart: String = "Invalid or corrupted QR part."
+    override val packsQrWrongPack: String = "This part belongs to another class pack."
+    override val packsQrPartRead: String = "Part {idx}/{total} read ({have}/{total})."
+    override val packsQrMissingSuffix: String = " (Missing: {missing})"
+    override val packsQrProgress: String = "{name}: {have} / {total} parts read"
+    override val packsQrNotFound: String = "No valid QR code found in image."
+    override val packsQrClipEmpty: String = "No valid QR image or text on clipboard."
+    override val packsQrResultClipEmpty: String = "No valid result QR image or text on clipboard."
+    override val packsQrAddPart: String = "Add part"
+    override val packsQrInvalidResult: String = "Invalid result QR or not for this class."
+    override val packsQrMeta: String = "Part {idx} / {total} · {words} words · {bytes} bytes"
+    override val packsQrCopied: String = "QR text copied."
+    override val packsQrSaved: String = "Result QR saved."
+    override val packsCatalogFail: String = "Could not load pack catalog."
+    override val packsCatalogEmpty: String = "No ready packs in catalog yet."
+    override val packsOpenFileTypes: String = "Open file (.vocabolt, .json, .csv, .txt)"
+    override val packsFileOpenErr: String = "Could not open file."
+    override val packsFileReadErr: String = "Could not read file."
+    override val packsShareChooser: String = "Share pack"
+    override val packsShareErr: String = "Could not share pack: {err}"
+    override val packsNotebookSelection: String = "Notebook Selection"
+    override val packsPasteTitle: String = "Paste list"
+    override val packsPasteIntoTitle: String = "Paste words into pack"
+    override val packsExampleFormatHint: String = "Example format (dictionary fills meaning if you write only the word):"
+    override val packsExampleCopied: String = "Example format copied."
+    override val packsPreviewTitle: String = "Pack preview"
+    override val packsPreviewAddTitle: String = "Words to add"
+    override val packsNameLabel: String = "Pack name"
+    override val packsPreviewCounts: String = "{ready} ready, {missing} missing meaning{dup}"
+    override val packsLimitTruncated: String = "Up to 5,000 words per pack ({count} skipped)."
+    override val packsSplitQuestion: String = "Are these {count} separate words?"
+    override val packsSplitYes: String = "Yes, split"
+    override val packsSensitiveSkipped: String = "{count} sensitive-looking words were not sent online."
+    override val packsGeminiFail: String = "Could not fill with Gemini."
+    override val packsUpdateFail: String = "Update failed."
+    override val packsUpdatedToast: String = "Updated: {added} new, {updated} completed (progress kept)."
+    override val packsDuplicateBody: String = "\"{name}\" already exists. Update while keeping progress, or add as a separate pack?"
+    override val packsClassCreated: String = "Class pack \"{name}\" added ({count} words)."
+    override val packsCreatedToast: String = "\"{name}\" created ({count} words)."
+    override val packsDueReady: String = "{count} due"
+    override val packsCardSummary: String = "{total} words, {studied} studied, {learned} learned"
+    override val packsDetailSummary: String = "{studied}/{total} studied · {learned} learned"
+    override val packsDetailEmpty: String = "No words in this pack yet."
+    override val packsClassCreateErr: String = "Could not create class pack."
+    override val packsClassReportLine: String = "{title}: {students} students · avg {avg}%"
+    override val packsHardPackCreated: String = "Created new pack from hardest words ({count})."
+    override val packsSelectedCount: String = "{count} selected"
+    override val packsRenameTitle: String = "Rename pack"
+    override val packsRenameErr: String = "Could not rename."
+    override val packsResetErr: String = "Could not reset."
+    override val packsResetDone: String = "Pack progress reset."
+    override val packsResetBody: String = "Words in this pack are kept; only review progress and history are reset."
+    override val packsDeleteTitle: String = "Delete pack"
+    override val packsDeleteErr: String = "Could not delete."
+    override val packsDeleteDone: String = "Pack deleted."
+    override val packsDeleteBody: String = "\"{name}\" will be permanently deleted. Your notebook words are unaffected."
+    override val packsExamSaveErr: String = "Could not save exam date."
+    override val packsExamSaved: String = "Exam date saved."
+    override val packsResultShareBody: String = "Shared info (no name sent):\nStudent no: {num}\nStudied: {studied} / {total} · Learned: {learned}\nCorrect: {correct} · Wrong: {wrong}\n"
+    override val packsResultCopied: String = "Result text copied."
+    override val packsResultsScannedCount: String = "Scanned results: {count}"
+    override val packsImportedSummary: String = "Imported: {added} new, {updated} updated{extra}."
+    override val packsSafetyBackupNote: String = " (safety backup created)"
+    override val packsTruncatedNote: String = " ({count} long fields truncated)"
+    override val packsOnlineDisabled: String = "{label} is off."
+    override val actionMore: String = "More"
+    override val actionMoreActions: String = "More actions"
+    override val actionEdit: String = "Edit"
+    override val actionSort: String = "Sort"
+    override val actionShow: String = "Show"
+    override val actionImport: String = "Import"
+    override val actionLearnedMark: String = "Learned"
+    override val actionDontReview: String = "Pause review"
+    override val actionRefreshOnline: String = "Refresh online"
+    override val actionDeleteLog: String = "Delete log"
+    override val libSelectedCount: String = "{count} selected"
+    override val libSelectedInView: String = "{total} selected, {visible} in view"
+    override val libSelectAll: String = "Select all"
+    override val libDeselectList: String = "Clear list"
+    override val libAllTags: String = "All tags"
+    override val libPickBannerAndroid: String = "Tap words to study or edit"
+    override val libPickBannerDesktop: String = "Check words to study (Ctrl+A all, Shift range)"
+    override val libNoMatch: String = "No matching words found."
+    override val libEmptyView: String = "No words in this view."
+    override val libShowingCount: String = "{count} shown"
+    override val libSortTitle: String = "Sort by"
+    override val libDeleteUndoHint: String = "After deleting, you can restore with Undo."
+    override val libSelectWordHint: String = "Select a word from the list to view details."
+    override val libUpdateErr: String = "Could not update words."
+    override val libLearnedToast: String = "{count} words marked learned"
+    override val libPausedToast: String = "{count} words paused"
+    override val libEnableOnlineGemini: String = "Enable online enrichment and add a Gemini key in Settings first."
+    override val libFillMissingErr: String = "Could not fill missing words."
+    override val libWordsAddedToast: String = "{count} words added."
+    override val libNoWordsToAdd: String = "No valid words found to add."
+    override val libRemoveEntryErr: String = "Could not remove entry."
+    override val libFillFieldsErr: String = "Could not fill fields."
+    override val libFillFieldsDone: String = "Empty fields filled."
+    override val libWordMeaningReq: String = "Word and meaning are required."
+    override val libWordUpdateErr: String = "Could not update word."
+    override val libWordUpdating: String = "Updating \"{word}\"…"
+    override val libWordUpdated: String = "Word updated."
+    override val libSynonyms: String = "Synonyms"
+    override val libAntonyms: String = "Antonyms"
+    override val libStatsLine: String = "{due} · {ok} right / {wrong} wrong · {lookups} lookups"
+    override val libNewWord: String = "New word"
+    override val libFillEmptyBtn: String = "Fill empty fields"
+    override val libFieldEn: String = "English"
+    override val libFieldTr: String = "Turkish meaning"
+    override val libFieldPos: String = "Part of speech"
+    override val libFieldExEn: String = "English example"
+    override val libFieldExTr: String = "Turkish example"
+    override val libFieldTags: String = "Tags (comma-separated)"
+    override val setReminderOn: String = "Daily reminder turned on."
+    override val setReminderNoPerm: String = "Notification permission denied; reminder not enabled."
+    override val setReminderSetHour: String = "Daily reminder set for {hour}:00."
+    override val setReminderOff: String = "Daily reminder turned off."
+    override val setReminderTitle: String = "Daily Reminder"
+    override val setReminderNotif: String = "Reminder notification"
+    override val setReminderSub: String = "Notify once a day if reviews are due"
+    override val setReminderTray: String = "Daily reminder (system tray)"
+    override val setReminderTraySub: String = "Show tray notification once a day if reviews are due"
+    override val setTransferErr: String = "Transfer error: {err}"
+    override val setStreamOpenErr: String = "Could not open file stream."
+    override val setStreamWriteErr: String = "Could not open output stream."
+    override val setRevSuffix: String = ", {count} review records"
+    override val setFileImportErr: String = "Could not import file: {err}"
+    override val setBackupJsonDone: String = "Backed up {words} words and {reviews} reviews to JSON."
+    override val setBackupErr: String = "Backup error: {err}"
+    override val setJsonReadErr: String = "Could not read JSON: {err}"
+    override val setCsvDone: String = "Exported {count} words to CSV."
+    override val setCsvErr: String = "CSV error: {err}"
+    override val setAnkiDone: String = "Exported {count} words as Anki deck."
+    override val setAnkiErr: String = "Anki export error: {err}"
+    override val setGeminiFreeTitle: String = "Gemini AI (Free)"
+    override val setGeminiOptTitle: String = "Gemini AI (optional)"
+    override val setGeminiAndroidDesc: String = "Offline dictionary + free mode work without an API key. Your key is stored encrypted with Android Keystore."
+    override val setGeminiDesktopDesc: String = "Add a free Gemini API key for context-aware meanings and examples."
+    override val setKeyUnreadable: String = "Saved API key could not be decrypted. Please re-enter it."
+    override val setKeyMemoryOnly: String = "Keystore unavailable; key is kept in memory only for this session."
+    override val setKeyMemoryDesktop: String = "Test/Linux environment: key is kept in memory only."
+    override val setGeminiKeyLabel: String = "Gemini API Key"
+    override val setFreeTierModels: String = "Free Tier Models"
+    override val setModelLabel: String = "Model name"
+    override val setModelSaved: String = "Model setting saved."
+    override val setKeyEncryptedSaved: String = "API settings saved encrypted."
+    override val setKeySavedMem: String = "Kept in memory for this session only."
+    override val setKeyKeystoreErr: String = "Keystore error: key kept in memory only."
+    override val setConnOk: String = "Connected: {model}"
+    override val setConnFail: String = "Connection failed."
+    override val setKeyRemoved: String = "API key removed."
+    override val setDictLoading: String = "Loading offline dictionary..."
+    override val setDictErr: String = "Dictionary error: {err}"
+    override val setDictVersionLine: String = "Version: {ver} • {count} English words"
+    override val setDictLemmas: String = " • {count} lemmas"
+    override val setDictBilingualEx: String = "\n{count} words with bilingual examples"
+    override val setDictEx: String = "\n{count} words with examples"
+    override val setDictEmpty: String = "Offline dictionary appears empty."
+    override val setMlkitTitle: String = "Offline Sentence Translation (ML Kit)"
+    override val setMlkitDesc: String = "Optional: download the EN ↔ TR model (~30 MB) for offline sentence translation. Gemini is used first if configured."
+    override val setMlkitToggle: String = "ML Kit offline translation"
+    override val setMlkitReady: String = "Model downloaded and ready"
+    override val setMlkitNeedDl: String = "Download model to use"
+    override val setMlkitTapDl: String = "Tap \"Download model\" below for offline translation."
+    override val setMlkitOk: String = "ML Kit model downloaded and enabled."
+    override val setMlkitFail: String = "Model download failed: {err}"
+    override val setDownloading: String = "Downloading…"
+    override val setTipTitle: String = "WhatsApp & Instagram Tip"
+    override val setTipBody: String = "In apps where text can't be selected, copy the message, pull down Quick Settings, and tap \"Boltfolio Translate\". Words open as tappable chips with no annoying background alerts."
+    override val setTileErr: String = "Quick Settings service unavailable."
+    override val setTileLabel: String = "Boltfolio Translate"
+    override val setTileAdded: String = "\"Boltfolio Translate\" added to Quick Settings!"
+    override val setTileExists: String = "\"Boltfolio Translate\" is already in Quick Settings."
+    override val setTileManual: String = "You can add it manually from the Quick Settings editor."
+    override val setStudyAudioTitle: String = "Study & Audio"
+    override val setOnlineAndroidSub: String = "When on, the selected word and its single sentence (links, emails, long numbers masked) may be sent to Gemini AI or MyMemory/FreeDictionary."
+    override val setAutoSaveAndroidSub: String = "When off, tap Save after translating"
+    override val setAutoSaveDesktopSub: String = "Translated words are queued directly (common function words excluded)"
+    override val setAutoSpeakSub: String = "Speak the English word when cards or popups open"
+    override val setSpeechRate: String = "Speech rate: {rate}"
+    override val setSessionSizeLabel: String = "Words per session"
+    override val setDailyNewLabel: String = "Daily new word limit"
+    override val setUnlimited: String = "Unlimited"
+    override val setTypingSub: String = "When off, all questions are multiple choice"
+    override val setJsonLoad: String = "Load JSON"
+    override val setPlainImport: String = "Plain Text / Clipboard Import"
+    override val setGoogleAuthFail: String = "Google sign-in could not be completed."
+    override val setSyncMergeNote: String = "Merged total will be {count}. A safety backup is created first."
+    override val setProxyConnected: String = "Google identity connected for AI proxy."
+    override val setProxySigninFail: String = "Google sign-in failed."
+    override val setProxyUrlLabel: String = "Proxy URL (HTTPS)"
+    override val setProxyUrlCleared: String = "Proxy URL cleared."
+    override val setProxyUrlSaved: String = "Proxy URL saved."
+    override val setProxyHttpsOnly: String = "Only HTTPS proxy URLs are accepted."
+    override val setProxySignedOut: String = "AI proxy Google session signed out."
+    override val setProxyStartFail: String = "Could not start Google sign-in."
+    override val setPlainDialogTitle: String = "Import Plain Text"
+    override val setPlainDialogHint: String = "One word per line:\nresilient = dayanıklı\nubiquitous: her yerde bulunan"
+    override val setPlainPlaceholder: String = "Paste text here..."
+    override val setPlainEmptyErr: String = "No valid lines found."
+    override val setPlainDone: String = "Imported: {added} new, {updated} updated."
+    override val setHotkeyGlobal: String = "Global hotkey: {hotkey}"
+    override val setHotkeyReady: String = "Active and ready"
+    override val setHotkeyUnreg: String = "Not registered"
+    override val setHotkeyPress: String = "Press keys…"
+    override val setHotkeyChange: String = "Change hotkey"
+    override val setRequeuePendingErr: String = "Could not re-queue pending words."
+    override val setTransferBtn: String = "Export notebook (.vocabolt)"
+    override val setTransferFilter: String = "VocaBolt File (*.vocabolt)"
+    override val setWriteFileErr: String = "Could not write file."
+    override val setImportDesktopSummary: String = "{added} new, {updated} updated words, {reviews} reviews{extra}."
+    override val setJsonExport: String = "Export JSON"
+    override val setJsonExportDone: String = "Exported {count} words as JSON."
+    override val setJsonImport: String = "Import JSON"
+    override val setBackupReadErr: String = "Could not read backup."
+    override val setAutoBackupOff: String = "Weekly auto-backup off (keeps last 4 copies)."
+    override val setAutoBackupOn: String = "Auto-backup on: {folder}"
+    override val setAutoBackupPick: String = "Choose auto-backup folder"
+    override val setAutoBackupChange: String = "Change folder"
+    override val setAutoBackupFail: String = "Backup failed."
+    override val setAutoBackupStarted: String = "Auto-backup enabled and first copy saved."
+    override val setBackupNow: String = "Back up now"
+    override val setAutoBackupDone: String = "Auto-backup completed."
+    override val setStartupSub: String = "Starts quietly in the tray on sign-in"
+    override val setDictDesktopInfo: String = "Offline dictionary: {count} entries · v{ver}\n"
+    override val setDataDir: String = "Data folder: {path}"
+    override val setCrashLogTitle: String = "Last crash log"
+    override val setCrashLogDesc: String = "Log stays on your PC only and is never sent anywhere."
     override val wordsCount: PluralText = PluralText(one = "{count} word", other = "{count} words")
     override val packsCount: PluralText = PluralText(one = "{count} pack", other = "{count} packs")
     override val selectedCount: PluralText = PluralText(one = "{count} selected", other = "{count} selected")
@@ -1266,6 +2652,468 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val packsQrImportHint: String = "Öffne ein Paket und tippe auf \"Per QR teilen\". Scanne die Codes in beliebiger Reihenfolge unter \"Per QR importieren\"."
     override val settingsBrowserBridge: String = "Browser-Erweiterungsbrücke"
     override val settingsBrowserBridgeDesc: String = "Erlaubt der Chrome/Edge-Erweiterung lokalen Zugriff (127.0.0.1:47831) auf Wörterbuch und Heft."
+    override val settingsSelectionBolt: String = "Blitz bei Textauswahl zeigen"
+    override val settingsSelectionBoltSub: String = "Neben der Auswahl erscheint ein kleiner Blitz. Der Text wird nur gelesen, wenn du ihn anklickst."
+    override val restoredTitle: String = "Deine Wörter wurden wiederhergestellt"
+    override val restoredInfo: String = "{count} Wörter wurden aus deiner Google-Sicherung wiederhergestellt. Mach weiter oder lösche alles und fang neu an."
+    override val restoredKeep: String = "Weiter"
+    override val restoredErase: String = "Löschen und neu beginnen"
+    override val packDailyTitle: String = "Neue Wörter pro Tag"
+    override val packDailyAuto: String = "Automatisch"
+    override val packStudyAllHint: String = "Fragt alle Wörter der Reihe nach ab, ohne Wiederholungstermine zu ändern."
+    override val wipeTitle: String = "Alle meine Daten löschen"
+    override val wipeInfo: String = "Beim Deinstallieren bleiben deine Wörter auf diesem Computer und sind nach einer Neuinstallation wieder da."
+    override val wipeWarning: String = "Notizbuch, Pakete, Einstellungen, API-Schlüssel und Sicherungen auf diesem Computer werden gelöscht. Das lässt sich nicht rückgängig machen. Die App schließt sich, beim nächsten Start wird gelöscht."
+    override val wipeConfirm: String = "Löschen und schließen"
+    override val qrPlainHint: String = "Du kannst auch einen eigenen QR-Code scannen: ein Wort pro Zeile, z. B. \"apple = elma\"."
+    override val duelPlayer1: String = "Spieler 1"
+    override val duelPlayer2: String = "Spieler 2"
+    override val duelWinnerIcon: String = "Gewinner"
+    override val unitSec: String = "Sek."
+    override val actionTranslateSelection: String = "Auswahl übersetzen"
+    override val homeClipboardReady: String = "Zwischenablage bereit — übersetzen & hinzufügen"
+    override val homeClipboardAlways: String = "Aus Zwischenablage übersetzen & hinzufügen"
+    override val homeClipboardAction: String = "Einfügen"
+    override val actionAddShort: String = "+ Neu"
+    override val actionHide: String = "Ausblenden"
+    override val actionNo: String = "Nein"
+    override val actionQueueAll: String = "Einreihen"
+    override val actionRestart: String = "Neu starten"
+    override val actionGoBack: String = "Zurück"
+    override val actionReturnToday: String = "Zurück zu Heute"
+    override val actionStop: String = "Stopp"
+    override val actionListen: String = "Anhören"
+    override val actionSpeak: String = "Vorlesen"
+    override val actionExit: String = "Beenden"
+    override val actionPreviousArrow: String = "← Zurück"
+    override val actionNextArrow: String = "Weiter →"
+    override val actionBackArrow: String = "← Zurück"
+    override val actionRepeat: String = "Wiederholen"
+    override val homePausedPrompt: String = "{count} Wörter sind pausiert. Alle einreihen?"
+    override val homeQueuedWords: String = "Wörter fällig"
+    override val homeEmptyNotebook: String = "Noch keine Wörter. Markiere und übersetze Text, um zu starten."
+    override val homeEmptyDesktop: String = "Notizbuch ist leer. Übersetze mit {hotkey}, um Wörter hier zu sehen."
+    override val homeAllDone: String = "Nichts fällig. Alle Wiederholungen erledigt."
+    override val homeFirstRoundEta: String = "Erste Runde {count} Wörter · ca. {min} Min."
+    override val homeRoundEta: String = "Dauert ca. {min} Min."
+    override val homeMasteryLabel: String = "gelernt"
+    override val homePickWords: String = "Wörter gezielt üben"
+    override val homeAddFirstWord: String = "Erstes Wort hinzufügen"
+    override val homeAddWordsToNotebook: String = "Wörter ins Notizbuch"
+    override val homeMetricWords: String = "Wörter"
+    override val homeMetricLearned: String = "gelernt"
+    override val homeMetricStreak: String = "Tage Serie"
+    override val homeCardsTitle: String = "Karten"
+    override val homeCardsQueued: String = "{count} fällig"
+    override val homeCardsFree: String = "Freies Üben"
+    override val homeQuizTitle: String = "Quiz"
+    override val homeQuizSub: String = "Auswahl & Tippen"
+    override val homeStoryTitle: String = "Lesegeschichte"
+    override val homeStorySub: String = "Kurzer Text mit deinen Wörtern"
+    override val homeAudioShort: String = "5-Min.-Audio"
+    override val homeDuelSub: String = "QR-Duell mit 10 Fragen"
+    override val homeManualAdd: String = "Manuell hinzufügen"
+    override val homeManualAddSub: String = "Mit Autovervollständigung"
+    override val homeSavedWords: String = "{count} gespeicherte Wörter"
+    override val homeOfflineBanner: String = "Offline-Wörterbuch aktiv. Gemini-Schlüssel ist optional."
+    override val homeDesktopHints: String = "Kürzel: Text markieren → {hotkey} · Ctrl+F suchen · Sitzung 1–4 wählen, Enter weiter, F1 Tipp"
+    override val homeRequeueError: String = "Wörter konnten nicht eingereiht werden."
+    override val homeRequeuedToast: String = "{count} Wörter eingereiht"
+    override val sessionQNewMeaning: String = "Neues Wort · was bedeutet es?"
+    override val sessionQMeaning: String = "Was bedeutet es?"
+    override val sessionQWord: String = "Welches Wort?"
+    override val sessionQClozeChoice: String = "Wähle das passende Wort"
+    override val sessionQTypeCloze: String = "Lücke ausfüllen"
+    override val sessionQTypeWord: String = "Auf Englisch eingeben"
+    override val sessionQSelf: String = "Erinnerst du dich?"
+    override val sessionMeaningHint: String = "Bedeutungshinweis: {meaning}"
+    override val sessionLetterHint: String = "Tipp: {prefix}… ({len} Buchstaben)"
+    override val sessionTypePlaceholder: String = "Englisches Wort eingeben und Enter drücken"
+    override val sessionCheck: String = "Prüfen"
+    override val sessionHintF1: String = "Tipp (F1)"
+    override val sessionRevealSpace: String = "Bedeutung zeigen (Space)"
+    override val sessionSelfNo: String = "1 · Vergessen"
+    override val sessionSelfYes: String = "2 · Gewusst"
+    override val sessionDontKnow: String = "Weiß ich nicht"
+    override val sessionAlreadyKnow: String = "Kann ich schon (+4 Tage)"
+    override val sessionCorrectBanner: String = "Richtig · {word} — {meaning}"
+    override val sessionTypoBanner: String = "Fast richtig · Schreibung: {word}"
+    override val sessionWrongBanner: String = "Richtig: {word} — {meaning}"
+    override val sessionAcceptAnyway: String = "Als richtig werten"
+    override val sessionContinueEnter: String = "Weiter (Enter)"
+    override val sessionEmptyTitle: String = "Keine fälligen Wörter"
+    override val sessionDoneTitle: String = "Runde abgeschlossen"
+    override val sessionDoneSummary: String = "{done} Wörter fertig · {correct} sofort richtig · {newCount} neu"
+    override val sessionBadgeLevel: String = "{title} · Stufe {level}"
+    override val sessionStruggledPrefix: String = "Schwierige Wörter: "
+    override val sessionContinueRemaining: String = "Weiter ({count} Wörter)"
+    override val duelQrNotFound: String = "Kein QR-Code im Bild gefunden."
+    override val duelNameLabel: String = "Name oder Spitzname (optional)"
+    override val duelSourceLabel: String = "Wortquelle"
+    override val duelStartBtn: String = "Duell starten (10 Fragen)"
+    override val duelNotebookTitle: String = "Notizbuch-Duell"
+    override val duelDictPrefix: String = "Wörterbuch"
+    override val duelPackTitle: String = "Paket-Duell"
+    override val duelMinWords: String = "Für ein Duell sind mindestens 4 Wörter nötig."
+    override val duelCodeHint: String = "VBD1|... Duellcode"
+    override val duelBeginBtn: String = "Duell beginnen"
+    override val duelInvalidCode: String = "Ungültiger oder beschädigter Duellcode."
+    override val duelCorrectCount: String = "Richtig: {count}"
+    override val duelNextQ: String = "Nächste Frage"
+    override val duelSeeResult: String = "Ergebnis anzeigen"
+    override val duelResultSummary: String = "{correct} / {total} richtig · {sec} s"
+    override val duelSharePrompt: String = "Sende diesen QR-Code oder Text an deinen Freund:"
+    override val duelSendToCreator: String = "an Ersteller senden"
+    override val duelCopyCode: String = "Code kopieren"
+    override val duelCodeCopied: String = "Duellcode kopiert."
+    override val duelNewBtn: String = "Neues Duell"
+    override val duelOppCodeHint: String = "VBDR1|... Ergebniscode des Gegners"
+    override val duelScanResultQr: String = "Ergebnis-QR scannen"
+    override val duelReadResultQr: String = "Ergebnis-QR lesen"
+    override val duelReadQrImage: String = "QR aus Bild lesen"
+    override val duelNoClipCode: String = "Kein Duell-QR oder Code in der Zwischenablage."
+    override val duelNoClipResult: String = "Kein Ergebnis-QR in der Zwischenablage."
+    override val duelQrReadFail: String = "QR konnte nicht gelesen werden."
+    override val duelCompareBtn: String = "Vergleichen"
+    override val duelInvalidResult: String = "Ungültiger oder unpassender Ergebniscode."
+    override val duelQProgress: String = "{title} · Frage {idx}/{total}"
+    override val duelFileImages: String = "PNG/JPG-Bild"
+    override val duelFilePng: String = "PNG-Bild"
+    override val audioSource: String = "Quelle"
+    override val audioNotebook: String = "Mein Notizbuch"
+    override val audioPackFallback: String = "Paket"
+    override val audioDuration: String = "Dauer"
+    override val audioMinShort: String = "{min} Min."
+    override val audioThinkPause: String = "Denkpause"
+    override val audioRepeatWord: String = "Englisches Wort zweimal vorlesen"
+    override val audioIncludeExample: String = "Beispielsatz vorlesen (falls vorhanden)"
+    override val audioFinishedSub: String = "{count} Karten gehört · {label}"
+    override val audioPhaseWord: String = "Englisch wird gelesen"
+    override val audioPhaseThink: String = "Denk nach… {sec} s"
+    override val audioPhaseMeaning: String = "Bedeutung wird gelesen"
+    override val audioPhaseExample: String = "Beispielsatz"
+    override val audioPhaseNext: String = "Nächste Karte…"
+    override val audioPhasePaused: String = "Pausiert"
+    override val audioCardsCount: String = "{time} · {count} Karten"
+    override val audioCardsLeft: String = "Noch {time} · {count} Karten"
+    override val statsTitle: String = "Statistiken"
+    override val statsDailyStreak: String = "Tägliche Serie"
+    override val statsDaysValue: String = "{days} Tage"
+    override val statsLearned: String = "Gelernt"
+    override val statsAccuracy: String = "Genauigkeit"
+    override val statsTotalReviews: String = "Wiederholungen"
+    override val statsBestHourDetail: String = "{start}–{end} · {pct} % Genauigkeit ({count} Wdh.)"
+    override val statsBestHourBasis: String = "Aus {count} Wiederholungen (letzte 90 Tage)"
+    override val statsReminderSet: String = "Tägliche Erinnerung auf {hour} gesetzt."
+    override val statsLast7Days: String = "Letzte 7 Tage"
+    override val statsMonthCompare: String = "Dieser Monat: {cur} · Vormonat bis heute: {prev}"
+    override val statsMostLooked: String = "Meistgesuchte Wörter"
+    override val statsMostLookedEmpty: String = "Noch keine Wörter hinzugefügt."
+    override val statsHardest: String = "Schwierigste Wörter"
+    override val statsHardestEmpty: String = "Super! Noch keine Fehler."
+    override val statsWrongBadge: String = "{count} falsch"
+    override val statsCopyImgFail: String = "Bild konnte nicht kopiert werden."
+    override val statsNoData: String = "Noch keine Daten."
+    override val dayMon: String = "Mo"
+    override val dayTue: String = "Di"
+    override val dayWed: String = "Mi"
+    override val dayThu: String = "Do"
+    override val dayFri: String = "Fr"
+    override val daySat: String = "Sa"
+    override val daySun: String = "So"
+    override val storyTitle: String = "KI-Minigeschichte"
+    override val storySourceLabel: String = "Wortquelle"
+    override val storySourceDue: String = "Fällige"
+    override val storySourceRecent: String = "Neueste"
+    override val storySourceHardest: String = "Schwierige"
+    override val storySourceRandom: String = "Zufällig"
+    override val storyCefrLabel: String = "CEFR-Niveau"
+    override val storyGenreLabel: String = "Genre"
+    override val storyGenerate: String = "Geschichte erstellen"
+    override val storyGenerating: String = "Geschichte wird erstellt…"
+    override val storyShowTr: String = "Übersetzung"
+    override val storyWordsHint: String = "Wörter in der Geschichte (tippen zum Anhören & Nachsehen)"
+    override val storyMinWordsErr: String = "Für eine Geschichte brauchst du mindestens 2 Wörter im Notizbuch."
+    override val storyOnlineErr: String = "Aktiviere in den Einstellungen die Online-Suche für Geschichten."
+    override val storySensitiveErr: String = "Sensible Wörter wurden übersprungen; mindestens 2 sichere Wörter nötig."
+    override val storyFailErr: String = "Geschichte konnte nicht erstellt werden."
+    override val sessionContextSentence: String = "Dein Kontextsatz"
+    override val sessionYourAnswer: String = "Deine Antwort"
+    override val sessionVerdictCorrect: String = "Richtig"
+    override val sessionVerdictTypo: String = "Fast richtig — Schreibung prüfen"
+    override val sessionVerdictWrong: String = "Richtig ist"
+    override val sessionYouWrote: String = "Du schriebst: {answer}"
+    override val sessionSurfaceForm: String = "Form im Satz: {surface}"
+    override val sessionMyAnswerCorrect: String = "Meine Antwort war auch richtig"
+    override val sessionContinue: String = "Weiter"
+    override val sessionShowAnswer: String = "Antwort zeigen"
+    override val sessionHint: String = "Tipp"
+    override val sessionEmptyHint: String = "Übersetze Wörter beim Lesen mit Boltfolio, um sie hier zu wiederholen."
+    override val sessionDoneDetail: String = "Du hast {done} Wörter geübt, {correct} beim ersten Versuch richtig."
+    override val sessionDoneNew: String = " Du hast {newCount} neue Wörter begonnen."
+    override val cardsUndoLast: String = "Letzte Karte rückgängig"
+    override val cardsPreparing: String = "Karten werden vorbereitet..."
+    override val cardsEmpty: String = "Noch keine Wörter"
+    override val cardsDone: String = "Sitzung abgeschlossen!"
+    override val cardsDoneSub: String = "{count} Karten geübt • {acc} % Genauigkeit"
+    override val cardsNoneDue: String = "Keine Wiederholungen mehr offen. Du kannst frei weiterüben."
+    override val cardsBackHome: String = "Zur Startseite"
+    override val cardsTapFlip: String = "Zum Umdrehen tippen"
+    override val cardsContextPrefix: String = "Kontext: \"{text}\""
+    override val cardsPracticePass: String = "Weiter"
+    override val cardsPracticeGreat: String = "Sehr gut"
+    override val quizPreparing: String = "Quiz wird vorbereitet..."
+    override val quizNeed4: String = "Für Multiple-Choice werden mindestens 4 Wörter benötigt. Probiere den Tippmodus oder füge Wörter hinzu."
+    override val quizDone: String = "Quiz abgeschlossen!"
+    override val quizScoreSub: String = "{score} / {total} richtig ({pct} %)"
+    override val quizTypeLabel: String = "Englisches Wort eingeben"
+    override val quizHintPrefix: String = "Tipp: {hint}"
+    override val quizLetterHint: String = "Buchstabentipp"
+    override val quizCorrectWord: String = "Richtig! {word}"
+    override val quizWrongWord: String = "Richtig: {word}"
+    override val quizNextQ: String = "Nächste Frage"
+    override val examQCount: String = "Fragenzahl"
+    override val examIncludeTraps: String = "Ähnliche Wörter (Fallen) einbeziehen"
+    override val examTimedOut: String = "Zeit abgelaufen · "
+    override val examResultLine: String = "{pct} % ({ok} R · {wrong} F · {blank} L)"
+    override val examElapsed: String = "Dauer: {sec} s"
+    override val examWrongBlank: String = "Falsche / leere Wörter"
+    override val examMin4Words: String = "Für eine Prüfung sind mindestens 4 Wörter nötig."
+    override val actionDismissShort: String = "Abbrechen"
+    override val actionMenu: String = "Menü"
+    override val actionPreview: String = "Vorschau"
+    override val actionPrevious: String = "Zurück"
+    override val actionReset: String = "Zurücksetzen"
+    override val actionRemove: String = "Entfernen"
+    override val actionKeep: String = "Behalten"
+    override val packsQrInvalidPart: String = "Ungültiger oder beschädigter QR-Teil."
+    override val packsQrWrongPack: String = "Dieser Teil gehört zu einem anderen Klassenpaket."
+    override val packsQrPartRead: String = "Teil {idx}/{total} gelesen ({have}/{total})."
+    override val packsQrMissingSuffix: String = " (Fehlt: {missing})"
+    override val packsQrProgress: String = "{name}: {have} / {total} Teile gelesen"
+    override val packsQrNotFound: String = "Kein gültiger QR-Code im Bild gefunden."
+    override val packsQrClipEmpty: String = "Kein gültiges QR-Bild oder Text in der Zwischenablage."
+    override val packsQrResultClipEmpty: String = "Kein gültiger Ergebnis-QR in der Zwischenablage."
+    override val packsQrAddPart: String = "Teil hinzufügen"
+    override val packsQrInvalidResult: String = "Ungültiger Ergebnis-QR oder falsche Klasse."
+    override val packsQrMeta: String = "Teil {idx} / {total} · {words} Wörter · {bytes} Bytes"
+    override val packsQrCopied: String = "QR-Text kopiert."
+    override val packsQrSaved: String = "Ergebnis-QR gespeichert."
+    override val packsCatalogFail: String = "Paketliste konnte nicht geladen werden."
+    override val packsCatalogEmpty: String = "Noch keine fertigen Pakete im Katalog."
+    override val packsOpenFileTypes: String = "Datei öffnen (.vocabolt, .json, .csv, .txt)"
+    override val packsFileOpenErr: String = "Datei konnte nicht geöffnet werden."
+    override val packsFileReadErr: String = "Datei konnte nicht gelesen werden."
+    override val packsShareChooser: String = "Paket teilen"
+    override val packsShareErr: String = "Paket konnte nicht geteilt werden: {err}"
+    override val packsNotebookSelection: String = "Notizbuch-Auswahl"
+    override val packsPasteTitle: String = "Liste einfügen"
+    override val packsPasteIntoTitle: String = "Wörter ins Paket einfügen"
+    override val packsExampleFormatHint: String = "Beispielformat (Wörterbuch ergänzt Bedeutung, wenn nur das Wort steht):"
+    override val packsExampleCopied: String = "Beispielformat kopiert."
+    override val packsPreviewTitle: String = "Paketvorschau"
+    override val packsPreviewAddTitle: String = "Wörter zum Hinzufügen"
+    override val packsNameLabel: String = "Paketname"
+    override val packsPreviewCounts: String = "{ready} bereit, {missing} ohne Bedeutung{dup}"
+    override val packsLimitTruncated: String = "Max. 5.000 Wörter pro Paket ({count} übersprungen)."
+    override val packsSplitQuestion: String = "Sind das {count} einzelne Wörter?"
+    override val packsSplitYes: String = "Ja, trennen"
+    override val packsSensitiveSkipped: String = "{count} sensibel wirkende Wörter wurden nicht gesendet."
+    override val packsGeminiFail: String = "Gemini-Ergänzung fehlgeschlagen."
+    override val packsUpdateFail: String = "Aktualisierung fehlgeschlagen."
+    override val packsUpdatedToast: String = "Aktualisiert: {added} neu, {updated} ergänzt (Fortschritt erhalten)."
+    override val packsDuplicateBody: String = "\"{name}\" existiert bereits. Mit Fortschritt aktualisieren oder als eigenes Paket hinzufügen?"
+    override val packsClassCreated: String = "Klassenpaket \"{name}\" hinzugefügt ({count} Wörter)."
+    override val packsCreatedToast: String = "\"{name}\" erstellt ({count} Wörter)."
+    override val packsDueReady: String = "{count} fällig"
+    override val packsCardSummary: String = "{total} Wörter, {studied} geübt, {learned} gelernt"
+    override val packsDetailSummary: String = "{studied}/{total} geübt · {learned} gelernt"
+    override val packsDetailEmpty: String = "Dieses Paket enthält noch keine Wörter."
+    override val packsClassCreateErr: String = "Klassenpaket konnte nicht erstellt werden."
+    override val packsClassReportLine: String = "{title}: {students} Lernende · Ø {avg} %"
+    override val packsHardPackCreated: String = "Neues Paket aus schwierigen Wörtern erstellt ({count})."
+    override val packsSelectedCount: String = "{count} ausgewählt"
+    override val packsRenameTitle: String = "Paket umbenennen"
+    override val packsRenameErr: String = "Umbenennen fehlgeschlagen."
+    override val packsResetErr: String = "Zurücksetzen fehlgeschlagen."
+    override val packsResetDone: String = "Paketfortschritt zurückgesetzt."
+    override val packsResetBody: String = "Wörter bleiben erhalten; nur Fortschritt und Verlauf werden zurückgesetzt."
+    override val packsDeleteTitle: String = "Paket löschen"
+    override val packsDeleteErr: String = "Löschen fehlgeschlagen."
+    override val packsDeleteDone: String = "Paket gelöscht."
+    override val packsDeleteBody: String = "\"{name}\" wird dauerhaft gelöscht. Dein Notizbuch bleibt unberührt."
+    override val packsExamSaveErr: String = "Prüfungsdatum konnte nicht gespeichert werden."
+    override val packsExamSaved: String = "Prüfungsdatum gespeichert."
+    override val packsResultShareBody: String = "Geteilte Daten (ohne Namen):\nNummer: {num}\nGeübt: {studied} / {total} · Gelernt: {learned}\nRichtig: {correct} · Falsch: {wrong}\n"
+    override val packsResultCopied: String = "Ergebnistext kopiert."
+    override val packsResultsScannedCount: String = "Gescannte Ergebnisse: {count}"
+    override val packsImportedSummary: String = "Importiert: {added} neu, {updated} aktualisiert{extra}."
+    override val packsSafetyBackupNote: String = " (Sicherheitskopie erstellt)"
+    override val packsTruncatedNote: String = " ({count} lange Felder gekürzt)"
+    override val packsOnlineDisabled: String = "{label} ist aus."
+    override val actionMore: String = "Mehr"
+    override val actionMoreActions: String = "Weitere Aktionen"
+    override val actionEdit: String = "Bearbeiten"
+    override val actionSort: String = "Sortieren"
+    override val actionShow: String = "Anzeigen"
+    override val actionImport: String = "Importieren"
+    override val actionLearnedMark: String = "Gelernt"
+    override val actionDontReview: String = "Pausieren"
+    override val actionRefreshOnline: String = "Online aktualisieren"
+    override val actionDeleteLog: String = "Protokoll löschen"
+    override val libSelectedCount: String = "{count} ausgewählt"
+    override val libSelectedInView: String = "{total} ausgewählt, {visible} sichtbar"
+    override val libSelectAll: String = "Alle wählen"
+    override val libDeselectList: String = "Liste abwählen"
+    override val libAllTags: String = "Alle Tags"
+    override val libPickBannerAndroid: String = "Tippe Wörter zum Üben oder Bearbeiten an"
+    override val libPickBannerDesktop: String = "Wörter zum Üben markieren (Strg+A alle, Umschalt Bereich)"
+    override val libNoMatch: String = "Keine passenden Wörter gefunden."
+    override val libEmptyView: String = "Keine Wörter in dieser Ansicht."
+    override val libShowingCount: String = "{count} angezeigt"
+    override val libSortTitle: String = "Sortierung"
+    override val libDeleteUndoHint: String = "Nach dem Löschen kannst du es rückgängig machen."
+    override val libSelectWordHint: String = "Wähle ein Wort für Details aus."
+    override val libUpdateErr: String = "Wörter konnten nicht aktualisiert werden."
+    override val libLearnedToast: String = "{count} Wörter als gelernt markiert"
+    override val libPausedToast: String = "{count} Wörter pausiert"
+    override val libEnableOnlineGemini: String = "Aktiviere zuerst die Online-Anreicherung und füge einen Gemini-Schlüssel hinzu."
+    override val libFillMissingErr: String = "Fehlende Wörter konnten nicht ergänzt werden."
+    override val libWordsAddedToast: String = "{count} Wörter hinzugefügt."
+    override val libNoWordsToAdd: String = "Keine passenden Wörter gefunden."
+    override val libRemoveEntryErr: String = "Eintrag konnte nicht entfernt werden."
+    override val libFillFieldsErr: String = "Felder konnten nicht gefüllt werden."
+    override val libFillFieldsDone: String = "Leere Felder ergänzt."
+    override val libWordMeaningReq: String = "Wort und Bedeutung sind erforderlich."
+    override val libWordUpdateErr: String = "Wort konnte nicht aktualisiert werden."
+    override val libWordUpdating: String = "\"{word}\" wird aktualisiert…"
+    override val libWordUpdated: String = "Wort aktualisiert."
+    override val libSynonyms: String = "Synonyme"
+    override val libAntonyms: String = "Antonyme"
+    override val libStatsLine: String = "{due} · {ok} richtig / {wrong} falsch · {lookups} Aufrufe"
+    override val libNewWord: String = "Neues Wort"
+    override val libFillEmptyBtn: String = "Leere Felder füllen"
+    override val libFieldEn: String = "Englisch"
+    override val libFieldTr: String = "Bedeutung"
+    override val libFieldPos: String = "Wortart"
+    override val libFieldExEn: String = "Englisches Beispiel"
+    override val libFieldExTr: String = "Übersetztes Beispiel"
+    override val libFieldTags: String = "Tags (kommagetrennt)"
+    override val setReminderOn: String = "Tägliche Erinnerung aktiviert."
+    override val setReminderNoPerm: String = "Keine Benachrichtigungsberechtigung; Erinnerung aus."
+    override val setReminderSetHour: String = "Tägliche Erinnerung auf {hour}:00 gesetzt."
+    override val setReminderOff: String = "Tägliche Erinnerung deaktiviert."
+    override val setReminderTitle: String = "Tägliche Erinnerung"
+    override val setReminderNotif: String = "Erinnerungsbenachrichtigung"
+    override val setReminderSub: String = "Einmal täglich erinnern, wenn Wörter fällig sind"
+    override val setReminderTray: String = "Tägliche Erinnerung (Infoleiste)"
+    override val setReminderTraySub: String = "Infoleisten-Hinweis einmal täglich bei fälligen Wörtern"
+    override val setTransferErr: String = "Übertragungsfehler: {err}"
+    override val setStreamOpenErr: String = "Dateistream konnte nicht geöffnet werden."
+    override val setStreamWriteErr: String = "Ausgabestream konnte nicht geöffnet werden."
+    override val setRevSuffix: String = ", {count} Wiederholungen"
+    override val setFileImportErr: String = "Datei konnte nicht importiert werden: {err}"
+    override val setBackupJsonDone: String = "{words} Wörter und {reviews} Wiederholungen als JSON gesichert."
+    override val setBackupErr: String = "Sicherungsfehler: {err}"
+    override val setJsonReadErr: String = "JSON nicht lesbar: {err}"
+    override val setCsvDone: String = "{count} Wörter als CSV exportiert."
+    override val setCsvErr: String = "CSV-Fehler: {err}"
+    override val setAnkiDone: String = "{count} Wörter als Anki-Deck exportiert."
+    override val setAnkiErr: String = "Anki-Exportfehler: {err}"
+    override val setGeminiFreeTitle: String = "Gemini KI (Kostenlos)"
+    override val setGeminiOptTitle: String = "Gemini KI (optional)"
+    override val setGeminiAndroidDesc: String = "Offline-Wörterbuch und Gratismodus funktionieren ohne API-Schlüssel. Der Schlüssel wird per Android Keystore verschlüsselt."
+    override val setGeminiDesktopDesc: String = "Füge einen kostenlosen Gemini-API-Schlüssel für kontextbezogene Bedeutungen hinzu."
+    override val setKeyUnreadable: String = "Gespeicherter Schlüssel nicht lesbar. Bitte erneut eingeben."
+    override val setKeyMemoryOnly: String = "Keystore nicht verfügbar; Schlüssel bleibt nur im Arbeitsspeicher."
+    override val setKeyMemoryDesktop: String = "Test-/Linux-Umgebung: Schlüssel nur im Arbeitsspeicher."
+    override val setGeminiKeyLabel: String = "Gemini-API-Schlüssel"
+    override val setFreeTierModels: String = "Kostenlose Modelle"
+    override val setModelLabel: String = "Modellname"
+    override val setModelSaved: String = "Modell gespeichert."
+    override val setKeyEncryptedSaved: String = "API-Einstellungen verschlüsselt gespeichert."
+    override val setKeySavedMem: String = "Nur für diese Sitzung im Speicher."
+    override val setKeyKeystoreErr: String = "Keystore-Fehler: Schlüssel nur im Speicher."
+    override val setConnOk: String = "Verbunden: {model}"
+    override val setConnFail: String = "Verbindung fehlgeschlagen."
+    override val setKeyRemoved: String = "API-Schlüssel entfernt."
+    override val setDictLoading: String = "Offline-Wörterbuch wird geladen..."
+    override val setDictErr: String = "Wörterbuchfehler: {err}"
+    override val setDictVersionLine: String = "Version: {ver} • {count} englische Wörter"
+    override val setDictLemmas: String = " • {count} Grundformen"
+    override val setDictBilingualEx: String = "\n{count} Wörter mit zweisprachigen Beispielen"
+    override val setDictEx: String = "\n{count} Wörter mit Beispielen"
+    override val setDictEmpty: String = "Offline-Wörterbuch scheint leer zu sein."
+    override val setMlkitTitle: String = "Offline-Satzübersetzung (ML Kit)"
+    override val setMlkitDesc: String = "Optional: EN ↔ TR-Modell (~30 MB) für Offline-Satzübersetzung laden."
+    override val setMlkitToggle: String = "ML-Kit-Offline-Übersetzung"
+    override val setMlkitReady: String = "Modell heruntergeladen und bereit"
+    override val setMlkitNeedDl: String = "Modell zum Nutzen laden"
+    override val setMlkitTapDl: String = "Tippe unten auf \"Modell laden\"."
+    override val setMlkitOk: String = "ML-Kit-Modell geladen und aktiviert."
+    override val setMlkitFail: String = "Download fehlgeschlagen: {err}"
+    override val setDownloading: String = "Lädt…"
+    override val setTipTitle: String = "WhatsApp- & Instagram-Tipp"
+    override val setTipBody: String = "In Apps ohne Textauswahl kopiere die Nachricht und tippe in den Schnelleinstellungen auf \"Boltfolio Übersetzen\"."
+    override val setTileErr: String = "Schnelleinstellungen nicht erreichbar."
+    override val setTileLabel: String = "Boltfolio Übersetzen"
+    override val setTileAdded: String = "\"Boltfolio Übersetzen\" hinzugefügt!"
+    override val setTileExists: String = "\"Boltfolio Übersetzen\" ist bereits vorhanden."
+    override val setTileManual: String = "Manuell in den Schnelleinstellungen hinzufügbar."
+    override val setStudyAudioTitle: String = "Lernen & Audio"
+    override val setOnlineAndroidSub: String = "Wenn aktiv, wird das Wort mit Satz (Links, E-Mails, Zahlen maskiert) an Gemini AI oder MyMemory/FreeDictionary gesendet."
+    override val setAutoSaveAndroidSub: String = "Wenn aus, nach dem Übersetzen auf Speichern tippen"
+    override val setAutoSaveDesktopSub: String = "Übersetzte Wörter werden direkt eingereiht"
+    override val setAutoSpeakSub: String = "Englisches Wort beim Öffnen vorlesen"
+    override val setSpeechRate: String = "Sprechtempo: {rate}"
+    override val setSessionSizeLabel: String = "Wörter pro Sitzung"
+    override val setDailyNewLabel: String = "Tägliches Neuwörter-Limit"
+    override val setUnlimited: String = "Unbegrenzt"
+    override val setTypingSub: String = "Wenn aus, sind alle Fragen Multiple-Choice"
+    override val setJsonLoad: String = "JSON laden"
+    override val setPlainImport: String = "Klartext / Zwischenablage"
+    override val setGoogleAuthFail: String = "Google-Anmeldung nicht abgeschlossen."
+    override val setSyncMergeNote: String = "Zusammengeführt: {count}. Vorher wird eine Sicherheitskopie erstellt."
+    override val setProxyConnected: String = "Google-Konto für KI-Proxy verbunden."
+    override val setProxySigninFail: String = "Google-Anmeldung fehlgeschlagen."
+    override val setProxyUrlLabel: String = "Proxy-URL (HTTPS)"
+    override val setProxyUrlCleared: String = "Proxy-URL gelöscht."
+    override val setProxyUrlSaved: String = "Proxy-URL gespeichert."
+    override val setProxyHttpsOnly: String = "Nur HTTPS-Proxy-URLs erlaubt."
+    override val setProxySignedOut: String = "KI-Proxy Google-Sitzung abgemeldet."
+    override val setProxyStartFail: String = "Google-Anmeldung konnte nicht gestartet werden."
+    override val setPlainDialogTitle: String = "Klartext importieren"
+    override val setPlainDialogHint: String = "Ein Wort pro Zeile:\nresilient = dayanıklı\nubiquitous: her yerde bulunan"
+    override val setPlainPlaceholder: String = "Text hier einfügen..."
+    override val setPlainEmptyErr: String = "Keine gültigen Zeilen gefunden."
+    override val setPlainDone: String = "Importiert: {added} neu, {updated} aktualisiert."
+    override val setHotkeyGlobal: String = "Globales Kürzel: {hotkey}"
+    override val setHotkeyReady: String = "Aktiv und bereit"
+    override val setHotkeyUnreg: String = "Nicht registriert"
+    override val setHotkeyPress: String = "Tasten drücken…"
+    override val setHotkeyChange: String = "Kürzel ändern"
+    override val setRequeuePendingErr: String = "Ausstehende Wörter nicht eingereiht."
+    override val setTransferBtn: String = "Notizbuch exportieren (.vocabolt)"
+    override val setTransferFilter: String = "VocaBolt-Datei (*.vocabolt)"
+    override val setWriteFileErr: String = "Datei konnte nicht geschrieben werden."
+    override val setImportDesktopSummary: String = "{added} neu, {updated} aktualisiert, {reviews} Wdh.{extra}."
+    override val setJsonExport: String = "JSON exportieren"
+    override val setJsonExportDone: String = "{count} Wörter als JSON exportiert."
+    override val setJsonImport: String = "JSON importieren"
+    override val setBackupReadErr: String = "Backup konnte nicht gelesen werden."
+    override val setAutoBackupOff: String = "Wöchentliches Auto-Backup aus (letzte 4 Kopien)."
+    override val setAutoBackupOn: String = "Auto-Backup an: {folder}"
+    override val setAutoBackupPick: String = "Auto-Backup-Ordner wählen"
+    override val setAutoBackupChange: String = "Ordner ändern"
+    override val setAutoBackupFail: String = "Sicherung fehlgeschlagen."
+    override val setAutoBackupStarted: String = "Auto-Backup aktiviert und erste Kopie erstellt."
+    override val setBackupNow: String = "Jetzt sichern"
+    override val setAutoBackupDone: String = "Auto-Backup abgeschlossen."
+    override val setStartupSub: String = "Startet leise in der Infoleiste"
+    override val setDictDesktopInfo: String = "Offline-Wörterbuch: {count} Einträge · v{ver}\n"
+    override val setDataDir: String = "Datenordner: {path}"
+    override val setCrashLogTitle: String = "Letztes Absturzprotokoll"
+    override val setCrashLogDesc: String = "Protokoll bleibt lokal und wird nie gesendet."
     override val wordsCount: PluralText = PluralText(one = "{count} Wort", other = "{count} Wörter")
     override val packsCount: PluralText = PluralText(one = "{count} Paket", other = "{count} Pakete")
     override val selectedCount: PluralText = PluralText(one = "{count} ausgewählt", other = "{count} ausgewählt")

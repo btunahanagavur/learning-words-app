@@ -37,3 +37,12 @@ data class ClassResultEntity(
     @ColumnInfo(name = "payload") val payload: String,
     @ColumnInfo(name = "scanned_at") val scannedAt: Long
 )
+
+/** Paket eşitleme damgaları (v6): son değişiklik ve silinme zamanı. */
+@Entity(tableName = "pack_sync_marks")
+data class PackSyncMarkEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "item_key") val itemKey: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long
+)

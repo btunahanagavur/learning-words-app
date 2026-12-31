@@ -21,6 +21,7 @@ DEFAULT_DB = "app/src/main/assets/snapword_dict.db.bin"
 DEFAULT_FREQ = "tools/dictionary/sik_ingilizce.txt"
 DEFAULT_TERMS = (
     "tools/dictionary/vocabolt_sik_kelimeler.csv",
+    "tools/dictionary/vocabolt_sinav_kelimeleri.csv",
     "tools/dictionary/vocabolt_bilim_terimleri.csv",
     "tools/dictionary/vocabolt_alan_terimleri.csv",
 )

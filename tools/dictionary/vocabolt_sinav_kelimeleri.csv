@@ -1,0 +1,1308 @@
+﻿word,turkish,field,duel_level
+accept,kabul etmek,genel,1
+refuse,reddetmek,genel,1
+apologize,özür dilemek,genel,1
+invite,davet etmek,genel,1
+invitation,"davet, davetiye",genel,1
+attend,katılmak,genel,1
+join,"katılmak, birleştirmek",genel,1
+buddy,"arkadaş, dost",genel,1
+mate,arkadaş,genel,1
+close friend,yakın arkadaş,genel,1
+best friend,en iyi arkadaş,genel,1
+secret,"sır, gizli",genel,1
+keep a secret,sır saklamak,genel,1
+trust,"güvenmek, güven",genel,1
+honest,dürüst,genel,1
+loyal,sadık,genel,1
+generous,cömert,genel,1
+supportive,destekleyici,genel,1
+caring,"ilgili, şefkatli",genel,1
+get on well with,iyi anlaşmak,genel,1
+argue,tartışmak,genel,1
+count on,güvenmek,genel,1
+share,paylaşmak,genel,1
+lie,yalan söylemek,genel,1
+tell the truth,doğruyu söylemek,genel,1
+similar,benzer,genel,1
+in common,ortak,genel,1
+slumber party,pijama partisi,genel,1
+event,"etkinlik, olay",genel,1
+excuse,"mazeret, bahane",genel,1
+teenager,"ergen, genç",genel,1
+prefer,tercih etmek,genel,1
+rarely,nadiren,genel,1
+seldom,seyrek olarak,genel,1
+never,"asla, hiçbir zaman",genel,1
+usually,genellikle,genel,1
+regularly,düzenli olarak,genel,1
+casual,"günlük, rahat (giyim)",genel,1
+trendy,modaya uygun,genel,1
+snob,züppe,genel,1
+impressive,etkileyici,genel,1
+terrific,"müthiş, harika",genel,1
+ridiculous,"gülünç, saçma",genel,1
+unbearable,dayanılmaz,genel,1
+hang out,"takılmak, vakit geçirmek",genel,1
+can't stand,katlanamamak,genel,1
+be fond of,düşkün olmak,genel,1
+be keen on,"hevesli olmak, sevmek",genel,1
+be crazy about,"çok sevmek, bayılmak",genel,1
+be interested in,ilgilenmek,genel,1
+taste,"zevk, tat",genel,1
+once a week,haftada bir,genel,1
+twice a month,ayda iki kez,genel,1
+recipe,yemek tarifi,genel,1
+ingredient,malzeme,genel,1
+add,eklemek,genel,1
+bake,fırında pişirmek,genel,1
+boil,"kaynatmak, haşlamak",genel,1
+chop,doğramak,genel,1
+cut,kesmek,genel,1
+fry,kızartmak,genel,1
+grill,ızgara yapmak,genel,1
+mix,karıştırmak,genel,1
+peel,soymak,genel,1
+pour,dökmek,genel,1
+slice,"dilimlemek, dilim",genel,1
+spread,"sürmek, yaymak",genel,1
+steam,buharda pişirmek,genel,1
+stir,karıştırmak (kaşıkla),genel,1
+whisk,çırpmak,genel,1
+mash,ezmek,genel,1
+melt,"eritmek, erimek",genel,1
+serve,servis yapmak,genel,1
+preheat,önceden ısıtmak,genel,1
+dice,küp küp doğramak,genel,1
+bowl,kâse,genel,1
+frying pan,tava,genel,1
+saucepan,tencere,genel,1
+oven,fırın,genel,1
+knife,bıçak,genel,1
+flour,un,genel,1
+dough,hamur,genel,1
+garlic,sarımsak,genel,1
+onion,soğan,genel,1
+bitter,acı (kahve gibi),genel,1
+sour,ekşi,genel,1
+salty,tuzlu,genel,1
+spicy,"baharatlı, acı",genel,1
+delicious,lezzetli,genel,1
+pinch,tutam,genel,1
+call back,geri aramak,genel,1
+hang up,telefonu kapatmak,genel,1
+hold on,beklemek (telefonda),genel,1
+pick up,"telefonu açmak, almak",genel,1
+put through,bağlamak (telefonda),genel,1
+get in touch,iletişim kurmak,genel,1
+leave a message,mesaj bırakmak,genel,1
+take a message,not almak,genel,1
+available,"müsait, uygun",genel,1
+engaged,meşgul (hat),genel,1
+dial,numara çevirmek,genel,1
+extension,dahili numara,genel,1
+line,"hat, çizgi",genel,1
+repeat,tekrarlamak,genel,1
+contact,iletişime geçmek,genel,1
+memo,kısa not,genel,1
+communicate,iletişim kurmak,genel,1
+account,hesap,genel,1
+attachment,ek dosya,genel,1
+browser,tarayıcı,genel,1
+connect,bağlanmak,genel,1
+connection,bağlantı,genel,1
+download,indirmek,genel,1
+upload,yüklemek,genel,1
+log in,giriş yapmak,genel,1
+log off,çıkış yapmak,genel,1
+sign up,kaydolmak,genel,1
+password,şifre,genel,1
+search engine,arama motoru,genel,1
+online,çevrim içi,genel,1
+offline,çevrim dışı,genel,1
+delete,silmek,genel,1
+comment,"yorum, yorum yapmak",genel,1
+confirm,onaylamak,genel,1
+reply,yanıtlamak,genel,1
+register,kaydolmak,genel,1
+screen,ekran,genel,1
+addicted,bağımlı,genel,1
+internet safety,internet güvenliği,genel,1
+cyberbullying,siber zorbalık,genel,1
+adventure,macera,genel,1
+adventurous,maceracı,genel,1
+bungee jumping,bungee atlayışı,genel,1
+canoeing,kano sporu,genel,1
+caving,mağaracılık,genel,1
+hang gliding,yelken kanatla uçuş,genel,1
+kayaking,kayak sporu (suda),genel,1
+motor racing,motor yarışı,genel,1
+paragliding,yamaç paraşütü,genel,1
+rafting,"rafting, akarsu sporu",genel,1
+scuba diving,tüplü dalış,genel,1
+skydiving,serbest paraşüt,genel,1
+climbing,tırmanış,genel,1
+extreme sports,ekstrem sporlar,genel,1
+challenging,zorlayıcı,genel,1
+dangerous,tehlikeli,genel,1
+thrilling,heyecan verici,genel,1
+entertaining,eğlendirici,genel,1
+fascinating,büyüleyici,genel,1
+risk,"risk, riske girmek",genel,1
+injury,yaralanma,genel,1
+equipment,ekipman,genel,1
+helmet,kask,genel,1
+would rather,tercih etmek,genel,1
+ancient,"antik, çok eski",genel,1
+architecture,mimari,genel,1
+attraction,ilgi çekici yer,genel,1
+historic site,tarihî yer,genel,1
+destination,gidilecek yer,genel,1
+countryside,kırsal bölge,genel,1
+resort,tatil yeri,genel,1
+accommodation,konaklama,genel,1
+all-inclusive,her şey dahil,genel,1
+bed and breakfast,oda kahvaltı,genel,1
+book,"yer ayırtmak, kitap",genel,1
+culture,kültür,genel,1
+culinary,mutfakla ilgili,genel,1
+experience,"deneyim, yaşamak",genel,1
+explore,keşfetmek,genel,1
+local,yerel,genel,1
+palace,saray,genel,1
+square,"meydan, kare",genel,1
+tourist,turist,genel,1
+wonder,"harika, merak etmek",genel,1
+rural,kırsal,genel,1
+urban,kentsel,genel,1
+crowded,kalabalık,genel,1
+incredible,inanılmaz,genel,1
+visit,ziyaret etmek,genel,1
+chore,ev işi,genel,1
+responsibility,sorumluluk,genel,1
+be responsible for,sorumlu olmak,genel,1
+make the bed,yatağı toplamak,genel,1
+do the laundry,çamaşır yıkamak,genel,1
+do the ironing,ütü yapmak,genel,1
+do the shopping,alışveriş yapmak,genel,1
+wash the dishes,bulaşık yıkamak,genel,1
+load the dishwasher,bulaşık makinesini doldurmak,genel,1
+empty the dishwasher,bulaşık makinesini boşaltmak,genel,1
+take out the garbage,çöpü çıkarmak,genel,1
+tidy up,"toplamak, düzenlemek",genel,1
+set the table,sofrayı kurmak,genel,1
+clear the table,sofrayı kaldırmak,genel,1
+vacuum,elektrik süpürgesiyle süpürmek,genel,1
+mop,paspaslamak,genel,1
+dust,"toz almak, toz",genel,1
+water the plants,çiçekleri sulamak,genel,1
+mow the lawn,çim biçmek,genel,1
+feed,beslemek,genel,1
+obey the rules,kurallara uymak,genel,1
+arrive on time,zamanında varmak,genel,1
+must,"-meli, -malı (zorunluluk)",genel,0
+have to,zorunda olmak,genel,1
+messy,dağınık,genel,1
+scientist,bilim insanı,genel,1
+scientific,bilimsel,genel,1
+experiment,deney,genel,1
+discover,keşfetmek,genel,1
+discovery,keşif,genel,1
+invent,icat etmek,genel,1
+invention,icat,genel,1
+explain,açıklamak,genel,1
+process,"süreç, işlem",genel,1
+result,sonuç,genel,1
+test,"denemek, test",genel,1
+cell,hücre,genel,1
+cure,"tedavi, iyileştirmek",genel,1
+vaccine,aşı,genel,1
+gravity,yer çekimi,genel,1
+laboratory,laboratuvar,genel,1
+magnifier,büyüteç,genel,1
+microscope,mikroskop,genel,1
+goggles,koruyucu gözlük,genel,1
+test tube,deney tüpü,genel,1
+genius,dâhi,genel,1
+patent,patent,genel,1
+improve,geliştirmek,genel,1
+knowledge,bilgi,genel,1
+natural disaster,doğal afet,genel,1
+avalanche,çığ,genel,1
+drought,kuraklık,genel,1
+earthquake,deprem,genel,1
+flood,sel,genel,1
+hurricane,kasırga,genel,1
+landslide,toprak kayması,genel,1
+tornado,hortum,genel,1
+tsunami,"tsunami, dev dalga",genel,1
+volcanic eruption,volkanik patlama,genel,1
+shelter,"sığınak, barınak",genel,1
+survivor,hayatta kalan,genel,1
+victim,"kurban, afetzede",genel,1
+rescue,kurtarmak,genel,1
+damage,"hasar, zarar vermek",genel,1
+destroy,yok etmek,genel,1
+collapse,çökmek,genel,1
+shake,"sallamak, sallanmak",genel,1
+prevent,önlemek,genel,1
+precaution,önlem,genel,1
+global warming,küresel ısınma,genel,1
+climate change,iklim değişikliği,genel,1
+cause,"neden olmak, sebep",genel,1
+effect,etki,genel,1
+fault line,fay hattı,genel,1
+ability,"yetenek, beceri",genel,1
+achievement,başarı,genel,1
+actually,aslında,genel,1
+advantage,"avantaj, yarar",genel,1
+afford,parası yetmek,genel,1
+agreement,anlaşma,genel,1
+aim,"amaç, amaçlamak",genel,1
+allow,izin vermek,genel,1
+ambitious,hırslı,genel,1
+amount,miktar,genel,1
+announce,duyurmak,genel,1
+anxious,kaygılı,genel,1
+appear,"görünmek, ortaya çıkmak",genel,1
+apply for,başvurmak,genel,1
+appointment,randevu,genel,1
+approve,onaylamak,genel,1
+argument,"tartışma, sav",genel,1
+arrange,"düzenlemek, ayarlamak",genel,1
+artificial,yapay,genel,1
+assistance,yardım,genel,1
+attitude,tutum,genel,1
+audience,"izleyici, dinleyici",genel,1
+avoid,kaçınmak,genel,1
+aware of,farkında,genel,1
+balance,denge,genel,1
+belong to,ait olmak,genel,1
+borrow,ödünç almak,genel,1
+brief,"kısa, özet",genel,1
+candidate,aday,genel,1
+capable of,yapabilecek durumda,genel,1
+career,meslek hayatı,genel,1
+case,"durum, dava",genel,1
+celebrate,kutlamak,genel,1
+certain,"kesin, belirli",genel,1
+citizen,vatandaş,genel,1
+colleague,iş arkadaşı,genel,1
+compare,karşılaştırmak,genel,1
+competition,"yarışma, rekabet",genel,1
+complain,şikâyet etmek,genel,1
+concentrate on,odaklanmak,genel,1
+concerned about,endişeli,genel,1
+condition,"koşul, durum",genel,1
+confident,kendinden emin,genel,1
+confuse,kafasını karıştırmak,genel,1
+consider,"düşünmek, göz önünde bulundurmak",genel,1
+convenient,"elverişli, uygun",genel,1
+cooperation,iş birliği,genel,1
+create,"yaratmak, oluşturmak",genel,1
+criticism,eleştiri,genel,1
+curious,meraklı,genel,1
+customer,müşteri,genel,1
+deadline,son teslim tarihi,genel,1
+decrease,"azalmak, azalış",genel,1
+degree,"derece, üniversite diploması",genel,1
+delay,"gecikme, ertelemek",genel,1
+deliver,teslim etmek,genel,1
+demand,"talep, talep etmek",genel,1
+deny,inkâr etmek,genel,1
+depend on,bağlı olmak,genel,1
+describe,betimlemek,genel,1
+deserve,hak etmek,genel,1
+desire,"arzu, istemek",genel,1
+develop,geliştirmek,genel,1
+disadvantage,dezavantaj,genel,1
+disappoint,hayal kırıklığına uğratmak,genel,1
+earn,kazanmak (para),genel,1
+economic,ekonomik,genel,1
+education,eğitim,genel,1
+effective,etkili,genel,1
+efficient,verimli,genel,1
+effort,çaba,genel,1
+emergency,acil durum,genel,1
+employ,"işe almak, istihdam etmek",genel,1
+employee,çalışan,genel,1
+employer,işveren,genel,1
+encourage,cesaretlendirmek,genel,1
+environment,çevre,genel,1
+equal,eşit,genel,1
+especially,özellikle,genel,1
+examine,incelemek,genel,1
+expect,"beklemek, ummak",genel,1
+expense,"gider, masraf",genel,1
+expert,uzman,genel,1
+express,ifade etmek,genel,1
+failure,başarısızlık,genel,1
+familiar with,aşina,genel,1
+feature,özellik,genel,1
+figure out,"çözmek, anlamak",genel,1
+financial,mali,genel,1
+flexible,esnek,genel,1
+focus on,odaklanmak,genel,1
+forecast,tahmin (hava),genel,1
+force,"zorlamak, güç",genel,1
+fortunately,neyse ki,genel,1
+gain,"kazanmak, elde etmek",genel,1
+get used to,alışmak,genel,1
+goal,hedef,genel,1
+government,hükûmet,genel,1
+graduate,"mezun olmak, mezun",genel,1
+handle,"başa çıkmak, ele almak",genel,1
+hesitate,duraksamak,genel,1
+hire,"işe almak, kiralamak",genel,1
+huge,çok büyük,genel,1
+ignore,görmezden gelmek,genel,1
+imagine,hayal etmek,genel,1
+immediately,hemen,genel,1
+improvement,gelişme,genel,1
+include,içermek,genel,1
+income,gelir,genel,1
+increase,"artmak, artış",genel,1
+independent,bağımsız,genel,1
+industry,"sanayi, sektör",genel,1
+inform,bilgilendirmek,genel,1
+injured,yaralı,genel,1
+insist on,ısrar etmek,genel,1
+instead of,yerine,genel,1
+intelligent,zeki,genel,1
+interrupt,sözünü kesmek,genel,1
+introduce,tanıtmak,genel,1
+invest,yatırım yapmak,genel,1
+judge,"yargılamak, hâkim",genel,1
+lecture,"ders, konferans",genel,1
+lend,ödünç vermek,genel,1
+limit,"sınır, sınırlamak",genel,1
+look forward to,dört gözle beklemek,genel,1
+manage,"yönetmek, başarmak",genel,1
+mention,söz etmek,genel,1
+method,yöntem,genel,1
+necessary,gerekli,genel,1
+negotiate,"pazarlık etmek, görüşmek",genel,1
+notice,"fark etmek, duyuru",genel,1
+occasionally,ara sıra,genel,1
+offer,"teklif etmek, sunmak",genel,1
+opinion,görüş,genel,1
+opportunity,fırsat,genel,1
+opposite,"zıt, karşıt",genel,1
+ordinary,sıradan,genel,1
+organize,düzenlemek,genel,1
+patient,"sabırlı, hasta",genel,1
+permission,izin,genel,1
+persuade,ikna etmek,genel,1
+polite,kibar,genel,1
+pollution,kirlilik,genel,1
+population,nüfus,genel,1
+positive,olumlu,genel,1
+possible,olası,genel,1
+prepare,hazırlamak,genel,1
+pressure,"baskı, basınç",genel,1
+pretend,-mış gibi yapmak,genel,0
+private,özel,genel,1
+produce,üretmek,genel,1
+profit,kâr,genel,1
+progress,ilerleme,genel,1
+promise,söz vermek,genel,1
+protect,korumak,genel,1
+prove,kanıtlamak,genel,1
+provide,sağlamak,genel,1
+public,"kamu, halka açık",genel,1
+purpose,amaç,genel,1
+quality,"kalite, nitelik",genel,1
+quantity,miktar,genel,1
+quit,bırakmak,genel,1
+range,"çeşitlilik, aralık",genel,1
+realize,farkına varmak,genel,1
+reason,neden,genel,1
+receive,almak,genel,1
+recent,yakın zamanda olan,genel,1
+recognize,tanımak,genel,1
+recommend,önermek,genel,1
+reduce,azaltmak,genel,1
+refund,para iadesi,genel,1
+regret,pişman olmak,genel,1
+relationship,ilişki,genel,1
+remind,hatırlatmak,genel,1
+represent,temsil etmek,genel,1
+request,"rica etmek, istek",genel,1
+research,araştırma,genel,1
+responsible,sorumlu,genel,1
+retire,emekli olmak,genel,1
+review,gözden geçirmek,genel,1
+reward,ödül,genel,1
+rise,yükselmek,genel,1
+run out of,"tükenmek, bitmek",genel,1
+salary,maaş,genel,1
+satisfied with,memnun,genel,1
+schedule,"program, çizelge",genel,1
+search,aramak,genel,1
+separate,"ayrı, ayırmak",genel,1
+serious,ciddi,genel,1
+set up,kurmak,genel,1
+shortage,"kıtlık, eksiklik",genel,1
+situation,durum,genel,1
+skill,beceri,genel,1
+society,toplum,genel,1
+solution,çözüm,genel,1
+source,kaynak,genel,1
+specific,"belirli, özgül",genel,1
+spend,harcamak,genel,1
+statement,"ifade, açıklama",genel,1
+strength,"güç, güçlü yön",genel,1
+succeed in,başarmak,genel,1
+suffer from,"acı çekmek, muzdarip olmak",genel,1
+suitable,uygun,genel,1
+supply,"sağlamak, arz",genel,1
+support,desteklemek,genel,1
+suppose,"varsaymak, sanmak",genel,1
+surround,çevrelemek,genel,1
+task,görev,genel,1
+temporary,geçici,genel,1
+throughout,boyunca,genel,1
+trade,ticaret,genel,1
+treat,"davranmak, tedavi etmek",genel,1
+trend,eğilim,genel,1
+unemployed,işsiz,genel,1
+unique,benzersiz,genel,1
+value,değer,genel,1
+various,çeşitli,genel,1
+waste,"israf etmek, atık",genel,1
+weakness,zayıflık,genel,1
+willing to,istekli,genel,1
+take over,devralmak,genel,2
+look into,"araştırmak, incelemek",genel,2
+put off,ertelemek,genel,2
+found,kurmak,genel,2
+yet,"yine de, henüz",genel,2
+bring about,neden olmak,genel,2
+turn down,reddetmek,genel,2
+turn out,"ortaya çıkmak, sonuçlanmak",genel,2
+take part in,katılmak,genel,2
+deal with,"ilgilenmek, üstesinden gelmek",genel,2
+means,"araç, yol",genel,2
+point out,"belirtmek, işaret etmek",genel,2
+cut down on,azaltmak (tüketimi),genel,2
+evidence,kanıt,genel,2
+unless,-medikçe,genel,0
+come across,rastlamak,genel,2
+lead to,yol açmak,genel,2
+major,"başlıca, büyük",genel,2
+put forward,ileri sürmek,genel,2
+besides,"ayrıca, -in yanı sıra",genel,2
+carry out,"yürütmek, gerçekleştirmek",genel,2
+get rid of,kurtulmak,genel,2
+otherwise,aksi takdirde,genel,2
+admit,"itiraf etmek, kabul etmek",genel,2
+common,"yaygın, ortak",genel,2
+although,"-e rağmen, -se de",genel,0
+due to,-den dolayı,genel,0
+hardly,"neredeyse hiç, güçlükle",genel,2
+account for,"açıklamak, oluşturmak (oran)",genel,2
+on account of,-den dolayı,genel,0
+take into account,dikkate almak,genel,2
+challenge,"zorluk, meydan okumak",genel,2
+suggest,"öne sürmek, önermek",genel,2
+issue,"sorun, konu, yayımlamak",genel,2
+access,"erişim, erişmek",genel,2
+barely,"zar zor, ancak",genel,2
+eventually,sonunda,genel,2
+assume,"varsaymak, üstlenmek",genel,2
+give rise to,yol açmak,genel,2
+grant,"vermek, bağışlamak, burs",genel,2
+in terms of,açısından,genel,2
+result in,"sonuçlanmak, yol açmak",genel,2
+former,"önceki, ilki",genel,2
+fail to,"-ememek, başaramamak",genel,0
+claim,"iddia etmek, iddia",genel,2
+convince,ikna etmek,genel,2
+shift,"değişim, kaydırmak",genel,2
+despite,-e rağmen,genel,0
+seek,"aramak, çabalamak",genel,2
+previously,daha önce,genel,2
+lack,"eksiklik, yoksun olmak",genel,2
+entirely,tamamen,genel,2
+intend,"niyet etmek, amaçlamak",genel,2
+attempt,"girişim, denemek",genel,2
+advance,"ilerleme, ilerletmek",genel,2
+particularly,özellikle,genel,2
+in favour of,-den yana,genel,0
+influence,"etki, etkilemek",genel,2
+trigger,tetiklemek,genel,2
+identify,"saptamak, tanımlamak",genel,2
+replace,"yerine geçmek, değiştirmek",genel,2
+on behalf of,adına,genel,2
+benefit from,-den yararlanmak,genel,0
+foster,"teşvik etmek, geliştirmek",genel,2
+merely,sadece,genel,2
+reveal,ortaya çıkarmak,genel,2
+impact,etki,genel,2
+resist,direnmek,genel,2
+investigate,araştırmak,genel,2
+instance,"örnek, durum",genel,2
+tend to,eğiliminde olmak,genel,2
+propose,önermek,genel,2
+maintain,"sürdürmek, korumak, savunmak",genel,2
+appeal to,"hitap etmek, ilgisini çekmek",genel,2
+appropriate,uygun,genel,2
+remarkable,dikkat çekici,genel,2
+currently,şu anda,genel,2
+burden,yük,genel,2
+abandon,"terk etmek, vazgeçmek",genel,2
+measure,"önlem, ölçmek",genel,2
+recover,"iyileşmek, geri kazanmak",genel,2
+affect,etkilemek,genel,2
+provided that,-mesi koşuluyla,genel,0
+vast,çok geniş,genel,2
+require,gerektirmek,genel,2
+achieve,"başarmak, elde etmek",genel,2
+permanent,kalıcı,genel,2
+interfere with,"karışmak, engel olmak",genel,2
+conduct,"yürütmek, yapmak",genel,2
+conflict,"çatışma, çelişmek",genel,2
+severe,"şiddetli, ağır",genel,2
+vulnerable to,-e karşı savunmasız,genel,0
+vital,yaşamsal,genel,2
+threaten,tehdit etmek,genel,2
+broad,geniş,genel,2
+determine,belirlemek,genel,2
+rely on,"güvenmek, bağlı olmak",genel,2
+commitment,"bağlılık, taahhüt",genel,2
+embrace,"benimsemek, kucaklamak",genel,2
+debate,"tartışma, tartışmak",genel,2
+significant,"önemli, anlamlı",genel,2
+alternative,"seçenek, alternatif",genel,2
+observe,gözlemlemek,genel,2
+in addition to,-e ek olarak,genel,0
+genuine,"gerçek, içten",genel,2
+overcome,üstesinden gelmek,genel,2
+prior to,-den önce,genel,0
+behaviour,davranış,genel,2
+consent,"onay, rıza göstermek",genel,2
+accurate,"doğru, kesin",genel,2
+ensure,"sağlamak, garanti etmek",genel,2
+in spite of,-e rağmen,genel,0
+expose to,maruz bırakmak,genel,2
+encounter,karşılaşmak,genel,2
+accompany,eşlik etmek,genel,2
+establish,"kurmak, saptamak",genel,2
+ultimately,"sonunda, nihayetinde",genel,2
+essential,"temel, gerekli",genel,2
+precise,"kesin, tam",genel,2
+via,"yoluyla, aracılığıyla",genel,2
+withdraw,"çekilmek, geri çekmek",genel,2
+approximately,yaklaşık olarak,genel,2
+engage in,"ile uğraşmak, katılmak",genel,2
+mutual,karşılıklı,genel,2
+factor,etken,genel,2
+eliminate,"ortadan kaldırmak, elemek",genel,2
+involve,"içermek, gerektirmek",genel,2
+reliable,güvenilir,genel,2
+sophisticated,"gelişmiş, karmaşık",genel,2
+indicate,"belirtmek, göstermek",genel,2
+pursue,"peşinden gitmek, sürdürmek",genel,2
+occur,meydana gelmek,genel,2
+crucial,"çok önemli, hayati",genel,2
+annual,yıllık,genel,2
+fragile,kırılgan,genel,2
+pose,"oluşturmak (tehdit, sorun)",genel,2
+with regard to,ile ilgili olarak,genel,2
+initial,"ilk, başlangıçtaki",genel,2
+cease,"sona ermek, durdurmak",genel,2
+regardless of,-e bakılmaksızın,genel,0
+deliberately,"kasten, bilerek",genel,2
+objective,"amaç, nesnel",genel,2
+restore,"onarmak, eski hâline getirmek",genel,2
+endure,"katlanmak, sürmek",genel,2
+possess,sahip olmak,genel,2
+cope with,başa çıkmak,genel,2
+origin,köken,genel,2
+hence,bu nedenle,genel,2
+inevitable,kaçınılmaz,genel,2
+purchase,satın almak,genel,2
+presume,varsaymak,genel,2
+preserve,korumak,genel,2
+participate in,katılmak,genel,2
+whereas,"oysa, -iken",genel,2
+adjust,"ayarlamak, alışmak",genel,2
+refer to,"-e değinmek, başvurmak",genel,0
+resolve,"çözmek, karar vermek",genel,2
+extend,"uzatmak, genişletmek",genel,2
+accomplish,"başarmak, tamamlamak",genel,2
+adopt,"benimsemek, evlat edinmek",genel,2
+nevertheless,yine de,genel,2
+barrier,engel,genel,2
+notion,"kavram, fikir",genel,2
+outcome,sonuç,genel,2
+extent,"ölçü, kapsam",genel,2
+exhibit,"sergilemek, göstermek",genel,2
+define,tanımlamak,genel,2
+predict,tahmin etmek,genel,2
+acknowledge,"kabul etmek, onaylamak",genel,2
+rapid,hızlı,genel,2
+justify,haklı göstermek,genel,2
+detect,"saptamak, fark etmek",genel,2
+asset,"değerli varlık, kazanç",genel,2
+expand,"genişlemek, genişletmek",genel,2
+thorough,"ayrıntılı, tam",genel,2
+sufficient,yeterli,genel,2
+demonstrate,"göstermek, kanıtlamak",genel,2
+virtually,"neredeyse, sanal olarak",genel,2
+phenomenon,olgu,genel,2
+probe,"araştırmak, sonda",genel,2
+profound,derin,genel,2
+alter,değiştirmek,genel,2
+gradually,"yavaş yavaş, giderek",genel,2
+substitute,"yerine koymak, vekil",genel,2
+transform,dönüştürmek,genel,2
+vanish,yok olmak,genel,2
+obtain,elde etmek,genel,2
+roughly,yaklaşık olarak,genel,2
+boost,"artırmak, güçlendirmek",genel,2
+overall,"genel, genel olarak",genel,2
+estimate,"tahmin etmek, tahmin",genel,2
+relatively,görece,genel,2
+numerous,çok sayıda,genel,2
+verify,doğrulamak,genel,2
+apparent,"açık, görünen",genel,2
+promote,"teşvik etmek, desteklemek",genel,2
+valid,geçerli,genel,2
+considerable,"önemli, hatırı sayılır",genel,2
+insight,"kavrayış, içgörü",genel,2
+decline,"azalmak, düşüş, reddetmek",genel,2
+likewise,aynı şekilde,genel,2
+devastating,yıkıcı,genel,2
+adapt,"uyum sağlamak, uyarlamak",genel,2
+catastrophe,felaket,genel,2
+moreover,"üstelik, dahası",genel,2
+contribute to,katkıda bulunmak,genel,2
+obstacle,engel,genel,2
+arise,ortaya çıkmak,genel,2
+postpone,ertelemek,genel,2
+extensive,"kapsamlı, geniş",genel,2
+stem from,-den kaynaklanmak,genel,0
+increasingly,giderek artan biçimde,genel,2
+frequently,sık sık,genel,2
+invade,istila etmek,genel,2
+assemble,"toplamak, bir araya getirmek",genel,2
+combine,birleştirmek,genel,2
+advocate,"savunmak, savunucu",genel,2
+consequence,sonuç,genel,2
+substantial,"önemli, büyük miktarda",genel,2
+emerge,ortaya çıkmak,genel,2
+exploit,"sömürmek, yararlanmak",genel,2
+commence,başlamak,genel,2
+remedy,çare,genel,2
+dispose of,"elden çıkarmak, atmak",genel,2
+convey,"iletmek, aktarmak",genel,2
+inclined to,-e eğilimli,genel,0
+distinct,"ayrı, belirgin",genel,2
+furthermore,"ayrıca, dahası",genel,2
+prosperity,refah,genel,2
+generate,"üretmek, oluşturmak",genel,2
+extinct,soyu tükenmiş,genel,2
+exaggerate,abartmak,genel,2
+acquire,"edinmek, kazanmak",genel,2
+sustain,sürdürmek,genel,2
+impose,"dayatmak, koymak (vergi, ceza)",genel,2
+manifest,"açıkça göstermek, belli",genel,2
+controversial,tartışmalı,genel,2
+initiate,başlatmak,genel,2
+prominent,"önde gelen, belirgin",genel,2
+conceal,gizlemek,genel,2
+isolate,"ayırmak, yalıtmak",genel,2
+penetrate,"içine işlemek, girmek",genel,2
+intervene,müdahale etmek,genel,2
+consume,tüketmek,genel,2
+in contrast to,-in aksine,genel,0
+distribute,dağıtmak,genel,2
+surge,ani artış,genel,2
+conclude,"sonuca varmak, sonlandırmak",genel,2
+compensate for,telafi etmek,genel,2
+absorb,"emmek, içine almak",genel,2
+competent,"yetkin, yeterli",genel,2
+unprecedented,benzeri görülmemiş,genel,2
+simultaneously,eş zamanlı olarak,genel,2
+withstand,dayanmak,genel,2
+contemporary,"çağdaş, aynı dönemde yaşayan",genel,2
+interpret,yorumlamak,genel,2
+ancestor,"ata, soy",genel,2
+evolve,"evrimleşmek, gelişmek",genel,2
+reluctant,isteksiz,genel,2
+retain,"elinde tutmak, korumak",genel,2
+hypothesis,varsayım,genel,2
+allegedly,iddiaya göre,genel,2
+neglect,ihmal etmek,genel,2
+solely,yalnızca,genel,2
+dominate,egemen olmak,genel,2
+transmit,"iletmek, bulaştırmak",genel,2
+largely,büyük ölçüde,genel,2
+prevail,"yaygın olmak, üstün gelmek",genel,2
+suppress,bastırmak,genel,2
+resemble,benzemek,genel,2
+assess,değerlendirmek,genel,2
+thrive,"gelişmek, iyi büyümek",genel,2
+accordingly,"buna göre, bu nedenle",genel,2
+scarce,"kıt, az bulunur",genel,2
+anticipate,"beklemek, önceden tahmin etmek",genel,2
+devote,"adamak, ayırmak",genel,2
+adequate,yeterli,genel,2
+highlight,vurgulamak,genel,2
+overlook,gözden kaçırmak,genel,2
+render,"hâle getirmek, sunmak",genel,2
+disclose,"açıklamak, ifşa etmek",genel,2
+enhance,"artırmak, geliştirmek",genel,2
+accommodate,"barındırmak, uyum sağlamak",genel,2
+distinguish,ayırt etmek,genel,2
+perceive,algılamak,genel,2
+oblige,zorunda bırakmak,genel,2
+conceive,"tasarlamak, kavramak",genel,2
+enable,olanak sağlamak,genel,2
+plausible,akla yatkın,genel,2
+disrupt,"aksatmak, bozmak",genel,2
+rigid,katı,genel,2
+undermine,"zayıflatmak, baltalamak",genel,2
+imply,ima etmek,genel,2
+prone to,-e yatkın,genel,0
+latter,"ikincisi, sonraki",genel,2
+fulfil,yerine getirmek,genel,2
+disperse,"dağılmak, dağıtmak",genel,2
+implement,uygulamak,genel,2
+evident,"açık, belli",genel,2
+in accordance with,-e uygun olarak,genel,0
+undergo,"geçirmek, uğramak",genel,2
+beneficial,yararlı,genel,2
+evaluate,değerlendirmek,genel,2
+accelerate,"hızlandırmak, hızlanmak",genel,2
+indigenous,yerli,genel,2
+ample,"bol, yeterli",genel,2
+endanger,tehlikeye atmak,genel,2
+reconcile,uzlaştırmak,genel,2
+diverse,çeşitli,genel,2
+namely,"yani, şöyle ki",genel,2
+thereby,böylece,genel,2
+insufficient,yetersiz,genel,2
+stimulate,"uyarmak, canlandırmak",genel,2
+inadequate,yetersiz,genel,2
+widespread,yaygın,genel,2
+contradict,çelişmek,genel,2
+comprehensive,kapsamlı,genel,2
+induce,"neden olmak, ikna etmek",genel,2
+concede,kabul etmek (istemeden),genel,2
+hazardous,tehlikeli,genel,2
+undertake,üstlenmek,genel,2
+attain,"ulaşmak, elde etmek",genel,2
+explicit,"açık, net",genel,2
+exclude,hariç tutmak,genel,2
+owing to,-den dolayı,genel,0
+persist,"sürmek, ısrar etmek",genel,2
+compel,zorlamak,genel,2
+adjacent,"bitişik, komşu",genel,2
+indispensable,vazgeçilmez,genel,2
+likelihood,olasılık,genel,2
+abundant,"bol, çok",genel,2
+cultivate,"yetiştirmek, geliştirmek",genel,2
+modify,değiştirmek,genel,2
+exceed,aşmak,genel,2
+vary,"değişmek, çeşitlilik göstermek",genel,2
+subsequent,sonraki,genel,2
+prompt,"harekete geçirmek, hızlı",genel,2
+susceptible to,"-e duyarlı, yatkın",genel,0
+discard,"atmak, elden çıkarmak",genel,2
+reinforce,güçlendirmek,genel,2
+readily,"kolayca, seve seve",genel,2
+confine,"sınırlamak, hapsetmek",genel,2
+eradicate,kökünü kazımak,genel,2
+sustainable,sürdürülebilir,genel,2
+supplement,"takviye, eklemek",genel,2
+consequently,sonuç olarak,genel,2
+emphasize,vurgulamak,genel,2
+prolong,uzatmak,genel,2
+abrupt,"ani, beklenmedik",genel,2
+facilitate,kolaylaştırmak,genel,2
+analyse,"çözümlemek, incelemek",genel,2
+ambiguous,"belirsiz, iki anlamlı",genel,2
+deficiency,eksiklik,genel,2
+inherent,doğasında olan,genel,2
+attribute to,"-e bağlamak, atfetmek",genel,0
+hinder,engellemek,genel,2
+albeit,"her ne kadar, -e rağmen",genel,2
+surpass,"aşmak, geçmek",genel,2
+adverse,"olumsuz, ters",genel,2
+diminish,"azalmak, azaltmak",genel,2
+complement,"tamamlamak, tamamlayıcı",genel,2
+inhabit,yaşamak (bir yerde),genel,2
+conform to,uymak,genel,2
+constitute,oluşturmak,genel,2
+illustrate,"örneklemek, açıklamak",genel,2
+integrate,bütünleştirmek,genel,2
+abolish,"kaldırmak (yasa, uygulama)",genel,2
+utilize,"kullanmak, yararlanmak",genel,2
+accumulate,"birikmek, biriktirmek",genel,2
+adhere to,"bağlı kalmak, uymak",genel,2
+feasible,uygulanabilir,genel,2
+alleviate,hafifletmek,genel,2
+endeavour,"çaba, çabalamak",genel,2
+cite,"alıntılamak, örnek göstermek",genel,2
+contaminate,"kirletmek, bulaştırmak",genel,2
+notable,dikkate değer,genel,2
+consist of,-den oluşmak,genel,0
+coincide with,aynı zamana denk gelmek,genel,2
+whereby,ki onun aracılığıyla,genel,2
+restrict,kısıtlamak,genel,2
+deduce,sonuç çıkarmak,genel,2
+discrepancy,"tutarsızlık, fark",genel,2
+durable,dayanıklı,genel,2
+prohibit,yasaklamak,genel,2
+deteriorate,kötüleşmek,genel,2
+entail,"gerektirmek, içermek",genel,2
+derive from,"-den türemek, elde etmek",genel,0
+compile,derlemek,genel,2
+infer,sonuç çıkarmak,genel,2
+tentative,"kesin olmayan, geçici",genel,2
+aggravate,kötüleştirmek,genel,2
+allocate,"tahsis etmek, ayırmak",genel,2
+as a result of,-in sonucu olarak,genel,0
+as long as,-diği sürece,genel,0
+come up with,"bulmak, ortaya atmak (fikir)",genel,2
+comprise,"içermek, -den oluşmak",genel,2
+constrain,kısıtlamak,genel,2
+deplete,"tüketmek, azaltmak",genel,2
+detrimental,zararlı,genel,2
+do away with,ortadan kaldırmak,genel,2
+drawback,"sakınca, dezavantaj",genel,2
+envisage,"öngörmek, hayal etmek",genel,2
+exacerbate,daha da kötüleştirmek,genel,2
+fluctuate,dalgalanmak,genel,2
+give up,"vazgeçmek, bırakmak",genel,2
+impair,"zayıflatmak, zarar vermek",genel,2
+inhibit,"engellemek, baskılamak",genel,2
+make up for,telafi etmek,genel,2
+negligible,"önemsiz, göz ardı edilebilir",genel,2
+notwithstanding,-e rağmen,genel,0
+outweigh,daha ağır basmak,genel,2
+precede,önce gelmek,genel,2
+predominantly,çoğunlukla,genel,2
+prevalent,yaygın,genel,2
+so as to,-mek için,genel,0
+wide-ranging,geniş kapsamlı,genel,2
+break down,bozulmak,genel,2
+break into,zorla girmek,genel,2
+break out,"çıkmak (savaş, salgın)",genel,2
+break up,ayrılmak,genel,2
+bring up,"büyütmek, gündeme getirmek",genel,2
+call for,gerektirmek,genel,2
+call off,iptal etmek,genel,2
+catch up with,yetişmek,genel,2
+clear up,açıklığa kavuşturmak,genel,2
+come down with,yakalanmak (hastalığa),genel,2
+come up,ortaya çıkmak,genel,2
+cut off,"kesmek, bağlantısını kesmek",genel,2
+die out,nesli tükenmek,genel,2
+do without,onsuz yapmak,genel,2
+drop out of,okulu bırakmak,genel,2
+end up,sonunda ... olmak,genel,0
+fall behind,geri kalmak,genel,2
+fall out with,arası bozulmak,genel,2
+fill in,doldurmak (form),genel,2
+find out,"öğrenmek, ortaya çıkarmak",genel,2
+get across,anlatabilmek,genel,2
+get away with,cezasız kalmak,genel,2
+get by,"geçinmek, idare etmek",genel,2
+get over,atlatmak,genel,2
+give away,"bedava vermek, ele vermek",genel,2
+give in,boyun eğmek,genel,2
+go off,"çalmak (alarm), bozulmak (yiyecek)",genel,2
+go through,"yaşamak, incelemek",genel,2
+hand in,teslim etmek,genel,2
+hand out,dağıtmak,genel,2
+hold up,geciktirmek,genel,2
+keep up with,ayak uydurmak,genel,2
+lay off,işten çıkarmak,genel,2
+let down,hayal kırıklığına uğratmak,genel,2
+live up to,beklentiyi karşılamak,genel,2
+look after,"bakmak, ilgilenmek",genel,2
+look down on,küçümsemek,genel,2
+look up to,saygı duymak,genel,2
+make out,"seçmek, anlamak",genel,2
+make up,"uydurmak, barışmak",genel,2
+pass away,vefat etmek,genel,2
+pass out,bayılmak,genel,2
+pay off,karşılığını vermek,genel,2
+put aside,kenara koymak,genel,2
+put out,söndürmek,genel,2
+put up with,katlanmak,genel,2
+rule out,olasılık dışı bırakmak,genel,2
+run into,rastlamak,genel,2
+set off,yola çıkmak,genel,2
+settle down,"yerleşmek, durulmak",genel,2
+show off,hava atmak,genel,2
+show up,"ortaya çıkmak, gelmek",genel,2
+stand for,anlamına gelmek,genel,2
+stand out,göze çarpmak,genel,2
+take after,benzemek (aileden birine),genel,2
+take off,"havalanmak, çıkarmak",genel,2
+take on,üstlenmek,genel,2
+take up,başlamak (hobiye),genel,2
+tell apart,ayırt etmek,genel,2
+turn into,dönüşmek,genel,2
+turn up,"ortaya çıkmak, sesini açmak",genel,2
+use up,tüketmek,genel,2
+wear out,"yıpratmak, yormak",genel,2
+work out,"çözmek, egzersiz yapmak",genel,2
+according to,-e göre,genel,0
+apart from,-den başka,genel,0
+as far as,-diği kadarıyla,genel,0
+as if,-mış gibi,genel,0
+as soon as,-er -mez,genel,0
+as well as,-in yanı sıra,genel,0
+because of,-den dolayı,genel,0
+by means of,aracılığıyla,genel,2
+by the time,-e kadar,genel,0
+even if,-se bile,genel,0
+even though,-e rağmen,genel,0
+except for,hariç,genel,2
+for instance,örneğin,genel,2
+for the sake of,uğruna,genel,2
+however,"ancak, bununla birlikte",genel,2
+in case,"-e karşı, olur da ... diye",genel,0
+in order to,-mek için,genel,0
+in that case,o hâlde,genel,2
+in the meantime,bu arada,genel,2
+no matter how,ne kadar ... olursa olsun,genel,0
+not only,yalnızca ... değil,genel,0
+on the contrary,aksine,genel,2
+on the other hand,öte yandan,genel,2
+once,"bir kez, -ince",genel,2
+only if,yalnızca ... ise,genel,0
+rather than,-den ziyade,genel,0
+since,"-den beri, -dığı için",genel,0
+so that,-sin diye,genel,0
+such as,gibi,genel,2
+thanks to,sayesinde,genel,2
+that is why,bu yüzden,genel,2
+therefore,bu nedenle,genel,2
+though,-e rağmen,genel,0
+thus,böylece,genel,2
+unlike,-in aksine,genel,0
+until,-e kadar,genel,0
+up to,-e kadar,genel,0
+whether,-ip -mediği,genel,0
+while,"-iken, oysa",genel,0
+within,içinde,genel,2
+abstract,"soyut, özet",genel,3
+accretion,birikerek büyüme,genel,3
+adept,"usta, becerikli",genel,3
+adjunct,"ek, yardımcı",genel,3
+aesthetic,estetik,genel,3
+affluent,varlıklı,genel,3
+aggregate,"toplam, bir araya getirmek",genel,3
+allude to,"değinmek, ima etmek",genel,3
+amass,"biriktirmek, yığmak",genel,3
+anomaly,"aykırılık, anormallik",genel,3
+antiquity,eski çağ,genel,3
+apprehend,"kavramak, yakalamak",genel,3
+arable,ekilebilir,genel,3
+arbitrary,"keyfî, rastgele",genel,3
+arid,kurak,genel,3
+articulate,açıkça ifade etmek,genel,3
+ascertain,doğruluğunu saptamak,genel,3
+ascribe to,"-e bağlamak, atfetmek",genel,0
+assert,iddia etmek,genel,3
+assimilate,özümsemek,genel,3
+assumption,varsayım,genel,3
+attest to,"kanıtlamak, tanıklık etmek",genel,3
+augment,artırmak,genel,3
+autonomous,özerk,genel,3
+bolster,"desteklemek, güçlendirmek",genel,3
+breakthrough,büyük buluş,genel,3
+buoyant,"yüzebilen, neşeli",genel,3
+bulk,"büyük kısım, hacim",genel,3
+camouflage,kamuflaj,genel,3
+cardinal,"temel, ana",genel,3
+cater to,ihtiyacını karşılamak,genel,3
+chronic,"süregelen, kronik",genel,3
+chronological,zaman sırasına göre,genel,3
+coalesce,birleşmek,genel,3
+cohesion,"bağlılık, tutunma",genel,3
+coincidence,tesadüf,genel,3
+collaborate,iş birliği yapmak,genel,3
+commodity,ticari mal,genel,3
+compact,"sıkı, küçük",genel,3
+compatible,uyumlu,genel,3
+composite,"birleşik, karma",genel,3
+comprehend,kavramak,genel,3
+concise,kısa ve öz,genel,3
+concurrent,eş zamanlı,genel,3
+condense,"yoğunlaştırmak, özetlemek",genel,3
+configuration,"düzen, yapılandırma",genel,3
+conjecture,"tahmin, varsayım",genel,3
+consecutive,ardışık,genel,3
+consensus,görüş birliği,genel,3
+conserve,"korumak, tasarruf etmek",genel,3
+conspicuous,göze çarpan,genel,3
+constituent,bileşen,genel,3
+contemplate,üzerinde düşünmek,genel,3
+contend,"iddia etmek, mücadele etmek",genel,3
+contiguous,bitişik,genel,3
+converge,"birleşmek, yakınlaşmak",genel,3
+conversely,tersine,genel,3
+convert,dönüştürmek,genel,3
+coordinate,"düzenlemek, eş güdümlemek",genel,3
+correlate,bağıntılı olmak,genel,3
+corroborate,"desteklemek, doğrulamak",genel,3
+counterpart,"karşılık, muadil",genel,3
+criterion,ölçüt,genel,3
+crude,"ham, kaba",genel,3
+cumulative,birikimli,genel,3
+curtail,"kısmak, azaltmak",genel,3
+debris,"enkaz, döküntü",genel,3
+decay,"çürümek, bozulma",genel,3
+decipher,"çözmek (şifre, yazı)",genel,3
+deem,"saymak, kabul etmek",genel,3
+default,varsayılan,genel,3
+defer,ertelemek,genel,3
+deflect,saptırmak,genel,3
+delineate,ana hatlarıyla belirtmek,genel,3
+demise,"son, çöküş",genel,3
+dense,yoğun,genel,3
+depict,betimlemek,genel,3
+designate,"belirlemek, atamak",genel,3
+deviate,sapmak,genel,3
+devise,"tasarlamak, geliştirmek",genel,3
+dichotomy,ikilik,genel,3
+diffuse,"yayılmak, dağınık",genel,3
+discern,ayırt etmek,genel,3
+discipline,"bilim dalı, disiplin",genel,3
+discrete,"ayrı, bağımsız",genel,3
+disparity,"eşitsizlik, fark",genel,3
+disseminate,yaymak (bilgi),genel,3
+dissipate,"dağılmak, yok olmak",genel,3
+diverge,"ayrılmak, uzaklaşmak",genel,3
+divert,yönünü değiştirmek,genel,3
+domain,alan,genel,3
+dormant,"uykuda, etkin olmayan",genel,3
+drastic,"sert, köklü",genel,3
+dwelling,konut,genel,3
+dwindle,giderek azalmak,genel,3
+elaborate,"ayrıntılı, ayrıntısıyla açıklamak",genel,3
+elicit,"ortaya çıkarmak, almak (cevap)",genel,3
+elusive,yakalanması zor,genel,3
+embark on,"girişmek, başlamak",genel,3
+embed,"yerleştirmek, gömmek",genel,3
+embody,somutlaştırmak,genel,3
+empirical,"deneysel, gözleme dayalı",genel,3
+encompass,kapsamak,genel,3
+endemic,belli bir bölgeye özgü,genel,3
+enigma,muamma,genel,3
+entity,varlık,genel,3
+enumerate,tek tek saymak,genel,3
+ephemeral,kısa ömürlü,genel,3
+equate,eşit saymak,genel,3
+equilibrium,denge,genel,3
+equivalent,eş değer,genel,3
+erode,aşındırmak,genel,3
+erratic,düzensiz,genel,3
+exert,"uygulamak (güç, etki)",genel,3
+exhaustive,"eksiksiz, ayrıntılı",genel,3
+explicitly,açıkça,genel,3
+exponential,üstel,genel,3
+extract,"çıkarmak, özüt",genel,3
+extraneous,konu dışı,genel,3
+extrapolate,eldeki veriden tahmin etmek,genel,3
+fabricate,"üretmek, uydurmak",genel,3
+feat,büyük başarı,genel,3
+fertile,verimli,genel,3
+finite,sınırlı,genel,3
+fledgling,"acemi, yeni",genel,3
+flourish,"gelişmek, serpilmek",genel,3
+forage,yiyecek aramak,genel,3
+formidable,"zorlu, heybetli",genel,3
+formulate,"oluşturmak, formüle etmek",genel,3
+framework,"çerçeve, yapı",genel,3
+frigid,çok soğuk,genel,3
+fuse,"kaynaşmak, birleştirmek",genel,3
+germinate,filizlenmek,genel,3
+habitat,doğal yaşam alanı,genel,3
+hierarchy,sıradüzen,genel,3
+homogeneous,"türdeş, tek tip",genel,3
+humid,nemli,genel,3
+hybrid,melez,genel,3
+ideology,ideoloji,genel,3
+immense,muazzam,genel,3
+imminent,yakında olacak,genel,3
+impede,engellemek,genel,3
+imperative,zorunlu,genel,3
+impermeable,su geçirmez,genel,3
+impetus,itici güç,genel,3
+implicit,üstü kapalı,genel,3
+incentive,teşvik,genel,3
+incessant,aralıksız,genel,3
+incidentally,"bu arada, tesadüfen",genel,3
+incorporate,içine katmak,genel,3
+indefinitely,süresiz olarak,genel,3
+infrastructure,altyapı,genel,3
+ingenious,"dâhice, yaratıcı",genel,3
+inhospitable,yaşamaya elverişsiz,genel,3
+innate,doğuştan,genel,3
+innovation,yenilik,genel,3
+instantaneous,anlık,genel,3
+intact,bozulmamış,genel,3
+intermittent,aralıklı,genel,3
+intricate,"karmaşık, girift",genel,3
+intrinsic,"kendine özgü, içsel",genel,3
+intrusion,izinsiz giriş,genel,3
+invoke,"başvurmak, çağırmak",genel,3
+irrigation,sulama,genel,3
+juxtapose,yan yana koymak,genel,3
+latent,"gizli, ortaya çıkmamış",genel,3
+lucrative,kazançlı,genel,3
+magnitude,büyüklük,genel,3
+malleable,kolay şekil alan,genel,3
+mandate,"yetki, zorunlu kılmak",genel,3
+marginal,"çok küçük, kıyıda kalan",genel,3
+mediate,arabuluculuk etmek,genel,3
+meticulous,çok titiz,genel,3
+migrate,göç etmek,genel,3
+mimic,taklit etmek,genel,3
+minute,"çok küçük, dakika",genel,3
+mitigate,hafifletmek,genel,3
+mobilize,harekete geçirmek,genel,3
+momentum,"hız, ivme",genel,3
+mundane,sıradan,genel,3
+myriad,sayısız,genel,3
+negate,geçersiz kılmak,genel,3
+nocturnal,gece etkin olan,genel,3
+nomadic,göçebe,genel,3
+norm,"ölçüt, alışılmış durum",genel,3
+notorious,kötü ünlü,genel,3
+novel,"yeni, özgün",genel,3
+nurture,"beslemek, yetiştirmek",genel,3
+obscure,"belirsiz, az bilinen",genel,3
+obsolete,modası geçmiş,genel,3
+offset,dengelemek,genel,3
+onset,başlangıç,genel,3
+opaque,saydam olmayan,genel,3
+optimal,en uygun,genel,3
+ornate,süslü,genel,3
+orthodox,geleneksel,genel,3
+oscillate,salınmak,genel,3
+ostensibly,görünüşte,genel,3
+paradigm,"değerler dizisi, model",genel,3
+paradox,"çelişki, paradoks",genel,3
+paramount,en önemli,genel,3
+patron,"destekleyici, müşteri",genel,3
+peripheral,"çevresel, ikincil",genel,3
+permeate,"içine işlemek, yayılmak",genel,3
+perpetual,sürekli,genel,3
+pertinent,ilgili,genel,3
+pervasive,yaygın,genel,3
+pioneer,öncü,genel,3
+plethora,aşırı bolluk,genel,3
+porous,gözenekli,genel,3
+postulate,"varsaymak, ileri sürmek",genel,3
+pragmatic,"faydacı, gerçekçi",genel,3
+precarious,"güvensiz, istikrarsız",genel,3
+precipitate,"hızlandırmak, neden olmak",genel,3
+preclude,olanaksız kılmak,genel,3
+precursor,"öncü, haberci",genel,3
+predator,yırtıcı hayvan,genel,3
+predecessor,"önceki, selef",genel,3
+premise,"öncül, dayanak",genel,3
+prerequisite,ön koşul,genel,3
+prestige,saygınlık,genel,3
+prevailing,"yaygın, geçerli",genel,3
+primitive,ilkel,genel,3
+proliferate,hızla çoğalmak,genel,3
+propagate,"yaymak, çoğaltmak",genel,3
+propel,ileri itmek,genel,3
+proponent,savunucu,genel,3
+proportion,oran,genel,3
+prosperous,refah içinde,genel,3
+protrude,dışarı çıkıntı yapmak,genel,3
+provoke,"kışkırtmak, yol açmak",genel,3
+proximity,yakınlık,genel,3
+pungent,"keskin (koku, tat)",genel,3
+qualitative,nitel,genel,3
+quantify,"ölçmek, sayısallaştırmak",genel,3
+random,rastgele,genel,3
+ratify,onaylamak (resmî),genel,3
+rationale,"mantık, gerekçe",genel,3
+rebound,"toparlanmak, geri sekmek",genel,3
+recede,geri çekilmek,genel,3
+reciprocal,karşılıklı,genel,3
+refine,"inceltmek, geliştirmek",genel,3
+refute,çürütmek,genel,3
+regime,yönetim,genel,3
+rejuvenate,gençleştirmek,genel,3
+relentless,"amansız, sürekli",genel,3
+relinquish,"vazgeçmek, bırakmak",genel,3
+reluctance,isteksizlik,genel,3
+remnant,kalıntı,genel,3
+replenish,yeniden doldurmak,genel,3
+replicate,"kopyalamak, yinelemek",genel,3
+repress,bastırmak,genel,3
+residue,"kalıntı, artık",genel,3
+resilient,"dayanıklı, çabuk toparlanan",genel,3
+respiration,solunum,genel,3
+retrieve,"geri almak, erişmek",genel,3
+revenue,gelir,genel,3
+rudimentary,"temel, ilkel",genel,3
+rugged,"engebeli, sağlam",genel,3
+saturate,doyurmak,genel,3
+scrutinize,dikkatle incelemek,genel,3
+secrete,salgılamak,genel,3
+sediment,tortu,genel,3
+sedentary,"yerleşik, hareketsiz",genel,3
+segregate,ayırmak,genel,3
+sequence,"sıra, dizi",genel,3
+shed,"dökmek, atmak",genel,3
+simulate,benzetimini yapmak,genel,3
+solitary,yalnız,genel,3
+soluble,çözünür,genel,3
+sparse,seyrek,genel,3
+specimen,"örnek, numune",genel,3
+speculate,tahmin yürütmek,genel,3
+sphere,"alan, küre",genel,3
+sporadic,"tek tük, düzensiz",genel,3
+stagnant,durgun,genel,3
+static,durağan,genel,3
+stringent,"sıkı, katı",genel,3
+subordinate,"alt, ikincil",genel,3
+subsidize,para yardımı yapmak,genel,3
+subsist,"geçinmek, varlığını sürdürmek",genel,3
+subtle,"ince, zor fark edilen",genel,3
+succession,"ardışıklık, art arda gelme",genel,3
+succinct,kısa ve öz,genel,3
+superficial,yüzeysel,genel,3
+supplant,yerini almak,genel,3
+surplus,fazlalık,genel,3
+susceptible,"duyarlı, yatkın",genel,3
+synthesize,sentezlemek,genel,3
+tangible,somut,genel,3
+temperate,ılıman,genel,3
+terrestrial,karada yaşayan,genel,3
+toxic,zehirli,genel,3
+tranquil,sakin,genel,3
+transient,geçici,genel,3
+transition,geçiş,genel,3
+translucent,yarı saydam,genel,3
+trivial,önemsiz,genel,3
+ubiquitous,her yerde bulunan,genel,3
+unanimous,oy birliğiyle,genel,3
+underlying,altında yatan,genel,3
+uniform,tek tip,genel,3
+unravel,"çözmek, aydınlatmak",genel,3
+utilitarian,"kullanışlı, faydacı",genel,3
+vague,belirsiz,genel,3
+velocity,hız,genel,3
+versatile,çok yönlü,genel,3
+viable,"uygulanabilir, yaşayabilir",genel,3
+vicinity,yakın çevre,genel,3
+vigorous,"güçlü, dinç",genel,3
+volatile,"değişken, uçucu",genel,3
+vulnerable,savunmasız,genel,3
+warrant,"gerektirmek, haklı çıkarmak",genel,3
+yield,"ürün vermek, verim",genel,3

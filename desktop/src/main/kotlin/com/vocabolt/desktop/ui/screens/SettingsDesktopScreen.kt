@@ -58,6 +58,7 @@ import com.vocabolt.desktop.service.DesktopAuthResult
 import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.components.VbChoicePill
+import com.vocabolt.desktop.ui.components.VbDialog
 import com.vocabolt.desktop.ui.components.VbTextButton
 import com.vocabolt.desktop.ui.theme.VocaTheme
 import kotlinx.coroutines.CancellationException
@@ -71,6 +72,23 @@ import javax.swing.filechooser.FileNameExtensionFilter
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsDesktopScreen(appState: DesktopAppState) {
+    var showWipeDialog by remember { mutableStateOf(false) }
+    if (showWipeDialog) {
+        VbDialog(
+            title = VocaTheme.strings.wipeTitle,
+            onDismiss = { showWipeDialog = false },
+            dismissText = VocaTheme.strings.actionCancel,
+            confirmText = VocaTheme.strings.wipeConfirm,
+            destructive = true,
+            onConfirm = {
+                appState.paths.requestWipe()
+                appState.close()
+                kotlin.system.exitProcess(0)
+            }
+        ) {
+            Text(VocaTheme.strings.wipeWarning, color = VocaTheme.colors.dim)
+        }
+    }
     val c = VocaTheme.colors
     val settings by appState.prefs.settings.collectAsState()
     val syncUi by appState.syncService.uiState.collectAsState()
@@ -107,9 +125,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             SettingsSection(s.settingsShortcutTranslation) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("Global kısayol: ${settings.hotkeySpec}", style = MaterialTheme.typography.titleMedium, color = c.text)
+                        Text(s.setHotkeyGlobal.replace("{hotkey}", settings.hotkeySpec), style = MaterialTheme.typography.titleMedium, color = c.text)
                         Text(
-                            if (hotkeyState.registered) "Etkin ve hazır" else hotkeyState.errorMessage ?: "Kaydedilmedi",
+                            if (hotkeyState.registered) s.setHotkeyReady else hotkeyState.errorMessage ?: s.setHotkeyUnreg,
                             style = MaterialTheme.typography.bodySmall,
                             color = if (hotkeyState.registered) c.ok else c.accentText
                         )
@@ -118,7 +136,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         }
                     }
                     VbButton(
-                        text = if (recordingHotkey) "Tuşlara bas…" else "Kısayol değiştir",
+                        text = if (recordingHotkey) s.setHotkeyPress else s.setHotkeyChange,
                         primary = recordingHotkey,
                         onClick = { recordingHotkey = !recordingHotkey },
                         modifier = Modifier.onPreviewKeyEvent { ev ->
@@ -155,13 +173,13 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("${s.writeHotkeyLabel}: ${settings.writeHotkeySpec}", style = MaterialTheme.typography.titleMedium, color = c.text)
                         Text(
-                            if (writeHotkeyState.registered) "Etkin ve hazır" else writeHotkeyState.errorMessage ?: "Kaydedilmedi",
+                            if (writeHotkeyState.registered) s.setHotkeyReady else writeHotkeyState.errorMessage ?: s.setHotkeyUnreg,
                             style = MaterialTheme.typography.bodySmall,
                             color = if (writeHotkeyState.registered) c.ok else c.accentText
                         )
                     }
                     VbButton(
-                        text = if (recordingWriteHotkey) "Tuşlara bas…" else "Kısayol değiştir",
+                        text = if (recordingWriteHotkey) s.setHotkeyPress else s.setHotkeyChange,
                         primary = recordingWriteHotkey,
                         onClick = { recordingWriteHotkey = !recordingWriteHotkey },
                         modifier = Modifier.onPreviewKeyEvent { ev ->
@@ -194,15 +212,16 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         )
                     }
                 }
-                ToggleRow(s.settingsAutoSave, "Çevirdiğin kelimeler doğrudan sıraya eklenir (sık işlev sözcükleri hariç)", settings.autoSave, appState.prefs::setAutoSave)
+                ToggleRow(s.settingsAutoSave, s.setAutoSaveDesktopSub, settings.autoSave, appState.prefs::setAutoSave)
+                ToggleRow(s.settingsSelectionBolt, s.settingsSelectionBoltSub, settings.selectionBoltEnabled, appState.prefs::setSelectionBoltEnabled)
                 ToggleRow(s.settingsRecallGate, s.settingsRecallGateSub, settings.recallGateEnabled, appState.prefs::setRecallGateEnabled)
                 ToggleRow(s.miniCardShow, s.miniCardTitle, settings.miniCardEnabled, appState.prefs::setMiniCardEnabled)
                 if (settings.miniCardEnabled) {
                     ToggleRow(s.miniCardAlwaysOnTop, s.miniCardTitle, settings.miniCardAlwaysOnTop, appState.prefs::setMiniCardAlwaysOnTop)
                 }
-                ToggleRow(s.settingsOnlineEnrichment, "Örnek cümle ve Gemini AI ile detayları tamamla", settings.effectiveOnlineEnrichment, appState.prefs::setOnlineEnrichment)
-                ToggleRow(s.settingsAutoSpeak, "Kelime açıldığında İngilizce telaffuzu çal", settings.autoSpeak, appState.prefs::setAutoSpeak)
-                Text("Konuşma hızı: ${"%.1f".format(settings.speechRate)}×", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                ToggleRow(s.settingsOnlineEnrichment, s.setOnlineAndroidSub, settings.effectiveOnlineEnrichment, appState.prefs::setOnlineEnrichment)
+                ToggleRow(s.settingsAutoSpeak, s.setAutoSpeakSub, settings.autoSpeak, appState.prefs::setAutoSpeak)
+                Text(s.setSpeechRate.replace("{rate}", "${"%.1f".format(settings.speechRate)}×"), style = MaterialTheme.typography.labelMedium, color = c.dim)
                 Slider(
                     value = settings.speechRate,
                     onValueChange = appState.prefs::setSpeechRate,
@@ -212,23 +231,23 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             }
 
             SettingsSection(s.settingsDailySession) {
-                Text("Oturumdaki kelime sayısı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                Text(s.setSessionSizeLabel, style = MaterialTheme.typography.labelMedium, color = c.dim)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(8, 12, 20, 30).forEach { n ->
                         VbChoicePill("$n", selected = settings.sessionSize == n, onClick = { appState.prefs.setSessionSize(n) })
                     }
                 }
-                Text("Günlük yeni kelime sınırı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                Text(s.setDailyNewLabel, style = MaterialTheme.typography.labelMedium, color = c.dim)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0, 5, 10, 20).forEach { n ->
                         VbChoicePill(
-                            text = if (n == 0) "Sınırsız" else "$n",
+                            text = if (n == 0) s.setUnlimited else "$n",
                             selected = settings.dailyNewLimit == n,
                             onClick = { appState.prefs.setDailyNewLimit(n) }
                         )
                     }
                 }
-                ToggleRow(s.settingsTypingQuestions, "Kapalıyken tüm sorular seçmeli olur", settings.typingQuestions, appState.prefs::setTypingQuestions)
+                ToggleRow(s.settingsTypingQuestions, s.setTypingSub, settings.typingQuestions, appState.prefs::setTypingQuestions)
                 Text("${s.settingsDailyGoalLabel}: ${settings.dailyGoal}", style = MaterialTheme.typography.labelMedium, color = c.dim)
                 Slider(
                     value = settings.dailyGoal.toFloat(),
@@ -237,8 +256,8 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.raised)
                 )
                 ToggleRow(
-                    "Günlük hatırlatma (sistem tepsisi)",
-                    "Tekrar bekleyen kelime varsa günde 1 kez tepsi bildirimi göster",
+                    s.setReminderTray,
+                    s.setReminderTraySub,
                     settings.reminderEnabled,
                     appState.prefs::setReminderEnabled
                 )
@@ -259,13 +278,13 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             val maskedHint = remember(settings.hasApiKey, settings.apiKeyError, settings.apiKeyMemoryOnly) {
                 appState.prefs.getMaskedApiKeyHint()
             }
-            SettingsSection("Gemini AI (isteğe bağlı)") {
+            SettingsSection(s.setGeminiOptTitle) {
                 Text(
                     when {
-                        settings.apiKeyError -> "Anahtar çözülemedi; yeniden gir."
-                        settings.apiKeyMemoryOnly -> "Test/Linux ortamı: anahtar yalnızca bellekte tutulur."
+                        settings.apiKeyError -> s.setKeyUnreadable
+                        settings.apiKeyMemoryOnly -> s.setKeyMemoryDesktop
                         settings.hasApiKey -> s.apiKeySavedHint.replace("{mask}", maskedHint) + " (Windows DPAPI)"
-                        else -> "Ücretsiz Gemini API anahtarı eklersen bağlama duyarlı anlam ve örnekler üretilir."
+                        else -> s.setGeminiDesktopDesc
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (settings.apiKeyError) c.bad else c.dim
@@ -273,7 +292,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 OutlinedTextField(
                     value = apiKeyInput,
                     onValueChange = { apiKeyInput = it },
-                    label = { Text("Gemini API anahtarı") },
+                    label = { Text(s.setGeminiKeyLabel) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
@@ -293,9 +312,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         onClick = {
                             val saved = appState.prefs.setApiKey(apiKeyInput)
                             apiKeyInput = ""
-                            testResult = if (saved) "Şifreli olarak kaydedildi." else "Yalnızca bu oturum için belleğe alındı."
+                            testResult = if (saved) s.setKeyEncryptedSaved else s.setKeySavedMem
                             if (appState.prefs.settings.value.effectiveOnlineEnrichment) {
-                                appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
+                                appState.launchAction(s.setRequeuePendingErr) {
                                     appState.repository.requeueFailed()
                                     appState.enrichScheduler.clearRateLimitCooldown()
                                     appState.enrichScheduler.triggerSweep(includeRecent = true)
@@ -314,10 +333,10 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                                 runCatching {
                                     GeminiTranslator.testConnection(key, appState.prefs.getModel())
                                 }.onSuccess { displayName ->
-                                    testResult = "Bağlantı başarılı: $displayName"
+                                    testResult = s.setConnOk.replace("{model}", displayName)
                                 }.onFailure {
                                     if (it is CancellationException) throw it
-                                    testResult = it.message ?: "Bağlantı başarısız."
+                                    testResult = it.message ?: s.setConnFail
                                 }
                             }
                         }
@@ -325,7 +344,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     if (settings.hasApiKey) {
                         VbTextButton(s.apiKeyDelete, destructive = true, onClick = {
                             appState.prefs.setApiKey("")
-                            testResult = "API anahtarı silindi."
+                            testResult = s.setKeyRemoved
                         })
                     }
                     VbTextButton(s.apiKeyLeakedTitle, onClick = { showLeakedHelp = !showLeakedHelp })
@@ -343,7 +362,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             onClick = {
                                 appState.prefs.setModel(model)
                                 if (appState.prefs.settings.value.effectiveOnlineEnrichment) {
-                                    appState.launchAction("Bekleyen kelimeler yeniden kuyruğa alınamadı.") {
+                                    appState.launchAction(s.setRequeuePendingErr) {
                                         appState.repository.requeueFailed()
                                         appState.enrichScheduler.clearRateLimitCooldown()
                                         appState.enrichScheduler.triggerSweep(includeRecent = true)
@@ -357,9 +376,9 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
 
             SettingsSection(s.settingsBackupTitle) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VbButton("Defterimi taşı (.vocabolt)", primary = true, onClick = {
-                        chooseSaveFile("vocabolt_defter.vocabolt", "vocabolt", "VocaBolt Dosyası (*.vocabolt)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı.") {
+                    VbButton(s.setTransferBtn, primary = true, onClick = {
+                        chooseSaveFile("vocabolt_defter.vocabolt", "vocabolt", s.setTransferFilter)?.let { file ->
+                            appState.launchAction(s.setWriteFileErr) {
                                 val count = appState.backupService.exportJsonToFile(file)
                                 appState.showToast("$count kelime ve paketlerin .vocabolt olarak kaydedildi.")
                             }
@@ -367,18 +386,18 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     })
                     VbButton(s.actionOpenFile, primary = false, onClick = {
                         chooseOpenFile("vocabolt", "VocaBolt / Yedek (*.vocabolt, *.json)")?.let { file ->
-                            appState.launchAction("Dosya okunamadı.") {
+                            appState.launchAction(s.packsFileReadErr) {
                                 runCatching {
                                     val bytes = file.readAtMost(com.snapword.app.domain.BackupManager.MAX_BACKUP_BYTES)
                                     val parsed = com.snapword.app.domain.BackupManager.parseVocaboltFile(bytes.decodeToString())
                                     when (parsed) {
                                         is com.snapword.app.domain.VocaboltFile.NotebookFile -> {
                                             val (stats, safety) = appState.backupService.importNotebookBackup(parsed.backup)
-                                            val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
+                                            val note = if (safety != null) s.packsSafetyBackupNote else ""
                                             val pCount = parsed.backup.packs.size
                                             val pSuffix = if (pCount > 0) ", $pCount paket" else ""
-                                            val truncSuffix = if (parsed.backup.truncatedFieldCount > 0) " (${parsed.backup.truncatedFieldCount} uzun alan kısaltıldı)" else ""
-                                            appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar$pSuffix$note$truncSuffix.")
+                                            val truncSuffix = if (parsed.backup.truncatedFieldCount > 0) s.packsTruncatedNote.replace("{count}", parsed.backup.truncatedFieldCount.toString()) else ""
+                                            appState.showToast(s.setImportDesktopSummary.replace("{added}", stats.added.toString()).replace("{updated}", stats.updated.toString()).replace("{reviews}", stats.reviewsAdded.toString()).replace("{extra}", pSuffix + note + truncSuffix))
                                         }
                                         is com.snapword.app.domain.VocaboltFile.PackFile -> {
                                             appState.pendingPackImportFile = parsed
@@ -387,37 +406,37 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                                     }
                                 }.onFailure {
                                     if (it is CancellationException) throw it
-                                    appState.showToast(it.message ?: "Dosya okunamadı.")
+                                    appState.showToast(it.message ?: s.packsFileReadErr)
                                 }
                             }
                         }
                     })
-                    VbButton("JSON dışa aktar", primary = false, onClick = {
+                    VbButton(s.setJsonExport, primary = false, onClick = {
                         chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı.") {
+                            appState.launchAction(s.setWriteFileErr) {
                                 val count = appState.backupService.exportJsonToFile(file)
-                                appState.showToast("$count kelime JSON olarak dışa aktarıldı.")
+                                appState.showToast(s.setJsonExportDone.replace("{count}", count.toString()))
                             }
                         }
                     })
-                    VbButton("JSON içe aktar", primary = false, onClick = {
+                    VbButton(s.setJsonImport, primary = false, onClick = {
                         chooseOpenFile("json", "JSON Yedek (*.json)")?.let { file ->
-                            appState.launchAction("Yedek okunamadı.") {
+                            appState.launchAction(s.setBackupReadErr) {
                                 runCatching { appState.backupService.importBackupFromFile(file) }
                                     .onSuccess { (stats, safety) ->
-                                        val note = if (safety != null) " (güvenlik yedeği alındı)" else ""
-                                        appState.showToast("${stats.added} yeni, ${stats.updated} güncellenen kelime, ${stats.reviewsAdded} tekrar$note.")
+                                        val note = if (safety != null) s.packsSafetyBackupNote else ""
+                                        appState.showToast(s.setImportDesktopSummary.replace("{added}", stats.added.toString()).replace("{updated}", stats.updated.toString()).replace("{reviews}", stats.reviewsAdded.toString()).replace("{extra}", note))
                                     }
                                     .onFailure {
                                         if (it is CancellationException) throw it
-                                        appState.showToast(it.message ?: "Yedek okunamadı.")
+                                        appState.showToast(it.message ?: s.setBackupReadErr)
                                     }
                             }
                         }
                     })
                     VbButton("Anki TSV", primary = false, onClick = {
                         chooseSaveFile("vocabolt_anki.tsv", "tsv", "Anki TSV (*.tsv)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı.") {
+                            appState.launchAction(s.setWriteFileErr) {
                                 val count = appState.backupService.exportAnkiToFile(file)
                                 appState.showToast("$count kelime Anki TSV olarak kaydedildi.")
                             }
@@ -425,7 +444,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     })
                     VbButton("CSV", primary = false, onClick = {
                         chooseSaveFile("vocabolt_export.csv", "csv", "CSV (*.csv)")?.let { file ->
-                            appState.launchAction("Dosya yazılamadı.") {
+                            appState.launchAction(s.setWriteFileErr) {
                                 val count = appState.backupService.exportCsvToFile(file)
                                 appState.showToast("$count kelime CSV olarak kaydedildi.")
                             }
@@ -434,8 +453,8 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 }
                 Text(
                     when {
-                        settings.backupFolder.isBlank() -> "Haftalık otomatik yedek kapalı (son 4 kopya saklanır)."
-                        settings.lastBackupAt == 0L -> "Otomatik yedek açık: ${settings.backupFolder}"
+                        settings.backupFolder.isBlank() -> s.setAutoBackupOff
+                        settings.lastBackupAt == 0L -> s.setAutoBackupOn.replace("{folder}", settings.backupFolder)
                         else -> "Son otomatik yedek: ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(settings.lastBackupAt))}"
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -446,24 +465,24 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     VbButton(
-                        text = if (settings.backupFolder.isBlank()) "Otomatik yedek klasörü seç" else "Klasörü değiştir",
+                        text = if (settings.backupFolder.isBlank()) s.setAutoBackupPick else s.setAutoBackupChange,
                         primary = false,
                         onClick = {
                             chooseFolder()?.let { dir ->
                                 appState.prefs.setBackupFolder(dir.absolutePath)
-                                appState.launchAction("Yedek alınamadı.") {
+                                appState.launchAction(s.setAutoBackupFail) {
                                     if (appState.backupService.runAutoBackupNow()) {
-                                        appState.showToast("Otomatik yedek açıldı ve ilk kopya alındı.")
+                                        appState.showToast(s.setAutoBackupStarted)
                                     }
                                 }
                             }
                         }
                     )
                     if (settings.backupFolder.isNotBlank()) {
-                        VbTextButton("Şimdi yedekle", onClick = {
-                            appState.launchAction("Yedek alınamadı.") {
+                        VbTextButton(s.setBackupNow, onClick = {
+                            appState.launchAction(s.setAutoBackupFail) {
                                 val ok = appState.backupService.runAutoBackupNow()
-                                appState.showToast(if (ok) "Otomatik yedek alındı." else "Yedek alınamadı.")
+                                appState.showToast(if (ok) s.setAutoBackupDone else s.setAutoBackupFail)
                             }
                         })
                         VbTextButton("Kapat", destructive = true, onClick = { appState.prefs.setBackupFolder("") })
@@ -473,7 +492,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
 
             SettingsSection(s.settingsSystemAppearance) {
                 ToggleRow(s.settingsTeacherMode, s.settingsTeacherModeDesc, settings.teacherMode, appState.prefs::setTeacherMode)
-                ToggleRow(s.settingsLaunchStartup, "Oturum açınca tepside sessizce hazır bekler", settings.launchOnStartup, appState::setLaunchOnStartup)
+                ToggleRow(s.settingsLaunchStartup, s.setStartupSub, settings.launchOnStartup, appState::setLaunchOnStartup)
                 ToggleRow(s.settingsBrowserBridge, s.settingsBrowserBridgeDesc, settings.browserBridgeEnabled, appState::setBrowserBridgeEnabled)
                 Text(VocaTheme.strings.settingsLanguageTitle, style = MaterialTheme.typography.labelMedium, color = c.dim)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -497,21 +516,21 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 }
                 dictMeta?.let { meta ->
                     Text(
-                        if (meta.error != null) "Sözlük hatası: ${meta.error}"
-                        else "Çevrimdışı sözlük: ${meta.entryCount} kayıt · sürüm ${meta.version}\n" +
+                        if (meta.error != null) s.setDictErr.replace("{err}", meta.error.orEmpty())
+                        else s.setDictDesktopInfo.replace("{count}", meta.entryCount.toString()).replace("{ver}", meta.version) +
                             "Kaynak: Wiktionary (Kaikki.org, CC BY-SA 4.0), WikDict (CC BY-SA 4.0), Tatoeba (CC BY 2.0) · Kapsama: hermitdave/FrequencyWords\n" +
-                            "Veri klasörü: ${appState.paths.rootDir.absolutePath}",
+                            s.setDataDir.replace("{path}", appState.paths.rootDir.absolutePath),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim
                     )
                 }
+                Text(s.wipeInfo, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                VbTextButton(s.wipeTitle, destructive = true, onClick = { showWipeDialog = true })
             }
 
-            SettingsSection(s.syncSectionTitle) {
+            // Google istemci kimliği tanımlı değilse çalışmayan bölümü gösterme
+            if (appState.driveAuth.isConfigured()) SettingsSection(s.syncSectionTitle) {
                 Text(s.syncSectionDesc, style = MaterialTheme.typography.bodySmall, color = c.dim)
-                if (!appState.driveAuth.isConfigured()) {
-                    Text(s.syncOauthNotConfigured, style = MaterialTheme.typography.bodySmall, color = c.dim)
-                }
                 val lastText = if (settings.lastSyncAt > 0L) {
                     "${s.syncLastAt} ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(settings.lastSyncAt))}"
                 } else {
@@ -622,7 +641,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                     androidx.compose.material3.OutlinedTextField(
                         value = proxyUrlText,
                         onValueChange = { proxyUrlText = it },
-                        label = { Text("Aracı adresi (HTTPS)") },
+                        label = { Text(s.setProxyUrlLabel) },
                         placeholder = { Text("https://...") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -632,8 +651,8 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                             text = s.actionSave,
                             onClick = {
                                 appState.prefs.setAiProxyUrl(proxyUrlText).fold(
-                                    onSuccess = { appState.showToast(if (it.isBlank()) "Aracı adresi temizlendi." else "Aracı adresi kaydedildi.") },
-                                    onFailure = { err -> appState.showToast(err.message ?: "Yalnızca HTTPS aracı adresi kabul edilir.") }
+                                    onSuccess = { appState.showToast(if (it.isBlank()) s.setProxyUrlCleared else s.setProxyUrlSaved) },
+                                    onFailure = { err -> appState.showToast(err.message ?: s.setProxyHttpsOnly) }
                                 )
                             }
                         )
@@ -644,12 +663,12 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                                     if (proxySignedIn) {
                                         appState.aiProxyAuth.signOut()
                                         proxySignedIn = false
-                                        appState.showToast("AI aracısı Google oturumu kapatıldı.")
+                                        appState.showToast(s.setProxySignedOut)
                                     } else {
                                         when (val authRes = appState.aiProxyAuth.signInInteractive()) {
                                             is DesktopAuthResult.Success -> {
                                                 proxySignedIn = true
-                                                appState.showToast("AI aracısı için Google kimliği bağlandı.")
+                                                appState.showToast(s.setProxyConnected)
                                             }
                                             is DesktopAuthResult.NotConfigured -> appState.showToast(authRes.message)
                                             is DesktopAuthResult.Failed -> appState.showToast(authRes.message)
@@ -732,10 +751,10 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             }
 
             crashText?.let { log ->
-                SettingsSection("Son çökme kaydı") {
-                    Text("Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez.", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                SettingsSection(s.setCrashLogTitle) {
+                    Text(s.setCrashLogDesc, style = MaterialTheme.typography.bodySmall, color = c.dim)
                     Text(log.take(1200), style = MaterialTheme.typography.bodySmall, color = c.text)
-                    VbTextButton("Kaydı sil", destructive = true, onClick = {
+                    VbTextButton(s.actionDeleteLog, destructive = true, onClick = {
                         appState.crashLog.clear()
                         crashText = null
                     })
@@ -778,7 +797,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             text = {
                 Text(
                     "Bu cihazda ${first.localWordCount}, bulutta ${first.remoteWordCount} kelime. " +
-                        "Birleşince ${first.mergedWordCount} olacak. Devam etmeden önce güvenlik yedeği alınır."
+                        s.setSyncMergeNote.replace("{count}", first.mergedWordCount.toString())
                 )
             },
             confirmButton = {

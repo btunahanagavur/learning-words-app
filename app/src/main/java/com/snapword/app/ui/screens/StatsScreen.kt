@@ -104,7 +104,7 @@ fun StatsScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "İstatistikler",
+                text = s.statsTitle,
                 style = MaterialTheme.typography.headlineMedium
             )
             VbButton(
@@ -127,15 +127,15 @@ fun StatsScreen(
         // 2x2 KPI Grid
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             KpiCard(
-                label = "Günlük Seri",
-                value = "${stats.streak} gün",
+                label = s.statsDailyStreak,
+                value = s.statsDaysValue.replace("{days}", stats.streak.toString()),
                 icon = VbIcons.LocalFireDepartment,
                 tint = colors.streakOrange,
                 bg = colors.streakSoftBg,
                 modifier = Modifier.weight(1f)
             )
             KpiCard(
-                label = "Öğrenilen",
+                label = s.statsLearned,
                 value = "${stats.learned} / ${stats.total}",
                 icon = VbIcons.CheckCircle,
                 tint = colors.successGreen,
@@ -158,7 +158,7 @@ fun StatsScreen(
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             KpiCard(
-                label = "Doğruluk",
+                label = s.statsAccuracy,
                 value = if (stats.totalReviews > 0) "%${stats.accuracyPct}" else "—",
                 icon = VbIcons.Psychology,
                 tint = colors.accentText,
@@ -166,7 +166,7 @@ fun StatsScreen(
                 modifier = Modifier.weight(1f)
             )
             KpiCard(
-                label = "Toplam Tekrar",
+                label = s.statsTotalReviews,
                 value = "${stats.totalReviews}",
                 icon = VbIcons.Timeline,
                 tint = colors.infoSky,
@@ -197,7 +197,7 @@ fun StatsScreen(
                 val endLabel = com.snapword.app.domain.study.BestStudyHour.formatHour(bestHour.windowEndHour ?: ((h + 2) % 24))
                 val isSet = reminderEnabled && reminderHour == h
                 Text(
-                    text = "$hourLabel–$endLabel · %${bestHour.bestHourAccuracyPct ?: 0} doğruluk (${bestHour.bestHourReviews} tekrar)",
+                    text = s.statsBestHourDetail.replace("{start}", hourLabel).replace("{end}", endLabel).replace("{pct}", (bestHour.bestHourAccuracyPct ?: 0).toString()).replace("{count}", bestHour.bestHourReviews.toString()),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = colors.accentText
                 )
@@ -278,7 +278,7 @@ fun StatsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         val medianText = learningReport.medianForgetDays?.let { days ->
                             val rounded = (days * 10.0).roundToInt() / 10.0
-                            "$rounded gün"
+                            s.statsDaysValue.replace("{days}", rounded.toString())
                         } ?: "—"
                         Text(
                             text = medianText,
@@ -340,7 +340,7 @@ fun StatsScreen(
         // 7-day bar chart + weekly comparison
         SnapCard(contentPadding = PaddingValues(18.dp)) {
             Text(
-                text = "Son 7 Gün",
+                text = s.statsLast7Days,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
             )
             Spacer(Modifier.height(4.dp))
@@ -389,7 +389,7 @@ fun StatsScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = turkishDayShort(day.date.dayOfWeek),
+                            text = localizedDayShort(day.date.dayOfWeek, s),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -404,7 +404,7 @@ fun StatsScreen(
                 Text(s.statsMonthHeatmap, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Bu ay: ${stats.monthCurrent} · Geçen ay aynı güne kadar: ${stats.monthPrevious}",
+                    s.statsMonthCompare.replace("{cur}", stats.monthCurrent.toString()).replace("{prev}", stats.monthPrevious.toString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.dim
                 )
@@ -510,8 +510,8 @@ fun StatsScreen(
 
         // Most Looked Up
         RankWordCard(
-            title = "En Çok Bakılan Kelimeler",
-            emptyText = "Henüz kelime eklenmedi.",
+            title = s.statsMostLooked,
+            emptyText = s.statsMostLookedEmpty,
             entries = stats.mostLooked,
             metricLabel = { "${it.lookupCount}×" },
             metricColor = MaterialTheme.colorScheme.primary,
@@ -520,8 +520,8 @@ fun StatsScreen(
 
         // Hardest Words
         RankWordCard(
-            title = "En Çok Zorlanılan Kelimeler",
-            emptyText = "Harika! Henüz yanlış cevaplanan kelime yok.",
+            title = s.statsHardest,
+            emptyText = s.statsHardestEmpty,
             entries = stats.hardest,
             metricLabel = { "${it.wrongCount} hata" },
             metricColor = colors.dangerRed,
@@ -612,7 +612,7 @@ private fun RankWordCard(
                     Spacer(Modifier.width(8.dp))
                     Icon(
                         imageVector = VbIcons.VolumeUp,
-                        contentDescription = "Seslendir",
+                        contentDescription = SnapTheme.strings.actionSpeak,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -625,14 +625,14 @@ private fun RankWordCard(
     }
 }
 
-private fun turkishDayShort(day: DayOfWeek): String = when (day) {
-    DayOfWeek.MONDAY -> "Pzt"
-    DayOfWeek.TUESDAY -> "Sal"
-    DayOfWeek.WEDNESDAY -> "Çar"
-    DayOfWeek.THURSDAY -> "Per"
-    DayOfWeek.FRIDAY -> "Cum"
-    DayOfWeek.SATURDAY -> "Cmt"
-    DayOfWeek.SUNDAY -> "Paz"
+private fun localizedDayShort(day: DayOfWeek, s: com.snapword.app.i18n.AppStrings): String = when (day) {
+    DayOfWeek.MONDAY -> s.dayMon
+    DayOfWeek.TUESDAY -> s.dayTue
+    DayOfWeek.WEDNESDAY -> s.dayWed
+    DayOfWeek.THURSDAY -> s.dayThu
+    DayOfWeek.FRIDAY -> s.dayFri
+    DayOfWeek.SATURDAY -> s.daySat
+    DayOfWeek.SUNDAY -> s.daySun
 }
 
 @Composable

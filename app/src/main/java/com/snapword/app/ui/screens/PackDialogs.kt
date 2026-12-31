@@ -12,7 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -109,17 +112,17 @@ internal fun PackDetailDialogs(
         VbDialog(
             title = s.packsReset,
             onDismiss = onDismissReset,
-            confirmText = "Sıfırla",
+            confirmText = s.actionReset,
             destructive = true,
             onConfirm = {
                 onDismissReset()
                 scope.launch {
                     packRepository.resetProgress(summary.pack.id)
-                    onShowMessage("Paket ilerlemesi sıfırlandı.")
+                    onShowMessage(s.packsResetDone)
                 }
             }
         ) {
-            Text("Bu paketteki kelimeler silinmez; yalnızca tekrar ilerlemesi ve geçmişi sıfırlanır.", color = c.dim)
+            Text(s.packsResetBody, color = c.dim)
         }
     }
 
@@ -138,15 +141,16 @@ internal fun PackDetailDialogs(
                 }
             }
         ) {
-            Text("\"${summary.pack.name}\" paketi kalıcı olarak silinecek. Defterindeki kelimeler etkilenmez.", color = c.dim)
+            Text(s.packsDeleteBody.replace("{name}", summary.pack.name), color = c.dim)
         }
     }
 
     if (examDialogOpen) {
+        var dailyChoice by remember(summary.pack.id) { mutableStateOf(summary.pack.dailyNew) }
         val parsedDay = ExamPlanner.parseIsoDateEpochDay(dateInput)
         val validDay = parsedDay != null && parsedDay > todayDay
         val previewPlan = if (validDay) {
-            ExamPlanner.plan(summary.unseenCount, todayDay, parsedDay!!)
+            ExamPlanner.plan(summary.unseenCount, todayDay, parsedDay!!, chosenPerDay = dailyChoice)
         } else null
         val load = if (previewPlan != null) {
             ExamPlanner.estimateLoad(summary.unseenCount, summary.dueReviewsCount, previewPlan, avgSecPerAnswer)
@@ -167,8 +171,9 @@ internal fun PackDetailDialogs(
                 val chosenDay = parsedDay!!
                 onDismissExam()
                 scope.launch {
+                    packRepository.setPackDailyNew(summary.pack.id, dailyChoice)
                     packRepository.setPackExamDate(summary.pack.id, chosenDay)
-                    onShowMessage("Sınav tarihi kaydedildi.")
+                    onShowMessage(s.packsExamSaved)
                 }
             }
         ) {
@@ -220,6 +225,19 @@ internal fun PackDetailDialogs(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text(s.packDailyTitle, style = MaterialTheme.typography.labelLarge, color = c.dim)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(0, 5, 10, 15, 20, 30, 40).forEach { n ->
+                        VbChoicePill(
+                            text = if (n == 0) s.packDailyAuto else n.toString(),
+                            selected = dailyChoice == n,
+                            onClick = { dailyChoice = n }
+                        )
+                    }
+                }
                 if (validDay && load != null) {
                     val previewText = s.examLoadPreview
                         .replace("{new}", load.newPerDay.toString())
@@ -274,7 +292,7 @@ internal fun PackDetailDialogs(
                 Text(s.packsQrImportHint, style = MaterialTheme.typography.bodySmall, color = c.dim)
                 QrCodeBox(matrix = matrix, modifier = Modifier.fillMaxWidth(0.92f))
                 Text(
-                    "Parça ${safeIdx + 1} / ${parts.size} · ${orderedPairs.size} kelime · ${currentText.encodeToByteArray().size} bayt",
+                    s.packsQrMeta.replace("{idx}", (safeIdx + 1).toString()).replace("{total}", parts.size.toString()).replace("{words}", orderedPairs.size.toString()).replace("{bytes}", currentText.encodeToByteArray().size.toString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.dim
                 )
@@ -282,12 +300,12 @@ internal fun PackDetailDialogs(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    VbButton("Önceki", primary = false, enabled = safeIdx > 0, onClick = { onPackQrIndex(safeIdx - 1) })
+                    VbButton(s.actionPrevious, primary = false, enabled = safeIdx > 0, onClick = { onPackQrIndex(safeIdx - 1) })
                     VbButton("Sonraki", primary = true, enabled = safeIdx < parts.lastIndex, onClick = { onPackQrIndex(safeIdx + 1) })
                     VbTextButton(s.actionCopy, accent = true, onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("Boltfolio QR", currentText))
-                        onShowMessage("QR metni kopyalandı.")
+                        onShowMessage(s.packsQrCopied)
                     })
                 }
             }
@@ -325,11 +343,7 @@ internal fun PackDetailDialogs(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Paylaşılacak bilgiler (ad gönderilmez):\n" +
-                        "Sıra no: ${cleanNum.ifEmpty { "-" }}\n" +
-                        "Çalışılan: ${result.studied} / ${orderedWords.size} · Öğrenilen: ${result.learned}\n" +
-                        "Doğru: ${result.correct} · Yanlış: ${result.wrong}\n" +
-                        "Zor kelimeler: ${if (hardNames.isEmpty()) "yok" else hardNames.joinToString(", ")}",
+                    s.packsResultShareBody.replace("{num}", cleanNum.ifEmpty { "-" }).replace("{studied}", result.studied.toString()).replace("{total}", orderedWords.size.toString()).replace("{learned}", result.learned.toString()).replace("{correct}", result.correct.toString()).replace("{wrong}", result.wrong.toString()) + "${s.classHardestWords}: ${if (hardNames.isEmpty()) "-" else hardNames.joinToString(", ")}",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.text,
                     modifier = Modifier.fillMaxWidth()
@@ -340,7 +354,7 @@ internal fun PackDetailDialogs(
                     VbTextButton(s.actionCopy, accent = true, onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("Boltfolio Sonuç", resultText))
-                        onShowMessage("Sonuç metni kopyalandı.")
+                        onShowMessage(s.packsResultCopied)
                     })
                 }
             }
@@ -369,7 +383,7 @@ internal fun PackDetailDialogs(
             onConfirm = onDismissCollectResults
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("Okutulan sonuç sayısı: ${classResults.size}", style = MaterialTheme.typography.bodyMedium, color = c.text)
+                Text(s.packsResultsScannedCount.replace("{count}", classResults.size.toString()), style = MaterialTheme.typography.bodyMedium, color = c.text)
                 lastCollectedLabel?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = c.accentText)
                 }

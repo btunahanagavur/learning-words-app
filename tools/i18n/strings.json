@@ -1506,6 +1506,2316 @@
       "tr": "Chrome/Edge eklentisinin yalnızca bu bilgisayarda (127.0.0.1:47831) çevrimdışı sözlüğe ve deftere bağlanmasına izin verir.",
       "en": "Lets the Chrome/Edge extension connect locally (127.0.0.1:47831) to your offline dictionary and notebook.",
       "de": "Erlaubt der Chrome/Edge-Erweiterung lokalen Zugriff (127.0.0.1:47831) auf Wörterbuch und Heft."
+    },
+    "settings_selection_bolt": {
+      "tr": "Yazı seçince şimşek göster",
+      "en": "Show a bolt when I select text",
+      "de": "Blitz bei Textauswahl zeigen"
+    },
+    "settings_selection_bolt_sub": {
+      "tr": "Seçimin yanında küçük bir şimşek çıkar. Metin yalnızca şimşeğe tıklarsan okunur.",
+      "en": "A small bolt appears next to your selection. The text is read only if you click it.",
+      "de": "Neben der Auswahl erscheint ein kleiner Blitz. Der Text wird nur gelesen, wenn du ihn anklickst."
+    },
+    "restored_title": {
+      "tr": "Kelimelerin yedekten geri geldi",
+      "en": "Your words were restored",
+      "de": "Deine Wörter wurden wiederhergestellt"
+    },
+    "restored_info": {
+      "tr": "Google yedeğinden {count} kelime geri yüklendi. Devam edebilir ya da her şeyi silip sıfırdan başlayabilirsin.",
+      "en": "{count} words were restored from your Google backup. Continue, or erase everything and start over.",
+      "de": "{count} Wörter wurden aus deiner Google-Sicherung wiederhergestellt. Mach weiter oder lösche alles und fang neu an."
+    },
+    "restored_keep": {
+      "tr": "Devam et",
+      "en": "Continue",
+      "de": "Weiter"
+    },
+    "restored_erase": {
+      "tr": "Sil ve sıfırdan başla",
+      "en": "Erase and start over",
+      "de": "Löschen und neu beginnen"
+    },
+    "pack_daily_title": {
+      "tr": "Günde kaç yeni kelime?",
+      "en": "New words per day",
+      "de": "Neue Wörter pro Tag"
+    },
+    "pack_daily_auto": {
+      "tr": "Otomatik",
+      "en": "Automatic",
+      "de": "Automatisch"
+    },
+    "pack_study_all_hint": {
+      "tr": "Bütün kelimeleri sırayla sorar, tekrar tarihlerini değiştirmez.",
+      "en": "Asks every word in order without changing review dates.",
+      "de": "Fragt alle Wörter der Reihe nach ab, ohne Wiederholungstermine zu ändern."
+    },
+    "wipe_title": {
+      "tr": "Tüm verilerimi sil",
+      "en": "Delete all my data",
+      "de": "Alle meine Daten löschen"
+    },
+    "wipe_info": {
+      "tr": "Programı kaldırmak kelimelerini silmez, bu bilgisayarda kalırlar. Yeniden kurarsan geri gelirler.",
+      "en": "Uninstalling does not delete your words. They stay on this computer and return if you reinstall.",
+      "de": "Beim Deinstallieren bleiben deine Wörter auf diesem Computer und sind nach einer Neuinstallation wieder da."
+    },
+    "wipe_warning": {
+      "tr": "Defterin, paketlerin, ayarların, API anahtarın ve bu bilgisayardaki güvenlik yedekleri silinecek. Geri alınamaz. Uygulama kapanır, silme bir sonraki açılışta tamamlanır.",
+      "en": "Your notebook, packs, settings, API key and the safety backups on this computer will be deleted. This cannot be undone. The app closes and deletion finishes on the next start.",
+      "de": "Notizbuch, Pakete, Einstellungen, API-Schlüssel und Sicherungen auf diesem Computer werden gelöscht. Das lässt sich nicht rückgängig machen. Die App schließt sich, beim nächsten Start wird gelöscht."
+    },
+    "wipe_confirm": {
+      "tr": "Sil ve kapat",
+      "en": "Delete and close",
+      "de": "Löschen und schließen"
+    },
+    "qr_plain_hint": {
+      "tr": "Kendi QR'ını da okutabilirsin: her satıra bir kelime, \"apple = elma\" biçiminde.",
+      "en": "You can also scan your own QR: one word per line, like \"apple = elma\".",
+      "de": "Du kannst auch einen eigenen QR-Code scannen: ein Wort pro Zeile, z. B. \"apple = elma\"."
+    },
+    "duel_player_1": {
+      "tr": "1. Oyuncu",
+      "en": "Player 1",
+      "de": "Spieler 1"
+    },
+    "duel_player_2": {
+      "tr": "2. Oyuncu",
+      "en": "Player 2",
+      "de": "Spieler 2"
+    },
+    "duel_winner_icon": {
+      "tr": "Kazanan",
+      "en": "Winner",
+      "de": "Gewinner"
+    },
+    "unit_sec": {
+      "tr": "sn",
+      "en": "s",
+      "de": "Sek."
+    },
+    "action_translate_selection": {
+      "tr": "Seçileni çevir",
+      "en": "Translate selection",
+      "de": "Auswahl übersetzen"
+    },
+    "home_clipboard_ready": {
+      "tr": "Panoda metin hazır — çevir ve ekle",
+      "en": "Clipboard ready — translate & add",
+      "de": "Zwischenablage bereit — übersetzen & hinzufügen"
+    },
+    "home_clipboard_always": {
+      "tr": "Panodan çevir ve ekle",
+      "en": "Translate & add from clipboard",
+      "de": "Aus Zwischenablage übersetzen & hinzufügen"
+    },
+    "home_clipboard_action": {
+      "tr": "Panodan ekle",
+      "en": "Paste & add",
+      "de": "Einfügen"
+    },
+    "action_add_short": {
+      "tr": "+ Ekle",
+      "en": "+ Add",
+      "de": "+ Neu"
+    },
+    "action_hide": {
+      "tr": "Gizle",
+      "en": "Hide",
+      "de": "Ausblenden"
+    },
+    "action_no": {
+      "tr": "Hayır",
+      "en": "No",
+      "de": "Nein"
+    },
+    "action_queue_all": {
+      "tr": "Sıraya al",
+      "en": "Queue all",
+      "de": "Einreihen"
+    },
+    "action_restart": {
+      "tr": "Yeniden başlat",
+      "en": "Restart",
+      "de": "Neu starten"
+    },
+    "action_go_back": {
+      "tr": "Geri dön",
+      "en": "Go back",
+      "de": "Zurück"
+    },
+    "action_return_today": {
+      "tr": "Bugün'e dön",
+      "en": "Back to Today",
+      "de": "Zurück zu Heute"
+    },
+    "action_stop": {
+      "tr": "Durdur",
+      "en": "Stop",
+      "de": "Stopp"
+    },
+    "action_listen": {
+      "tr": "Dinle",
+      "en": "Listen",
+      "de": "Anhören"
+    },
+    "action_speak": {
+      "tr": "Seslendir",
+      "en": "Speak",
+      "de": "Vorlesen"
+    },
+    "action_exit": {
+      "tr": "Çık",
+      "en": "Exit",
+      "de": "Beenden"
+    },
+    "action_previous_arrow": {
+      "tr": "← Önceki",
+      "en": "← Previous",
+      "de": "← Zurück"
+    },
+    "action_next_arrow": {
+      "tr": "Sonraki →",
+      "en": "Next →",
+      "de": "Weiter →"
+    },
+    "action_back_arrow": {
+      "tr": "← Geri",
+      "en": "← Back",
+      "de": "← Zurück"
+    },
+    "action_repeat": {
+      "tr": "Tekrar",
+      "en": "Repeat",
+      "de": "Wiederholen"
+    },
+    "home_paused_prompt": {
+      "tr": "{count} kelime tekrarda sorulmuyor. Hepsi sıraya alınsın mı?",
+      "en": "{count} words are paused from review. Queue them all?",
+      "de": "{count} Wörter sind pausiert. Alle einreihen?"
+    },
+    "home_queued_words": {
+      "tr": "kelime sırada",
+      "en": "words queued",
+      "de": "Wörter fällig"
+    },
+    "home_empty_notebook": {
+      "tr": "Henüz kelime yok. Metin seçip çevirdikçe burada birikir.",
+      "en": "No words yet. Select and translate text to build your list.",
+      "de": "Noch keine Wörter. Markiere und übersetze Text, um zu starten."
+    },
+    "home_empty_desktop": {
+      "tr": "Defter boş. {hotkey} ile kelime çevirdikçe burada görünür.",
+      "en": "Notebook is empty. Translate with {hotkey} to see words here.",
+      "de": "Notizbuch ist leer. Übersetze mit {hotkey}, um Wörter hier zu sehen."
+    },
+    "home_all_done": {
+      "tr": "Sırada kelime yok. Tüm tekrarlar tamamlandı.",
+      "en": "Nothing queued. All reviews are done.",
+      "de": "Nichts fällig. Alle Wiederholungen erledigt."
+    },
+    "home_first_round_eta": {
+      "tr": "İlk tur {count} kelime · yaklaşık {min} dakika",
+      "en": "First round {count} words · about {min} min",
+      "de": "Erste Runde {count} Wörter · ca. {min} Min."
+    },
+    "home_round_eta": {
+      "tr": "Yaklaşık {min} dakika sürer",
+      "en": "Takes about {min} min",
+      "de": "Dauert ca. {min} Min."
+    },
+    "home_mastery_label": {
+      "tr": "hakim",
+      "en": "mastered",
+      "de": "gelernt"
+    },
+    "home_pick_words": {
+      "tr": "Kelime seçerek çalış",
+      "en": "Pick words to study",
+      "de": "Wörter gezielt üben"
+    },
+    "home_add_first_word": {
+      "tr": "İlk kelimeni ekle",
+      "en": "Add your first word",
+      "de": "Erstes Wort hinzufügen"
+    },
+    "home_add_words_to_notebook": {
+      "tr": "Deftere kelime ekle",
+      "en": "Add words to notebook",
+      "de": "Wörter ins Notizbuch"
+    },
+    "home_metric_words": {
+      "tr": "kelime",
+      "en": "words",
+      "de": "Wörter"
+    },
+    "home_metric_learned": {
+      "tr": "öğrenildi",
+      "en": "learned",
+      "de": "gelernt"
+    },
+    "home_metric_streak": {
+      "tr": "gün seri",
+      "en": "day streak",
+      "de": "Tage Serie"
+    },
+    "home_cards_title": {
+      "tr": "Kartlar",
+      "en": "Flashcards",
+      "de": "Karten"
+    },
+    "home_cards_queued": {
+      "tr": "{count} sırada",
+      "en": "{count} queued",
+      "de": "{count} fällig"
+    },
+    "home_cards_free": {
+      "tr": "Serbest pratik",
+      "en": "Free practice",
+      "de": "Freies Üben"
+    },
+    "home_quiz_title": {
+      "tr": "Quiz",
+      "en": "Quiz",
+      "de": "Quiz"
+    },
+    "home_quiz_sub": {
+      "tr": "Seçmeli ve yazma",
+      "en": "Multiple choice & typing",
+      "de": "Auswahl & Tippen"
+    },
+    "home_story_title": {
+      "tr": "Okuma hikâyesi",
+      "en": "Reading story",
+      "de": "Lesegeschichte"
+    },
+    "home_story_sub": {
+      "tr": "Kelimelerinle kısa metin",
+      "en": "Short text with your words",
+      "de": "Kurzer Text mit deinen Wörtern"
+    },
+    "home_audio_short": {
+      "tr": "Kulaklıkla 5 dk",
+      "en": "5-min audio",
+      "de": "5-Min.-Audio"
+    },
+    "home_duel_sub": {
+      "tr": "10 soruluk QR meydan okuma",
+      "en": "10-question QR challenge",
+      "de": "QR-Duell mit 10 Fragen"
+    },
+    "home_manual_add": {
+      "tr": "Manuel ekle",
+      "en": "Add manually",
+      "de": "Manuell hinzufügen"
+    },
+    "home_manual_add_sub": {
+      "tr": "Otomatik tamamlamalı",
+      "en": "With auto-complete",
+      "de": "Mit Autovervollständigung"
+    },
+    "home_saved_words": {
+      "tr": "{count} kayıtlı kelime",
+      "en": "{count} saved words",
+      "de": "{count} gespeicherte Wörter"
+    },
+    "home_offline_banner": {
+      "tr": "Çevrimdışı sözlük aktif. Gemini anahtarı isteğe bağlıdır.",
+      "en": "Offline dictionary active. Gemini key is optional.",
+      "de": "Offline-Wörterbuch aktiv. Gemini-Schlüssel ist optional."
+    },
+    "home_desktop_hints": {
+      "tr": "Kısayol: metin seç → {hotkey} · Ctrl+F defterde ara · oturumda 1–4 şık, Enter ilerle, F1 ipucu",
+      "en": "Shortcuts: select text → {hotkey} · Ctrl+F search notebook · session 1–4 pick, Enter next, F1 hint",
+      "de": "Kürzel: Text markieren → {hotkey} · Ctrl+F suchen · Sitzung 1–4 wählen, Enter weiter, F1 Tipp"
+    },
+    "home_requeue_error": {
+      "tr": "Kelimeler sıraya alınamadı.",
+      "en": "Could not queue words.",
+      "de": "Wörter konnten nicht eingereiht werden."
+    },
+    "home_requeued_toast": {
+      "tr": "{count} kelime sıraya alındı",
+      "en": "{count} words queued",
+      "de": "{count} Wörter eingereiht"
+    },
+    "session_q_new_meaning": {
+      "tr": "Yeni kelime · anlamı hangisi?",
+      "en": "New word · what does it mean?",
+      "de": "Neues Wort · was bedeutet es?"
+    },
+    "session_q_meaning": {
+      "tr": "Anlamı hangisi?",
+      "en": "What does it mean?",
+      "de": "Was bedeutet es?"
+    },
+    "session_q_word": {
+      "tr": "Hangi kelime?",
+      "en": "Which word?",
+      "de": "Welches Wort?"
+    },
+    "session_q_cloze_choice": {
+      "tr": "Boşluğa hangisi gelir?",
+      "en": "Fill the blank",
+      "de": "Wähle das passende Wort"
+    },
+    "session_q_type_cloze": {
+      "tr": "Boşluğu doldur",
+      "en": "Type the missing word",
+      "de": "Lücke ausfüllen"
+    },
+    "session_q_type_word": {
+      "tr": "İngilizcesini yaz",
+      "en": "Type in English",
+      "de": "Auf Englisch eingeben"
+    },
+    "session_q_self": {
+      "tr": "Hatırlıyor musun?",
+      "en": "Do you remember it?",
+      "de": "Erinnerst du dich?"
+    },
+    "session_meaning_hint": {
+      "tr": "Anlam ipucu: {meaning}",
+      "en": "Meaning hint: {meaning}",
+      "de": "Bedeutungshinweis: {meaning}"
+    },
+    "session_letter_hint": {
+      "tr": "İpucu: {prefix}… ({len} harf)",
+      "en": "Hint: {prefix}… ({len} letters)",
+      "de": "Tipp: {prefix}… ({len} Buchstaben)"
+    },
+    "session_type_placeholder": {
+      "tr": "İngilizce karşılığını yaz ve Enter'a bas",
+      "en": "Type the English word and press Enter",
+      "de": "Englisches Wort eingeben und Enter drücken"
+    },
+    "session_check": {
+      "tr": "Kontrol et",
+      "en": "Check",
+      "de": "Prüfen"
+    },
+    "session_hint_f1": {
+      "tr": "İpucu (F1)",
+      "en": "Hint (F1)",
+      "de": "Tipp (F1)"
+    },
+    "session_reveal_space": {
+      "tr": "Anlamı göster (Space)",
+      "en": "Show meaning (Space)",
+      "de": "Bedeutung zeigen (Space)"
+    },
+    "session_self_no": {
+      "tr": "1 · Hatırlamadım",
+      "en": "1 · Forgot",
+      "de": "1 · Vergessen"
+    },
+    "session_self_yes": {
+      "tr": "2 · Hatırladım",
+      "en": "2 · Remembered",
+      "de": "2 · Gewusst"
+    },
+    "session_dont_know": {
+      "tr": "Bilmiyorum",
+      "en": "I don't know",
+      "de": "Weiß ich nicht"
+    },
+    "session_already_know": {
+      "tr": "Zaten biliyorum (+4 gün)",
+      "en": "Already know (+4 days)",
+      "de": "Kann ich schon (+4 Tage)"
+    },
+    "session_correct_banner": {
+      "tr": "Doğru · {word} — {meaning}",
+      "en": "Correct · {word} — {meaning}",
+      "de": "Richtig · {word} — {meaning}"
+    },
+    "session_typo_banner": {
+      "tr": "Neredeyse doğru · yazım: {word}",
+      "en": "Almost right · spelling: {word}",
+      "de": "Fast richtig · Schreibung: {word}"
+    },
+    "session_wrong_banner": {
+      "tr": "Doğrusu: {word} — {meaning}",
+      "en": "Answer: {word} — {meaning}",
+      "de": "Richtig: {word} — {meaning}"
+    },
+    "session_accept_anyway": {
+      "tr": "Doğru say",
+      "en": "Count as correct",
+      "de": "Als richtig werten"
+    },
+    "session_continue_enter": {
+      "tr": "Devam (Enter)",
+      "en": "Continue (Enter)",
+      "de": "Weiter (Enter)"
+    },
+    "session_empty_title": {
+      "tr": "Sırada çalışılacak kelime yok",
+      "en": "No words queued to study",
+      "de": "Keine fälligen Wörter"
+    },
+    "session_done_title": {
+      "tr": "Tur tamamlandı",
+      "en": "Round complete",
+      "de": "Runde abgeschlossen"
+    },
+    "session_done_summary": {
+      "tr": "{done} kelime tamamlandı · {correct} ilk seferde doğru · {newCount} yeni",
+      "en": "{done} words done · {correct} first-try correct · {newCount} new",
+      "de": "{done} Wörter fertig · {correct} sofort richtig · {newCount} neu"
+    },
+    "session_badge_level": {
+      "tr": "{title} · Seviye {level}",
+      "en": "{title} · Level {level}",
+      "de": "{title} · Stufe {level}"
+    },
+    "session_struggled_prefix": {
+      "tr": "Zorlandıkların: ",
+      "en": "Struggled with: ",
+      "de": "Schwierige Wörter: "
+    },
+    "session_continue_remaining": {
+      "tr": "Devam et ({count} kelime)",
+      "en": "Continue ({count} words)",
+      "de": "Weiter ({count} Wörter)"
+    },
+    "duel_qr_not_found": {
+      "tr": "Resimde QR kodu bulunamadı.",
+      "en": "No QR code found in image.",
+      "de": "Kein QR-Code im Bild gefunden."
+    },
+    "duel_name_label": {
+      "tr": "Adın veya takma ad (isteğe bağlı)",
+      "en": "Name or nickname (optional)",
+      "de": "Name oder Spitzname (optional)"
+    },
+    "duel_source_label": {
+      "tr": "Kelime kaynağı",
+      "en": "Word source",
+      "de": "Wortquelle"
+    },
+    "duel_start_btn": {
+      "tr": "Düelloyu başlat (10 soru)",
+      "en": "Start duel (10 questions)",
+      "de": "Duell starten (10 Fragen)"
+    },
+    "duel_notebook_title": {
+      "tr": "Defter Düellosu",
+      "en": "Notebook Duel",
+      "de": "Notizbuch-Duell"
+    },
+    "duel_dict_prefix": {
+      "tr": "Sözlük",
+      "en": "Dictionary",
+      "de": "Wörterbuch"
+    },
+    "duel_pack_title": {
+      "tr": "Paket Düellosu",
+      "en": "Pack Duel",
+      "de": "Paket-Duell"
+    },
+    "duel_min_words": {
+      "tr": "Düello için en az 4 farklı kelime gerekiyor.",
+      "en": "At least 4 distinct words are needed for a duel.",
+      "de": "Für ein Duell sind mindestens 4 Wörter nötig."
+    },
+    "duel_code_hint": {
+      "tr": "VBD1|... düello kodu",
+      "en": "VBD1|... duel code",
+      "de": "VBD1|... Duellcode"
+    },
+    "duel_begin_btn": {
+      "tr": "Düelloya başla",
+      "en": "Begin duel",
+      "de": "Duell beginnen"
+    },
+    "duel_invalid_code": {
+      "tr": "Geçersiz veya bozuk düello kodu.",
+      "en": "Invalid or corrupted duel code.",
+      "de": "Ungültiger oder beschädigter Duellcode."
+    },
+    "duel_correct_count": {
+      "tr": "Doğru: {count}",
+      "en": "Correct: {count}",
+      "de": "Richtig: {count}"
+    },
+    "duel_next_q": {
+      "tr": "Sonraki soru",
+      "en": "Next question",
+      "de": "Nächste Frage"
+    },
+    "duel_see_result": {
+      "tr": "Sonucu gör",
+      "en": "See result",
+      "de": "Ergebnis anzeigen"
+    },
+    "duel_result_summary": {
+      "tr": "{correct} / {total} doğru · {sec} sn",
+      "en": "{correct} / {total} correct · {sec} s",
+      "de": "{correct} / {total} richtig · {sec} s"
+    },
+    "duel_share_prompt": {
+      "tr": "Arkadaşına bu QR veya kodu gönder:",
+      "en": "Send this QR or code to your friend:",
+      "de": "Sende diesen QR-Code oder Text an deinen Freund:"
+    },
+    "duel_send_to_creator": {
+      "tr": "kurucuya gönder",
+      "en": "send to host",
+      "de": "an Ersteller senden"
+    },
+    "duel_copy_code": {
+      "tr": "Kodu kopyala",
+      "en": "Copy code",
+      "de": "Code kopieren"
+    },
+    "duel_code_copied": {
+      "tr": "Düello kodu kopyalandı.",
+      "en": "Duel code copied.",
+      "de": "Duellcode kopiert."
+    },
+    "duel_new_btn": {
+      "tr": "Yeni düello",
+      "en": "New duel",
+      "de": "Neues Duell"
+    },
+    "duel_opp_code_hint": {
+      "tr": "Rakibin VBDR1|... sonuç kodu",
+      "en": "Opponent VBDR1|... result code",
+      "de": "VBDR1|... Ergebniscode des Gegners"
+    },
+    "duel_scan_result_qr": {
+      "tr": "Sonuç QR tara",
+      "en": "Scan result QR",
+      "de": "Ergebnis-QR scannen"
+    },
+    "duel_read_result_qr": {
+      "tr": "Sonuç QR oku",
+      "en": "Read result QR",
+      "de": "Ergebnis-QR lesen"
+    },
+    "duel_read_qr_image": {
+      "tr": "Görselden QR oku",
+      "en": "Read QR from image",
+      "de": "QR aus Bild lesen"
+    },
+    "duel_no_clip_code": {
+      "tr": "Panoda düello QR'ı veya kodu yok.",
+      "en": "No duel QR or code on clipboard.",
+      "de": "Kein Duell-QR oder Code in der Zwischenablage."
+    },
+    "duel_no_clip_result": {
+      "tr": "Panoda sonuç QR'ı yok.",
+      "en": "No result QR on clipboard.",
+      "de": "Kein Ergebnis-QR in der Zwischenablage."
+    },
+    "duel_qr_read_fail": {
+      "tr": "QR okunamadı.",
+      "en": "Could not read QR.",
+      "de": "QR konnte nicht gelesen werden."
+    },
+    "duel_compare_btn": {
+      "tr": "Karşılaştır",
+      "en": "Compare",
+      "de": "Vergleichen"
+    },
+    "duel_invalid_result": {
+      "tr": "Geçersiz veya farklı bir düelloya ait sonuç kodu.",
+      "en": "Invalid or mismatched result code.",
+      "de": "Ungültiger oder unpassender Ergebniscode."
+    },
+    "duel_q_progress": {
+      "tr": "{title} · Soru {idx}/{total}",
+      "en": "{title} · Question {idx}/{total}",
+      "de": "{title} · Frage {idx}/{total}"
+    },
+    "duel_file_images": {
+      "tr": "PNG/JPG Görsel",
+      "en": "PNG/JPG Image",
+      "de": "PNG/JPG-Bild"
+    },
+    "duel_file_png": {
+      "tr": "PNG Görsel",
+      "en": "PNG Image",
+      "de": "PNG-Bild"
+    },
+    "audio_source": {
+      "tr": "Kaynak",
+      "en": "Source",
+      "de": "Quelle"
+    },
+    "audio_notebook": {
+      "tr": "Defterim",
+      "en": "My Notebook",
+      "de": "Mein Notizbuch"
+    },
+    "audio_pack_fallback": {
+      "tr": "Paket",
+      "en": "Pack",
+      "de": "Paket"
+    },
+    "audio_duration": {
+      "tr": "Süre",
+      "en": "Duration",
+      "de": "Dauer"
+    },
+    "audio_min_short": {
+      "tr": "{min} dk",
+      "en": "{min} min",
+      "de": "{min} Min."
+    },
+    "audio_think_pause": {
+      "tr": "Düşünme beklemesi",
+      "en": "Think pause",
+      "de": "Denkpause"
+    },
+    "audio_repeat_word": {
+      "tr": "Kelimeyi iki kez oku",
+      "en": "Read English word twice",
+      "de": "Englisches Wort zweimal vorlesen"
+    },
+    "audio_include_example": {
+      "tr": "Varsa örnek cümleyi oku",
+      "en": "Read example sentence if available",
+      "de": "Beispielsatz vorlesen (falls vorhanden)"
+    },
+    "audio_finished_sub": {
+      "tr": "{count} kart dinlendi · {label}",
+      "en": "{count} cards listened · {label}",
+      "de": "{count} Karten gehört · {label}"
+    },
+    "audio_phase_word": {
+      "tr": "İngilizce okunuyor",
+      "en": "Speaking English",
+      "de": "Englisch wird gelesen"
+    },
+    "audio_phase_think": {
+      "tr": "Düşün… {sec} sn",
+      "en": "Think… {sec} s",
+      "de": "Denk nach… {sec} s"
+    },
+    "audio_phase_meaning": {
+      "tr": "Anlam okunuyor",
+      "en": "Speaking meaning",
+      "de": "Bedeutung wird gelesen"
+    },
+    "audio_phase_example": {
+      "tr": "Örnek cümle",
+      "en": "Example sentence",
+      "de": "Beispielsatz"
+    },
+    "audio_phase_next": {
+      "tr": "Sonraki kart…",
+      "en": "Next card…",
+      "de": "Nächste Karte…"
+    },
+    "audio_phase_paused": {
+      "tr": "Duraklatıldı",
+      "en": "Paused",
+      "de": "Pausiert"
+    },
+    "audio_cards_count": {
+      "tr": "{time} · {count} kart",
+      "en": "{time} · {count} cards",
+      "de": "{time} · {count} Karten"
+    },
+    "audio_cards_left": {
+      "tr": "{time} kaldı · {count} kart",
+      "en": "{time} left · {count} cards",
+      "de": "Noch {time} · {count} Karten"
+    },
+    "stats_title": {
+      "tr": "İstatistikler",
+      "en": "Statistics",
+      "de": "Statistiken"
+    },
+    "stats_daily_streak": {
+      "tr": "Günlük Seri",
+      "en": "Daily Streak",
+      "de": "Tägliche Serie"
+    },
+    "stats_days_value": {
+      "tr": "{days} gün",
+      "en": "{days} days",
+      "de": "{days} Tage"
+    },
+    "stats_learned": {
+      "tr": "Öğrenilen",
+      "en": "Learned",
+      "de": "Gelernt"
+    },
+    "stats_accuracy": {
+      "tr": "Doğruluk",
+      "en": "Accuracy",
+      "de": "Genauigkeit"
+    },
+    "stats_total_reviews": {
+      "tr": "Toplam Tekrar",
+      "en": "Total Reviews",
+      "de": "Wiederholungen"
+    },
+    "stats_best_hour_detail": {
+      "tr": "{start}–{end} · %{pct} doğruluk ({count} tekrar)",
+      "en": "{start}–{end} · {pct}% accuracy ({count} reviews)",
+      "de": "{start}–{end} · {pct} % Genauigkeit ({count} Wdh.)"
+    },
+    "stats_best_hour_basis": {
+      "tr": "{count} tekrar üzerinden (son 90 gün)",
+      "en": "Based on {count} reviews (last 90 days)",
+      "de": "Aus {count} Wiederholungen (letzte 90 Tage)"
+    },
+    "stats_reminder_set": {
+      "tr": "Günlük hatırlatma {hour} olarak ayarlandı.",
+      "en": "Daily reminder set for {hour}.",
+      "de": "Tägliche Erinnerung auf {hour} gesetzt."
+    },
+    "stats_last_7_days": {
+      "tr": "Son 7 Gün",
+      "en": "Last 7 Days",
+      "de": "Letzte 7 Tage"
+    },
+    "stats_month_compare": {
+      "tr": "Bu ay: {cur} · Geçen ay aynı güne kadar: {prev}",
+      "en": "This month: {cur} · Last month to date: {prev}",
+      "de": "Dieser Monat: {cur} · Vormonat bis heute: {prev}"
+    },
+    "stats_most_looked": {
+      "tr": "En Çok Bakılan Kelimeler",
+      "en": "Most Looked Up Words",
+      "de": "Meistgesuchte Wörter"
+    },
+    "stats_most_looked_empty": {
+      "tr": "Henüz kelime eklenmedi.",
+      "en": "No words added yet.",
+      "de": "Noch keine Wörter hinzugefügt."
+    },
+    "stats_hardest": {
+      "tr": "En Çok Zorlanılan Kelimeler",
+      "en": "Hardest Words",
+      "de": "Schwierigste Wörter"
+    },
+    "stats_hardest_empty": {
+      "tr": "Harika! Henüz yanlış cevaplanan kelime yok.",
+      "en": "Great! No missed words yet.",
+      "de": "Super! Noch keine Fehler."
+    },
+    "stats_wrong_badge": {
+      "tr": "{count} yanlış",
+      "en": "{count} missed",
+      "de": "{count} falsch"
+    },
+    "stats_copy_img_fail": {
+      "tr": "Resim kopyalanamadı.",
+      "en": "Could not copy image.",
+      "de": "Bild konnte nicht kopiert werden."
+    },
+    "stats_no_data": {
+      "tr": "Henüz veri yok.",
+      "en": "No data yet.",
+      "de": "Noch keine Daten."
+    },
+    "day_mon": {
+      "tr": "Pzt",
+      "en": "Mon",
+      "de": "Mo"
+    },
+    "day_tue": {
+      "tr": "Sal",
+      "en": "Tue",
+      "de": "Di"
+    },
+    "day_wed": {
+      "tr": "Çar",
+      "en": "Wed",
+      "de": "Mi"
+    },
+    "day_thu": {
+      "tr": "Per",
+      "en": "Thu",
+      "de": "Do"
+    },
+    "day_fri": {
+      "tr": "Cum",
+      "en": "Fri",
+      "de": "Fr"
+    },
+    "day_sat": {
+      "tr": "Cmt",
+      "en": "Sat",
+      "de": "Sa"
+    },
+    "day_sun": {
+      "tr": "Paz",
+      "en": "Sun",
+      "de": "So"
+    },
+    "story_title": {
+      "tr": "AI Mini Hikâye",
+      "en": "AI Mini Story",
+      "de": "KI-Minigeschichte"
+    },
+    "story_source_label": {
+      "tr": "Kelime Kaynağı",
+      "en": "Word Source",
+      "de": "Wortquelle"
+    },
+    "story_source_due": {
+      "tr": "Tekrar Bekleyenler",
+      "en": "Due Reviews",
+      "de": "Fällige"
+    },
+    "story_source_recent": {
+      "tr": "Son Eklenenler",
+      "en": "Recently Added",
+      "de": "Neueste"
+    },
+    "story_source_hardest": {
+      "tr": "Zorlandıklarım",
+      "en": "Hardest",
+      "de": "Schwierige"
+    },
+    "story_source_random": {
+      "tr": "Rastgele",
+      "en": "Random",
+      "de": "Zufällig"
+    },
+    "story_cefr_label": {
+      "tr": "CEFR seviyesi",
+      "en": "CEFR level",
+      "de": "CEFR-Niveau"
+    },
+    "story_genre_label": {
+      "tr": "Tür",
+      "en": "Genre",
+      "de": "Genre"
+    },
+    "story_generate": {
+      "tr": "Hikâye üret",
+      "en": "Generate story",
+      "de": "Geschichte erstellen"
+    },
+    "story_generating": {
+      "tr": "Hikâye yazılıyor…",
+      "en": "Writing story…",
+      "de": "Geschichte wird erstellt…"
+    },
+    "story_show_tr": {
+      "tr": "Türkçesi",
+      "en": "Translation",
+      "de": "Übersetzung"
+    },
+    "story_words_hint": {
+      "tr": "Hikâyedeki Kelimeler (dinlemek & anlamı görmek için dokun)",
+      "en": "Words in Story (tap to listen & see meaning)",
+      "de": "Wörter in der Geschichte (tippen zum Anhören & Nachsehen)"
+    },
+    "story_min_words_err": {
+      "tr": "Hikâye üretmek için defterinde en az 2 kelime olmalı.",
+      "en": "You need at least 2 words in your notebook to generate a story.",
+      "de": "Für eine Geschichte brauchst du mindestens 2 Wörter im Notizbuch."
+    },
+    "story_online_err": {
+      "tr": "Hikâye üretmek için Ayarlar'dan çevrimiçi aramaya izin ver.",
+      "en": "Enable online lookup in Settings to generate a story.",
+      "de": "Aktiviere in den Einstellungen die Online-Suche für Geschichten."
+    },
+    "story_sensitive_err": {
+      "tr": "Hassas bilgi içeren kelimeler atlandı; hikâye için en az 2 uygun kelime gerekli.",
+      "en": "Sensitive words were skipped; at least 2 safe words are needed.",
+      "de": "Sensible Wörter wurden übersprungen; mindestens 2 sichere Wörter nötig."
+    },
+    "story_fail_err": {
+      "tr": "Hikâye üretilemedi.",
+      "en": "Could not generate story.",
+      "de": "Geschichte konnte nicht erstellt werden."
+    },
+    "session_context_sentence": {
+      "tr": "Senin karşılaştığın cümle",
+      "en": "Sentence where you saw it",
+      "de": "Dein Kontextsatz"
+    },
+    "session_your_answer": {
+      "tr": "Cevabın",
+      "en": "Your answer",
+      "de": "Deine Antwort"
+    },
+    "session_verdict_correct": {
+      "tr": "Doğru",
+      "en": "Correct",
+      "de": "Richtig"
+    },
+    "session_verdict_typo": {
+      "tr": "Çok yakın, yazımına dikkat et",
+      "en": "Very close — watch spelling",
+      "de": "Fast richtig — Schreibung prüfen"
+    },
+    "session_verdict_wrong": {
+      "tr": "Doğrusu bu",
+      "en": "Correct answer",
+      "de": "Richtig ist"
+    },
+    "session_you_wrote": {
+      "tr": "Yazdığın: {answer}",
+      "en": "You wrote: {answer}",
+      "de": "Du schriebst: {answer}"
+    },
+    "session_surface_form": {
+      "tr": "Cümledeki biçimi: {surface}",
+      "en": "Form in sentence: {surface}",
+      "de": "Form im Satz: {surface}"
+    },
+    "session_my_answer_correct": {
+      "tr": "Cevabım da doğruydu",
+      "en": "My answer was also right",
+      "de": "Meine Antwort war auch richtig"
+    },
+    "session_continue": {
+      "tr": "Devam",
+      "en": "Continue",
+      "de": "Weiter"
+    },
+    "session_show_answer": {
+      "tr": "Cevabı Göster",
+      "en": "Show Answer",
+      "de": "Antwort zeigen"
+    },
+    "session_hint": {
+      "tr": "İpucu",
+      "en": "Hint",
+      "de": "Tipp"
+    },
+    "session_empty_hint": {
+      "tr": "Okurken karşılaştığın kelimeleri Boltfolio ile çevir, bir sonraki oturumunda karşına çıksınlar.",
+      "en": "Translate words you meet while reading with Boltfolio to review them next session.",
+      "de": "Übersetze Wörter beim Lesen mit Boltfolio, um sie hier zu wiederholen."
+    },
+    "session_done_detail": {
+      "tr": "{done} kelime çalıştın, {correct} tanesini ilk seferde bildin.",
+      "en": "You studied {done} words and got {correct} right on the first try.",
+      "de": "Du hast {done} Wörter geübt, {correct} beim ersten Versuch richtig."
+    },
+    "session_done_new": {
+      "tr": " {newCount} yeni kelimeye başladın.",
+      "en": " You started {newCount} new words.",
+      "de": " Du hast {newCount} neue Wörter begonnen."
+    },
+    "cards_undo_last": {
+      "tr": "Son kartı geri al",
+      "en": "Undo last card",
+      "de": "Letzte Karte rückgängig"
+    },
+    "cards_preparing": {
+      "tr": "Kartlar hazırlanıyor...",
+      "en": "Preparing cards...",
+      "de": "Karten werden vorbereitet..."
+    },
+    "cards_empty": {
+      "tr": "Henüz kelime yok",
+      "en": "No words yet",
+      "de": "Noch keine Wörter"
+    },
+    "cards_done": {
+      "tr": "Oturum tamamlandı!",
+      "en": "Session complete!",
+      "de": "Sitzung abgeschlossen!"
+    },
+    "cards_done_sub": {
+      "tr": "{count} kart çalıştın • %{acc} doğruluk",
+      "en": "{count} cards reviewed • {acc}% accuracy",
+      "de": "{count} Karten geübt • {acc} % Genauigkeit"
+    },
+    "cards_none_due": {
+      "tr": "Tekrar bekleyen kelime kalmadı. İstersen serbest pratik modunda devam edebilirsin.",
+      "en": "No reviews left. You can continue in free practice mode.",
+      "de": "Keine Wiederholungen mehr offen. Du kannst frei weiterüben."
+    },
+    "cards_back_home": {
+      "tr": "Ana Sayfaya Dön",
+      "en": "Back to Home",
+      "de": "Zur Startseite"
+    },
+    "cards_tap_flip": {
+      "tr": "Çevirmek için karta dokun",
+      "en": "Tap card to flip",
+      "de": "Zum Umdrehen tippen"
+    },
+    "cards_context_prefix": {
+      "tr": "Bağlam: \"{text}\"",
+      "en": "Context: \"{text}\"",
+      "de": "Kontext: \"{text}\""
+    },
+    "cards_practice_pass": {
+      "tr": "Geç",
+      "en": "Pass",
+      "de": "Weiter"
+    },
+    "cards_practice_great": {
+      "tr": "Çok iyi",
+      "en": "Great",
+      "de": "Sehr gut"
+    },
+    "quiz_preparing": {
+      "tr": "Quiz hazırlanıyor...",
+      "en": "Preparing quiz...",
+      "de": "Quiz wird vorbereitet..."
+    },
+    "quiz_need_4": {
+      "tr": "Çoktan seçmeli quiz için en az 4 kelime gerekiyor. Yazma modunu deneyebilir veya yeni kelimeler ekleyebilirsin.",
+      "en": "At least 4 words are needed for multiple-choice quiz. Try typing mode or add more words.",
+      "de": "Für Multiple-Choice werden mindestens 4 Wörter benötigt. Probiere den Tippmodus oder füge Wörter hinzu."
+    },
+    "quiz_done": {
+      "tr": "Quiz Tamamlandı!",
+      "en": "Quiz Complete!",
+      "de": "Quiz abgeschlossen!"
+    },
+    "quiz_score_sub": {
+      "tr": "{score} / {total} doğru (%{pct})",
+      "en": "{score} / {total} correct ({pct}%)",
+      "de": "{score} / {total} richtig ({pct} %)"
+    },
+    "quiz_type_label": {
+      "tr": "İngilizce karşılığını yaz",
+      "en": "Type the English word",
+      "de": "Englisches Wort eingeben"
+    },
+    "quiz_hint_prefix": {
+      "tr": "İpucu: {hint}",
+      "en": "Hint: {hint}",
+      "de": "Tipp: {hint}"
+    },
+    "quiz_letter_hint": {
+      "tr": "Harf İpucu",
+      "en": "Letter Hint",
+      "de": "Buchstabentipp"
+    },
+    "quiz_correct_word": {
+      "tr": "Doğru! {word}",
+      "en": "Correct! {word}",
+      "de": "Richtig! {word}"
+    },
+    "quiz_wrong_word": {
+      "tr": "Doğru cevap: {word}",
+      "en": "Answer: {word}",
+      "de": "Richtig: {word}"
+    },
+    "quiz_next_q": {
+      "tr": "Sonraki Soru",
+      "en": "Next Question",
+      "de": "Nächste Frage"
+    },
+    "exam_q_count": {
+      "tr": "Soru sayısı",
+      "en": "Questions",
+      "de": "Fragenzahl"
+    },
+    "exam_include_traps": {
+      "tr": "Benzer kelime tuzaklarını ekle",
+      "en": "Include lookalike traps",
+      "de": "Ähnliche Wörter (Fallen) einbeziehen"
+    },
+    "exam_timed_out": {
+      "tr": "Süre doldu · ",
+      "en": "Time up · ",
+      "de": "Zeit abgelaufen · "
+    },
+    "exam_result_line": {
+      "tr": "%{pct} başarı ({ok} D · {wrong} Y · {blank} B)",
+      "en": "{pct}% score ({ok} C · {wrong} W · {blank} B)",
+      "de": "{pct} % ({ok} R · {wrong} F · {blank} L)"
+    },
+    "exam_elapsed": {
+      "tr": "Süre: {sec} sn",
+      "en": "Time: {sec} s",
+      "de": "Dauer: {sec} s"
+    },
+    "exam_wrong_blank": {
+      "tr": "Yanlış / Boş kelimeler",
+      "en": "Wrong / Blank words",
+      "de": "Falsche / leere Wörter"
+    },
+    "exam_min_4_words": {
+      "tr": "Sınav için en az 4 farklı kelime gerekiyor.",
+      "en": "At least 4 distinct words are needed for an exam.",
+      "de": "Für eine Prüfung sind mindestens 4 Wörter nötig."
+    },
+    "action_dismiss_short": {
+      "tr": "Vazgeç",
+      "en": "Cancel",
+      "de": "Abbrechen"
+    },
+    "action_menu": {
+      "tr": "Menü",
+      "en": "Menu",
+      "de": "Menü"
+    },
+    "action_preview": {
+      "tr": "Önizle",
+      "en": "Preview",
+      "de": "Vorschau"
+    },
+    "action_previous": {
+      "tr": "Önceki",
+      "en": "Previous",
+      "de": "Zurück"
+    },
+    "action_reset": {
+      "tr": "Sıfırla",
+      "en": "Reset",
+      "de": "Zurücksetzen"
+    },
+    "action_remove": {
+      "tr": "Çıkar",
+      "en": "Remove",
+      "de": "Entfernen"
+    },
+    "action_keep": {
+      "tr": "Kalsın",
+      "en": "Keep",
+      "de": "Behalten"
+    },
+    "packs_qr_invalid_part": {
+      "tr": "Geçersiz veya bozuk QR parçası.",
+      "en": "Invalid or corrupted QR part.",
+      "de": "Ungültiger oder beschädigter QR-Teil."
+    },
+    "packs_qr_wrong_pack": {
+      "tr": "Bu parça başka bir sınıf paketine ait.",
+      "en": "This part belongs to another class pack.",
+      "de": "Dieser Teil gehört zu einem anderen Klassenpaket."
+    },
+    "packs_qr_part_read": {
+      "tr": "Parça {idx}/{total} okundu ({have}/{total}).",
+      "en": "Part {idx}/{total} read ({have}/{total}).",
+      "de": "Teil {idx}/{total} gelesen ({have}/{total})."
+    },
+    "packs_qr_missing_suffix": {
+      "tr": " (Eksik: {missing})",
+      "en": " (Missing: {missing})",
+      "de": " (Fehlt: {missing})"
+    },
+    "packs_qr_progress": {
+      "tr": "{name}: {have} / {total} parça okundu",
+      "en": "{name}: {have} / {total} parts read",
+      "de": "{name}: {have} / {total} Teile gelesen"
+    },
+    "packs_qr_not_found": {
+      "tr": "Resimde geçerli bir QR kodu bulunamadı.",
+      "en": "No valid QR code found in image.",
+      "de": "Kein gültiger QR-Code im Bild gefunden."
+    },
+    "packs_qr_clip_empty": {
+      "tr": "Panoda geçerli bir QR resmi veya metni yok.",
+      "en": "No valid QR image or text on clipboard.",
+      "de": "Kein gültiges QR-Bild oder Text in der Zwischenablage."
+    },
+    "packs_qr_result_clip_empty": {
+      "tr": "Panoda geçerli bir sonuç QR resmi veya metni yok.",
+      "en": "No valid result QR image or text on clipboard.",
+      "de": "Kein gültiger Ergebnis-QR in der Zwischenablage."
+    },
+    "packs_qr_add_part": {
+      "tr": "Parçayı ekle",
+      "en": "Add part",
+      "de": "Teil hinzufügen"
+    },
+    "packs_qr_invalid_result": {
+      "tr": "Geçersiz veya bu sınıfa ait olmayan sonuç QR'ı.",
+      "en": "Invalid result QR or not for this class.",
+      "de": "Ungültiger Ergebnis-QR oder falsche Klasse."
+    },
+    "packs_qr_meta": {
+      "tr": "Parça {idx} / {total} · {words} kelime · {bytes} bayt",
+      "en": "Part {idx} / {total} · {words} words · {bytes} bytes",
+      "de": "Teil {idx} / {total} · {words} Wörter · {bytes} Bytes"
+    },
+    "packs_qr_copied": {
+      "tr": "QR metni kopyalandı.",
+      "en": "QR text copied.",
+      "de": "QR-Text kopiert."
+    },
+    "packs_qr_saved": {
+      "tr": "Sonuç QR kaydedildi.",
+      "en": "Result QR saved.",
+      "de": "Ergebnis-QR gespeichert."
+    },
+    "packs_catalog_fail": {
+      "tr": "Paket listesi yüklenemedi.",
+      "en": "Could not load pack catalog.",
+      "de": "Paketliste konnte nicht geladen werden."
+    },
+    "packs_catalog_empty": {
+      "tr": "Listede henüz hazır paket yok.",
+      "en": "No ready packs in catalog yet.",
+      "de": "Noch keine fertigen Pakete im Katalog."
+    },
+    "packs_open_file_types": {
+      "tr": "Dosya aç (.vocabolt, .json, .csv, .txt)",
+      "en": "Open file (.vocabolt, .json, .csv, .txt)",
+      "de": "Datei öffnen (.vocabolt, .json, .csv, .txt)"
+    },
+    "packs_file_open_err": {
+      "tr": "Dosya açılamadı.",
+      "en": "Could not open file.",
+      "de": "Datei konnte nicht geöffnet werden."
+    },
+    "packs_file_read_err": {
+      "tr": "Dosya okunamadı.",
+      "en": "Could not read file.",
+      "de": "Datei konnte nicht gelesen werden."
+    },
+    "packs_share_chooser": {
+      "tr": "Paketi paylaş",
+      "en": "Share pack",
+      "de": "Paket teilen"
+    },
+    "packs_share_err": {
+      "tr": "Paket paylaşılamadı: {err}",
+      "en": "Could not share pack: {err}",
+      "de": "Paket konnte nicht geteilt werden: {err}"
+    },
+    "packs_notebook_selection": {
+      "tr": "Defter Seçimi",
+      "en": "Notebook Selection",
+      "de": "Notizbuch-Auswahl"
+    },
+    "packs_paste_title": {
+      "tr": "Liste yapıştır",
+      "en": "Paste list",
+      "de": "Liste einfügen"
+    },
+    "packs_paste_into_title": {
+      "tr": "Pakete kelime yapıştır",
+      "en": "Paste words into pack",
+      "de": "Wörter ins Paket einfügen"
+    },
+    "packs_example_format_hint": {
+      "tr": "Örnek biçim (yalnızca kelime yazarsan anlamı sözlük doldurur):",
+      "en": "Example format (dictionary fills meaning if you write only the word):",
+      "de": "Beispielformat (Wörterbuch ergänzt Bedeutung, wenn nur das Wort steht):"
+    },
+    "packs_example_copied": {
+      "tr": "Örnek biçim kopyalandı.",
+      "en": "Example format copied.",
+      "de": "Beispielformat kopiert."
+    },
+    "packs_preview_title": {
+      "tr": "Paket önizleme",
+      "en": "Pack preview",
+      "de": "Paketvorschau"
+    },
+    "packs_preview_add_title": {
+      "tr": "Eklenecek kelimeler",
+      "en": "Words to add",
+      "de": "Wörter zum Hinzufügen"
+    },
+    "packs_name_label": {
+      "tr": "Paket adı",
+      "en": "Pack name",
+      "de": "Paketname"
+    },
+    "packs_preview_counts": {
+      "tr": "{ready} hazır, {missing} anlamı eksik{dup}",
+      "en": "{ready} ready, {missing} missing meaning{dup}",
+      "de": "{ready} bereit, {missing} ohne Bedeutung{dup}"
+    },
+    "packs_limit_truncated": {
+      "tr": "Paket başına en fazla 5.000 kelime alınır ({count} atlandı).",
+      "en": "Up to 5,000 words per pack ({count} skipped).",
+      "de": "Max. 5.000 Wörter pro Paket ({count} übersprungen)."
+    },
+    "packs_split_question": {
+      "tr": "Bunlar {count} ayrı kelime mi?",
+      "en": "Are these {count} separate words?",
+      "de": "Sind das {count} einzelne Wörter?"
+    },
+    "packs_split_yes": {
+      "tr": "Evet, ayır",
+      "en": "Yes, split",
+      "de": "Ja, trennen"
+    },
+    "packs_sensitive_skipped": {
+      "tr": "{count} hassas görünümlü kelime çevrimiçi gönderilmedi.",
+      "en": "{count} sensitive-looking words were not sent online.",
+      "de": "{count} sensibel wirkende Wörter wurden nicht gesendet."
+    },
+    "packs_gemini_fail": {
+      "tr": "Gemini doldurulamadı.",
+      "en": "Could not fill with Gemini.",
+      "de": "Gemini-Ergänzung fehlgeschlagen."
+    },
+    "packs_update_fail": {
+      "tr": "Güncelleme başarısız.",
+      "en": "Update failed.",
+      "de": "Aktualisierung fehlgeschlagen."
+    },
+    "packs_updated_toast": {
+      "tr": "Güncellendi: {added} yeni, {updated} tamamlanan (ilerleme korundu).",
+      "en": "Updated: {added} new, {updated} completed (progress kept).",
+      "de": "Aktualisiert: {added} neu, {updated} ergänzt (Fortschritt erhalten)."
+    },
+    "packs_duplicate_body": {
+      "tr": "\"{name}\" paketi zaten mevcut. İlerlemeyi koruyarak güncellemek mi, ayrı paket olarak eklemek mi istersin?",
+      "en": "\"{name}\" already exists. Update while keeping progress, or add as a separate pack?",
+      "de": "\"{name}\" existiert bereits. Mit Fortschritt aktualisieren oder als eigenes Paket hinzufügen?"
+    },
+    "packs_class_created": {
+      "tr": "\"{name}\" sınıf paketi eklendi ({count} kelime).",
+      "en": "Class pack \"{name}\" added ({count} words).",
+      "de": "Klassenpaket \"{name}\" hinzugefügt ({count} Wörter)."
+    },
+    "packs_created_toast": {
+      "tr": "\"{name}\" oluşturuldu ({count} kelime).",
+      "en": "\"{name}\" created ({count} words).",
+      "de": "\"{name}\" erstellt ({count} Wörter)."
+    },
+    "packs_due_ready": {
+      "tr": "{count} hazır",
+      "en": "{count} due",
+      "de": "{count} fällig"
+    },
+    "packs_card_summary": {
+      "tr": "{total} kelime, {studied} çalışıldı, {learned} öğrenildi",
+      "en": "{total} words, {studied} studied, {learned} learned",
+      "de": "{total} Wörter, {studied} geübt, {learned} gelernt"
+    },
+    "packs_detail_summary": {
+      "tr": "{studied}/{total} çalışıldı · {learned} öğrenildi",
+      "en": "{studied}/{total} studied · {learned} learned",
+      "de": "{studied}/{total} geübt · {learned} gelernt"
+    },
+    "packs_detail_empty": {
+      "tr": "Pakette henüz kelime yok.",
+      "en": "No words in this pack yet.",
+      "de": "Dieses Paket enthält noch keine Wörter."
+    },
+    "packs_class_create_err": {
+      "tr": "Sınıf paketi oluşturulamadı.",
+      "en": "Could not create class pack.",
+      "de": "Klassenpaket konnte nicht erstellt werden."
+    },
+    "packs_class_report_line": {
+      "tr": "{title}: {students} öğrenci · ortalama %{avg}",
+      "en": "{title}: {students} students · avg {avg}%",
+      "de": "{title}: {students} Lernende · Ø {avg} %"
+    },
+    "packs_hard_pack_created": {
+      "tr": "Zor kelimelerden yeni paket oluşturuldu ({count}).",
+      "en": "Created new pack from hardest words ({count}).",
+      "de": "Neues Paket aus schwierigen Wörtern erstellt ({count})."
+    },
+    "packs_selected_count": {
+      "tr": "{count} seçili",
+      "en": "{count} selected",
+      "de": "{count} ausgewählt"
+    },
+    "packs_rename_title": {
+      "tr": "Paketi yeniden adlandır",
+      "en": "Rename pack",
+      "de": "Paket umbenennen"
+    },
+    "packs_rename_err": {
+      "tr": "Yeniden adlandırılamadı.",
+      "en": "Could not rename.",
+      "de": "Umbenennen fehlgeschlagen."
+    },
+    "packs_reset_err": {
+      "tr": "Sıfırlanamadı.",
+      "en": "Could not reset.",
+      "de": "Zurücksetzen fehlgeschlagen."
+    },
+    "packs_reset_done": {
+      "tr": "Paket ilerlemesi sıfırlandı.",
+      "en": "Pack progress reset.",
+      "de": "Paketfortschritt zurückgesetzt."
+    },
+    "packs_reset_body": {
+      "tr": "Bu paketteki kelimeler silinmez; yalnızca tekrar ilerlemesi ve geçmişi sıfırlanır.",
+      "en": "Words in this pack are kept; only review progress and history are reset.",
+      "de": "Wörter bleiben erhalten; nur Fortschritt und Verlauf werden zurückgesetzt."
+    },
+    "packs_delete_title": {
+      "tr": "Paketi sil",
+      "en": "Delete pack",
+      "de": "Paket löschen"
+    },
+    "packs_delete_err": {
+      "tr": "Silinemedi.",
+      "en": "Could not delete.",
+      "de": "Löschen fehlgeschlagen."
+    },
+    "packs_delete_done": {
+      "tr": "Paket silindi.",
+      "en": "Pack deleted.",
+      "de": "Paket gelöscht."
+    },
+    "packs_delete_body": {
+      "tr": "\"{name}\" paketi kalıcı olarak silinecek. Defterindeki kelimeler etkilenmez.",
+      "en": "\"{name}\" will be permanently deleted. Your notebook words are unaffected.",
+      "de": "\"{name}\" wird dauerhaft gelöscht. Dein Notizbuch bleibt unberührt."
+    },
+    "packs_exam_save_err": {
+      "tr": "Sınav tarihi kaydedilemedi.",
+      "en": "Could not save exam date.",
+      "de": "Prüfungsdatum konnte nicht gespeichert werden."
+    },
+    "packs_exam_saved": {
+      "tr": "Sınav tarihi kaydedildi.",
+      "en": "Exam date saved.",
+      "de": "Prüfungsdatum gespeichert."
+    },
+    "packs_result_share_body": {
+      "tr": "Paylaşılacak bilgiler (ad gönderilmez):\nSıra no: {num}\nÇalışılan: {studied} / {total} · Öğrenilen: {learned}\nDoğru: {correct} · Yanlış: {wrong}\n",
+      "en": "Shared info (no name sent):\nStudent no: {num}\nStudied: {studied} / {total} · Learned: {learned}\nCorrect: {correct} · Wrong: {wrong}\n",
+      "de": "Geteilte Daten (ohne Namen):\nNummer: {num}\nGeübt: {studied} / {total} · Gelernt: {learned}\nRichtig: {correct} · Falsch: {wrong}\n"
+    },
+    "packs_result_copied": {
+      "tr": "Sonuç metni kopyalandı.",
+      "en": "Result text copied.",
+      "de": "Ergebnistext kopiert."
+    },
+    "packs_results_scanned_count": {
+      "tr": "Okutulan sonuç sayısı: {count}",
+      "en": "Scanned results: {count}",
+      "de": "Gescannte Ergebnisse: {count}"
+    },
+    "packs_imported_summary": {
+      "tr": "İçe aktarıldı: {added} yeni, {updated} güncel{extra}.",
+      "en": "Imported: {added} new, {updated} updated{extra}.",
+      "de": "Importiert: {added} neu, {updated} aktualisiert{extra}."
+    },
+    "packs_safety_backup_note": {
+      "tr": " (güvenlik yedeği alındı)",
+      "en": " (safety backup created)",
+      "de": " (Sicherheitskopie erstellt)"
+    },
+    "packs_truncated_note": {
+      "tr": " ({count} uzun alan kısaltıldı)",
+      "en": " ({count} long fields truncated)",
+      "de": " ({count} lange Felder gekürzt)"
+    },
+    "packs_online_disabled": {
+      "tr": "{label} kapalı.",
+      "en": "{label} is off.",
+      "de": "{label} ist aus."
+    },
+    "action_more": {
+      "tr": "Diğer",
+      "en": "More",
+      "de": "Mehr"
+    },
+    "action_more_actions": {
+      "tr": "Diğer işlemler",
+      "en": "More actions",
+      "de": "Weitere Aktionen"
+    },
+    "action_edit": {
+      "tr": "Düzenle",
+      "en": "Edit",
+      "de": "Bearbeiten"
+    },
+    "action_sort": {
+      "tr": "Sırala",
+      "en": "Sort",
+      "de": "Sortieren"
+    },
+    "action_show": {
+      "tr": "Göster",
+      "en": "Show",
+      "de": "Anzeigen"
+    },
+    "action_import": {
+      "tr": "İçe Aktar",
+      "en": "Import",
+      "de": "Importieren"
+    },
+    "action_learned_mark": {
+      "tr": "Öğrendim",
+      "en": "Learned",
+      "de": "Gelernt"
+    },
+    "action_dont_review": {
+      "tr": "Tekrarda sorma",
+      "en": "Pause review",
+      "de": "Pausieren"
+    },
+    "action_refresh_online": {
+      "tr": "Çevrimiçi yenile",
+      "en": "Refresh online",
+      "de": "Online aktualisieren"
+    },
+    "action_delete_log": {
+      "tr": "Kaydı sil",
+      "en": "Delete log",
+      "de": "Protokoll löschen"
+    },
+    "lib_selected_count": {
+      "tr": "{count} seçildi",
+      "en": "{count} selected",
+      "de": "{count} ausgewählt"
+    },
+    "lib_selected_in_view": {
+      "tr": "{total} seçildi, {visible} listede",
+      "en": "{total} selected, {visible} in view",
+      "de": "{total} ausgewählt, {visible} sichtbar"
+    },
+    "lib_select_all": {
+      "tr": "Tümünü seç",
+      "en": "Select all",
+      "de": "Alle wählen"
+    },
+    "lib_deselect_list": {
+      "tr": "Listeyi çıkar",
+      "en": "Clear list",
+      "de": "Liste abwählen"
+    },
+    "lib_all_tags": {
+      "tr": "Tüm etiketler",
+      "en": "All tags",
+      "de": "Alle Tags"
+    },
+    "lib_pick_banner_android": {
+      "tr": "Çalışmak veya düzenlemek istediğin kelimelere dokun",
+      "en": "Tap words to study or edit",
+      "de": "Tippe Wörter zum Üben oder Bearbeiten an"
+    },
+    "lib_pick_banner_desktop": {
+      "tr": "Çalışmak istediğin kelimeleri işaretle (Ctrl+A tümü, Shift aralık)",
+      "en": "Check words to study (Ctrl+A all, Shift range)",
+      "de": "Wörter zum Üben markieren (Strg+A alle, Umschalt Bereich)"
+    },
+    "lib_no_match": {
+      "tr": "Eşleşen kelime bulunamadı.",
+      "en": "No matching words found.",
+      "de": "Keine passenden Wörter gefunden."
+    },
+    "lib_empty_view": {
+      "tr": "Bu görünümde kelime yok.",
+      "en": "No words in this view.",
+      "de": "Keine Wörter in dieser Ansicht."
+    },
+    "lib_showing_count": {
+      "tr": "{count} gösteriliyor",
+      "en": "{count} shown",
+      "de": "{count} angezeigt"
+    },
+    "lib_sort_title": {
+      "tr": "Sıralama",
+      "en": "Sort by",
+      "de": "Sortierung"
+    },
+    "lib_delete_undo_hint": {
+      "tr": "Silme işlemi sonrasında Geri al ile geri yükleyebilirsin.",
+      "en": "After deleting, you can restore with Undo.",
+      "de": "Nach dem Löschen kannst du es rückgängig machen."
+    },
+    "lib_select_word_hint": {
+      "tr": "Ayrıntısını görmek için listeden bir kelime seç.",
+      "en": "Select a word from the list to view details.",
+      "de": "Wähle ein Wort für Details aus."
+    },
+    "lib_update_err": {
+      "tr": "Kelimeler güncellenemedi.",
+      "en": "Could not update words.",
+      "de": "Wörter konnten nicht aktualisiert werden."
+    },
+    "lib_learned_toast": {
+      "tr": "{count} kelime öğrenildi sayıldı",
+      "en": "{count} words marked learned",
+      "de": "{count} Wörter als gelernt markiert"
+    },
+    "lib_paused_toast": {
+      "tr": "{count} kelime tekrardan çıkarıldı",
+      "en": "{count} words paused",
+      "de": "{count} Wörter pausiert"
+    },
+    "lib_enable_online_gemini": {
+      "tr": "Önce Ayarlar'dan çevrimiçi zenginleştirmeyi açıp Gemini anahtarı ekle.",
+      "en": "Enable online enrichment and add a Gemini key in Settings first.",
+      "de": "Aktiviere zuerst die Online-Anreicherung und füge einen Gemini-Schlüssel hinzu."
+    },
+    "lib_fill_missing_err": {
+      "tr": "Eksik kelimeler doldurulamadı.",
+      "en": "Could not fill missing words.",
+      "de": "Fehlende Wörter konnten nicht ergänzt werden."
+    },
+    "lib_words_added_toast": {
+      "tr": "{count} kelime eklendi.",
+      "en": "{count} words added.",
+      "de": "{count} Wörter hinzugefügt."
+    },
+    "lib_no_words_to_add": {
+      "tr": "Eklenecek uygun kelime bulunamadı.",
+      "en": "No valid words found to add.",
+      "de": "Keine passenden Wörter gefunden."
+    },
+    "lib_remove_entry_err": {
+      "tr": "Kayıt kaldırılamadı.",
+      "en": "Could not remove entry.",
+      "de": "Eintrag konnte nicht entfernt werden."
+    },
+    "lib_fill_fields_err": {
+      "tr": "Alanlar doldurulamadı.",
+      "en": "Could not fill fields.",
+      "de": "Felder konnten nicht gefüllt werden."
+    },
+    "lib_fill_fields_done": {
+      "tr": "Boş alanlar dolduruldu.",
+      "en": "Empty fields filled.",
+      "de": "Leere Felder ergänzt."
+    },
+    "lib_word_meaning_req": {
+      "tr": "Kelime ve Türkçe anlam gerekli.",
+      "en": "Word and meaning are required.",
+      "de": "Wort und Bedeutung sind erforderlich."
+    },
+    "lib_word_update_err": {
+      "tr": "Kelime güncellenemedi.",
+      "en": "Could not update word.",
+      "de": "Wort konnte nicht aktualisiert werden."
+    },
+    "lib_word_updating": {
+      "tr": "\"{word}\" güncelleniyor…",
+      "en": "Updating \"{word}\"…",
+      "de": "\"{word}\" wird aktualisiert…"
+    },
+    "lib_word_updated": {
+      "tr": "Kelime güncellendi.",
+      "en": "Word updated.",
+      "de": "Wort aktualisiert."
+    },
+    "lib_synonyms": {
+      "tr": "Eş anlamlılar",
+      "en": "Synonyms",
+      "de": "Synonyme"
+    },
+    "lib_antonyms": {
+      "tr": "Zıt anlamlılar",
+      "en": "Antonyms",
+      "de": "Antonyme"
+    },
+    "lib_stats_line": {
+      "tr": "{due} · {ok} doğru / {wrong} yanlış · {lookups} bakılma",
+      "en": "{due} · {ok} right / {wrong} wrong · {lookups} lookups",
+      "de": "{due} · {ok} richtig / {wrong} falsch · {lookups} Aufrufe"
+    },
+    "lib_new_word": {
+      "tr": "Yeni kelime",
+      "en": "New word",
+      "de": "Neues Wort"
+    },
+    "lib_fill_empty_btn": {
+      "tr": "Boş alanları doldur",
+      "en": "Fill empty fields",
+      "de": "Leere Felder füllen"
+    },
+    "lib_field_en": {
+      "tr": "İngilizce",
+      "en": "English",
+      "de": "Englisch"
+    },
+    "lib_field_tr": {
+      "tr": "Türkçe anlam",
+      "en": "Turkish meaning",
+      "de": "Bedeutung"
+    },
+    "lib_field_pos": {
+      "tr": "Tür",
+      "en": "Part of speech",
+      "de": "Wortart"
+    },
+    "lib_field_ex_en": {
+      "tr": "İngilizce örnek",
+      "en": "English example",
+      "de": "Englisches Beispiel"
+    },
+    "lib_field_ex_tr": {
+      "tr": "Türkçe örnek",
+      "en": "Turkish example",
+      "de": "Übersetztes Beispiel"
+    },
+    "lib_field_tags": {
+      "tr": "Etiketler (virgülle)",
+      "en": "Tags (comma-separated)",
+      "de": "Tags (kommagetrennt)"
+    },
+    "set_reminder_on": {
+      "tr": "Günlük hatırlatma açıldı.",
+      "en": "Daily reminder turned on.",
+      "de": "Tägliche Erinnerung aktiviert."
+    },
+    "set_reminder_no_perm": {
+      "tr": "Bildirim izni verilmediği için hatırlatma açılamadı.",
+      "en": "Notification permission denied; reminder not enabled.",
+      "de": "Keine Benachrichtigungsberechtigung; Erinnerung aus."
+    },
+    "set_reminder_set_hour": {
+      "tr": "Günlük hatırlatma {hour}:00 olarak ayarlandı.",
+      "en": "Daily reminder set for {hour}:00.",
+      "de": "Tägliche Erinnerung auf {hour}:00 gesetzt."
+    },
+    "set_reminder_off": {
+      "tr": "Günlük hatırlatma kapatıldı.",
+      "en": "Daily reminder turned off.",
+      "de": "Tägliche Erinnerung deaktiviert."
+    },
+    "set_reminder_title": {
+      "tr": "Günlük Hatırlatma",
+      "en": "Daily Reminder",
+      "de": "Tägliche Erinnerung"
+    },
+    "set_reminder_notif": {
+      "tr": "Hatırlatma bildirimi",
+      "en": "Reminder notification",
+      "de": "Erinnerungsbenachrichtigung"
+    },
+    "set_reminder_sub": {
+      "tr": "Tekrar bekleyen kelime varsa günde 1 kez bildir",
+      "en": "Notify once a day if reviews are due",
+      "de": "Einmal täglich erinnern, wenn Wörter fällig sind"
+    },
+    "set_reminder_tray": {
+      "tr": "Günlük hatırlatma (sistem tepsisi)",
+      "en": "Daily reminder (system tray)",
+      "de": "Tägliche Erinnerung (Infoleiste)"
+    },
+    "set_reminder_tray_sub": {
+      "tr": "Tekrar bekleyen kelime varsa günde 1 kez tepsi bildirimi göster",
+      "en": "Show tray notification once a day if reviews are due",
+      "de": "Infoleisten-Hinweis einmal täglich bei fälligen Wörtern"
+    },
+    "set_transfer_err": {
+      "tr": "Taşıma hatası: {err}",
+      "en": "Transfer error: {err}",
+      "de": "Übertragungsfehler: {err}"
+    },
+    "set_stream_open_err": {
+      "tr": "Dosya okuma akışı açılamadı.",
+      "en": "Could not open file stream.",
+      "de": "Dateistream konnte nicht geöffnet werden."
+    },
+    "set_stream_write_err": {
+      "tr": "Dosya yazma akışı açılamadı.",
+      "en": "Could not open output stream.",
+      "de": "Ausgabestream konnte nicht geöffnet werden."
+    },
+    "set_rev_suffix": {
+      "tr": ", {count} tekrar geçmişi",
+      "en": ", {count} review records",
+      "de": ", {count} Wiederholungen"
+    },
+    "set_file_import_err": {
+      "tr": "Dosya içe aktarılamadı: {err}",
+      "en": "Could not import file: {err}",
+      "de": "Datei konnte nicht importiert werden: {err}"
+    },
+    "set_backup_json_done": {
+      "tr": "{words} kelime ve {reviews} tekrar kaydı JSON olarak yedeklendi.",
+      "en": "Backed up {words} words and {reviews} reviews to JSON.",
+      "de": "{words} Wörter und {reviews} Wiederholungen als JSON gesichert."
+    },
+    "set_backup_err": {
+      "tr": "Yedekleme hatası: {err}",
+      "en": "Backup error: {err}",
+      "de": "Sicherungsfehler: {err}"
+    },
+    "set_json_read_err": {
+      "tr": "JSON okunamadı: {err}",
+      "en": "Could not read JSON: {err}",
+      "de": "JSON nicht lesbar: {err}"
+    },
+    "set_csv_done": {
+      "tr": "{count} kelime CSV olarak dışa aktarıldı.",
+      "en": "Exported {count} words to CSV.",
+      "de": "{count} Wörter als CSV exportiert."
+    },
+    "set_csv_err": {
+      "tr": "CSV hatası: {err}",
+      "en": "CSV error: {err}",
+      "de": "CSV-Fehler: {err}"
+    },
+    "set_anki_done": {
+      "tr": "{count} kelime Anki destesi olarak aktarıldı.",
+      "en": "Exported {count} words as Anki deck.",
+      "de": "{count} Wörter als Anki-Deck exportiert."
+    },
+    "set_anki_err": {
+      "tr": "Anki aktarma hatası: {err}",
+      "en": "Anki export error: {err}",
+      "de": "Anki-Exportfehler: {err}"
+    },
+    "set_gemini_free_title": {
+      "tr": "Gemini AI (Ücretsiz)",
+      "en": "Gemini AI (Free)",
+      "de": "Gemini KI (Kostenlos)"
+    },
+    "set_gemini_opt_title": {
+      "tr": "Gemini AI (isteğe bağlı)",
+      "en": "Gemini AI (optional)",
+      "de": "Gemini KI (optional)"
+    },
+    "set_gemini_android_desc": {
+      "tr": "API anahtarı olmadan da çevrimdışı sözlük + ücretsiz mod çalışır. Anahtarın cihazında Android Keystore ile şifrelenerek saklanır.",
+      "en": "Offline dictionary + free mode work without an API key. Your key is stored encrypted with Android Keystore.",
+      "de": "Offline-Wörterbuch und Gratismodus funktionieren ohne API-Schlüssel. Der Schlüssel wird per Android Keystore verschlüsselt."
+    },
+    "set_gemini_desktop_desc": {
+      "tr": "Ücretsiz Gemini API anahtarı eklersen bağlama duyarlı anlam ve örnekler üretilir.",
+      "en": "Add a free Gemini API key for context-aware meanings and examples.",
+      "de": "Füge einen kostenlosen Gemini-API-Schlüssel für kontextbezogene Bedeutungen hinzu."
+    },
+    "set_key_unreadable": {
+      "tr": "Kayıtlı API anahtarı okunamadı. Güvenlik için anahtarını yeniden girip kaydet.",
+      "en": "Saved API key could not be decrypted. Please re-enter it.",
+      "de": "Gespeicherter Schlüssel nicht lesbar. Bitte erneut eingeben."
+    },
+    "set_key_memory_only": {
+      "tr": "Bu cihazda Keystore kullanılamadı; anahtar yalnızca uygulama açıkken bellekte tutuluyor.",
+      "en": "Keystore unavailable; key is kept in memory only for this session.",
+      "de": "Keystore nicht verfügbar; Schlüssel bleibt nur im Arbeitsspeicher."
+    },
+    "set_key_memory_desktop": {
+      "tr": "Test/Linux ortamı: anahtar yalnızca bellekte tutulur.",
+      "en": "Test/Linux environment: key is kept in memory only.",
+      "de": "Test-/Linux-Umgebung: Schlüssel nur im Arbeitsspeicher."
+    },
+    "set_gemini_key_label": {
+      "tr": "Gemini API Anahtarı",
+      "en": "Gemini API Key",
+      "de": "Gemini-API-Schlüssel"
+    },
+    "set_free_tier_models": {
+      "tr": "Ücretsiz Tier Modelleri (0 TL)",
+      "en": "Free Tier Models",
+      "de": "Kostenlose Modelle"
+    },
+    "set_model_label": {
+      "tr": "Model adı",
+      "en": "Model name",
+      "de": "Modellname"
+    },
+    "set_model_saved": {
+      "tr": "Model ayarı kaydedildi.",
+      "en": "Model setting saved.",
+      "de": "Modell gespeichert."
+    },
+    "set_key_encrypted_saved": {
+      "tr": "API ayarları şifrelenerek kaydedildi.",
+      "en": "API settings saved encrypted.",
+      "de": "API-Einstellungen verschlüsselt gespeichert."
+    },
+    "set_key_saved_mem": {
+      "tr": "Yalnızca bu oturum için belleğe alındı.",
+      "en": "Kept in memory for this session only.",
+      "de": "Nur für diese Sitzung im Speicher."
+    },
+    "set_key_keystore_err": {
+      "tr": "Keystore hatası: anahtar yalnızca bellekte tutuldu.",
+      "en": "Keystore error: key kept in memory only.",
+      "de": "Keystore-Fehler: Schlüssel nur im Speicher."
+    },
+    "set_conn_ok": {
+      "tr": "Bağlantı başarılı: {model}",
+      "en": "Connected: {model}",
+      "de": "Verbunden: {model}"
+    },
+    "set_conn_fail": {
+      "tr": "Bağlantı başarısız.",
+      "en": "Connection failed.",
+      "de": "Verbindung fehlgeschlagen."
+    },
+    "set_key_removed": {
+      "tr": "API anahtarı kaldırıldı.",
+      "en": "API key removed.",
+      "de": "API-Schlüssel entfernt."
+    },
+    "set_dict_loading": {
+      "tr": "Çevrimdışı sözlük yükleniyor...",
+      "en": "Loading offline dictionary...",
+      "de": "Offline-Wörterbuch wird geladen..."
+    },
+    "set_dict_err": {
+      "tr": "Sözlük hatası: {err}",
+      "en": "Dictionary error: {err}",
+      "de": "Wörterbuchfehler: {err}"
+    },
+    "set_dict_version_line": {
+      "tr": "Sürüm: {ver} • {count} İngilizce kelime",
+      "en": "Version: {ver} • {count} English words",
+      "de": "Version: {ver} • {count} englische Wörter"
+    },
+    "set_dict_lemmas": {
+      "tr": " • {count} kök",
+      "en": " • {count} lemmas",
+      "de": " • {count} Grundformen"
+    },
+    "set_dict_bilingual_ex": {
+      "tr": "\n{count} kelimede EN+TR örnek cümle",
+      "en": "\n{count} words with bilingual examples",
+      "de": "\n{count} Wörter mit zweisprachigen Beispielen"
+    },
+    "set_dict_ex": {
+      "tr": "\n{count} kelimede örnek cümle",
+      "en": "\n{count} words with examples",
+      "de": "\n{count} Wörter mit Beispielen"
+    },
+    "set_dict_empty": {
+      "tr": "Çevrimdışı sözlük boş görünüyor.",
+      "en": "Offline dictionary appears empty.",
+      "de": "Offline-Wörterbuch scheint leer zu sein."
+    },
+    "set_mlkit_title": {
+      "tr": "Çevrimdışı Cümle Çevirisi (ML Kit)",
+      "en": "Offline Sentence Translation (ML Kit)",
+      "de": "Offline-Satzübersetzung (ML Kit)"
+    },
+    "set_mlkit_desc": {
+      "tr": "İsteğe bağlı: EN ↔ TR modelini indirirsen (yaklaşık 30 MB) internet olmadan da cümle çevirisi yapılır. Gemini anahtarı varsa önce Gemini kullanılır.",
+      "en": "Optional: download the EN ↔ TR model (~30 MB) for offline sentence translation. Gemini is used first if configured.",
+      "de": "Optional: EN ↔ TR-Modell (~30 MB) für Offline-Satzübersetzung laden."
+    },
+    "set_mlkit_toggle": {
+      "tr": "ML Kit çevrimdışı çeviri",
+      "en": "ML Kit offline translation",
+      "de": "ML-Kit-Offline-Übersetzung"
+    },
+    "set_mlkit_ready": {
+      "tr": "Model indirildi ve hazır",
+      "en": "Model downloaded and ready",
+      "de": "Modell heruntergeladen und bereit"
+    },
+    "set_mlkit_need_dl": {
+      "tr": "Kullanmak için modeli indir",
+      "en": "Download model to use",
+      "de": "Modell zum Nutzen laden"
+    },
+    "set_mlkit_tap_dl": {
+      "tr": "Çevrimdışı çeviri için aşağıdaki \"Modeli indir\" düğmesine dokun.",
+      "en": "Tap \"Download model\" below for offline translation.",
+      "de": "Tippe unten auf \"Modell laden\"."
+    },
+    "set_mlkit_ok": {
+      "tr": "ML Kit modeli indirildi ve etkinleştirildi.",
+      "en": "ML Kit model downloaded and enabled.",
+      "de": "ML-Kit-Modell geladen und aktiviert."
+    },
+    "set_mlkit_fail": {
+      "tr": "Model indirilemedi: {err}",
+      "en": "Model download failed: {err}",
+      "de": "Download fehlgeschlagen: {err}"
+    },
+    "set_downloading": {
+      "tr": "İndiriliyor…",
+      "en": "Downloading…",
+      "de": "Lädt…"
+    },
+    "set_tip_title": {
+      "tr": "WhatsApp & Instagram İpucu",
+      "en": "WhatsApp & Instagram Tip",
+      "de": "WhatsApp- & Instagram-Tipp"
+    },
+    "set_tip_body": {
+      "tr": "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"Boltfolio Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
+      "en": "In apps where text can't be selected, copy the message, pull down Quick Settings, and tap \"Boltfolio Translate\". Words open as tappable chips with no annoying background alerts.",
+      "de": "In Apps ohne Textauswahl kopiere die Nachricht und tippe in den Schnelleinstellungen auf \"Boltfolio Übersetzen\"."
+    },
+    "set_tile_err": {
+      "tr": "Bildirim paneli yöneticisine ulaşılamadı.",
+      "en": "Quick Settings service unavailable.",
+      "de": "Schnelleinstellungen nicht erreichbar."
+    },
+    "set_tile_label": {
+      "tr": "Boltfolio Çevir",
+      "en": "Boltfolio Translate",
+      "de": "Boltfolio Übersetzen"
+    },
+    "set_tile_added": {
+      "tr": "\"Boltfolio Çevir\" bildirim paneline eklendi!",
+      "en": "\"Boltfolio Translate\" added to Quick Settings!",
+      "de": "\"Boltfolio Übersetzen\" hinzugefügt!"
+    },
+    "set_tile_exists": {
+      "tr": "\"Boltfolio Çevir\" zaten panelde ekli.",
+      "en": "\"Boltfolio Translate\" is already in Quick Settings.",
+      "de": "\"Boltfolio Übersetzen\" ist bereits vorhanden."
+    },
+    "set_tile_manual": {
+      "tr": "Bildirim panelini düzenle menüsünden elle ekleyebilirsin.",
+      "en": "You can add it manually from the Quick Settings editor.",
+      "de": "Manuell in den Schnelleinstellungen hinzufügbar."
+    },
+    "set_study_audio_title": {
+      "tr": "Çalışma ve Ses",
+      "en": "Study & Audio",
+      "de": "Lernen & Audio"
+    },
+    "set_online_android_sub": {
+      "tr": "Açıkken seçili kelime ile geçtiği tek cümle (link, e-posta ve uzun sayılar maskelenerek) — \"Tümünü çevir\" seçilirse mesajın ilk bölümü — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir",
+      "en": "When on, the selected word and its single sentence (links, emails, long numbers masked) may be sent to Gemini AI or MyMemory/FreeDictionary.",
+      "de": "Wenn aktiv, wird das Wort mit Satz (Links, E-Mails, Zahlen maskiert) an Gemini AI oder MyMemory/FreeDictionary gesendet."
+    },
+    "set_auto_save_android_sub": {
+      "tr": "Kapalıysa çeviri sonrası Kaydet butonuna basarsın",
+      "en": "When off, tap Save after translating",
+      "de": "Wenn aus, nach dem Übersetzen auf Speichern tippen"
+    },
+    "set_auto_save_desktop_sub": {
+      "tr": "Çevirdiğin kelimeler doğrudan sıraya eklenir (sık işlev sözcükleri hariç)",
+      "en": "Translated words are queued directly (common function words excluded)",
+      "de": "Übersetzte Wörter werden direkt eingereiht"
+    },
+    "set_auto_speak_sub": {
+      "tr": "Kart ve popup açıldığında İngilizce kelimeyi oku",
+      "en": "Speak the English word when cards or popups open",
+      "de": "Englisches Wort beim Öffnen vorlesen"
+    },
+    "set_speech_rate": {
+      "tr": "Konuşma hızı: {rate}",
+      "en": "Speech rate: {rate}",
+      "de": "Sprechtempo: {rate}"
+    },
+    "set_session_size_label": {
+      "tr": "Oturumdaki kelime sayısı",
+      "en": "Words per session",
+      "de": "Wörter pro Sitzung"
+    },
+    "set_daily_new_label": {
+      "tr": "Günlük yeni kelime sınırı",
+      "en": "Daily new word limit",
+      "de": "Tägliches Neuwörter-Limit"
+    },
+    "set_unlimited": {
+      "tr": "Sınırsız",
+      "en": "Unlimited",
+      "de": "Unbegrenzt"
+    },
+    "set_typing_sub": {
+      "tr": "Kapalıyken tüm sorular seçmeli olur",
+      "en": "When off, all questions are multiple choice",
+      "de": "Wenn aus, sind alle Fragen Multiple-Choice"
+    },
+    "set_json_load": {
+      "tr": "JSON Yükle",
+      "en": "Load JSON",
+      "de": "JSON laden"
+    },
+    "set_plain_import": {
+      "tr": "Düz Metin / Pano İçe Aktar",
+      "en": "Plain Text / Clipboard Import",
+      "de": "Klartext / Zwischenablage"
+    },
+    "set_google_auth_fail": {
+      "tr": "Google yetkilendirmesi tamamlanamadı.",
+      "en": "Google sign-in could not be completed.",
+      "de": "Google-Anmeldung nicht abgeschlossen."
+    },
+    "set_sync_merge_note": {
+      "tr": "Birleşince {count} olacak. Devam etmeden önce güvenlik yedeği alınır.",
+      "en": "Merged total will be {count}. A safety backup is created first.",
+      "de": "Zusammengeführt: {count}. Vorher wird eine Sicherheitskopie erstellt."
+    },
+    "set_proxy_connected": {
+      "tr": "AI aracısı için Google kimliği bağlandı.",
+      "en": "Google identity connected for AI proxy.",
+      "de": "Google-Konto für KI-Proxy verbunden."
+    },
+    "set_proxy_signin_fail": {
+      "tr": "Google girişi başarısız.",
+      "en": "Google sign-in failed.",
+      "de": "Google-Anmeldung fehlgeschlagen."
+    },
+    "set_proxy_url_label": {
+      "tr": "Aracı adresi (HTTPS)",
+      "en": "Proxy URL (HTTPS)",
+      "de": "Proxy-URL (HTTPS)"
+    },
+    "set_proxy_url_cleared": {
+      "tr": "Aracı adresi temizlendi.",
+      "en": "Proxy URL cleared.",
+      "de": "Proxy-URL gelöscht."
+    },
+    "set_proxy_url_saved": {
+      "tr": "Aracı adresi kaydedildi.",
+      "en": "Proxy URL saved.",
+      "de": "Proxy-URL gespeichert."
+    },
+    "set_proxy_https_only": {
+      "tr": "Yalnızca HTTPS aracı adresi kabul edilir.",
+      "en": "Only HTTPS proxy URLs are accepted.",
+      "de": "Nur HTTPS-Proxy-URLs erlaubt."
+    },
+    "set_proxy_signed_out": {
+      "tr": "AI aracısı Google oturumu kapatıldı.",
+      "en": "AI proxy Google session signed out.",
+      "de": "KI-Proxy Google-Sitzung abgemeldet."
+    },
+    "set_proxy_start_fail": {
+      "tr": "Google girişi başlatılamadı.",
+      "en": "Could not start Google sign-in.",
+      "de": "Google-Anmeldung konnte nicht gestartet werden."
+    },
+    "set_plain_dialog_title": {
+      "tr": "Düz Metin İçe Aktar",
+      "en": "Import Plain Text",
+      "de": "Klartext importieren"
+    },
+    "set_plain_dialog_hint": {
+      "tr": "Her satıra bir kelime yaz:\nresilient = dayanıklı\nubiquitous: her yerde bulunan",
+      "en": "One word per line:\nresilient = dayanıklı\nubiquitous: her yerde bulunan",
+      "de": "Ein Wort pro Zeile:\nresilient = dayanıklı\nubiquitous: her yerde bulunan"
+    },
+    "set_plain_placeholder": {
+      "tr": "Metni buraya yapıştır...",
+      "en": "Paste text here...",
+      "de": "Text hier einfügen..."
+    },
+    "set_plain_empty_err": {
+      "tr": "Geçerli satır bulunamadı.",
+      "en": "No valid lines found.",
+      "de": "Keine gültigen Zeilen gefunden."
+    },
+    "set_plain_done": {
+      "tr": "Aktarıldı: {added} yeni, {updated} güncel.",
+      "en": "Imported: {added} new, {updated} updated.",
+      "de": "Importiert: {added} neu, {updated} aktualisiert."
+    },
+    "set_hotkey_global": {
+      "tr": "Global kısayol: {hotkey}",
+      "en": "Global hotkey: {hotkey}",
+      "de": "Globales Kürzel: {hotkey}"
+    },
+    "set_hotkey_ready": {
+      "tr": "Etkin ve hazır",
+      "en": "Active and ready",
+      "de": "Aktiv und bereit"
+    },
+    "set_hotkey_unreg": {
+      "tr": "Kaydedilmedi",
+      "en": "Not registered",
+      "de": "Nicht registriert"
+    },
+    "set_hotkey_press": {
+      "tr": "Tuşlara bas…",
+      "en": "Press keys…",
+      "de": "Tasten drücken…"
+    },
+    "set_hotkey_change": {
+      "tr": "Kısayol değiştir",
+      "en": "Change hotkey",
+      "de": "Kürzel ändern"
+    },
+    "set_requeue_pending_err": {
+      "tr": "Bekleyen kelimeler yeniden kuyruğa alınamadı.",
+      "en": "Could not re-queue pending words.",
+      "de": "Ausstehende Wörter nicht eingereiht."
+    },
+    "set_transfer_btn": {
+      "tr": "Defterimi taşı (.vocabolt)",
+      "en": "Export notebook (.vocabolt)",
+      "de": "Notizbuch exportieren (.vocabolt)"
+    },
+    "set_transfer_filter": {
+      "tr": "VocaBolt Dosyası (*.vocabolt)",
+      "en": "VocaBolt File (*.vocabolt)",
+      "de": "VocaBolt-Datei (*.vocabolt)"
+    },
+    "set_write_file_err": {
+      "tr": "Dosya yazılamadı.",
+      "en": "Could not write file.",
+      "de": "Datei konnte nicht geschrieben werden."
+    },
+    "set_import_desktop_summary": {
+      "tr": "{added} yeni, {updated} güncellenen kelime, {reviews} tekrar{extra}.",
+      "en": "{added} new, {updated} updated words, {reviews} reviews{extra}.",
+      "de": "{added} neu, {updated} aktualisiert, {reviews} Wdh.{extra}."
+    },
+    "set_json_export": {
+      "tr": "JSON dışa aktar",
+      "en": "Export JSON",
+      "de": "JSON exportieren"
+    },
+    "set_json_export_done": {
+      "tr": "{count} kelime JSON olarak dışa aktarıldı.",
+      "en": "Exported {count} words as JSON.",
+      "de": "{count} Wörter als JSON exportiert."
+    },
+    "set_json_import": {
+      "tr": "JSON içe aktar",
+      "en": "Import JSON",
+      "de": "JSON importieren"
+    },
+    "set_backup_read_err": {
+      "tr": "Yedek okunamadı.",
+      "en": "Could not read backup.",
+      "de": "Backup konnte nicht gelesen werden."
+    },
+    "set_auto_backup_off": {
+      "tr": "Haftalık otomatik yedek kapalı (son 4 kopya saklanır).",
+      "en": "Weekly auto-backup off (keeps last 4 copies).",
+      "de": "Wöchentliches Auto-Backup aus (letzte 4 Kopien)."
+    },
+    "set_auto_backup_on": {
+      "tr": "Otomatik yedek açık: {folder}",
+      "en": "Auto-backup on: {folder}",
+      "de": "Auto-Backup an: {folder}"
+    },
+    "set_auto_backup_pick": {
+      "tr": "Otomatik yedek klasörü seç",
+      "en": "Choose auto-backup folder",
+      "de": "Auto-Backup-Ordner wählen"
+    },
+    "set_auto_backup_change": {
+      "tr": "Klasörü değiştir",
+      "en": "Change folder",
+      "de": "Ordner ändern"
+    },
+    "set_auto_backup_fail": {
+      "tr": "Yedek alınamadı.",
+      "en": "Backup failed.",
+      "de": "Sicherung fehlgeschlagen."
+    },
+    "set_auto_backup_started": {
+      "tr": "Otomatik yedek açıldı ve ilk kopya alındı.",
+      "en": "Auto-backup enabled and first copy saved.",
+      "de": "Auto-Backup aktiviert und erste Kopie erstellt."
+    },
+    "set_backup_now": {
+      "tr": "Şimdi yedekle",
+      "en": "Back up now",
+      "de": "Jetzt sichern"
+    },
+    "set_auto_backup_done": {
+      "tr": "Otomatik yedek alındı.",
+      "en": "Auto-backup completed.",
+      "de": "Auto-Backup abgeschlossen."
+    },
+    "set_startup_sub": {
+      "tr": "Oturum açınca tepside sessizce hazır bekler",
+      "en": "Starts quietly in the tray on sign-in",
+      "de": "Startet leise in der Infoleiste"
+    },
+    "set_dict_desktop_info": {
+      "tr": "Çevrimdışı sözlük: {count} kayıt · sürüm {ver}\n",
+      "en": "Offline dictionary: {count} entries · v{ver}\n",
+      "de": "Offline-Wörterbuch: {count} Einträge · v{ver}\n"
+    },
+    "set_data_dir": {
+      "tr": "Veri klasörü: {path}",
+      "en": "Data folder: {path}",
+      "de": "Datenordner: {path}"
+    },
+    "set_crash_log_title": {
+      "tr": "Son çökme kaydı",
+      "en": "Last crash log",
+      "de": "Letztes Absturzprotokoll"
+    },
+    "set_crash_log_desc": {
+      "tr": "Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez.",
+      "en": "Log stays on your PC only and is never sent anywhere.",
+      "de": "Protokoll bleibt lokal und wird nie gesendet."
     }
   },
   "plurals": {

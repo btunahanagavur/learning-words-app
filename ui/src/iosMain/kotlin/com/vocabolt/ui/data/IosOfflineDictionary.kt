@@ -106,6 +106,9 @@ class IosOfflineDictionary(
     fun examplesForWord(rawWord: String, limit: Int = 5): List<com.snapword.app.domain.ExamplePair> =
         queries?.examplesForWord(rawWord, limit).orEmpty()
 
+    fun duelWords(level: Int, limit: Int = 60): List<Pair<String, String>> =
+        queries?.duelWords(level, limit).orEmpty()
+
     fun randomDuelWords(
         difficulty: com.snapword.app.domain.duel.DuelDifficulty = com.snapword.app.domain.duel.DuelDifficulty.MIXED,
         limit: Int = 40

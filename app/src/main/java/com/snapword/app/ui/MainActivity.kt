@@ -137,6 +137,7 @@ class MainActivity : ComponentActivity() {
                     incomingVocaboltUri = pendingVocaboltUri,
                     onConsumeVocaboltUri = { pendingVocaboltUri = null }
                 )
+                RestoredDataPrompt(container.repository)
             }
         }
     }

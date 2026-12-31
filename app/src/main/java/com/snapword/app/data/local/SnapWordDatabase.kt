@@ -19,9 +19,10 @@ import java.io.File
         PackReviewEntity::class,
         DeletedWordEntity::class,
         LookupEventEntity::class,
-        ClassResultEntity::class
+        ClassResultEntity::class,
+        PackSyncMarkEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class SnapWordDatabase : RoomDatabase() {
@@ -109,7 +110,14 @@ abstract class SnapWordDatabase : RoomDatabase() {
             }
         }
 
-        private fun backupIfV4(context: Context) {
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE packs ADD COLUMN daily_new INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("CREATE TABLE IF NOT EXISTS pack_sync_marks (item_key TEXT NOT NULL PRIMARY KEY, updated_at INTEGER NOT NULL, deleted_at INTEGER NOT NULL)")
+            }
+        }
+
+        private fun backupBeforeUpgrade(context: Context) {
             runCatching {
                 val dbFile = context.getDatabasePath(DB_NAME)
                 if (!dbFile.exists()) return
@@ -122,8 +130,8 @@ abstract class SnapWordDatabase : RoomDatabase() {
                         if (c.moveToFirst()) c.getInt(0) else 0
                     }
                 }
-                if (version == 4) {
-                    val backupFile = File("${dbFile.absolutePath}.v4.bak")
+                if (version == 4 || version == 5) {
+                    val backupFile = File("${dbFile.absolutePath}.v$version.bak")
                     dbFile.copyTo(backupFile, overwrite = true)
                     for (suffix in listOf("-wal", "-shm")) {
                         val sidecar = File("${dbFile.absolutePath}$suffix")
@@ -142,13 +150,13 @@ abstract class SnapWordDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance ?: run {
                     val appContext = context.applicationContext
-                    backupIfV4(appContext)
+                    backupBeforeUpgrade(appContext)
                     Room.databaseBuilder(
                         appContext,
                         SnapWordDatabase::class.java,
                         DB_NAME
                     )
-                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                         .build()
                         .also { instance = it }
                 }

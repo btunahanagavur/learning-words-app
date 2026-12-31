@@ -55,7 +55,8 @@ class AppContainer(context: Context) {
             store = RoomWordStore(database.wordDao()),
             txRunner = txRunner,
             onWidgetRefresh = { WordWidgetProvider.requestUpdate(appContext) },
-            extraStreakDaysFlow = packStore.observePackReviewDays()
+            packDailyFlow = packStore.observePackDailyStats(),
+            packReviews = packStore::getAllPackReviewsOnce
         )
     }
     val translationPipeline: TranslationPipeline by lazy {

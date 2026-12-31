@@ -262,4 +262,36 @@ class Stage10FeaturesTest {
         assertTrue(capturedSql.contains("word_fields"))
         assertEquals(2, hard.size)
     }
+
+    @Test
+    fun duelWordsAndRandomDuelWordsPreferCuratedPool() {
+        var lastSql = ""
+        val fakeExec = object : com.snapword.app.data.local.DictionarySqlExecutor {
+            override fun <T> query(
+                sql: String,
+                args: Array<String>,
+                mapper: (com.snapword.app.data.local.DictionaryRow) -> T
+            ): List<T> {
+                lastSql = sql
+                if (!sql.contains("duel_words")) return emptyList()
+                val rows = listOf(
+                    "accept" to "kabul etmek",
+                    "refuse" to "reddetmek",
+                    "invite" to "davet etmek",
+                    "trust" to "güvenmek"
+                )
+                return rows.map { (w, m) ->
+                    mapper(object : com.snapword.app.data.local.DictionaryRow {
+                        override fun getString(index: Int): String = if (index == 0) w else m
+                    })
+                }
+            }
+        }
+        val dq = com.snapword.app.data.local.DictionaryQueries(fakeExec)
+        assertEquals(4, dq.duelWords(1).size)
+        assertTrue(lastSql.contains("FROM duel_words WHERE level = ?"))
+        val picked = dq.randomDuelWords(com.snapword.app.domain.duel.DuelDifficulty.EASY, limit = 10)
+        assertEquals(4, picked.size)
+        assertTrue(lastSql.contains("FROM duel_words WHERE level = ?"))
+    }
 }

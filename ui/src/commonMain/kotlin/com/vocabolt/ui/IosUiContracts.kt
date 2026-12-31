@@ -198,6 +198,7 @@ interface VocaIosHost {
     fun deletePack(packId: Long)
     fun resetPackProgress(packId: Long)
     fun setPackExamDate(packId: Long, examDay: Long)
+    fun setPackDailyNew(packId: Long, dailyNew: Int)
     suspend fun fetchReadyPackCatalog(): Result<PackCatalogIndex>
     suspend fun downloadReadyPack(item: CatalogPackItem): Result<Pack>
     suspend fun buildPackQrPayloads(packId: Long): Result<List<String>>

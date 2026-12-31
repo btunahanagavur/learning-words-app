@@ -106,19 +106,19 @@ fun StoryDesktopScreen(
                 }
                 if (chosen.size < 2) {
                     return@withContext Result.failure<Pair<List<WordEntry>, GeminiTranslator.StoryResult>>(
-                        IllegalStateException("Hikâye üretmek için defterinde en az 2 kelime olmalı.")
+                        IllegalStateException(s.storyMinWordsErr)
                     )
                 }
                 val settings = appState.prefs.settings.value
                 if (!settings.effectiveOnlineEnrichment) {
                     return@withContext Result.failure(
-                        IllegalStateException("Hikâye üretmek için Ayarlar'dan çevrimiçi aramaya izin ver.")
+                        IllegalStateException(s.storyOnlineErr)
                     )
                 }
                 val apiKey = appState.prefs.getApiKey().trim()
                 if (apiKey.isEmpty()) {
                     return@withContext Result.failure(
-                        IllegalStateException("Hikâye üretmek için Ayarlar'dan Gemini API anahtarı ekle.")
+                        IllegalStateException(s.msgMissingApiKey)
                     )
                 }
                 val safeChosen = chosen.filter {
@@ -126,7 +126,7 @@ fun StoryDesktopScreen(
                 }
                 if (safeChosen.size < 2) {
                     return@withContext Result.failure(
-                        IllegalStateException("Hassas bilgi içeren kelimeler atlandı; hikâye için en az 2 uygun kelime gerekli.")
+                        IllegalStateException(s.storySensitiveErr)
                     )
                 }
                 val fields = appState.dictionary.fieldsForWords(safeChosen.map { it.word })
@@ -159,7 +159,7 @@ fun StoryDesktopScreen(
                 },
                 onFailure = { err ->
                     loading = false
-                    error = err.message ?: "Hikâye üretilemedi."
+                    error = err.message ?: s.storyFailErr
                 }
             )
         }
@@ -188,7 +188,7 @@ fun StoryDesktopScreen(
                     Icon(VbIcons.ArrowBack, contentDescription = s.actionBack, tint = c.dim)
                 }
                 Text(
-                    text = "AI Mini Hikâye",
+                    text = s.storyTitle,
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                     color = c.text
                 )
@@ -201,16 +201,16 @@ fun StoryDesktopScreen(
                 border = BorderStroke(1.dp, c.line)
             ) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Kelime Kaynağı", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                    Text(s.storySourceLabel, style = MaterialTheme.typography.labelMedium, color = c.dim)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         DesktopStorySource.entries.forEach { src ->
-                            VbChoicePill(text = src.label, selected = source == src, onClick = { source = src })
+                            VbChoicePill(text = when (src) { DesktopStorySource.DUE -> s.storySourceDue; DesktopStorySource.RECENT -> s.storySourceRecent; DesktopStorySource.HARDEST -> s.storySourceHardest; DesktopStorySource.RANDOM -> s.storySourceRandom }, selected = source == src, onClick = { source = src })
                         }
                     }
-                    Text("CEFR seviyesi", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                    Text(s.storyCefrLabel, style = MaterialTheme.typography.labelMedium, color = c.dim)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -219,7 +219,7 @@ fun StoryDesktopScreen(
                             VbChoicePill(text = lv, selected = level == lv, onClick = { level = lv })
                         }
                     }
-                    Text("Tür", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                    Text(s.storyGenreLabel, style = MaterialTheme.typography.labelMedium, color = c.dim)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -239,7 +239,7 @@ fun StoryDesktopScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         VbButton(
-                            text = if (loading) "Hikâye yazılıyor…" else if (story != null) s.storyAnother else "Hikâye üret",
+                            text = if (loading) s.storyGenerating else if (story != null) s.storyAnother else s.storyGenerate,
                             onClick = { generate() },
                             primary = true,
                             enabled = !loading
@@ -296,12 +296,12 @@ fun StoryDesktopScreen(
                         Text(text = highlighted, style = MaterialTheme.typography.bodyLarge, color = c.text)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             VbButton(
-                                text = if (isSpeaking) "Durdur" else "Dinle",
+                                text = if (isSpeaking) s.actionStop else s.actionListen,
                                 onClick = { if (isSpeaking) appState.speaker.stop() else appState.speaker.speak(st.storyEn) },
                                 primary = false
                             )
                             VbButton(
-                                text = if (showTurkish) "Gizle" else "Türkçesi",
+                                text = if (showTurkish) s.actionHide else s.storyShowTr,
                                 onClick = { showTurkish = !showTurkish },
                                 primary = false
                             )
@@ -384,7 +384,7 @@ fun StoryDesktopScreen(
                     ) {
                         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
-                                text = "Hikâyedeki Kelimeler (dinlemek & anlamı görmek için tıkla)",
+                                text = s.storyWordsHint,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = c.dim
                             )
@@ -405,7 +405,7 @@ fun StoryDesktopScreen(
                             }
                             selectedChipWord?.let { w ->
                                 VbBanner(text = "${w.word}: ${w.turkish}", dotColor = c.accent) {
-                                    VbTextButton("Dinle", onClick = { appState.speaker.speak(w.word) })
+                                    VbTextButton(s.actionListen, onClick = { appState.speaker.speak(w.word) })
                                 }
                             }
                         }

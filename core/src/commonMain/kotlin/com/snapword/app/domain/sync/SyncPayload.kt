@@ -107,7 +107,8 @@ data class SyncPackMeta(
     val examStartDay: Long = 0L,
     val classId: String = "",
     val updatedAt: Long = 0L,
-    val deletedAt: Long = 0L
+    val deletedAt: Long = 0L,
+    val dailyNew: Int = 0
 ) {
     val isDeleted: Boolean get() = deletedAt > 0L && deletedAt >= updatedAt
 }
@@ -182,7 +183,8 @@ data class LocalWordSyncData(
 data class LocalPackSyncData(
     val packs: List<Pack>,
     val wordsByPackId: Map<Long, List<PackWord>>,
-    val reviewsByPackId: Map<Long, List<PackReview>>
+    val reviewsByPackId: Map<Long, List<PackReview>>,
+    val marks: Map<String, com.snapword.app.domain.PackSyncMark> = emptyMap()
 )
 
 data class MergedSyncState(
@@ -341,7 +343,7 @@ object SyncPayload {
         for (pack in localPacks.packs) {
             val uid = pack.uid.trim()
             if (uid.isEmpty()) continue
-            val updatedAt = maxOf(pack.createdAt, pack.examStartDay * Srs.DAY_MS)
+            val updatedAt = localPacks.marks[com.snapword.app.domain.PackSyncMark.pack(uid)]?.updatedAt?.takeIf { it > 0L } ?: pack.createdAt
             packMetas += SyncPackMeta(
                 uid = uid,
                 name = pack.name,
@@ -352,7 +354,8 @@ object SyncPayload {
                 examStartDay = pack.examStartDay,
                 classId = pack.classId,
                 updatedAt = updatedAt,
-                deletedAt = 0L
+                deletedAt = 0L,
+                dailyNew = pack.dailyNew
             )
             val words = localPacks.wordsByPackId[pack.id].orEmpty()
             val pwIdToKey = HashMap<Long, String>(words.size)
@@ -378,7 +381,8 @@ object SyncPayload {
                                     exampleTarget = pw.exampleTarget
                                 )
                             ),
-                            at = pack.createdAt.takeIf { it > 0L } ?: 1L
+                            at = localPacks.marks[com.snapword.app.domain.PackSyncMark.content(uid, wk)]?.updatedAt?.takeIf { it > 0L }
+                                ?: pack.createdAt.takeIf { it > 0L } ?: 1L
                         ),
                         PART_SRS to SyncPartDto(
                             json = encodePackWordSrs(
@@ -391,7 +395,7 @@ object SyncPayload {
                                     learned = pw.learned
                                 )
                             ),
-                            at = pw.lastReviewedAt.takeIf { it > 0L } ?: 0L
+                            at = localPacks.marks[com.snapword.app.domain.PackSyncMark.srs(uid, wk)]?.updatedAt?.takeIf { it > 0L } ?: pw.lastReviewedAt
                         )
                     )
                 )
@@ -408,6 +412,18 @@ object SyncPayload {
                     reviewedAt = pr.reviewedAt,
                     correct = pr.correct
                 )
+            }
+        }
+
+        // Silinen paketler ve paketten çıkarılan kelimeler
+        val livePacks = packMetas.mapTo(HashSet()) { it.uid }
+        for (m in localPacks.marks.values) {
+            if (m.deletedAt <= 0L || m.deletedAt < m.updatedAt) continue
+            val id = m.key.substring(2)
+            if (m.key.startsWith("p|") && id !in livePacks) {
+                packMetas += SyncPackMeta(uid = id, name = "", updatedAt = m.updatedAt, deletedAt = m.deletedAt)
+            } else if (m.key.startsWith("c|") && id !in packWords && id.substringBefore('/') in livePacks) {
+                packWords[id] = SyncWordDto(key = id, deletedAt = m.deletedAt)
             }
         }
 

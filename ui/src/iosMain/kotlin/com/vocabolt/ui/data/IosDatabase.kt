@@ -12,6 +12,7 @@ import com.snapword.app.data.local.WordStore
 import com.snapword.app.data.repository.TransactionRunner
 import com.snapword.app.domain.Pack
 import com.snapword.app.domain.PackReview
+import com.snapword.app.domain.PackSyncMark
 import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.WordEntry
@@ -92,6 +93,7 @@ class IosDatabase(
                 hasFts = trySetupFts4(conn)
                 PACK_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
                 V5_TABLES_STATEMENTS.forEach { conn.execSQL(it) }
+                V5_TO_V6_MIGRATION_STATEMENTS.forEach { conn.execSQL(it) }
                 conn.execSQL("PRAGMA user_version = $SCHEMA_VERSION")
             }
             version == 3 -> {
@@ -99,6 +101,7 @@ class IosDatabase(
                 try {
                     PACK_SCHEMA_STATEMENTS.forEach { conn.execSQL(it) }
                     V4_TO_V5_MIGRATION_STATEMENTS.forEach { conn.execSQL(it) }
+                    V5_TO_V6_MIGRATION_STATEMENTS.forEach { conn.execSQL(it) }
                     conn.execSQL("PRAGMA user_version = $SCHEMA_VERSION")
                     conn.execSQL("COMMIT")
                 } catch (t: Throwable) {
@@ -107,10 +110,13 @@ class IosDatabase(
                 }
                 hasFts = checkFtsTableExists(conn)
             }
-            version == 4 -> {
+            version == 4 || version == 5 -> {
                 conn.execSQL("BEGIN IMMEDIATE")
                 try {
-                    V4_TO_V5_MIGRATION_STATEMENTS.forEach { conn.execSQL(it) }
+                    if (version == 4) {
+                        V4_TO_V5_MIGRATION_STATEMENTS.forEach { conn.execSQL(it) }
+                    }
+                    V5_TO_V6_MIGRATION_STATEMENTS.forEach { conn.execSQL(it) }
                     conn.execSQL("PRAGMA user_version = $SCHEMA_VERSION")
                     conn.execSQL("COMMIT")
                 } catch (t: Throwable) {
@@ -619,7 +625,7 @@ class IosDatabase(
     // --- PackStore ---
 
     override fun observePacks(): Flow<List<Pack>> = observeQuery { conn ->
-        conn.queryList("SELECT id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+        conn.queryList("SELECT $PACK_COLS FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
     }
 
     override fun observePackWords(packId: Long): Flow<List<PackWord>> = observeQuery { conn ->
@@ -639,22 +645,62 @@ class IosDatabase(
         ) { it.getText(0) }.filter { it.isNotEmpty() }
     }
 
+    override fun observePackDailyStats(): Flow<List<DailyReviewStat>> = observeQuery { conn ->
+        conn.queryList(
+            """
+            SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS day, COUNT(*) AS total,
+                   COALESCE(SUM(CASE WHEN correct THEN 1 ELSE 0 END), 0) AS correct
+            FROM pack_reviews GROUP BY day
+            """.trimIndent()
+        ) { DailyReviewStat(it.getText(0), it.getLong(1).toInt(), it.getLong(2).toInt()) }
+    }
+
+    override suspend fun getSyncMarksOnce(): List<PackSyncMark> = withDb { conn ->
+        conn.queryList("SELECT item_key, updated_at, deleted_at FROM pack_sync_marks") {
+            PackSyncMark(it.getText(0), it.getLong(1), it.getLong(2))
+        }
+    }
+
+    override suspend fun putSyncMarks(marks: List<PackSyncMark>) {
+        if (marks.isEmpty()) return
+        withDb(isWrite = true) { conn ->
+            for (m in marks) {
+                conn.execUpdate(
+                    "INSERT OR REPLACE INTO pack_sync_marks (item_key, updated_at, deleted_at) VALUES (?, ?, ?)",
+                    listOf(m.key, m.updatedAt, m.deletedAt)
+                )
+            }
+        }
+    }
+
+    override suspend fun deletePackReviewsForWord(packWordId: Long) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("DELETE FROM pack_reviews WHERE pack_word_id = ?", listOf(packWordId))
+        }
+    }
+
+    override suspend fun updatePackDailyNew(packId: Long, dailyNew: Int) {
+        withDb(isWrite = true) { conn ->
+            conn.execUpdate("UPDATE packs SET daily_new = ? WHERE id = ?", listOf(dailyNew, packId))
+        }
+    }
+
     override suspend fun getPacksOnce(): List<Pack> = withDb { conn ->
-        conn.queryList("SELECT id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
+        conn.queryList("SELECT $PACK_COLS FROM packs ORDER BY created_at DESC, id DESC") { it.toPack() }
     }
 
     override suspend fun getPackById(id: Long): Pack? = withDb { conn ->
-        conn.queryOne("SELECT id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid FROM packs WHERE id = ? LIMIT 1", listOf(id)) { it.toPack() }
+        conn.queryOne("SELECT $PACK_COLS FROM packs WHERE id = ? LIMIT 1", listOf(id)) { it.toPack() }
     }
 
     override suspend fun findPackByName(name: String): Pack? = withDb { conn ->
-        conn.queryOne("SELECT id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid FROM packs WHERE name = ? LIMIT 1", listOf(name)) { it.toPack() }
+        conn.queryOne("SELECT $PACK_COLS FROM packs WHERE name = ? LIMIT 1", listOf(name)) { it.toPack() }
     }
 
     override suspend fun insertPack(pack: Pack): Long = withDb(isWrite = true) { conn ->
         conn.execUpdate(
-            "INSERT INTO packs (name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            listOf(pack.name.trim(), pack.srcLang.ifBlank { "en" }, pack.dstLang.ifBlank { "tr" }, pack.createdAt, pack.examDay, pack.examStartDay, pack.classId, pack.uid)
+            "INSERT INTO packs (name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid, daily_new) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            listOf(pack.name.trim(), pack.srcLang.ifBlank { "en" }, pack.dstLang.ifBlank { "tr" }, pack.createdAt, pack.examDay, pack.examStartDay, pack.classId, pack.uid, pack.dailyNew)
         )
         conn.lastInsertRowId()
     }
@@ -1008,7 +1054,8 @@ class IosDatabase(
         examDay = getLong(5),
         examStartDay = getLong(6),
         classId = getText(7),
-        uid = getText(8)
+        uid = getText(8),
+        dailyNew = getLong(9).toInt()
     )
 
     private fun SQLiteStatement.toPackWord(): PackWord = PackWord(
@@ -1115,7 +1162,10 @@ class IosDatabase(
     }
 
     companion object {
-        private const val SCHEMA_VERSION = 5
+        private const val SCHEMA_VERSION = 6
+
+        private const val PACK_COLS =
+            "id, name, src_lang, dst_lang, created_at, exam_day, exam_start_day, class_id, uid, daily_new"
 
         private const val WORD_COLS =
             "id, word, phonetic, part_of_speech, turkish, example_en, example_tr, " +
@@ -1188,6 +1238,11 @@ class IosDatabase(
             "CREATE TABLE IF NOT EXISTS lookup_events (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, word_lower TEXT NOT NULL, at INTEGER NOT NULL, source TEXT NOT NULL, result TEXT NOT NULL DEFAULT '')",
             "CREATE INDEX IF NOT EXISTS index_lookup_events_word_lower_at ON lookup_events (word_lower, at)",
             "CREATE TABLE IF NOT EXISTS class_results (class_id TEXT NOT NULL, number TEXT NOT NULL, payload TEXT NOT NULL, scanned_at INTEGER NOT NULL, PRIMARY KEY (class_id, number))"
+        )
+
+        private val V5_TO_V6_MIGRATION_STATEMENTS = listOf(
+            "ALTER TABLE packs ADD COLUMN daily_new INTEGER NOT NULL DEFAULT 0",
+            "CREATE TABLE IF NOT EXISTS pack_sync_marks (item_key TEXT NOT NULL PRIMARY KEY, updated_at INTEGER NOT NULL, deleted_at INTEGER NOT NULL)"
         )
 
         private val V4_TO_V5_MIGRATION_STATEMENTS = listOf(

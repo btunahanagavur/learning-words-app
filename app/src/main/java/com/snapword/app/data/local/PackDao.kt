@@ -21,6 +21,27 @@ interface PackDao {
     @Query("SELECT DISTINCT date(reviewed_at / 1000, 'unixepoch', 'localtime') FROM pack_reviews ORDER BY 1 DESC")
     fun observePackReviewDays(): Flow<List<String>>
 
+    @Query(
+        """
+        SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime') AS day, COUNT(*) AS total,
+               COALESCE(SUM(CASE WHEN correct THEN 1 ELSE 0 END), 0) AS correct
+        FROM pack_reviews GROUP BY day
+        """
+    )
+    fun observePackDailyStats(): Flow<List<DailyReviewStatRow>>
+
+    @Query("SELECT * FROM pack_sync_marks")
+    suspend fun getSyncMarksOnce(): List<PackSyncMarkEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putSyncMarks(marks: List<PackSyncMarkEntity>)
+
+    @Query("DELETE FROM pack_reviews WHERE pack_word_id = :packWordId")
+    suspend fun deletePackReviewsForWord(packWordId: Long)
+
+    @Query("UPDATE packs SET daily_new = :dailyNew WHERE id = :packId")
+    suspend fun updatePackDailyNew(packId: Long, dailyNew: Int)
+
     @Query("SELECT * FROM packs ORDER BY created_at DESC, id DESC")
     suspend fun getPacksOnce(): List<PackEntity>
 

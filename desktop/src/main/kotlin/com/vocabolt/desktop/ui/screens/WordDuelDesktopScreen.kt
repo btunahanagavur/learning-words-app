@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -47,7 +49,9 @@ import com.vocabolt.desktop.ui.DesktopAppState
 import com.vocabolt.desktop.ui.components.QrCodeBox
 import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.components.VbChoicePill
+import com.vocabolt.desktop.ui.components.VbIcons
 import com.vocabolt.desktop.ui.components.VbTextButton
+import com.vocabolt.desktop.ui.components.boltReveal
 import com.vocabolt.desktop.ui.components.decodeQrFromClipboard
 import com.vocabolt.desktop.ui.components.decodeQrFromFile
 import com.vocabolt.desktop.ui.components.qrMatrixToPng
@@ -111,7 +115,7 @@ fun WordDuelDesktopScreen(
 
     fun pickQrPng(): String? {
         val chooser = JFileChooser().apply {
-            fileFilter = FileNameExtensionFilter("PNG/JPG Görsel", "png", "jpg", "jpeg")
+            fileFilter = FileNameExtensionFilter(s.duelFileImages, "png", "jpg", "jpeg")
         }
         return if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
             decodeQrFromFile(chooser.selectedFile)
@@ -122,7 +126,7 @@ fun WordDuelDesktopScreen(
         val matrix = runCatching { QrEncoder.encode(text) }.getOrNull() ?: return
         val chooser = JFileChooser().apply {
             selectedFile = File(defaultName)
-            fileFilter = FileNameExtensionFilter("PNG Görsel", "png")
+            fileFilter = FileNameExtensionFilter(s.duelFilePng, "png")
         }
         if (chooser.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) {
             val target = if (chooser.selectedFile.extension.equals("png", ignoreCase = true)) {
@@ -145,7 +149,7 @@ fun WordDuelDesktopScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                VbTextButton("← Geri", onClick = onBack)
+                VbTextButton(s.actionBackArrow, onClick = onBack)
                 Spacer(Modifier.weight(1f))
                 Text(s.duelTitle, style = MaterialTheme.typography.titleLarge, color = c.text)
             }
@@ -161,7 +165,7 @@ fun WordDuelDesktopScreen(
                     OutlinedTextField(
                         value = playerName,
                         onValueChange = { playerName = it.take(24) },
-                        label = { Text("Adın veya takma ad (isteğe bağlı)") },
+                        label = { Text(s.duelNameLabel) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -171,7 +175,7 @@ fun WordDuelDesktopScreen(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.panel).padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Text("Kelime kaynağı", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                            Text(s.duelSourceLabel, style = MaterialTheme.typography.labelLarge, color = c.dim)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 VbChoicePill("Defterim", selected = selectedPackId == null, onClick = { selectedPackId = null })
                                 VbChoicePill(s.duelSourceDict, selected = selectedPackId == -1L, onClick = { selectedPackId = -1L })
@@ -198,16 +202,16 @@ fun WordDuelDesktopScreen(
                                 }
                             }
                             VbButton(
-                                text = "Düelloyu başlat (10 soru)",
+                                text = s.duelStartBtn,
                                 primary = true,
                                 onClick = {
                                     scope.launch {
                                         val packId = selectedPackId
                                         val (title, pairs) = when (packId) {
-                                            null -> "Defter Düellosu" to appState.repository.getAllWordsOnce().map { it.word to it.turkish }
-                                            -1L -> "Sözlük · ${difficulty.label}" to appState.dictionary.randomDuelWords(difficulty, limit = 40)
+                                            null -> s.duelNotebookTitle to appState.repository.getAllWordsOnce().map { it.word to it.turkish }
+                                            -1L -> "${s.duelDictPrefix} · ${difficulty.label}" to appState.dictionary.randomDuelWords(difficulty, limit = 40)
                                             else -> {
-                                                val name = packs.firstOrNull { it.pack.id == packId }?.pack?.name ?: "Paket Düellosu"
+                                                val name = packs.firstOrNull { it.pack.id == packId }?.pack?.name ?: s.duelPackTitle
                                                 name to appState.packRepository.getPackWordsOnce(packId).map { it.word to it.meaning }
                                             }
                                         }
@@ -225,7 +229,7 @@ fun WordDuelDesktopScreen(
                                             trapProvider = { trapMap[it] }
                                         )
                                         if (duel == null) {
-                                            appState.showToast("Düello için en az 4 farklı kelime gerekiyor.")
+                                            appState.showToast(s.duelMinWords)
                                         } else {
                                             startPlaying(duel)
                                         }
@@ -241,24 +245,24 @@ fun WordDuelDesktopScreen(
                             OutlinedTextField(
                                 value = joinCode,
                                 onValueChange = { joinCode = it },
-                                label = { Text("VBD1|... düello kodu") },
+                                label = { Text(s.duelCodeHint) },
                                 minLines = 3,
                                 maxLines = 6,
                                 modifier = Modifier.fillMaxWidth()
                             )
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                VbButton("Görselden QR oku", primary = false, onClick = {
+                                VbButton(s.duelReadQrImage, primary = false, onClick = {
                                     val raw = pickQrPng()
-                                    if (raw != null) joinCode = raw else appState.showToast("Görselde QR kodu bulunamadı.")
+                                    if (raw != null) joinCode = raw else appState.showToast(s.duelQrNotFound)
                                 })
                                 VbButton("Panodan al", primary = false, onClick = {
                                     val raw = decodeQrFromClipboard()
-                                    if (raw != null) joinCode = raw else appState.showToast("Panoda düello QR'ı veya kodu yok.")
+                                    if (raw != null) joinCode = raw else appState.showToast(s.duelNoClipCode)
                                 })
-                                VbButton("Düelloya başla", primary = true, onClick = {
+                                VbButton(s.duelBeginBtn, primary = true, onClick = {
                                     val parsed = WordDuel.decodeChallenge(joinCode)
                                     if (parsed == null) {
-                                        appState.showToast("Geçersiz veya bozuk düello kodu.")
+                                        appState.showToast(s.duelInvalidCode)
                                     } else {
                                         startPlaying(parsed)
                                     }
@@ -277,9 +281,9 @@ fun WordDuelDesktopScreen(
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text("${ch.title} · Soru ${currentQ + 1}/${ch.questions.size}", style = MaterialTheme.typography.labelLarge, color = c.accentText)
+                                Text(s.duelQProgress.replace("{title}", ch.title).replace("{idx}", (currentQ + 1).toString()).replace("{total}", ch.questions.size.toString()), style = MaterialTheme.typography.labelLarge, color = c.accentText)
                                 Spacer(Modifier.weight(1f))
-                                Text("Doğru: $correctCount", style = MaterialTheme.typography.labelLarge, color = c.ok)
+                                Text(s.duelCorrectCount.replace("{count}", correctCount.toString()), style = MaterialTheme.typography.labelLarge, color = c.ok)
                             }
                             Text(q.word, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), color = c.text)
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -317,7 +321,7 @@ fun WordDuelDesktopScreen(
                             }
                             if (pickedOption != null) {
                                 VbButton(
-                                    text = if (currentQ + 1 < ch.questions.size) "Sonraki soru" else "Sonucu gör",
+                                    text = if (currentQ + 1 < ch.questions.size) s.duelNextQ else s.duelSeeResult,
                                     primary = true,
                                     onClick = {
                                         if (currentQ + 1 < ch.questions.size) {
@@ -373,12 +377,12 @@ fun WordDuelDesktopScreen(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.panel).padding(24.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Text("${res.correct} / ${res.total} doğru · ${res.durationSec} sn", style = MaterialTheme.typography.headlineSmall, color = c.text)
+                            Text(s.duelResultSummary.replace("{correct}", res.correct.toString()).replace("{total}", res.total.toString()).replace("{sec}", res.durationSec.toString()), style = MaterialTheme.typography.headlineSmall, color = c.text)
 
                             comparison?.let { cmp ->
                                 val winnerLabel = when (cmp.outcome) {
-                                    DuelOutcome.WIN -> s.duelWinnerBanner.replace("{name}", cmp.myResult.playerName.ifBlank { "1. Oyuncu" })
-                                    DuelOutcome.LOSS -> s.duelWinnerBanner.replace("{name}", cmp.opponentResult.playerName.ifBlank { "2. Oyuncu" })
+                                    DuelOutcome.WIN -> s.duelWinnerBanner.replace("{name}", cmp.myResult.playerName.ifBlank { s.duelPlayer1 })
+                                    DuelOutcome.LOSS -> s.duelWinnerBanner.replace("{name}", cmp.opponentResult.playerName.ifBlank { s.duelPlayer2 })
                                     DuelOutcome.DRAW -> s.duelDraw
                                 }
                                 val accentColor = when (cmp.outcome) {
@@ -389,6 +393,7 @@ fun WordDuelDesktopScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .boltReveal(cmp.duelId)
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(c.raised)
                                         .border(1.5.dp, accentColor.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
@@ -408,13 +413,23 @@ fun WordDuelDesktopScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(cmp.myResult.playerName.ifBlank { "1. Oyuncu" }, style = MaterialTheme.typography.labelLarge, color = c.dim)
+                                            Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+                                                if (cmp.outcome == DuelOutcome.WIN) {
+                                                    Icon(
+                                                        VbIcons.Bolt,
+                                                        contentDescription = s.duelWinnerIcon,
+                                                        tint = c.accent,
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
+                                                }
+                                            }
+                                            Text(cmp.myResult.playerName.ifBlank { s.duelPlayer1 }, style = MaterialTheme.typography.labelLarge, color = c.dim)
                                             Text(
                                                 "${cmp.myResult.correct}/${cmp.myResult.total}",
                                                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
                                                 color = c.text
                                             )
-                                            Text("${cmp.myResult.durationSec} sn", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                            Text("${cmp.myResult.durationSec} ${s.unitSec}", style = MaterialTheme.typography.bodySmall, color = c.dim)
                                         }
                                         Text(
                                             "VS",
@@ -422,14 +437,24 @@ fun WordDuelDesktopScreen(
                                             color = c.accent
                                         )
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(cmp.opponentResult.playerName.ifBlank { "2. Oyuncu" }, style = MaterialTheme.typography.labelLarge, color = c.dim)
+                                            Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+                                                if (cmp.outcome == DuelOutcome.LOSS) {
+                                                    Icon(
+                                                        VbIcons.Bolt,
+                                                        contentDescription = s.duelWinnerIcon,
+                                                        tint = c.accent,
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
+                                                }
+                                            }
+                                            Text(cmp.opponentResult.playerName.ifBlank { s.duelPlayer2 }, style = MaterialTheme.typography.labelLarge, color = c.dim)
                                             Text(
                                                 "${cmp.opponentResult.correct}/${cmp.opponentResult.total}",
                                                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
                                                 color = c.text
                                             )
                                             Text(
-                                                if (cmp.opponentResult.durationSec > 0) "${cmp.opponentResult.durationSec} sn" else "—",
+                                                if (cmp.opponentResult.durationSec > 0) "${cmp.opponentResult.durationSec} ${s.unitSec}" else "—",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = c.dim
                                             )
@@ -440,7 +465,7 @@ fun WordDuelDesktopScreen(
 
                             HorizontalDivider(color = c.line)
                             Text(
-                                if (isCreator) "Arkadaşına bu QR veya kodu gönder:" else s.duelResultQr + " (kurucuya gönder):",
+                                if (isCreator) s.duelSharePrompt else "${s.duelResultQr} (${s.duelSendToCreator}):",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = c.dim
                             )
@@ -450,13 +475,13 @@ fun WordDuelDesktopScreen(
                                 }
                             }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                VbButton("Kodu kopyala", primary = true, onClick = { copyText(sharePayload, "Düello kodu kopyalandı.") })
+                                VbButton(s.duelCopyCode, primary = true, onClick = { copyText(sharePayload, s.duelCodeCopied) })
                                 if (shareMatrix != null) {
                                     VbButton("PNG kaydet", primary = false, onClick = {
                                         saveQrPng(sharePayload, if (isCreator) "boltfolio_duello.png" else "boltfolio_duello_sonuc.png")
                                     })
                                 }
-                                VbTextButton("Yeni düello", onClick = { mode = DuelMode.SETUP })
+                                VbTextButton(s.duelNewBtn, onClick = { mode = DuelMode.SETUP })
                             }
 
                             if (isCreator) {
@@ -465,23 +490,23 @@ fun WordDuelDesktopScreen(
                                 OutlinedTextField(
                                     value = opponentCode,
                                     onValueChange = { opponentCode = it },
-                                    label = { Text("Rakibin VBDR1|... sonuç kodu") },
+                                    label = { Text(s.duelOppCodeHint) },
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    VbButton("Sonuç QR oku", primary = false, onClick = {
+                                    VbButton(s.duelReadResultQr, primary = false, onClick = {
                                         val raw = pickQrPng()
-                                        if (raw != null) opponentCode = raw else appState.showToast("QR okunamadı.")
+                                        if (raw != null) opponentCode = raw else appState.showToast(s.duelQrReadFail)
                                     })
                                     VbButton("Panodan al", primary = false, onClick = {
                                         val raw = decodeQrFromClipboard()
-                                        if (raw != null) opponentCode = raw else appState.showToast("Panoda sonuç QR'ı yok.")
+                                        if (raw != null) opponentCode = raw else appState.showToast(s.duelNoClipResult)
                                     })
-                                    VbButton("Karşılaştır", primary = true, onClick = {
+                                    VbButton(s.duelCompareBtn, primary = true, onClick = {
                                         val opp = WordDuel.decodeResult(opponentCode, expectedDuelId = ch.id)
                                         if (opp == null) {
-                                            appState.showToast("Geçersiz veya farklı bir düelloya ait sonuç kodu.")
+                                            appState.showToast(s.duelInvalidResult)
                                         } else {
                                             comparison = WordDuel.compare(res, opp)
                                         }

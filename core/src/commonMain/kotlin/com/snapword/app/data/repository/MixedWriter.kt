@@ -191,7 +191,7 @@ class MixedWriter(
             if (key.isEmpty() || !seen.add(key)) continue
             if (FunctionWords.shouldSkipAutoSave(enClean)) continue
 
-            val existing = repository.findByWordOrForm(enClean)
+            val existing = repository.findByWordOrForm(enClean) { q -> offlineLookup(q)?.takeUnless { it.viaTurkish }?.word }
             if (existing != null) {
                 repository.recordLookupEvent(
                     word = existing.word,

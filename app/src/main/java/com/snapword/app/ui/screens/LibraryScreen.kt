@@ -173,9 +173,9 @@ fun LibraryScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val headerText = if (visibleSelectedCount == selectedIds.size) {
-                            "${selectedIds.size} seçildi"
+                            s.libSelectedCount.replace("{count}", selectedIds.size.toString())
                         } else {
-                            "${selectedIds.size} seçildi, ${formatTrPossessiveCount(visibleSelectedCount)} listede"
+                            s.libSelectedInView.replace("{total}", selectedIds.size.toString()).replace("{visible}", visibleSelectedCount.toString())
                         }
                         Text(
                             headerText,
@@ -184,14 +184,14 @@ fun LibraryScreen(
                             modifier = Modifier.weight(1f)
                         )
                         VbTextButton(
-                            text = if (allVisibleSelected) "Listeyi çıkar" else "Tümünü seç",
+                            text = if (allVisibleSelected) s.libDeselectList else s.libSelectAll,
                             accent = true,
                             onClick = {
                                 val visibleIds = words.map { it.id }.toSet()
                                 selectedIds = if (allVisibleSelected) selectedIds - visibleIds else selectedIds + visibleIds
                             }
                         )
-                        VbTextButton("İptal", onClick = {
+                        VbTextButton(s.actionCancel, onClick = {
                             selectionMode = false
                             selectedIds = emptySet()
                         })
@@ -229,7 +229,7 @@ fun LibraryScreen(
                             .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
                             .background(c.panel)
                     ) {
-                        Icon(VbIcons.Sort, contentDescription = "Sırala", tint = c.dim)
+                        Icon(VbIcons.Sort, contentDescription = s.actionSort, tint = c.dim)
                     }
                 }
 
@@ -254,7 +254,7 @@ fun LibraryScreen(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        VbChoicePill("Tüm etiketler", selected = selectedTag == null, onClick = { onTagChange(null) })
+                        VbChoicePill(s.libAllTags, selected = selectedTag == null, onClick = { onTagChange(null) })
                         allTags.forEach { tag ->
                             VbChoicePill(
                                 "#$tag",
@@ -265,7 +265,7 @@ fun LibraryScreen(
                     }
                 }
                 if (selectionMode && selectedIds.isEmpty()) {
-                    VbBanner("Çalışmak veya düzenlemek istediğin kelimelere dokun") { }
+                    VbBanner(s.libPickBannerAndroid) { }
                 }
                 if (missingWords.isNotEmpty()) {
                     Surface(
@@ -361,7 +361,7 @@ fun LibraryScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (query.isNotBlank()) "Eşleşen kelime bulunamadı." else "Bu görünümde kelime yok.",
+                        text = if (query.isNotBlank()) s.libNoMatch else s.libEmptyView,
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.dim
                     )
@@ -450,18 +450,18 @@ fun LibraryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    VbTextButton("Öğrendim", onClick = {
+                    VbTextButton(s.actionLearnedMark, onClick = {
                         onMarkLearnedWords(selectedIds)
                         selectedIds = emptySet()
                         selectionMode = false
                     })
-                    VbTextButton("Sıraya al", onClick = {
+                    VbTextButton(s.actionQueueAll, onClick = {
                         onRequeueWords(selectedIds)
                         selectedIds = emptySet()
                         selectionMode = false
                     })
                     Spacer(Modifier.weight(1f))
-                    VbButton("Şimdi çalış", primary = true, onClick = {
+                    VbButton(s.actionStudyNow, primary = true, onClick = {
                         val ids = selectedIds
                         selectedIds = emptySet()
                         selectionMode = false
@@ -469,7 +469,7 @@ fun LibraryScreen(
                     })
                     Box {
                         IconButton(onClick = { bulkMenuOpen = true }, modifier = Modifier.size(34.dp)) {
-                            Icon(VbIcons.MoreHoriz, contentDescription = "Diğer", tint = c.text)
+                            Icon(VbIcons.MoreHoriz, contentDescription = s.actionMore, tint = c.text)
                         }
                         DropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
                             DropdownMenuItem(text = { Text("Etiket ekle") }, onClick = {
@@ -477,7 +477,7 @@ fun LibraryScreen(
                                 tagInput = ""
                                 tagDialogOpen = true
                             })
-                            DropdownMenuItem(text = { Text("Paket oluştur") }, onClick = {
+                            DropdownMenuItem(text = { Text(s.actionCreatePack) }, onClick = {
                                 bulkMenuOpen = false
                                 val ids = selectedIds
                                 selectedIds = emptySet()
@@ -533,11 +533,11 @@ fun LibraryScreen(
                     }
                     Box {
                         IconButton(onClick = { detailMenuOpen = true }) {
-                            Icon(VbIcons.MoreHoriz, contentDescription = "Diğer", tint = c.dim)
+                            Icon(VbIcons.MoreHoriz, contentDescription = SnapTheme.strings.actionMore, tint = c.dim)
                         }
                         DropdownMenu(expanded = detailMenuOpen, onDismissRequest = { detailMenuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text(if (st == WordStatus.PAUSED) "Sıraya al" else "Tekrarda sorma") },
+                                text = { Text(if (st == WordStatus.PAUSED) SnapTheme.strings.actionQueueAll else SnapTheme.strings.actionDontReview) },
                                 onClick = {
                                     detailMenuOpen = false
                                     detailWord = null
@@ -545,7 +545,7 @@ fun LibraryScreen(
                                     else onPauseWords(setOf(entry.id))
                                 }
                             )
-                            DropdownMenuItem(text = { Text("Düzenle") }, onClick = {
+                            DropdownMenuItem(text = { Text(SnapTheme.strings.actionEdit) }, onClick = {
                                 detailMenuOpen = false
                                 detailWord = null
                                 onEditWord(entry)
@@ -607,15 +607,15 @@ fun LibraryScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (st != WordStatus.QUEUED) {
-                        VbButton("Sıraya al", primary = false, onClick = {
+                        VbButton(SnapTheme.strings.actionQueueAll, primary = false, onClick = {
                             detailWord = null
                             onRequeueWords(setOf(entry.id))
                         })
                     } else {
-                        Text("Sırada", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                        Text(SnapTheme.strings.statusQueued, style = MaterialTheme.typography.labelLarge, color = c.dim)
                     }
                     if (st != WordStatus.LEARNED) {
-                        VbButton("Öğrendim", primary = false, onClick = {
+                        VbButton(SnapTheme.strings.actionLearnedMark, primary = false, onClick = {
                             detailWord = null
                             onMarkLearnedWords(setOf(entry.id))
                         })
@@ -632,7 +632,7 @@ fun LibraryScreen(
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp)
             ) {
-                Text("Sıralama", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 8.dp))
+                Text(s.libSortTitle, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 8.dp))
                 SortMode.entries.forEach { mode ->
                     Row(
                         modifier = Modifier
@@ -700,7 +700,7 @@ fun LibraryScreen(
                 selectionMode = false
             }
         ) {
-            Text("Silme işlemi sonrasında Geri al ile geri yükleyebilirsin.", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+            Text(s.libDeleteUndoHint, style = MaterialTheme.typography.bodyMedium, color = c.dim)
         }
     }
 

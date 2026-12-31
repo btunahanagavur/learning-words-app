@@ -173,7 +173,8 @@ class SnapWordDatabaseMigrationTest {
                 SnapWordDatabase.MIGRATION_1_2,
                 SnapWordDatabase.MIGRATION_2_3,
                 SnapWordDatabase.MIGRATION_3_4,
-                SnapWordDatabase.MIGRATION_4_5
+                SnapWordDatabase.MIGRATION_4_5,
+                SnapWordDatabase.MIGRATION_5_6
             )
             .allowMainThreadQueries()
             .build()
@@ -255,7 +256,8 @@ class SnapWordDatabaseMigrationTest {
                 SnapWordDatabase.MIGRATION_1_2,
                 SnapWordDatabase.MIGRATION_2_3,
                 SnapWordDatabase.MIGRATION_3_4,
-                SnapWordDatabase.MIGRATION_4_5
+                SnapWordDatabase.MIGRATION_4_5,
+                SnapWordDatabase.MIGRATION_5_6
             )
             .allowMainThreadQueries()
             .build()
@@ -419,7 +421,7 @@ class SnapWordDatabaseMigrationTest {
             val hit = dict.lookup(probe)
             assertTrue("Expected offline hit for '$probe'", hit != null && hit.turkish.isNotBlank())
         }
-        assertEquals("2026.12.4", dict.getMeta().version)
+        assertEquals("2026.12.5", dict.getMeta().version)
         assertEquals("cat", dict.lookup("cats")?.word)
         assertEquals("eat", dict.lookup("ate")?.word)
         assertTrue(dict.lookup("mild")!!.turkish.contains("hafif"))
@@ -536,7 +538,8 @@ class SnapWordDatabaseMigrationTest {
                 SnapWordDatabase.MIGRATION_1_2,
                 SnapWordDatabase.MIGRATION_2_3,
                 SnapWordDatabase.MIGRATION_3_4,
-                SnapWordDatabase.MIGRATION_4_5
+                SnapWordDatabase.MIGRATION_4_5,
+                SnapWordDatabase.MIGRATION_5_6
             )
             .allowMainThreadQueries()
             .build()
@@ -570,6 +573,45 @@ class SnapWordDatabaseMigrationTest {
             assertEquals(listOf("missingword"), migrated.wordDao().observeMissingLookupWords().first())
             migrated.wordDao().clearMissingLookupWords("missingword")
             assertTrue(migrated.wordDao().observeMissingLookupWords().first().isEmpty())
+        } finally {
+            migrated.close()
+            ctx.deleteDatabase(dbName)
+        }
+    }
+
+    @Test
+    fun migration5To6AddsDailyNewAndPackSyncMarks() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val dbName = "migration-5-to-6-${UUID.randomUUID()}.db"
+        createDatabaseFromExportedSchema(dbName, 5) { db ->
+            db.insert(
+                "packs",
+                SQLiteDatabase.CONFLICT_ABORT,
+                ContentValues().apply {
+                    put("id", 1L)
+                    put("name", "YDS")
+                    put("src_lang", "en")
+                    put("dst_lang", "tr")
+                    put("created_at", 1000L)
+                    put("exam_day", 0L)
+                    put("exam_start_day", 0L)
+                    put("class_id", "")
+                    put("uid", "abc123def4567890")
+                }
+            )
+        }
+        val migrated = Room.databaseBuilder(ctx, SnapWordDatabase::class.java, dbName)
+            .addMigrations(SnapWordDatabase.MIGRATION_5_6)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val pack = migrated.packDao().getPackById(1L)!!
+            assertEquals(0, pack.dailyNew)
+            migrated.packDao().updatePackDailyNew(1L, 15)
+            assertEquals(15, migrated.packDao().getPackById(1L)!!.dailyNew)
+            val mark = com.snapword.app.data.local.PackSyncMarkEntity("p|abc123def4567890", 2000L, 0L)
+            migrated.packDao().putSyncMarks(listOf(mark))
+            assertEquals(listOf(mark), migrated.packDao().getSyncMarksOnce())
         } finally {
             migrated.close()
             ctx.deleteDatabase(dbName)

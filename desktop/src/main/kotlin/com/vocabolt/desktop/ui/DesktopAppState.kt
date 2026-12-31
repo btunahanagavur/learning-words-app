@@ -13,6 +13,7 @@ import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.QueuedMixedWord
 import com.snapword.app.data.repository.TranslationPipeline
 import com.snapword.app.data.repository.WordRepository
+import com.snapword.app.domain.CopiedText
 import com.snapword.app.domain.MixedWord
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.SensitiveText
@@ -103,7 +104,8 @@ class DesktopAppState(
     val repository = WordRepository(
         store = store,
         txRunner = store,
-        extraStreakDaysFlow = store.observePackReviewDays()
+        packDailyFlow = store.observePackDailyStats(),
+        packReviews = store::getAllPackReviewsOnce
     )
     val speaker = DesktopSpeaker(
         speechRateProvider = { prefs.settings.value.speechRate },
@@ -143,6 +145,34 @@ class DesktopAppState(
     val selectionCapturer = WindowsSelectionCapturer(
         WindowsSelectionCapturer.defaultBridge { hotkeyManager.windowHandle() }
     )
+
+    /** Seçimin yanında gösterilen şimşeğin yeri. null ise görünmez. */
+    var selectionBoltAt by mutableStateOf<java.awt.Point?>(null)
+
+    private val selectionWatcher = com.vocabolt.desktop.platform.SelectionBoltWatcher(
+        onSelected = { _, _ ->
+            // Yer AWT biriminde alınır, ekran ölçeklemesinde kaymaz. Kendi pencerelerimizde gösterilmez.
+            val (x, y) = PopupPositioner.currentOrigin(widthDp = 34, heightDp = 34)
+            scope.launch(Dispatchers.Swing) {
+                val ownWindow = java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow != null
+                if (!ownWindow && !popupVisible && prefs.settings.value.selectionBoltEnabled) selectionBoltAt = java.awt.Point(x, y)
+            }
+        },
+        onPressed = { _, _ ->
+            val p = runCatching { java.awt.MouseInfo.getPointerInfo()?.location }.getOrNull()
+            scope.launch(Dispatchers.Swing) {
+                val at = selectionBoltAt
+                if (at != null && (p == null || !java.awt.Rectangle(at.x, at.y, 34, 34).contains(p))) selectionBoltAt = null
+            }
+        }
+    )
+
+    fun updateSelectionBolt(enabled: Boolean) {
+        if (enabled) selectionWatcher.start() else {
+            selectionWatcher.stop()
+            selectionBoltAt = null
+        }
+    }
 
     // PDF satır sonunda bölünen tireli kelimelerin yalnızca bu seçimdeki eşlemesi (ör. wellknown -> well-known)
     private val lastHyphenAlternatives = AtomicReference<Map<String, String>>(emptyMap())
@@ -442,6 +472,34 @@ class DesktopAppState(
         popupToast = null
         lastHyphenAlternatives.set(emptyMap())
         lookupController.openManualSearch(null)
+        popupVisible = true
+    }
+
+    fun openQuickLookupFromClipboard() {
+        val raw = runCatching {
+            val cb = java.awt.Toolkit.getDefaultToolkit().systemClipboard
+            if (cb.isDataFlavorAvailable(java.awt.datatransfer.DataFlavor.stringFlavor)) {
+                cb.getData(java.awt.datatransfer.DataFlavor.stringFlavor) as? String
+            } else null
+        }.getOrNull()?.trim().orEmpty()
+        if (raw.isEmpty()) {
+            openQuickLookupManual()
+            return
+        }
+        val cleaned = CopiedText.clean(raw).take(LookupController.MAX_INPUT_CHARS)
+        if (cleaned.isBlank()) {
+            openQuickLookupManual()
+            return
+        }
+        val origin = PopupPositioner.currentOrigin(
+            widthDp = popupSize.width.value.toInt(),
+            heightDp = popupSize.height.value.toInt()
+        )
+        popupOrigin = origin
+        popupOpenedAtMs = System.currentTimeMillis()
+        popupToast = null
+        lastHyphenAlternatives.set(CopiedText.hyphenAlternatives(raw))
+        lookupController.startWithText(cleaned)
         popupVisible = true
     }
 
@@ -753,6 +811,7 @@ class DesktopAppState(
             }
         }
         lookupController.dispose()
+        selectionWatcher.stop()
         hotkeyManager.stop()
         enrichScheduler.stop()
         backupService.stop()

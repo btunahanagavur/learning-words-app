@@ -68,16 +68,15 @@ private data class StatsLists(
 )
 
 private data class StatsReviews(
-    val daily: List<DailyReviewStat>,
-    val creationDays: List<String>,
-    val extraStreakDays: List<String>
+    val daily: List<DailyReviewStat>
 )
 
 class WordRepository(
     private val store: WordStore,
     private val txRunner: TransactionRunner = DirectTransactionRunner,
     private val onWidgetRefresh: () -> Unit = {},
-    private val extraStreakDaysFlow: Flow<List<String>> = flowOf(emptyList())
+    private val packDailyFlow: Flow<List<DailyReviewStat>> = flowOf(emptyList()),
+    private val packReviews: suspend () -> List<com.snapword.app.domain.PackReview> = { emptyList() }
 ) : StudySource {
     fun observeAllWords(): Flow<List<WordEntry>> = store.observeAllWords()
 
@@ -164,10 +163,9 @@ class WordRepository(
 
         val reviewsFlow = combine(
             store.observeDailyReviewStats(),
-            store.observeWordCreationDays(),
-            extraStreakDaysFlow
-        ) { daily, creationDays, extraStreakDays ->
-            StatsReviews(daily = daily, creationDays = creationDays, extraStreakDays = extraStreakDays)
+            packDailyFlow
+        ) { daily, packDaily ->
+            StatsReviews(daily = mergeDailyStats(daily, packDaily))
         }
 
         return combine(countsFlow, listsFlow, reviewsFlow) { counts, lists, reviews ->
@@ -192,7 +190,8 @@ class WordRepository(
     ): Pair<com.snapword.app.domain.LearnerFacts, List<com.snapword.app.domain.BadgeState>> = withContext(ioDispatcher) {
         val words = store.getAllWordsOnce()
         val reviews = store.getAllReviewsOnce()
-        val days = WordAnalyticsHelper.parseDayTotals(store.observeDailyReviewStats().first())
+        val mergedDaily = mergeDailyStats(store.observeDailyReviewStats().first(), packDailyFlow.first())
+        val days = WordAnalyticsHelper.parseDayTotals(mergedDaily)
         val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
         val wordNames = words.map { it.word }
         val fields = fieldLookup(wordNames)
@@ -270,9 +269,16 @@ class WordRepository(
     suspend fun findByWord(word: String): WordEntry? =
         store.findByWordLower(SearchFold.normalizeKey(word))
 
-    /** Defterde tam eşleşme yoksa WordForms kök adaylarıyla (ör. involves -> involve, cell membranes -> cell membrane) arar. */
-    suspend fun findByWordOrForm(word: String): WordEntry? {
+    /**
+     * Defterde sırayla arar: tam eşleşme, sözlüğün çözdüğü kelime, yalnızca sözlük bir şey bulamazsa kök tahmini.
+     * Sözlüğe sorulmazsa defterdeki "let", "letter" aramasının önüne geçer.
+     */
+    suspend fun findByWordOrForm(
+        word: String,
+        dictionaryWord: suspend (String) -> String? = { null }
+    ): WordEntry? {
         findByWord(word)?.let { return it }
+        dictionaryWord(word)?.let { return findByWord(it) }
         for (candidate in WordForms.candidates(word)) {
             store.findByWordLower(SearchFold.normalizeKey(candidate))?.let { return it }
         }
@@ -564,6 +570,12 @@ class WordRepository(
                 now = now
             )
             store.updateWord(merged)
+            val oldKey = SearchFold.normalizeKey(current.word)
+            if (oldKey != key) {
+                // Yazımı düzeltilen kelimenin eski hâli eşitlemede geri gelmesin
+                store.recordDeletedWord(oldKey, now)
+                store.removeDeletedWord(key)
+            }
             store.clearMissingLookupWords(key)
             true
         }
@@ -1120,7 +1132,10 @@ class WordRepository(
 
     suspend fun computeBestStudyHour(now: Long = nowMillis()): com.snapword.app.domain.study.BestHourReport =
         withContext(ioDispatcher) {
-            com.snapword.app.domain.study.BestStudyHour.compute(store.getAllReviewsOnce(), now)
+            val fromPacks = packReviews().map {
+                ReviewRecord(wordId = it.packWordId, reviewedAt = it.reviewedAt, correct = it.correct)
+            }
+            com.snapword.app.domain.study.BestStudyHour.compute(store.getAllReviewsOnce() + fromPacks, now)
         }
 
     suspend fun exportSyncData(): com.snapword.app.domain.sync.LocalWordSyncData = withContext(ioDispatcher) {
@@ -1165,12 +1180,16 @@ class WordRepository(
                 val srsPart = syncWord.parts[com.snapword.app.domain.sync.SyncPayload.PART_SRS]
                 val srs = srsPart?.let { com.snapword.app.domain.sync.SyncPayload.decodeWordSrs(it.json) }
                 val ctr = mergedCounters[key]
+                // Eşitleme sürerken bu cihazda yapılan daha yeni değişiklik ezilmesin
+                val keepContent = existing != null && existing.contentAt > contentPart.at
+                val keepPersonal = existing != null && existing.personalAt > (personalPart?.at ?: 0L)
+                val keepSrs = existing != null && existing.srsAt > (srsPart?.at ?: 0L)
                 val contentAt = contentPart.at
                 val personalAt = personalPart?.at ?: 0L
                 val srsAt = srsPart?.at ?: 0L
                 val updatedAt = maxOf(contentAt, personalAt, srsAt)
 
-                val entry = WordEntry(
+                val incoming = WordEntry(
                     id = existing?.id ?: 0L,
                     word = content.word.trim().ifEmpty { existing?.word ?: rawKey },
                     phonetic = content.phonetic,
@@ -1201,6 +1220,8 @@ class WordRepository(
                     personalAt = personalAt,
                     srsAt = srsAt
                 )
+                val entry = if (existing == null) incoming else incoming.keepNewerParts(existing, keepContent, keepPersonal, keepSrs)
+                if (entry == existing) continue // Değişmeyen satırı yeniden yazma
                 if (existing == null) {
                     val newId = store.insertWord(entry)
                     existingByKey[key] = entry.copy(id = newId)
@@ -1261,6 +1282,27 @@ class WordRepository(
     }
 
     companion object {
+        /** Defter ve paket cevaplarını gün gün toplar. */
+        internal fun mergeDailyStats(a: List<DailyReviewStat>, b: List<DailyReviewStat>): List<DailyReviewStat> =
+            if (b.isEmpty()) a else (a + b).groupBy { it.day }
+                .map { (day, rows) -> DailyReviewStat(day, rows.sumOf { it.total }, rows.sumOf { it.correct }) }
+                .sortedByDescending { it.day }
+
+        private fun WordEntry.keepNewerParts(local: WordEntry, content: Boolean, personal: Boolean, srs: Boolean): WordEntry {
+            var out = this
+            if (content) out = out.copy(
+                word = local.word, phonetic = local.phonetic, partOfSpeech = local.partOfSpeech, turkish = local.turkish,
+                exampleEn = local.exampleEn, exampleTr = local.exampleTr, synonyms = local.synonyms, antonyms = local.antonyms,
+                level = local.level, contextSentence = local.contextSentence, enrichState = local.enrichState, contentAt = local.contentAt
+            )
+            if (personal) out = out.copy(note = local.note, tags = local.tags, personalAt = local.personalAt)
+            if (srs) out = out.copy(
+                learned = local.learned, suspended = local.suspended, srsInterval = local.srsInterval, srsEase = local.srsEase,
+                srsReps = local.srsReps, dueAt = local.dueAt, lastReviewedAt = local.lastReviewedAt, srsAt = local.srsAt
+            )
+            return out
+        }
+
         /**
          * v5 domain bazlı zaman damgalarını tek noktadan günceller:
          * `content`: kelime/anlam/örnek/okunuş/tür/seviye/eş-zıt anlam/bağlam

@@ -130,7 +130,7 @@ internal fun PackDetailView(
             onShowMessage(msg)
             true
         } else {
-            onShowMessage("Geçersiz veya bu sınıfa ait olmayan sonuç QR'ı.")
+            onShowMessage(s.packsQrInvalidResult)
             false
         }
     }
@@ -140,7 +140,7 @@ internal fun PackDetailView(
         scope.launch {
             val decoded = withContext(Dispatchers.IO) { AndroidQrScanner.decodeQrFromUri(context, uri) }
             if (decoded != null) saveResultText(decoded)
-            else onShowMessage("Resimde geçerli bir QR kodu bulunamadı.")
+            else onShowMessage(s.packsQrNotFound)
         }
     }
 
@@ -176,7 +176,7 @@ internal fun PackDetailView(
             )
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(VbIcons.MoreHoriz, contentDescription = "Menü", tint = c.text)
+                    Icon(VbIcons.MoreHoriz, contentDescription = s.actionMenu, tint = c.text)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(text = { Text(if (plan == null) s.examSetDate else s.examChangeDate) }, onClick = {
@@ -198,12 +198,12 @@ internal fun PackDetailView(
                         DropdownMenuItem(text = { Text(s.classMakeClassPack) }, onClick = {
                             menuOpen = false
                             if (words.size > ClassQr.MAX_WORDS || words.isEmpty()) {
-                                onShowMessage(if (words.isEmpty()) "Pakette henüz kelime yok." else s.classTooManyWords)
+                                onShowMessage(if (words.isEmpty()) s.packsDetailEmpty else s.classTooManyWords)
                             } else {
                                 scope.launch {
                                     runCatching { packRepository.enableClassModeOnPack(summary.pack.id) }
                                         .onSuccess { packQrIndex = 0; packQrDialogOpen = true }
-                                        .onFailure { onShowMessage(it.message ?: "Sınıf paketi oluşturulamadı.") }
+                                        .onFailure { onShowMessage(it.message ?: s.packsClassCreateErr) }
                                 }
                             }
                         })
@@ -271,7 +271,7 @@ internal fun PackDetailView(
                 }
                 if (teacherMode) {
                     Text(
-                        "${s.classReportTitle}: ${report.students} öğrenci · ortalama %${report.averagePercent}",
+                        s.packsClassReportLine.replace("{title}", s.classReportTitle).replace("{students}", report.students.toString()).replace("{avg}", report.averagePercent.toString()),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = c.text
                     )
@@ -298,7 +298,7 @@ internal fun PackDetailView(
                                         )
                                     }
                                     packRepository.createPackWithPreview("${summary.pack.name} — Zor kelimeler", items)
-                                    onShowMessage("Zor kelimelerden yeni paket oluşturuldu (${items.size}).")
+                                    onShowMessage(s.packsHardPackCreated.replace("{count}", items.size.toString()))
                                 }
                             }
                         })
@@ -350,7 +350,7 @@ internal fun PackDetailView(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "${summary.studiedCount}/${summary.totalCount} çalışıldı · ${summary.learnedCount} öğrenildi (%${(masteryProgress * 100).toInt()})",
+                        s.packsDetailSummary.replace("{studied}", summary.studiedCount.toString()).replace("{total}", summary.totalCount.toString()).replace("{learned}", summary.learnedCount.toString()) + " (%${(masteryProgress * 100).toInt()})",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim,
                         modifier = Modifier.weight(1f)
@@ -376,7 +376,7 @@ internal fun PackDetailView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "${summary.studiedCount}/${summary.totalCount} çalışıldı · ${summary.learnedCount} öğrenildi",
+                    s.packsDetailSummary.replace("{studied}", summary.studiedCount.toString()).replace("{total}", summary.totalCount.toString()).replace("{learned}", summary.learnedCount.toString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.dim
                 )
@@ -410,7 +410,7 @@ internal fun PackDetailView(
                 VbButton(
                     text = s.packsStudyAll,
                     primary = !hasDueOrNew,
-                    onClick = { onStartStudy(true, 0) }
+                    onClick = { onStartStudy(true, DailySessionController.WHOLE_PACK) }
                 )
             }
             if (words.size >= PackExamEngine.MIN_WORDS) {
@@ -445,7 +445,7 @@ internal fun PackDetailView(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("${selectedIds.size} seçili", color = c.text, style = MaterialTheme.typography.labelLarge)
+                Text(s.packsSelectedCount.replace("{count}", selectedIds.size.toString()), color = c.text, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.weight(1f))
                 VbButton(s.actionAddToNotebook, primary = true, onClick = {
                     val picked = words.filter { it.id in selectedIds }
@@ -488,7 +488,7 @@ internal fun PackDetailView(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(pw.word, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = c.text)
                             Text(
-                                pw.meaning.ifBlank { "Anlam yok" },
+                                pw.meaning.ifBlank { s.packsMissingMeaning },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (pw.meaning.isNotBlank()) c.dim else c.bad,
                                 maxLines = 1,

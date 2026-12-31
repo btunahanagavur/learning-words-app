@@ -160,9 +160,15 @@ class TranslationPipeline(
         var initialUpsert: UpsertResult? = null
         var baselineSource: LookupSource = LookupSource.OFFLINE_DICT
         var baselineTrLink: TrLink? = null
+        var offlineHitCache: DictHit? = null
+        var offlineHitChecked = false
 
         if (!forceRefresh) {
-            val saved = repository.findByWordOrForm(clean)
+            val saved = repository.findByWordOrForm(clean) { q ->
+                offlineHitCache = offlineLookup(q)
+                offlineHitChecked = true
+                offlineHitCache?.takeUnless { it.viaTurkish }?.word
+            }
             if (saved != null) {
                 val now = clock()
                 val lastSeenAt = repository.getLastSeenAt(saved)
@@ -218,7 +224,7 @@ class TranslationPipeline(
         val effectiveAutoSave = autoSave && !skipAutoSave
 
         if (baselineEntry == null) {
-            val offlineHit = if (!forceRefresh) offlineLookup(clean) else null
+            val offlineHit = if (forceRefresh) null else if (offlineHitChecked) offlineHitCache else offlineLookup(clean)
             if (offlineHit?.viaTurkish == true) {
                 val candidates = turkishCandidates(clean)
                 if (candidates.size > 1) {

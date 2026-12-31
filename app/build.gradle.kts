@@ -11,13 +11,22 @@ android {
     compileSdk = 35
 
     val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+    val refType = System.getenv("GITHUB_REF_TYPE")
+    val refName = System.getenv("GITHUB_REF_NAME").orEmpty()
+    val tagVersion = if (refType == "tag") {
+        when {
+            refName.startsWith("android-dev-v") -> refName.removePrefix("android-dev-v")
+            refName.startsWith("android-v") -> refName.removePrefix("android-v")
+            else -> ""
+        }.trim().takeIf { it.isNotEmpty() }
+    } else null
 
     defaultConfig {
         applicationId = "com.vocabolt.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 5300 + runNumber
-        versionName = if (runNumber > 0) "5.3.$runNumber" else "5.3.1"
+        versionName = tagVersion ?: if (runNumber > 0) "5.3.$runNumber" else "5.3.1"
         val aiProxyUrl = (System.getenv("VOCABOLT_AI_PROXY_URL") ?: "").replace("\\", "").replace("\"", "")
         val aiProxyWebClientId = (System.getenv("VOCABOLT_AI_PROXY_WEB_CLIENT_ID") ?: "").replace("\\", "").replace("\"", "")
         buildConfigField("String", "AI_PROXY_URL", "\"$aiProxyUrl\"")

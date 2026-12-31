@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -16,7 +17,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -75,6 +75,7 @@ import com.snapword.app.domain.Speaker
 import com.snapword.app.domain.WordEntry
 import com.snapword.app.domain.WordFormat
 import com.snapword.app.ui.MainActivity
+import com.snapword.app.ui.components.boltReveal
 import com.snapword.app.ui.components.CefrBadge
 import com.snapword.app.ui.components.PillBadge
 import com.snapword.app.ui.components.TactileButton
@@ -284,12 +285,13 @@ private fun PopupSheetContent(
     ) {
         AnimatedVisibility(
             visible = visible,
-            enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn()
+            enter = EnterTransition.None
         ) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 640.dp)
+                    .boltReveal(Unit)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,

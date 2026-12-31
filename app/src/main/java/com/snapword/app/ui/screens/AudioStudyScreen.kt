@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.repository.PackRepository
@@ -97,6 +98,13 @@ fun AudioStudyScreen(
         onDispose { controller.stop() }
     }
 
+    // Arka plan servisi yok; ekran kapanınca Android sesi keser. Çalarken ekranı açık tut.
+    val view = LocalView.current
+    DisposableEffect(state.active) {
+        view.keepScreenOn = state.active
+        onDispose { view.keepScreenOn = false }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -105,7 +113,7 @@ fun AudioStudyScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            VbTextButton("← Geri", onClick = {
+            VbTextButton(s.actionBackArrow, onClick = {
                 controller.stop()
                 onBack()
             })
@@ -116,10 +124,10 @@ fun AudioStudyScreen(
 
         if (!state.active) {
             SnapCard(contentPadding = PaddingValues(18.dp)) {
-                Text("Kaynak", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                Text(s.audioSource, style = MaterialTheme.typography.labelLarge, color = c.dim)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VbChoicePill("Defterim", selected = selectedPackId == null, onClick = { selectedPackId = null })
+                    VbChoicePill(s.audioNotebook, selected = selectedPackId == null, onClick = { selectedPackId = null })
                     packs.filter { it.totalCount > 0 }.forEach { ps ->
                         VbChoicePill(
                             text = "${ps.pack.name} (${ps.totalCount})",
@@ -129,28 +137,28 @@ fun AudioStudyScreen(
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text("Süre", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                Text(s.audioDuration, style = MaterialTheme.typography.labelLarge, color = c.dim)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(3, 5, 10).forEach { m ->
-                        VbChoicePill("$m dk", selected = durationMin == m, onClick = { durationMin = m })
+                        VbChoicePill(s.audioMinShort.replace("{min}", m.toString()), selected = durationMin == m, onClick = { durationMin = m })
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text("Düşünme beklemesi", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                Text(s.audioThinkPause, style = MaterialTheme.typography.labelLarge, color = c.dim)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(2, 3, 5).forEach { sec ->
-                        VbChoicePill("$sec sn", selected = pauseSec == sec, onClick = { pauseSec = sec })
+                        VbChoicePill("$sec ${s.unitSec}", selected = pauseSec == sec, onClick = { pauseSec = sec })
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Kelimeyi iki kez oku", color = c.text, modifier = Modifier.weight(1f))
+                    Text(s.audioRepeatWord, color = c.text, modifier = Modifier.weight(1f))
                     Switch(checked = repeatWord, onCheckedChange = { repeatWord = it })
                 }
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Varsa örnek cümleyi oku", color = c.text, modifier = Modifier.weight(1f))
+                    Text(s.audioIncludeExample, color = c.text, modifier = Modifier.weight(1f))
                     Switch(checked = includeExample, onCheckedChange = { includeExample = it })
                 }
                 state.error?.let { err ->
@@ -173,9 +181,9 @@ fun AudioStudyScreen(
                             )
                             val pid = selectedPackId
                             val (label, cards) = if (pid == null) {
-                                "Defterim" to AudioStudyPlanner.selectFromWords(repository.getAllWordsOnce(), nowMillis())
+                                s.audioNotebook to AudioStudyPlanner.selectFromWords(repository.getAllWordsOnce(), nowMillis())
                             } else {
-                                val name = packs.firstOrNull { it.pack.id == pid }?.pack?.name ?: "Paket"
+                                val name = packs.firstOrNull { it.pack.id == pid }?.pack?.name ?: s.audioPackFallback
                                 name to AudioStudyPlanner.selectFromPack(packRepository.getPackWordsOnce(pid))
                             }
                             controller.start(cards, cfg, label)
@@ -187,13 +195,13 @@ fun AudioStudyScreen(
             SnapCard(contentPadding = PaddingValues(24.dp)) {
                 Text(s.audioFinished, style = MaterialTheme.typography.headlineSmall, color = c.text)
                 Spacer(Modifier.height(6.dp))
-                Text("${state.completedCards} kart dinlendi · ${state.sourceLabel}", color = c.dim)
+                Text(s.audioFinishedSub.replace("{count}", state.completedCards.toString()).replace("{label}", state.sourceLabel), color = c.dim)
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    VbButton("Yeniden başlat", primary = true, onClick = {
+                    VbButton(s.actionRestart, primary = true, onClick = {
                         controller.start(state.cards, state.config, state.sourceLabel)
                     })
-                    VbTextButton("Geri dön", onClick = {
+                    VbTextButton(s.actionGoBack, onClick = {
                         controller.stop()
                         onBack()
                     })
@@ -212,12 +220,12 @@ fun AudioStudyScreen(
                 AudioPhase.SPEAKING_EXAMPLE
             )
             val phaseLabel = when (state.phase) {
-                AudioPhase.SPEAKING_WORD -> "İngilizce okunuyor"
-                AudioPhase.THINKING -> "Düşün… ${state.thinkCountdownSec} sn"
-                AudioPhase.SPEAKING_MEANING -> "Anlam okunuyor"
-                AudioPhase.SPEAKING_EXAMPLE -> "Örnek cümle"
-                AudioPhase.BETWEEN_CARDS -> "Sonraki kart…"
-                AudioPhase.PAUSED -> "Duraklatıldı"
+                AudioPhase.SPEAKING_WORD -> s.audioPhaseWord
+                AudioPhase.THINKING -> s.audioPhaseThink.replace("{sec}", state.thinkCountdownSec.toString())
+                AudioPhase.SPEAKING_MEANING -> s.audioPhaseMeaning
+                AudioPhase.SPEAKING_EXAMPLE -> s.audioPhaseExample
+                AudioPhase.BETWEEN_CARDS -> s.audioPhaseNext
+                AudioPhase.PAUSED -> s.audioPhasePaused
                 else -> ""
             }
             SnapCard(contentPadding = PaddingValues(22.dp)) {
@@ -225,7 +233,7 @@ fun AudioStudyScreen(
                     Text(phaseLabel, style = MaterialTheme.typography.labelLarge, color = c.accentText)
                     Spacer(Modifier.weight(1f))
                     Text(
-                        "${remMin.toString().padStart(2, '0')}:${remSec.toString().padStart(2, '0')} · ${state.completedCards} kart",
+                        s.audioCardsCount.replace("{time}", "${remMin.toString().padStart(2, '0')}:${remSec.toString().padStart(2, '0')}").replace("{count}", state.completedCards.toString()),
                         style = MaterialTheme.typography.labelMedium,
                         color = c.dim
                     )
@@ -279,15 +287,15 @@ fun AudioStudyScreen(
                 }
                 Spacer(Modifier.height(20.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VbTextButton("← Önceki", onClick = { controller.previous() })
+                    VbTextButton(s.actionPreviousArrow, onClick = { controller.previous() })
                     VbButton(
                         text = if (state.phase == AudioPhase.PAUSED) s.audioResume else s.audioPause,
                         primary = true,
                         onClick = { if (state.phase == AudioPhase.PAUSED) controller.resume() else controller.pause() }
                     )
-                    VbTextButton("Tekrar", onClick = { controller.replayCurrent() })
-                    VbTextButton("Sonraki →", onClick = { controller.skipNext() })
-                    VbTextButton("Durdur", onClick = { controller.stop() })
+                    VbTextButton(s.actionRepeat, onClick = { controller.replayCurrent() })
+                    VbTextButton(s.actionNextArrow, onClick = { controller.skipNext() })
+                    VbTextButton(s.actionStop, onClick = { controller.stop() })
                 }
             }
         }

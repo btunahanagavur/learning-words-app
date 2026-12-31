@@ -285,7 +285,7 @@ fun FlashcardScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(VbIcons.Close, contentDescription = "Kapat")
+                Icon(VbIcons.Close, contentDescription = SnapTheme.strings.actionClose)
             }
             val progress = if (state.deck.isEmpty()) 1f
             else (state.index.toFloat() / state.deck.size.toFloat()).coerceIn(0f, 1f)
@@ -306,7 +306,7 @@ fun FlashcardScreen(
                 onClick = viewModel::undo,
                 enabled = state.undoStack.isNotEmpty()
             ) {
-                Icon(VbIcons.Undo, contentDescription = "Son kartı geri al")
+                Icon(VbIcons.Undo, contentDescription = SnapTheme.strings.cardsUndoLast)
             }
         }
 
@@ -338,7 +338,7 @@ fun FlashcardScreen(
 
         if (state.loading) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text("Kartlar hazırlanıyor...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(SnapTheme.strings.cardsPreparing, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else if (state.done || card == null) {
             Box(
@@ -352,7 +352,7 @@ fun FlashcardScreen(
                     contentPadding = PaddingValues(24.dp)
                 ) {
                     Text(
-                        text = if (state.totalInitial == 0) "Henüz kelime yok" else "Oturum tamamlandı!",
+                        text = if (state.totalInitial == 0) SnapTheme.strings.cardsEmpty else SnapTheme.strings.cardsDone,
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
@@ -361,9 +361,9 @@ fun FlashcardScreen(
                     val acc = if (state.reviewedCount > 0) (state.correctCount * 100 / state.reviewedCount) else 0
                     Text(
                         text = if (state.reviewedCount > 0) {
-                            "${state.reviewedCount} kart çalıştın • %$acc doğruluk"
+                            SnapTheme.strings.cardsDoneSub.replace("{count}", state.reviewedCount.toString()).replace("{acc}", acc.toString())
                         } else {
-                            "Tekrar bekleyen kelime kalmadı. İstersen serbest pratik modunda devam edebilirsin."
+                            SnapTheme.strings.cardsNoneDue
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -380,7 +380,7 @@ fun FlashcardScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                        Text("Ana Sayfaya Dön")
+                        Text(SnapTheme.strings.cardsBackHome)
                     }
                 }
             }
@@ -448,7 +448,7 @@ fun FlashcardScreen(
                                 }
                             }
                             Text(
-                                text = "Çevirmek için karta dokun",
+                                text = SnapTheme.strings.cardsTapFlip,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
@@ -504,7 +504,7 @@ fun FlashcardScreen(
                                 if (card.contextSentence.isNotBlank()) {
                                     Spacer(Modifier.height(10.dp))
                                     Text(
-                                        text = "Bağlam: \"${card.contextSentence}\"",
+                                        text = SnapTheme.strings.cardsContextPrefix.replace("{text}", card.contextSentence),
                                         style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center
@@ -560,7 +560,7 @@ fun FlashcardScreen(
                     onClick = viewModel::flip,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Cevabı Göster")
+                    Text(SnapTheme.strings.sessionShowAnswer)
                 }
             } else {
                 Row(
@@ -577,14 +577,14 @@ fun FlashcardScreen(
                     )
                     GradeButton(
                         label = "Zor",
-                        preview = if (state.practiceMode) "Geç" else Srs.preview(card, Srs.Grade.HARD),
+                        preview = if (state.practiceMode) SnapTheme.strings.cardsPracticePass else Srs.preview(card, Srs.Grade.HARD),
                         bg = colors.streakOrange,
                         shadow = Color(0xFFB45309),
                         onClick = { viewModel.grade(Srs.Grade.HARD) },
                         modifier = Modifier.weight(1f)
                     )
                     GradeButton(
-                        label = "İyi",
+                        label = SnapTheme.strings.gradeGood,
                         preview = if (state.practiceMode) "Biliyorum" else Srs.preview(card, Srs.Grade.GOOD),
                         bg = MaterialTheme.colorScheme.primary,
                         shadow = if (colors.isDark) Color(0xFF3E359E) else Color(0xFF4536E0),
@@ -593,7 +593,7 @@ fun FlashcardScreen(
                     )
                     GradeButton(
                         label = "Kolay",
-                        preview = if (state.practiceMode) "Çok iyi" else Srs.preview(card, Srs.Grade.EASY),
+                        preview = if (state.practiceMode) SnapTheme.strings.cardsPracticeGreat else Srs.preview(card, Srs.Grade.EASY),
                         bg = colors.successGreen,
                         shadow = colors.successShadow,
                         onClick = { viewModel.grade(Srs.Grade.EASY) },

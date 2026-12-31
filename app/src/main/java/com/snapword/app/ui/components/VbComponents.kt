@@ -379,7 +379,7 @@ fun VbDialog(
     onDismiss: () -> Unit,
     confirmText: String? = null,
     onConfirm: (() -> Unit)? = null,
-    dismissText: String = "İptal",
+    dismissText: String = SnapTheme.strings.actionCancel,
     destructive: Boolean = false,
     content: @Composable () -> Unit
 ) {

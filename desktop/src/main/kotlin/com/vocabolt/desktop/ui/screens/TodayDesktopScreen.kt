@@ -84,6 +84,7 @@ import java.util.Locale
 @Composable
 fun TodayDesktopScreen(appState: DesktopAppState) {
     val settings by appState.prefs.settings.collectAsState()
+    val s = VocaTheme.strings
     val statsFlow = remember(settings.dailyGoal) { appState.repository.observeDashboardStats(settings.dailyGoal) }
     val statusCountsFlow = remember { appState.repository.observeStatusCounts() }
     val countsFlow = remember(settings.sessionSize, settings.dailyNewLimit) {
@@ -115,16 +116,18 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
             pausedUnseenCount = pausedUnseen,
             onRequeuePaused = {
                 appState.prefs.setPausedPromptHandled(true)
-                appState.launchAction("Kelimeler sıraya alınamadı.") {
+                appState.launchAction(s.homeRequeueError) {
                     val prev = appState.repository.requeuePausedUnseen()
                     if (prev.isNotEmpty()) {
-                        appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev))
-                        appState.showToast("${prev.size} kelime sıraya alındı.")
+                        val msg = s.homeRequeuedToast.replace("{count}", prev.size.toString())
+                        appState.showPendingUndo(BulkUndoAction.ReviewStates(msg, prev))
+                        appState.showToast(msg)
                     }
                 }
             },
             onDismissPausedPrompt = { appState.prefs.setPausedPromptHandled(true) },
             onStartSession = { appState.startDailySession() },
+            onPasteLookup = { appState.openQuickLookupFromClipboard() },
             onPickWords = { appState.openLibraryForSelection() },
             onOpenStory = { appState.storyActive = true },
             onOpenAudio = { appState.audioActive = true },
@@ -148,6 +151,7 @@ private fun DesktopHomePane(
     onRequeuePaused: () -> Unit,
     onDismissPausedPrompt: () -> Unit,
     onStartSession: () -> Unit,
+    onPasteLookup: () -> Unit,
     onPickWords: () -> Unit,
     onOpenStory: () -> Unit,
     onOpenAudio: () -> Unit,
@@ -157,6 +161,7 @@ private fun DesktopHomePane(
     onUndo: () -> Unit
 ) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     val focus = remember { FocusRequester() }
     LaunchedEffect(popupVisible) {
         if (!popupVisible) runCatching { focus.requestFocus() }
@@ -185,17 +190,17 @@ private fun DesktopHomePane(
         ) {
             if (showPausedPrompt) {
                 VbBanner(
-                    text = "$pausedUnseenCount kelime tekrarda sorulmuyor. Hepsi sıraya alınsın mı?",
+                    text = s.homePausedPrompt.replace("{count}", pausedUnseenCount.toString()),
                     dotColor = c.accent
                 ) {
-                    VbTextButton("Hayır", onClick = onDismissPausedPrompt)
-                    VbButton("Sıraya al", onClick = onRequeuePaused, primary = false)
+                    VbTextButton(s.actionNo, onClick = onDismissPausedPrompt)
+                    VbButton(s.actionQueueAll, onClick = onRequeuePaused, primary = false)
                 }
             }
 
             undoAction?.let { undo ->
                 VbBanner(text = undo.label, dotColor = c.ok) {
-                    VbTextButton("Geri al", onClick = onUndo, accent = true)
+                    VbTextButton(s.actionUndo, onClick = onUndo, accent = true)
                 }
             }
 
@@ -214,7 +219,7 @@ private fun DesktopHomePane(
                         color = c.text
                     )
                     Text(
-                        text = "kelime sırada",
+                        text = s.homeQueuedWords,
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
                         color = c.dim
                     )
@@ -222,13 +227,13 @@ private fun DesktopHomePane(
                     Text(
                         text = when {
                             counts.totalQueued == 0 && statusCounts.total == 0 ->
-                                "Defter boş. $hotkey ile kelime çevirdikçe burada görünür."
+                                s.homeEmptyDesktop.replace("{hotkey}", hotkey)
                             counts.totalQueued == 0 ->
-                                "Sırada kelime yok. Tüm tekrarlar tamamlandı."
+                                s.homeAllDone
                             counts.total < counts.totalQueued ->
-                                "İlk tur ${counts.total} kelime · yaklaşık ${counts.minutes} dakika"
+                                s.homeFirstRoundEta.replace("{count}", counts.total.toString()).replace("{min}", counts.minutes.toString())
                             else ->
-                                "Yaklaşık ${counts.minutes} dakika sürer"
+                                s.homeRoundEta.replace("{min}", counts.minutes.toString())
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.dim
@@ -239,19 +244,20 @@ private fun DesktopHomePane(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (counts.totalQueued > 0) {
-                            VbButton("Çalışmaya başla", onClick = onStartSession, primary = true)
-                            VbTextButton("Kelime seçerek çalış", onClick = onPickWords)
+                            VbButton(s.actionStartStudy, onClick = onStartSession, primary = true)
+                            VbTextButton(s.homePickWords, onClick = onPickWords)
                         } else if (statusCounts.total > 0) {
-                            VbButton("Kelime seçerek çalış", onClick = onPickWords, primary = true)
+                            VbButton(s.homePickWords, onClick = onPickWords, primary = true)
                         } else {
-                            VbButton("Deftere kelime ekle", onClick = onOpenLibrary, primary = true)
+                            VbButton(s.homeAddWordsToNotebook, onClick = onOpenLibrary, primary = true)
                         }
+                        VbTextButton(s.homeClipboardAction, onClick = onPasteLookup, accent = true)
                         if (statusCounts.total >= 2) {
-                            VbTextButton("AI Mini Hikâye", onClick = onOpenStory)
-                            VbTextButton("Kulaklıkla 5 dk", onClick = onOpenAudio)
+                            VbTextButton(s.storyTitle, onClick = onOpenStory)
+                            VbTextButton(s.homeAudioShort, onClick = onOpenAudio)
                         }
                         if (statusCounts.total >= 4) {
-                            VbTextButton("Kelime Düellosu", onClick = onOpenDuel)
+                            VbTextButton(s.duelTitle, onClick = onOpenDuel)
                         }
                     }
                 }
@@ -289,7 +295,7 @@ private fun DesktopHomePane(
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("%$pct", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.text)
-                                Text("hakim", style = MaterialTheme.typography.labelSmall, color = c.dim)
+                                Text(s.homeMasteryLabel, style = MaterialTheme.typography.labelSmall, color = c.dim)
                             }
                         }
                     }
@@ -308,13 +314,13 @@ private fun DesktopHomePane(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(32.dp)
             ) {
-                FooterMetric("${statusCounts.total}", "kelime", Modifier.weight(1f))
-                FooterMetric("${statusCounts.learned}", "öğrenildi", Modifier.weight(1f))
-                FooterMetric("${stats.streak}", "gün seri", Modifier.weight(1f))
+                FooterMetric("${statusCounts.total}", s.homeMetricWords, Modifier.weight(1f))
+                FooterMetric("${statusCounts.learned}", s.homeMetricLearned, Modifier.weight(1f))
+                FooterMetric("${stats.streak}", s.homeMetricStreak, Modifier.weight(1f))
             }
 
             Text(
-                text = "Kısayol: metin seç → $hotkey · Ctrl+F defterde ara · oturumda 1–4 şık, Enter ilerle, F1 ipucu",
+                text = s.homeDesktopHints.replace("{hotkey}", hotkey),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.dim.copy(alpha = 0.72f)
             )
@@ -326,13 +332,13 @@ private fun DesktopHomePane(
 @Composable
 private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val trLocale = Locale.forLanguageTag("tr-TR")
     val maxCount = (stats.last7Days.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            "Son 7 gün",
+            s.statsLast7Days,
             style = MaterialTheme.typography.labelMedium,
             color = c.dim
         )
@@ -366,7 +372,7 @@ private fun MiniWeekChart(stats: DashboardStats, modifier: Modifier = Modifier) 
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        day.date.dayOfWeek.toJavaDayOfWeek().getDisplayName(TextStyle.SHORT, trLocale).take(3),
+                        when (day.date.dayOfWeek.toJavaDayOfWeek()) { java.time.DayOfWeek.MONDAY -> s.dayMon; java.time.DayOfWeek.TUESDAY -> s.dayTue; java.time.DayOfWeek.WEDNESDAY -> s.dayWed; java.time.DayOfWeek.THURSDAY -> s.dayThu; java.time.DayOfWeek.FRIDAY -> s.dayFri; java.time.DayOfWeek.SATURDAY -> s.daySat; java.time.DayOfWeek.SUNDAY -> s.daySun },
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isToday) c.text else c.dim
                     )
@@ -503,7 +509,7 @@ private fun DesktopSessionPane(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 IconButton(onClick = { appState.exitDailySession() }) {
-                    Icon(VbIcons.ArrowBack, contentDescription = "Çık", tint = c.dim)
+                    Icon(VbIcons.ArrowBack, contentDescription = VocaTheme.strings.actionExit, tint = c.dim)
                 }
                 val progress = if (state.planned == 0) 0f else state.completed.toFloat() / state.planned
                 LinearProgressIndicator(
@@ -551,7 +557,7 @@ private fun DesktopSessionPane(
                     }
                 }
                 else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    VbButton("Tekrar dene", onClick = { controller.start() })
+                    VbButton(VocaTheme.strings.actionRetry, onClick = { controller.start() })
                 }
             }
             state.error?.let {
@@ -580,6 +586,7 @@ private fun DesktopQuestionBody(
     onSpeak: (String) -> Unit
 ) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     val entry = question.entry
     val answered = state.verdict != null
     val cloze = question.cloze.takeIf { question.kind == QuestionKind.CLOZE_CHOICE || question.kind == QuestionKind.TYPE_CLOZE }
@@ -588,12 +595,12 @@ private fun DesktopQuestionBody(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
         Text(
             text = when (question.kind) {
-                QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime · anlamı hangisi?" else "Anlamı hangisi?"
-                QuestionKind.WORD_CHOICE -> "Hangi kelime?"
-                QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
-                QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
-                QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
-                QuestionKind.SELF -> "Hatırlıyor musun?"
+                QuestionKind.MEANING_CHOICE -> if (state.isNew) s.sessionQNewMeaning else s.sessionQMeaning
+                QuestionKind.WORD_CHOICE -> s.sessionQWord
+                QuestionKind.CLOZE_CHOICE -> s.sessionQClozeChoice
+                QuestionKind.TYPE_CLOZE -> s.sessionQTypeCloze
+                QuestionKind.TYPE_WORD -> s.sessionQTypeWord
+                QuestionKind.SELF -> s.sessionQSelf
             },
             style = MaterialTheme.typography.labelLarge,
             color = c.accentText
@@ -612,7 +619,7 @@ private fun DesktopQuestionBody(
             )
             if (question.kind == QuestionKind.MEANING_CHOICE || answered) {
                 IconButton(onClick = { onSpeak(entry.word) }) {
-                    Icon(VbIcons.VolumeUp, contentDescription = "Seslendir", tint = c.dim)
+                    Icon(VbIcons.VolumeUp, contentDescription = s.actionSpeak, tint = c.dim)
                 }
             }
         }
@@ -620,11 +627,11 @@ private fun DesktopQuestionBody(
             Text(entry.phonetic, fontFamily = IpaFontFamily, fontSize = 14.sp, color = c.dim)
         }
         if (cloze != null && meaning.isNotBlank()) {
-            Text("Anlam ipucu: $meaning", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+            Text(s.sessionMeaningHint.replace("{meaning}", meaning), style = MaterialTheme.typography.bodyMedium, color = c.dim)
         }
         if (state.hintShown && question.kind.isTyped) {
             Text(
-                "İpucu: ${entry.word.take(2)}… (${entry.word.length} harf)",
+                s.sessionLetterHint.replace("{prefix}", entry.word.take(2)).replace("{len}", entry.word.length.toString()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.accentText
             )
@@ -688,7 +695,7 @@ private fun DesktopQuestionBody(
                 contentAlignment = Alignment.CenterStart
             ) {
                 if (typed.isEmpty()) {
-                    Text("İngilizce karşılığını yaz ve Enter'a bas", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                    Text(s.sessionTypePlaceholder, style = MaterialTheme.typography.bodyMedium, color = c.dim)
                 }
                 BasicTextField(
                     value = typed,
@@ -710,21 +717,21 @@ private fun DesktopQuestionBody(
             }
             if (!answered) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    VbButton("Kontrol et", onClick = onSubmitTyped, enabled = typed.isNotBlank())
+                    VbButton(s.sessionCheck, onClick = onSubmitTyped, enabled = typed.isNotBlank())
                     if (!state.hintShown) {
-                        VbTextButton("İpucu (F1)", onClick = onShowHint)
+                        VbTextButton(s.sessionHintF1, onClick = onShowHint)
                     }
                 }
             }
         }
         question.kind == QuestionKind.SELF -> {
             if (!state.revealed) {
-                VbButton("Anlamı göster (Space)", onClick = onReveal, modifier = Modifier.fillMaxWidth())
+                VbButton(s.sessionRevealSpace, onClick = onReveal, modifier = Modifier.fillMaxWidth())
             } else {
                 Text(entry.turkish, style = MaterialTheme.typography.headlineSmall, color = c.accentText)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    VbButton("1 · Hatırlamadım", onClick = { onSelfGrade(false) }, primary = false, modifier = Modifier.weight(1f))
-                    VbButton("2 · Hatırladım", onClick = { onSelfGrade(true) }, primary = true, modifier = Modifier.weight(1f))
+                    VbButton(s.sessionSelfNo, onClick = { onSelfGrade(false) }, primary = false, modifier = Modifier.weight(1f))
+                    VbButton(s.sessionSelfYes, onClick = { onSelfGrade(true) }, primary = true, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -732,9 +739,9 @@ private fun DesktopQuestionBody(
 
     if (!answered && question.kind != QuestionKind.SELF) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            VbTextButton("Bilmiyorum", onClick = onDontKnow)
+            VbTextButton(s.sessionDontKnow, onClick = onDontKnow)
             if (state.isNew) {
-                VbTextButton("Zaten biliyorum (+4 gün)", onClick = onAlreadyKnow)
+                VbTextButton(s.sessionAlreadyKnow, onClick = onAlreadyKnow)
             }
         }
     }
@@ -744,16 +751,16 @@ private fun DesktopQuestionBody(
         val almost = state.verdict == Verdict.TYPO
         VbBanner(
             text = when {
-                ok -> "Doğru · ${entry.word} — ${entry.turkish}"
-                almost -> "Neredeyse doğru · yazım: ${entry.word}"
-                else -> "Doğrusu: ${entry.word} — ${entry.turkish}"
+                ok -> s.sessionCorrectBanner.replace("{word}", entry.word).replace("{meaning}", entry.turkish)
+                almost -> s.sessionTypoBanner.replace("{word}", entry.word)
+                else -> s.sessionWrongBanner.replace("{word}", entry.word).replace("{meaning}", entry.turkish)
             },
             dotColor = if (ok || almost) c.ok else c.bad
         ) {
             if (!ok && !almost && question.kind.isTyped && state.answer.isNotBlank()) {
-                VbTextButton("Doğru say", onClick = onAcceptAnyway)
+                VbTextButton(s.sessionAcceptAnyway, onClick = onAcceptAnyway)
             }
-            VbButton("Devam (Enter)", onClick = onNext)
+            VbButton(s.sessionContinueEnter, onClick = onNext)
         }
     }
 }
@@ -766,34 +773,34 @@ private fun DesktopSessionSummary(
     onDone: () -> Unit
 ) {
     val c = VocaTheme.colors
+    val s = VocaTheme.strings
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            if (state.planned == 0) "Sırada çalışılacak kelime yok" else "Tur tamamlandı",
+            if (state.planned == 0) s.sessionEmptyTitle else s.sessionDoneTitle,
             style = MaterialTheme.typography.headlineLarge,
             color = c.text
         )
         if (state.planned > 0) {
             Text(
-                "${state.completed} kelime tamamlandı · ${state.firstTryCorrect} ilk seferde doğru · ${state.newWords} yeni",
+                s.sessionDoneSummary.replace("{done}", state.completed.toString()).replace("{correct}", state.firstTryCorrect.toString()).replace("{newCount}", state.newWords.toString()),
                 style = MaterialTheme.typography.bodyLarge,
                 color = c.dim
             )
             if (state.newlyEarnedBadges.isNotEmpty()) {
-                val s = VocaTheme.strings
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(s.badgesEarnedSession, style = MaterialTheme.typography.titleSmall, color = c.accentText)
                     state.newlyEarnedBadges.forEach { badge ->
-                        Text("${badge.title} · Seviye ${badge.level}", style = MaterialTheme.typography.bodyMedium, color = c.text)
+                        Text(s.sessionBadgeLevel.replace("{title}", badge.title).replace("{level}", badge.level.toString()), style = MaterialTheme.typography.bodyMedium, color = c.text)
                     }
                 }
             }
             if (state.struggled.isNotEmpty()) {
                 HorizontalDivider(color = c.line, thickness = 1.dp)
                 Text(
-                    "Zorlandıkların: " + state.struggled.joinToString(", ") { it.word },
+                    s.sessionStruggledPrefix + state.struggled.joinToString(", ") { it.word },
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.text
                 )
@@ -802,10 +809,10 @@ private fun DesktopSessionSummary(
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (remainingQueued > 0) {
-                VbButton("Devam et ($remainingQueued kelime)", onClick = onContinue, primary = true)
-                VbTextButton("Bugün'e dön", onClick = onDone)
+                VbButton(s.sessionContinueRemaining.replace("{count}", remainingQueued.toString()), onClick = onContinue, primary = true)
+                VbTextButton(s.actionReturnToday, onClick = onDone)
             } else {
-                VbButton("Bugün'e dön", onClick = onDone, primary = true)
+                VbButton(s.actionReturnToday, onClick = onDone, primary = true)
             }
         }
     }

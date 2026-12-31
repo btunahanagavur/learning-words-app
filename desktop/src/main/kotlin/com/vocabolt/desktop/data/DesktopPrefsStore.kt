@@ -40,6 +40,7 @@ private data class DesktopPrefsDto(
     val packRoundSize: Int = 10,
     val appLanguage: String = com.snapword.app.domain.AppLanguage.SYSTEM.code,
     val recallGateEnabled: Boolean = true,
+    val selectionBoltEnabled: Boolean = false,
     val recallGateIntroSeen: Boolean = false,
     val teacherMode: Boolean = false,
     val legacyBestStreak: Int = 0,
@@ -91,6 +92,7 @@ data class DesktopSettings(
     val packRoundSize: Int = 10,
     val appLanguage: com.snapword.app.domain.AppLanguage = com.snapword.app.domain.AppLanguage.SYSTEM,
     val recallGateEnabled: Boolean = true,
+    val selectionBoltEnabled: Boolean = false,
     val recallGateIntroSeen: Boolean = false,
     val teacherMode: Boolean = false,
     val legacyBestStreak: Int = 0,
@@ -183,6 +185,7 @@ class DesktopPrefsStore(
             packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20 || dto.packRoundSize == 30) dto.packRoundSize else 10,
             appLanguage = com.snapword.app.domain.AppLanguage.fromCode(dto.appLanguage),
             recallGateEnabled = dto.recallGateEnabled,
+            selectionBoltEnabled = dto.selectionBoltEnabled,
             recallGateIntroSeen = dto.recallGateIntroSeen,
             teacherMode = dto.teacherMode,
             legacyBestStreak = dto.legacyBestStreak.coerceAtLeast(0),
@@ -246,6 +249,7 @@ class DesktopPrefsStore(
             packRoundSize = s.packRoundSize,
             appLanguage = s.appLanguage.code,
             recallGateEnabled = s.recallGateEnabled,
+            selectionBoltEnabled = s.selectionBoltEnabled,
             recallGateIntroSeen = s.recallGateIntroSeen,
             teacherMode = s.teacherMode,
             legacyBestStreak = s.legacyBestStreak,
@@ -347,6 +351,7 @@ class DesktopPrefsStore(
     fun setAppLanguage(language: com.snapword.app.domain.AppLanguage) = updateAndPersist {
         it.copy(appLanguage = language)
     }
+    fun setSelectionBoltEnabled(v: Boolean) = updateAndPersist { it.copy(selectionBoltEnabled = v) }
     fun setRecallGateEnabled(v: Boolean) = updateAndPersist { it.copy(recallGateEnabled = v) }
     fun setRecallGateIntroSeen(v: Boolean) = updateAndPersist { it.copy(recallGateIntroSeen = v) }
     fun setTeacherMode(v: Boolean) = updateAndPersist { it.copy(teacherMode = v) }

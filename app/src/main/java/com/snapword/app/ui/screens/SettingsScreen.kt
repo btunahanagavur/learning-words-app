@@ -142,10 +142,10 @@ fun SettingsScreen(
         if (granted) {
             prefs.setReminderEnabled(true)
             ReminderScheduler.scheduleNext(context, prefs.settings.value.reminderHour)
-            onShowMessage("Günlük hatırlatma açıldı.")
+            onShowMessage(s.setReminderOn)
         } else {
             prefs.setReminderEnabled(false)
-            onShowMessage("Bildirim izni verilmediği için hatırlatma açılamadı.")
+            onShowMessage(s.setReminderNoPerm)
         }
     }
 
@@ -163,7 +163,7 @@ fun SettingsScreen(
             }.onSuccess { (wordCount, packCount) ->
                 val pSuffix = if (packCount > 0) " ve $packCount paket" else ""
                 onShowMessage("$wordCount kelime$pSuffix .vocabolt olarak kaydedildi.")
-            }.onFailure { onShowMessage("Taşıma hatası: ${it.localizedMessage}") }
+            }.onFailure { onShowMessage(s.setTransferErr.replace("{err}", it.localizedMessage.orEmpty())) }
         }
     }
 
@@ -176,7 +176,7 @@ fun SettingsScreen(
                 val raw = withContext(Dispatchers.IO) {
                     val bytes = context.contentResolver.openInputStream(uri)?.use {
                         it.readAtMost(BackupManager.MAX_BACKUP_BYTES)
-                    } ?: throw IOException("Dosya okuma akışı açılamadı.")
+                    } ?: throw IOException(s.setStreamOpenErr)
                     com.snapword.app.domain.PackTextParser.decodePackBytes(bytes)
                 }
                 BackupManager.parseVocaboltFile(raw)
@@ -197,19 +197,19 @@ fun SettingsScreen(
                             }
                             Triple(stats, pCount, file.backup.truncatedFieldCount)
                         }.onSuccess { (stats, pCount, truncCount) ->
-                            val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
+                            val revSuffix = if (stats.reviewsAdded > 0) s.setRevSuffix.replace("{count}", stats.reviewsAdded.toString()) else ""
                             val pSuffix = if (pCount > 0) ", $pCount paket" else ""
                             val truncSuffix = if (truncCount > 0) {
                                 " " + s.backupTruncatedNote.replace("{count}", truncCount.toString())
                             } else ""
-                            onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.$truncSuffix")
+                            onShowMessage(s.packsImportedSummary.replace("{added}", stats.added.toString()).replace("{updated}", stats.updated.toString()).replace("{extra}", revSuffix + pSuffix + truncSuffix))
                         }.onFailure {
-                            onShowMessage("Dosya içe aktarılamadı: ${it.localizedMessage}")
+                            onShowMessage(s.setFileImportErr.replace("{err}", it.localizedMessage.orEmpty()))
                         }
                     }
                 }
             }.onFailure {
-                onShowMessage(it.message ?: "Dosya okunamadı.")
+                onShowMessage(it.message ?: s.packsFileReadErr)
             }
         }
     }
@@ -228,12 +228,12 @@ fun SettingsScreen(
                 words.size to reviews.size
             }.onSuccess { (wordCount, reviewCount) ->
                 val msg = if (reviewCount > 0) {
-                    "$wordCount kelime ve $reviewCount tekrar kaydı JSON olarak yedeklendi."
+                    s.setBackupJsonDone.replace("{words}", wordCount.toString()).replace("{reviews}", reviewCount.toString())
                 } else {
                     "$wordCount kelime JSON olarak yedeklendi."
                 }
                 onShowMessage(msg)
-            }.onFailure { onShowMessage("Yedekleme hatası: ${it.localizedMessage}") }
+            }.onFailure { onShowMessage(s.setBackupErr.replace("{err}", it.localizedMessage.orEmpty())) }
         }
     }
 
@@ -247,7 +247,7 @@ fun SettingsScreen(
                 val parsed = withContext(Dispatchers.IO) {
                     val bytes = context.contentResolver.openInputStream(uri)?.use {
                         it.readAtMost(BackupManager.MAX_BACKUP_BYTES)
-                    } ?: throw IOException("Dosya okuma akışı açılamadı.")
+                    } ?: throw IOException(s.setStreamOpenErr)
                     BackupManager.parseBackup(com.snapword.app.domain.PackTextParser.decodePackBytes(bytes))
                 }
                 if (packRepository != null) {
@@ -262,14 +262,14 @@ fun SettingsScreen(
                 }
                 Triple(stats, pCount, parsed.truncatedFieldCount)
             }.onSuccess { (stats, pCount, truncCount) ->
-                val revSuffix = if (stats.reviewsAdded > 0) ", ${stats.reviewsAdded} tekrar geçmişi" else ""
+                val revSuffix = if (stats.reviewsAdded > 0) s.setRevSuffix.replace("{count}", stats.reviewsAdded.toString()) else ""
                 val pSuffix = if (pCount > 0) ", $pCount paket" else ""
                 val truncSuffix = if (truncCount > 0) {
                     " " + s.backupTruncatedNote.replace("{count}", truncCount.toString())
                 } else ""
-                onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$revSuffix$pSuffix.$truncSuffix")
+                onShowMessage(s.packsImportedSummary.replace("{added}", stats.added.toString()).replace("{updated}", stats.updated.toString()).replace("{extra}", revSuffix + pSuffix + truncSuffix))
             }.onFailure {
-                onShowMessage(it.message ?: "JSON okunamadı: ${it.localizedMessage}")
+                onShowMessage(it.message ?: s.setJsonReadErr.replace("{err}", it.localizedMessage.orEmpty()))
             }
         }
     }
@@ -284,8 +284,8 @@ fun SettingsScreen(
                 val words = repository.getAllWordsOnce()
                 writeTextToUri(context, uri) { BackupManager.exportCsv(words) }
                 words.size
-            }.onSuccess { onShowMessage("$it kelime CSV olarak dışa aktarıldı.") }
-                .onFailure { onShowMessage("CSV hatası: ${it.localizedMessage}") }
+            }.onSuccess { onShowMessage(s.setCsvDone.replace("{count}", it.toString())) }
+                .onFailure { onShowMessage(s.setCsvErr.replace("{err}", it.localizedMessage.orEmpty())) }
         }
     }
 
@@ -299,8 +299,8 @@ fun SettingsScreen(
                 val words = repository.getAllWordsOnce()
                 writeTextToUri(context, uri) { BackupManager.exportAnkiTsv(words) }
                 words.size
-            }.onSuccess { onShowMessage("$it kelime Anki destesi olarak aktarıldı.") }
-                .onFailure { onShowMessage("Anki aktarma hatası: ${it.localizedMessage}") }
+            }.onSuccess { onShowMessage(s.setAnkiDone.replace("{count}", it.toString())) }
+                .onFailure { onShowMessage(s.setAnkiErr.replace("{err}", it.localizedMessage.orEmpty())) }
         }
     }
 
@@ -366,24 +366,24 @@ fun SettingsScreen(
 
         // Gemini AI Settings (Encrypted Keystore)
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = VbIcons.Key, title = "Gemini AI (Ücretsiz)")
+            SectionHeader(icon = VbIcons.Key, title = s.setGeminiFreeTitle)
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "API anahtarı olmadan da çevrimdışı sözlük + ücretsiz mod çalışır. Anahtarın cihazında Android Keystore ile şifrelenerek saklanır.",
+                text = s.setGeminiAndroidDesc,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (settings.apiKeyError) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Kayıtlı API anahtarı okunamadı. Güvenlik için anahtarını yeniden girip kaydet.",
+                    text = s.setKeyUnreadable,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.dangerRed
                 )
             } else if (settings.apiKeyMemoryOnly) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Bu cihazda Keystore kullanılamadı; anahtar yalnızca uygulama açıkken bellekte tutuluyor.",
+                    text = s.setKeyMemoryOnly,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.streakOrange
                 )
@@ -403,7 +403,7 @@ fun SettingsScreen(
                     keyTouched = true
                     testMessage = null
                 },
-                label = { Text("Gemini API Anahtarı") },
+                label = { Text(s.setGeminiKeyLabel) },
                 placeholder = { Text(if (settings.hasApiKey) maskedKeyHint.ifBlank { "AIza..." } else "AIza...") },
                 singleLine = true,
                 visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
@@ -411,7 +411,7 @@ fun SettingsScreen(
                     IconButton(onClick = { showKey = !showKey }) {
                         Icon(
                             imageVector = if (showKey) VbIcons.VisibilityOff else VbIcons.Visibility,
-                            contentDescription = if (showKey) "Gizle" else "Göster"
+                            contentDescription = if (showKey) s.actionHide else s.actionShow
                         )
                     }
                 },
@@ -420,7 +420,7 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "Ücretsiz Tier Modelleri (0 TL)",
+                text = s.setFreeTierModels,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -448,7 +448,7 @@ fun SettingsScreen(
             OutlinedTextField(
                 value = modelText,
                 onValueChange = { modelText = it; testMessage = null },
-                label = { Text("Model adı") },
+                label = { Text(s.setModelLabel) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -477,9 +477,9 @@ fun SettingsScreen(
                         }
                         onShowMessage(
                             when {
-                                !updatingKey -> "Model ayarı kaydedildi."
-                                persisted -> "API ayarları şifrelenerek kaydedildi."
-                                else -> "Keystore hatası: anahtar yalnızca bellekte tutuldu."
+                                !updatingKey -> s.setModelSaved
+                                persisted -> s.setKeyEncryptedSaved
+                                else -> s.setKeyKeystoreErr
                             }
                         )
                     },
@@ -508,9 +508,9 @@ fun SettingsScreen(
                                     repository.requeueFailed()
                                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                                 }
-                                testMessage = true to "Bağlantı başarılı: $displayName"
+                                testMessage = true to s.setConnOk.replace("{model}", displayName)
                             }.onFailure { err ->
-                                testMessage = false to (err.message ?: "Bağlantı başarısız.")
+                                testMessage = false to (err.message ?: s.setConnFail)
                             }
                             testing = false
                         }
@@ -547,7 +547,7 @@ fun SettingsScreen(
                                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                                 }
                             }
-                            onShowMessage("API anahtarı kaldırıldı.")
+                            onShowMessage(s.setKeyRemoved)
                         }
                     ) {
                         Text(s.apiKeyDelete, color = colors.dangerRed)
@@ -588,15 +588,15 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             val meta = dictMeta
             val statusText = when {
-                meta == null -> "Çevrimdışı sözlük yükleniyor..."
-                meta.error != null -> "Sözlük hatası: ${meta.error}"
+                meta == null -> s.setDictLoading
+                meta.error != null -> s.setDictErr.replace("{err}", meta.error.orEmpty())
                 meta.entryCount > 0 -> buildString {
-                    append("Sürüm: ${meta.version} • ${meta.entryCount} İngilizce kelime")
-                    if (meta.lemmaCount > 0) append(" • ${meta.lemmaCount} kök")
-                    if (meta.bilingualExampleCount > 0) append("\n${meta.bilingualExampleCount} kelimede EN+TR örnek cümle")
-                    else if (meta.exampleCount > 0) append("\n${meta.exampleCount} kelimede örnek cümle")
+                    append(s.setDictVersionLine.replace("{ver}", meta.version).replace("{count}", meta.entryCount.toString()))
+                    if (meta.lemmaCount > 0) append(s.setDictLemmas.replace("{count}", meta.lemmaCount.toString()))
+                    if (meta.bilingualExampleCount > 0) append(s.setDictBilingualEx.replace("{count}", meta.bilingualExampleCount.toString()))
+                    else if (meta.exampleCount > 0) append(s.setDictEx.replace("{count}", meta.exampleCount.toString()))
                 }
-                else -> "Çevrimdışı sözlük boş görünüyor."
+                else -> s.setDictEmpty
             }
             Text(
                 text = statusText,
@@ -621,21 +621,21 @@ fun SettingsScreen(
             mlKitReady = mlKitTranslator.areModelsDownloaded()
         }
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = VbIcons.Book, title = "Çevrimdışı Cümle Çevirisi (ML Kit)")
+            SectionHeader(icon = VbIcons.Book, title = s.setMlkitTitle)
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "İsteğe bağlı: EN ↔ TR modelini indirirsen (yaklaşık 30 MB) internet olmadan da cümle çevirisi yapılır. Gemini anahtarı varsa önce Gemini kullanılır.",
+                text = s.setMlkitDesc,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             SwitchRow(
-                title = "ML Kit çevrimdışı çeviri",
-                subtitle = if (mlKitReady) "Model indirildi ve hazır" else "Kullanmak için modeli indir",
+                title = s.setMlkitToggle,
+                subtitle = if (mlKitReady) s.setMlkitReady else s.setMlkitNeedDl,
                 checked = settings.mlKitOfflineTranslate,
                 onCheckedChange = { enabled ->
                     prefs.setMlKitOfflineTranslate(enabled)
                     if (enabled && !mlKitReady) {
-                        onShowMessage("Çevrimdışı çeviri için aşağıdaki \"Modeli indir\" düğmesine dokun.")
+                        onShowMessage(s.setMlkitTapDl)
                     }
                 }
             )
@@ -651,10 +651,10 @@ fun SettingsScreen(
                                     .onSuccess {
                                         mlKitReady = true
                                         prefs.setMlKitOfflineTranslate(true)
-                                        onShowMessage("ML Kit modeli indirildi ve etkinleştirildi.")
+                                        onShowMessage(s.setMlkitOk)
                                     }
                                     .onFailure {
-                                        onShowMessage("Model indirilemedi: ${it.localizedMessage ?: "Bağlantıyı kontrol et."}")
+                                        onShowMessage(s.setMlkitFail.replace("{err}", it.localizedMessage ?: s.msgOffline))
                                     }
                                 mlKitBusy = false
                             }
@@ -665,7 +665,7 @@ fun SettingsScreen(
                         if (mlKitBusy) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(8.dp))
-                            Text("İndiriliyor…")
+                            Text(s.setDownloading)
                         } else {
                             Text("Modeli indir (~30 MB)")
                         }
@@ -694,10 +694,10 @@ fun SettingsScreen(
 
         // WhatsApp & Instagram Quick Settings Tile guide
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = VbIcons.Bolt, title = "WhatsApp & Instagram İpucu")
+            SectionHeader(icon = VbIcons.Bolt, title = s.setTipTitle)
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"Boltfolio Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
+                text = s.setTipBody,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -707,19 +707,19 @@ fun SettingsScreen(
                     onClick = {
                         val sbm = context.getSystemService(StatusBarManager::class.java)
                         if (sbm == null) {
-                            onShowMessage("Bildirim paneli yöneticisine ulaşılamadı.")
+                            onShowMessage(s.setTileErr)
                             return@TactileSecondaryButton
                         }
                         sbm.requestAddTileService(
                             ComponentName(context, com.snapword.app.ui.popup.SnapWordTileService::class.java),
-                            "Boltfolio Çevir",
+                            s.setTileLabel,
                             AndroidIcon.createWithResource(context, com.snapword.app.R.drawable.ic_stat_snapword),
                             context.mainExecutor
                         ) { result ->
                             val msg = when (result) {
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "\"Boltfolio Çevir\" bildirim paneline eklendi!"
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "\"Boltfolio Çevir\" zaten panelde ekli."
-                                else -> "Bildirim panelini düzenle menüsünden elle ekleyebilirsin."
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> s.setTileAdded
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> s.setTileExists
+                                else -> s.setTileManual
                             }
                             onShowMessage(msg)
                         }
@@ -734,7 +734,7 @@ fun SettingsScreen(
 
         // Study & Audio Settings
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = VbIcons.RecordVoiceOver, title = "Çalışma ve Ses")
+            SectionHeader(icon = VbIcons.RecordVoiceOver, title = s.setStudyAudioTitle)
             Spacer(Modifier.height(10.dp))
             Text(
                 text = s.settingsDailyGoalLabel,
@@ -754,7 +754,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             SwitchRow(
                 title = s.settingsOnlineEnrichment,
-                subtitle = "Açıkken seçili kelime ile geçtiği tek cümle (link, e-posta ve uzun sayılar maskelenerek) — \"Tümünü çevir\" seçilirse mesajın ilk bölümü — Gemini AI veya MyMemory/FreeDictionary servislerine gönderilir",
+                subtitle = s.setOnlineAndroidSub,
                 checked = settings.effectiveOnlineEnrichment,
                 onCheckedChange = { enabled ->
                     prefs.setOnlineEnrichment(enabled)
@@ -765,7 +765,7 @@ fun SettingsScreen(
             )
             SwitchRow(
                 title = s.settingsAutoSave,
-                subtitle = "Kapalıysa çeviri sonrası Kaydet butonuna basarsın",
+                subtitle = s.setAutoSaveAndroidSub,
                 checked = settings.autoSave,
                 onCheckedChange = { prefs.setAutoSave(it) }
             )
@@ -783,14 +783,14 @@ fun SettingsScreen(
             )
             SwitchRow(
                 title = s.settingsAutoSpeak,
-                subtitle = "Kart ve popup açıldığında İngilizce kelimeyi oku",
+                subtitle = s.setAutoSpeakSub,
                 checked = settings.autoSpeak,
                 onCheckedChange = { prefs.setAutoSpeak(it) }
             )
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Konuşma hızı: ${String.format(Locale.US, "%.1fx", settings.speechRate)}",
+                    text = s.setSpeechRate.replace("{rate}", String.format(Locale.US, "%.1fx", settings.speechRate)),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -808,11 +808,11 @@ fun SettingsScreen(
 
         // Daily Reminder (WorkManager)
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            SectionHeader(icon = VbIcons.NotificationsActive, title = "Günlük Hatırlatma")
+            SectionHeader(icon = VbIcons.NotificationsActive, title = s.setReminderTitle)
             Spacer(Modifier.height(6.dp))
             SwitchRow(
-                title = "Hatırlatma bildirimi",
-                subtitle = "Tekrar bekleyen kelime varsa günde 1 kez bildir",
+                title = s.setReminderNotif,
+                subtitle = s.setReminderSub,
                 checked = settings.reminderEnabled,
                 onCheckedChange = { enabled ->
                     if (enabled) {
@@ -823,12 +823,12 @@ fun SettingsScreen(
                         } else {
                             prefs.setReminderEnabled(true)
                             ReminderScheduler.scheduleNext(context, settings.reminderHour)
-                            onShowMessage("Günlük hatırlatma ${settings.reminderHour}:00 olarak ayarlandı.")
+                            onShowMessage(s.setReminderSetHour.replace("{hour}", settings.reminderHour.toString()))
                         }
                     } else {
                         prefs.setReminderEnabled(false)
                         ReminderScheduler.cancel(context)
-                        onShowMessage("Günlük hatırlatma kapatıldı.")
+                        onShowMessage(s.setReminderOff)
                     }
                 }
             )
@@ -883,7 +883,7 @@ fun SettingsScreen(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(VbIcons.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text("JSON Yükle")
+                    Text(s.setJsonLoad)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -908,7 +908,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(VbIcons.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text("Düz Metin / Pano İçe Aktar")
+                Text(s.setPlainImport)
             }
         }
 
@@ -930,7 +930,7 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    is AndroidAuthResult.NeedsResolution -> onShowMessage("Google yetkilendirmesi tamamlanamadı.")
+                    is AndroidAuthResult.NeedsResolution -> onShowMessage(s.setGoogleAuthFail)
                     is AndroidAuthResult.Failed -> onShowMessage(parsed.message)
                 }
             }
@@ -1076,7 +1076,7 @@ fun SettingsScreen(
                     text = {
                         Text(
                             "Bu cihazda ${first.localWordCount}, bulutta ${first.remoteWordCount} kelime. " +
-                                "Birleşince ${first.mergedWordCount} olacak. Devam etmeden önce güvenlik yedeği alınır."
+                                s.setSyncMergeNote.replace("{count}", first.mergedWordCount.toString())
                         )
                     },
                     confirmButton = {
@@ -1160,15 +1160,15 @@ fun SettingsScreen(
                 ) { result ->
                     val auth = aiProxyAuth ?: return@rememberLauncherForActivityResult
                     auth.handleSignInResult(result.data).fold(
-                        onSuccess = { onShowMessage("AI aracısı için Google kimliği bağlandı.") },
-                        onFailure = { err -> onShowMessage(err.message ?: "Google girişi başarısız.") }
+                        onSuccess = { onShowMessage(s.setProxyConnected) },
+                        onFailure = { err -> onShowMessage(err.message ?: s.setProxySigninFail) }
                     )
                 }
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
                     value = proxyUrlText,
                     onValueChange = { proxyUrlText = it },
-                    label = { Text("Aracı adresi (HTTPS)") },
+                    label = { Text(s.setProxyUrlLabel) },
                     placeholder = { Text(com.snapword.app.BuildConfig.AI_PROXY_URL.ifBlank { "https://..." }) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -1178,8 +1178,8 @@ fun SettingsScreen(
                     TactileSecondaryButton(
                         onClick = {
                             prefs.setAiProxyUrl(proxyUrlText).fold(
-                                onSuccess = { onShowMessage(if (it.isBlank()) "Aracı adresi temizlendi." else "Aracı adresi kaydedildi.") },
-                                onFailure = { err -> onShowMessage(err.message ?: "Yalnızca HTTPS aracı adresi kabul edilir.") }
+                                onSuccess = { onShowMessage(if (it.isBlank()) s.setProxyUrlCleared else s.setProxyUrlSaved) },
+                                onFailure = { err -> onShowMessage(err.message ?: s.setProxyHttpsOnly) }
                             )
                         },
                         modifier = Modifier.weight(1f)
@@ -1191,7 +1191,7 @@ fun SettingsScreen(
                             onClick = {
                                 if (settings.hasAiProxySignIn) {
                                     aiProxyAuth.signOut()
-                                    onShowMessage("AI aracısı Google oturumu kapatıldı.")
+                                    onShowMessage(s.setProxySignedOut)
                                 } else {
                                     scope.launch {
                                         aiProxyAuth.createSignInIntent().fold(
@@ -1199,7 +1199,7 @@ fun SettingsScreen(
                                                 proxySignInLauncher.launch(IntentSenderRequest.Builder(intent).build())
                                             },
                                             onFailure = { err ->
-                                                onShowMessage(err.message ?: "Google girişi başlatılamadı.")
+                                                onShowMessage(err.message ?: s.setProxyStartFail)
                                             }
                                         )
                                     }
@@ -1304,11 +1304,11 @@ fun SettingsScreen(
     if (showPlainImport) {
         AlertDialog(
             onDismissRequest = { showPlainImport = false },
-            title = { Text("Düz Metin İçe Aktar") },
+            title = { Text(s.setPlainDialogTitle) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Her satıra bir kelime yaz:\nresilient = dayanıklı\nubiquitous: her yerde bulunan",
+                        text = s.setPlainDialogHint,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1317,7 +1317,7 @@ fun SettingsScreen(
                         onValueChange = { plainInput = it },
                         minLines = 5,
                         maxLines = 8,
-                        placeholder = { Text("Metni buraya yapıştır...") },
+                        placeholder = { Text(s.setPlainPlaceholder) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -1331,17 +1331,17 @@ fun SettingsScreen(
                         scope.launch {
                             val entries = BackupManager.parsePlainText(raw)
                             if (entries.isEmpty()) {
-                                onShowMessage("Geçerli satır bulunamadı.")
+                                onShowMessage(s.setPlainEmptyErr)
                             } else {
                                 val res = repository.importWords(entries)
                                 if (res.added > 0 && settings.effectiveOnlineEnrichment) {
                                     EnrichSweepWorker.enqueue(context, includeRecent = true)
                                 }
-                                onShowMessage("Aktarıldı: ${res.added} yeni, ${res.updated} güncel.")
+                                onShowMessage(s.setPlainDone.replace("{added}", res.added.toString()).replace("{updated}", res.updated.toString()))
                             }
                         }
                     }
-                ) { Text("İçe Aktar") }
+                ) { Text(s.actionImport) }
             },
             dismissButton = {
                 TextButton(onClick = { showPlainImport = false }) { Text(s.actionCancel) }
@@ -1357,7 +1357,7 @@ private suspend fun writeTextToUri(
 ) = withContext(Dispatchers.IO) {
     val content = build()
     val out = context.contentResolver.openOutputStream(uri, "wt")
-        ?: throw IOException("Dosya yazma akışı açılamadı.")
+        ?: throw IOException(com.snapword.app.i18n.stringsFor(com.snapword.app.domain.AppLanguage.SYSTEM).setStreamWriteErr)
     out.use { it.write(content.toByteArray(Charsets.UTF_8)) }
 }
 

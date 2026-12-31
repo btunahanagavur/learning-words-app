@@ -3,6 +3,7 @@ package com.snapword.app.data.local
 import androidx.room.withTransaction
 import com.snapword.app.domain.Pack
 import com.snapword.app.domain.PackReview
+import com.snapword.app.domain.PackSyncMark
 import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.classroom.ClassResultRecord
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +22,19 @@ class RoomPackStore(
         dao.observeAllPackWords().map { list -> list.map { it.toDomain() } }
 
     override fun observePackReviewDays(): Flow<List<String>> = dao.observePackReviewDays()
+
+    override fun observePackDailyStats(): Flow<List<DailyReviewStat>> =
+        dao.observePackDailyStats().map { list -> list.map { DailyReviewStat(it.day, it.total, it.correct) } }
+
+    override suspend fun getSyncMarksOnce(): List<PackSyncMark> =
+        dao.getSyncMarksOnce().map { PackSyncMark(it.itemKey, it.updatedAt, it.deletedAt) }
+
+    override suspend fun putSyncMarks(marks: List<PackSyncMark>) =
+        dao.putSyncMarks(marks.map { PackSyncMarkEntity(it.key, it.updatedAt, it.deletedAt) })
+
+    override suspend fun deletePackReviewsForWord(packWordId: Long) = dao.deletePackReviewsForWord(packWordId)
+
+    override suspend fun updatePackDailyNew(packId: Long, dailyNew: Int) = dao.updatePackDailyNew(packId, dailyNew)
 
     override suspend fun getPacksOnce(): List<Pack> = dao.getPacksOnce().map { it.toDomain() }
 

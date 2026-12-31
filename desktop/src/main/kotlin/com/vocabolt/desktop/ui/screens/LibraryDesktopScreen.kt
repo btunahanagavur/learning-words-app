@@ -169,10 +169,10 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
 
     fun applyRequeue(ids: Set<Long>) {
         if (ids.isEmpty()) return
-        appState.launchAction("Kelimeler sıraya alınamadı.") {
+        appState.launchAction(s.homeRequeueError) {
             val prev = appState.repository.requeueWords(ids)
             if (prev.isNotEmpty()) {
-                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime sıraya alındı", prev))
+                appState.showPendingUndo(BulkUndoAction.ReviewStates(s.homeRequeuedToast.replace("{count}", prev.size.toString()), prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -181,10 +181,10 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
 
     fun applyLearned(ids: Set<Long>) {
         if (ids.isEmpty()) return
-        appState.launchAction("Kelimeler güncellenemedi.") {
+        appState.launchAction(s.libUpdateErr) {
             val prev = appState.repository.markWordsLearned(ids)
             if (prev.isNotEmpty()) {
-                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime öğrenildi sayıldı", prev))
+                appState.showPendingUndo(BulkUndoAction.ReviewStates(s.libLearnedToast.replace("{count}", prev.size.toString()), prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -193,10 +193,10 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
 
     fun applyPause(ids: Set<Long>) {
         if (ids.isEmpty()) return
-        appState.launchAction("Kelimeler güncellenemedi.") {
+        appState.launchAction(s.libUpdateErr) {
             val prev = appState.repository.pauseWords(ids)
             if (prev.isNotEmpty()) {
-                appState.showPendingUndo(BulkUndoAction.ReviewStates("${prev.size} kelime tekrardan çıkarıldı", prev))
+                appState.showPendingUndo(BulkUndoAction.ReviewStates(s.libPausedToast.replace("{count}", prev.size.toString()), prev))
             }
             selectedIds = emptySet()
             selectionBannerVisible = false
@@ -270,7 +270,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                 }
 
                 if (selectionBannerVisible && selectedIds.isEmpty()) {
-                    VbBanner("Çalışmak istediğin kelimeleri işaretle (Ctrl+A tümü, Shift aralık)") {
+                    VbBanner(s.libPickBannerDesktop) {
                         VbTextButton("Kapat", onClick = { selectionBannerVisible = false })
                     }
                 }
@@ -293,7 +293,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
 
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "${words.size} gösteriliyor",
+                        s.libShowingCount.replace("{count}", words.size.toString()),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim,
                         modifier = Modifier.weight(1f)
@@ -367,14 +367,14 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                         enabled = !fillingMissing,
                                         onClick = {
                                             if (!settings.effectiveOnlineEnrichment || !settings.hasApiKey) {
-                                                appState.showToast("Önce Ayarlar'dan çevrimiçi zenginleştirmeyi açıp Gemini anahtarı ekle.")
+                                                appState.showToast(s.libEnableOnlineGemini)
                                             } else {
                                                 fillingMissing = true
-                                                appState.launchAction("Eksik kelimeler doldurulamadı.") {
+                                                appState.launchAction(s.libFillMissingErr) {
                                                     try {
                                                         val count = appState.fillMissingWordsWithGemini(missingWords)
                                                         appState.showToast(
-                                                            if (count > 0) "$count kelime eklendi." else "Eklenecek uygun kelime bulunamadı."
+                                                            if (count > 0) s.libWordsAddedToast.replace("{count}", count.toString()) else s.libNoWordsToAdd
                                                         )
                                                     } finally {
                                                         fillingMissing = false
@@ -424,7 +424,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                                     color = c.dim,
                                                     modifier = Modifier
                                                         .clickable {
-                                                            appState.launchAction("Kayıt kaldırılamadı.") {
+                                                            appState.launchAction(s.libRemoveEntryErr) {
                                                                 appState.repository.clearMissingLookupWords(w)
                                                             }
                                                         }
@@ -442,7 +442,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                 if (words.isEmpty()) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text(
-                            if (query.isBlank()) "Bu görünümde kelime yok." else "Aramana uygun kelime bulunamadı.",
+                            if (query.isBlank()) s.libEmptyView else s.libNoMatch,
                             style = MaterialTheme.typography.bodyMedium,
                             color = c.dim
                         )
@@ -513,21 +513,21 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         state = activeEditor,
                         onChange = { editorMode = it },
                         onFillMissing = {
-                            appState.launchAction("Alanlar doldurulamadı.") {
+                            appState.launchAction(s.libFillFieldsErr) {
                                 runCatching {
                                     val filled = appState.pipeline.fillMissingFields(activeEditor.toWordEntry())
                                     editorMode = EditorState.fromEntry(filled, activeEditor.editingId)
-                                    appState.showToast("Boş alanlar dolduruldu.")
+                                    appState.showToast(s.libFillFieldsDone)
                                 }.onFailure { err ->
                                     if (err is CancellationException) throw err
-                                    appState.showToast(err.message ?: "Alanlar doldurulamadı.")
+                                    appState.showToast(err.message ?: s.libFillFieldsErr)
                                 }
                             }
                         },
                         onSave = {
                             val entry = activeEditor.toWordEntry()
                             if (entry.word.isBlank() || entry.turkish.isBlank()) {
-                                appState.showToast("Kelime ve Türkçe anlam gerekli.")
+                                appState.showToast(s.libWordMeaningReq)
                             } else {
                                 appState.launchAction("Kelime kaydedilemedi.") {
                                     val ok = if (activeEditor.editingId != null) {
@@ -556,8 +556,8 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         onPause = { applyPause(setOf(selectedWord.id)) },
                         onEdit = { editorMode = EditorState.fromEntry(selectedWord, selectedWord.id) },
                         onRefreshOnline = {
-                            appState.launchAction("Kelime güncellenemedi.") {
-                                appState.showToast("\"${selectedWord.word}\" güncelleniyor…")
+                            appState.launchAction(s.libWordUpdateErr) {
+                                appState.showToast(s.libWordUpdating.replace("{word}", selectedWord.word))
                                 val events = appState.pipeline.lookupAndEnrich(
                                     rawText = selectedWord.word,
                                     forceRefresh = true,
@@ -566,13 +566,13 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                     refreshWordId = selectedWord.id
                                 ).toList()
                                 val last = events.filterIsInstance<LookupEvent.Ready>().lastOrNull()
-                                appState.showToast(last?.enrichmentNote ?: "Kelime güncellendi.")
+                                appState.showToast(last?.enrichmentNote ?: s.libWordUpdated)
                             }
                         },
                         onDelete = { applyDelete(setOf(selectedWord.id)) }
                     )
                     else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Ayrıntısını görmek için listeden bir kelime seç.", color = c.dim)
+                        Text(s.libSelectWordHint, color = c.dim)
                     }
                 }
             }
@@ -596,9 +596,9 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                 ) {
                     val visibleSelectedCount = words.count { it.id in selectedIds }
                     val bulkLabel = if (visibleSelectedCount == selectedIds.size) {
-                        "${selectedIds.size} kelime seçildi"
+                        s.libSelectedCount.replace("{count}", selectedIds.size.toString())
                     } else {
-                        "${selectedIds.size} kelime seçildi, ${formatTrPossessiveCount(visibleSelectedCount)} bu listede"
+                        s.libSelectedInView.replace("{total}", selectedIds.size.toString()).replace("{visible}", visibleSelectedCount.toString())
                     }
                     Text(
                         bulkLabel,
@@ -606,9 +606,9 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         color = c.text,
                         modifier = Modifier.padding(end = 6.dp)
                     )
-                    VbButton("Öğrendim", primary = false, onClick = { applyLearned(selectedIds) })
-                    VbButton("Sıraya al", primary = false, onClick = { applyRequeue(selectedIds) })
-                    VbButton("Şimdi çalış", primary = true, onClick = {
+                    VbButton(s.actionLearnedMark, primary = false, onClick = { applyLearned(selectedIds) })
+                    VbButton(s.actionQueueAll, primary = false, onClick = { applyRequeue(selectedIds) })
+                    VbButton(s.actionStudyNow, primary = true, onClick = {
                         val ids = selectedIds
                         selectedIds = emptySet()
                         selectionBannerVisible = false
@@ -616,7 +616,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     })
                     Box {
                         IconButton(onClick = { bulkMenuOpen = true }, modifier = Modifier.size(34.dp)) {
-                            Icon(VbIcons.MoreHoriz, contentDescription = "Diğer işlemler", tint = c.text)
+                            Icon(VbIcons.MoreHoriz, contentDescription = s.actionMoreActions, tint = c.text)
                         }
                         DropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
                             DropdownMenuItem(
@@ -628,7 +628,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Paket oluştur") },
+                                text = { Text(s.actionCreatePack) },
                                 onClick = {
                                     bulkMenuOpen = false
                                     val picked = words.filter { it.id in selectedIds }
@@ -712,7 +712,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
             }
         ) {
             Text(
-                "Silme işlemi sonrasında Geri al ile geri yükleyebilirsin.",
+                s.libDeleteUndoHint,
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.dim
             )
@@ -857,18 +857,18 @@ private fun WordDetailPane(
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(VbIcons.MoreHoriz, contentDescription = "Diğer", tint = c.dim)
+                    Icon(VbIcons.MoreHoriz, contentDescription = s.actionMore, tint = c.dim)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text(if (status == WordStatus.PAUSED) "Sıraya al" else "Tekrarda sorma") },
+                        text = { Text(if (status == WordStatus.PAUSED) s.actionQueueAll else s.actionDontReview) },
                         onClick = {
                             menuOpen = false
                             if (status == WordStatus.PAUSED) onRequeue() else onPause()
                         }
                     )
-                    DropdownMenuItem(text = { Text("Düzenle") }, onClick = { menuOpen = false; onEdit() })
-                    DropdownMenuItem(text = { Text("Çevrimiçi yenile") }, onClick = { menuOpen = false; onRefreshOnline() })
+                    DropdownMenuItem(text = { Text(s.actionEdit) }, onClick = { menuOpen = false; onEdit() })
+                    DropdownMenuItem(text = { Text(s.actionRefreshOnline) }, onClick = { menuOpen = false; onRefreshOnline() })
                     DropdownMenuItem(text = { Text("Sil", color = c.bad) }, onClick = { menuOpen = false; onDelete() })
                 }
             }
@@ -917,7 +917,7 @@ private fun WordDetailPane(
         if (entry.contextSentence.isNotBlank()) {
             HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Karşılaştığın cümle", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                Text(s.sessionContextSentence, style = MaterialTheme.typography.labelMedium, color = c.dim)
                 Text(entry.contextSentence, style = MaterialTheme.typography.bodyMedium, color = c.text)
             }
         }
@@ -925,8 +925,8 @@ private fun WordDetailPane(
         if (entry.synonyms.isNotBlank() || entry.antonyms.isNotBlank() || entry.note.isNotBlank() || entry.tags.isNotBlank()) {
             HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (entry.synonyms.isNotBlank()) Text("Eş anlamlılar: ${entry.synonyms}", style = MaterialTheme.typography.bodyMedium, color = c.dim)
-                if (entry.antonyms.isNotBlank()) Text("Zıt anlamlılar: ${entry.antonyms}", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                if (entry.synonyms.isNotBlank()) Text("${s.libSynonyms}: ${entry.synonyms}", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                if (entry.antonyms.isNotBlank()) Text("${s.libAntonyms}: ${entry.antonyms}", style = MaterialTheme.typography.bodyMedium, color = c.dim)
                 if (entry.note.isNotBlank()) Text("Not: ${entry.note}", style = MaterialTheme.typography.bodyMedium, color = c.text)
                 if (entry.tags.isNotBlank()) Text("Etiketler: ${entry.tags}", style = MaterialTheme.typography.bodySmall, color = c.dim)
             }
@@ -940,17 +940,17 @@ private fun WordDetailPane(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (status != WordStatus.QUEUED) {
-                VbButton("Sıraya al", primary = false, onClick = onRequeue)
+                VbButton(s.actionQueueAll, primary = false, onClick = onRequeue)
             } else {
-                Text("Sırada", style = MaterialTheme.typography.labelLarge, color = c.dim, modifier = Modifier.padding(horizontal = 4.dp))
+                Text(s.statusQueued, style = MaterialTheme.typography.labelLarge, color = c.dim, modifier = Modifier.padding(horizontal = 4.dp))
             }
             if (status != WordStatus.LEARNED) {
-                VbButton("Öğrendim", primary = false, onClick = onMarkLearned)
+                VbButton(s.actionLearnedMark, primary = false, onClick = onMarkLearned)
             }
         }
 
         Text(
-            "${Srs.dueLabel(entry)} · ${entry.correctCount} doğru / ${entry.wrongCount} yanlış · ${entry.lookupCount} bakılma",
+            s.libStatsLine.replace("{due}", Srs.dueLabel(entry)).replace("{ok}", entry.correctCount.toString()).replace("{wrong}", entry.wrongCount.toString()).replace("{lookups}", entry.lookupCount.toString()),
             style = MaterialTheme.typography.bodySmall,
             color = c.dim
         )
@@ -1030,35 +1030,35 @@ private fun WordEditorPane(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
-                if (state.editingId == null) "Yeni kelime" else "Düzenle",
+                if (state.editingId == null) VocaTheme.strings.libNewWord else VocaTheme.strings.actionEdit,
                 style = MaterialTheme.typography.headlineSmall,
                 color = c.text,
                 modifier = Modifier.weight(1f)
             )
-            VbButton("Boş alanları doldur", primary = false, onClick = onFillMissing)
+            VbButton(VocaTheme.strings.libFillEmptyBtn, primary = false, onClick = onFillMissing)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(state.word, { onChange(state.copy(word = it)) }, label = { Text("İngilizce") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.word, { onChange(state.copy(word = it)) }, label = { Text(VocaTheme.strings.libFieldEn) }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
             OutlinedTextField(state.level, { onChange(state.copy(level = it)) }, label = { Text("Seviye") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.width(100.dp))
         }
-        OutlinedTextField(state.turkish, { onChange(state.copy(turkish = it)) }, label = { Text("Türkçe anlam") }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.turkish, { onChange(state.copy(turkish = it)) }, label = { Text(VocaTheme.strings.libFieldTr) }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(state.phonetic, { onChange(state.copy(phonetic = it)) }, label = { Text("Telaffuz (IPA)") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
-            OutlinedTextField(state.pos, { onChange(state.copy(pos = it)) }, label = { Text("Tür") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.pos, { onChange(state.copy(pos = it)) }, label = { Text(VocaTheme.strings.libFieldPos) }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
         }
-        OutlinedTextField(state.exampleEn, { onChange(state.copy(exampleEn = it)) }, label = { Text("İngilizce örnek") }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(state.exampleTr, { onChange(state.copy(exampleTr = it)) }, label = { Text("Türkçe örnek") }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.exampleEn, { onChange(state.copy(exampleEn = it)) }, label = { Text(VocaTheme.strings.libFieldExEn) }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.exampleTr, { onChange(state.copy(exampleTr = it)) }, label = { Text(VocaTheme.strings.libFieldExTr) }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(state.synonyms, { onChange(state.copy(synonyms = it)) }, label = { Text("Eş anlamlılar") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
-            OutlinedTextField(state.antonyms, { onChange(state.copy(antonyms = it)) }, label = { Text("Zıt anlamlılar") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.synonyms, { onChange(state.copy(synonyms = it)) }, label = { Text(VocaTheme.strings.libSynonyms) }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
+            OutlinedTextField(state.antonyms, { onChange(state.copy(antonyms = it)) }, label = { Text(VocaTheme.strings.libAntonyms) }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.weight(1f))
         }
-        OutlinedTextField(state.tags, { onChange(state.copy(tags = it)) }, label = { Text("Etiketler (virgülle)") }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.tags, { onChange(state.copy(tags = it)) }, label = { Text(VocaTheme.strings.libFieldTags) }, singleLine = true, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(state.note, { onChange(state.copy(note = it)) }, label = { Text("Not") }, shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
 
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             VbButton("Kaydet", primary = true, onClick = onSave)
-            VbButton("Vazgeç", primary = false, onClick = onCancel)
+            VbButton(VocaTheme.strings.actionDismissShort, primary = false, onClick = onCancel)
         }
     }
 }

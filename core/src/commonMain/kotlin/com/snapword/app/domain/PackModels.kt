@@ -14,8 +14,22 @@ data class Pack(
     val examDay: Long = 0L,
     val examStartDay: Long = 0L,
     val classId: String = "",
-    val uid: String = ""
+    val uid: String = "",
+    /** Kullanıcının seçtiği günlük yeni kelime sayısı. 0: otomatik. */
+    val dailyNew: Int = 0
 )
+
+/**
+ * Bir paketin ya da paket kelimesinin son değişiklik ve silinme zamanı.
+ * Anahtarlar: `p|uid` paket bilgisi, `c|uid/kelime` içerik, `s|uid/kelime` tekrar durumu.
+ */
+data class PackSyncMark(val key: String, val updatedAt: Long = 0L, val deletedAt: Long = 0L) {
+    companion object {
+        fun pack(uid: String) = "p|$uid"
+        fun content(uid: String, wordKey: String) = "c|$uid/$wordKey"
+        fun srs(uid: String, wordKey: String) = "s|$uid/$wordKey"
+    }
+}
 
 data class PackWord(
     val id: Long = 0L,

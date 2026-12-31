@@ -148,14 +148,14 @@ fun PacksScreen(
     var pendingClassPack by remember { mutableStateOf<ClassPack?>(null) }
 
     fun handleIncomingQrPart(raw: String) {
-        val part = ClassQr.decodePart(raw.trim())
+        val part = ClassQr.decodePart(raw.trim()) ?: ClassQr.plainTextPart(raw.trim())
         if (part == null) {
-            onShowMessage("Geçersiz veya bozuk QR parçası.")
+            onShowMessage(s.packsQrInvalidPart)
             return
         }
         val existingFirst = qrParts.values.firstOrNull()
         if (existingFirst != null && (existingFirst.id != part.id || existingFirst.total != part.total)) {
-            onShowMessage("Bu parça başka bir sınıf paketine ait.")
+            onShowMessage(s.packsQrWrongPack)
             return
         }
         val next = qrParts + (part.index to part)
@@ -178,7 +178,7 @@ fun PacksScreen(
                 previewData = built
             }
         } else {
-            onShowMessage("Parça ${part.index}/${part.total} okundu (${next.size}/${part.total}).")
+            onShowMessage(s.packsQrPartRead.replace("{idx}", part.index.toString()).replace("{total}", part.total.toString()).replace("{have}", next.size.toString()))
         }
     }
 
@@ -187,7 +187,7 @@ fun PacksScreen(
         scope.launch {
             val decoded = withContext(Dispatchers.IO) { AndroidQrScanner.decodeQrFromUri(context, uri) }
             if (decoded != null) handleIncomingQrPart(decoded)
-            else onShowMessage("Resimde geçerli bir QR kodu bulunamadı.")
+            else onShowMessage(s.packsQrNotFound)
         }
     }
 
@@ -197,7 +197,7 @@ fun PacksScreen(
             catalogError = null
             runCatching { packCatalog.fetchCatalog() }
                 .onSuccess { catalogIndex = it }
-                .onFailure { catalogError = it.message ?: "Paket listesi yüklenemedi." }
+                .onFailure { catalogError = it.message ?: s.packsCatalogFail }
             catalogLoading = false
         }
     }
@@ -251,7 +251,7 @@ fun PacksScreen(
                             val truncSuffix = if (file.backup.truncatedFieldCount > 0) {
                                 " " + s.backupTruncatedNote.replace("{count}", file.backup.truncatedFieldCount.toString())
                             } else ""
-                            onShowMessage("İçe aktarıldı: ${stats.added} yeni, ${stats.updated} güncel$pSuffix.$truncSuffix")
+                            onShowMessage(s.packsImportedSummary.replace("{added}", stats.added.toString()).replace("{updated}", stats.updated.toString()).replace("{extra}", pSuffix + truncSuffix))
                         }
                     }
                 } else {
@@ -259,7 +259,7 @@ fun PacksScreen(
                     openPreview(guessedName, decoded, targetPackId = pasteTargetPackId, checkSplitter = true)
                 }
             }.onFailure {
-                onShowMessage(it.message ?: "Dosya açılamadı.")
+                onShowMessage(it.message ?: s.packsFileOpenErr)
             }
         }
     }
@@ -276,12 +276,12 @@ fun PacksScreen(
                         PackTextParser.MAX_FILE_BYTES
                     }
                     context.contentResolver.openInputStream(uri)?.use { it.readAtMost(maxBytes) }
-                        ?: throw IllegalStateException("Dosya okunamadı.")
+                        ?: throw IllegalStateException(s.packsFileReadErr)
                 }
                 val displayName = uri.lastPathSegment?.substringAfterLast('/') ?: "liste.txt"
                 openFileParsed(displayName, bytes)
             }.onFailure {
-                onShowMessage(it.message ?: "Dosya okunamadı.")
+                onShowMessage(it.message ?: s.packsFileReadErr)
             }
         }
     }
@@ -293,7 +293,7 @@ fun PacksScreen(
         val built = withContext(Dispatchers.IO) {
             PackTextParser.buildPreview(lines) { offlineDictionary.lookup(it) }
         }
-        previewName = "Defter Seçimi"
+        previewName = s.packsNotebookSelection
         previewTargetPackId = null
         previewRawLines = lines
         splitterSuggestion = null
@@ -367,7 +367,9 @@ fun PacksScreen(
                                 qrPasteInput = ""
                                 showQrImportDialog = true
                             })
-                            VbButton(s.packsReadyDownload, primary = false, onClick = { showCatalogDialog = true })
+                            if (PackCatalogClient.CATALOG_PUBLIC_KEY_HEX.isNotBlank()) {
+                                VbButton(s.packsReadyDownload, primary = false, onClick = { showCatalogDialog = true })
+                            }
                             VbButton(s.packsAdd, primary = true, onClick = {
                                 pasteTargetPackId = null
                                 showAddChooser = true
@@ -387,12 +389,14 @@ fun PacksScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            VbButton(
-                                text = s.packsReadyDownload,
-                                primary = false,
-                                modifier = Modifier.weight(1f),
-                                onClick = { showCatalogDialog = true }
-                            )
+                            if (PackCatalogClient.CATALOG_PUBLIC_KEY_HEX.isNotBlank()) {
+                                VbButton(
+                                    text = s.packsReadyDownload,
+                                    primary = false,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { showCatalogDialog = true }
+                                )
+                            }
                             VbButton(
                                 text = s.classAddByQr,
                                 primary = false,
@@ -473,9 +477,9 @@ fun PacksScreen(
                                 putExtra(Intent.EXTRA_STREAM, uri)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                            context.startActivity(Intent.createChooser(share, "Paketi paylaş"))
+                            context.startActivity(Intent.createChooser(share, s.packsShareChooser))
                         }.onFailure {
-                            onShowMessage("Paket paylaşılamadı: ${it.localizedMessage}")
+                            onShowMessage(s.packsShareErr.replace("{err}", it.localizedMessage.orEmpty()))
                         }
                     }
                 },
@@ -519,7 +523,7 @@ fun PacksScreen(
         VbDialog(
             title = if (pasteTargetPackId == null) s.packsPaste else s.packsAddWords,
             onDismiss = { showPasteModal = false },
-            confirmText = "Önizle",
+            confirmText = s.actionPreview,
             onConfirm = {
                 val raw = pasteText
                 showPasteModal = false
@@ -529,7 +533,7 @@ fun PacksScreen(
             }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("Örnek biçim (yalnızca kelime yazarsan anlamı sözlük doldurur):", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                Text(s.packsExampleFormatHint, style = MaterialTheme.typography.bodySmall, color = c.dim)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -548,7 +552,7 @@ fun PacksScreen(
                         VbTextButton(s.actionCopy, accent = true, onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("Örnek biçim", PackTextParser.EXAMPLE_FORMAT))
-                            onShowMessage("Örnek biçim kopyalandı.")
+                            onShowMessage(s.packsExampleCopied)
                         })
                     }
                 }
@@ -565,7 +569,7 @@ fun PacksScreen(
     val currentPreview = previewData
     if (currentPreview != null) {
         VbDialog(
-            title = if (previewTargetPackId == null) "Paket önizleme" else "Eklenecek kelimeler",
+            title = if (previewTargetPackId == null) s.packsPreviewTitle else s.packsPreviewAddTitle,
             onDismiss = {
                 if (!fillingGemini) {
                     previewData = null
@@ -586,11 +590,11 @@ fun PacksScreen(
                         if (classPack != null && targetId == null) {
                             val newId = packRepository.createClassPackFromQr(classPack.copy(name = name), items)
                             openPackId = newId
-                            "\"$name\" sınıf paketi eklendi (${classPack.words.size} kelime)."
+                            s.packsClassCreated.replace("{name}", name).replace("{count}", classPack.words.size.toString())
                         } else if (targetId == null) {
                             val newId = packRepository.createPackWithPreview(name, items)
                             openPackId = newId
-                            "\"$name\" oluşturuldu (${items.size} kelime)."
+                            s.packsCreatedToast.replace("{name}", name).replace("{count}", items.size.toString())
                         } else {
                             val added = packRepository.addWordsToPack(targetId, items)
                             "$added yeni kelime eklendi."
@@ -605,20 +609,20 @@ fun PacksScreen(
                     OutlinedTextField(
                         value = previewName,
                         onValueChange = { previewName = it },
-                        label = { Text("Paket adı") },
+                        label = { Text(s.packsNameLabel) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
                 val dupNote = if (currentPreview.duplicateCount > 0) ", ${currentPreview.duplicateCount} tekrar eden" else ""
                 Text(
-                    "${currentPreview.readyCount} hazır, ${currentPreview.missingCount} anlamı eksik$dupNote",
+                    s.packsPreviewCounts.replace("{ready}", currentPreview.readyCount.toString()).replace("{missing}", currentPreview.missingCount.toString()).replace("{dup}", dupNote),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = c.text
                 )
                 if (currentPreview.truncatedCount > 0) {
                     Text(
-                        "Paket başına en fazla 5.000 kelime alınır (${currentPreview.truncatedCount} atlandı).",
+                        s.packsLimitTruncated.replace("{count}", currentPreview.truncatedCount.toString()),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.bad
                     )
@@ -642,12 +646,12 @@ fun PacksScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            "Bunlar ${sug.size} ayrı kelime mi?",
+                            s.packsSplitQuestion.replace("{count}", sug.size.toString()),
                             style = MaterialTheme.typography.bodySmall,
                             color = c.text,
                             modifier = Modifier.weight(1f)
                         )
-                        VbTextButton("Evet, ayır", accent = true, onClick = {
+                        VbTextButton(s.packsSplitYes, accent = true, onClick = {
                             splitterSuggestion = null
                             val lines = sug.map { PackLine(it, "") }
                             scope.launch {
@@ -657,7 +661,7 @@ fun PacksScreen(
                                 previewData = rebuilt
                             }
                         })
-                        VbTextButton("Kalsın", onClick = { splitterSuggestion = null })
+                        VbTextButton(s.actionKeep, onClick = { splitterSuggestion = null })
                     }
                 }
                 if (currentPreview.missingCount > 0) {
@@ -702,7 +706,7 @@ fun PacksScreen(
                                                 missingCount = missing
                                             )
                                         }.onFailure {
-                                            onShowMessage(it.message ?: "Gemini doldurulamadı.")
+                                            onShowMessage(it.message ?: s.packsGeminiFail)
                                         }
                                         fillingGemini = false
                                     }
@@ -710,7 +714,7 @@ fun PacksScreen(
                             )
                         } else if (settings.hasApiKey) {
                             Text(
-                                "${s.settingsOnlineEnrichment} kapalı.",
+                                s.packsOnlineDisabled.replace("{label}", s.settingsOnlineEnrichment),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.dim,
                                 modifier = Modifier.weight(1f)
@@ -762,13 +766,13 @@ fun PacksScreen(
                 scope.launch {
                     val (added, updated) = packRepository.updatePackPreservingProgress(existingPack.id, incoming.words)
                     openPackId = existingPack.id
-                    onShowMessage("Güncellendi: $added yeni, $updated tamamlanan (ilerleme korundu).")
+                    onShowMessage(s.packsUpdatedToast.replace("{added}", added.toString()).replace("{updated}", updated.toString()))
                 }
             }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "\"${existingPack.name}\" paketi zaten mevcut. İlerlemeyi koruyarak güncellemek mi, ayrı paket olarak eklemek mi istersin?",
+                    s.packsDuplicateBody.replace("{name}", existingPack.name),
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.dim
                 )
@@ -810,7 +814,7 @@ fun PacksScreen(
                     catalogIndex != null -> {
                         val items = catalogIndex?.packs.orEmpty()
                         if (items.isEmpty()) {
-                            Text("Listede henüz hazır paket yok.", style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                            Text(s.packsCatalogEmpty, style = MaterialTheme.typography.bodyMedium, color = c.dim)
                         } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
@@ -848,7 +852,7 @@ fun PacksScreen(
                                                             if (existing != null) {
                                                                 val (added, updated) = packRepository.updatePackPreservingProgress(existing.id, lines)
                                                                 openPackId = existing.id
-                                                                "Güncellendi: $added yeni, $updated tamamlanan (ilerleme korundu)."
+                                                                s.packsUpdatedToast.replace("{added}", added.toString()).replace("{updated}", updated.toString())
                                                             } else {
                                                                 val built = withContext(Dispatchers.IO) {
                                                                     PackTextParser.buildPreview(lines) { offlineDictionary.lookup(it) }
@@ -899,14 +903,14 @@ fun PacksScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 if (firstPart != null) {
                     Text(
-                        "${firstPart.name}: ${qrParts.size} / $totalParts parça okundu" +
+                        s.packsQrProgress.replace("{name}", firstPart.name).replace("{have}", qrParts.size.toString()).replace("{total}", totalParts.toString()) +
                             if (missingIndices.isNotEmpty()) " (Eksik: ${missingIndices.joinToString(", ")})" else "",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = c.accentText
                     )
                 } else {
                     Text(
-                        s.packsQrImportHint,
+                        "${s.packsQrImportHint}\n${s.qrPlainHint}",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim
                     )
@@ -939,7 +943,7 @@ fun PacksScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 VbButton(
-                    text = "Parçayı ekle",
+                    text = s.packsQrAddPart,
                     primary = false,
                     enabled = qrPasteInput.isNotBlank(),
                     onClick = {
@@ -979,7 +983,7 @@ private fun PreviewItemRow(item: PackPreviewItem, onRemove: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
         }
-        VbTextButton("Çıkar", onClick = onRemove)
+        VbTextButton(s.actionRemove, onClick = onRemove)
     }
 }
 
@@ -1008,14 +1012,14 @@ private fun PackSummaryRow(summary: PackSummary, onClick: () -> Unit) {
             )
             if (summary.dueCount > 0) {
                 Text(
-                    "${summary.dueCount} hazır",
+                    s.packsDueReady.replace("{count}", summary.dueCount.toString()),
                     style = MaterialTheme.typography.labelMedium,
                     color = c.accentText
                 )
             }
         }
         Text(
-            "${summary.totalCount} kelime, ${summary.studiedCount} çalışıldı, ${summary.learnedCount} öğrenildi",
+            s.packsCardSummary.replace("{total}", summary.totalCount.toString()).replace("{studied}", summary.studiedCount.toString()).replace("{learned}", summary.learnedCount.toString()),
             style = MaterialTheme.typography.bodySmall,
             color = c.dim
         )

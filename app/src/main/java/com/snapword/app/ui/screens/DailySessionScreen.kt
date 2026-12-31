@@ -136,12 +136,12 @@ private fun ColumnScope.QuestionBody(
     ) {
         Text(
             text = when (question.kind) {
-                QuestionKind.MEANING_CHOICE -> if (state.isNew) "Yeni kelime: anlamı hangisi?" else "Anlamı hangisi?"
-                QuestionKind.WORD_CHOICE -> "Hangi kelime?"
-                QuestionKind.CLOZE_CHOICE -> "Boşluğa hangisi gelir?"
-                QuestionKind.TYPE_CLOZE -> "Boşluğu doldur"
-                QuestionKind.TYPE_WORD -> "İngilizcesini yaz"
-                QuestionKind.SELF -> "Hatırlıyor musun?"
+                QuestionKind.MEANING_CHOICE -> if (state.isNew) SnapTheme.strings.sessionQNewMeaning else SnapTheme.strings.sessionQMeaning
+                QuestionKind.WORD_CHOICE -> SnapTheme.strings.sessionQWord
+                QuestionKind.CLOZE_CHOICE -> SnapTheme.strings.sessionQClozeChoice
+                QuestionKind.TYPE_CLOZE -> SnapTheme.strings.sessionQTypeCloze
+                QuestionKind.TYPE_WORD -> SnapTheme.strings.sessionQTypeWord
+                QuestionKind.SELF -> SnapTheme.strings.sessionQSelf
             },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -155,7 +155,7 @@ private fun ColumnScope.QuestionBody(
         if (cloze != null) {
             if (cloze.fromUser) {
                 Text(
-                    text = "Senin karşılaştığın cümle",
+                    text = SnapTheme.strings.sessionContextSentence,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -177,7 +177,7 @@ private fun ColumnScope.QuestionBody(
             }
         }
         if (state.hintShown && !answered) {
-            Text("İpucu: ${entry.word.take(1)}… (${entry.word.length} harf)", style = MaterialTheme.typography.bodyMedium)
+            Text(SnapTheme.strings.sessionLetterHint.replace("{prefix}", entry.word.take(1)).replace("{len}", entry.word.length.toString()), style = MaterialTheme.typography.bodyMedium)
         }
 
         when {
@@ -194,7 +194,7 @@ private fun ColumnScope.QuestionBody(
                 OutlinedTextField(
                     value = typed,
                     onValueChange = { typed = it },
-                    label = { Text("Cevabın") },
+                    label = { Text(SnapTheme.strings.sessionYourAnswer) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
@@ -255,9 +255,9 @@ private fun Feedback(state: DailySessionUiState, question: Question, onSpeak: (S
     val colors = SnapTheme.colors
     val entry = question.entry
     val (title, tint) = when (state.verdict) {
-        Verdict.CORRECT -> "Doğru" to colors.successGreen
-        Verdict.TYPO -> "Çok yakın, yazımına dikkat et" to colors.streakOrange
-        else -> "Doğrusu bu" to colors.dangerRed
+        Verdict.CORRECT -> SnapTheme.strings.sessionVerdictCorrect to colors.successGreen
+        Verdict.TYPO -> SnapTheme.strings.sessionVerdictTypo to colors.streakOrange
+        else -> SnapTheme.strings.sessionVerdictWrong to colors.dangerRed
     }
     Column(
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
@@ -265,7 +265,7 @@ private fun Feedback(state: DailySessionUiState, question: Question, onSpeak: (S
     ) {
         Text(title, color = tint, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
         if (question.kind.isTyped && state.verdict != Verdict.CORRECT && state.answer.isNotBlank()) {
-            Text("Yazdığın: ${state.answer}", style = MaterialTheme.typography.bodyMedium)
+            Text(SnapTheme.strings.sessionYouWrote.replace("{answer}", state.answer), style = MaterialTheme.typography.bodyMedium)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -279,7 +279,7 @@ private fun Feedback(state: DailySessionUiState, question: Question, onSpeak: (S
         }
         val cloze = question.cloze
         if (cloze != null && cloze.surface.lowercase() != entry.word.lowercase()) {
-            Text("Cümledeki biçimi: ${cloze.surface}", style = MaterialTheme.typography.bodyMedium)
+            Text(SnapTheme.strings.sessionSurfaceForm.replace("{surface}", cloze.surface), style = MaterialTheme.typography.bodyMedium)
         }
         if (cloze != null && cloze.translation.isNotBlank()) {
             Text(cloze.translation, style = MaterialTheme.typography.bodySmall)
@@ -300,13 +300,13 @@ private fun QuestionActions(
             state.verdict != null -> {
                 if (state.verdict == Verdict.WRONG && question.kind.isTyped && state.answer.isNotBlank()) {
                     TextButton(onClick = viewModel::acceptAnyway, modifier = wide) {
-                        Text("Cevabım da doğruydu")
+                        Text(SnapTheme.strings.sessionMyAnswerCorrect)
                     }
                 }
-                TactileButton(onClick = viewModel::next, modifier = wide) { Text("Devam") }
+                TactileButton(onClick = viewModel::next, modifier = wide) { Text(SnapTheme.strings.sessionContinue) }
             }
             question.kind == QuestionKind.SELF && !state.revealed ->
-                TactileButton(onClick = viewModel::reveal, modifier = wide) { Text("Cevabı Göster") }
+                TactileButton(onClick = viewModel::reveal, modifier = wide) { Text(SnapTheme.strings.sessionShowAnswer) }
             question.kind == QuestionKind.SELF -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TactileSecondaryButton(onClick = { viewModel.selfGrade(false) }, modifier = Modifier.weight(1f)) {
                     Text("Bilemedim")
@@ -324,9 +324,9 @@ private fun QuestionActions(
                     ) { Text("Kontrol Et") }
                 }
                 Row(modifier = wide, horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = viewModel::dontKnow) { Text("Bilmiyorum") }
+                    TextButton(onClick = viewModel::dontKnow) { Text(SnapTheme.strings.sessionDontKnow) }
                     if (question.kind.isTyped && !state.hintShown) {
-                        TextButton(onClick = viewModel::showHint) { Text("İpucu") }
+                        TextButton(onClick = viewModel::showHint) { Text(SnapTheme.strings.sessionHint) }
                     }
                     if (state.isNew) {
                         TextButton(onClick = viewModel::alreadyKnowIt) { Text("Zaten biliyorum") }
@@ -351,19 +351,19 @@ private fun ColumnScope.SessionSummary(
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
         Text(
-            text = if (empty) "Sırada çalışılacak kelime yok" else "Tur tamamlandı",
+            text = if (empty) SnapTheme.strings.sessionEmptyTitle else SnapTheme.strings.sessionDoneTitle,
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center
         )
         if (empty) {
             Text(
-                "Okurken karşılaştığın kelimeleri Boltfolio ile çevir, bir sonraki oturumunda karşına çıksınlar.",
+                SnapTheme.strings.sessionEmptyHint,
                 textAlign = TextAlign.Center
             )
         } else {
             Text(
-                text = "${state.completed} kelime çalıştın, ${state.firstTryCorrect} tanesini ilk seferde bildin." +
-                    if (state.newWords > 0) " ${state.newWords} yeni kelimeye başladın." else "",
+                text = SnapTheme.strings.sessionDoneDetail.replace("{done}", state.completed.toString()).replace("{correct}", state.firstTryCorrect.toString()) +
+                    if (state.newWords > 0) SnapTheme.strings.sessionDoneNew.replace("{newCount}", state.newWords.toString()) else "",
                 textAlign = TextAlign.Center
             )
             if (state.newlyEarnedBadges.isNotEmpty()) {
@@ -406,8 +406,8 @@ private fun ColumnScope.SessionSummary(
         TactileButton(onClick = onAgain, modifier = Modifier.fillMaxWidth()) {
             Text("Devam et ($remainingQueued kelime)")
         }
-        TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Bugün'e dön") }
+        TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(SnapTheme.strings.actionReturnToday) }
     } else {
-        TactileButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Bugün'e dön") }
+        TactileButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(SnapTheme.strings.actionReturnToday) }
     }
 }

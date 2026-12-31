@@ -21,7 +21,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
             }.forEach { (k, v) -> map[k] = v }
         }
         return DictMeta(
-            version = map["version"] ?: "2026.12.4",
+            version = map["version"] ?: "2026.12.5",
             entryCount = map["entry_count"]?.toIntOrNull() ?: 0,
             lemmaCount = map["lemma_count"]?.toIntOrNull() ?: 0,
             trIndexCount = map["tr_index_count"]?.toIntOrNull() ?: 0,
@@ -273,7 +273,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
             val placeholders = chunk.joinToString(",") { "?" }
             runCatching {
                 executor.query(
-                    "SELECT word_lower FROM tr_links WHERE kind = 'false_friend' AND word_lower IN ($placeholders)",
+                    "SELECT word_lower FROM tr_links WHERE kind = '${TrLink.KIND_TRAP}' AND word_lower IN ($placeholders)",
                     chunk.toTypedArray()
                 ) { row -> row.getString(0) }
                     .forEach { out.add(it) }
@@ -281,6 +281,15 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         }
         return out
     }
+
+    /** Kelime düellosu havuzundan rastgele kelime ve elle yazılmış anlam. Zorluk: 1 kolay, 2 orta, 3 zor. */
+    fun duelWords(level: Int, limit: Int = 60): List<Pair<String, String>> =
+        runCatching {
+            executor.query(
+                "SELECT word, meaning FROM duel_words WHERE level = ? ORDER BY RANDOM() LIMIT ${limit.coerceIn(4, 200)}",
+                arrayOf(level.coerceIn(1, 3).toString())
+            ) { row -> row.getString(0) to row.getString(1) }
+        }.getOrDefault(emptyList())
 
     /** İsteğe bağlı `examples(word_lower, en, tr, field)` tablosunu okur; v4 sözlükte tablo yoksa boş döner. */
     fun examplesForWord(rawWord: String, limit: Int = 5): List<com.snapword.app.domain.ExamplePair> {
@@ -302,6 +311,34 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         limit: Int = 40
     ): List<Pair<String, String>> {
         val safeLimit = limit.coerceIn(4, 120)
+        // v5 sözlükte elle seçilmiş `duel_words` havuzu varsa öncelikle onu kullan.
+        val curated = runCatching {
+            when (difficulty) {
+                com.snapword.app.domain.duel.DuelDifficulty.EASY ->
+                    executor.query(
+                        "SELECT word, meaning FROM duel_words WHERE level = ? ORDER BY RANDOM() LIMIT ?",
+                        arrayOf("1", safeLimit.toString())
+                    ) { row -> row.getString(0).trim() to row.getString(1).trim() }
+                com.snapword.app.domain.duel.DuelDifficulty.MEDIUM ->
+                    executor.query(
+                        "SELECT word, meaning FROM duel_words WHERE level = ? ORDER BY RANDOM() LIMIT ?",
+                        arrayOf("2", safeLimit.toString())
+                    ) { row -> row.getString(0).trim() to row.getString(1).trim() }
+                com.snapword.app.domain.duel.DuelDifficulty.HARD ->
+                    executor.query(
+                        "SELECT word, meaning FROM duel_words WHERE level = ? ORDER BY RANDOM() LIMIT ?",
+                        arrayOf("3", safeLimit.toString())
+                    ) { row -> row.getString(0).trim() to row.getString(1).trim() }
+                com.snapword.app.domain.duel.DuelDifficulty.MIXED ->
+                    executor.query(
+                        "SELECT word, meaning FROM duel_words ORDER BY RANDOM() LIMIT ?",
+                        arrayOf(safeLimit.toString())
+                    ) { row -> row.getString(0).trim() to row.getString(1).trim() }
+            }.filter { (w, m) -> w.isNotEmpty() && m.isNotEmpty() }.distinctBy { it.first.lowercase() }
+        }.getOrDefault(emptyList())
+        if (curated.size >= com.snapword.app.domain.duel.WordDuel.MIN_QUESTIONS) {
+            return curated.take(safeLimit)
+        }
         val sql = when (difficulty) {
             com.snapword.app.domain.duel.DuelDifficulty.EASY ->
                 """

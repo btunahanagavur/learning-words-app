@@ -107,6 +107,7 @@ class DailySessionController(
      * Kelime paketini mevcut çalışma ekranında başlatır.
      * Normal modda önce tekrarı gelenler, ardından listedeki sırayla yeni kelimeler gelir.
      * `practiceMode = true` ("Yine de çalış") rastgele kelime sorar ve tekrar tarihlerini değiştirmez.
+     * `roundSize = WHOLE_PACK` ile birlikte bütün kelimeler liste sırasıyla sorulur ("Baştan sona çalış").
      */
     fun startPack(
         packRepository: PackRepository,
@@ -129,7 +130,10 @@ class DailySessionController(
         ) { _, _ ->
             val packWords = packRepository.getPackWordsOnce(packId)
             val now = clock()
-            val selected = if (practiceMode) {
+            val wholePack = practiceMode && roundSize == WHOLE_PACK
+            val selected = if (wholePack) {
+                packWords.sortedBy { it.position }
+            } else if (practiceMode) {
                 packWords.shuffled(random)
             } else {
                 val dueSeen = packWords.filter { !it.isUnseen && it.dueAt <= now }.sortedBy { it.dueAt }
@@ -145,17 +149,21 @@ class DailySessionController(
                             unseen = unseen.size,
                             today = today,
                             examDay = pack.examDay,
-                            startDay = pack.examStartDay.takeIf { it > 0L } ?: today
+                            startDay = pack.examStartDay.takeIf { it > 0L } ?: today,
+                            chosenPerDay = pack.dailyNew
                         )
                         val introducedToday = packSource.countIntroducedToday(now)
                         val newLeft = plan?.let { (it.newPerDay - introducedToday).coerceAtLeast(0) } ?: unseen.size
                         dueSeen + unseen.take(newLeft)
                     }
+                } else if (pack != null && pack.dailyNew > 0) {
+                    dueSeen + unseen.take((pack.dailyNew - packSource.countIntroducedToday(now)).coerceAtLeast(0))
                 } else {
                     dueSeen + unseen
                 }
             }
             val limited = when {
+                wholePack -> selected
                 roundSize > 0 -> selected.take(roundSize)
                 selected.size > com.snapword.app.domain.study.ExamPlanner.SPLIT_LOAD_THRESHOLD ->
                     selected.take(com.snapword.app.domain.study.ExamPlanner.SPLIT_SESSION_SIZE)
@@ -397,6 +405,9 @@ class DailySessionController(
     }
 
     companion object {
+        /** Tur boyutu yerine geçer: paketin tamamı, liste sırasıyla. */
+        const val WHOLE_PACK = -1
+
         private const val MAX_FAILURES = 3
         private const val REQUEUE_GAP = 3
     }

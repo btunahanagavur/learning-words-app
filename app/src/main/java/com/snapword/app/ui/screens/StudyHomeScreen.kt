@@ -65,6 +65,7 @@ fun StudyHomeScreen(
     onDismissBanner: () -> Unit
 ) {
     val c = SnapTheme.colors
+    val s = SnapTheme.strings
 
     Column(
         modifier = Modifier
@@ -92,25 +93,24 @@ fun StudyHomeScreen(
                 color = c.text,
                 modifier = Modifier.weight(1f)
             )
-            VbTextButton("+ Ekle", onClick = { onOpenAdd(0) }, accent = true)
+            VbTextButton(s.actionAddShort, onClick = { onOpenAdd(0) }, accent = true)
         }
 
-        if (hasClipboardReady) {
-            VbBanner("Panodaki metni çevirmek için dokun", dotColor = c.accent) {
-                VbTextButton("Çevir", onClick = onUseClipboard, accent = true)
-                IconButton(onClick = onDismissClipboard, modifier = Modifier.size(28.dp)) {
-                    Icon(VbIcons.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
-                }
-            }
+        VbBanner(
+            text = if (hasClipboardReady) s.homeClipboardReady else s.homeClipboardAlways,
+            modifier = Modifier.clickable(onClick = onUseClipboard),
+            dotColor = if (hasClipboardReady) c.accent else c.dim.copy(alpha = 0.55f)
+        ) {
+            VbTextButton(s.homeClipboardAction, onClick = onUseClipboard, accent = true)
         }
 
         if (!settings.pausedPromptHandled && pausedUnseenCount > 0) {
             VbBanner(
-                text = "$pausedUnseenCount kelime tekrarda sorulmuyor. Hepsi sıraya alınsın mı?",
+                text = s.homePausedPrompt.replace("{count}", pausedUnseenCount.toString()),
                 dotColor = c.accent
             ) {
-                VbTextButton("Hayır", onClick = onDismissPausedPrompt)
-                VbTextButton("Sıraya al", onClick = onRequeuePausedUnseen, accent = true)
+                VbTextButton(s.actionNo, onClick = onDismissPausedPrompt)
+                VbTextButton(s.actionQueueAll, onClick = onRequeuePausedUnseen, accent = true)
             }
         }
 
@@ -129,7 +129,7 @@ fun StudyHomeScreen(
                     color = c.text
                 )
                 Text(
-                    text = "kelime sırada",
+                    text = s.homeQueuedWords,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
                     color = c.dim
                 )
@@ -137,13 +137,13 @@ fun StudyHomeScreen(
                 Text(
                     text = when {
                         sessionCounts.totalQueued == 0 && statusCounts.total == 0 ->
-                            "Henüz kelime yok. Metin seçip çevirdikçe burada birikir."
+                            s.homeEmptyNotebook
                         sessionCounts.totalQueued == 0 ->
-                            "Sırada kelime yok. Tüm tekrarlar tamamlandı."
+                            s.homeAllDone
                         sessionCounts.total < sessionCounts.totalQueued ->
-                            "İlk tur ${sessionCounts.total} kelime · yaklaşık ${sessionCounts.minutes} dakika"
+                            s.homeFirstRoundEta.replace("{count}", sessionCounts.total.toString()).replace("{min}", sessionCounts.minutes.toString())
                         else ->
-                            "Yaklaşık ${sessionCounts.minutes} dakika sürer"
+                            s.homeRoundEta.replace("{min}", sessionCounts.minutes.toString())
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.dim
@@ -177,7 +177,7 @@ fun StudyHomeScreen(
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("%$pct", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.text)
-                        Text("hakim", style = MaterialTheme.typography.labelSmall, color = c.dim)
+                        Text(s.homeMasteryLabel, style = MaterialTheme.typography.labelSmall, color = c.dim)
                     }
                 }
             }
@@ -185,46 +185,46 @@ fun StudyHomeScreen(
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (sessionCounts.totalQueued > 0) {
-                VbButton("Çalışmaya başla", onClick = onStartSession, modifier = Modifier.fillMaxWidth())
-                VbTextButton("Kelime seçerek çalış", onClick = onPickWords, modifier = Modifier.align(Alignment.CenterHorizontally))
+                VbButton(s.actionStartStudy, onClick = onStartSession, modifier = Modifier.fillMaxWidth())
+                VbTextButton(s.homePickWords, onClick = onPickWords, modifier = Modifier.align(Alignment.CenterHorizontally))
             } else if (statusCounts.total > 0) {
-                VbButton("Kelime seçerek çalış", onClick = onPickWords, modifier = Modifier.fillMaxWidth())
+                VbButton(s.homePickWords, onClick = onPickWords, modifier = Modifier.fillMaxWidth())
             } else {
-                VbButton("İlk kelimeni ekle", onClick = { onOpenAdd(0) }, modifier = Modifier.fillMaxWidth())
+                VbButton(s.homeAddFirstWord, onClick = { onOpenAdd(0) }, modifier = Modifier.fillMaxWidth())
             }
         }
 
         // 3-column hairline summary
         HorizontalDivider(color = c.line, thickness = 1.dp)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            HomeMetric("${statusCounts.total}", "kelime", Modifier.weight(1f))
-            HomeMetric("${statusCounts.learned}", "öğrenildi", Modifier.weight(1f))
-            HomeMetric("${stats.streak}", "gün seri", Modifier.weight(1f))
+            HomeMetric("${statusCounts.total}", s.homeMetricWords, Modifier.weight(1f))
+            HomeMetric("${statusCounts.learned}", s.homeMetricLearned, Modifier.weight(1f))
+            HomeMetric("${stats.streak}", s.homeMetricStreak, Modifier.weight(1f))
         }
         HorizontalDivider(color = c.line, thickness = 1.dp)
 
         // Simple hairline-separated rows for secondary practice modes
         Column(modifier = Modifier.fillMaxWidth()) {
-            HomeLinkRow("Kartlar", if (statusCounts.queued > 0) "${statusCounts.queued} sırada" else "Serbest pratik", onOpenFlashcards)
+            HomeLinkRow(s.homeCardsTitle, if (statusCounts.queued > 0) s.homeCardsQueued.replace("{count}", statusCounts.queued.toString()) else s.homeCardsFree, onOpenFlashcards)
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow("Quiz", "Seçmeli ve yazma", onOpenQuiz)
+            HomeLinkRow(s.homeQuizTitle, s.homeQuizSub, onOpenQuiz)
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow("Okuma hikâyesi", "Kelimelerinle kısa metin", onOpenStory)
+            HomeLinkRow(s.homeStoryTitle, s.homeStorySub, onOpenStory)
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow("Kulaklıkla 5 dakika", "İngilizce oku, bekle, anlamı söyle", onOpenAudio)
+            HomeLinkRow(s.audioTitle, s.audioSubtitle, onOpenAudio)
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow("Kelime düellosu", "10 soruluk QR meydan okuma", onOpenDuel)
+            HomeLinkRow(s.duelTitle, s.homeDuelSub, onOpenDuel)
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow("Manuel ekle", "Otomatik tamamlamalı", { onOpenAdd(1) })
+            HomeLinkRow(s.homeManualAdd, s.homeManualAddSub, { onOpenAdd(1) })
             HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow("Defter", "${statusCounts.total} kayıtlı kelime", onOpenLibrary)
+            HomeLinkRow(s.tabLibrary, s.homeSavedWords.replace("{count}", statusCounts.total.toString()), onOpenLibrary)
         }
 
         if (!settings.hasApiKey && !settings.freeBannerDismissed) {
-            VbBanner("Çevrimdışı sözlük aktif. Gemini anahtarı isteğe bağlıdır.") {
-                VbTextButton("Ayarlar", onClick = onOpenSettings, accent = true)
+            VbBanner(s.homeOfflineBanner) {
+                VbTextButton(s.tabSettings, onClick = onOpenSettings, accent = true)
                 IconButton(onClick = onDismissBanner, modifier = Modifier.size(28.dp)) {
-                    Icon(VbIcons.Close, contentDescription = "Gizle", tint = c.dim, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Close, contentDescription = s.actionHide, tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
         }

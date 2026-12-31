@@ -20,7 +20,8 @@ data class PackEntity(
     @ColumnInfo(name = "exam_day", defaultValue = "0") val examDay: Long = 0L,
     @ColumnInfo(name = "exam_start_day", defaultValue = "0") val examStartDay: Long = 0L,
     @ColumnInfo(name = "class_id", defaultValue = "''") val classId: String = "",
-    @ColumnInfo(name = "uid", defaultValue = "''") val uid: String = ""
+    @ColumnInfo(name = "uid", defaultValue = "''") val uid: String = "",
+    @ColumnInfo(name = "daily_new", defaultValue = "0") val dailyNew: Int = 0
 ) {
     fun toDomain(): Pack = Pack(
         id = id,
@@ -31,7 +32,8 @@ data class PackEntity(
         examDay = examDay,
         examStartDay = examStartDay,
         classId = classId,
-        uid = uid
+        uid = uid,
+        dailyNew = dailyNew
     )
 }
 
@@ -44,7 +46,8 @@ fun Pack.toEntity(): PackEntity = PackEntity(
     examDay = examDay,
     examStartDay = examStartDay,
     classId = classId,
-    uid = uid
+    uid = uid,
+    dailyNew = dailyNew
 )
 
 @Entity(

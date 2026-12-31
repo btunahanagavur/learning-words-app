@@ -105,7 +105,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
             verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("İstatistik", style = MaterialTheme.typography.headlineLarge, color = c.text)
+                Text(s.statsTitle, style = MaterialTheme.typography.headlineLarge, color = c.text)
                 VbButton(text = s.shareAchievement, primary = false, onClick = { showShareDialog = true })
             }
 
@@ -123,10 +123,10 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
             // Üst özet şeridi (çerçevesiz, alt hairline)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                    StatColumn("${stats.streak}", "gün seri", Modifier.weight(1f))
-                    StatColumn("${stats.totalReviews}", "toplam tekrar", Modifier.weight(1f))
-                    StatColumn("%${stats.accuracyPct}", "doğruluk", Modifier.weight(1f))
-                    StatColumn("${statusCounts.learned}/${statusCounts.total}", "öğrenildi", Modifier.weight(1f))
+                    StatColumn("${stats.streak}", s.homeMetricStreak, Modifier.weight(1f))
+                    StatColumn("${stats.totalReviews}", s.statsTotalReviews, Modifier.weight(1f))
+                    StatColumn("%${stats.accuracyPct}", s.statsAccuracy, Modifier.weight(1f))
+                    StatColumn("${statusCounts.learned}/${statusCounts.total}", s.homeMetricLearned, Modifier.weight(1f))
                 }
                 if (stats.freezesLeft > 0) {
                     Text(s.streakFreezesLeft.replace("{count}", stats.freezesLeft.toString()), style = MaterialTheme.typography.labelMedium, color = c.accentText)
@@ -155,8 +155,8 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                     val reminderSet = settings.reminderEnabled && settings.reminderHour == h
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
-                            Text("$hourLabel–$endLabel · %${bestHour.bestHourAccuracyPct ?: 0} doğruluk", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.accentText)
-                            Text("${bestHour.bestHourReviews} tekrar üzerinden (son 90 gün)", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            Text("${hourLabel}–${endLabel} · %${bestHour.bestHourAccuracyPct ?: 0} ${s.statsAccuracy}", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.accentText)
+                            Text(s.statsBestHourBasis.replace("{count}", bestHour.bestHourReviews.toString()), style = MaterialTheme.typography.bodySmall, color = c.dim)
                         }
                         VbButton(
                             text = if (reminderSet) s.bestHourReminderActive.replace("{hour}", hourLabel) else s.bestHourSetReminder.replace("{hour}", hourLabel),
@@ -164,7 +164,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                             onClick = {
                                 appState.prefs.setReminderHour(h)
                                 appState.prefs.setReminderEnabled(true)
-                                appState.showToast("Günlük hatırlatma $hourLabel olarak ayarlandı.")
+                                appState.showToast(s.statsReminderSet.replace("{hour}", hourLabel))
                             }
                         )
                     }
@@ -210,7 +210,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                         StatColumn("%${report.recallRatePct ?: 0}", s.reportRecallRate, Modifier.weight(1f))
                         val medianText = report.medianForgetDays?.let { days ->
                             val rounded = (days * 10.0).roundToInt() / 10.0
-                            "$rounded gün"
+                            s.statsDaysValue.replace("{days}", rounded.toString())
                         } ?: "—"
                         StatColumn(medianText, s.reportForgetMedian, Modifier.weight(1f))
                     }
@@ -255,7 +255,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
 
             // Son 7 gün + haftalık kıyas
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Son 7 gün", style = MaterialTheme.typography.titleMedium, color = c.text)
+                Text(s.statsLast7Days, style = MaterialTheme.typography.titleMedium, color = c.text)
                 Text(
                     s.statsWeekCompare
                         .replace("{cur}", stats.weekCurrent.toString())
@@ -309,7 +309,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(s.statsMonthHeatmap, style = MaterialTheme.typography.titleMedium, color = c.text)
                     Text(
-                        "Bu ay: ${stats.monthCurrent} · Geçen ay aynı güne kadar: ${stats.monthPrevious}",
+                        s.statsMonthCompare.replace("{cur}", stats.monthCurrent.toString()).replace("{prev}", stats.monthPrevious.toString()),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim
                     )
@@ -357,14 +357,14 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
                 RankColumn(
-                    title = "Zorlanılan kelimeler",
+                    title = s.statsHardest,
                     entries = stats.hardest,
-                    badge = { "${it.wrongCount} yanlış" },
+                    badge = { s.statsWrongBadge.replace("{count}", it.wrongCount.toString()) },
                     onPick = { appState.openWordInLibrary(it.id) },
                     modifier = Modifier.weight(1f)
                 )
                 RankColumn(
-                    title = "En çok bakılanlar",
+                    title = s.statsMostLooked,
                     entries = stats.mostLooked,
                     badge = { "${it.lookupCount}×" },
                     onPick = { appState.openWordInLibrary(it.id) },
@@ -412,7 +412,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                             topField = topField
                         )
                         val ok = ShareCardRenderer.copyImageToClipboard(card)
-                        appState.showToast(if (ok) s.writeCopied else "Resim kopyalanamadı.")
+                        appState.showToast(if (ok) s.writeCopied else s.statsCopyImgFail)
                         showShareDialog = false
                     })
                     VbButton(s.shareSaveImage, primary = true, onClick = {
@@ -485,7 +485,7 @@ private fun RankColumn(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = c.text)
         if (entries.isEmpty()) {
-            Text("Henüz veri yok.", style = MaterialTheme.typography.bodySmall, color = c.dim)
+            Text(VocaTheme.strings.statsNoData, style = MaterialTheme.typography.bodySmall, color = c.dim)
         } else {
             entries.forEachIndexed { idx, w ->
                 Row(

@@ -56,6 +56,7 @@ data class BackupPack(
     val examStartDay: Long = 0L,
     val classId: String = "",
     val uid: String = "",
+    val dailyNew: Int = 0,
     val words: List<BackupPackWord> = emptyList(),
     val reviews: List<BackupPackReview> = emptyList()
 )

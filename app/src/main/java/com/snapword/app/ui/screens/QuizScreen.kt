@@ -226,7 +226,7 @@ fun QuizScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(VbIcons.Close, contentDescription = "Kapat")
+                Icon(VbIcons.Close, contentDescription = SnapTheme.strings.actionClose)
             }
             val progress = if (state.questions.isEmpty()) 0f
             else (state.index.toFloat() / state.questions.size.toFloat()).coerceIn(0f, 1f)
@@ -270,7 +270,7 @@ fun QuizScreen(
 
         when {
             state.loading -> {
-                Text("Quiz hazırlanıyor...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(SnapTheme.strings.quizPreparing, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             state.notEnoughWords -> {
                 SnapCard(contentPadding = PaddingValues(24.dp)) {
@@ -280,7 +280,7 @@ fun QuizScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Çoktan seçmeli quiz için en az 4 kelime gerekiyor. Yazma modunu deneyebilir veya yeni kelimeler ekleyebilirsin.",
+                        text = SnapTheme.strings.quizNeed4,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -295,14 +295,14 @@ fun QuizScreen(
                 val pct = if (state.questions.isEmpty()) 0 else (state.score * 100 / state.questions.size)
                 SnapCard(contentPadding = PaddingValues(24.dp)) {
                     Text(
-                        text = "Quiz Tamamlandı!",
+                        text = SnapTheme.strings.quizDone,
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "${state.score} / ${state.questions.size} doğru (%$pct)",
+                        text = SnapTheme.strings.quizScoreSub.replace("{score}", state.score.toString()).replace("{total}", state.questions.size.toString()).replace("{pct}", pct.toString()),
                         style = MaterialTheme.typography.headlineMedium,
                         color = if (pct >= 70) colors.successGreen else colors.streakOrange,
                         textAlign = TextAlign.Center,
@@ -314,11 +314,11 @@ fun QuizScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(VbIcons.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Yeniden Başlat")
+                        Text(SnapTheme.strings.actionRestart)
                     }
                     Spacer(Modifier.height(8.dp))
                     TactileSecondaryButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                        Text("Geri Dön")
+                        Text(SnapTheme.strings.actionGoBack)
                     }
                 }
             }
@@ -370,7 +370,7 @@ fun QuizScreen(
                     OutlinedTextField(
                         value = state.typingInput,
                         onValueChange = viewModel::updateTyping,
-                        label = { Text("İngilizce karşılığını yaz") },
+                        label = { Text(SnapTheme.strings.quizTypeLabel) },
                         singleLine = true,
                         enabled = !state.answered,
                         shape = RoundedCornerShape(16.dp),
@@ -378,7 +378,7 @@ fun QuizScreen(
                     )
                     if (hintPreview != null) {
                         Text(
-                            text = "İpucu: $hintPreview",
+                            text = SnapTheme.strings.quizHintPrefix.replace("{hint}", hintPreview),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -390,7 +390,7 @@ fun QuizScreen(
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(VbIcons.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Text("Harf İpucu")
+                                Text(SnapTheme.strings.quizLetterHint)
                             }
                             TactileButton(
                                 onClick = viewModel::submitTyping,
@@ -402,7 +402,7 @@ fun QuizScreen(
                         }
                     } else {
                         Text(
-                            text = if (state.lastCorrect) "Doğru! ${q.target.word}" else "Doğru cevap: ${q.target.word}",
+                            text = if (state.lastCorrect) SnapTheme.strings.quizCorrectWord.replace("{word}", q.target.word) else SnapTheme.strings.quizWrongWord.replace("{word}", q.target.word),
                             style = MaterialTheme.typography.titleMedium,
                             color = if (state.lastCorrect) colors.successGreen else colors.dangerRed
                         )
@@ -452,7 +452,7 @@ fun QuizScreen(
                         onClick = viewModel::next,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (state.index + 1 >= state.questions.size) "Sonucu Gör" else "Sonraki Soru")
+                        Text(if (state.index + 1 >= state.questions.size) SnapTheme.strings.duelSeeResult else SnapTheme.strings.quizNextQ)
                     }
                 }
             }

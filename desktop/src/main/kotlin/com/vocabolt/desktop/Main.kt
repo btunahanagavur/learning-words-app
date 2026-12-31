@@ -34,6 +34,7 @@ import com.vocabolt.desktop.ui.components.VbButton
 import com.vocabolt.desktop.ui.popup.LookupPopupWindow
 import com.vocabolt.desktop.ui.popup.MiniCardWindow
 import com.vocabolt.desktop.ui.popup.MixedWritePopupWindow
+import com.vocabolt.desktop.ui.popup.SelectionBoltWindow
 import com.vocabolt.desktop.ui.theme.VocaBoltTheme
 import com.vocabolt.desktop.util.DesktopCrashLog
 import kotlinx.coroutines.flow.first
@@ -67,6 +68,7 @@ fun main(args: Array<String>) {
         exitProcess(0)
     }
 
+    paths.applyPendingWipe()
     paths.migrateLegacyData()
 
     val appState = try {
@@ -94,6 +96,7 @@ fun main(args: Array<String>) {
             LookupPopupWindow(appState = appState)
             MixedWritePopupWindow(appState = appState)
             MiniCardWindow(appState = appState)
+            SelectionBoltWindow(appState = appState)
         }
     }
 }

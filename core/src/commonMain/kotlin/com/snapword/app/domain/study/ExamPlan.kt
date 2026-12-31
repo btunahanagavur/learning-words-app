@@ -38,6 +38,7 @@ enum class ExamPreset(val key: String, val label: String) {
 
 object ExamPlanner {
     const val MAX_NEW_PER_DAY = 40
+    const val MAX_CHOSEN_PER_DAY = 100
     const val SPLIT_LOAD_THRESHOLD = 150
     const val SPLIT_SESSION_SIZE = 50
     const val MIN_SPEED_DAYS = 7L
@@ -49,7 +50,14 @@ object ExamPlanner {
     /** Son günler yalnızca tekrar içindir: en çok 14 gün, kısa sürede kalan zamanın dörtte biri. */
     fun reviewDays(daysLeft: Int): Int = minOf(MAX_REVIEW_DAYS, daysLeft / 4)
 
-    fun plan(unseen: Int, today: Long, examDay: Long, startDay: Long = today, maxPerDay: Int = MAX_NEW_PER_DAY): ExamPlan? {
+    fun plan(
+        unseen: Int,
+        today: Long,
+        examDay: Long,
+        startDay: Long = today,
+        maxPerDay: Int = MAX_NEW_PER_DAY,
+        chosenPerDay: Int = 0
+    ): ExamPlan? {
         val daysLeft = (examDay - today).toInt()
         if (daysLeft <= 0) return null
         // Tekrar dönemi plan başladığında sabitlenir, yoksa sınav yaklaştıkça sürekli kayar
@@ -62,7 +70,8 @@ object ExamPlanner {
             val fit = minOf(unseen, perDay * days.coerceAtLeast(0))
             return ExamPlan(daysLeft, perDay, true, fit, unseen - fit)
         }
-        val perDay = minOf(maxPerDay, (unseen + learningDays - 1) / learningDays)
+        // Kullanıcı günlük sayıyı kendisi seçtiyse ona uyulur, sığmayan kelime açıkça söylenir
+        val perDay = if (chosenPerDay > 0) minOf(chosenPerDay, MAX_CHOSEN_PER_DAY, unseen) else minOf(maxPerDay, (unseen + learningDays - 1) / learningDays)
         val fit = minOf(unseen, perDay * learningDays)
         return ExamPlan(daysLeft, perDay, false, fit, unseen - fit)
     }

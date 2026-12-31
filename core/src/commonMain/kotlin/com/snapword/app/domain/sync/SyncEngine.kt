@@ -177,6 +177,22 @@ class SyncEngine(
             deviceId = safeId,
             exportedAt = clock()
         )
+        // İçerik son yüklemeden beri aynıysa dosyayı yeniden yükleme, diğer cihaz da boşuna indirmesin
+        val contentHash = com.snapword.app.domain.Sha256.hex(
+            SyncPayload.encodeJson(postMergeDoc.copy(exportedAt = 0L)).encodeToByteArray()
+        )
+        if (ownFile != null && cachedChecksums[CONTENT_HASH_KEY] == contentHash) {
+            newChecksums[CONTENT_HASH_KEY] = contentHash
+            return SyncOutcome.Success(
+                deviceCount = (syncFiles.map { extractDeviceId(it.name) } + safeId).distinct().size,
+                localBefore = localLiveCount,
+                mergedWords = postMergeDoc.words.count { !it.toSyncWord().isDeleted },
+                downloadedFiles = downloaded,
+                skippedFiles = skipped,
+                uploadedBytes = 0,
+                updatedChecksums = newChecksums
+            )
+        }
         val payloadBytes = GzipCodec.compress(SyncPayload.encodeJson(postMergeDoc).encodeToByteArray())
         val uploaded = runCatching {
             port.uploadBytes(
@@ -191,6 +207,7 @@ class SyncEngine(
         if (uploaded.md5Checksum.isNotBlank()) {
             newChecksums[uploaded.id] = uploaded.md5Checksum
         }
+        newChecksums[CONTENT_HASH_KEY] = contentHash
 
         val deviceIds = syncFiles.mapTo(HashSet()) { extractDeviceId(it.name) }
         deviceIds += safeId
@@ -237,6 +254,7 @@ class SyncEngine(
 
     companion object {
         const val MAX_CLOCK_SKEW_MS: Long = 5L * 60L * 1_000L
+        private const val CONTENT_HASH_KEY = "#content"
         const val FILE_PREFIX = "vocabolt-"
         const val FILE_SUFFIX = ".json.gz"
 

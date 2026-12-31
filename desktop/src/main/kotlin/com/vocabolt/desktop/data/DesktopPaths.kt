@@ -20,6 +20,32 @@ class DesktopPaths(val rootDir: File = defaultRootDir()) {
         safetyBackupDir.mkdirs()
     }
 
+    private val wipeMarker: File get() = File(rootDir, "delete-on-next-start")
+
+    /** "Tüm verilerimi sil": açık veritabanı silinemez, işaret bırakılır ve bir sonraki açılışta silinir. */
+    fun requestWipe() {
+        ensureDirectories()
+        wipeMarker.writeText("1")
+    }
+
+    /**
+     * Veritabanı açılmadan, tek kopya kilidi alındıktan sonra çağır. İşaret varsa yalnızca VocaBolt'un kendi dosyalarını siler.
+     * Eski sürümden kalan kopya da silinir, yoksa ilk açılışta geri gelir.
+     */
+    fun applyPendingWipe(legacyDir: File? = defaultLegacyDir()): Boolean {
+        if (!wipeMarker.exists()) return false
+        val names = listOf("vocabolt.db", "vocabolt.db-wal", "vocabolt.db-shm", "settings.json", "secret.bin", "drive_refresh.bin", "ai_proxy_refresh.bin", "last_crash.txt")
+        val dirs = listOf(rootDir) + listOfNotNull(legacyDir)
+        for (dir in dirs) {
+            names.forEach { File(dir, it).delete() }
+            dir.listFiles { f -> f.isFile && f.name.startsWith("vocabolt.db.v") && f.name.endsWith(".bak") }?.forEach { it.delete() }
+            File(dir, "safety-backups").listFiles { f -> f.isFile && f.name.endsWith(".json", ignoreCase = true) }?.forEach { it.delete() }
+        }
+        val clean = dirs.none { d -> names.any { File(d, it).exists() } }
+        if (clean) wipeMarker.delete()
+        return clean
+    }
+
     /** Kurulum klasöründe kalmış eski veriyi bir kez kopyalar. Tek kopya kilidi alındıktan sonra, DB açılmadan çağır. */
     fun migrateLegacyData(legacyDir: File? = defaultLegacyDir()) {
         val old = legacyDir ?: return

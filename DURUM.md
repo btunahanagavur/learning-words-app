@@ -1,38 +1,26 @@
 # Boltfolio (eski adı: VocaBolt / SnapWord) — Durum Özeti
 
-- **Sürümler:** Android **`5.3.1`** (`android-dev-v5.3.1`, yeni sürüm ikonu seçildikten sonra yayınlanacak), Windows **`1.3.0`** (`pc-v1.3.0`, `68,381,696` B), iOS **`1.3.0`** build **`4`** (yalnızca kod eşitliği; son IPA `ios-v1.2.0`: `18,435,880` B).
-- **Korunan Kurallar:** Repoda `*.keystore`/`*.jks`/`*.p12`/`*.pem` yok (`app/debug.keystore` git geçmişinden silindi; imzalama yalnızca GitHub Secrets `SIGNING_*` ile yapılır), `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS`, `app/schemas/`, Room DB v5, `targetSdk = 35`, Android `CAMERA` izni yok, `app/build.gradle.kts` imzasız `assembleRelease` engeli, `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"`.
+- **Sürümler:** Android **`5.3.1`** (`versionName` yalnızca etiket build'lerinde `GITHUB_REF_NAME`'den okunur; imzasız `assembleRelease` engeli korunur), Windows **`1.3.0`** (`pc-v1.3.0`, `68,381,696` B), iOS **`1.3.0`** build **`4`** (yalnızca kod eşitliği; son IPA `ios-v1.2.0`: `18,435,880` B).
+- **Araç Zinciri:** Gradle **`8.11.1`**, AGP **`8.10.1`** (R8 Kotlin `2.2` metadata uyarısı `135` → **`0`**), Kotlin `2.2.21`, Compose Multiplatform `1.9.3`, KSP `2.2.21-2.0.5`, Room `2.7.2`, `compileSdk`/`targetSdk = 35`.
+- **Korunan Kurallar:** Repoda `*.keystore`/`*.jks`/`*.p12`/`*.pem` yok (`app/debug.keystore` git geçmişinden silindi; imzalama yalnızca GitHub Secrets `SIGNING_*` ile yapılır). Bu turda imza, `debug.keystore`, OAuth sırrı, `desktop/build.gradle.kts`, `DesktopDriveAuth.kt` ve `.github/workflows/*` dosyalarına dokunulmadı; push/tag/release yapılmadı. `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS`, `app/schemas/1..6.json`, Room DB v6, `targetSdk = 35`, Android `CAMERA` izni yok, `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"`.
 
 ## Güvenlik: İmza Anahtarı Rotasyonu
 - `app/debug.keystore` çalışma dizininden ve tüm git geçmişinden (dallar ve etiketler dahil) tamamen temizlendi; `.gitignore` dosyasına `*.keystore`, `*.jks`, `*.p12`, `*.pem` kuralları eklendi.
 - Yeni **4096-bit RSA** imza anahtarı (`alias: boltfolio`) yalnızca GitHub Actions Secrets'a (`SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`, `SIGNING_CERT_SHA256`) yüklendi; hem `release` hem `dev-release` işleri bu gizli anahtarla imzalayıp SHA-256 doğrulaması yapar.
 
-## Bu Pakette Yapılanlar (`main` — Yayın Bekliyor)
-- **Boltfolio Yeniden Markalama & Küçük Temizlikler:** Görünür uygulama adı Android/Windows/iOS/Paylaşım kartları ve `tools/i18n/strings.json` kataloğunda **Boltfolio** yapıldı; `DebugProbesKt.bin` `app/build.gradle.kts` ile çıkarıldı; `widget_compact.xml` ve `widget_word_of_day.xml` sabit yer tutucuları `@string/widget_*` ile değiştirildi; `docs/IOS_BEKLEYENLER.md` başlığı `v1.3.0 build 4` yapıldı; `InMemoryWordDao.kt` içindeki `TODO()` stub'ları temizlendi.
-- **İsteğe Bağlı İndirilebilir Paket Kataloğu (`packs-catalog/`, 1.3 MB):** APK'yı büyütmeden `raw.githubusercontent.com/.../main/packs-catalog/` üzerinden Ed25519 imzalı 12 sözlük-doğrulanmış paket (`5.454` kelime: YDS, YÖKDİL Sağlık/Fen/Sosyal, LGS 8, YDT/YKS-DİL, Üni Hazırlık, TOEFL iBT, IELTS, Akademik Lisansüstü, Günlük A2–B1, İş/Teknoloji) yayınlanmaya hazırlandı (`PackCatalog.kt`).
-- **FSRS-4.5 & Modül Bölünmesi:** `core/.../Fsrs.kt` (hedef tutma `0.92`, şema değişikliği olmadan `srsEase` üzerine eşlenmiş) devreye alındı; `WordAnalyticsHelper.kt` ayrıldı; Android `PacksScreen.kt`, `PackDetailView.kt` ve `PackDialogs.kt` olarak bölündü.
-- **Tasarım & Çalışma Deneyimi:**
-  - **Kelime Düellosu:** `"Sözlükten rastgele"` modu (`DuelDifficulty`: Kolay/Orta/Zor/Karışık) ve sade yüksek kontrastlı **VS Kazanan Kartı** (Android/Windows/iOS).
-  - **RecallGate & Popup:** Amber çerçeveli şimşekli gizli kart + `AnimatedContent` açılma animasyonu ve kayıt onayında altın yaylı vurgu.
-  - **Bugün, Sesli Çalışma & Paketler:** Kompakt `Canvas` ustalık halkası, `AudioStudy` 5 çubuklu ses dalgası + `THINKING` geri sayım halkası, `10 / 20 / 30 / Tümü` tur boyutu (3 platformda), günlük vs tüm paket çalışma düğmeleri, sınav ilerleme çubuğu ve öğretmen modu gerekmeden doğrudan QR paylaşım (≤400 kelime).
-- **Tarayıcı Eklentisi & PC Köprüsü:** Sıfır derleme adımlı **`chrome-extension/`** (Manifest V3, seçim üzerinde ⚡ simgesi + karanlık Boltfolio popup + `.vocabolt` dışa aktarma) ve yalnızca `127.0.0.1:47831` loopback dinleyen **`DesktopBrowserBridge.kt`** (`SensitiveText` korumalı, varsayılan kapalı).
+## Bu Pakette Yapılanlar (`main` — Yerel Commit, Yayın/Push Yok)
+- **İkonlar (ayrı commit `4ca02f1`):** `VocaBolt_Ikon/dosyalar` içindeki 9 dosya ve `chrome_eklentisi/icons/{16,48,128}.png` hiçbir değişiklik/yeniden çizim olmadan birebir (SHA-256 doğrulamalı) kopyalandı; `chrome-extension/manifest.json` ikon alanları eklendi.
+- **Sözlük v5 (`2026.12.5`):** `tools/dictionary/vocabolt_sinav_kelimeleri.csv` eklendi, `dict_upgrade.py` ile küratörlü `duel_words` tablosu (seviye 1: `471`, 2: `466`, 3: `313`) oluşturuldu ve `snapword_dict.db.bin` yeniden üretildi (`56,623` kayıt, top-5000 `%95.14`, `3766/3766` CSV).
+- **Veritabanı v6 & Eşitleme v6 (`app/schemas/.../6.json`):** Android (`MIGRATION_5_6`), Masaüstü (`SqliteWordStore` v3/v4/v5→v6) ve iOS (`IosDatabase` v6) için `packs.daily_new` ve `pack_sync_marks` eklendi. `SyncEngine` SHA-256 değişmeyen yüklemeleri atlar; silinen paket/yeniden adlandırma tombstone'ları ve `WordRepository` paket günlük istatistikleri/sözlük tabanlı `findByWordOrForm` eklendi (`SqliteSyncTwoDevicesTest` dahil).
+- **Kalıcı Ana Ekran "Panodan ekle" & UX:** Android `StudyHomeScreen` üzerinde "Panodan ekle / çevir" çubuğu kalıcı görünür yapıldı (Android 12+ pano okuma uyarısı olmadan `peekMeta` vurgusu; gerçek okuma yalnızca dokunuşta); Masaüstü `TodayDesktopScreen` + `DesktopAppState.openQuickLookupFromClipboard()` eşitliği eklendi. Ayrıca `RestoredDataPrompt` (Android), Windows veri temizleme + isteğe bağlı `SelectionBolt`, `BoltReveal` animasyonu (Android/Desktop), `WHOLE_PACK` + günlük `dailyNew` planı, düz metin QR yedeği (`ClassQr.plainTextPart`), `AudioStudy` `keepScreenOn`, etiket tabanlı `versionName`.
+- **Tam TR / EN / DE Yerelleştirme:** `tools/i18n/strings.json` `750` anahtara ulaştı; Android ve Masaüstü ekranlarındaki görünür sabit Türkçe metinler ve `VbDialog` varsayılan İptal metni yerelleştirildi.
+- **Önceki Hazır Özellikler (`91672c9`):** Boltfolio yeniden markalama, 12 Ed25519 imzalı paket (`packs-catalog/`, `5,454` kelime), FSRS-4.5, `WordAnalyticsHelper`, `PackDetailView`/`PackDialogs` ayrımı, WordDuel zorluk/VS kartı, RecallGate açılma/vurgu, Mastery Ring, AudioStudy dalga/halka, `packRoundSize` `0/10/20/30`, `chrome-extension/` + `DesktopBrowserBridge`, `DebugProbesKt.bin` hariç tutma.
 
-## Android Boyut & Doğrulama (Yerel `main`)
-- `app-arm64-v8a-dev.apk`: **`24,478,864` B** (`~23.3 MiB`), `DebugProbesKt.bin` yok, `apksigner` `v1+v2+v3` OK, `zipalign -c -v -P 16 4` OK.
-- `app-universal-dev.apk`: **`70,792,230` B** (`~67.5 MiB`).
-- İmzasız `:app:assembleRelease`: imza korumasıyla beklendiği gibi durduruldu.
+## Android Boyut & R8 Doğrulaması
+- AGP `8.9.1` temel ölçümü: **`135`** Kotlin metadata uyarısı, `app-arm64-v8a-dev.apk`: `24,491,645` B.
+- AGP **`8.10.1`** (korundu): **`0`** R8 uyarısı, `app-arm64-v8a-dev.apk`: **`24,508,029` B** (`+0.07%`), `app-universal-dev.apk`: `70,820,860` B.
 
-## Doğrulanan Testler
-- `python3 tools/gen_i18n.py --check` — OK.
-- `python3 tools/dict_coverage.py` — `2459/2459`, top-5000 `%95.14`.
-- `node --test sunucu/worker.test.mjs` — `4/4` geçti.
-- `:core:jvmTest` (`30` suite, `137` test), `:app:testDebugUnitTest` (`15` suite, `103` test), `:desktop:test` (`17` suite, `52` test) — `0` hata.
-- `:app:lintDebug` — `0` hata, `98` uyarı.
-- `:desktop:run --args="--smoke-test"` — `SMOKE_TEST_OK`.
-- `chrome-extension/` JS/JSON söz dizimi kontrolleri — OK.
-
-## Kalan / İsteğe Bağlı ve Ertelenen İşler
-- **İkon seçimi bekliyor:** Kullanıcı 4 Boltfolio ikon konseptinden (`#1–#4`) seçim yaptıktan sonra ikon uygulanıp yeni Android geliştirme sürümü yayınlanacak.
-- **Aşama 1.10 (P2):** Android/Desktop UI ekranlarındaki bazı sabit Türkçe metinlerin `tools/i18n/strings.json` kataloğuna taşınması sürüyor.
-- **Gerçek cihaz testleri (denenmedi):** Telefon üzerinde R8 APK kurulumu, ML Kit indirme, QR kamera okuma ve Drive eşitleme.
+## Kalan / Gerçek Cihaz Kontrolleri
+- **Gerçek cihaz testleri (denenmedi):** R8 APK kurulumu, kalıcı "Panodan ekle" (TR/EN pano + `ProcessTextActivity`), ML Kit indirme, QR kamera okuma, Drive eşitleme, `RestoredDataPrompt`, Windows `SelectionBolt` ve veri silme akışı.
 - **Ertelenenler:** ML Kit Dynamic Feature Module, tam `:ui` + Room Multiplatform birleşmesi, mağaza imzalı `android-v*` / `targetSdk 36`, Windows MSIX, iOS WidgetKit/mağaza imzalaması.
+

@@ -74,8 +74,8 @@ class DesktopOfflineDictionaryTest {
                 assertTrue("Expected Turkish meaning for '$probe'", hitProbe!!.turkish.isNotBlank())
             }
 
-            // Stage 2 v4 dictionary checks
-            assertEquals("2026.12.4", meta.version)
+            // Stage 2 v4/v5 dictionary checks
+            assertEquals("2026.12.5", meta.version)
             assertTrue("Expected >= 56000 entries, got ${meta.entryCount}", meta.entryCount >= 56_000)
             assertEquals("cat", dict.lookup("cats")?.word)
             assertFalse(dict.lookup("cats")!!.turkish.contains("Airborne", ignoreCase = true))
@@ -121,21 +121,29 @@ class DesktopOfflineDictionaryTest {
             assertTrue(receipts.trLink!!.isTrap)
             assertEquals("reçete", receipts.trLink!!.lookalike)
             assertEquals("prescription", dict.lookupTrLink("receipts")?.useInstead)
+
+            // v5 curated duel_words checks
+            assertTrue(dict.duelWords(1).size >= 40)
+            assertTrue(dict.duelWords(2).size >= 40)
+            assertTrue(dict.duelWords(3).size >= 40)
         } finally {
             dict.close()
         }
     }
 
     @Test
-    fun removesStaleDictionaryFilesWhenOpeningV4() = runBlocking {
+    fun removesStaleDictionaryFilesWhenOpeningV5() = runBlocking {
         val dir = temp.newFolder("dict-stale")
         val staleV3 = java.io.File(dir, "snapword_dict_2026_12_v3.db")
+        val staleV4 = java.io.File(dir, "snapword_dict_2026_12_v4.db")
         staleV3.writeText("old-v3-content")
+        staleV4.writeText("old-v4-content")
         val dict = DesktopOfflineDictionary(dir)
         try {
             dict.warmUp()
-            assertTrue(java.io.File(dir, "snapword_dict_2026_12_v4.db").exists())
+            assertTrue(java.io.File(dir, "snapword_dict_2026_12_v5.db").exists())
             assertFalse("Stale v3 dictionary file must be deleted", staleV3.exists())
+            assertFalse("Stale v4 dictionary file must be deleted", staleV4.exists())
         } finally {
             dict.close()
         }

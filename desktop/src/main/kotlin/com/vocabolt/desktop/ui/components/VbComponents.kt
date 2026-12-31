@@ -397,7 +397,7 @@ fun VbDialog(
     onDismiss: () -> Unit,
     confirmText: String? = null,
     onConfirm: (() -> Unit)? = null,
-    dismissText: String = "İptal",
+    dismissText: String = VocaTheme.strings.actionCancel,
     destructive: Boolean = false,
     content: @Composable () -> Unit
 ) {

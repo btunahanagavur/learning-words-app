@@ -106,7 +106,8 @@ class IosAppController : VocaIosHost {
     private val wordRepository = WordRepository(
         store = db,
         txRunner = db,
-        extraStreakDaysFlow = packRepository.observePackReviewDays()
+        packDailyFlow = packRepository.observePackDailyStats(),
+        packReviews = db::getAllPackReviewsOnce
     )
     private val backupService = IosBackupService(wordRepository, packRepository, prefs)
     private val driveAuth = IosDriveAuth(secretStore, prefs)
@@ -827,6 +828,12 @@ class IosAppController : VocaIosHost {
         }
     }
 
+    override fun setPackDailyNew(packId: Long, dailyNew: Int) {
+        scope.launch {
+            packRepository.setPackDailyNew(packId, dailyNew)
+        }
+    }
+
     override suspend fun fetchReadyPackCatalog(): Result<PackCatalogIndex> = runCatching {
         packCatalogClient.fetchCatalog()
     }
@@ -858,7 +865,7 @@ class IosAppController : VocaIosHost {
                 ?: error("Öğrenci sonuç kodu bu paketle eşleşmiyor.")
             return@runCatching "No ${res.number} sonucu kaydedildi."
         }
-        val part = ClassQr.decodePart(clean) ?: error("Geçersiz QR / paket kodu.")
+        val part = ClassQr.decodePart(clean) ?: ClassQr.plainTextPart(clean) ?: error("Geçersiz QR / paket kodu.")
         val list = pendingQrParts.getOrPut(part.id) { mutableListOf() }
         list.removeAll { it.index == part.index }
         list.add(part)

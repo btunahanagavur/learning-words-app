@@ -113,7 +113,7 @@ class StoryViewModel(
                 _state.update {
                     it.copy(
                         loading = false,
-                        error = "Hikâye üretmek için defterinde en az 2 kelime olmalı."
+                        error = com.snapword.app.i18n.stringsFor(prefs.settings.value.appLanguage).storyMinWordsErr
                     )
                 }
                 return@launch
@@ -122,7 +122,7 @@ class StoryViewModel(
                 _state.update {
                     it.copy(
                         loading = false,
-                        error = "Hikâye üretmek için Ayarlar'dan çevrimiçi aramaya izin ver."
+                        error = com.snapword.app.i18n.stringsFor(prefs.settings.value.appLanguage).storyOnlineErr
                     )
                 }
                 return@launch
@@ -135,7 +135,7 @@ class StoryViewModel(
                 _state.update {
                     it.copy(
                         loading = false,
-                        error = "Hassas bilgi içeren kelimeler atlandı; hikâye için en az 2 uygun kelime gerekli."
+                        error = com.snapword.app.i18n.stringsFor(prefs.settings.value.appLanguage).storySensitiveErr
                     )
                 }
                 return@launch
@@ -171,7 +171,7 @@ class StoryViewModel(
                 _state.update {
                     it.copy(
                         loading = false,
-                        error = err.message ?: "Hikâye üretilemedi."
+                        error = err.message ?: com.snapword.app.i18n.stringsFor(prefs.settings.value.appLanguage).storyFailErr
                     )
                 }
             }
@@ -219,17 +219,17 @@ fun StoryScreen(
                 onStopSpeak()
                 onBack()
             }) {
-                Icon(VbIcons.Close, contentDescription = "Kapat")
+                Icon(VbIcons.Close, contentDescription = s.actionClose)
             }
             Text(
-                text = "AI Mini Hikâye",
+                text = s.storyTitle,
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f)
             )
         }
 
         SnapCard(contentPadding = PaddingValues(16.dp)) {
-            Text(text = "Kelime Kaynağı", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = s.storySourceLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -237,14 +237,14 @@ fun StoryScreen(
             ) {
                 StorySource.entries.forEach { src ->
                     VbChoicePill(
-                        text = src.label,
+                        text = when (src) { StorySource.DUE -> s.storySourceDue; StorySource.RECENT -> s.storySourceRecent; StorySource.HARDEST -> s.storySourceHardest; StorySource.RANDOM -> s.storySourceRandom },
                         selected = state.source == src,
                         onClick = { viewModel.setSource(src) }
                     )
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text(text = "CEFR seviyesi", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = s.storyCefrLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 STORY_LEVELS.forEach { lv ->
@@ -256,7 +256,7 @@ fun StoryScreen(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text(text = "Tür", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = s.storyGenreLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -287,7 +287,7 @@ fun StoryScreen(
                 if (state.loading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 }
-                Text(if (state.loading) "Hikâye yazılıyor…" else if (state.story != null) s.storyAnother else "Hikâye üret")
+                Text(if (state.loading) s.storyGenerating else if (state.story != null) s.storyAnother else s.storyGenerate)
             }
         }
 
@@ -342,14 +342,14 @@ fun StoryScreen(
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
-                        Text(if (isSpeaking) "Durdur" else "Dinle")
+                        Text(if (isSpeaking) s.actionStop else s.actionListen)
                     }
                     TactileSecondaryButton(
                         onClick = viewModel::toggleTurkish,
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(VbIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(if (state.showTurkish) "Gizle" else "Türkçesi")
+                        Text(if (state.showTurkish) s.actionHide else s.storyShowTr)
                     }
                 }
                 AnimatedVisibility(visible = state.showTurkish && story.storyTr.isNotBlank()) {
@@ -407,7 +407,7 @@ fun StoryScreen(
             if (state.targetWords.isNotEmpty()) {
                 SnapCard(contentPadding = PaddingValues(16.dp)) {
                     Text(
-                        text = "Hikâyedeki Kelimeler (dinlemek & anlamı görmek için dokun)",
+                        text = s.storyWordsHint,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -10,6 +10,7 @@ import com.snapword.app.domain.PackLine
 import com.snapword.app.domain.PackPreviewItem
 import com.snapword.app.domain.PackReview
 import com.snapword.app.domain.PackSummary
+import com.snapword.app.domain.PackSyncMark
 import com.snapword.app.domain.PackTextParser
 import com.snapword.app.domain.PackWord
 import com.snapword.app.domain.SearchFold
@@ -36,6 +37,23 @@ class PackRepository(
     private val txRunner: TransactionRunner = DirectTransactionRunner
 ) {
     fun observePackReviewDays(): Flow<List<String>> = store.observePackReviewDays()
+    fun observePackDailyStats(): Flow<List<com.snapword.app.data.local.DailyReviewStat>> = store.observePackDailyStats()
+
+    private suspend fun markPack(packId: Long, now: Long) {
+        val uid = store.getPackById(packId)?.uid.orEmpty()
+        if (uid.isNotBlank()) store.putSyncMarks(listOf(PackSyncMark(PackSyncMark.pack(uid), updatedAt = now)))
+    }
+
+    private suspend fun markWords(packId: Long, wordKeys: Collection<String>, now: Long, content: Boolean = false, srs: Boolean = false) {
+        val uid = store.getPackById(packId)?.uid.orEmpty()
+        if (uid.isBlank() || wordKeys.isEmpty()) return
+        store.putSyncMarks(wordKeys.flatMap { k ->
+            listOfNotNull(
+                if (content) PackSyncMark(PackSyncMark.content(uid, k), updatedAt = now) else null,
+                if (srs) PackSyncMark(PackSyncMark.srs(uid, k), updatedAt = now) else null
+            )
+        })
+    }
 
     fun observeClassResults(classId: String): Flow<List<ClassResultRecord>> = store.observeClassResults(classId)
 
@@ -98,6 +116,7 @@ class PackRepository(
             val pairs = words.map { it.word to it.meaning }
             val cid = ClassQr.packId(pairs)
             store.updatePackClassId(packId, cid)
+            markPack(packId, nowMillis())
             ClassPack(id = cid, name = pack.name, words = pairs)
         }
     }
@@ -139,16 +158,19 @@ class PackRepository(
                         unseen = unseen,
                         today = today,
                         examDay = pack.examDay,
-                        startDay = pack.examStartDay.takeIf { it > 0L } ?: today
+                        startDay = pack.examStartDay.takeIf { it > 0L } ?: today,
+                        chosenPerDay = pack.dailyNew
                     )
                 } else null
-                val introducedToday = if (activeExam) {
+                val introducedToday = if (activeExam || pack.dailyNew > 0) {
                     store.countPackWordsIntroducedSince(pack.id, startOfToday)
                 } else 0
                 val newToday = if (plan != null) {
                     minOf(unseen, (plan.newPerDay - introducedToday).coerceAtLeast(0))
+                } else if (pack.dailyNew > 0) {
+                    minOf(unseen, (pack.dailyNew - introducedToday).coerceAtLeast(0))
                 } else unseen
-                val dueTotal = if (plan != null) dueReviews + newToday else words.count { it.dueAt <= now }
+                val dueTotal = if (plan != null || pack.dailyNew > 0) dueReviews + newToday else words.count { it.dueAt <= now }
                 PackSummary(
                     pack = pack,
                     totalCount = words.size,
@@ -166,10 +188,21 @@ class PackRepository(
 
     suspend fun setPackExamDate(packId: Long, examDay: Long, now: Long = nowMillis()) = withContext(ioDispatcher) {
         val today = ExamPlanner.epochDayOf(now)
-        if (examDay <= today) {
-            store.updatePackExam(packId, 0L, 0L)
-        } else {
-            store.updatePackExam(packId, examDay, today)
+        txRunner.run {
+            if (examDay <= today) {
+                store.updatePackExam(packId, 0L, 0L)
+            } else {
+                store.updatePackExam(packId, examDay, today)
+            }
+            markPack(packId, now)
+        }
+    }
+
+    /** Kullanıcının seçtiği günlük yeni kelime sayısı. 0 otomatik hesaba döner. */
+    suspend fun setPackDailyNew(packId: Long, dailyNew: Int, now: Long = nowMillis()) = withContext(ioDispatcher) {
+        txRunner.run {
+            store.updatePackDailyNew(packId, dailyNew.coerceIn(0, ExamPlanner.MAX_CHOSEN_PER_DAY))
+            markPack(packId, now)
         }
     }
 
@@ -331,6 +364,7 @@ class PackRepository(
             }
             if (toInsert.isNotEmpty()) {
                 store.insertPackWords(toInsert)
+                markWords(packId, toInsert.map { it.wordKey }, nowMillis(), content = true)
             }
             toInsert.size
         }
@@ -373,6 +407,7 @@ class PackRepository(
                             )
                         )
                         updated++
+                        markWords(packId, listOf(key), nowMillis(), content = true)
                     }
                 } else if (existing.size + toInsert.size < PackTextParser.MAX_WORDS_PER_PACK) {
                     val created = PackWord(
@@ -392,6 +427,7 @@ class PackRepository(
             }
             if (toInsert.isNotEmpty()) {
                 store.insertPackWords(toInsert)
+                markWords(packId, toInsert.map { it.wordKey }, nowMillis(), content = true)
             }
             added to updated
         }
@@ -400,19 +436,25 @@ class PackRepository(
     suspend fun renamePack(packId: Long, newName: String) = withContext(ioDispatcher) {
         val clean = newName.trim()
         if (clean.isNotEmpty()) {
-            store.updatePackName(packId, clean)
+            txRunner.run {
+                store.updatePackName(packId, clean)
+                markPack(packId, nowMillis())
+            }
         }
     }
 
     suspend fun deletePack(packId: Long) = withContext(ioDispatcher) {
         txRunner.run {
+            val uid = store.getPackById(packId)?.uid.orEmpty()
             store.deletePackCascade(packId)
+            if (uid.isNotBlank()) store.putSyncMarks(listOf(PackSyncMark(PackSyncMark.pack(uid), deletedAt = nowMillis())))
         }
     }
 
     suspend fun resetProgress(packId: Long, now: Long = nowMillis()) = withContext(ioDispatcher) {
         txRunner.run {
             store.resetPackProgress(packId, now)
+            markWords(packId, store.getPackWordsOnce(packId).map { it.wordKey }, now, srs = true)
         }
     }
 
@@ -480,6 +522,7 @@ class PackRepository(
                 val today = ExamPlanner.epochDayOf(now)
                 if (pack.examDay <= today) {
                     store.updatePackExam(packId, 0L, 0L)
+                    markPack(packId, now)
                 } else if (r.interval > 0) {
                     val plannedDay = ExamPlanner.epochDayOf(r.dueAt)
                     val startDay = pack.examStartDay.takeIf { it > 0L } ?: today
@@ -507,6 +550,7 @@ class PackRepository(
                 wrongCount = current.wrongCount + if (correct) 0 else 1
             )
             store.updatePackWord(updatedWord)
+            markWords(packId, listOf(current.wordKey), now, srs = true)
             store.insertPackReview(
                 PackReview(
                     packWordId = wordId,
@@ -542,6 +586,7 @@ class PackRepository(
                 examStartDay = pack.examStartDay,
                 classId = pack.classId,
                 uid = pack.uid,
+                dailyNew = pack.dailyNew,
                 words = words.map { w ->
                     BackupPackWord(
                         word = w.word,
@@ -583,7 +628,8 @@ class PackRepository(
                         examDay = bp.examDay,
                         examStartDay = bp.examStartDay,
                         classId = bp.classId,
-                        uid = bp.uid.ifBlank { generatePackUid() }
+                        uid = bp.uid.ifBlank { generatePackUid() },
+                        dailyNew = bp.dailyNew
                     )
                 )
                 val existingWords = store.getPackWordsOnce(packId).associateBy { it.wordKey }.toMutableMap()
@@ -660,7 +706,8 @@ class PackRepository(
         com.snapword.app.domain.sync.LocalPackSyncData(
             packs = packs,
             wordsByPackId = wordsByPack,
-            reviewsByPackId = reviewsByPack
+            reviewsByPackId = reviewsByPack,
+            marks = store.getSyncMarksOnce().associateBy { it.key }
         )
     }
 
@@ -674,10 +721,20 @@ class PackRepository(
             val existingByUid = store.getPacksOnce()
                 .filter { it.uid.isNotBlank() }
                 .associateByTo(HashMap()) { it.uid }
+            val localMarks = store.getSyncMarksOnce().associateBy { it.key }
+            val newMarks = LinkedHashMap<String, PackSyncMark>()
+            fun remember(key: String, updatedAt: Long, deletedAt: Long) {
+                val m = PackSyncMark(key, updatedAt, deletedAt)
+                if (localMarks[key] != m) newMarks[key] = m
+            }
 
             for (pm in mergedPacks) {
                 if (pm.uid.isBlank()) continue
                 val existing = existingByUid[pm.uid]
+                val packMark = localMarks[PackSyncMark.pack(pm.uid)]
+                // Eşitleme sürerken bu cihazda yapılan daha yeni değişiklik ezilmesin
+                if (packMark != null && maxOf(packMark.updatedAt, packMark.deletedAt) > maxOf(pm.updatedAt, pm.deletedAt)) continue
+                remember(PackSyncMark.pack(pm.uid), pm.updatedAt, pm.deletedAt)
                 if (pm.isDeleted) {
                     if (existing != null) {
                         store.deletePackCascade(existing.id)
@@ -695,7 +752,8 @@ class PackRepository(
                             examDay = pm.examDay,
                             examStartDay = pm.examStartDay,
                             classId = pm.classId,
-                            uid = pm.uid
+                            uid = pm.uid,
+                            dailyNew = pm.dailyNew
                         )
                     )
                     existingByUid[pm.uid] = Pack(
@@ -707,9 +765,11 @@ class PackRepository(
                         examDay = pm.examDay,
                         examStartDay = pm.examStartDay,
                         classId = pm.classId,
-                        uid = pm.uid
+                        uid = pm.uid,
+                        dailyNew = pm.dailyNew
                     )
                 } else {
+                    if (pm.dailyNew != existing.dailyNew) store.updatePackDailyNew(existing.id, pm.dailyNew)
                     if (pm.name.isNotBlank() && pm.name != existing.name) {
                         store.updatePackName(existing.id, pm.name)
                     }
@@ -738,6 +798,12 @@ class PackRepository(
                 val pack = existingByUid[uid] ?: continue
                 val packMap = existingWordsByPackId.getOrPut(pack.id) { HashMap() }
                 val existing = packMap[wk]
+                val contentPart = sw.parts[com.snapword.app.domain.sync.SyncPayload.PART_CONTENT]
+                val srsPart = sw.parts[com.snapword.app.domain.sync.SyncPayload.PART_SRS]
+                val keepContent = existing != null && (localMarks[PackSyncMark.content(uid, wk)]?.updatedAt ?: 0L) > (contentPart?.at ?: 0L)
+                val keepSrs = existing != null && (localMarks[PackSyncMark.srs(uid, wk)]?.updatedAt ?: 0L) > (srsPart?.at ?: 0L)
+                if (!keepContent) remember(PackSyncMark.content(uid, wk), contentPart?.at ?: 0L, sw.deletedAt)
+                if (!keepSrs && (srsPart?.at ?: 0L) > 0L) remember(PackSyncMark.srs(uid, wk), srsPart?.at ?: 0L, 0L)
                 if (sw.isDeleted) {
                     if (existing != null) {
                         store.deletePackWordById(existing.id)
@@ -746,13 +812,15 @@ class PackRepository(
                     }
                     continue
                 }
-                val content = sw.parts[com.snapword.app.domain.sync.SyncPayload.PART_CONTENT]
+                val content = contentPart
                     ?.let { com.snapword.app.domain.sync.SyncPayload.decodePackWordContent(it.json) }
                     ?: continue
-                val srs = sw.parts[com.snapword.app.domain.sync.SyncPayload.PART_SRS]
+                val srs = srsPart
                     ?.let { com.snapword.app.domain.sync.SyncPayload.decodePackWordSrs(it.json) }
                 val ctr = mergedPackCounters[compositeKey]
-                val nextWord = PackWord(
+                // Hiç çalışılmamış ya da sıfırlanmış kelimede eski sayaç geri gelmesin
+                val untouched = srs != null && srs.lastReviewedAt == 0L
+                val incoming = PackWord(
                     id = existing?.id ?: 0L,
                     packId = pack.id,
                     position = content.position.coerceAtLeast(0),
@@ -769,21 +837,38 @@ class PackRepository(
                     dueAt = srs?.dueAt ?: existing?.dueAt ?: 0L,
                     lastReviewedAt = srs?.lastReviewedAt ?: existing?.lastReviewedAt ?: 0L,
                     learned = srs?.learned ?: existing?.learned ?: false,
-                    correctCount = maxOf(ctr?.correctCount ?: 0, existing?.correctCount ?: 0),
-                    wrongCount = maxOf(ctr?.wrongCount ?: 0, existing?.wrongCount ?: 0)
+                    correctCount = if (untouched) 0 else maxOf(ctr?.correctCount ?: 0, existing?.correctCount ?: 0),
+                    wrongCount = if (untouched) 0 else maxOf(ctr?.wrongCount ?: 0, existing?.wrongCount ?: 0)
                 )
+                var nextWord = incoming
+                if (existing != null && keepContent) nextWord = nextWord.copy(
+                    position = existing.position, word = existing.word, meaning = existing.meaning, phonetic = existing.phonetic,
+                    partOfSpeech = existing.partOfSpeech, exampleSource = existing.exampleSource, exampleTarget = existing.exampleTarget
+                )
+                if (existing != null && keepSrs) nextWord = nextWord.copy(
+                    srsInterval = existing.srsInterval, srsEase = existing.srsEase, srsReps = existing.srsReps, dueAt = existing.dueAt,
+                    lastReviewedAt = existing.lastReviewedAt, learned = existing.learned,
+                    correctCount = existing.correctCount, wrongCount = existing.wrongCount
+                )
+                if (nextWord == existing) continue // Değişmeyen satırı yeniden yazma
                 if (existing == null) {
                     val newId = store.insertPackWord(nextWord)
                     packMap[wk] = nextWord.copy(id = newId)
                     wordIdByComposite[compositeKey] = newId
                 } else {
                     store.updatePackWord(nextWord)
+                    if (existing.lastReviewedAt > 0L && nextWord.lastReviewedAt == 0L) store.deletePackReviewsForWord(existing.id)
                     packMap[wk] = nextWord
                 }
             }
+            if (newMarks.isNotEmpty()) store.putSyncMarks(newMarks.values.toList())
 
             for (pr in mergedPackReviews) {
                 val compositeKey = "${pr.packUid}/${SearchFold.normalizeKey(pr.wordKey)}"
+                // İlerlemesi sıfırlanan kelimenin eski cevapları geri gelmesin
+                val wk = SearchFold.normalizeKey(pr.wordKey)
+                val current = existingByUid[pr.packUid]?.let { existingWordsByPackId[it.id]?.get(wk) }
+                if (current != null && current.lastReviewedAt == 0L) continue
                 val pwId = wordIdByComposite[compositeKey] ?: continue
                 if (store.countMatchingPackReview(pwId, pr.reviewedAt) == 0) {
                     store.insertPackReview(

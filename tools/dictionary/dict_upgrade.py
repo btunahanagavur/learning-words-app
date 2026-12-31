@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """VocaBolt sözlüğünü temizler ve genişletir. Aynı girdiden her zaman aynı sonucu üretir.
 
-  python3 dict_upgrade.py --base base_v3.db.bin --out snapword_dict.db.bin --version 2026.12.4 \
-      --terms vocabolt_sik_kelimeler.csv --terms vocabolt_bilim_terimleri.csv --terms vocabolt_alan_terimleri.csv \\
+  python3 dict_upgrade.py --base base_v3.db.bin --out snapword_dict.db.bin --version 2026.12.5 \
+      --terms vocabolt_sik_kelimeler.csv --terms vocabolt_sinav_kelimeleri.csv --terms vocabolt_bilim_terimleri.csv --terms vocabolt_alan_terimleri.csv \\
       --links vocabolt_turk_baglari.csv --freq sik_ingilizce.txt
 
 1. Yalnızca İngilizce açılımı olan kısaltmaları ve kaba anlamları temizler.
@@ -122,6 +122,13 @@ def main():
     for path in a.terms:
         db.executemany("INSERT OR IGNORE INTO word_fields SELECT ?, ? WHERE ? <> 'genel'",
                        [(r["word"].strip().lower(), r["field"].strip(), r["field"].strip()) for r in csv.DictReader(open(path, encoding="utf-8-sig", newline=""))])
+
+    # Kelime düellosu havuzu: 1 kolay, 2 orta, 3 zor. Anlamlar elle yazılmış listelerden gelir.
+    db.execute("CREATE TABLE duel_words (word_lower TEXT PRIMARY KEY, word TEXT NOT NULL, meaning TEXT NOT NULL, level INTEGER NOT NULL) WITHOUT ROWID")
+    for path in a.terms:
+        db.executemany("INSERT OR IGNORE INTO duel_words VALUES(?,?,?,?)",
+                       [(r["word"].strip().lower(), r["word"].strip(), r["turkish"].strip(), int(r["duel_level"]))
+                        for r in csv.DictReader(open(path, encoding="utf-8-sig", newline="")) if r.get("duel_level", "0") not in ("", "0")])
 
     # Bire çok indeks, rank 0 en iyi karşılıktır.
     best = dict(db.execute("SELECT tr_fold, word_lower FROM tr_index").fetchall())

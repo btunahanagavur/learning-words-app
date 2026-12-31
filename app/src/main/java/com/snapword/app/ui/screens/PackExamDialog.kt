@@ -105,21 +105,21 @@ fun PackExamDialog(
             ) {
                 when (stage) {
                     0 -> {
-                        Text("Soru sayısı", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                        Text(s.examQCount, style = MaterialTheme.typography.labelLarge, color = c.dim)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(10, 20, 40).filter { it <= words.size || it == 10 }.forEach { n ->
                                 val actual = minOf(n, words.size)
                                 VbChoicePill("$actual soru", selected = questionCount == actual, onClick = { questionCount = actual })
                             }
                         }
-                        Text("Süre", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                        Text(s.audioDuration, style = MaterialTheme.typography.labelLarge, color = c.dim)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(5, 10, 20).forEach { m ->
                                 VbChoicePill("$m dk", selected = timeLimitMin == m, onClick = { timeLimitMin = m })
                             }
                         }
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Benzer kelime tuzaklarını ekle", color = c.text, modifier = Modifier.weight(1f))
+                            Text(s.examIncludeTraps, color = c.text, modifier = Modifier.weight(1f))
                             Switch(checked = useTraps, onCheckedChange = { useTraps = it })
                         }
                     }
@@ -152,7 +152,7 @@ fun PackExamDialog(
                                 }
                             }
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                VbTextButton("← Önceki", onClick = { if (currentIdx > 0) currentIdx-- })
+                                VbTextButton(s.actionPreviousArrow, onClick = { if (currentIdx > 0) currentIdx-- })
                                 if (currentIdx + 1 < questions.size) {
                                     VbTextButton("Sonraki →", accent = true, onClick = { currentIdx++ })
                                 } else {
@@ -166,11 +166,11 @@ fun PackExamDialog(
                         val rep = report
                         if (rep != null) {
                             Text(
-                                "${if (rep.timedOut) "Süre doldu · " else ""}%${rep.scorePct} başarı (${rep.correct} D · ${rep.wrong} Y · ${rep.blank} B)",
+                                (if (rep.timedOut) s.examTimedOut else "") + s.examResultLine.replace("{pct}", rep.scorePct.toString()).replace("{ok}", rep.correct.toString()).replace("{wrong}", rep.wrong.toString()).replace("{blank}", rep.blank.toString()),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = c.text
                             )
-                            Text("Süre: ${rep.elapsedSeconds} sn", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            Text(s.examElapsed.replace("{sec}", rep.elapsedSeconds.toString()), style = MaterialTheme.typography.bodySmall, color = c.dim)
                             if (rep.wrongWords.isNotEmpty()) {
                                 HorizontalDivider(color = c.line)
                                 rep.wrongWords.take(15).forEach { w ->
@@ -218,7 +218,7 @@ fun PackExamDialog(
                             trapProvider = { traps[it] }
                         )
                         if (generated.isEmpty()) {
-                            onShowMessage("Sınav için en az 4 farklı kelime gerekiyor.")
+                            onShowMessage(s.examMin4Words)
                         } else {
                             questions = generated
                             currentIdx = 0
@@ -235,7 +235,7 @@ fun PackExamDialog(
             }
         },
         dismissButton = {
-            if (stage == 0) VbTextButton("Vazgeç", onClick = onDismiss)
+            if (stage == 0) VbTextButton(s.actionDismissShort, onClick = onDismiss)
         }
     )
 }
