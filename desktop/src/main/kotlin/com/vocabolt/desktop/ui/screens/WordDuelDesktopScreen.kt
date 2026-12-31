@@ -1,6 +1,7 @@
 package com.vocabolt.desktop.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,10 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.snapword.app.domain.classroom.QrEncoder
 import com.snapword.app.domain.duel.DuelChallenge
 import com.snapword.app.domain.duel.DuelComparison
+import com.snapword.app.domain.duel.DuelDifficulty
 import com.snapword.app.domain.duel.DuelOutcome
 import com.snapword.app.domain.duel.DuelResult
 import com.snapword.app.domain.duel.WordDuel
@@ -71,7 +75,8 @@ fun WordDuelDesktopScreen(
     var mode by remember { mutableStateOf(DuelMode.SETUP) }
     var setupTab by remember { mutableStateOf(0) } // 0=create, 1=join
     var playerName by remember { mutableStateOf("") }
-    var selectedPackId by remember { mutableStateOf<Long?>(null) }
+    var selectedPackId by remember { mutableStateOf<Long?>(null) } // null=Defterim, -1L=Sözlükten rastgele
+    var difficulty by remember { mutableStateOf(DuelDifficulty.MEDIUM) }
     var joinCode by remember { mutableStateOf("") }
     var opponentCode by remember { mutableStateOf("") }
 
@@ -169,6 +174,7 @@ fun WordDuelDesktopScreen(
                             Text("Kelime kaynağı", style = MaterialTheme.typography.labelLarge, color = c.dim)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 VbChoicePill("Defterim", selected = selectedPackId == null, onClick = { selectedPackId = null })
+                                VbChoicePill(s.duelSourceDict, selected = selectedPackId == -1L, onClick = { selectedPackId = -1L })
                                 packs.filter { it.totalCount >= WordDuel.MIN_QUESTIONS }.forEach { ps ->
                                     VbChoicePill(
                                         text = "${ps.pack.name} (${ps.totalCount})",
@@ -177,17 +183,33 @@ fun WordDuelDesktopScreen(
                                     )
                                 }
                             }
+                            if (selectedPackId == -1L) {
+                                Text("Zorluk seviyesi", style = MaterialTheme.typography.labelLarge, color = c.dim)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    DuelDifficulty.entries.forEach { d ->
+                                        val label = when (d) {
+                                            DuelDifficulty.EASY -> s.duelDiffEasy
+                                            DuelDifficulty.MEDIUM -> s.duelDiffMedium
+                                            DuelDifficulty.HARD -> s.duelDiffHard
+                                            DuelDifficulty.MIXED -> s.duelDiffMixed
+                                        }
+                                        VbChoicePill(label, selected = difficulty == d, onClick = { difficulty = d })
+                                    }
+                                }
+                            }
                             VbButton(
                                 text = "Düelloyu başlat (10 soru)",
                                 primary = true,
                                 onClick = {
                                     scope.launch {
                                         val packId = selectedPackId
-                                        val (title, pairs) = if (packId == null) {
-                                            "Defter Düellosu" to appState.repository.getAllWordsOnce().map { it.word to it.turkish }
-                                        } else {
-                                            val name = packs.firstOrNull { it.pack.id == packId }?.pack?.name ?: "Paket Düellosu"
-                                            name to appState.packRepository.getPackWordsOnce(packId).map { it.word to it.meaning }
+                                        val (title, pairs) = when (packId) {
+                                            null -> "Defter Düellosu" to appState.repository.getAllWordsOnce().map { it.word to it.turkish }
+                                            -1L -> "Sözlük · ${difficulty.label}" to appState.dictionary.randomDuelWords(difficulty, limit = 40)
+                                            else -> {
+                                                val name = packs.firstOrNull { it.pack.id == packId }?.pack?.name ?: "Paket Düellosu"
+                                                name to appState.packRepository.getPackWordsOnce(packId).map { it.word to it.meaning }
+                                            }
                                         }
                                         val trapMap = buildMap<String, String> {
                                             for ((w, _) in pairs) {
@@ -354,20 +376,66 @@ fun WordDuelDesktopScreen(
                             Text("${res.correct} / ${res.total} doğru · ${res.durationSec} sn", style = MaterialTheme.typography.headlineSmall, color = c.text)
 
                             comparison?.let { cmp ->
-                                val banner = when (cmp.outcome) {
-                                    DuelOutcome.WIN -> s.duelWin
-                                    DuelOutcome.LOSS -> s.duelLoss
+                                val winnerLabel = when (cmp.outcome) {
+                                    DuelOutcome.WIN -> s.duelWinnerBanner.replace("{name}", cmp.myResult.playerName.ifBlank { "1. Oyuncu" })
+                                    DuelOutcome.LOSS -> s.duelWinnerBanner.replace("{name}", cmp.opponentResult.playerName.ifBlank { "2. Oyuncu" })
                                     DuelOutcome.DRAW -> s.duelDraw
                                 }
-                                Text(
-                                    "$banner (${cmp.myResult.playerName}: ${cmp.myResult.correct}/${cmp.myResult.total} · ${cmp.myResult.durationSec}s  vs  ${cmp.opponentResult.playerName}: ${cmp.opponentResult.correct}/${cmp.opponentResult.total}${if (cmp.opponentResult.durationSec > 0) " · ${cmp.opponentResult.durationSec}s" else ""})",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = when (cmp.outcome) {
-                                        DuelOutcome.WIN -> c.ok
-                                        DuelOutcome.LOSS -> c.bad
-                                        DuelOutcome.DRAW -> c.accentText
+                                val accentColor = when (cmp.outcome) {
+                                    DuelOutcome.WIN -> c.ok
+                                    DuelOutcome.LOSS -> c.bad
+                                    DuelOutcome.DRAW -> c.accentText
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(c.raised)
+                                        .border(1.5.dp, accentColor.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                                        .padding(16.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text(
+                                        text = if (cmp.outcome == DuelOutcome.DRAW) winnerLabel else "🏆 $winnerLabel",
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = accentColor,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceEvenly,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(cmp.myResult.playerName.ifBlank { "1. Oyuncu" }, style = MaterialTheme.typography.labelLarge, color = c.dim)
+                                            Text(
+                                                "${cmp.myResult.correct}/${cmp.myResult.total}",
+                                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                                color = c.text
+                                            )
+                                            Text("${cmp.myResult.durationSec} sn", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                        }
+                                        Text(
+                                            "VS",
+                                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black, letterSpacing = 1.sp),
+                                            color = c.accent
+                                        )
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(cmp.opponentResult.playerName.ifBlank { "2. Oyuncu" }, style = MaterialTheme.typography.labelLarge, color = c.dim)
+                                            Text(
+                                                "${cmp.opponentResult.correct}/${cmp.opponentResult.total}",
+                                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                                color = c.text
+                                            )
+                                            Text(
+                                                if (cmp.opponentResult.durationSec > 0) "${cmp.opponentResult.durationSec} sn" else "—",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = c.dim
+                                            )
+                                        }
                                     }
-                                )
+                                }
                             }
 
                             HorizontalDivider(color = c.line)
@@ -385,7 +453,7 @@ fun WordDuelDesktopScreen(
                                 VbButton("Kodu kopyala", primary = true, onClick = { copyText(sharePayload, "Düello kodu kopyalandı.") })
                                 if (shareMatrix != null) {
                                     VbButton("PNG kaydet", primary = false, onClick = {
-                                        saveQrPng(sharePayload, if (isCreator) "vocabolt_duello.png" else "vocabolt_duello_sonuc.png")
+                                        saveQrPng(sharePayload, if (isCreator) "boltfolio_duello.png" else "boltfolio_duello_sonuc.png")
                                     })
                                 }
                                 VbTextButton("Yeni düello", onClick = { mode = DuelMode.SETUP })

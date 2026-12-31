@@ -134,7 +134,7 @@ fun MiniCardWindow(appState: DesktopAppState) {
                         .clickable { showMeaning = !showMeaning }
                 ) {
                     Text(
-                        text = snap.wordEn.ifBlank { "VocaBolt" },
+                        text = snap.wordEn.ifBlank { "Boltfolio" },
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = c.text,
                         maxLines = 1,

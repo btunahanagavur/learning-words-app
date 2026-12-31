@@ -1,0 +1,2080 @@
+{
+  "type": "pack",
+  "version": 1,
+  "name": "İş, Finans & Teknoloji",
+  "srcLang": "en",
+  "dstLang": "tr",
+  "disclaimer": "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir.",
+  "words": [
+    {
+      "word": "account",
+      "meaning": "rapor, hesap",
+      "example": "You must take his age into account.\nI do not have an account in these forums.",
+      "exampleMeaning": "Onun yaşını dikkate almalısın.\nBu forumlarda bir hesabım yok."
+    },
+    {
+      "word": "acquisition",
+      "meaning": "edinim",
+      "example": "Matt is a powerful acquisition for our team.\nThis is the latest acquisition to my library.",
+      "exampleMeaning": "Matt ekibimiz için güçlü bir kazanımdır.\nBu benim kütüphaneme olan en son katılımdır."
+    },
+    {
+      "word": "agile",
+      "meaning": "çevik, atik",
+      "example": "I'm not as agile as I used to be.\nWhen I was young, I was more agile.",
+      "exampleMeaning": "Ben eskisi kadar çevik değilim.\nGençken daha çeviktim."
+    },
+    {
+      "word": "algorithm",
+      "meaning": "algoritma, Harzemli Yolu, işlem süreci",
+      "example": "I wrote the algorithm in Pascal.\nMy algorithm has a 99% success rate.",
+      "exampleMeaning": "Algoritmayı Pascal ile yazdım.\nBenim algoritmamın yüzde 99 başarı oranı var."
+    },
+    {
+      "word": "API",
+      "meaning": "Aviation Preflight Indoctrination kavramının kısaltması, Aviation Partners Inc. kavramının kısaltması",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "asset",
+      "meaning": "değerli varlık, kazanç, varlık",
+      "example": "You're a valuable asset to me.\nMany people these days are asset-rich but time-poor.",
+      "exampleMeaning": "Sen benim için değerli bir varlıksın.\nBirçok kişi bugünlerde varlık açısından zengin ama zaman açısından fakir."
+    },
+    {
+      "word": "audit",
+      "meaning": "denetim",
+      "example": "This financial audit also includes an evaluation of the company's assets.\nThe accounts have been audited.",
+      "exampleMeaning": "Bu mali denetim, aynı zamanda şirketin varlıklarının bir değerlendirmesini içerir.\nHesaplar denetlenmektedir."
+    },
+    {
+      "word": "automation",
+      "meaning": "otomasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bandwidth",
+      "meaning": "bant genişliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "benchmark",
+      "meaning": "mihenk taşı, temel ölçü, temel ölçüt",
+      "example": "Near-synonym: criterion",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "billing",
+      "meaning": "satımcalama, faturalama, ödeme",
+      "example": "He gave us an explanation about the new billing system.",
+      "exampleMeaning": "O bize yeni bir faturalama sistemi hakkında bir açıklama yaptı."
+    },
+    {
+      "word": "blockchain",
+      "meaning": "blok zinciri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bonus",
+      "meaning": "bonus, ekstra, ilave",
+      "example": "Everybody is expecting a big a bonus.\nI blew my whole bonus on shopping and travel.",
+      "exampleMeaning": "Herkes büyük bir ikramiye bekliyor.\nBütün bonusumu alışveriş ve seyahat üzerine çarçur ettim."
+    },
+    {
+      "word": "bottleneck",
+      "meaning": "boğaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "brand",
+      "meaning": "dağ, damga, marka",
+      "example": "Which brand do you prefer?\nI feel like a brand new person.",
+      "exampleMeaning": "Hangi markayı tercih edersiniz?\nKendimi yepyeni biri gibi hissediyorum."
+    },
+    {
+      "word": "browser",
+      "meaning": "tarayıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "budget",
+      "meaning": "bütçe",
+      "example": "Our family budget is in the red.\nThe House cut the budget for foreign aid.",
+      "exampleMeaning": "Bizim aile bütçesi borçludur.\nMeclis dış yardım bütçesini kesti."
+    },
+    {
+      "word": "bug",
+      "meaning": "böcek, bug, dinleme cihazı",
+      "example": "The bug is still alive.\nWe're thoroughly prepared for the Y2K bug.",
+      "exampleMeaning": "Böcek hâlâ canlı.\nBiz milenyum hatası için tamamen hazırlıklıyız."
+    },
+    {
+      "word": "burnout",
+      "meaning": "yakıt tükenmesi",
+      "example": "Tom runs the risk of burnout in his current job.",
+      "exampleMeaning": "Tom, şu anki işinde ruhsal çöküntü tehlikesiyle karşı karşıya."
+    },
+    {
+      "word": "business",
+      "meaning": "şirket, işletme, müessese",
+      "example": "You should go about your business.\nYou should attend to your own business.",
+      "exampleMeaning": "İşinizi yapmalısınız.\nSen kendi işine bakmalısın."
+    },
+    {
+      "word": "byte",
+      "meaning": "bayt",
+      "example": "The word “hello” fits into five bytes of ASCII code.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cache",
+      "meaning": "önbellek",
+      "example": "Near-synonym: stash",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "campaign",
+      "meaning": "kampanya",
+      "example": "The campaign succeeded and he won the election.\nStudents took the lead in the campaign against pollution.",
+      "exampleMeaning": "Kampanya başarılı oldu ve o seçimi kazandı.\nÇevre kirliğine karşı olan kampanyada öğrenciler başı çekiyordu."
+    },
+    {
+      "word": "candidate",
+      "meaning": "aday, namzet",
+      "example": "We voted for the candidate.\nJim Waller is a strong candidate for the post of sales manager.",
+      "exampleMeaning": "Biz aday için oy kullandık.\nJim Waller satış yöneticisi görevi için güçlü bir adaydır."
+    },
+    {
+      "word": "capacity",
+      "meaning": "kapasite, kabiliyet, yetenek",
+      "example": "The hall was filled to capacity.\nOur factories are working at full capacity.",
+      "exampleMeaning": "Salon tam kapasite doluydu.\nFabrikalarımız tam kapasite çalışıyor."
+    },
+    {
+      "word": "capital",
+      "meaning": "anapara, anamal, sermaye",
+      "example": "You must employ your capital well.\nKyoto was the former capital of Japan.",
+      "exampleMeaning": "Sermayeni iyi şekilde kullanmalısın.\nKyoto, Japonya'nın eski başkentiydi."
+    },
+    {
+      "word": "ceo",
+      "meaning": "YKB, Chief Executive Officer kavramının kısaltması, (YKB)",
+      "example": "The CEO is very satisfied with the result.\nThe board unanimously decided to appoint her as CEO.",
+      "exampleMeaning": "CEO sonuçtan çok memnun.\nYönetim Kurulu oy birliğiyle CEO olarak onu atamaya karar verdi."
+    },
+    {
+      "word": "chart",
+      "meaning": "çizelge, deniz haritası (denizcilik)",
+      "example": "The chart illustrates how the body works.\nThis chart illustrates the function of ozone layer.",
+      "exampleMeaning": "Tablo vücudun nasıl çalıştığını göstermektedir.\nBu tablo ozon tabakasının işlevini gösteriyor."
+    },
+    {
+      "word": "checkout",
+      "meaning": "kasa",
+      "example": "When is checkout time?\nWhere's the checkout counter?",
+      "exampleMeaning": "Ayrılma saati ne zaman?\nKasa nerededir?"
+    },
+    {
+      "word": "cloud",
+      "meaning": "bulut, grup, küme",
+      "example": "There wasn't a cloud in the sky.\nThere isn't a single cloud in the sky.",
+      "exampleMeaning": "Gökyüzünde bir bulut yoktu.\nGökyüzünde tek bir bulut yok."
+    },
+    {
+      "word": "cluster",
+      "meaning": "salkım, demetçik",
+      "example": "They clustered around the fire.\nClyde Tombaugh also discovered several star clusters, a comet and more than a hundred asteroids.",
+      "exampleMeaning": "Ateşin etrafında toplandılar.\nClyde Tombaugh ayrıca farklı yıldız kümeleri, bir kuyruklu yıldız ve yüzden fazla asteroid keşfetti."
+    },
+    {
+      "word": "code",
+      "meaning": "kod, kural, düstur",
+      "example": "Frank left a message by means of a secret code.\nCan you tell me what the zip code is for New York?",
+      "exampleMeaning": "Frank gizli bir şifre vasıtasıyla bir mesaj bıraktı.\nNew York'un posta kodunun ne olduğunu bana söyleyebilir misiniz?"
+    },
+    {
+      "word": "collaboration",
+      "meaning": "imece, iş birliği, emektaşlık",
+      "example": "I would like to thank you for your collaboration.\nHe has studied the possibility of a collaboration.",
+      "exampleMeaning": "İşbirliğin için sana teşekkür etmek istiyorum.\nO bir işbirliği olasılığını okudu."
+    },
+    {
+      "word": "commerce",
+      "meaning": "ticaret",
+      "example": "English is useful in commerce.\nWe must promote commerce with neighboring countries.",
+      "exampleMeaning": "İngilizce ticari olarak yararlıdır.\nKomşu ülkelerle ticareti desteklemeliyiz."
+    },
+    {
+      "word": "commission",
+      "meaning": "komisyon",
+      "example": "We charge a commission of 3%.\nThis register is out of commission.",
+      "exampleMeaning": "%3 komisyon alıyoruz.\nBu kasa hizmet dışı."
+    },
+    {
+      "word": "commodity",
+      "meaning": "mal, emtia, eşya",
+      "example": "Sometimes water becomes a precious commodity.\nSalt was a rare and costly commodity in ancient times.",
+      "exampleMeaning": "Bazen su kıymetli bir meta olur.\nEski çağlarda tuz az bulunan ve maliyetli bir metaydı."
+    },
+    {
+      "word": "compliance",
+      "meaning": "uyma, uyunç, uyumluluk",
+      "example": "The article you wrote is not in compliance with our journal's standards.\nTom is the chief compliance officer.",
+      "exampleMeaning": "Yazdığın makale, gazetemizin standartlarına uygun değil.\nTom baş uyum görevlisi."
+    },
+    {
+      "word": "component",
+      "meaning": "parça, bileşen",
+      "example": "Instructional videos are a key component of many online courses.\nThe components obtained by distillation of coal tar are as shown below.",
+      "exampleMeaning": "Öğretim videolar birçok çevrim içi derslerin önemli bir bileşenidir.\nKömür katranının damıtılmasıyla elde edilen bileşenler aşağıda gösterildiği gibidir."
+    },
+    {
+      "word": "compression",
+      "meaning": "sıkıştırma, deriştirme, kompresyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "compute",
+      "meaning": "hesaplamak",
+      "example": "Can you compute the distance of the moon from the earth?\nScientists can easily compute the distance between planets.",
+      "exampleMeaning": "Ayın dünyadan uzaklığını hesaplayabilir misin?\nBilimciler gezegenler arasındaki uzaklıkları kolayca hesaplayabilir."
+    },
+    {
+      "word": "conference",
+      "meaning": "konferans, toplantı",
+      "example": "The conference is to be held in Tokyo.\nSome of the company's executives are out of town for a conference.",
+      "exampleMeaning": "Konferans Tokyo'da düzenlenecek.\nŞirket yöneticilerinden bazıları bir konferans için şehir dışındalar."
+    },
+    {
+      "word": "configuration",
+      "meaning": "düzenleme, yapılandırma",
+      "example": "The configuration file for your database server is located in this directory.\nYou can adjust game configuration options when starting the game for the first time.",
+      "exampleMeaning": "Veri tabanı sunucunuzun yapılandırma dosyası bu dizinde bulunur.\nOyunu ilk kez başlattığınızda oyun yapılandırma seçeneklerini ayarlayabilirsiniz."
+    },
+    {
+      "word": "consultant",
+      "meaning": "danışman, müşavir",
+      "example": "I work as a consultant.\nI'd like to hire you as a consultant.",
+      "exampleMeaning": "Bir danışman olarak çalışıyorum.\nSeni bir danışman olarak çalıştırmak istiyorum."
+    },
+    {
+      "word": "consumer",
+      "meaning": "tüketici, konsomatör",
+      "example": "Try to be a more rational consumer.\nThe consumer price index has been fluctuating wildly.",
+      "exampleMeaning": "Daha mantıklı tüketici olmaya çalış.\nTüketici fiyat endeksi çılgınca dalgalanıyor."
+    },
+    {
+      "word": "contract",
+      "meaning": "sözleşme, kontrat",
+      "example": "We made a contract with the firm.\nHe was compelled to sign the contract.",
+      "exampleMeaning": "Firmayla sözleşme yaptık.\nO, sözleşmeyi imzalamak zorunda bırakıldı."
+    },
+    {
+      "word": "conversion",
+      "meaning": "çevirim, dönüşüm, dönüştürüm",
+      "example": "Conversion was peaceful and gradual.\nDo you know the conversion rate between dollars and euros?",
+      "exampleMeaning": "Dönüşüm huzurlu, yavaş yavaş oldu.\nDolar ve euro arasındaki dönüştürme oranını biliyor musun?"
+    },
+    {
+      "word": "copyright",
+      "meaning": "telif hakkı, telif hakkını mahfuz tutmak",
+      "example": "This story has a copyright.\nHere the copyright comes into play.",
+      "exampleMeaning": "Bu hikaye bir telif hakkına sahiptir.\nBurada telif hakkı devreye giriyor."
+    },
+    {
+      "word": "corporate",
+      "meaning": "kurumsal, tüzel",
+      "example": "Corporate earnings in the first quarter improved sharply.\nCorporate bankruptcies continued at a high level last month.",
+      "exampleMeaning": "Şirket kazançları ilk çeyrekte keskin şekilde gelişti.\nŞirket iflasları geçen ay yüksek bir düzeyde devam etti."
+    },
+    {
+      "word": "cost",
+      "meaning": "fiyatı olmak, mal olmak, masraf",
+      "example": "The cost of life increased drastically.\nHow much will it cost to get to the airport?",
+      "exampleMeaning": "Yaşamın maliyetini büyük ölçüde artırmıştır.\nHavaalanına gitmek ne kadara mal olacak?"
+    },
+    {
+      "word": "coupon",
+      "meaning": "kupon",
+      "example": "I have a discount coupon.\nNir has a discount coupon for the museum's exhibition.",
+      "exampleMeaning": "Bir indirim kuponum var.\nNir'de müze sergisi için bir indirim kuponu var."
+    },
+    {
+      "word": "crash",
+      "meaning": "sabahlamak, kaza, otobüs veya uçak kazası",
+      "example": "He who wears armor falls with a big crash!\nThe stock market crash forced many retirees back into the job market.",
+      "exampleMeaning": "Zırh giyen büyük bir çarpışmayla düşer!\nBorsa krizi birçok emekliyi yeniden iş piyasasına zorladı."
+    },
+    {
+      "word": "credential",
+      "meaning": "giriş verileri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cryptocurrency",
+      "meaning": "kripto para, kripto döviz",
+      "example": "Cryptocurrencies have no regulatory authority.\nThere are also people who invest thousands of lira in cryptocurrencies.",
+      "exampleMeaning": "Kripto para birimlerinin düzenleyici otoritesi yoktur.\nKripto paraya binlerce ₺ yatıran insanlar da var."
+    },
+    {
+      "word": "currency",
+      "meaning": "para birimi, geçerlilik",
+      "example": "You must convert dollars into the local currency.\nIn 1971 the United Kingdom changed its currency to the decimal system.",
+      "exampleMeaning": "Doları yerel para birimine dönüştürmelisiniz.\n1971'de Birleşik Krallık, parasını onluk sisteme çevirdi."
+    },
+    {
+      "word": "customer",
+      "meaning": "alıcı, müşteri",
+      "example": "The customer did not come.\nGosh, what a dirty customer!",
+      "exampleMeaning": "Müşteri gelmedi.\nTanrım, ne kirli bir müşteri!"
+    },
+    {
+      "word": "cybersecurity",
+      "meaning": "siber güvenlik",
+      "example": "Tom is a cybersecurity expert.\nTom is one of the world's leading experts on cybersecurity.",
+      "exampleMeaning": "Tom bir siber güvenlik uzmanıdır.\nTom, siber güvenlik konusunda dünyanın önde gelen kişisidir."
+    },
+    {
+      "word": "dashboard",
+      "meaning": "kadran, gösterge panosu, gösterge tablosu",
+      "example": "Many Russians have dashboard cameras.\nThe dashboard of this car is completely electronic.",
+      "exampleMeaning": "Birçok Rus'un araç kamerası vardır.\nBu arabanın gösterge paneli tamamen elektroniktir."
+    },
+    {
+      "word": "data",
+      "meaning": "veri, malumat, bilgi",
+      "example": "We examined the following magazines to collect the data.\nThe data to be discussed below was collected in the following way.",
+      "exampleMeaning": "Bilgi toplamak için aşağıdaki dergileri inceledik.\nAşağıda açıklanacak veri şu şekilde toplanmıştır."
+    },
+    {
+      "word": "database",
+      "meaning": "veritabanı, veri tabanı",
+      "example": "Progress is monitored daily and stored in a database.\nThe university disciplined Mark Zuckerberg for hacking its database.",
+      "exampleMeaning": "Gelişme günlük olarak takip edilir ve bir veritabanında saklanır.\nÜniversite, Mark Zuckerberg'ı veri tabanını hacklediği için disipline verdi."
+    },
+    {
+      "word": "deadline",
+      "meaning": "mühlet, deadline, termin",
+      "example": "You must get the job done before the deadline.\nI am terribly busy because the report deadline is near.",
+      "exampleMeaning": "Son teslim tarihinden önce işi bitirmelisin.\nKorkunç derecede meşgulüm çünkü raporun verilme tarihi yakındır."
+    },
+    {
+      "word": "debug",
+      "meaning": "hata ayıklama, hatasızlaştırmak, yanlış ayıklama",
+      "example": "It debugs all program errors, including those that are hardware initiated.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deficit",
+      "meaning": "açık, zarar",
+      "example": "The country is trying hard to make up for her trade deficit.\nReducing the budget deficit is a major concern of the government.",
+      "exampleMeaning": "Ülke, dış ticaret açığını telafi etmek için çok çabalıyor.\nBütçe açığının azaltılması hükümetin büyük bir endişesidir."
+    },
+    {
+      "word": "delegation",
+      "meaning": "görevlendirme, delegasyon",
+      "example": "the American delegation",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "delivery",
+      "meaning": "teslimat",
+      "example": "Send this by special delivery.\nPlease send this by special delivery.",
+      "exampleMeaning": "Bunu özel ulakla gönderin.\nLütfen bunu özel ulakla gönderin."
+    },
+    {
+      "word": "demand",
+      "meaning": "talep, istek",
+      "example": "Supply is relative to demand.\nThe teacher gave way to the students' demand.",
+      "exampleMeaning": "Arz talebe göredir.\nÖğretmen öğrencilerin talebine karşı koyamadı."
+    },
+    {
+      "word": "demo",
+      "meaning": "gösteri, tanıtım, tanıtlama",
+      "example": "A free demo is available.",
+      "exampleMeaning": "Ücretsiz bir gösteri mevcuttur."
+    },
+    {
+      "word": "deployment",
+      "meaning": "dağıtım, teslimat, konuşlanma",
+      "example": "The general ordered the deployment of two battalions.",
+      "exampleMeaning": "General, iki taburun savaş düzeni almasını emretti."
+    },
+    {
+      "word": "depreciation",
+      "meaning": "devalüasyon, amortisman, değer kaybı (ekonomi)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "design",
+      "meaning": "dizayn, tasarım, desen",
+      "example": "Was it by accident or by design?\nSuch things often happen by accident rather than by design.",
+      "exampleMeaning": "Kaza eseri mi oldu yoksa kasıtlı mıydı?\nBu tip şeyler genelde maksatlı değil, kazara olur."
+    },
+    {
+      "word": "desktop",
+      "meaning": "masaüstü, masaüstü bilgisayar",
+      "example": "A laptop is better than a desktop.\nDesktop publishing programs are created especially for this purpose.",
+      "exampleMeaning": "Bir dizüstü, bir masaüstünden daha iyidir.\nMasaüstü yayıncılık programları özellikle bu amaç için oluşturulmuştur."
+    },
+    {
+      "word": "developer",
+      "meaning": "geliştirici, film banyosu ilacı, developman maddesi",
+      "example": "You are a mechanical engineer and I am a software developer.\nThis new project in Java doesn't concern me at all, because I'm a PHP developer.",
+      "exampleMeaning": "Sen bir makine mühendisisin ve ben bir yazılım geliştiricisiyim\nJava'nın yeni projesi hiç ilgimi çekmiyor çünkü ben bir PHP geliştiricisiyim."
+    },
+    {
+      "word": "device",
+      "meaning": "aygıt, alet, cihaz",
+      "example": "This machine doesn't have a safety device.\nThis device made it possible to turn sea-water into fresh water easily.",
+      "exampleMeaning": "Bu makinede bir güvenlik aygıtı yok.\nBu cihaz deniz suyunu kolaylıkla içme suyuna çevirmeyi mümkün kıldı."
+    },
+    {
+      "word": "digital",
+      "meaning": "dijital",
+      "example": "Which kind of watch do you prefer, digital or analog?\nMy father bought me a digital watch for birthday present.",
+      "exampleMeaning": "Hangi türde saat tercih edersin, dijital mi yoksa analog mu?\nBabam bana doğum günü hediyesi olarak dijital bir saat aldı."
+    },
+    {
+      "word": "discount",
+      "meaning": "indirim, iskonto",
+      "example": "Some stores discount the price.\nAre there any discount tickets for me?",
+      "exampleMeaning": "Bazı mağazalar fiyatları indirdi.\nBana indirim bileti var mı?"
+    },
+    {
+      "word": "distribution",
+      "meaning": "dağılım",
+      "example": "Ubuntu is a popular Linux distribution.\nLinux Deepin is another wonderful Linux distribution.",
+      "exampleMeaning": "Ubuntu ünlü bir Linux dağıtımıdır.\nLinux Deepin başka bir mükemmel Linux dağıtımıdır."
+    },
+    {
+      "word": "dividend",
+      "meaning": "kâr payı, bölünen",
+      "example": "The bank has raised its dividend by 20%.\nThose are pretty amazing dividends.",
+      "exampleMeaning": "Banka, kar payını % 20 oranında yükseltti.\nOnlar oldukça şaşırtıcı temettüler."
+    },
+    {
+      "word": "domain",
+      "meaning": "alan adı, üst seviye alan adı, tanım kümesi (matematik)",
+      "example": "It's time for you to renew your domain name.\nI can't figure out how to register a new domain name.",
+      "exampleMeaning": "Alan adınızı yenilemenizin zamanı.\nYeni bir alan adına nasıl kaydolacağımı anlayamıyorum."
+    },
+    {
+      "word": "economy",
+      "meaning": "ekonomi, iktisat, denlik",
+      "example": "A strong yen is shaking the economy.\nPart-time workers play an important role in the development of the economy.",
+      "exampleMeaning": "Güçlü Yen, ekonomiyi sarsıyor.\nPart-time çalışanlar ekonominin gelişmesinde önemli bir rol oynar."
+    },
+    {
+      "word": "efficiency",
+      "meaning": "verimlilik, etkinlik, verim (mühendislik)",
+      "example": "Everyone strives for efficiency but few seem to attain it.\nOffice managers expect accuracy, efficiency, and dedication.",
+      "exampleMeaning": "Herkes verimlilik için çaba gösteriyor fakat birkaçı ulaşıyor görünüyor.\nMüdürler çalışanlardan doğruluk,verimlilik ve adanmışlık bekler."
+    },
+    {
+      "word": "email",
+      "meaning": "e-posta, elektronik posta, e-mail",
+      "example": "I lost your email address.\nI just wanted to check my email.",
+      "exampleMeaning": "E-posta adresinizi kaybettim.\nSadece e postamı kontrol etmek istedim."
+    },
+    {
+      "word": "employee",
+      "meaning": "çalışan, personel",
+      "example": "The outraged employee resigned at once.\nEvery boss has his or her favorite employee.",
+      "exampleMeaning": "Çileden çıkan işçi derhal istifa etti.\nHer patronun kedine ait favori çalışanı vardır."
+    },
+    {
+      "word": "encryption",
+      "meaning": "şifrelemek, şifreleme (bilişim)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endpoint",
+      "meaning": "bitim noktası, bitiş noktası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "enterprise",
+      "meaning": "şirket, bir proje veya sorumluluk, zorlukların üstesinden kolayca gelme",
+      "example": "The success of the enterprise astonished everybody.\nHe has always associated with large enterprises.",
+      "exampleMeaning": "İşletmenin başarısı herkesi şaşkına çevirdi.\nO her zaman büyük işletmeler ile ilişki kurmuştur."
+    },
+    {
+      "word": "entrepreneur",
+      "meaning": "atılımcı, girişimci, müteşebbis",
+      "example": "William's goal is to become a successful entrepreneur.\nOtto Lilienthal was a German engineer and entrepreneur.",
+      "exampleMeaning": "William'ın hedefi başarılı bir girişimci olmaktır.\nOtto Lilienthal bir Alman mühendis ve girişimciydi."
+    },
+    {
+      "word": "equity",
+      "meaning": "adalet, adil olma, tarafsızlık",
+      "example": "A Court of equity interposes only according to conscience.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "error",
+      "meaning": "yanlış, hata, yanılgı",
+      "example": "You had better not repeat such an error.\nWe left a margin for error in our estimates.",
+      "exampleMeaning": "Böyle bir hatayı tekrarlamasan iyi olur.\nTahminlerimizde hata payı bıraktık."
+    },
+    {
+      "word": "escalation",
+      "meaning": "tırmanış, tırmanma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "estimate",
+      "meaning": "tahmin etmek, öngörmek, değer biçmek",
+      "example": "Try to estimate how much you spent on books.\nI estimate that the work will cost more than $10,000.",
+      "exampleMeaning": "Kitaplara ne kadar harcadığını tahmin etmeye çalış.\nİşin 10.000 dolardan daha fazlaya mal olacağını tahmin ediyorum."
+    },
+    {
+      "word": "ethics",
+      "meaning": "ahlak, etik",
+      "example": "Ethics means the rules of conduct.\nThe paper discusses the problem in terms of ethics.",
+      "exampleMeaning": "Etik, davranış kuralları anlamına gelir.\nMakale sorunu etik açısından tartışıyor."
+    },
+    {
+      "word": "evaluation",
+      "meaning": "değerlendirme, paha biçme",
+      "example": "We want a complete evaluation.\nThis financial audit also includes an evaluation of the company's assets.",
+      "exampleMeaning": "Tam bir değerlendirme istiyoruz.\nBu mali denetim, aynı zamanda şirketin varlıklarının bir değerlendirmesini içerir."
+    },
+    {
+      "word": "exchange",
+      "meaning": "mübadele, borsa",
+      "example": "Can I exchange yen for dollars here?\nIs there a bank where I can exchange yen for dollars?",
+      "exampleMeaning": "Burada yen'i dolara çevirebilir miyim?\nYen'i dolarla değiştirebileceğim bir banka var mı?"
+    },
+    {
+      "word": "executive",
+      "meaning": "icra, yönetici, yürütme",
+      "example": "This was an executive decision.\nI got acquainted with the chief executive.",
+      "exampleMeaning": "Bu bir yönetim kararıydı.\nBaş yönetici ile tanıştım."
+    },
+    {
+      "word": "expense",
+      "meaning": "masraf",
+      "example": "My living expense is rising year by year.\nI paid the bill out of my expense account.",
+      "exampleMeaning": "Yaşam giderlerim yıldan yıla yükseliyor.\nBen faturayı gider hesabımdan ödedim."
+    },
+    {
+      "word": "export",
+      "meaning": "ihracat, ihraç",
+      "example": "A strong yen is acting against Japan's export industries.\nWe import raw materials and export the finished products.",
+      "exampleMeaning": "Güçlü yen Japonya'nın ihracat endüstrisinin aleyhine davranmaktadır.\nBiz ham madde ithal ederiz ve bitmiş ürünler ihraç ederiz."
+    },
+    {
+      "word": "feature",
+      "meaning": "vasıf, hususiyet, özellik",
+      "example": "His nose is his best feature.\nHer eyes are her best feature.",
+      "exampleMeaning": "Onun burnu onun en iyi özelliğidir.\nGözleri onun en iyi organıdır."
+    },
+    {
+      "word": "feedback",
+      "meaning": "geri bildirim, geri besleme",
+      "example": "Do you have any feedback for us?\nPlease review the contents and provide any appropriate feedback.",
+      "exampleMeaning": "Bizim için herhangi bir geri bildiriminiz var mı?\nLütfen içeriği gözden geçiriniz ve herhangi uygun bir geri bildirim veriniz."
+    },
+    {
+      "word": "finance",
+      "meaning": "maliye, finans, akçelemek",
+      "example": "I plan to pursue a career in international finance.\nModern finance is becoming increasingly complicated and sophisticated.",
+      "exampleMeaning": "Ben uluslararası finansta bir kariyer peşinde koşmayı planlıyorum.\nModern finans giderek karmaşık ve sofistike hale geliyor."
+    },
+    {
+      "word": "firewall",
+      "meaning": "güvenlik duvarı, ateş duvarı",
+      "example": "A firewall guarantees your security on the internet.\nI need to configure this server with an appropriate firewall system.",
+      "exampleMeaning": "Güvenlik duvarı, internette güvenliğinizi garanti eder.\nUygun bir güvenlik duvarı sistemiyle bu sunucuyu yapılandırmam gerekiyor."
+    },
+    {
+      "word": "firmware",
+      "meaning": "donanım yazılımı, bellenim",
+      "example": "You haven't even updated the firmware?",
+      "exampleMeaning": "Aygıt yazılımını bile güncelleştirmedin mi?"
+    },
+    {
+      "word": "forecast",
+      "meaning": "tahmin",
+      "example": "Today's weather forecast proved right.\nUnexpectedly the weather forecast came true yesterday.",
+      "exampleMeaning": "Bugünün hava tahmini doğru çıktı.\nDün hava durumu beklenmedik bir şekilde gerçekleşti."
+    },
+    {
+      "word": "framework",
+      "meaning": "çatkı, çatık, iskele",
+      "example": "The whole framework was made of iron.\nThe building will be made of concrete on a steel framework.",
+      "exampleMeaning": "Bütün iskelet demirden yapıldı.\nYapı, çelik iskelet üzerine betondan yapılacaktır."
+    },
+    {
+      "word": "fraud",
+      "meaning": "dolandırıcılık",
+      "example": "She is guilty of fraud.\nThe plan was a masterpiece of fraud.",
+      "exampleMeaning": "O dolandırıcılıktan suçludur.\nPlan bir dolandırıcılık başyapıtıydı."
+    },
+    {
+      "word": "freelance",
+      "meaning": "freelance-",
+      "example": "I am a freelance photographer.\nI'm a freelance journalist.",
+      "exampleMeaning": "Ben serbest çalışan bir fotoğrafçıyım.\nBen serbest çalışan bir gazeteciyim."
+    },
+    {
+      "word": "funding",
+      "meaning": "fonlama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gateway",
+      "meaning": "giriş, kapı, ağ geçidi",
+      "example": "A car was blocking the gateway.\nEducation is a gateway to success.",
+      "exampleMeaning": "Bir araba giriş kapısını kapatıyordu.\nEğitim başarı için bir kapıdır."
+    },
+    {
+      "word": "governance",
+      "meaning": "yönetişim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "growth",
+      "meaning": "büyüme, üreme",
+      "example": "More money for education will spur economic growth.\nFair competition is necessary for the healthy growth of industry.",
+      "exampleMeaning": "Eğitim için daha fazla para ekonomik büyümeyi teşvik edecek.\nAdil rekabet sektörünün sağlıklı büyümesi için gereklidir."
+    },
+    {
+      "word": "hardware",
+      "meaning": "donanım, hırdavat",
+      "example": "The hardware store is near the park.\nI am buying a ladder in the hardware store.",
+      "exampleMeaning": "Hırdavatçı dükkanı parkın yanındadır.\nHırdavatçıda bir merdiven satın alıyorum."
+    },
+    {
+      "word": "hybrid",
+      "meaning": "melez, hibrit",
+      "example": "This plant is a hybrid.\nYou could at least buy a hybrid.",
+      "exampleMeaning": "Bu bitki bir melez.\nEn azından bir melez alabilirsin."
+    },
+    {
+      "word": "import",
+      "meaning": "ithal, ithalat",
+      "example": "We import coffee from Brazil.\nWe import raw materials and export the finished products.",
+      "exampleMeaning": "Biz Brezilya'dan kahve ithal ederiz.\nBiz ham madde ithal ederiz ve bitmiş ürünler ihraç ederiz."
+    },
+    {
+      "word": "incentive",
+      "meaning": "teşvik, teşvik primi",
+      "example": "She had no incentive to work after she was refused a promotion.\nHe was incensed by their lack of incentives.",
+      "exampleMeaning": "Onun terfi alamadıktan sonra çalışma isteği kalmadı.\nO, onların teşviklerinin eksikliği tarafından kızdırıldı."
+    },
+    {
+      "word": "income",
+      "meaning": "gelir, hasılat, irat",
+      "example": "Your income is about twice as large as mine.\nYour income is about twice as large as mine is.",
+      "exampleMeaning": "Geliriniz yaklaşık olarak benimkinin iki katı kadar büyük.\nGelirin, benimkinin yaklaşık iki katı kadar büyük."
+    },
+    {
+      "word": "incubator",
+      "meaning": "kuvöz, etüv, inkübatör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "index",
+      "meaning": "dizin, endeks, indeks",
+      "example": "Is there an index to the book?\nThe stock price index soared to an all-time high.",
+      "exampleMeaning": "Kitabın bir fihristi var mı?\nHisse senedi fiyat endeksi, tüm zamanların en yükseğine yükseldi."
+    },
+    {
+      "word": "indicator",
+      "meaning": "sinyal, belirteç, gösterge",
+      "example": "Self-harm is often regarded as an indicator of insanity.\nPhenolphthalein is an indicator used in acid-base titrations.",
+      "exampleMeaning": "Kendine zarar verme genellikle cinnetin bir göstergesi olarak kabul edilir.\nFenolftalein asit baz titrasyonlarında kullanılan bir göstergedir."
+    },
+    {
+      "word": "inflation",
+      "meaning": "şişme, enflasyon",
+      "example": "The policy will only accelerate inflation.\nDoes depreciation of the yen give rise to inflation?",
+      "exampleMeaning": "Politika yalnızca enflasyonu hızlandıracak.\nYenin değer kaybetmesi enflasyona neden olur mu?"
+    },
+    {
+      "word": "infrastructure",
+      "meaning": "altyapı, enfrastrüktür",
+      "example": "Maglev trains require expensive infrastructure.\nShe wants to invest in our company's infrastructure.",
+      "exampleMeaning": "Maglev trenleri pahalı bir altyapı gerektirir.\nO bizim şirketimizin altyapısına yatırım yapmak istiyor."
+    },
+    {
+      "word": "innovation",
+      "meaning": "inovasyon, yenilik",
+      "example": "What ever happened to innovation?\nOpen source is the engine that drives technological innovation.",
+      "exampleMeaning": "Yeniliğe ne oldu?\nAçık kaynak; teknolojik yeniliği sağlayan motordur."
+    },
+    {
+      "word": "input",
+      "meaning": "girdi, giri",
+      "example": "Please input your PIN number.\nAny input would be appreciated!",
+      "exampleMeaning": "Lütfen PIN numaranı gir.\nHerhangi bir veri girişi takdir edilecektir!"
+    },
+    {
+      "word": "insight",
+      "meaning": "kavrayış, içgörü, kavrama",
+      "example": "Compared to his father, he lacks insight.\nLately I read the book that changed my insight into many things.",
+      "exampleMeaning": "Babasıyla karşılaştırıldığında, basiretten yoksundur.\nSon zamanlarda birçok şeye bakışımı değiştiren kitabı okuyorum."
+    },
+    {
+      "word": "inspection",
+      "meaning": "teftiş, denetim",
+      "example": "The building did not pass a fire inspection.\nI hope this makes it through baggage inspection.",
+      "exampleMeaning": "Bina, yangın incelemesinden geçmedi.\nUmarım bu, bagaj muayenesinden geçer."
+    },
+    {
+      "word": "install",
+      "meaning": "indirmek, kurmak, monte etmek",
+      "example": "Install a vending machine in our office.\nThe man tried to install his own antenna.",
+      "exampleMeaning": "Büromuza bir otomat yerleştir.\nAdam kendi antenini kurmaya çalıştı."
+    },
+    {
+      "word": "insurance",
+      "meaning": "sigortacılık, sigorta",
+      "example": "Can I use my medical insurance?\nIn case the shipment is delayed, we have special delay insurance.",
+      "exampleMeaning": "Sağlık sigortamı kullanabilir miyim?\nNakliyatın gecikme ihtimaline karşı özel gecikme sigortamız var."
+    },
+    {
+      "word": "integration",
+      "meaning": "bütünleşme, entegrasyon",
+      "example": "In Russian, nouns of foreign origin generally don't succumb to integration.",
+      "exampleMeaning": "Rusça'da yabancı kökenli isimler genellikle bütünleşmeye dayanamaz."
+    },
+    {
+      "word": "interface",
+      "meaning": "arayüz, karışmalı",
+      "example": "Please select a language for the Image Viewer interface.\nMy friend is designing a user interface for the new operating system.",
+      "exampleMeaning": "Lütfen Image Viewer arayüzü için bir dil seçin.\nArkadaşım yeni işletim sistemi için bir kullanıcı arayüzü tasarlıyor."
+    },
+    {
+      "word": "internet",
+      "meaning": "İnternet, genel ağ",
+      "example": "Our company makes use of the Internet.\nSome companies are still debating whether to get Internet access.",
+      "exampleMeaning": "Şirketimiz internetten faydalanmaktadır.\nBazı şirketler hâlâ internet erişimi olup olmadığını tartışmaktadır."
+    },
+    {
+      "word": "inventory",
+      "meaning": "envanter, döküm",
+      "example": "We have too much inventory.\nI've been going over the inventory.",
+      "exampleMeaning": "Çok fazla stoğumuz var.\nEnvanteri inceliyorum."
+    },
+    {
+      "word": "investment",
+      "meaning": "yatırım, envestisman, plasman",
+      "example": "The investment now yields him 6%.\nEducation is an investment in the future.",
+      "exampleMeaning": "Yatırım şimdi ona % 6 kazanç sağlıyor.\nEğitim geleceğe yatırımdır."
+    },
+    {
+      "word": "invoice",
+      "meaning": "fatura, satımca",
+      "example": "I am sending the invoice by fax.\nI have the invoice.",
+      "exampleMeaning": "Faturayı faksla gönderiyorum.\nBenim faturam var."
+    },
+    {
+      "word": "iteration",
+      "meaning": "yineleme, tekrarlama, tekerrür",
+      "example": "The architect drafted several iterations of the floorplan before deciding on his final design.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "keyboard",
+      "meaning": "klavye, tuşluk, tuştakımı",
+      "example": "I have chubby fingers, so I can't use a small keyboard.\nOh? You can type without looking at the keyboard. That's cool!",
+      "exampleMeaning": "Tombul parmaklarım var, bu nedenle küçük bir klavye kullanamam.\nAh? Sen klavyeye bakmadan yazabiliyorsun. Bu harika!"
+    },
+    {
+      "word": "keyword",
+      "meaning": "anahtar kelime, anahtar sözcük, anahtar söz",
+      "example": "You can use a keyword to help you remember complicated topics.\nTom sorted through his email messages using keyword searches.",
+      "exampleMeaning": "Karmaşık konuları hatırlamanıza yardımcı olması için bir anahtar kelime kullanabilirsiniz.\nTom anahtar kelime araştırmaları kullanarak e-posta mesajlarını içinden seçti."
+    },
+    {
+      "word": "launch",
+      "meaning": "açmak, çalıştırmak, açılmak",
+      "example": "He is planning to launch his business.\nThe general decided to launch an offensive against the enemy camp.",
+      "exampleMeaning": "İşine başlamayı planlıyor.\nGeneral düşman kampına karşı bir saldırı başlatmaya karar verdi."
+    },
+    {
+      "word": "layout",
+      "meaning": "tanzim, plan",
+      "example": "I've changed my website's layout.\nThe instrument panel has a very ergonomic layout.",
+      "exampleMeaning": "Ben web sitemin düzenini değiştirdim.\nEnstrüman paneli, çok ergonomik bir düzene sahip."
+    },
+    {
+      "word": "leadership",
+      "meaning": "liderlik, önderlik",
+      "example": "Lincoln is admired because of his leadership.\nShe has consented to take the leadership of the party.",
+      "exampleMeaning": "Lincoln liderliği yüzünden takdir edilmektedir.\nPartinin liderliğini almaya razı oldu."
+    },
+    {
+      "word": "lease",
+      "meaning": "kiralamak, kiraya vermek, kira",
+      "example": "Didn't you sign a lease?\nI signed the lease today.",
+      "exampleMeaning": "Bir kira sözleşmesi imzaladın mı?\nBugün kira kontratı imzaladım."
+    },
+    {
+      "word": "ledger",
+      "meaning": "ana muhasebe defteri, defterikebir",
+      "example": "There are many questionable points in this ledger.",
+      "exampleMeaning": "Bu hesap defterinde birçok şüpheli noktalar var."
+    },
+    {
+      "word": "legacy",
+      "meaning": "miras",
+      "example": "What will be my legacy?\nRonnie's music and legacy live in all of us!",
+      "exampleMeaning": "Mirasım ne olacak?\nRonnie'nin müzik ve mirası hepimizin içinde yaşıyor!"
+    },
+    {
+      "word": "leverage",
+      "meaning": "kaldıraç kuvveti, koz, manivela",
+      "example": "What I need is leverage.\nWhat we need is leverage.",
+      "exampleMeaning": "İhtiyacım olan şey kaldıraçtır.\nBir kaldıraca ihtiyacımız var."
+    },
+    {
+      "word": "liability",
+      "meaning": "borç, sorumluluk (hukuk)",
+      "example": "The company didn't admit liability.\nI don't want to take on another liability.",
+      "exampleMeaning": "Şirket sorumluluğunu kabul etmedi.\nBaşka bir sorumluluk almak istemiyorum."
+    },
+    {
+      "word": "license",
+      "meaning": "ruhsat, lisans",
+      "example": "You're still too young to get a driver's license.\nI think you'll have very little difficulty in getting a driver's license.",
+      "exampleMeaning": "Ehliyet almak için halen çok küçüksün..\nSanırım bir ehliyet almada çok az zorluk çekiyorsun."
+    },
+    {
+      "word": "liquidity",
+      "meaning": "likidite",
+      "example": "Some stocks are traded so rarely that they lack liquidity.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "loan",
+      "meaning": "borç, kredi, ödünç",
+      "example": "You can get a loan from a bank.\nWe must ask the bank for the loan.",
+      "exampleMeaning": "Bir bankadan kredi alabilirsin.\nBankadan kredi istemeliyiz."
+    },
+    {
+      "word": "logistics",
+      "meaning": "lojistik",
+      "example": "He is in charge of the logistics of the military operation.\nLogistics are sometimes complicated.",
+      "exampleMeaning": "O askeri operasyonun lojistik sorumlusudur.\nLojistik bazen karmaşıktır."
+    },
+    {
+      "word": "logo",
+      "meaning": "logo, logolar",
+      "example": "I like the Tatoeba logo.\nWe're making a logo for the firm.",
+      "exampleMeaning": "Tatoeba'nın logosu hoşuma gitti.\nBiz firma için bir logo yapıyoruz."
+    },
+    {
+      "word": "loss",
+      "meaning": "kayıp, zarar (ekonomi)",
+      "example": "I'm at a loss for words.\nThe loss of money made it impossible for him to go abroad.",
+      "exampleMeaning": "Diyecek söz bulamıyorum.\nPara kaybı onun yurt dışına gitmesini imkansız hale getirdi."
+    },
+    {
+      "word": "maintenance",
+      "meaning": "bakım",
+      "example": "The website was down for maintenance.\nThe police are responsible for the maintenance of law and order.",
+      "exampleMeaning": "Web sitesi bakım için devre dışıydı.\nPolis, kanun ve düzenin korunmasından sorumludur."
+    },
+    {
+      "word": "malware",
+      "meaning": "zararlı yazılım, kötücül yazılım, kötü amaçlı yazılım (bilişim)",
+      "example": "The files that you are downloading from this website may contain malware.",
+      "exampleMeaning": "Bu siteden indirdiğiniz dosyalar zararlı yazılım barındırıyor olabilir."
+    },
+    {
+      "word": "management",
+      "meaning": "idare, idarecilik, yönetim",
+      "example": "A successful business is built on careful financial management.\nManagement of a company is different from ownership of a company.",
+      "exampleMeaning": "Başarılı bir iş dikkatli finansal yönetim üzerine inşa edilmiştir.\nBir şirketin yönetimi bir şirketin mülkiyetinden farklıdır."
+    },
+    {
+      "word": "margin",
+      "meaning": "kenar, kâr",
+      "example": "This product brought us a large margin.\nWe left a margin for error in our estimates.",
+      "exampleMeaning": "Bu ürün bize büyük bir kar getirdi.\nTahminlerimizde hata payı bıraktık."
+    },
+    {
+      "word": "market",
+      "meaning": "pazar, çarşı, piyasa",
+      "example": "Did you buy it on the black market?\nThe stock market is in a prolonged slump.",
+      "exampleMeaning": "Bunu karaborsadan mı aldın?\nMenkul kıymetler borsası sürüp giden bir ekonomik kriz içindedir."
+    },
+    {
+      "word": "marketing",
+      "meaning": "pazarlama, marketing",
+      "example": "Direct marketing is a means of allowing people to shop from home.\nThis seminar will target senior marketing leaders from Japanese firms.",
+      "exampleMeaning": "Doğrudan pazarlama insanların evden alışveriş yapmasını sağlayan bir yoldur.\nBu seminer Japon firmalarından üst düzey pazarlama liderlerini hedef alacaktır."
+    },
+    {
+      "word": "marketplace",
+      "meaning": "pazar yeri",
+      "example": "Please tell me where the marketplace is.\nWhen it reaches the marketplace our product will go like hot cakes.",
+      "exampleMeaning": "Lütfen pazar yerinin nerede olduğunu bana söyler misiniz?\nPazar yerine ulaştığında ürünümüz yok satacak."
+    },
+    {
+      "word": "meeting",
+      "meaning": "dernek, toplantı",
+      "example": "Are you meeting someone here?\nYou should have attended the meeting.",
+      "exampleMeaning": "Burada biriyle buluşacak mısın?\nToplantıya katılmalıydın."
+    },
+    {
+      "word": "mentor",
+      "meaning": "hoca, Mentor",
+      "example": "I had a good mentor.\nDid you have a mentor?",
+      "exampleMeaning": "İyi bir danışmanım vardı.\nBir danışmanınız var mıydı?"
+    },
+    {
+      "word": "merger",
+      "meaning": "kaynaştırıcı, birleşme (ekonomi)",
+      "example": "The office has been topsy-turvy since the merger upset everything.\nCompany attorneys are working around the clock to complete the merger.",
+      "exampleMeaning": "Birleşme her şeyi bozduğundan beri ofis altüst oldu.\nŞirket avukatları birleşmeyi tamamlamak için günün her saatinde çalışıyorlar."
+    },
+    {
+      "word": "metadata",
+      "meaning": "üstveri",
+      "example": "Most websites contain metadata to tell the computer how to lay out the content on the screen.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "metric",
+      "meaning": "metrik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "migration",
+      "meaning": "migrasyon, göç, hicret",
+      "example": "Africa is a continent of migration.\nIn office one hundred and three (103) you should obtain a migration registration.",
+      "exampleMeaning": "Afrika bir göç kıtasıdır.\nYüz üçüncü (103) odada göç kaydınızı yapmalısınız."
+    },
+    {
+      "word": "milestone",
+      "meaning": "kilometre taşı",
+      "example": "That day was an important milestone in our project.\nThat's a great milestone.",
+      "exampleMeaning": "O gün projemizde önemli bir dönüm noktasıydı.\nBu önemli bir kilometre taşı."
+    },
+    {
+      "word": "mobile",
+      "meaning": "taşınabilir, dekorasyon",
+      "example": "This type of mobile phone sells well.\nYou should turn off the mobile phone.",
+      "exampleMeaning": "Bu tür cep telefonu iyi satar.\nCep telefonunu kapatmalısın."
+    },
+    {
+      "word": "model",
+      "meaning": "maket, maketler",
+      "example": "I'll make you a model plane.\nI'll make a model plane for you.",
+      "exampleMeaning": "Sana bir model uçak yapacağım.\nSenin için bir model uçak yapacağım."
+    },
+    {
+      "word": "moderation",
+      "meaning": "itidal, ılım, özdenetim",
+      "example": "Drunk in moderation, alcohol is not harmful.\nGood health is inseparable from exercise and moderation.",
+      "exampleMeaning": "Ölçülü içilirse, alkol zararlı değildir.\nİyi sağlık egzersiz ve ılımlılıktan ayrılamaz."
+    },
+    {
+      "word": "monitor",
+      "meaning": "ekran, görüntü birimi, göstereç",
+      "example": "Many companies monitor their employees' internet activity.\nA satellite was launched into orbit to monitor melting glaciers.",
+      "exampleMeaning": "Birçok şirket çalışanlarının internet etkinliğini izlemektedir.\nBir uydu eriyen buzulları izlemek için yörüngeye fırlatıldı."
+    },
+    {
+      "word": "mortgage",
+      "meaning": "ipotek, rehin, tutu",
+      "example": "I suffered from my mortgage loan.\nThe bank holds a mortgage on his building.",
+      "exampleMeaning": "Mortgage borcumdan dolayı sıkıntı çektim.\nBanka onun binasına ipotek koyuyor."
+    },
+    {
+      "word": "negotiation",
+      "meaning": "müzakere, görüşme",
+      "example": "We want to break off this negotiation.\nI think you're partly to blame for the negotiation breakdown.",
+      "exampleMeaning": "Biz bu müzakereyi bozmak istiyoruz.\nSanırım görüşmenin bozulması için kısmen suçlanacaksın."
+    },
+    {
+      "word": "network",
+      "meaning": "ağ, şebeke, birbirine bağlamak",
+      "example": "A massive flood paralyzed the local transportation network.\nThe massive flood paralyzed the local transportation network.",
+      "exampleMeaning": "Muazzam bir sel yerel ulaşım ağı felç etti.\nKütlesel sel, yerel ulaşım ağını felç etti."
+    },
+    {
+      "word": "node",
+      "meaning": "düğüm",
+      "example": "Swollen lymph nodes are usually found near the site of an infection, tumour, or inflammation.",
+      "exampleMeaning": "Şişmiş lenf düğümleri genellikle enfeksiyon, tümör ya da iltihap barındıran bölgelerin civarında olur."
+    },
+    {
+      "word": "notebook",
+      "meaning": "not defteri, defter, betlek",
+      "example": "I'll lend you my notebook.\nLet me put down your new phone number in my notebook.",
+      "exampleMeaning": "Defterimi sana ödünç vereceğim.\nYeni telefon numaranı bilgisayarıma kaydedeyim."
+    },
+    {
+      "word": "notification",
+      "meaning": "bildirme, bilgilendirme, tebliğ etme",
+      "example": "I received an email notification of his upcoming party.\nI received notification that we must move out in one month.",
+      "exampleMeaning": "Onun yaklaşan partisi hakkında e-posta bildirimini aldım.\nBir ay içinde taşınmamız gerektiğine dair bildirim aldım."
+    },
+    {
+      "word": "open-source",
+      "meaning": "açık kaynak, Kaynak kodunu serbest bırakmak",
+      "example": "Linux is an open-source operating system.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "operation",
+      "meaning": "işlem, çalışma, işleyiş",
+      "example": "I had an operation for glaucoma last year.\nThe surgeon persuaded me to undergo an organ transplant operation.",
+      "exampleMeaning": "Geçen yıl glokom için ameliyat oldum.\nCerrah beni bir organ nakli operasyonu geçirmem için ikna etti."
+    },
+    {
+      "word": "optimization",
+      "meaning": "optimizasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "option",
+      "meaning": "seçenek, opsiyon",
+      "example": "I am in favor of the option.\nAn option is now under consideration.",
+      "exampleMeaning": "Seçenekten yanayım.\nBir seçenek şimdi görüşülmekte."
+    },
+    {
+      "word": "outage",
+      "meaning": "kesinti",
+      "example": "The storm caused a power outage.\nThe word \"outage\" is an outrage.",
+      "exampleMeaning": "Fırtına bir elektrik kesintisine neden oldu.\n\"Kesinti\" sözü bir hakarettir."
+    },
+    {
+      "word": "output",
+      "meaning": "çıktı, belge, çıkı",
+      "example": "The output of this factory has increased by 20%.\nDespite a shortage of steel, industrial output has increased by five percent.",
+      "exampleMeaning": "Bu fabrikanın üretimi % 20 oranında artmıştır.\nÇelik sıkıntısına rağmen, sanayi üretimi yüzde beş arttı."
+    },
+    {
+      "word": "outsource",
+      "meaning": "dışarıdan tedarik etmek",
+      "example": "Tom's job was outsourced to China.",
+      "exampleMeaning": "Tom'un işi Çin'e yaptırıldı."
+    },
+    {
+      "word": "overhead",
+      "meaning": "başın üstünde, genel giderlerle ilgili, genel giderler",
+      "example": "The helicopter is hovering overhead.\nA couple of swallows are flying overhead.",
+      "exampleMeaning": "Helikopter havada uçuyordu.\nBirkaç kırlangıç havada uçuyor."
+    },
+    {
+      "word": "ownership",
+      "meaning": "sahiplik, iyelik, malik",
+      "example": "Our ownership in the company is 60%.\nManagement of a company is different from ownership of a company.",
+      "exampleMeaning": "Şirketteki hissemiz %60'tır.\nBir şirketin yönetimi bir şirketin mülkiyetinden farklıdır."
+    },
+    {
+      "word": "package",
+      "meaning": "paket",
+      "example": "Attach this label to your package.\nThe package was delivered yesterday.",
+      "exampleMeaning": "Bu etiketi paketinize bağlayın.\nPaket dün teslim edildi."
+    },
+    {
+      "word": "parameter",
+      "meaning": "parametre, değiştirge",
+      "example": "Cohesion parameters (solubility parameters) can be used with full theoretical justification to characterize many surfaces ...",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "partner",
+      "meaning": "ortak, şerik",
+      "example": "Who is your dance partner?\nI'd like you to be my partner.",
+      "exampleMeaning": "Dans arkadaşınız kim?\nBenim arkadaşım olmanı istiyorum."
+    },
+    {
+      "word": "partnership",
+      "meaning": "ortaklık",
+      "example": "I went into partnership with him.\nOur problems must be dealt with through partnership; progress must be shared.",
+      "exampleMeaning": "Onunla işbirliğine gittim.\nBizim sorunlarımız ortaklık ile ele alınmalıdır; ilerleme paylaşılmalıdır."
+    },
+    {
+      "word": "password",
+      "meaning": "parola, şifre",
+      "example": "We easily figured out the password.\nCheck that your username and password are written correctly.",
+      "exampleMeaning": "Şifreyi kolayca çözdük.\nKullanıcı adı ve şifrenizin doğru yazıldığını kontrol edin."
+    },
+    {
+      "word": "patch",
+      "meaning": "yama, yamamak",
+      "example": "Apparently, they're trying to patch up their marriage.\nIt'll take some time, but I think we can patch things up.",
+      "exampleMeaning": "Görünüşe göre evliliklerini düzeltmeye çalışıyorlar.\nBiraz zaman alacak ama sanırım aradaki anlaşmazlığı giderebiliriz."
+    },
+    {
+      "word": "patent",
+      "meaning": "buluş belgesi, patent",
+      "example": "Where is the Tokyo patent office?\nHans sold the patent to a company.",
+      "exampleMeaning": "Tokyo patent ofisi nerede?\nHans patenti bir şirkete sattı."
+    },
+    {
+      "word": "payload",
+      "meaning": "uçuş yükü, faydalı yük (uzay)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "payment",
+      "meaning": "ödeme",
+      "example": "We will make the payment by bank transfer.\nHanako made the final payment on her car, and felt very satisfied.",
+      "exampleMeaning": "Biz ödemeyi banka transferiyle yapacağız.\nHanako arabasıyla ilgili son ödemeyi yaptı ve çok memnun hissetti."
+    },
+    {
+      "word": "penalty",
+      "meaning": "ceza, penaltı",
+      "example": "The man is liable to the death penalty.\nWe should do away with the death penalty.",
+      "exampleMeaning": "Adam ölüm cezasına karşı duyarlı.\nÖlüm cezasını yürürlükten kaldırmalıyız."
+    },
+    {
+      "word": "pension",
+      "meaning": "emeklilik, emekli maaşı",
+      "example": "It's hard for him to live on his small pension.\nThe company gave him a large enough pension to live on.",
+      "exampleMeaning": "Küçük emeklilik maaşıyla yaşamak, onun için zordur.\nŞirket, hayatını idame ettirmesi için, ona yetecek kadar bir emekli aylığı bağladı."
+    },
+    {
+      "word": "performance",
+      "meaning": "performans, dil kullanımı, edim",
+      "example": "The audience acclaimed the actors for their performance.\nThere were no tickets available for Friday's performance.",
+      "exampleMeaning": "Seyirci, performansları için oyuncuları alkışladı.\nCuma gösterisi için mevcut hiç bilet yoktu."
+    },
+    {
+      "word": "permission",
+      "meaning": "izin, müsaade, ruhsat",
+      "example": "Thank you for granting your permission.\nYou ought to ask for your teacher's permission.",
+      "exampleMeaning": "İzin verdiğiniz için teşekkür ederim.\nÖğretmeninin iznini istemelisin."
+    },
+    {
+      "word": "phishing",
+      "meaning": "oltalama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pipeline",
+      "meaning": "boru hattı",
+      "example": "The oil pipeline is leaking.\nEnvironmentalists are opposing the Keystone XL pipeline.",
+      "exampleMeaning": "Petrol boru hattı sızıntı yapıyor.\nÇevreciler, Keystone XL boru hattına karşı çıkıyorlar."
+    },
+    {
+      "word": "pitch",
+      "meaning": "zift, karasakız, perde",
+      "example": "It was pitch black outside.\nEverybody will have to pitch in to save the environment.",
+      "exampleMeaning": "Dışarısı zifiri karanlıktı.\nÇevreyi korumak için herkes katkıda bulunmak zorunda kalacak."
+    },
+    {
+      "word": "platform",
+      "meaning": "platform, podyum, peron",
+      "example": "Which is the platform for the London train?\nThere was only one other person on the platform.",
+      "exampleMeaning": "Londra treni hangi platformdan kalkar?\nSahanlıkta sadece bir kişi daha vardı."
+    },
+    {
+      "word": "plugin",
+      "meaning": "plug-in kavramının farklı yazılışı, eklenti (bilişim)",
+      "example": "In the future, Firefox will upgrade plugins for you.",
+      "exampleMeaning": "Gelecekte Firefox sizin için eklentileri artırır."
+    },
+    {
+      "word": "podcast",
+      "meaning": "podcast",
+      "example": "What's your favorite podcast?\nI like to listen to podcasts.",
+      "exampleMeaning": "Favori POdcastın nedir?\nOrtam akışını dinlemeyi severim."
+    },
+    {
+      "word": "policy",
+      "meaning": "poliçe, yönerge",
+      "example": "Are you in favor of or against that policy?\nA fiscal tightening policy is being enacted.",
+      "exampleMeaning": "Bu politikanın lehinde mi yoksa aleyhinde misin?\nBir mali sıkma politikası yürürlüğe giriyor."
+    },
+    {
+      "word": "portfolio",
+      "meaning": "portföy, cilbent",
+      "example": "You should diversify your portfolio.\nShe brought her portfolio of photographs to the interview.",
+      "exampleMeaning": "Portföyünü çeşitlendirmen gerekir.\nO fotoğraf portfolyosunu röportaja getirdi."
+    },
+    {
+      "word": "portal",
+      "meaning": "portal",
+      "example": "This portal leads to another world.\nThe researchers use the portal to enter into a different part of the universe.",
+      "exampleMeaning": "Bu portal başka bir dünyaya açılır.\nAraştırmacılar evrenin farklı bir bölümüne girmek için kapı kullanırlar."
+    },
+    {
+      "word": "position",
+      "meaning": "konum, mekân, görüş",
+      "example": "I understand your position perfectly.\nI intend to take my position as a third party.",
+      "exampleMeaning": "Senin konumunu mükemmel şekilde anlıyorum.\nÜçüncü bir taraf olarak pozisyon almaya niyetliyim."
+    },
+    {
+      "word": "poverty",
+      "meaning": "fakirlik, yoksulluk",
+      "example": "Rye was called the grain of poverty.\nThe whole nation is waging a war against poverty.",
+      "exampleMeaning": "Çavdara yoksulluk tahılı denirdi.\nTüm millet, yoksulluğa karşı bir savaş yürütüyor."
+    },
+    {
+      "word": "pricing",
+      "meaning": "ücretlendirme, fiyatlandırma",
+      "example": "Our pricing is very competitive.\nI'd like to discuss pricing with you.",
+      "exampleMeaning": "Fiyatlandırmamız çok rekabetçi.\nSeninle fiyatlandırmayı görüşmek istiyorum."
+    },
+    {
+      "word": "privacy",
+      "meaning": "gizlilik, mahremiyet",
+      "example": "You must not invade the privacy of others.\nBy and large, reporters don't hesitate to intrude on one's privacy.",
+      "exampleMeaning": "Diğerlerinin mahremiyetini ihlal etmemelisin.\nGenel olarak muhabirler birinin mahremiyetine izinsiz girmeye çekinmezler."
+    },
+    {
+      "word": "procedure",
+      "meaning": "işlem, prosedür, yordam",
+      "example": "What is the procedure for getting a visa?\nYou will save time if you adopt this new procedure.",
+      "exampleMeaning": "Vize almak için prosedür nedir?\nBu yeni yöntemi benimserseniz zaman kazanırsınız."
+    },
+    {
+      "word": "process",
+      "meaning": "süreç, proses, işlem",
+      "example": "The advancement of modern medicine was a long process.\nIntroducing democratic ideas into that country will be a slow process.",
+      "exampleMeaning": "Modern tıbbın ilerlemesi uzun bir süreçti.\nDemokratik fikirlerin o ülkeye tanıtılması yavaş bir süreç olacak."
+    },
+    {
+      "word": "procurement",
+      "meaning": "satın alma, tedarik etme",
+      "example": "He was responsible for the procurement of materials and supplies.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "product",
+      "meaning": "ürün, mahsul, mal",
+      "example": "The product carries a high price tag.\nThe exhibition was a product of his imagination.",
+      "exampleMeaning": "Ürün yüksek bir fiyat etiketi taşımaktadır.\nSergi onun hayal gücünün bir ürünüydü."
+    },
+    {
+      "word": "productivity",
+      "meaning": "üretkenlik, verimlilik",
+      "example": "A flexible work schedule increases the productivity of employees.\nWe need more productivity.",
+      "exampleMeaning": "Esnek bir çalışma programı, çalışanların verimliliğini artırır.\nDaha fazla üretkenliğe ihtiyacımız var."
+    },
+    {
+      "word": "profit",
+      "meaning": "kazanç, fayda, kâr (ekonomi)",
+      "example": "We shared the profit among us all.\nAt best we can only hope for a small profit.",
+      "exampleMeaning": "Kazancı hepimizin arasında paylaştık.\nEn iyi ihtimalle sadece küçük bir kar için umut edebiliriz."
+    },
+    {
+      "word": "program",
+      "meaning": "program, izlence, yayın",
+      "example": "It would be something I'd have to program.\nTell me about your program for the future.",
+      "exampleMeaning": "Bu proglamam gereken bir şey olurdu.\nGelecek için programın hakkında bana anlat."
+    },
+    {
+      "word": "project",
+      "meaning": "proje, tasarı, girişim",
+      "example": "The company abandoned that project.\nI am proud to be a part of this project.",
+      "exampleMeaning": "Şirket o projeden vazgeçti.\nBu projenin bir parçası olmaktan gurur duyuyorum."
+    },
+    {
+      "word": "promotion",
+      "meaning": "terfi, promosyon",
+      "example": "You are the next in line for promotion.\nThe company rewarded him with promotion.",
+      "exampleMeaning": "Tanıtım sırasında bir sonraki kişisin.\nŞirket onu promosyon ile ödüllendirdi."
+    },
+    {
+      "word": "prompt",
+      "meaning": "harekete geçirmek, hızlı, istem",
+      "example": "Your prompt reply is urgently required.\nWe look forward to receiving your prompt reply.",
+      "exampleMeaning": "Acil yanıtınız acilen gereklidir.\nSabırsızlıkla acil cevabını almayı bekliyoruz."
+    },
+    {
+      "word": "proposal",
+      "meaning": "teklif, öneri, evlenme teklifi",
+      "example": "His proposal is out of the question.\nYou should have refused such an unfair proposal.",
+      "exampleMeaning": "Onun önerisi, söz konusu değil.\nBöyle haksız bir öneriyi reddetmen gerekirdi."
+    },
+    {
+      "word": "prototype",
+      "meaning": "prototip, model",
+      "example": "This is only a prototype.\nThis design is too inefficient to prototype.",
+      "exampleMeaning": "Bu yalnızca bir prototip.\nBu tasarı prototip için çok yetersiz."
+    },
+    {
+      "word": "proxy",
+      "meaning": "ihda, vekil, yetkili temsilci",
+      "example": "Every peer […] may make another lord of parliament his proxy, to vote for him in his absence.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "purchase",
+      "meaning": "alım, alış, satın almak",
+      "example": "We will purchase a new car next week.\nI would like to purchase your latest mail order catalogue.",
+      "exampleMeaning": "Gelecek hafta yeni bir araba satın alacağız.\nSenin en son posta sipariş kataloğunu satın almak istiyorum."
+    },
+    {
+      "word": "quality",
+      "meaning": "nitelik, kalite, kaliteli",
+      "example": "I'm very impressed with your quality control.\nAir quality has deteriorated these past few years.",
+      "exampleMeaning": "Senin kalite kontrolünden çok etkilendim.\nSon birkaç yıldır hava kalitesi kötüleşti."
+    },
+    {
+      "word": "query",
+      "meaning": "sorgulama, sorgu, sorgulamak",
+      "example": "Do you have any queries before I start the interview?",
+      "exampleMeaning": "Röportaja başlamamdan önce herhangi bir şüpheniz var mı?"
+    },
+    {
+      "word": "quota",
+      "meaning": "kontenjan, kota",
+      "example": "Multilateral trade negotiations ran aground over import quotas.",
+      "exampleMeaning": "Çok taraflı ticaret müzakereleri ithalat kotaları üzerinde şapa oturdu."
+    },
+    {
+      "word": "ransomware",
+      "meaning": "fidye yazılımı, şantaj yazılımı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rate",
+      "meaning": "oran, ücret, taksit",
+      "example": "How much is the monthly rate?\nWe are getting on first-rate.",
+      "exampleMeaning": "Aylık oran ne kadardır?\nÇok iyi geçiniyoruz."
+    },
+    {
+      "word": "ratio",
+      "meaning": "oran",
+      "example": "The merger was implemented on a 50-50 ratio.\nWhat's the student/teacher ratio at your school?",
+      "exampleMeaning": "Birleşme %50-%50 oranla uygulandı.\nOkulundaki öğrenci / öğretmen oranı nedir?"
+    },
+    {
+      "word": "recession",
+      "meaning": "resesyon, durgunluk (ekonomi)",
+      "example": "The economy has entered a recession.\nThis increase in unemployment is a consequence of the recession.",
+      "exampleMeaning": "Ekonomi durgunluğa girdi.\nİşsizlikteki bu artış, durgunluğun bir sonucudur."
+    },
+    {
+      "word": "recruitment",
+      "meaning": "işe alım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "redundancy",
+      "meaning": "artıklık, artıkbilgi",
+      "example": "Tom's involuntary redundancy will force him to make some lifestyle changes.",
+      "exampleMeaning": "Tom'un istem dışı işten çıkarılması, onu hayatında birtakım değişiklikler yapmaya zorlayacaktır."
+    },
+    {
+      "word": "refund",
+      "meaning": "geri ödemek, geri ödenen para",
+      "example": "Sarah demanded that she be given a refund.\nI lost my receipt. Can I still get a refund?",
+      "exampleMeaning": "Sarah paralarının geri verilmesini talep etti.\nFişimi kaybettim. Hâlâ bir geri ödeme alabilir miyim?"
+    },
+    {
+      "word": "regulation",
+      "meaning": "regülasyon, düzenleme",
+      "example": "This regulation will take effect from next year.\nThe regulation was abolished, but then it was reenacted.",
+      "exampleMeaning": "Bu yönetmelik gelecek yıldan itibaren yürürlüğe girecek.\nDüzenleme kaldırıldı ama sonra yeniden yürürlüğe kondu."
+    },
+    {
+      "word": "release",
+      "meaning": "serbest bırakma, tahliye etmek, bırakmak",
+      "example": "Iran balks at release of American woman.\nHe ordered them to release the prisoners.",
+      "exampleMeaning": "İran, Amerikalı kadının serbest bırakılmasını engelliyor.\nOnlara mahkumları bırakmalarını emretti."
+    },
+    {
+      "word": "reliability",
+      "meaning": "güvenilirlik, güvenirlik",
+      "example": "I can assure you of his reliability.\nIn other words, reliability is impossible unless there is a natural warmth.",
+      "exampleMeaning": "Onun güvenirliği konusunda sizi temin ederim.\nDiğer bir deyişle, doğal bir sıcaklık olmadığı sürece, güvenilirlik mümkün değildir."
+    },
+    {
+      "word": "remote",
+      "meaning": "uzak, uzaktan kontrol, ırak",
+      "example": "Where's the remote control for the TV?\nThere is a TV remote control under the couch.",
+      "exampleMeaning": "TV için uzaktan kumanda nerede?\nKanepenin altında bir TV uzaktan kumandası var."
+    },
+    {
+      "word": "renewal",
+      "meaning": "yenileme",
+      "example": "The urban-renewal project is now well under way.",
+      "exampleMeaning": "Kentsel yenileme projesi şu anda iyi durumda."
+    },
+    {
+      "word": "report",
+      "meaning": "raporlamak, bildirmek, rapor",
+      "example": "Have you turned in your report?\nYou have to report to the police at once.",
+      "exampleMeaning": "Raporunu teslim ettin mi?\nDerhal polise bildirmek zorundasın."
+    },
+    {
+      "word": "repository",
+      "meaning": "mabedi, depo (bilişim)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reputation",
+      "meaning": "ün, şöhret, şan",
+      "example": "That incident harmed his reputation.\nThe incident left a spot on his reputation.",
+      "exampleMeaning": "Kaza onun şöhretine zarar verdi.\nKaza onun şöhretinde bir leke bıraktı."
+    },
+    {
+      "word": "request",
+      "meaning": "istek, talep, rica",
+      "example": "You should have refused his request flatly.\nWith reference to your request, I will support.",
+      "exampleMeaning": "Onun ricasını açıkça reddetmeliydin.\nRicana istinaden, destekleyeceğim."
+    },
+    {
+      "word": "requirement",
+      "meaning": "gereklilik, zaruret, talep",
+      "example": "It's a requirement for graduation.\nI am sorry, but I cannot meet your requirement.",
+      "exampleMeaning": "Mezuniyet için bir şarttır.\nÜzgünüm ama isteğinizi yerine getiremem."
+    },
+    {
+      "word": "research",
+      "meaning": "araştırma, tahkik, tetkik",
+      "example": "We have not kept pace with the latest research.\nThe scientist insisted on proceeding with the research.",
+      "exampleMeaning": "Biz en son araştırmaya ayak uydurmadık.\nBilimci araştırmaya devam etmekte ısrar etti."
+    },
+    {
+      "word": "resolution",
+      "meaning": "azim, kararlılık, karar",
+      "example": "The resolution to the problem was close at hand.\nA watered down compromise resolution is better than none at all.",
+      "exampleMeaning": "Problemin çözümü elinizin altındaydı.\nSulandırılmış bir uzlaşma önergesi hiç yoktan daha iyidir."
+    },
+    {
+      "word": "resource",
+      "meaning": "kaynak",
+      "example": "Gas is an important natural resource.\nWater is a natural resource of vital importance.",
+      "exampleMeaning": "Gaz önemli bir doğal kaynaktır.\nSu hayati bir önem taşıyan doğal bir kaynaktır."
+    },
+    {
+      "word": "response",
+      "meaning": "yanıt, tepki",
+      "example": "She made no response to my question.\nThere was no response to my question.",
+      "exampleMeaning": "O benim soruya yanıt vermedi.\nSorum için hiçbir yanıt yoktu."
+    },
+    {
+      "word": "retail",
+      "meaning": "perakende satış, perakende (ekonomi)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "retention",
+      "meaning": "bir şeyi aklında tutma, bir maddeyi emme ve bünyesinde tutma, bir maddeyi vücuttan atamama",
+      "example": "No woman's heart / So big, to hold so much; they lack retention.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "return",
+      "meaning": "geri dönmek, kayıtmak, geri çekilmek",
+      "example": "You should return home before it gets dark.\nAll you have to do is to wait for me to return.",
+      "exampleMeaning": "Hava kararmadan önce eve dönmen gerekir.\nTek yapman gereken geri dönmemi beklemek."
+    },
+    {
+      "word": "revenue",
+      "meaning": "gelir, kâr, varidat",
+      "example": "A budget deficit will occur because of a revenue shortfall.\nHe argues that the administration must look for alternative sources of revenue.",
+      "exampleMeaning": "Kârdaki düşüş hasebiyle bütçe açığı ortaya çıkacaktır.\nO, yönetimin alternatif gelir kaynaklarını araması gerektiğini savunuyor."
+    },
+    {
+      "word": "review",
+      "meaning": "inceleme, teftiş, yeniden göz atma",
+      "example": "A favorable review of your play will appear in the next issue.\nPlease forward the document to the administrative office for review.",
+      "exampleMeaning": "Senin oyununla ilgili olumlu eleştiriler gelecek basımda görünecek.\nLütfen incelemesi için belgeyi idari ofise gönderin."
+    },
+    {
+      "word": "risk",
+      "meaning": "risk, riziko, riske atmak",
+      "example": "Don't risk your health by over drinking.\nYou're running a big risk in trusting him.",
+      "exampleMeaning": "Aşırı içerek sağlığını riske atma.\nOna güvenerek büyük bir riske giriyorsun."
+    },
+    {
+      "word": "ROI",
+      "meaning": "Return Of Investment kavramının kısaltması, (yatırımın geri dönüşü)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "router",
+      "meaning": "yönlendirici",
+      "example": "Can you reboot the router?\nHave you tried restarting your router?",
+      "exampleMeaning": "Yönlendiriciyi yeniden başlatabilir misin?\nYönlendiricini yeniden başlatmayı denedin mi?"
+    },
+    {
+      "word": "salary",
+      "meaning": "aylık, maaş, ücret",
+      "example": "The salary is fixed according to age and experience.\nThe salary of a teacher is lower than that of a lawyer.",
+      "exampleMeaning": "Maaş yaş ve deneyime göre tespit edilir.\nBir öğretmenin aylığı bir avukatınkinden daha düşüktür."
+    },
+    {
+      "word": "sales",
+      "meaning": "açık ciro",
+      "example": "I talked with our sales people.\nOur company has annual sales of a thousand million yen.",
+      "exampleMeaning": "Bizim satış elemanlarıyla konuştum.\nFirmamızın yıllık satışları bin milyon yen'tir."
+    },
+    {
+      "word": "scalability",
+      "meaning": "ölçeklenebilirlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "schedule",
+      "meaning": "program, tarife, bağdarlama",
+      "example": "The opening ceremony took place on schedule.\nWe should have taken the schedule into consideration.",
+      "exampleMeaning": "Açılış töreni belirtilen zamanında gerçekleşti.\nProgramı dikkate almalıydık."
+    },
+    {
+      "word": "schema",
+      "meaning": "şema, bütüncül düzen, deyimce",
+      "example": "The database schema defines how the tables are organized.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "scope",
+      "meaning": "kapsam",
+      "example": "This is beyond the scope of my imagination.\nThe problem is beyond the scope of my understanding.",
+      "exampleMeaning": "Bu benim hayal gücümü aşar.\nSorun, anlayışımın kapsamı dışındadır."
+    },
+    {
+      "word": "script",
+      "meaning": "hat, senaryo, betik",
+      "example": "I can't read Arabic script.\nThe Arabic script was replaced by the Roman alphabet.",
+      "exampleMeaning": "Arapça yazı okuyamam\nArap alfabesi, Roman alfabesiyle değiştirildi."
+    },
+    {
+      "word": "search",
+      "meaning": "arama, aramak",
+      "example": "We all went in search of gold.\nMany men went west in search of gold.",
+      "exampleMeaning": "Hepimiz altın aramaya gittik.\nBirçok adam altın aramak üzere batıya gitti."
+    },
+    {
+      "word": "security",
+      "meaning": "güvenlilik, güvenlik güçleri, emniyet",
+      "example": "Please get me hotel security.\nGermany adopted a social security system in the 1880's.",
+      "exampleMeaning": "Lütfen beni otel güvenliğine götürün.\nAlmanya, 1880'lerde sosyal güvenlik sistemini benimsedi."
+    },
+    {
+      "word": "segment",
+      "meaning": "bölüt, parça",
+      "example": "Divide this line segment into twenty equal parts.\nMany firms are competing for the wealthier segment of the market.",
+      "exampleMeaning": "Bu doğru parçasını 20 eşit parçaya bölün.\nPazarın daha zengin sektörü için çok sayıda firma yarışıyor."
+    },
+    {
+      "word": "semiconductor",
+      "meaning": "yarı iletken",
+      "example": "Holonyms: chip, microchip, integrated circuit",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "server",
+      "meaning": "hizmetçi, sunucu, server",
+      "example": "Is something going on with your server?\nI can't check my mail. The server is down.",
+      "exampleMeaning": "Sunucunuzla ilgili bir şey mi oluyor?\nPostamı kontrol edemiyorum. Sunucu bozuk."
+    },
+    {
+      "word": "service",
+      "meaning": "askerlik, hizmet, servis",
+      "example": "The bus service is not good between nine and ten.\nWe are always aiming at improving the quality of service.",
+      "exampleMeaning": "Otobüs servisi dokuz ve on arasında iyi değil.\nBiz her zaman servis kalitesini iyileştirmeyi amaçlıyoruz."
+    },
+    {
+      "word": "session",
+      "meaning": "celse, seans, oturum",
+      "example": "The committee had a long session.\nThe session will be prolonged again.",
+      "exampleMeaning": "Komite uzun bir oturum yaptı.\nOturum tekrar sürdürülecek."
+    },
+    {
+      "word": "shareholder",
+      "meaning": "aksiyoner, hissedar",
+      "example": "If I were a shareholder, I'd be upset.\nAre you a shareholder?",
+      "exampleMeaning": "Ben bir hissedar olsam üzülürdüm.\nHissedar mısınız?"
+    },
+    {
+      "word": "shipment",
+      "meaning": "parti, taşınma, sevkiyat (denizcilik)",
+      "example": "Has the shipment arrived yet?\nIn case the shipment is delayed, we have special delay insurance.",
+      "exampleMeaning": "Sevkiyat geldi mi?\nNakliyatın gecikme ihtimaline karşı özel gecikme sigortamız var."
+    },
+    {
+      "word": "shortcut",
+      "meaning": "kestirme, kestirme yol, kısa yol",
+      "example": "It's a shortcut to the school.\nThere is no shortcut to success.",
+      "exampleMeaning": "Bu, okula bir kısa yoldur.\nBaşarmak için kestirme yoktur."
+    },
+    {
+      "word": "signature",
+      "meaning": "imza, signatür",
+      "example": "May I have a signature?\nThis letter bears no signature.",
+      "exampleMeaning": "Ben bir imza alabilir miyim?\nBu mektubun imzası yok."
+    },
+    {
+      "word": "simulation",
+      "meaning": "simülasyon, benzeşim, benzeşim alıştırması",
+      "example": "This is only a simulation.\nThe show is only a simulation of reality.",
+      "exampleMeaning": "Bu sadece bir simülasyon.\nGösteri gerçeğin sadece bir simülasyonudur."
+    },
+    {
+      "word": "software",
+      "meaning": "yazılım",
+      "example": "You really shouldn't use pirated software.\nApparently my anti-virus software is not up to snuff.",
+      "exampleMeaning": "Gerçekten korsan yazılım kullanmamalısın.\nGörünüşe göre benim anti-virüs yazılımım yetersiz."
+    },
+    {
+      "word": "solution",
+      "meaning": "çözelti, solüsyon, eriyik",
+      "example": "If there's no solution, then there's no problem.\nHis explanation that a solution would take time didn't satisfy anyone.",
+      "exampleMeaning": "Bir çözüm yoksa, öyleyse hiçbir sorun yok.\nÇözümün zaman alacağı konusundaki açıklaması kimseyi tatmin etmedi."
+    },
+    {
+      "word": "source",
+      "meaning": "kaynak, memba, göze",
+      "example": "Pleasure is the source of pain.\nWhat is your greatest source of inspiration?",
+      "exampleMeaning": "Acının kaynağı zevktir.\nEn büyük ilham kaynağınız nedir?"
+    },
+    {
+      "word": "spam",
+      "meaning": "spam, yığın mesaj, spamlamak",
+      "example": "I keep getting spam email.\nMy Twitter account is suspended because of spamming.",
+      "exampleMeaning": "İstenmeyen e-postaları almaya devam ediyorum.\nTwitter hesabım spamden dolayı askıya alındı."
+    },
+    {
+      "word": "specification",
+      "meaning": "şartname, spesifikasyon",
+      "example": "Specifications and price are subject to change.",
+      "exampleMeaning": "Teknik özellikler ve fiyat değişebilir."
+    },
+    {
+      "word": "spreadsheet",
+      "meaning": "elektronik tablo, hesap tablosu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sprint",
+      "meaning": "kısa mesafe koşusu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stack",
+      "meaning": "yığın, istif",
+      "example": "I see a smoke stack over the horizon.\nThere was a stack of newspapers in the corner of the room.",
+      "exampleMeaning": "Ufuk üzerinde bir duman yığını görüyorum.\nOdanın köşesinde bir gazete yığını vardı."
+    },
+    {
+      "word": "stakeholder",
+      "meaning": "menfaat sahibi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "standard",
+      "meaning": "standart, ölçünlü, ölçün",
+      "example": "JST stands for Japan Standard Time.\nYou have to learn standard English.",
+      "exampleMeaning": "JST Japonya Standart Zamanı anlamına gelir.\nStandart İngilizce öğrenmelisin."
+    },
+    {
+      "word": "startup",
+      "meaning": "atma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "statement",
+      "meaning": "açıklama, bildirge, demeç",
+      "example": "Did you accept his statement as true?\nI would like to retract my previous statement.",
+      "exampleMeaning": "Onun söylediklerini doğru mu kabul ettin?\nÖnceki ifademi geri almak istiyorum."
+    },
+    {
+      "word": "stock",
+      "meaning": "soy, zahire, kundak",
+      "example": "The stock market is in a prolonged slump.\nThe stock market was surprisingly quiet today.",
+      "exampleMeaning": "Menkul kıymetler borsası sürüp giden bir ekonomik kriz içindedir.\nBorsa bugün şaşırtıcı biçimde sakindi."
+    },
+    {
+      "word": "storage",
+      "meaning": "depolama, hafıza",
+      "example": "They said storage costs were too high.\nDon't forget to take my things out of storage!",
+      "exampleMeaning": "Depolama maliyetlerinin çok yüksek olduğunu söylediler.\nEşyalarımı depodan çıkarmayı unutma."
+    },
+    {
+      "word": "strategy",
+      "meaning": "strateji, sevkülceyş, izlem",
+      "example": "Hope is not a strategy.\nThe revolutionary council met to plan strategy.",
+      "exampleMeaning": "Ummak bir strateji değildir.\nDevrim konseyi strateji planlamak için toplandı."
+    },
+    {
+      "word": "stream",
+      "meaning": "çay, dere, akarsu",
+      "example": "A small stream ran down among the rocks.\nAs he crossed the bridge, he looked down at the stream.",
+      "exampleMeaning": "Küçük bir dere kayaların arasından akıyor.\nO, köprüyü geçerken, derede aşağı baktı."
+    },
+    {
+      "word": "subscription",
+      "meaning": "abonelik",
+      "example": "I have a subscription to Time.\nI need to cancel my subscription.",
+      "exampleMeaning": "Time'a bir aboneliğim var.\nAboneliğimi iptal etmem gerekiyor."
+    },
+    {
+      "word": "subsidy",
+      "meaning": "sübvansiyon",
+      "example": "Government subsidies will also be reduced.\nMany people in England would like to see the public subsidy of the monarchy abolished.",
+      "exampleMeaning": "Devlet sübvansiyonları da azaltılacak.\nİngiltere'deki birçok kişi monarşinin kamusal sübvansiyonlarının kaldırıldığını görmek istiyor."
+    },
+    {
+      "word": "supplier",
+      "meaning": "tedarikçi",
+      "example": "We have a supplier in Algeria.\nI'm thinking about changing my supplier.",
+      "exampleMeaning": "Cezayir'de bir tedarikçimiz var.\nTedarikçi firmamı değiştirmeyi düşünüyorum."
+    },
+    {
+      "word": "supply",
+      "meaning": "arz, teklif, zahire",
+      "example": "Supply is relative to demand.\nSupply will soon overtake demand.",
+      "exampleMeaning": "Arz talebe göredir.\nArz yakında talebi geçecek."
+    },
+    {
+      "word": "support",
+      "meaning": "destek olmak, desteklemek, tutmak",
+      "example": "At your age you ought to support yourself.\nYou are now old enough to support yourself.",
+      "exampleMeaning": "Senin yaşında kendini geçindirmelisin.\nSen şimdi kendini geçindirecek kadar yaşlısın."
+    },
+    {
+      "word": "surplus",
+      "meaning": "artık, gereğinden fazla üretilen şey, fazla",
+      "example": "We have a surplus of food.\nThat country has a trade surplus. It exports more than it imports.",
+      "exampleMeaning": "Bizim yiyecek fazlalığımız var.\nO ülkenin ticaret fazlası var. O, ithalatından çok ihracat yapıyor."
+    },
+    {
+      "word": "survey",
+      "meaning": "anket, inceleme, tetkik",
+      "example": "This survey is too long to finish quickly.\nA recent survey shows that the number of smokers is decreasing.",
+      "exampleMeaning": "Bu araştırma hızlı bir şekilde bitiremeyecek kadar çok uzun.\nSon zamanlarda yapılan bir araştırma sigara içenlerin sayısının azaldığını göstermektedir."
+    },
+    {
+      "word": "sustainability",
+      "meaning": "sürdürebilirlik, sürdürülebilirlik",
+      "example": "Bicycles are tools for urban sustainability.",
+      "exampleMeaning": "Bisikletler kentsel sürdürülebilirlik için araçlardır."
+    },
+    {
+      "word": "sync",
+      "meaning": "eşitlemek, senkronize etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "syntax",
+      "meaning": "sözdizimi, sentaks",
+      "example": "I don't know German syntax very well.\nOften a change in syntax makes it easier to understand a sentence.",
+      "exampleMeaning": "Ben Almancanın sözdizimini çok iyi bilmiyorum.\nGenellikle sözdizimindeki bir değişiklik cümleyi anlamayı kolaylaştırır."
+    },
+    {
+      "word": "system",
+      "meaning": "usul, sistem, düzen",
+      "example": "The educational system is in transition.\nCommunism is the system practiced in the Soviet Union.",
+      "exampleMeaning": "Eğitim sistemi geçiş aşamasında.\nKomünizm, Sovyet Sosyalist Cumhuriyetler Birliği'nde uygulanmış sistemdir."
+    },
+    {
+      "word": "tablet",
+      "meaning": "levha, tablet",
+      "example": "Dissolve the tablet in a glass of water.\nThe concentration of ascorbic acid in the tablet is very low.",
+      "exampleMeaning": "Tableti bir bardak su içinde erit.\nTablet içinde, askorbik asid konsantrasyonu çok düşüktür."
+    },
+    {
+      "word": "talent",
+      "meaning": "yetenek, kabiliyet, marifet",
+      "example": "We cannot help admiring his talent.\nIn Kabuki not only talent but also heredity counts.",
+      "exampleMeaning": "Bizim onun yeteneğine hayran olmamamız elimizde değil.\nKabuki'de sadece yetenek değil fakat aynı zamanda kalıtım da önemlidir."
+    },
+    {
+      "word": "tariff",
+      "meaning": "tarife, gümrük vergisi, tarife cetveli",
+      "example": "We hope to lower the tariff.\nUnfair tariffs are imposed on foreign products.",
+      "exampleMeaning": "Biz tarifeyi düşürmeyi umuyoruz.\nYabancı ürünlere haksız tarifeler uygulanmaktadır."
+    },
+    {
+      "word": "task",
+      "meaning": "görev, vazife, ödev",
+      "example": "He is equal to the task.\nWe are engaged in a difficult task.",
+      "exampleMeaning": "O, görev için uygundur.\nZor bir görevle meşgulüz."
+    },
+    {
+      "word": "tax",
+      "meaning": "vergi, salma",
+      "example": "Your contribution to the school is tax-deductible.\nIn general, people were against the consumption tax.",
+      "exampleMeaning": "Okula katkıların vergiden düşürülebilir.\nGenellikle insanlar tüketim vergisine karşıdırlar."
+    },
+    {
+      "word": "team",
+      "meaning": "koşum, takım, ekip",
+      "example": "Your team is stronger than ours.\nI'm glad that your team won the game.",
+      "exampleMeaning": "Senin takım bizimkinden daha güçlü.\nTakımınızın maçı kazandığına memnun oldum."
+    },
+    {
+      "word": "template",
+      "meaning": "şablon, kalıp",
+      "example": "Classically, the functional product of coding genes is a protein whose synthesis is directed by an mRNA-template.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tenant",
+      "meaning": "sahip, kiracı, sakin",
+      "example": "A bad landlord makes his tenant a homeowner.\nIt will be easy to find a tenant for this house.",
+      "exampleMeaning": "Kötü ev sahibi kiracısını ev sahibi yaparmış.\nBu ev için bir kiracı bulmak kolay olur."
+    },
+    {
+      "word": "terminal",
+      "meaning": "uçbirim, terminal, son durak",
+      "example": "Where is the bus terminal?\nPlease stay seated until we reach the terminal.",
+      "exampleMeaning": "Otobüs terminali nerede?\nLütfen terminale ulaşana dek ayağa kalkma."
+    },
+    {
+      "word": "testing",
+      "meaning": "test etme, test, test bilimi",
+      "example": "I'm testing my new camera.\nThe letters STEP stand for the Society for Testing English Proficiency.",
+      "exampleMeaning": "Benim yeni kameramı test ediyorum.\nSTEP harfleri Society for Testing English Proficiency anlamına gelir."
+    },
+    {
+      "word": "thread",
+      "meaning": "iplik, iple almak",
+      "example": "My grandma bent over to pick up a needle and thread.\nMy grandma stooped down and picked up a needle and thread.",
+      "exampleMeaning": "Babaannem bir iğne ve iplik almak için eğildi.\nBabaannem eğildi ve bir iğne ve iplik aldı."
+    },
+    {
+      "word": "threshold",
+      "meaning": "eşik",
+      "example": "Vampires cannot cross the threshold of a house without having been invited.\nTom has a high threshold for pain.",
+      "exampleMeaning": "Vampirler davet edilmedikçe bir evin eşiğini geçemezler.\nTom, ağrı için yüksek bir eşiğe sahiptir."
+    },
+    {
+      "word": "ticket",
+      "meaning": "bilet, hizmet bileti",
+      "example": "Do you have a return ticket to Japan?\nI told them to send me another ticket.",
+      "exampleMeaning": "Japonya'ya geri dönüş biletin var mı?\nOnlara bana bir bilet daha göndermelerini söyledim."
+    },
+    {
+      "word": "timeout",
+      "meaning": "süre sınırlaması, süre aşımı",
+      "example": "My connection was so slow that I kept receiving timeouts when trying to view Web pages.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "token",
+      "meaning": "jeton, dizgecik, örnekçe",
+      "example": "May I present this to you in token of my appreciation?\nHere is a present for you in token of our appreciation.",
+      "exampleMeaning": "Minnettarlığımın bir ifadesi olarak bunu size sunabilir miyim?\nTakdirimizin bir belirtisi olarak işte senin için bir hediye."
+    },
+    {
+      "word": "tool",
+      "meaning": "alet, araç, alet ile işlemek",
+      "example": "We need a tool to open it with.\nYou'll need a special tool to do it.",
+      "exampleMeaning": "Onu açmak için bir alete ihtiyacımız var.\nOnu yapmak için özel bir alete ihtiyacın olacak."
+    },
+    {
+      "word": "trade",
+      "meaning": "alım satım, ticaret, tecim",
+      "example": "The country's foreign trade depends entirely on this port.\nThe country is trying hard to make up for her trade deficit.",
+      "exampleMeaning": "Ülkenin dış ticareti tamamen bu limana bağlıdır.\nÜlke, dış ticaret açığını telafi etmek için çok çabalıyor."
+    },
+    {
+      "word": "trademark",
+      "meaning": "tescilli marka, alametifarika",
+      "example": "I think that is his trademark.\nThe trademark is very well known.",
+      "exampleMeaning": "Bunun onun ticari markası olduğunu düşünüyorum.\nTicari marka çok iyi bilinir."
+    },
+    {
+      "word": "traffic",
+      "meaning": "trafik, seyrüsefer",
+      "example": "The bridge is open to traffic.\nThere was an enormous traffic jam in downtown Kyoto.",
+      "exampleMeaning": "Köprü trafiğe açık.\nŞehir merkezi Kyoto'da büyük bir trafik sıkışıklığı vardı."
+    },
+    {
+      "word": "transaction",
+      "meaning": "işlem",
+      "example": "Do you wish to make any other transaction?\nThe businessman didn't dare withdraw from the transaction.",
+      "exampleMeaning": "Başka bir işlem yapmak ister misiniz?\nİş adamı işlemden çekilmeye cesaret etmedi."
+    },
+    {
+      "word": "transcript",
+      "meaning": "ceza",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transfer",
+      "meaning": "transfer etmek, aktarmak, yollamak",
+      "example": "We will make the payment by bank transfer.\nThe company rejected his request for a transfer.",
+      "exampleMeaning": "Biz ödemeyi banka transferiyle yapacağız.\nŞirket onun transfer talebini reddetti."
+    },
+    {
+      "word": "trend",
+      "meaning": "gidişat, akım, tandans",
+      "example": "There's a trend these days towards small families.\nThis has been the trend for the past twenty years.",
+      "exampleMeaning": "Bu günlerde küçük ailelere doğru bir yönelim var.\nBu son yirmi yıldır eğilimdi."
+    },
+    {
+      "word": "trial",
+      "meaning": "deney, duruşma, muhakeme",
+      "example": "That man is going on trial next week.\nThat man is on trial for the murder of a little girl.",
+      "exampleMeaning": "O adam gelecek hafta duruşmaya gidiyor.\nO adam küçük bir kızın öldürülmesinden dolayı yargılanıyor."
+    },
+    {
+      "word": "turnover",
+      "meaning": "açık ciro, ciro (ekonomi)",
+      "example": "I'd like a turnover, please.\nThe call center has a high turnover.",
+      "exampleMeaning": "Bir ciro istiyorum, lütfen.\nÇağrı merkezinin yüksek bir cirosu var."
+    },
+    {
+      "word": "UI",
+      "meaning": "User Interface kavramının kısaltması, (KA), Unemployment Insurance kavramının kısaltması",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "UX",
+      "meaning": "User Experience kavramının kısaltması, Unix kavramının kısaltması, (bir işletim sistemi)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "upgrade",
+      "meaning": "yükseltme, iyileştirmek, düzeltmek",
+      "example": "We will have to upgrade our servers.\nIn the future, Firefox will upgrade plugins for you.",
+      "exampleMeaning": "Biz sunucularımızı yükseltmek zorunda kalacağız.\nGelecekte Firefox sizin için eklentileri artırır."
+    },
+    {
+      "word": "upload",
+      "meaning": "yükleme, yüklemek (bilişim)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "usage",
+      "meaning": "kullanım, kullanılış, yapı",
+      "example": "This car must have had tough usage.\nThis is a book on modern English usage.",
+      "exampleMeaning": "Bu arabanın zor kullanımı olmalı.\nBu, modern İngilizce kullanımına ilişkin bir kitap."
+    },
+    {
+      "word": "user",
+      "meaning": "kullanıcı, tüketici, sömürücü",
+      "example": "In Soviet Russia, the computer uses the user!\nI wonder if there exists a level that's lower than \"user\"?",
+      "exampleMeaning": "Sovyet Rusya'da, bilgisayar kullanıcıyı kullanır!\nTüketiciden daha düşük olan bir seviyenin var olup olmadığını merak ediyorum."
+    },
+    {
+      "word": "utility",
+      "meaning": "yarar, fayda, avantaj",
+      "example": "Their furniture was chosen for utility rather than style.\nYou have to pay for utilities.",
+      "exampleMeaning": "Onların mobilyaları, tarz yerine yarar için seçildi.\nKamu hizmetleri için ödeme yapmak zorundasın."
+    },
+    {
+      "word": "valuation",
+      "meaning": "tahmin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "variable",
+      "meaning": "değişken, kanıt",
+      "example": "Variable names in C are case sensitive.\nThe Spanish word for \"and\" is variable.",
+      "exampleMeaning": "C'deki değişken isimler büyük küçük harfe duyarlıdır.\n\"Ve\" için olan İspanyolca kelime değişkendir."
+    },
+    {
+      "word": "vendor",
+      "meaning": "satıcı, verici, bayi",
+      "example": "I bought that from a street vendor.\nThere were cotton candy vendors in the shrine.",
+      "exampleMeaning": "Ben onu bir sokak satıcısından satın aldım.\nTürbede pamuk şekeri satıcıları vardı."
+    },
+    {
+      "word": "venture",
+      "meaning": "girişim, teşebbüs",
+      "example": "Who will provide capital for the venture?\nIf I don't come back, the venture will probably be unsuccessful.",
+      "exampleMeaning": "Girişim için kim sermaye sağlayacak?\nEğer geri gelmezsem, girişim muhtemelen başarısız olur."
+    },
+    {
+      "word": "version",
+      "meaning": "versiyon, sürüm",
+      "example": "I prefer the updated version of his cookbook.\nI'm very impatient to see the new version of Tatoeba.",
+      "exampleMeaning": "Onun yemek kitabının güncelleştirilmiş sürümünü tercih ederim.\nTatoeba'nın yeni sürümünü görmek için çok sabırsızlanıyorum."
+    },
+    {
+      "word": "video",
+      "meaning": "video, görüntü, videokaset",
+      "example": "I watched a movie on video.\nLet's play some video games to kill time.",
+      "exampleMeaning": "Videoda bir film izledim.\nZaman öldürmek için bazı video oyunları oynayalım."
+    },
+    {
+      "word": "virtual",
+      "meaning": "sanal, neredeyse",
+      "example": "Tatoeba Project is our virtual home.\nVirtual memory is a memory management technique developed for multitasking kernels.",
+      "exampleMeaning": "Tatoeba Projesi bizim sanal evimizdir.\nSanal bellek çoklu görev çekirdekleri için geliştirilmiş bir bellek yönetim tekniğidir."
+    },
+    {
+      "word": "virus",
+      "meaning": "virüs, bilgisayar virüsü",
+      "example": "That looks like the work of a virus.\nApparently my anti-virus software is not up to snuff.",
+      "exampleMeaning": "O bir virüsün işi gibi görünüyor.\nGörünüşe göre benim anti-virüs yazılımım yetersiz."
+    },
+    {
+      "word": "volatility",
+      "meaning": "uçucu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wallet",
+      "meaning": "cüzdan, portföy",
+      "example": "I have lost my wallet.\nI had my wallet stolen on my way to the office.",
+      "exampleMeaning": "Cüzdanımı kaybettim.\nOfise giderken cüzdanımı çaldırdım."
+    },
+    {
+      "word": "warehouse",
+      "meaning": "antrepo, depo, ambar",
+      "example": "The warehouse was empty except for a piece of furniture.\nWho was it that forgot to lock the door of the warehouse?",
+      "exampleMeaning": "Depo, bir mobilya parçası dışında boştu.\nDeponun kapısını kilitlemeyi unutan kimdi?"
+    },
+    {
+      "word": "warranty",
+      "meaning": "güvence, garanti",
+      "example": "What is the warranty period?\nThe warranty doesn't cover normal wear and tear.",
+      "exampleMeaning": "Garanti süresi nedir?\nNormal aşınma ve yıpranma garanti kapsamında değildir."
+    },
+    {
+      "word": "web",
+      "meaning": "Web, ağ, örümcek ağı",
+      "example": "Have you ever seen a spider spinning its web?\nThe popularity of a web site depends on its content.",
+      "exampleMeaning": "Hiç ağını ören bir örümcek gördün mü?\nBir web sitenin gördüğü ilgi onun içeriğine bağlıdır."
+    },
+    {
+      "word": "website",
+      "meaning": "Web sitesi, sanal yöre",
+      "example": "Do you have a website?\nI really like the concept of this website.",
+      "exampleMeaning": "Bir Web siteniz var mı?\nBu web sitesinin konseptini gerçekten seviyorum."
+    },
+    {
+      "word": "workflow",
+      "meaning": "iş akışı",
+      "example": "This is a normal workflow.",
+      "exampleMeaning": "Bu normal bir iş akışıdır."
+    }
+  ]
+}

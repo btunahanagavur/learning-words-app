@@ -1,0 +1,4396 @@
+{
+  "type": "pack",
+  "version": 1,
+  "name": "YÖKDİL Fen",
+  "srcLang": "en",
+  "dstLang": "tr",
+  "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+  "words": [
+    {
+      "word": "mean",
+      "meaning": "ortalama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "matter",
+      "meaning": "madde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "set",
+      "meaning": "küme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "even number",
+      "meaning": "çift sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "real number",
+      "meaning": "reel sayı, gerçek sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "light year",
+      "meaning": "ışık yılı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "free fall",
+      "meaning": "serbest düşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dark matter",
+      "meaning": "karanlık madde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wear",
+      "meaning": "aşınma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lead",
+      "meaning": "kurşun",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "space station",
+      "meaning": "uzay istasyonu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "force",
+      "meaning": "kuvvet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ground control",
+      "meaning": "yer kontrol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ground state",
+      "meaning": "temel hâl",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "area",
+      "meaning": "alan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gold",
+      "meaning": "altın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "star",
+      "meaning": "yıldız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plane",
+      "meaning": "düzlem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "planet",
+      "meaning": "gezegen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "full moon",
+      "meaning": "dolunay",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gas",
+      "meaning": "gaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dark energy",
+      "meaning": "karanlık enerji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "black hole",
+      "meaning": "kara delik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pressure",
+      "meaning": "basınç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ray",
+      "meaning": "ışın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "excited state",
+      "meaning": "uyarılmış hâl",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "speed of light",
+      "meaning": "ışık hızı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "natural number",
+      "meaning": "doğal sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "universe",
+      "meaning": "evren",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "base",
+      "meaning": "baz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "proof",
+      "meaning": "ispat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "weight",
+      "meaning": "ağırlık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "screw",
+      "meaning": "vida",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "set theory",
+      "meaning": "kümeler teorisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "spring",
+      "meaning": "yay",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "square",
+      "meaning": "kare",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "silver",
+      "meaning": "gümüş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "red giant",
+      "meaning": "kırmızı dev",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "odd number",
+      "meaning": "tek sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "Big Bang",
+      "meaning": "Büyük Patlama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "physical change",
+      "meaning": "fiziksel değişim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prime number",
+      "meaning": "asal sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "union",
+      "meaning": "birleşim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "iron",
+      "meaning": "demir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "metal",
+      "meaning": "metal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "surface area",
+      "meaning": "yüzey alanı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "series",
+      "meaning": "seri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cross section",
+      "meaning": "kesit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solution",
+      "meaning": "çözelti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "range",
+      "meaning": "görüntü kümesi, açıklık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mass number",
+      "meaning": "kütle numarası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mass",
+      "meaning": "kütle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alcohol",
+      "meaning": "alkol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "circle",
+      "meaning": "çember, daire",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "direct current",
+      "meaning": "doğru akım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "salt",
+      "meaning": "tuz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solid",
+      "meaning": "katı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "identity",
+      "meaning": "özdeşlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "potential difference",
+      "meaning": "potansiyel fark",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "potential energy",
+      "meaning": "potansiyel enerji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "quality control",
+      "meaning": "kalite kontrol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "power supply",
+      "meaning": "güç kaynağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "unknown",
+      "meaning": "bilinmeyen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nuclear reaction",
+      "meaning": "nükleer tepkime",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rate of reaction",
+      "meaning": "tepkime hızı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reaction",
+      "meaning": "tepkime, reaksiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gear",
+      "meaning": "dişli, vites",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "specific heat",
+      "meaning": "öz ısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stress",
+      "meaning": "gerilme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "noble gas",
+      "meaning": "soy gaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "steel",
+      "meaning": "çelik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bond",
+      "meaning": "bağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bond energy",
+      "meaning": "bağ enerjisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "double bond",
+      "meaning": "çift bağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "single bond",
+      "meaning": "tekli bağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "degree",
+      "meaning": "derece",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "crystal",
+      "meaning": "kristal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "division",
+      "meaning": "bölme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "product",
+      "meaning": "çarpım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "moon landing",
+      "meaning": "Ay'a iniş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "basic",
+      "meaning": "bazik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electric charge",
+      "meaning": "elektrik yükü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electric field",
+      "meaning": "elektrik alan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "average",
+      "meaning": "ortalama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "complex number",
+      "meaning": "karmaşık sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "atmosphere",
+      "meaning": "atmosfer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "limit",
+      "meaning": "limit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oxygen",
+      "meaning": "oksijen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rocket",
+      "meaning": "roket",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "angle",
+      "meaning": "açı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "right angle",
+      "meaning": "dik açı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "absolute value",
+      "meaning": "mutlak değer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "drill",
+      "meaning": "matkap, delmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "resistance",
+      "meaning": "direnç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "crane",
+      "meaning": "vinç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "test tube",
+      "meaning": "deney tüpü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "expression",
+      "meaning": "ifade",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "least common multiple",
+      "meaning": "en küçük ortak kat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "freezing point",
+      "meaning": "donma noktası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "function",
+      "meaning": "fonksiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "foundation",
+      "meaning": "temel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "satellite",
+      "meaning": "uydu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pump",
+      "meaning": "pompa",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "constant",
+      "meaning": "sabit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "center of gravity",
+      "meaning": "ağırlık merkezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gravity",
+      "meaning": "yer çekimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solar system",
+      "meaning": "Güneş sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solar wind",
+      "meaning": "güneş rüzgârı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemical bond",
+      "meaning": "kimyasal bağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemical change",
+      "meaning": "kimyasal değişim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemical property",
+      "meaning": "kimyasal özellik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemical reaction",
+      "meaning": "kimyasal tepkime",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phase change",
+      "meaning": "hâl değişimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nut",
+      "meaning": "somun",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "root",
+      "meaning": "kök",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "square root",
+      "meaning": "karekök",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "radiation",
+      "meaning": "ışıma, radyasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ideal gas",
+      "meaning": "ideal gaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "combination",
+      "meaning": "kombinasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "galaxy",
+      "meaning": "galaksi, gök ada",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "beam",
+      "meaning": "kiriş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acid",
+      "meaning": "asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acid rain",
+      "meaning": "asit yağmuru",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "weak acid",
+      "meaning": "zayıf asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "strong acid",
+      "meaning": "kuvvetli asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "liquid",
+      "meaning": "sıvı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tin",
+      "meaning": "kalay",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sum",
+      "meaning": "toplam",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "surface tension",
+      "meaning": "yüzey gerilimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "addition",
+      "meaning": "toplama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemical formula",
+      "meaning": "kimyasal formül",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "civil engineering",
+      "meaning": "inşaat mühendisliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electrical engineering",
+      "meaning": "elektrik mühendisliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "element",
+      "meaning": "element",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "concrete",
+      "meaning": "beton",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "physics",
+      "meaning": "fizik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mole",
+      "meaning": "mol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "static electricity",
+      "meaning": "statik elektrik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "orbit",
+      "meaning": "yörünge",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "column",
+      "meaning": "kolon, sütun",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemistry",
+      "meaning": "kimya",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heat capacity",
+      "meaning": "ısı kapasitesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "volume",
+      "meaning": "hacim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "triple bond",
+      "meaning": "üçlü bağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "factor",
+      "meaning": "çarpan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ball bearing",
+      "meaning": "bilyalı rulman",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bearing",
+      "meaning": "rulman, yatak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "compound",
+      "meaning": "bileşik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solar panel",
+      "meaning": "güneş paneli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sequence",
+      "meaning": "dizi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mode",
+      "meaning": "tepe değer, mod",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "circuit",
+      "meaning": "devre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "series circuit",
+      "meaning": "seri devre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "space shuttle",
+      "meaning": "uzay mekiği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "perimeter",
+      "meaning": "çevre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "launch pad",
+      "meaning": "fırlatma rampası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "organic chemistry",
+      "meaning": "organik kimya",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "organic compound",
+      "meaning": "organik bileşik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vacuum",
+      "meaning": "boşluk, vakum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pure substance",
+      "meaning": "saf madde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "substance",
+      "meaning": "madde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "maintenance",
+      "meaning": "bakım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "frequency",
+      "meaning": "frekans",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "concentration",
+      "meaning": "derişim, konsantrasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bolt",
+      "meaning": "cıvata",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "magnetic field",
+      "meaning": "manyetik alan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "strain",
+      "meaning": "gerinim, birim şekil değiştirme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dimension",
+      "meaning": "boyut",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mechanical engineering",
+      "meaning": "makine mühendisliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "generator",
+      "meaning": "jeneratör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "event horizon",
+      "meaning": "olay ufku",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reflection",
+      "meaning": "yansıma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "astronaut",
+      "meaning": "astronot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "shaft",
+      "meaning": "mil, şaft",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fuse",
+      "meaning": "sigorta",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "atomic mass",
+      "meaning": "atom kütlesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "atomic number",
+      "meaning": "atom numarası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "comet",
+      "meaning": "kuyruklu yıldız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cosmic radiation",
+      "meaning": "kozmik ışınım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "casting",
+      "meaning": "döküm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "probe",
+      "meaning": "uzay sondası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "space probe",
+      "meaning": "uzay sondası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "infinite",
+      "meaning": "sonsuz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "boiling point",
+      "meaning": "kaynama noktası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rational number",
+      "meaning": "rasyonel sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lens",
+      "meaning": "mercek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "interference",
+      "meaning": "girişim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "quantum",
+      "meaning": "kuantum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "triangle",
+      "meaning": "üçgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dwarf planet",
+      "meaning": "cüce gezegen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "red dwarf",
+      "meaning": "kırmızı cüce",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "white dwarf",
+      "meaning": "beyaz cüce",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "partial pressure",
+      "meaning": "kısmi basınç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "parallel",
+      "meaning": "paralel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "parallel circuit",
+      "meaning": "paralel devre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "space debris",
+      "meaning": "uzay çöpü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cement",
+      "meaning": "çimento",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "telescope",
+      "meaning": "teleskop",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nickel",
+      "meaning": "nikel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "radius",
+      "meaning": "yarıçap",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "atomic radius",
+      "meaning": "atom yarıçapı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mercury",
+      "meaning": "cıva",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thrust",
+      "meaning": "itme kuvveti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "curve",
+      "meaning": "eğri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polar",
+      "meaning": "polar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "suspension",
+      "meaning": "süspansiyon, asıltı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transition metal",
+      "meaning": "geçiş metali",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "altitude",
+      "meaning": "yükseklik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "yield strength",
+      "meaning": "akma dayanımı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "yield",
+      "meaning": "verim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "feedback",
+      "meaning": "geri besleme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "asteroid",
+      "meaning": "asteroit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "asteroid belt",
+      "meaning": "asteroit kuşağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "melting point",
+      "meaning": "erime noktası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cosmos",
+      "meaning": "evren",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrogen",
+      "meaning": "hidrojen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrogen bond",
+      "meaning": "hidrojen bağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "equation",
+      "meaning": "denklem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemical equation",
+      "meaning": "kimyasal denklem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rover",
+      "meaning": "gezgin araç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conductor",
+      "meaning": "iletken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "meteor",
+      "meaning": "göktaşı, meteor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "meteor shower",
+      "meaning": "meteor yağmuru",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "atom",
+      "meaning": "atom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mixture",
+      "meaning": "karışım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "percentage",
+      "meaning": "yüzde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "magnet",
+      "meaning": "mıknatıs",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gamma ray",
+      "meaning": "gama ışını",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "matrix",
+      "meaning": "matris",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "radioactive",
+      "meaning": "radyoaktif",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "relay",
+      "meaning": "röle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "collision",
+      "meaning": "çarpışma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "countdown",
+      "meaning": "geri sayım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cube",
+      "meaning": "küp",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cube root",
+      "meaning": "küpkök",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prototype",
+      "meaning": "prototip, ilk örnek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "statistics",
+      "meaning": "istatistik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "extraterrestrial",
+      "meaning": "dünya dışı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fluid mechanics",
+      "meaning": "akışkanlar mekaniği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solar flare",
+      "meaning": "Güneş patlaması",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "Milky Way",
+      "meaning": "Samanyolu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sensor",
+      "meaning": "sensör, algılayıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "clutch",
+      "meaning": "debriyaj, kavrama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nuclear fusion",
+      "meaning": "nükleer füzyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "slope",
+      "meaning": "eğim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "eclipse",
+      "meaning": "tutulma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solar eclipse",
+      "meaning": "Güneş tutulması",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "touchdown",
+      "meaning": "iniş anı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "spacecraft",
+      "meaning": "uzay aracı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "arc",
+      "meaning": "yay",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acute angle",
+      "meaning": "dar açı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wormhole",
+      "meaning": "solucan deliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "metallic bond",
+      "meaning": "metalik bağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "grinding",
+      "meaning": "taşlama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wrench",
+      "meaning": "somun anahtarı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lunar",
+      "meaning": "Ay'a ait",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lunar eclipse",
+      "meaning": "Ay tutulması",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tolerance",
+      "meaning": "tolerans",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "boiler",
+      "meaning": "kazan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "efficiency",
+      "meaning": "verim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "probability",
+      "meaning": "olasılık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "crater",
+      "meaning": "krater",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "uranium",
+      "meaning": "uranyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cone",
+      "meaning": "koni",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "domain",
+      "meaning": "tanım kümesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "concentrated",
+      "meaning": "derişik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sphere",
+      "meaning": "küre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "algorithm",
+      "meaning": "algoritma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "momentum",
+      "meaning": "momentum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thermal expansion",
+      "meaning": "genleşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aurora",
+      "meaning": "kutup ışıkları",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "irrational number",
+      "meaning": "irrasyonel sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "celestial body",
+      "meaning": "gök cismi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lever",
+      "meaning": "kaldıraç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "balanced equation",
+      "meaning": "denkleştirilmiş denklem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "escape velocity",
+      "meaning": "kaçış hızı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "velocity",
+      "meaning": "hız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deposition",
+      "meaning": "kırağılaşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "radioactive decay",
+      "meaning": "radyoaktif bozunma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rust",
+      "meaning": "pas",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bending moment",
+      "meaning": "eğilme momenti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "proportion",
+      "meaning": "orantı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fraction",
+      "meaning": "kesir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mole fraction",
+      "meaning": "mol kesri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "platinum",
+      "meaning": "platin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electromagnetic",
+      "meaning": "elektromanyetik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ratio",
+      "meaning": "oran",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "molecular formula",
+      "meaning": "molekül formülü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "molecular mass",
+      "meaning": "molekül kütlesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intersection",
+      "meaning": "kesişim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gravitational wave",
+      "meaning": "kütle çekim dalgası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sodium",
+      "meaning": "sodyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trajectory",
+      "meaning": "yörünge, izlenen yol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "module",
+      "meaning": "modül",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "manufacturing",
+      "meaning": "imalat, üretim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carbon dioxide",
+      "meaning": "karbondioksit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "coordinate",
+      "meaning": "koordinat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pipeline",
+      "meaning": "boru hattı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aluminum",
+      "meaning": "alüminyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "line segment",
+      "meaning": "doğru parçası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "infinity",
+      "meaning": "sonsuzluk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "infrared",
+      "meaning": "kızılötesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wiring",
+      "meaning": "kablo tesisatı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "functional group",
+      "meaning": "fonksiyonel grup",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nitrogen",
+      "meaning": "azot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fatigue",
+      "meaning": "yorulma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vector",
+      "meaning": "vektör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dissolve",
+      "meaning": "çözünmek, çözmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "uncertainty",
+      "meaning": "belirsizlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "axis",
+      "meaning": "eksen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "methane",
+      "meaning": "metan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cylinder",
+      "meaning": "silindir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "graduated cylinder",
+      "meaning": "mezür, dereceli silindir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reduction",
+      "meaning": "indirgenme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "friction",
+      "meaning": "sürtünme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "calcium",
+      "meaning": "kalsiyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "density",
+      "meaning": "yoğunluk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "buffer",
+      "meaning": "tampon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "buffer solution",
+      "meaning": "tampon çözelti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "geometry",
+      "meaning": "geometri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "helium",
+      "meaning": "helyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "potassium",
+      "meaning": "potasyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "silicon",
+      "meaning": "silisyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "planetary",
+      "meaning": "gezegensel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "observatory",
+      "meaning": "gözlemevi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "structural integrity",
+      "meaning": "yapısal bütünlük",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "volatile",
+      "meaning": "uçucu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "astronomy",
+      "meaning": "astronomi, gök bilimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nebula",
+      "meaning": "bulutsu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diameter",
+      "meaning": "çap",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "docking",
+      "meaning": "kenetlenme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "meteorite",
+      "meaning": "gök taşı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "voltage",
+      "meaning": "gerilim, voltaj",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "algebra",
+      "meaning": "cebir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reducing agent",
+      "meaning": "indirgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plutonium",
+      "meaning": "plütonyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "titanium",
+      "meaning": "titanyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "washer",
+      "meaning": "pul, rondela",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "constellation",
+      "meaning": "takımyıldız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reinforced concrete",
+      "meaning": "betonarme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "propulsion",
+      "meaning": "itki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ether",
+      "meaning": "eter",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ion",
+      "meaning": "iyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "law of conservation of mass",
+      "meaning": "kütlenin korunumu kanunu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vibration",
+      "meaning": "titreşim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "blueprint",
+      "meaning": "teknik çizim, ozalit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electron",
+      "meaning": "elektron",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electron shell",
+      "meaning": "elektron kabuğu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acceleration",
+      "meaning": "ivme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stellar",
+      "meaning": "yıldızlara ait",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ammonia",
+      "meaning": "amonyak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dynamics",
+      "meaning": "dinamik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sulfur",
+      "meaning": "kükürt",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "starlight",
+      "meaning": "yıldız ışığı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "relativity",
+      "meaning": "görelilik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydraulic",
+      "meaning": "hidrolik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "calculus",
+      "meaning": "kalkülüs, diferansiyel ve integral hesap",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "continuity",
+      "meaning": "süreklilik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "molecule",
+      "meaning": "molekül",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "supernova",
+      "meaning": "süpernova",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "remainder",
+      "meaning": "kalan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "linear equation",
+      "meaning": "doğrusal denklem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "neutron star",
+      "meaning": "nötron yıldızı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "neutron",
+      "meaning": "nötron",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "orbital period",
+      "meaning": "yörünge süresi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "orbital",
+      "meaning": "orbital",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alignment",
+      "meaning": "hizalama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "astronomer",
+      "meaning": "gök bilimci",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ozone layer",
+      "meaning": "ozon tabakası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "arithmetic mean",
+      "meaning": "aritmetik ortalama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "brittle",
+      "meaning": "gevrek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "propane",
+      "meaning": "propan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chlorine",
+      "meaning": "klor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dependent variable",
+      "meaning": "bağımlı değişken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "independent variable",
+      "meaning": "bağımsız değişken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "random variable",
+      "meaning": "rastgele değişken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "variable",
+      "meaning": "değişken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "binary star",
+      "meaning": "çift yıldız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "indicator",
+      "meaning": "belirteç, indikatör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "symmetry",
+      "meaning": "simetri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "combustion engine",
+      "meaning": "içten yanmalı motor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "combustion",
+      "meaning": "yanma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "excavation",
+      "meaning": "kazı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "graph",
+      "meaning": "grafik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vapor",
+      "meaning": "buhar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vapor pressure",
+      "meaning": "buhar basıncı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alloy",
+      "meaning": "alaşım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "projectile",
+      "meaning": "atılan cisim, mermi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wavelength",
+      "meaning": "dalga boyu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carbon monoxide",
+      "meaning": "karbonmonoksit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "interstellar",
+      "meaning": "yıldızlar arası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ultraviolet",
+      "meaning": "morötesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oxide",
+      "meaning": "oksit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nitrate",
+      "meaning": "nitrat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "activation energy",
+      "meaning": "aktivasyon enerjisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "catalyst",
+      "meaning": "katalizör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conjecture",
+      "meaning": "varsayım, sanı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "definite integral",
+      "meaning": "belirli integral",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "integral",
+      "meaning": "integral",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "derivative",
+      "meaning": "türev",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transformer",
+      "meaning": "transformatör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intergalactic",
+      "meaning": "galaksiler arası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lithium",
+      "meaning": "lityum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "resonance",
+      "meaning": "rezonans",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "welding",
+      "meaning": "kaynak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "latent heat",
+      "meaning": "gizli ısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "magnesium",
+      "meaning": "magnezyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pendulum",
+      "meaning": "sarkaç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "torque",
+      "meaning": "tork",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "axle",
+      "meaning": "dingil, aks",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "iodine",
+      "meaning": "iyot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "radioactivity",
+      "meaning": "radyoaktiflik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solstice",
+      "meaning": "gün dönümü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemical equilibrium",
+      "meaning": "kimyasal denge",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "equilibrium",
+      "meaning": "denge",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "equilibrium constant",
+      "meaning": "denge sabiti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "corona",
+      "meaning": "güneş tacı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electron configuration",
+      "meaning": "elektron dizilimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "induction",
+      "meaning": "indüksiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conveyor belt",
+      "meaning": "taşıma bandı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "proton",
+      "meaning": "proton",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "photon",
+      "meaning": "foton",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "differential equation",
+      "meaning": "diferansiyel denklem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chloride",
+      "meaning": "klorür",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sodium chloride",
+      "meaning": "sodyum klorür",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "turbine",
+      "meaning": "türbin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electron affinity",
+      "meaning": "elektron ilgisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "decomposition",
+      "meaning": "ayrışma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "optics",
+      "meaning": "optik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "scaffold",
+      "meaning": "iskele",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "saturated",
+      "meaning": "doymuş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "robotics",
+      "meaning": "robotik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "periodic table",
+      "meaning": "periyodik tablo",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "zinc",
+      "meaning": "çinko",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nozzle",
+      "meaning": "meme, lüle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "payload",
+      "meaning": "faydalı yük",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "finite",
+      "meaning": "sonlu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "piston",
+      "meaning": "piston",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stainless steel",
+      "meaning": "paslanmaz çelik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "kinetic energy",
+      "meaning": "kinetik enerji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "displacement",
+      "meaning": "yer değiştirme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ester",
+      "meaning": "ester",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "formaldehyde",
+      "meaning": "formaldehit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alternating current",
+      "meaning": "alternatif akım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lubricant",
+      "meaning": "yağlayıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thruster",
+      "meaning": "itici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solvent",
+      "meaning": "çözücü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "equinox",
+      "meaning": "ekinoks, gece gündüz eşitliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "focal length",
+      "meaning": "odak uzaklığı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "petri dish",
+      "meaning": "petri kabı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "standard deviation",
+      "meaning": "standart sapma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reactive",
+      "meaning": "tepkimeye yatkın, reaktif",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gasket",
+      "meaning": "conta",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "digit",
+      "meaning": "rakam, basamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrogen peroxide",
+      "meaning": "hidrojen peroksit, oksijenli su",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "beaker",
+      "meaning": "beher, beherglas",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phosphorus",
+      "meaning": "fosfor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "radium",
+      "meaning": "radyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inequality",
+      "meaning": "eşitsizlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "theorem",
+      "meaning": "teorem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "circumference",
+      "meaning": "çevre uzunluğu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "decimal",
+      "meaning": "ondalık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "common denominator",
+      "meaning": "ortak payda",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "denominator",
+      "meaning": "payda",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "compressor",
+      "meaning": "kompresör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polymer",
+      "meaning": "polimer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ethanol",
+      "meaning": "etanol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "analytical chemistry",
+      "meaning": "analitik kimya",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "empirical formula",
+      "meaning": "kaba formül, ampirik formül",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acoustics",
+      "meaning": "akustik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pulley",
+      "meaning": "makara",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inert",
+      "meaning": "tepkimeye girmeyen, inert",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polarity",
+      "meaning": "polarlık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "compressive strength",
+      "meaning": "basınç dayanımı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "corrosion resistance",
+      "meaning": "korozyon direnci",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "damping",
+      "meaning": "sönümleme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deflection",
+      "meaning": "sehim, sapma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "durability",
+      "meaning": "dayanıklılık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "flange",
+      "meaning": "flanş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "flywheel",
+      "meaning": "volan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "girder",
+      "meaning": "ana kiriş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lathe",
+      "meaning": "torna tezgâhı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "load-bearing",
+      "meaning": "taşıyıcı, yük taşıyan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "machining",
+      "meaning": "talaşlı imalat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "milling machine",
+      "meaning": "freze tezgâhı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pneumatic",
+      "meaning": "pnömatik, havalı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rebar",
+      "meaning": "inşaat demiri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rivet",
+      "meaning": "perçin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "shear stress",
+      "meaning": "kayma gerilmesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "shock absorber",
+      "meaning": "amortisör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "soldering",
+      "meaning": "lehimleme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tensile strength",
+      "meaning": "çekme dayanımı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "truss",
+      "meaning": "kafes sistem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "approximation",
+      "meaning": "yaklaşık değer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "asymptote",
+      "meaning": "asimptot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "axiom",
+      "meaning": "aksiyom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "binomial",
+      "meaning": "binom, iki terimli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bisector",
+      "meaning": "açıortay",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "Cartesian plane",
+      "meaning": "kartezyen düzlem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "congruent",
+      "meaning": "eş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "corollary",
+      "meaning": "sonuç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cosine",
+      "meaning": "kosinüs",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "determinant",
+      "meaning": "determinant",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diagonal",
+      "meaning": "köşegen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "distributive property",
+      "meaning": "dağılma özelliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "divisible",
+      "meaning": "bölünebilir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "divisor",
+      "meaning": "bölen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "eigenvalue",
+      "meaning": "özdeğer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ellipse",
+      "meaning": "elips",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "equilateral triangle",
+      "meaning": "eşkenar üçgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exponent",
+      "meaning": "üs, kuvvet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "factorial",
+      "meaning": "faktöriyel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "greatest common divisor",
+      "meaning": "en büyük ortak bölen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hyperbola",
+      "meaning": "hiperbol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hypotenuse",
+      "meaning": "hipotenüs",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "integer",
+      "meaning": "tam sayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inverse function",
+      "meaning": "ters fonksiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "isosceles triangle",
+      "meaning": "ikizkenar üçgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "logarithm",
+      "meaning": "logaritma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "median",
+      "meaning": "ortanca, medyan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "multiplication",
+      "meaning": "çarpma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "numerator",
+      "meaning": "pay",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "obtuse angle",
+      "meaning": "geniş açı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "parabola",
+      "meaning": "parabol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "parallelogram",
+      "meaning": "paralelkenar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "permutation",
+      "meaning": "permütasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "perpendicular",
+      "meaning": "dik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polygon",
+      "meaning": "çokgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polynomial",
+      "meaning": "polinom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "Pythagorean theorem",
+      "meaning": "Pisagor teoremi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "quadratic equation",
+      "meaning": "ikinci dereceden denklem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "quotient",
+      "meaning": "bölüm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rectangle",
+      "meaning": "dikdörtgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sine",
+      "meaning": "sinüs",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "subset",
+      "meaning": "alt küme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "subtraction",
+      "meaning": "çıkarma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tangent",
+      "meaning": "teğet, tanjant",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trapezoid",
+      "meaning": "yamuk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trigonometry",
+      "meaning": "trigonometri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "variance",
+      "meaning": "varyans",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vertex",
+      "meaning": "köşe",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "x-intercept",
+      "meaning": "x eksenini kestiği nokta",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aphelion",
+      "meaning": "günöte",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "astrophysics",
+      "meaning": "astrofizik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cosmology",
+      "meaning": "kozmoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exoplanet",
+      "meaning": "ötegezegen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heliocentric",
+      "meaning": "güneş merkezli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "microgravity",
+      "meaning": "mikro yer çekimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "perihelion",
+      "meaning": "günberi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "propellant",
+      "meaning": "itici yakıt",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pulsar",
+      "meaning": "pulsar, atarca",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "quasar",
+      "meaning": "kuasar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "redshift",
+      "meaning": "kırmızıya kayma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reentry",
+      "meaning": "atmosfere yeniden giriş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "spacesuit",
+      "meaning": "uzay giysisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "spacewalk",
+      "meaning": "uzay yürüyüşü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sunspot",
+      "meaning": "Güneş lekesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "weightlessness",
+      "meaning": "ağırlıksızlık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acidic",
+      "meaning": "asidik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "actinide",
+      "meaning": "aktinit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aldehyde",
+      "meaning": "aldehit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alkali metal",
+      "meaning": "alkali metal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alkaline",
+      "meaning": "alkali, bazik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alkaline earth metal",
+      "meaning": "toprak alkali metal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alkane",
+      "meaning": "alkan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alkene",
+      "meaning": "alken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alkyne",
+      "meaning": "alkin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "allotrope",
+      "meaning": "allotrop",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amine",
+      "meaning": "amin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ammonium",
+      "meaning": "amonyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amphoteric",
+      "meaning": "amfoter",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anhydrous",
+      "meaning": "susuz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anion",
+      "meaning": "anyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anode",
+      "meaning": "anot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aqueous",
+      "meaning": "sulu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aqueous solution",
+      "meaning": "sulu çözelti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aromatic",
+      "meaning": "aromatik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "Avogadro's number",
+      "meaning": "Avogadro sayısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "barium",
+      "meaning": "baryum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "benzene",
+      "meaning": "benzen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "boron",
+      "meaning": "bor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bromine",
+      "meaning": "brom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "burette",
+      "meaning": "büret",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "calorimeter",
+      "meaning": "kalorimetre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carbonate",
+      "meaning": "karbonat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carboxylic acid",
+      "meaning": "karboksilik asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cathode",
+      "meaning": "katot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cation",
+      "meaning": "katyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "centrifuge",
+      "meaning": "santrifüj",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chromatography",
+      "meaning": "kromatografi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "coefficient",
+      "meaning": "katsayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "colloid",
+      "meaning": "kolloit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "condensation",
+      "meaning": "yoğunlaşma, yoğuşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conductivity",
+      "meaning": "iletkenlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conjugate acid",
+      "meaning": "konjuge asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conjugate base",
+      "meaning": "konjuge baz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "corrosion",
+      "meaning": "korozyon, aşınma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "covalent bond",
+      "meaning": "kovalent bağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "crystallization",
+      "meaning": "kristallenme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diatomic",
+      "meaning": "iki atomlu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dilute",
+      "meaning": "seyreltik, seyreltmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dilution",
+      "meaning": "seyreltme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dipole",
+      "meaning": "dipol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dissociation",
+      "meaning": "ayrışma, iyonlarına ayrılma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "distillation",
+      "meaning": "damıtma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ductile",
+      "meaning": "tel hâline getirilebilen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electrochemistry",
+      "meaning": "elektrokimya",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electrode",
+      "meaning": "elektrot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electrolysis",
+      "meaning": "elektroliz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electrolyte",
+      "meaning": "elektrolit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electronegativity",
+      "meaning": "elektronegatiflik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "emulsion",
+      "meaning": "emülsiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endothermic",
+      "meaning": "endotermik, ısı alan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "enthalpy",
+      "meaning": "entalpi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "entropy",
+      "meaning": "entropi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ethane",
+      "meaning": "etan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ethylene",
+      "meaning": "etilen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "evaporation",
+      "meaning": "buharlaşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "excess reactant",
+      "meaning": "artan madde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exothermic",
+      "meaning": "ekzotermik, ısı veren",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fluorine",
+      "meaning": "flor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "galvanic cell",
+      "meaning": "galvanik hücre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "half-life",
+      "meaning": "yarı ömür",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "halogen",
+      "meaning": "halojen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heterogeneous mixture",
+      "meaning": "heterojen karışım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "homogeneous mixture",
+      "meaning": "homojen karışım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrate",
+      "meaning": "hidrat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrocarbon",
+      "meaning": "hidrokarbon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrochloric acid",
+      "meaning": "hidroklorik asit, tuz ruhu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrolysis",
+      "meaning": "hidroliz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrophilic",
+      "meaning": "hidrofilik, suyu seven",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydrophobic",
+      "meaning": "hidrofobik, suyu sevmeyen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hydroxide",
+      "meaning": "hidroksit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "immiscible",
+      "meaning": "karışmayan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "miscible",
+      "meaning": "karışabilen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inhibitor",
+      "meaning": "inhibitör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inorganic",
+      "meaning": "inorganik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inorganic chemistry",
+      "meaning": "inorganik kimya",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "insoluble",
+      "meaning": "çözünmeyen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "insulator",
+      "meaning": "yalıtkan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intermolecular force",
+      "meaning": "moleküller arası kuvvet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ionic bond",
+      "meaning": "iyonik bağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ionic compound",
+      "meaning": "iyonik bileşik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ionization",
+      "meaning": "iyonlaşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ionization energy",
+      "meaning": "iyonlaşma enerjisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "isomer",
+      "meaning": "izomer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "isotope",
+      "meaning": "izotop",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ketone",
+      "meaning": "keton",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lanthanide",
+      "meaning": "lantanit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lattice",
+      "meaning": "kristal örgü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ligand",
+      "meaning": "ligant",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "limiting reactant",
+      "meaning": "sınırlayıcı bileşen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "litmus paper",
+      "meaning": "turnusol kâğıdı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "malleable",
+      "meaning": "dövülebilir, şekil verilebilir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "manganese",
+      "meaning": "mangan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "metalloid",
+      "meaning": "yarı metal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "methanol",
+      "meaning": "metanol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "molar mass",
+      "meaning": "mol kütlesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "molarity",
+      "meaning": "molarite",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "molality",
+      "meaning": "molalite",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "monomer",
+      "meaning": "monomer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "neutralization",
+      "meaning": "nötralleşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nitric acid",
+      "meaning": "nitrik asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nonmetal",
+      "meaning": "ametal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nonpolar",
+      "meaning": "apolar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "octet rule",
+      "meaning": "oktet kuralı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "osmotic pressure",
+      "meaning": "ozmotik basınç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oxidation",
+      "meaning": "yükseltgenme, oksitlenme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oxidation number",
+      "meaning": "yükseltgenme basamağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oxidizing agent",
+      "meaning": "yükseltgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phenol",
+      "meaning": "fenol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phosphate",
+      "meaning": "fosfat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pipette",
+      "meaning": "pipet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polyatomic ion",
+      "meaning": "çok atomlu iyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polymerization",
+      "meaning": "polimerleşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "precipitate",
+      "meaning": "çökelti, çökelmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "precipitation",
+      "meaning": "çökelme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reactant",
+      "meaning": "tepkimeye giren madde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reactivity",
+      "meaning": "tepkime yatkınlığı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reagent",
+      "meaning": "ayıraç, reaktif",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "redox reaction",
+      "meaning": "indirgenme-yükseltgenme tepkimesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reversible reaction",
+      "meaning": "tersinir tepkime",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "unsaturated",
+      "meaning": "doymamış",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "supersaturated",
+      "meaning": "aşırı doymuş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solubility",
+      "meaning": "çözünürlük",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "soluble",
+      "meaning": "çözünür, çözünebilen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solute",
+      "meaning": "çözünen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "spectroscopy",
+      "meaning": "spektroskopi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stoichiometry",
+      "meaning": "stokiyometri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sublimation",
+      "meaning": "süblimleşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sulfate",
+      "meaning": "sülfat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sulfide",
+      "meaning": "sülfür",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sulfuric acid",
+      "meaning": "sülfürik asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "synthesis",
+      "meaning": "sentez",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thermochemistry",
+      "meaning": "termokimya",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "titration",
+      "meaning": "titrasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tungsten",
+      "meaning": "tungsten, volfram",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "valence",
+      "meaning": "değerlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "valence electron",
+      "meaning": "değerlik elektronu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "viscosity",
+      "meaning": "viskozite, akmazlık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ampere",
+      "meaning": "amper",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amplitude",
+      "meaning": "genlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "angular momentum",
+      "meaning": "açısal momentum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "angular velocity",
+      "meaning": "açısal hız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "buoyancy",
+      "meaning": "kaldırma kuvveti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "capacitor",
+      "meaning": "kondansatör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "centrifugal force",
+      "meaning": "merkezkaç kuvveti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "centripetal force",
+      "meaning": "merkezcil kuvvet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "concave",
+      "meaning": "çukur, iç bükey",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "convex",
+      "meaning": "tümsek, dış bükey",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "convection",
+      "meaning": "konveksiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diffraction",
+      "meaning": "kırınım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diode",
+      "meaning": "diyot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "elasticity",
+      "meaning": "esneklik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "electromagnet",
+      "meaning": "elektromıknatıs",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inductance",
+      "meaning": "indüktans",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inertia",
+      "meaning": "eylemsizlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "joule",
+      "meaning": "jul",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "kinematics",
+      "meaning": "kinematik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "longitudinal wave",
+      "meaning": "boyuna dalga",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transverse wave",
+      "meaning": "enine dalga",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nuclear fission",
+      "meaning": "nükleer fisyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oscillation",
+      "meaning": "salınım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "refraction",
+      "meaning": "kırılma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "resistor",
+      "meaning": "direnç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "scalar",
+      "meaning": "skaler",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "semiconductor",
+      "meaning": "yarı iletken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "superconductor",
+      "meaning": "süper iletken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thermal conductivity",
+      "meaning": "ısı iletkenliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thermodynamics",
+      "meaning": "termodinamik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transistor",
+      "meaning": "transistör",
+      "example": "",
+      "exampleMeaning": ""
+    }
+  ]
+}

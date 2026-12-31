@@ -1,19 +1,19 @@
 {
   "xml_strings": {
     "app_name": {
-      "tr": "VocaBolt",
-      "en": "VocaBolt",
-      "de": "VocaBolt"
+      "tr": "Boltfolio",
+      "en": "Boltfolio",
+      "de": "Boltfolio"
     },
     "process_text_label": {
-      "tr": "VocaBolt'de Çevir",
-      "en": "Translate in VocaBolt",
-      "de": "In VocaBolt übersetzen"
+      "tr": "Boltfolio'de Çevir",
+      "en": "Translate in Boltfolio",
+      "de": "In Boltfolio übersetzen"
     },
     "tile_label": {
-      "tr": "VocaBolt Çevir",
-      "en": "VocaBolt Lookup",
-      "de": "VocaBolt Suche"
+      "tr": "Boltfolio Çevir",
+      "en": "Boltfolio Lookup",
+      "de": "Boltfolio Suche"
     },
     "widget_description": {
       "tr": "Günün kelimesi ve tekrar sayısını ana ekranda gösterir.",
@@ -49,110 +49,459 @@
       "tr": "Anlamı görmek için dokun",
       "en": "Tap to reveal meaning",
       "de": "Tippen für Bedeutung"
+    },
+    "widget_zero_days": {
+      "tr": "0 gün",
+      "en": "0 days",
+      "de": "0 Tage"
+    },
+    "widget_streak_label": {
+      "tr": "Seri",
+      "en": "Streak",
+      "de": "Serie"
+    },
+    "widget_zero_due": {
+      "tr": "0 sırada",
+      "en": "0 due",
+      "de": "0 fällig"
     }
   },
   "strings": {
-    "tab_today": { "tr": "Bugün", "en": "Today", "de": "Heute" },
-    "tab_library": { "tr": "Defter", "en": "Notebook", "de": "Wörterbuch" },
-    "tab_packs": { "tr": "Paketler", "en": "Packs", "de": "Pakete" },
-    "tab_stats": { "tr": "İstatistik", "en": "Stats", "de": "Statistik" },
-    "tab_settings": { "tr": "Ayarlar", "en": "Settings", "de": "Einstellungen" },
-
-    "status_queued": { "tr": "Sırada", "en": "Queued", "de": "Fällig" },
-    "status_learning": { "tr": "Öğreniliyor", "en": "Learning", "de": "Lernend" },
-    "status_learned": { "tr": "Öğrenildi", "en": "Learned", "de": "Gelernt" },
-    "status_paused": { "tr": "Duraklatıldı", "en": "Paused", "de": "Pausiert" },
-
-    "filter_all": { "tr": "Tümü", "en": "All", "de": "Alle" },
-    "filter_queued": { "tr": "Sırada", "en": "Queued", "de": "Fällig" },
-    "filter_learning": { "tr": "Öğreniliyor", "en": "Learning", "de": "Lernend" },
-    "filter_learned": { "tr": "Öğrenildi", "en": "Learned", "de": "Gelernt" },
-    "filter_paused": { "tr": "Duraklatıldı", "en": "Paused", "de": "Pausiert" },
-
-    "sort_recent": { "tr": "En yeni", "en": "Newest", "de": "Neueste" },
-    "sort_alphabetic": { "tr": "A–Z", "en": "A–Z", "de": "A–Z" },
-    "sort_most_looked": { "tr": "En çok aranan", "en": "Most looked up", "de": "Häufig gesucht" },
-    "sort_due_soon": { "tr": "Tekrarı yakın", "en": "Due soon", "de": "Bald fällig" },
-    "sort_hardest": { "tr": "En zor", "en": "Hardest", "de": "Schwierigste" },
-
-    "theme_system": { "tr": "Sistem", "en": "System", "de": "System" },
-    "theme_light": { "tr": "Açık", "en": "Light", "de": "Hell" },
-    "theme_dark": { "tr": "Koyu", "en": "Dark", "de": "Dunkel" },
-    "theme_amoled": { "tr": "AMOLED", "en": "AMOLED", "de": "AMOLED" },
-
-    "lang_system": { "tr": "Sistem", "en": "System", "de": "System" },
-    "lang_tr": { "tr": "Türkçe", "en": "Türkçe", "de": "Türkçe" },
-    "lang_en": { "tr": "English", "en": "English", "de": "English" },
-    "lang_de": { "tr": "Deutsch", "en": "Deutsch", "de": "Deutsch" },
-
-    "grade_again": { "tr": "Tekrar", "en": "Again", "de": "Nochmal" },
-    "grade_hard": { "tr": "Zor", "en": "Hard", "de": "Schwer" },
-    "grade_good": { "tr": "İyi", "en": "Good", "de": "Gut" },
-    "grade_easy": { "tr": "Kolay", "en": "Easy", "de": "Einfach" },
-
-    "source_offline_dict": { "tr": "Çevrimdışı sözlük", "en": "Offline dictionary", "de": "Offline-Wörterbuch" },
-    "source_offline_mlkit": { "tr": "Cihaz içi çeviri", "en": "On-device translate", "de": "Geräteübersetzung" },
-    "source_saved": { "tr": "Defterde kayıtlı", "en": "Saved in notebook", "de": "Gespeichert" },
-    "source_ai": { "tr": "Gemini AI", "en": "Gemini AI", "de": "Gemini AI" },
-    "source_free": { "tr": "Ücretsiz çeviri", "en": "Free translation", "de": "Gratis-Übersetzung" },
-
-    "action_back": { "tr": "Geri", "en": "Back", "de": "Zurück" },
-    "action_save": { "tr": "Kaydet", "en": "Save", "de": "Speichern" },
-    "action_cancel": { "tr": "İptal", "en": "Cancel", "de": "Abbrechen" },
-    "action_close": { "tr": "Kapat", "en": "Close", "de": "Schließen" },
-    "action_delete": { "tr": "Sil", "en": "Delete", "de": "Löschen" },
-    "action_undo": { "tr": "Geri al", "en": "Undo", "de": "Rückgängig" },
-    "action_clear": { "tr": "Temizle", "en": "Clear", "de": "Leeren" },
-    "action_copy": { "tr": "Kopyala", "en": "Copy", "de": "Kopieren" },
-    "action_search": { "tr": "Ara…", "en": "Search…", "de": "Suchen…" },
-    "action_sort_prefix": { "tr": "Sırala:", "en": "Sort:", "de": "Sortieren:" },
-    "action_open_file": { "tr": "Dosya aç", "en": "Open file", "de": "Datei öffnen" },
-    "action_transfer_notebook": { "tr": "Defterimi taşı", "en": "Export notebook", "de": "Wörterbuch exportieren" },
-    "action_add_gemini_key": { "tr": "Gemini anahtarı ekle", "en": "Add Gemini key", "de": "Gemini-Schlüssel hinzufügen" },
-    "action_quick_lookup": { "tr": "Hızlı çeviri", "en": "Quick lookup", "de": "Schnellsuche" },
-    "action_create_pack": { "tr": "Paket oluştur", "en": "Create pack", "de": "Paket erstellen" },
-    "action_add_to_notebook": { "tr": "Deftere ekle", "en": "Add to notebook", "de": "Ins Wörterbuch" },
-    "action_study_now": { "tr": "Şimdi çalış", "en": "Study now", "de": "Jetzt lernen" },
-    "action_start_study": { "tr": "Çalışmaya başla", "en": "Start studying", "de": "Lernen starten" },
-    "action_practice_anyway": { "tr": "Yine de çalış", "en": "Practice anyway", "de": "Trotzdem üben" },
-
-    "settings_language_title": { "tr": "Uygulama Dili", "en": "App Language", "de": "App-Sprache" },
-    "settings_theme_title": { "tr": "Tema Görünümü", "en": "Theme", "de": "Design" },
-    "settings_backup_title": { "tr": "Yedekle ve İçe Aktar", "en": "Backup & Import", "de": "Sicherung & Import" },
-
-    "packs_title": { "tr": "Paketler", "en": "Packs", "de": "Pakete" },
-    "packs_add": { "tr": "Paket ekle", "en": "Add pack", "de": "Paket hinzufügen" },
-    "packs_empty": { "tr": "Kendi kelime listeni ekle, burada ayrı çalış.", "en": "Add your own word list and study it separately.", "de": "Eigene Wortliste hinzufügen und separat lernen." },
-    "packs_paste": { "tr": "Metin yapıştır", "en": "Paste text", "de": "Text einfügen" },
-    "packs_search_placeholder": { "tr": "Pakette ara…", "en": "Search in pack…", "de": "Im Paket suchen…" },
-    "packs_all_round": { "tr": "Tümü", "en": "All", "de": "Alle" },
-    "packs_rename": { "tr": "Yeniden adlandır", "en": "Rename", "de": "Umbenennen" },
-    "packs_add_words": { "tr": "Kelime ekle", "en": "Add words", "de": "Wörter hinzufügen" },
-    "packs_share": { "tr": "Paylaş (.vocabolt)", "en": "Share (.vocabolt)", "de": "Teilen (.vocabolt)" },
-    "packs_reset": { "tr": "İlerlemeyi sıfırla", "en": "Reset progress", "de": "Fortschritt zurücksetzen" },
-    "packs_missing_meaning": { "tr": "Anlam yok", "en": "No meaning", "de": "Keine Bedeutung" },
-    "packs_suspect_joined": { "tr": "Bitişik yazılmış olabilir", "en": "May contain joined words", "de": "Möglicherweise zusammengeschrieben" },
-    "packs_duplicate_title": { "tr": "Aynı paket zaten var", "en": "Pack already exists", "de": "Paket existiert bereits" },
-    "packs_duplicate_update": { "tr": "Güncelle", "en": "Update", "de": "Aktualisieren" },
-    "packs_duplicate_separate": { "tr": "Ayrı paket olarak ekle", "en": "Add as separate pack", "de": "Als separates Paket" },
-
-    "popup_glossary_title": { "tr": "Cümle çevrilemedi, kelimelerin anlamları", "en": "Sentence unavailable — word meanings", "de": "Satz nicht verfügbar — Wortbedeutungen" },
-
-    "msg_invalid_word": { "tr": "Geçerli bir kelime seçilmedi.", "en": "No valid word selected.", "de": "Kein gültiges Wort ausgewählt." },
-    "msg_invalid_text": { "tr": "Çevrilecek geçerli bir metin bulunamadı.", "en": "No valid text to translate.", "de": "Kein gültiger Text zum Übersetzen." },
-    "msg_offline": { "tr": "İnternet bağlantısı yok.", "en": "No internet connection.", "de": "Keine Internetverbindung." },
-    "msg_timeout": { "tr": "Sunucu zamanında yanıt vermedi.", "en": "Server timed out.", "de": "Zeitüberschreitung beim Server." },
-    "msg_rate_limited": { "tr": "Ücretsiz çeviri sunucusu geçici olarak beklemede.", "en": "Free translation server is temporarily cooling down.", "de": "Gratis-Übersetzer pausiert vorübergehend." },
-    "msg_missing_api_key": { "tr": "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.", "en": "Gemini API key is not set. Add your free key in Settings.", "de": "Gemini-API-Schlüssel fehlt. In Einstellungen hinzufügen." },
-    "msg_newer_file_version": { "tr": "Bu dosya daha yeni bir VocaBolt ile oluşturulmuş.", "en": "This file was created with a newer version of VocaBolt.", "de": "Diese Datei wurde mit einer neueren VocaBolt-Version erstellt." },
-    "msg_invalid_backup": { "tr": "Geçersiz VocaBolt dosyası.", "en": "Invalid VocaBolt file.", "de": "Ungültige VocaBolt-Datei." },
-    "msg_session_save_error": { "tr": "Oturum kaydedilemedi. Tekrar dene.", "en": "Could not save session. Please try again.", "de": "Sitzung konnte nicht gespeichert werden." },
-    "msg_unknown_error": { "tr": "Beklenmeyen bir hata oluştu.", "en": "An unexpected error occurred.", "de": "Ein unerwarteter Fehler ist aufgetreten." },
-
-    "tray_open": { "tr": "VocaBolt'u aç", "en": "Open VocaBolt", "de": "VocaBolt öffnen" },
-    "tray_lookup": { "tr": "Hızlı çeviri", "en": "Quick lookup", "de": "Schnellsuche" },
-    "tray_exit": { "tr": "Çıkış", "en": "Quit", "de": "Beenden" },
-
+    "tab_today": {
+      "tr": "Bugün",
+      "en": "Today",
+      "de": "Heute"
+    },
+    "tab_library": {
+      "tr": "Defter",
+      "en": "Notebook",
+      "de": "Wörterbuch"
+    },
+    "tab_packs": {
+      "tr": "Paketler",
+      "en": "Packs",
+      "de": "Pakete"
+    },
+    "tab_stats": {
+      "tr": "İstatistik",
+      "en": "Stats",
+      "de": "Statistik"
+    },
+    "tab_settings": {
+      "tr": "Ayarlar",
+      "en": "Settings",
+      "de": "Einstellungen"
+    },
+    "status_queued": {
+      "tr": "Sırada",
+      "en": "Queued",
+      "de": "Fällig"
+    },
+    "status_learning": {
+      "tr": "Öğreniliyor",
+      "en": "Learning",
+      "de": "Lernend"
+    },
+    "status_learned": {
+      "tr": "Öğrenildi",
+      "en": "Learned",
+      "de": "Gelernt"
+    },
+    "status_paused": {
+      "tr": "Duraklatıldı",
+      "en": "Paused",
+      "de": "Pausiert"
+    },
+    "filter_all": {
+      "tr": "Tümü",
+      "en": "All",
+      "de": "Alle"
+    },
+    "filter_queued": {
+      "tr": "Sırada",
+      "en": "Queued",
+      "de": "Fällig"
+    },
+    "filter_learning": {
+      "tr": "Öğreniliyor",
+      "en": "Learning",
+      "de": "Lernend"
+    },
+    "filter_learned": {
+      "tr": "Öğrenildi",
+      "en": "Learned",
+      "de": "Gelernt"
+    },
+    "filter_paused": {
+      "tr": "Duraklatıldı",
+      "en": "Paused",
+      "de": "Pausiert"
+    },
+    "sort_recent": {
+      "tr": "En yeni",
+      "en": "Newest",
+      "de": "Neueste"
+    },
+    "sort_alphabetic": {
+      "tr": "A–Z",
+      "en": "A–Z",
+      "de": "A–Z"
+    },
+    "sort_most_looked": {
+      "tr": "En çok aranan",
+      "en": "Most looked up",
+      "de": "Häufig gesucht"
+    },
+    "sort_due_soon": {
+      "tr": "Tekrarı yakın",
+      "en": "Due soon",
+      "de": "Bald fällig"
+    },
+    "sort_hardest": {
+      "tr": "En zor",
+      "en": "Hardest",
+      "de": "Schwierigste"
+    },
+    "theme_system": {
+      "tr": "Sistem",
+      "en": "System",
+      "de": "System"
+    },
+    "theme_light": {
+      "tr": "Açık",
+      "en": "Light",
+      "de": "Hell"
+    },
+    "theme_dark": {
+      "tr": "Koyu",
+      "en": "Dark",
+      "de": "Dunkel"
+    },
+    "theme_amoled": {
+      "tr": "AMOLED",
+      "en": "AMOLED",
+      "de": "AMOLED"
+    },
+    "lang_system": {
+      "tr": "Sistem",
+      "en": "System",
+      "de": "System"
+    },
+    "lang_tr": {
+      "tr": "Türkçe",
+      "en": "Türkçe",
+      "de": "Türkçe"
+    },
+    "lang_en": {
+      "tr": "English",
+      "en": "English",
+      "de": "English"
+    },
+    "lang_de": {
+      "tr": "Deutsch",
+      "en": "Deutsch",
+      "de": "Deutsch"
+    },
+    "grade_again": {
+      "tr": "Tekrar",
+      "en": "Again",
+      "de": "Nochmal"
+    },
+    "grade_hard": {
+      "tr": "Zor",
+      "en": "Hard",
+      "de": "Schwer"
+    },
+    "grade_good": {
+      "tr": "İyi",
+      "en": "Good",
+      "de": "Gut"
+    },
+    "grade_easy": {
+      "tr": "Kolay",
+      "en": "Easy",
+      "de": "Einfach"
+    },
+    "source_offline_dict": {
+      "tr": "Çevrimdışı sözlük",
+      "en": "Offline dictionary",
+      "de": "Offline-Wörterbuch"
+    },
+    "source_offline_mlkit": {
+      "tr": "Cihaz içi çeviri",
+      "en": "On-device translate",
+      "de": "Geräteübersetzung"
+    },
+    "source_saved": {
+      "tr": "Defterde kayıtlı",
+      "en": "Saved in notebook",
+      "de": "Gespeichert"
+    },
+    "source_ai": {
+      "tr": "Gemini AI",
+      "en": "Gemini AI",
+      "de": "Gemini AI"
+    },
+    "source_free": {
+      "tr": "Ücretsiz çeviri",
+      "en": "Free translation",
+      "de": "Gratis-Übersetzung"
+    },
+    "action_back": {
+      "tr": "Geri",
+      "en": "Back",
+      "de": "Zurück"
+    },
+    "action_save": {
+      "tr": "Kaydet",
+      "en": "Save",
+      "de": "Speichern"
+    },
+    "action_cancel": {
+      "tr": "İptal",
+      "en": "Cancel",
+      "de": "Abbrechen"
+    },
+    "action_close": {
+      "tr": "Kapat",
+      "en": "Close",
+      "de": "Schließen"
+    },
+    "action_delete": {
+      "tr": "Sil",
+      "en": "Delete",
+      "de": "Löschen"
+    },
+    "action_undo": {
+      "tr": "Geri al",
+      "en": "Undo",
+      "de": "Rückgängig"
+    },
+    "action_clear": {
+      "tr": "Temizle",
+      "en": "Clear",
+      "de": "Leeren"
+    },
+    "action_copy": {
+      "tr": "Kopyala",
+      "en": "Copy",
+      "de": "Kopieren"
+    },
+    "action_search": {
+      "tr": "Ara…",
+      "en": "Search…",
+      "de": "Suchen…"
+    },
+    "action_sort_prefix": {
+      "tr": "Sırala:",
+      "en": "Sort:",
+      "de": "Sortieren:"
+    },
+    "action_open_file": {
+      "tr": "Dosya aç",
+      "en": "Open file",
+      "de": "Datei öffnen"
+    },
+    "action_transfer_notebook": {
+      "tr": "Defterimi taşı",
+      "en": "Export notebook",
+      "de": "Wörterbuch exportieren"
+    },
+    "action_add_gemini_key": {
+      "tr": "Gemini anahtarı ekle",
+      "en": "Add Gemini key",
+      "de": "Gemini-Schlüssel hinzufügen"
+    },
+    "action_quick_lookup": {
+      "tr": "Hızlı çeviri",
+      "en": "Quick lookup",
+      "de": "Schnellsuche"
+    },
+    "action_create_pack": {
+      "tr": "Paket oluştur",
+      "en": "Create pack",
+      "de": "Paket erstellen"
+    },
+    "action_add_to_notebook": {
+      "tr": "Deftere ekle",
+      "en": "Add to notebook",
+      "de": "Ins Wörterbuch"
+    },
+    "action_study_now": {
+      "tr": "Şimdi çalış",
+      "en": "Study now",
+      "de": "Jetzt lernen"
+    },
+    "action_start_study": {
+      "tr": "Çalışmaya başla",
+      "en": "Start studying",
+      "de": "Lernen starten"
+    },
+    "action_practice_anyway": {
+      "tr": "Yine de çalış",
+      "en": "Practice anyway",
+      "de": "Trotzdem üben"
+    },
+    "settings_language_title": {
+      "tr": "Uygulama Dili",
+      "en": "App Language",
+      "de": "App-Sprache"
+    },
+    "settings_theme_title": {
+      "tr": "Tema Görünümü",
+      "en": "Theme",
+      "de": "Design"
+    },
+    "settings_backup_title": {
+      "tr": "Yedekle ve İçe Aktar",
+      "en": "Backup & Import",
+      "de": "Sicherung & Import"
+    },
+    "packs_title": {
+      "tr": "Paketler",
+      "en": "Packs",
+      "de": "Pakete"
+    },
+    "packs_add": {
+      "tr": "Paket ekle",
+      "en": "Add pack",
+      "de": "Paket hinzufügen"
+    },
+    "packs_empty": {
+      "tr": "Kendi kelime listeni ekle, burada ayrı çalış.",
+      "en": "Add your own word list and study it separately.",
+      "de": "Eigene Wortliste hinzufügen und separat lernen."
+    },
+    "packs_paste": {
+      "tr": "Metin yapıştır",
+      "en": "Paste text",
+      "de": "Text einfügen"
+    },
+    "packs_search_placeholder": {
+      "tr": "Pakette ara…",
+      "en": "Search in pack…",
+      "de": "Im Paket suchen…"
+    },
+    "packs_all_round": {
+      "tr": "Tümü",
+      "en": "All",
+      "de": "Alle"
+    },
+    "packs_rename": {
+      "tr": "Yeniden adlandır",
+      "en": "Rename",
+      "de": "Umbenennen"
+    },
+    "packs_add_words": {
+      "tr": "Kelime ekle",
+      "en": "Add words",
+      "de": "Wörter hinzufügen"
+    },
+    "packs_share": {
+      "tr": "Paylaş (.vocabolt)",
+      "en": "Share (.vocabolt)",
+      "de": "Teilen (.vocabolt)"
+    },
+    "packs_reset": {
+      "tr": "İlerlemeyi sıfırla",
+      "en": "Reset progress",
+      "de": "Fortschritt zurücksetzen"
+    },
+    "packs_missing_meaning": {
+      "tr": "Anlam yok",
+      "en": "No meaning",
+      "de": "Keine Bedeutung"
+    },
+    "packs_suspect_joined": {
+      "tr": "Bitişik yazılmış olabilir",
+      "en": "May contain joined words",
+      "de": "Möglicherweise zusammengeschrieben"
+    },
+    "packs_duplicate_title": {
+      "tr": "Aynı paket zaten var",
+      "en": "Pack already exists",
+      "de": "Paket existiert bereits"
+    },
+    "packs_duplicate_update": {
+      "tr": "Güncelle",
+      "en": "Update",
+      "de": "Aktualisieren"
+    },
+    "packs_duplicate_separate": {
+      "tr": "Ayrı paket olarak ekle",
+      "en": "Add as separate pack",
+      "de": "Als separates Paket"
+    },
+    "popup_glossary_title": {
+      "tr": "Cümle çevrilemedi, kelimelerin anlamları",
+      "en": "Sentence unavailable — word meanings",
+      "de": "Satz nicht verfügbar — Wortbedeutungen"
+    },
+    "msg_invalid_word": {
+      "tr": "Geçerli bir kelime seçilmedi.",
+      "en": "No valid word selected.",
+      "de": "Kein gültiges Wort ausgewählt."
+    },
+    "msg_invalid_text": {
+      "tr": "Çevrilecek geçerli bir metin bulunamadı.",
+      "en": "No valid text to translate.",
+      "de": "Kein gültiger Text zum Übersetzen."
+    },
+    "msg_offline": {
+      "tr": "İnternet bağlantısı yok.",
+      "en": "No internet connection.",
+      "de": "Keine Internetverbindung."
+    },
+    "msg_timeout": {
+      "tr": "Sunucu zamanında yanıt vermedi.",
+      "en": "Server timed out.",
+      "de": "Zeitüberschreitung beim Server."
+    },
+    "msg_rate_limited": {
+      "tr": "Ücretsiz çeviri sunucusu geçici olarak beklemede.",
+      "en": "Free translation server is temporarily cooling down.",
+      "de": "Gratis-Übersetzer pausiert vorübergehend."
+    },
+    "msg_missing_api_key": {
+      "tr": "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir.",
+      "en": "Gemini API key is not set. Add your free key in Settings.",
+      "de": "Gemini-API-Schlüssel fehlt. In Einstellungen hinzufügen."
+    },
+    "msg_newer_file_version": {
+      "tr": "Bu dosya daha yeni bir Boltfolio ile oluşturulmuş.",
+      "en": "This file was created with a newer version of Boltfolio.",
+      "de": "Diese Datei wurde mit einer neueren Boltfolio-Version erstellt."
+    },
+    "msg_invalid_backup": {
+      "tr": "Geçersiz Boltfolio dosyası.",
+      "en": "Invalid Boltfolio file.",
+      "de": "Ungültige Boltfolio-Datei."
+    },
+    "msg_session_save_error": {
+      "tr": "Oturum kaydedilemedi. Tekrar dene.",
+      "en": "Could not save session. Please try again.",
+      "de": "Sitzung konnte nicht gespeichert werden."
+    },
+    "msg_unknown_error": {
+      "tr": "Beklenmeyen bir hata oluştu.",
+      "en": "An unexpected error occurred.",
+      "de": "Ein unerwarteter Fehler ist aufgetreten."
+    },
+    "tray_open": {
+      "tr": "Boltfolio'yu aç",
+      "en": "Open Boltfolio",
+      "de": "Boltfolio öffnen"
+    },
+    "tray_lookup": {
+      "tr": "Hızlı çeviri",
+      "en": "Quick lookup",
+      "de": "Schnellsuche"
+    },
+    "tray_exit": {
+      "tr": "Çıkış",
+      "en": "Quit",
+      "de": "Beenden"
+    },
     "consent_online_title": {
       "tr": "Çevrimiçi arama izni",
       "en": "Online lookup permission",
@@ -163,9 +512,16 @@
       "en": "Look up words missing from the offline dictionary online? Selected text is sent to MyMemory and Free Dictionary, or Google Gemini if you added a key.",
       "de": "Fehlende Wörter online suchen? Ausgewählter Text wird an MyMemory und Free Dictionary oder bei eigenem Schlüssel an Google Gemini gesendet."
     },
-    "consent_online_allow": { "tr": "İzin ver", "en": "Allow", "de": "Erlauben" },
-    "consent_online_deny": { "tr": "Kapalı kalsın", "en": "Keep off", "de": "Aus lassen" },
-
+    "consent_online_allow": {
+      "tr": "İzin ver",
+      "en": "Allow",
+      "de": "Erlauben"
+    },
+    "consent_online_deny": {
+      "tr": "Kapalı kalsın",
+      "en": "Keep off",
+      "de": "Aus lassen"
+    },
     "sensitive_warning_title": {
       "tr": "Hassas bilgi algılandı",
       "en": "Sensitive info detected",
@@ -176,25 +532,56 @@
       "en": "This text may contain {kind}. It was not sent online for your privacy.",
       "de": "Dieser Text könnte {kind} enthalten. Zum Schutz deiner Privatsphäre wurde er nicht online gesendet."
     },
-    "sensitive_send_anyway": { "tr": "Yine de gönder", "en": "Send anyway", "de": "Trotzdem senden" },
+    "sensitive_send_anyway": {
+      "tr": "Yine de gönder",
+      "en": "Send anyway",
+      "de": "Trotzdem senden"
+    },
     "sensitive_skipped_note": {
       "tr": "Hassas bilgi algılandı — çevrimiçi gönderilmedi.",
       "en": "Sensitive info detected — not sent online.",
       "de": "Sensible Daten erkannt — nicht online gesendet."
     },
-    "sensitive_kind_card": { "tr": "kart numarası", "en": "a card number", "de": "eine Kartennummer" },
-    "sensitive_kind_iban": { "tr": "IBAN", "en": "an IBAN", "de": "eine IBAN" },
-    "sensitive_kind_national_id": { "tr": "kimlik numarası", "en": "a national ID", "de": "eine Ausweisnummer" },
-    "sensitive_kind_email": { "tr": "e-posta adresi", "en": "an email address", "de": "eine E-Mail-Adresse" },
-    "sensitive_kind_secret": { "tr": "şifre veya anahtar", "en": "a password or key", "de": "ein Passwort oder Schlüssel" },
-    "sensitive_kind_phone": { "tr": "telefon numarası", "en": "a phone number", "de": "eine Telefonnummer" },
-
+    "sensitive_kind_card": {
+      "tr": "kart numarası",
+      "en": "a card number",
+      "de": "eine Kartennummer"
+    },
+    "sensitive_kind_iban": {
+      "tr": "IBAN",
+      "en": "an IBAN",
+      "de": "eine IBAN"
+    },
+    "sensitive_kind_national_id": {
+      "tr": "kimlik numarası",
+      "en": "a national ID",
+      "de": "eine Ausweisnummer"
+    },
+    "sensitive_kind_email": {
+      "tr": "e-posta adresi",
+      "en": "an email address",
+      "de": "eine E-Mail-Adresse"
+    },
+    "sensitive_kind_secret": {
+      "tr": "şifre veya anahtar",
+      "en": "a password or key",
+      "de": "ein Passwort oder Schlüssel"
+    },
+    "sensitive_kind_phone": {
+      "tr": "telefon numarası",
+      "en": "a phone number",
+      "de": "eine Telefonnummer"
+    },
     "api_key_saved_hint": {
       "tr": "Kayıtlı anahtar: {mask}",
       "en": "Saved key: {mask}",
       "de": "Gespeicherter Schlüssel: {mask}"
     },
-    "api_key_delete": { "tr": "Anahtarı sil", "en": "Delete key", "de": "Schlüssel löschen" },
+    "api_key_delete": {
+      "tr": "Anahtarı sil",
+      "en": "Delete key",
+      "de": "Schlüssel löschen"
+    },
     "api_key_leaked_title": {
       "tr": "Anahtarım çalındıysa",
       "en": "If my key was leaked",
@@ -265,15 +652,31 @@
       "en": "Launch with Windows",
       "de": "Mit Windows starten"
     },
-    "action_retry": { "tr": "Tekrar dene", "en": "Retry", "de": "Erneut versuchen" },
-    "action_refresh": { "tr": "Yenile", "en": "Refresh", "de": "Aktualisieren" },
+    "action_retry": {
+      "tr": "Tekrar dene",
+      "en": "Retry",
+      "de": "Erneut versuchen"
+    },
+    "action_refresh": {
+      "tr": "Yenile",
+      "en": "Refresh",
+      "de": "Aktualisieren"
+    },
     "popup_choose_meaning": {
       "tr": "Hangi karşılığı arıyorsun?",
       "en": "Which meaning are you looking for?",
       "de": "Welche Bedeutung suchst du?"
     },
-    "popup_translating": { "tr": "Çevriliyor…", "en": "Translating…", "de": "Wird übersetzt…" },
-    "popup_title": { "tr": "VocaBolt Hızlı Çeviri", "en": "VocaBolt Quick Lookup", "de": "VocaBolt Schnellsuche" },
+    "popup_translating": {
+      "tr": "Çevriliyor…",
+      "en": "Translating…",
+      "de": "Wird übersetzt…"
+    },
+    "popup_title": {
+      "tr": "Boltfolio Hızlı Çeviri",
+      "en": "Boltfolio Quick Lookup",
+      "de": "Boltfolio Schnellsuche"
+    },
     "settings_recall_gate": {
       "tr": "Bilinen kelimede önce sor",
       "en": "Quiz saved words first",
@@ -304,10 +707,26 @@
       "en": "Show meaning (Space)",
       "de": "Bedeutung zeigen (Leertaste)"
     },
-    "recall_knew": { "tr": "Biliyordum", "en": "I knew it", "de": "Wusste ich" },
-    "recall_forgot": { "tr": "Unutmuşum", "en": "I forgot", "de": "Vergessen" },
-    "recall_disable_link": { "tr": "Bunu kapat", "en": "Turn this off", "de": "Ausschalten" },
-    "report_title": { "tr": "Öğrenme karnesi", "en": "Learning report", "de": "Lernbericht" },
+    "recall_knew": {
+      "tr": "Biliyordum",
+      "en": "I knew it",
+      "de": "Wusste ich"
+    },
+    "recall_forgot": {
+      "tr": "Unutmuşum",
+      "en": "I forgot",
+      "de": "Vergessen"
+    },
+    "recall_disable_link": {
+      "tr": "Bunu kapat",
+      "en": "Turn this off",
+      "de": "Ausschalten"
+    },
+    "report_title": {
+      "tr": "Öğrenme karnesi",
+      "en": "Learning report",
+      "de": "Lernbericht"
+    },
     "report_not_enough": {
       "tr": "Henüz yeterli cevap yok ({count}/{min})",
       "en": "Not enough answers yet ({count}/{min})",
@@ -333,10 +752,26 @@
       "en": "Study these",
       "de": "Diese üben"
     },
-    "missing_title": { "tr": "Çıkmayanlar", "en": "Not found", "de": "Nicht gefunden" },
-    "missing_fill_all": { "tr": "Hepsini tamamla", "en": "Fill all", "de": "Alle ergänzen" },
-    "missing_copy_list": { "tr": "Listeyi kopyala", "en": "Copy list", "de": "Liste kopieren" },
-    "missing_copied": { "tr": "Liste kopyalandı", "en": "List copied", "de": "Liste kopiert" },
+    "missing_title": {
+      "tr": "Çıkmayanlar",
+      "en": "Not found",
+      "de": "Nicht gefunden"
+    },
+    "missing_fill_all": {
+      "tr": "Hepsini tamamla",
+      "en": "Fill all",
+      "de": "Alle ergänzen"
+    },
+    "missing_copy_list": {
+      "tr": "Listeyi kopyala",
+      "en": "Copy list",
+      "de": "Liste kopieren"
+    },
+    "missing_copied": {
+      "tr": "Liste kopyalandı",
+      "en": "List copied",
+      "de": "Liste kopiert"
+    },
     "popup_write_meaning": {
       "tr": "Anlamını yaz",
       "en": "Write meaning",
@@ -437,8 +872,16 @@
       "en": "This pack is not prepared or endorsed by ÖSYM.",
       "de": "Dieses Paket wurde weder von ÖSYM erstellt noch genehmigt."
     },
-    "packs_install": { "tr": "İndir", "en": "Download", "de": "Laden" },
-    "packs_update": { "tr": "Güncelle", "en": "Update", "de": "Aktualisieren" },
+    "packs_install": {
+      "tr": "İndir",
+      "en": "Download",
+      "de": "Laden"
+    },
+    "packs_update": {
+      "tr": "Güncelle",
+      "en": "Update",
+      "de": "Aktualisieren"
+    },
     "packs_loading_catalog": {
       "tr": "Paket listesi yükleniyor…",
       "en": "Loading pack catalog…",
@@ -790,9 +1233,9 @@
       "de": "Cloud-Daten löschen"
     },
     "sync_delete_cloud_confirm": {
-      "tr": "Google Drive'daki tüm VocaBolt eşitleme dosyaları silinecek. Bu cihazdaki kelimelerin etkilenmez.",
-      "en": "All VocaBolt sync files in Google Drive will be deleted. Words on this device will not be affected.",
-      "de": "Alle VocaBolt-Synchronisierungsdateien in Google Drive werden gelöscht. Wörter auf diesem Gerät bleiben erhalten."
+      "tr": "Google Drive'daki tüm Boltfolio eşitleme dosyaları silinecek. Bu cihazdaki kelimelerin etkilenmez.",
+      "en": "All Boltfolio sync files in Google Drive will be deleted. Words on this device will not be affected.",
+      "de": "Alle Boltfolio-Synchronisierungsdateien in Google Drive werden gelöscht. Wörter auf diesem Gerät bleiben erhalten."
     },
     "sync_clock_skew": {
       "tr": "Cihazının saati sunucu saatinden 5 dakikadan fazla sapıyor. Eşitleme durduruldu; saatini düzeltip tekrar dene.",
@@ -800,9 +1243,9 @@
       "de": "Die Geräteuhr weicht um mehr als 5 Minuten von der Serverzeit ab. Synchronisierung gestoppt."
     },
     "sync_update_required": {
-      "tr": "Bulutta daha yeni bir VocaBolt sürümüyle oluşturulmuş dosya var. Veri kaybını önlemek için uygulamayı güncelle.",
-      "en": "A cloud file was created by a newer VocaBolt version. Update the app to avoid data loss.",
-      "de": "Eine Cloud-Datei wurde mit einer neueren VocaBolt-Version erstellt. Bitte die App aktualisieren."
+      "tr": "Bulutta daha yeni bir Boltfolio sürümüyle oluşturulmuş dosya var. Veri kaybını önlemek için uygulamayı güncelle.",
+      "en": "A cloud file was created by a newer Boltfolio version. Update the app to avoid data loss.",
+      "de": "Eine Cloud-Datei wurde mit einer neueren Boltfolio-Version erstellt. Bitte die App aktualisieren."
     },
     "sync_first_title": {
       "tr": "İlk eşitleme özeti",
@@ -1003,28 +1446,124 @@
       "tr": "Yanlışları deftere ekle",
       "en": "Add wrong words to notebook",
       "de": "Falsche Wörter ins Heft"
+    },
+    "duel_source_dict": {
+      "tr": "Sözlükten rastgele",
+      "en": "Random from dictionary",
+      "de": "Zufällig aus Wörterbuch"
+    },
+    "duel_diff_easy": {
+      "tr": "Kolay",
+      "en": "Easy",
+      "de": "Leicht"
+    },
+    "duel_diff_medium": {
+      "tr": "Orta",
+      "en": "Medium",
+      "de": "Mittel"
+    },
+    "duel_diff_hard": {
+      "tr": "Zor",
+      "en": "Hard",
+      "de": "Schwer"
+    },
+    "duel_diff_mixed": {
+      "tr": "Karışık",
+      "en": "Mixed",
+      "de": "Gemischt"
+    },
+    "duel_winner_banner": {
+      "tr": "{name} kazandı!",
+      "en": "{name} wins!",
+      "de": "{name} gewinnt!"
+    },
+    "packs_study_daily": {
+      "tr": "Günlük çalışmaya başla",
+      "en": "Start daily study",
+      "de": "Tägliches Lernen starten"
+    },
+    "packs_study_all": {
+      "tr": "Tüm paketi çalış",
+      "en": "Study full pack",
+      "de": "Ganzes Paket lernen"
+    },
+    "packs_qr_share": {
+      "tr": "QR ile paylaş",
+      "en": "Share via QR",
+      "de": "Per QR teilen"
+    },
+    "packs_qr_import_hint": {
+      "tr": "Bir paketin içindeki \"QR ile paylaş\" düğmesiyle QR üret. Karşı cihaz \"QR ile paket ekle\" ile okutur (parça sırası fark etmez).",
+      "en": "Open any pack and tap \"Share via QR\" to generate QR codes. Scan them with \"Import via QR\" in any order.",
+      "de": "Öffne ein Paket und tippe auf \"Per QR teilen\". Scanne die Codes in beliebiger Reihenfolge unter \"Per QR importieren\"."
+    },
+    "settings_browser_bridge": {
+      "tr": "Tarayıcı eklentisi köprüsü",
+      "en": "Browser extension bridge",
+      "de": "Browser-Erweiterungsbrücke"
+    },
+    "settings_browser_bridge_desc": {
+      "tr": "Chrome/Edge eklentisinin yalnızca bu bilgisayarda (127.0.0.1:47831) çevrimdışı sözlüğe ve deftere bağlanmasına izin verir.",
+      "en": "Lets the Chrome/Edge extension connect locally (127.0.0.1:47831) to your offline dictionary and notebook.",
+      "de": "Erlaubt der Chrome/Edge-Erweiterung lokalen Zugriff (127.0.0.1:47831) auf Wörterbuch und Heft."
     }
   },
   "plurals": {
     "words_count": {
-      "tr": { "one": "{count} kelime", "other": "{count} kelime" },
-      "en": { "one": "{count} word", "other": "{count} words" },
-      "de": { "one": "{count} Wort", "other": "{count} Wörter" }
+      "tr": {
+        "one": "{count} kelime",
+        "other": "{count} kelime"
+      },
+      "en": {
+        "one": "{count} word",
+        "other": "{count} words"
+      },
+      "de": {
+        "one": "{count} Wort",
+        "other": "{count} Wörter"
+      }
     },
     "packs_count": {
-      "tr": { "one": "{count} paket", "other": "{count} paket" },
-      "en": { "one": "{count} pack", "other": "{count} packs" },
-      "de": { "one": "{count} Paket", "other": "{count} Pakete" }
+      "tr": {
+        "one": "{count} paket",
+        "other": "{count} paket"
+      },
+      "en": {
+        "one": "{count} pack",
+        "other": "{count} packs"
+      },
+      "de": {
+        "one": "{count} Paket",
+        "other": "{count} Pakete"
+      }
     },
     "selected_count": {
-      "tr": { "one": "{count} seçili", "other": "{count} seçili" },
-      "en": { "one": "{count} selected", "other": "{count} selected" },
-      "de": { "one": "{count} ausgewählt", "other": "{count} ausgewählt" }
+      "tr": {
+        "one": "{count} seçili",
+        "other": "{count} seçili"
+      },
+      "en": {
+        "one": "{count} selected",
+        "other": "{count} selected"
+      },
+      "de": {
+        "one": "{count} ausgewählt",
+        "other": "{count} ausgewählt"
+      }
     },
     "ready_count": {
-      "tr": { "one": "{count} hazır", "other": "{count} hazır" },
-      "en": { "one": "{count} ready", "other": "{count} ready" },
-      "de": { "one": "{count} bereit", "other": "{count} bereit" }
+      "tr": {
+        "one": "{count} hazır",
+        "other": "{count} hazır"
+      },
+      "en": {
+        "one": "{count} ready",
+        "other": "{count} ready"
+      },
+      "de": {
+        "one": "{count} bereit",
+        "other": "{count} bereit"
+      }
     }
   }
 }

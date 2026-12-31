@@ -1,6 +1,7 @@
 package com.vocabolt.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,7 +45,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -194,27 +199,61 @@ private fun TodayDashboard(
                         color = c.text
                     )
                 }
-                if (stats.streak > 0 || stats.freezesLeft > 0) {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(c.accent.copy(alpha = 0.16f))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            VbIcons.LocalFireDepartment,
-                            contentDescription = null,
-                            tint = c.accentText,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = if (stats.freezesLeft > 0) "${stats.streak} · ❄${stats.freezesLeft}" else "${stats.streak}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = c.accentText,
-                            maxLines = 1
-                        )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (statusCounts.total > 0) {
+                        val totalF = statusCounts.total.toFloat().coerceAtLeast(1f)
+                        val learnedSweep = (statusCounts.learned / totalF) * 360f
+                        val learningSweep = (statusCounts.learning / totalF) * 360f
+                        val queuedSweep = (statusCounts.queued / totalF) * 360f
+                        val pct = ((statusCounts.learned * 100) / statusCounts.total).coerceIn(0, 100)
+                        Box(modifier = Modifier.size(54.dp), contentAlignment = Alignment.Center) {
+                            Canvas(modifier = Modifier.size(54.dp)) {
+                                val strokeW = 5.5.dp.toPx()
+                                val arcSize = Size(size.width - strokeW, size.height - strokeW)
+                                val topLeft = Offset(strokeW / 2f, strokeW / 2f)
+                                val style = Stroke(width = strokeW, cap = StrokeCap.Butt)
+                                drawArc(color = c.line.copy(alpha = 0.45f), startAngle = 0f, sweepAngle = 360f, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                                var start = -90f
+                                if (learnedSweep > 0f) {
+                                    drawArc(color = c.ok, startAngle = start, sweepAngle = learnedSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                                    start += learnedSweep
+                                }
+                                if (learningSweep > 0f) {
+                                    drawArc(color = c.accent, startAngle = start, sweepAngle = learningSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                                    start += learningSweep
+                                }
+                                if (queuedSweep > 0f) {
+                                    drawArc(color = c.dim.copy(alpha = 0.55f), startAngle = start, sweepAngle = queuedSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                                }
+                            }
+                            Text("%$pct", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = c.text)
+                        }
+                    }
+                    if (stats.streak > 0 || stats.freezesLeft > 0) {
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(c.accent.copy(alpha = 0.16f))
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                VbIcons.LocalFireDepartment,
+                                contentDescription = null,
+                                tint = c.accentText,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = if (stats.freezesLeft > 0) "${stats.streak} · ❄${stats.freezesLeft}" else "${stats.streak}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = c.accentText,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }

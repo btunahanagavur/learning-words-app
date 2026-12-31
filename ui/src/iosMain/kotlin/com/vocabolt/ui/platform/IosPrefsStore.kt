@@ -128,7 +128,7 @@ class IosPrefsStore(
             dailyNewLimit = defaults.integerForKey(KEY_DAILY_NEW).toInt().coerceIn(0, 50),
             typingQuestions = if (hasTyping) defaults.boolForKey(KEY_TYPING) else true,
             packRoundSize = (if (hasPackRound) defaults.integerForKey(KEY_PACK_ROUND).toInt() else 10)
-                .let { if (it == 0 || it == 10 || it == 20) it else 10 },
+                .let { if (it == 0 || it == 10 || it == 20 || it == 30) it else 10 },
             reminderEnabled = defaults.boolForKey(KEY_REMINDER_ENABLED),
             reminderHour = (if (hasRemHour) defaults.integerForKey(KEY_REMINDER_HOUR).toInt() else 20).coerceIn(0, 23),
             lastAutoBackupAt = defaults.doubleForKey(KEY_LAST_BACKUP).toLong(),
@@ -266,7 +266,7 @@ class IosPrefsStore(
     }
 
     fun setPackRoundSize(size: Int) {
-        val v = if (size == 0 || size == 10 || size == 20) size else 10
+        val v = if (size == 0 || size == 10 || size == 20 || size == 30) size else 10
         defaults.setInteger(v.toLong(), forKey = KEY_PACK_ROUND)
         _settings.update { it.copy(packRoundSize = v) }
     }

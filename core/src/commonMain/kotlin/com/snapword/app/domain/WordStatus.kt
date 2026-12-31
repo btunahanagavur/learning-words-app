@@ -31,12 +31,14 @@ fun WordEntry.status(now: Long = nowMillis()): WordStatus = when {
 fun WordEntry.requeued(now: Long = nowMillis()): WordEntry {
     if (status(now) == WordStatus.QUEUED) return this
     val fresh = lastReviewedAt == 0L
+    val clampedInterval = if (fresh) 0 else (srsInterval / 2).coerceIn(1, Srs.LEARNED_THRESHOLD_DAYS / 3)
     return copy(
         suspended = false,
         learned = false,
         dueAt = now,
-        srsInterval = if (fresh) 0 else (srsInterval / 2).coerceIn(1, Srs.LEARNED_THRESHOLD_DAYS / 3),
+        srsInterval = clampedInterval,
         srsReps = if (fresh) 0 else (srsReps - 1).coerceAtLeast(1),
+        lastReviewedAt = if (fresh) 0L else now - clampedInterval * Srs.DAY_MS,
         updatedAt = now
     )
 }

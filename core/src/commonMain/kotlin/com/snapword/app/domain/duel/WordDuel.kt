@@ -35,6 +35,13 @@ data class DuelResult(
 
 enum class DuelOutcome { WIN, LOSS, DRAW }
 
+enum class DuelDifficulty(val label: String) {
+    EASY("Kolay"),
+    MEDIUM("Orta"),
+    HARD("Zor"),
+    MIXED("Karışık")
+}
+
 data class DuelComparison(
     val duelId: String,
     val myResult: DuelResult,

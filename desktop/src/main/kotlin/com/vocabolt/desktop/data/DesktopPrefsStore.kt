@@ -60,7 +60,8 @@ private data class DesktopPrefsDto(
     val aiProxyUrl: String = "",
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
-    val lastReminderDate: String = ""
+    val lastReminderDate: String = "",
+    val browserBridgeEnabled: Boolean = false
 )
 
 data class DesktopSettings(
@@ -110,7 +111,8 @@ data class DesktopSettings(
     val aiProxyUrl: String = "",
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
-    val lastReminderDate: String = ""
+    val lastReminderDate: String = "",
+    val browserBridgeEnabled: Boolean = false
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -178,7 +180,7 @@ class DesktopPrefsStore(
             writeHotkeySpec = parsedWriteHotkey,
             launchOnStartup = dto.launchOnStartup,
             trayNoticeShown = dto.trayNoticeShown,
-            packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20) dto.packRoundSize else 10,
+            packRoundSize = if (dto.packRoundSize == 0 || dto.packRoundSize == 10 || dto.packRoundSize == 20 || dto.packRoundSize == 30) dto.packRoundSize else 10,
             appLanguage = com.snapword.app.domain.AppLanguage.fromCode(dto.appLanguage),
             recallGateEnabled = dto.recallGateEnabled,
             recallGateIntroSeen = dto.recallGateIntroSeen,
@@ -201,7 +203,8 @@ class DesktopPrefsStore(
             aiProxyUrl = dto.aiProxyUrl.trim(),
             reminderEnabled = dto.reminderEnabled,
             reminderHour = dto.reminderHour.coerceIn(0, 23),
-            lastReminderDate = dto.lastReminderDate
+            lastReminderDate = dto.lastReminderDate,
+            browserBridgeEnabled = dto.browserBridgeEnabled
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -263,7 +266,8 @@ class DesktopPrefsStore(
             aiProxyUrl = s.aiProxyUrl.trim(),
             reminderEnabled = s.reminderEnabled,
             reminderHour = s.reminderHour.coerceIn(0, 23),
-            lastReminderDate = s.lastReminderDate
+            lastReminderDate = s.lastReminderDate,
+            browserBridgeEnabled = s.browserBridgeEnabled
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -335,7 +339,10 @@ class DesktopPrefsStore(
     fun setLaunchOnStartup(v: Boolean) = updateAndPersist { it.copy(launchOnStartup = v) }
     fun setTrayNoticeShown(v: Boolean) = updateAndPersist { it.copy(trayNoticeShown = v) }
     fun setPackRoundSize(size: Int) = updateAndPersist {
-        it.copy(packRoundSize = if (size == 0 || size == 10 || size == 20) size else 10)
+        it.copy(packRoundSize = if (size == 0 || size == 10 || size == 20 || size == 30) size else 10)
+    }
+    fun setBrowserBridgeEnabled(enabled: Boolean) = updateAndPersist {
+        it.copy(browserBridgeEnabled = enabled)
     }
     fun setAppLanguage(language: com.snapword.app.domain.AppLanguage) = updateAndPersist {
         it.copy(appLanguage = language)

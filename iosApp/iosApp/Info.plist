@@ -5,12 +5,12 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>VocaBolt</string>
+	<string>Boltfolio</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>VocaBolt File</string>
+			<string>Boltfolio File</string>
 			<key>LSHandlerRank</key>
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
@@ -45,7 +45,7 @@
 	<key>CFBundleVersion</key>
 	<string>4</string>
 	<key>NSCameraUsageDescription</key>
-	<string>VocaBolt sınıf kelime paketlerini ve öğrenci sonuç QR kodlarını taramak için kamerayı kullanır.</string>
+	<string>Boltfolio sınıf kelime paketlerini ve öğrenci sonuç QR kodlarını taramak için kamerayı kullanır.</string>
 	<key>VocaBoltGoogleClientId</key>
 	<string></string>
 	<key>VocaBoltAiProxyUrl</key>
@@ -80,7 +80,7 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>VocaBolt Notebook or Pack</string>
+			<string>Boltfolio Notebook or Pack</string>
 			<key>UTTypeIdentifier</key>
 			<string>com.vocabolt.backup</string>
 			<key>UTTypeTagSpecification</key>

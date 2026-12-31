@@ -1,6 +1,6 @@
 # iOS Durum & Bekleyen Yerel Ekstralar
 
-- **Durum:** iOS **v1.2.0** (`com.vocabolt.ios`, build `3`) `parity-v1.2` dalında tamamlandı.
+- **Durum:** iOS **v1.3.0** (`com.vocabolt.ios`, build `4`, Aşama 1–10 kod eşitliği; iOS yayını geliştirme süresince duraklatıldı, son IPA: `ios-v1.2.0`).
 - **Hedef CI:** GitHub Actions `ios.yml` (`macos-15`, `mode=full`: `:core:iosSimulatorArm64Test`, `:ui:iosSimulatorArm64Test` (`IosParityTest` dahil), `:ui:unpackIosDictionary`, `:ui:linkReleaseFrameworkIosArm64`, `xcodebuild archive` `VocaBolt.ipa`, simülatör `VOCABOLT_IOS_BOOT` ve ekran görüntüsü).
 - **Korunan Kurallar:**
   - `com.vocabolt.ios`, statik `VocaBoltUi.framework`, Room v5 `IosDatabase`, gitignored `iosApp/iosApp/Resources/snapword_dict.db`.

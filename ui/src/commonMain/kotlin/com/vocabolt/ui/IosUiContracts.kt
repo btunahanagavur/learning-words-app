@@ -261,6 +261,7 @@ interface VocaIosHost {
     // Stage 10 helpers (code-only parity)
     suspend fun speakAndWait(text: String, turkish: Boolean = false)
     suspend fun lookupTrapHint(word: String): String?
+    suspend fun randomDuelWords(difficulty: com.snapword.app.domain.duel.DuelDifficulty, limit: Int = 40): List<Pair<String, String>>
     suspend fun getPackWordsOnce(packId: Long): List<PackWord>
     suspend fun getAllWordsOnce(): List<WordEntry>
     fun saveExamWrongWordsToNotebook(words: List<com.snapword.app.domain.study.PackExamQuestion>)

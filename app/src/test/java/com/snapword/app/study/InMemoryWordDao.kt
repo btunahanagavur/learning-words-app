@@ -93,28 +93,53 @@ class InMemoryWordDao(words: List<WordEntity>) : WordDao {
 
     override fun observeAllWords(): Flow<List<WordEntity>> = flowOf(words.values.toList())
     override fun observeById(id: Long): Flow<WordEntity?> = flowOf(words[id])
-    override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntity>> = TODO()
-    override fun observeTotalCount(): Flow<Int> = TODO()
-    override fun observeLearnedCount(): Flow<Int> = TODO()
-    override fun observeDueCount(now: Long): Flow<Int> = TODO()
-    override fun observeMostLooked(): Flow<List<WordEntity>> = TODO()
-    override fun observeHardest(): Flow<List<WordEntity>> = TODO()
-    override fun observeNonEmptyTags(): Flow<List<String>> = TODO()
-    override fun observeDailyReviewStats(): Flow<List<DailyReviewStatRow>> = TODO()
-    override fun observeWordCreationDays(): Flow<List<String>> = TODO()
-    override suspend fun findByWordLower(wordLower: String): WordEntity? = TODO()
-    override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> = TODO()
-    override suspend fun requeueFailed() = TODO()
-    override suspend fun getDueWordsOnce(now: Long): List<WordEntity> = TODO()
-    override suspend fun getDueCountOnce(now: Long): Int = TODO()
-    override suspend fun getRandomWordExcluding(excludeId: Long): WordEntity? = TODO()
-    override suspend fun getAnyRandomWord(): WordEntity? = TODO()
-    override suspend fun insertWord(entity: WordEntity): Long = TODO()
-    override suspend fun upsertRestore(entity: WordEntity): Long = TODO()
+    override fun observeFtsSearch(ftsQuery: String): Flow<List<WordEntity>> {
+        val q = ftsQuery.trim().trimEnd('*').lowercase()
+        return flowOf(words.values.filter { q.isEmpty() || it.word.lowercase().contains(q) || it.turkish.lowercase().contains(q) })
+    }
+    override fun observeTotalCount(): Flow<Int> = flowOf(words.size)
+    override fun observeLearnedCount(): Flow<Int> = flowOf(words.values.count { it.learned })
+    override fun observeDueCount(now: Long): Flow<Int> = flowOf(due(now).size)
+    override fun observeMostLooked(): Flow<List<WordEntity>> = flowOf(words.values.sortedByDescending { it.lookupCount })
+    override fun observeHardest(): Flow<List<WordEntity>> = flowOf(words.values.sortedByDescending { it.wrongCount })
+    override fun observeNonEmptyTags(): Flow<List<String>> = flowOf(words.values.map { it.tags }.filter { it.isNotBlank() }.distinct())
+    override fun observeDailyReviewStats(): Flow<List<DailyReviewStatRow>> = flowOf(emptyList())
+    override fun observeWordCreationDays(): Flow<List<String>> = flowOf(emptyList())
+    override suspend fun findByWordLower(wordLower: String): WordEntity? =
+        words.values.firstOrNull { it.wordLower == wordLower }
+    override suspend fun getPendingWordIds(before: Long, limit: Int): List<Long> =
+        words.values.filter { it.enrichState == com.snapword.app.domain.WordEntry.ENRICH_PENDING && it.updatedAt < before }.take(limit).map { it.id }
+    override suspend fun requeueFailed() {
+        words.entries.forEach { (id, w) ->
+            if (w.enrichState == com.snapword.app.domain.WordEntry.ENRICH_FAILED) {
+                words[id] = w.copy(enrichState = com.snapword.app.domain.WordEntry.ENRICH_PENDING)
+            }
+        }
+    }
+    override suspend fun getDueWordsOnce(now: Long): List<WordEntity> = due(now)
+    override suspend fun getDueCountOnce(now: Long): Int = due(now).size
+    override suspend fun getRandomWordExcluding(excludeId: Long): WordEntity? =
+        words.values.firstOrNull { it.id != excludeId }
+    override suspend fun getAnyRandomWord(): WordEntity? = words.values.firstOrNull()
+    override suspend fun insertWord(entity: WordEntity): Long {
+        val nextId = if (entity.id > 0L) entity.id else (words.keys.maxOrNull() ?: 0L) + 1L
+        words[nextId] = entity.copy(id = nextId)
+        return nextId
+    }
+    override suspend fun upsertRestore(entity: WordEntity): Long = insertWord(entity)
     override suspend fun getAllReviewsOnce(): List<ReviewLogEntity> = reviews.toList()
-    override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int = TODO()
-    override suspend fun incrementCorrect(wordId: Long) = TODO()
-    override suspend fun incrementWrong(wordId: Long) = TODO()
-    override suspend fun decrementCorrect(wordId: Long) = TODO()
-    override suspend fun decrementWrong(wordId: Long) = TODO()
+    override suspend fun countMatchingReview(wordId: Long, reviewedAt: Long, kind: String): Int =
+        reviews.count { it.wordId == wordId && it.reviewedAt == reviewedAt && it.kind == kind }
+    override suspend fun incrementCorrect(wordId: Long) {
+        words[wordId]?.let { words[wordId] = it.copy(correctCount = it.correctCount + 1) }
+    }
+    override suspend fun incrementWrong(wordId: Long) {
+        words[wordId]?.let { words[wordId] = it.copy(wrongCount = it.wrongCount + 1) }
+    }
+    override suspend fun decrementCorrect(wordId: Long) {
+        words[wordId]?.let { words[wordId] = it.copy(correctCount = (it.correctCount - 1).coerceAtLeast(0)) }
+    }
+    override suspend fun decrementWrong(wordId: Long) {
+        words[wordId]?.let { words[wordId] = it.copy(wrongCount = (it.wrongCount - 1).coerceAtLeast(0)) }
+    }
 }

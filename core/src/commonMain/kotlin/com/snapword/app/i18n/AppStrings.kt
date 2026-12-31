@@ -304,6 +304,18 @@ interface AppStrings {
     val packExamStart: String
     val packExamFinish: String
     val packExamAddWrongs: String
+    val duelSourceDict: String
+    val duelDiffEasy: String
+    val duelDiffMedium: String
+    val duelDiffHard: String
+    val duelDiffMixed: String
+    val duelWinnerBanner: String
+    val packsStudyDaily: String
+    val packsStudyAll: String
+    val packsQrShare: String
+    val packsQrImportHint: String
+    val settingsBrowserBridge: String
+    val settingsBrowserBridgeDesc: String
     val wordsCount: PluralText
     val packsCount: PluralText
     val selectedCount: PluralText
@@ -456,11 +468,11 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val msgTimeout: String = "Sunucu zamanında yanıt vermedi."
     override val msgRateLimited: String = "Ücretsiz çeviri sunucusu geçici olarak beklemede."
     override val msgMissingApiKey: String = "Gemini API anahtarı ayarlanmamış. Ayarlar'dan ücretsiz anahtarını gir."
-    override val msgNewerFileVersion: String = "Bu dosya daha yeni bir VocaBolt ile oluşturulmuş."
-    override val msgInvalidBackup: String = "Geçersiz VocaBolt dosyası."
+    override val msgNewerFileVersion: String = "Bu dosya daha yeni bir Boltfolio ile oluşturulmuş."
+    override val msgInvalidBackup: String = "Geçersiz Boltfolio dosyası."
     override val msgSessionSaveError: String = "Oturum kaydedilemedi. Tekrar dene."
     override val msgUnknownError: String = "Beklenmeyen bir hata oluştu."
-    override val trayOpen: String = "VocaBolt'u aç"
+    override val trayOpen: String = "Boltfolio'yu aç"
     override val trayLookup: String = "Hızlı çeviri"
     override val trayExit: String = "Çıkış"
     override val consentOnlineTitle: String = "Çevrimiçi arama izni"
@@ -497,7 +509,7 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val actionRefresh: String = "Yenile"
     override val popupChooseMeaning: String = "Hangi karşılığı arıyorsun?"
     override val popupTranslating: String = "Çevriliyor…"
-    override val popupTitle: String = "VocaBolt Hızlı Çeviri"
+    override val popupTitle: String = "Boltfolio Hızlı Çeviri"
     override val settingsRecallGate: String = "Bilinen kelimede önce sor"
     override val settingsRecallGateSub: String = "Defterindeki bir kelimeye tekrar bakarken anlamını göstermeden önce hatırla"
     override val recallPromptDays: String = "Bu kelimeye {days} gün önce bakmıştın. Anlamı neydi?"
@@ -609,9 +621,9 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val syncDevicesTitle: String = "Bağlı cihazlar"
     override val syncDevicesEmpty: String = "Bulutta henüz cihaz dosyası yok."
     override val syncDeleteCloud: String = "Buluttaki veriyi sil"
-    override val syncDeleteCloudConfirm: String = "Google Drive'daki tüm VocaBolt eşitleme dosyaları silinecek. Bu cihazdaki kelimelerin etkilenmez."
+    override val syncDeleteCloudConfirm: String = "Google Drive'daki tüm Boltfolio eşitleme dosyaları silinecek. Bu cihazdaki kelimelerin etkilenmez."
     override val syncClockSkew: String = "Cihazının saati sunucu saatinden 5 dakikadan fazla sapıyor. Eşitleme durduruldu; saatini düzeltip tekrar dene."
-    override val syncUpdateRequired: String = "Bulutta daha yeni bir VocaBolt sürümüyle oluşturulmuş dosya var. Veri kaybını önlemek için uygulamayı güncelle."
+    override val syncUpdateRequired: String = "Bulutta daha yeni bir Boltfolio sürümüyle oluşturulmuş dosya var. Veri kaybını önlemek için uygulamayı güncelle."
     override val syncFirstTitle: String = "İlk eşitleme özeti"
     override val syncLargeDeleteTitle: String = "Çok sayıda kelime silinecek"
     override val syncOauthNotConfigured: String = "Masaüstü Google Drive istemci kimliği yapılandırılmamış (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID)."
@@ -652,6 +664,18 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val packExamStart: String = "Sınav yap"
     override val packExamFinish: String = "Sınavı bitir"
     override val packExamAddWrongs: String = "Yanlışları deftere ekle"
+    override val duelSourceDict: String = "Sözlükten rastgele"
+    override val duelDiffEasy: String = "Kolay"
+    override val duelDiffMedium: String = "Orta"
+    override val duelDiffHard: String = "Zor"
+    override val duelDiffMixed: String = "Karışık"
+    override val duelWinnerBanner: String = "{name} kazandı!"
+    override val packsStudyDaily: String = "Günlük çalışmaya başla"
+    override val packsStudyAll: String = "Tüm paketi çalış"
+    override val packsQrShare: String = "QR ile paylaş"
+    override val packsQrImportHint: String = "Bir paketin içindeki \"QR ile paylaş\" düğmesiyle QR üret. Karşı cihaz \"QR ile paket ekle\" ile okutur (parça sırası fark etmez)."
+    override val settingsBrowserBridge: String = "Tarayıcı eklentisi köprüsü"
+    override val settingsBrowserBridgeDesc: String = "Chrome/Edge eklentisinin yalnızca bu bilgisayarda (127.0.0.1:47831) çevrimdışı sözlüğe ve deftere bağlanmasına izin verir."
     override val wordsCount: PluralText = PluralText(one = "{count} kelime", other = "{count} kelime")
     override val packsCount: PluralText = PluralText(one = "{count} paket", other = "{count} paket")
     override val selectedCount: PluralText = PluralText(one = "{count} seçili", other = "{count} seçili")
@@ -739,11 +763,11 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val msgTimeout: String = "Server timed out."
     override val msgRateLimited: String = "Free translation server is temporarily cooling down."
     override val msgMissingApiKey: String = "Gemini API key is not set. Add your free key in Settings."
-    override val msgNewerFileVersion: String = "This file was created with a newer version of VocaBolt."
-    override val msgInvalidBackup: String = "Invalid VocaBolt file."
+    override val msgNewerFileVersion: String = "This file was created with a newer version of Boltfolio."
+    override val msgInvalidBackup: String = "Invalid Boltfolio file."
     override val msgSessionSaveError: String = "Could not save session. Please try again."
     override val msgUnknownError: String = "An unexpected error occurred."
-    override val trayOpen: String = "Open VocaBolt"
+    override val trayOpen: String = "Open Boltfolio"
     override val trayLookup: String = "Quick lookup"
     override val trayExit: String = "Quit"
     override val consentOnlineTitle: String = "Online lookup permission"
@@ -780,7 +804,7 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val actionRefresh: String = "Refresh"
     override val popupChooseMeaning: String = "Which meaning are you looking for?"
     override val popupTranslating: String = "Translating…"
-    override val popupTitle: String = "VocaBolt Quick Lookup"
+    override val popupTitle: String = "Boltfolio Quick Lookup"
     override val settingsRecallGate: String = "Quiz saved words first"
     override val settingsRecallGateSub: String = "Recall the meaning before revealing when looking up a saved word again"
     override val recallPromptDays: String = "You looked up this word {days} days ago. What did it mean?"
@@ -892,9 +916,9 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val syncDevicesTitle: String = "Connected devices"
     override val syncDevicesEmpty: String = "No device files in cloud yet."
     override val syncDeleteCloud: String = "Delete cloud data"
-    override val syncDeleteCloudConfirm: String = "All VocaBolt sync files in Google Drive will be deleted. Words on this device will not be affected."
+    override val syncDeleteCloudConfirm: String = "All Boltfolio sync files in Google Drive will be deleted. Words on this device will not be affected."
     override val syncClockSkew: String = "Device clock differs from server time by more than 5 minutes. Sync stopped; fix your clock and try again."
-    override val syncUpdateRequired: String = "A cloud file was created by a newer VocaBolt version. Update the app to avoid data loss."
+    override val syncUpdateRequired: String = "A cloud file was created by a newer Boltfolio version. Update the app to avoid data loss."
     override val syncFirstTitle: String = "First sync summary"
     override val syncLargeDeleteTitle: String = "Many words will be deleted"
     override val syncOauthNotConfigured: String = "Desktop Google Drive client ID is not configured (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID)."
@@ -935,6 +959,18 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val packExamStart: String = "Take exam"
     override val packExamFinish: String = "Finish exam"
     override val packExamAddWrongs: String = "Add wrong words to notebook"
+    override val duelSourceDict: String = "Random from dictionary"
+    override val duelDiffEasy: String = "Easy"
+    override val duelDiffMedium: String = "Medium"
+    override val duelDiffHard: String = "Hard"
+    override val duelDiffMixed: String = "Mixed"
+    override val duelWinnerBanner: String = "{name} wins!"
+    override val packsStudyDaily: String = "Start daily study"
+    override val packsStudyAll: String = "Study full pack"
+    override val packsQrShare: String = "Share via QR"
+    override val packsQrImportHint: String = "Open any pack and tap \"Share via QR\" to generate QR codes. Scan them with \"Import via QR\" in any order."
+    override val settingsBrowserBridge: String = "Browser extension bridge"
+    override val settingsBrowserBridgeDesc: String = "Lets the Chrome/Edge extension connect locally (127.0.0.1:47831) to your offline dictionary and notebook."
     override val wordsCount: PluralText = PluralText(one = "{count} word", other = "{count} words")
     override val packsCount: PluralText = PluralText(one = "{count} pack", other = "{count} packs")
     override val selectedCount: PluralText = PluralText(one = "{count} selected", other = "{count} selected")
@@ -1022,11 +1058,11 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val msgTimeout: String = "Zeitüberschreitung beim Server."
     override val msgRateLimited: String = "Gratis-Übersetzer pausiert vorübergehend."
     override val msgMissingApiKey: String = "Gemini-API-Schlüssel fehlt. In Einstellungen hinzufügen."
-    override val msgNewerFileVersion: String = "Diese Datei wurde mit einer neueren VocaBolt-Version erstellt."
-    override val msgInvalidBackup: String = "Ungültige VocaBolt-Datei."
+    override val msgNewerFileVersion: String = "Diese Datei wurde mit einer neueren Boltfolio-Version erstellt."
+    override val msgInvalidBackup: String = "Ungültige Boltfolio-Datei."
     override val msgSessionSaveError: String = "Sitzung konnte nicht gespeichert werden."
     override val msgUnknownError: String = "Ein unerwarteter Fehler ist aufgetreten."
-    override val trayOpen: String = "VocaBolt öffnen"
+    override val trayOpen: String = "Boltfolio öffnen"
     override val trayLookup: String = "Schnellsuche"
     override val trayExit: String = "Beenden"
     override val consentOnlineTitle: String = "Online-Suche erlauben"
@@ -1063,7 +1099,7 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val actionRefresh: String = "Aktualisieren"
     override val popupChooseMeaning: String = "Welche Bedeutung suchst du?"
     override val popupTranslating: String = "Wird übersetzt…"
-    override val popupTitle: String = "VocaBolt Schnellsuche"
+    override val popupTitle: String = "Boltfolio Schnellsuche"
     override val settingsRecallGate: String = "Gespeicherte Wörter erst abfragen"
     override val settingsRecallGateSub: String = "Erinnere dich vor dem Aufdecken an die Bedeutung gespeicherter Wörter"
     override val recallPromptDays: String = "Du hast dieses Wort vor {days} Tagen nachgeschlagen. Was bedeutet es?"
@@ -1175,9 +1211,9 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val syncDevicesTitle: String = "Verbundene Geräte"
     override val syncDevicesEmpty: String = "Noch keine Gerätedateien in der Cloud."
     override val syncDeleteCloud: String = "Cloud-Daten löschen"
-    override val syncDeleteCloudConfirm: String = "Alle VocaBolt-Synchronisierungsdateien in Google Drive werden gelöscht. Wörter auf diesem Gerät bleiben erhalten."
+    override val syncDeleteCloudConfirm: String = "Alle Boltfolio-Synchronisierungsdateien in Google Drive werden gelöscht. Wörter auf diesem Gerät bleiben erhalten."
     override val syncClockSkew: String = "Die Geräteuhr weicht um mehr als 5 Minuten von der Serverzeit ab. Synchronisierung gestoppt."
-    override val syncUpdateRequired: String = "Eine Cloud-Datei wurde mit einer neueren VocaBolt-Version erstellt. Bitte die App aktualisieren."
+    override val syncUpdateRequired: String = "Eine Cloud-Datei wurde mit einer neueren Boltfolio-Version erstellt. Bitte die App aktualisieren."
     override val syncFirstTitle: String = "Erste Synchronisierung"
     override val syncLargeDeleteTitle: String = "Viele Wörter werden gelöscht"
     override val syncOauthNotConfigured: String = "Desktop-Client-ID für Google Drive ist nicht konfiguriert (VOCABOLT_DESKTOP_OAUTH_CLIENT_ID)."
@@ -1218,6 +1254,18 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val packExamStart: String = "Prüfung starten"
     override val packExamFinish: String = "Prüfung beenden"
     override val packExamAddWrongs: String = "Falsche Wörter ins Heft"
+    override val duelSourceDict: String = "Zufällig aus Wörterbuch"
+    override val duelDiffEasy: String = "Leicht"
+    override val duelDiffMedium: String = "Mittel"
+    override val duelDiffHard: String = "Schwer"
+    override val duelDiffMixed: String = "Gemischt"
+    override val duelWinnerBanner: String = "{name} gewinnt!"
+    override val packsStudyDaily: String = "Tägliches Lernen starten"
+    override val packsStudyAll: String = "Ganzes Paket lernen"
+    override val packsQrShare: String = "Per QR teilen"
+    override val packsQrImportHint: String = "Öffne ein Paket und tippe auf \"Per QR teilen\". Scanne die Codes in beliebiger Reihenfolge unter \"Per QR importieren\"."
+    override val settingsBrowserBridge: String = "Browser-Erweiterungsbrücke"
+    override val settingsBrowserBridgeDesc: String = "Erlaubt der Chrome/Edge-Erweiterung lokalen Zugriff (127.0.0.1:47831) auf Wörterbuch und Heft."
     override val wordsCount: PluralText = PluralText(one = "{count} Wort", other = "{count} Wörter")
     override val packsCount: PluralText = PluralText(one = "{count} Paket", other = "{count} Pakete")
     override val selectedCount: PluralText = PluralText(one = "{count} ausgewählt", other = "{count} ausgewählt")

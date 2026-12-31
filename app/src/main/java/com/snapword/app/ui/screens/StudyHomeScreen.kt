@@ -1,8 +1,10 @@
 package com.snapword.app.ui.screens
 
 import com.snapword.app.ui.components.VbIcons
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,7 +87,7 @@ fun StudyHomeScreen(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "VocaBolt",
+                text = "Boltfolio",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = c.text,
                 modifier = Modifier.weight(1f)
@@ -110,33 +116,71 @@ fun StudyHomeScreen(
 
         Spacer(Modifier.height(4.dp))
 
-        // Hero queued count
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = "${sessionCounts.totalQueued}",
-                style = MaterialTheme.typography.displayLarge,
-                color = c.text
-            )
-            Text(
-                text = "kelime sırada",
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
-                color = c.dim
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = when {
-                    sessionCounts.totalQueued == 0 && statusCounts.total == 0 ->
-                        "Henüz kelime yok. Metin seçip çevirdikçe burada birikir."
-                    sessionCounts.totalQueued == 0 ->
-                        "Sırada kelime yok. Tüm tekrarlar tamamlandı."
-                    sessionCounts.total < sessionCounts.totalQueued ->
-                        "İlk tur ${sessionCounts.total} kelime · yaklaşık ${sessionCounts.minutes} dakika"
-                    else ->
-                        "Yaklaşık ${sessionCounts.minutes} dakika sürer"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.dim
-            )
+        // Hero queued count + compact Mastery Ring
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "${sessionCounts.totalQueued}",
+                    style = MaterialTheme.typography.displayLarge,
+                    color = c.text
+                )
+                Text(
+                    text = "kelime sırada",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
+                    color = c.dim
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = when {
+                        sessionCounts.totalQueued == 0 && statusCounts.total == 0 ->
+                            "Henüz kelime yok. Metin seçip çevirdikçe burada birikir."
+                        sessionCounts.totalQueued == 0 ->
+                            "Sırada kelime yok. Tüm tekrarlar tamamlandı."
+                        sessionCounts.total < sessionCounts.totalQueued ->
+                            "İlk tur ${sessionCounts.total} kelime · yaklaşık ${sessionCounts.minutes} dakika"
+                        else ->
+                            "Yaklaşık ${sessionCounts.minutes} dakika sürer"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.dim
+                )
+            }
+            if (statusCounts.total > 0) {
+                val totalF = statusCounts.total.toFloat().coerceAtLeast(1f)
+                val learnedSweep = (statusCounts.learned / totalF) * 360f
+                val learningSweep = (statusCounts.learning / totalF) * 360f
+                val queuedSweep = (statusCounts.queued / totalF) * 360f
+                val pct = ((statusCounts.learned * 100) / statusCounts.total).coerceIn(0, 100)
+                Box(modifier = Modifier.size(84.dp), contentAlignment = Alignment.Center) {
+                    Canvas(modifier = Modifier.size(84.dp)) {
+                        val strokeW = 8.dp.toPx()
+                        val arcSize = Size(size.width - strokeW, size.height - strokeW)
+                        val topLeft = Offset(strokeW / 2f, strokeW / 2f)
+                        val style = Stroke(width = strokeW, cap = StrokeCap.Butt)
+                        drawArc(color = c.line.copy(alpha = 0.45f), startAngle = 0f, sweepAngle = 360f, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                        var start = -90f
+                        if (learnedSweep > 0f) {
+                            drawArc(color = c.ok, startAngle = start, sweepAngle = learnedSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                            start += learnedSweep
+                        }
+                        if (learningSweep > 0f) {
+                            drawArc(color = c.accent, startAngle = start, sweepAngle = learningSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                            start += learningSweep
+                        }
+                        if (queuedSweep > 0f) {
+                            drawArc(color = c.dim.copy(alpha = 0.55f), startAngle = start, sweepAngle = queuedSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("%$pct", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.text)
+                        Text("hakim", style = MaterialTheme.typography.labelSmall, color = c.dim)
+                    }
+                }
+            }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

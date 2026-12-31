@@ -1,6 +1,15 @@
 package com.snapword.app.ui.screens
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.snapword.app.data.repository.PackRepository
@@ -190,6 +206,11 @@ fun AudioStudyScreen(
             } else 0f
             val remMin = state.remainingSeconds / 60
             val remSec = state.remainingSeconds % 60
+            val isSpeaking = state.phase in setOf(
+                AudioPhase.SPEAKING_WORD,
+                AudioPhase.SPEAKING_MEANING,
+                AudioPhase.SPEAKING_EXAMPLE
+            )
             val phaseLabel = when (state.phase) {
                 AudioPhase.SPEAKING_WORD -> "İngilizce okunuyor"
                 AudioPhase.THINKING -> "Düşün… ${state.thinkCountdownSec} sn"
@@ -217,20 +238,43 @@ fun AudioStudyScreen(
                     trackColor = c.raised
                 )
                 Spacer(Modifier.height(18.dp))
-                if (card != null) {
-                    Text(card.word, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), color = c.text)
-                    if (card.phonetic.isNotBlank()) {
-                        Text(card.phonetic, style = MaterialTheme.typography.bodyMedium, color = c.dim)
-                    }
-                    if (state.phase == AudioPhase.SPEAKING_MEANING || state.phase == AudioPhase.SPEAKING_EXAMPLE || state.phase == AudioPhase.BETWEEN_CARDS) {
-                        Spacer(Modifier.height(12.dp))
-                        HorizontalDivider(color = c.line)
-                        Spacer(Modifier.height(12.dp))
-                        Text(card.meaning, style = MaterialTheme.typography.titleLarge, color = c.accentText)
-                        if (state.config.includeExample && card.exampleEn.isNotBlank()) {
-                            Spacer(Modifier.height(6.dp))
-                            Text(card.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (card != null) {
+                            Text(card.word, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), color = c.text)
+                            if (card.phonetic.isNotBlank()) {
+                                Text(card.phonetic, style = MaterialTheme.typography.bodyMedium, color = c.dim)
+                            }
                         }
+                    }
+                    if (state.phase == AudioPhase.THINKING) {
+                        ThinkCountdownRing(
+                            remainingSec = state.thinkCountdownSec,
+                            totalSec = state.config.thinkPauseSeconds.coerceAtLeast(1),
+                            accentColor = c.accent,
+                            trackColor = c.line,
+                            textColor = c.text
+                        )
+                    } else {
+                        AudioWaveformBars(
+                            active = isSpeaking,
+                            barColor = c.accent,
+                            idleColor = c.line
+                        )
+                    }
+                }
+                if (card != null && (state.phase == AudioPhase.SPEAKING_MEANING || state.phase == AudioPhase.SPEAKING_EXAMPLE || state.phase == AudioPhase.BETWEEN_CARDS)) {
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider(color = c.line)
+                    Spacer(Modifier.height(12.dp))
+                    Text(card.meaning, style = MaterialTheme.typography.titleLarge, color = c.accentText)
+                    if (state.config.includeExample && card.exampleEn.isNotBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(card.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
                     }
                 }
                 Spacer(Modifier.height(20.dp))
@@ -247,5 +291,60 @@ fun AudioStudyScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AudioWaveformBars(active: Boolean, barColor: Color, idleColor: Color) {
+    val transition = rememberInfiniteTransition(label = "audioWave")
+    val offsets = listOf(0, 140, 280, 190, 60)
+    val baseHeights = listOf(10f, 16f, 20f, 14f, 10f)
+    val color = if (active) barColor else idleColor
+    Row(
+        modifier = Modifier.height(38.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        offsets.forEachIndexed { idx, delayMs ->
+            val factor by transition.animateFloat(
+                initialValue = 0.35f,
+                targetValue = 1.0f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 480 + delayMs, easing = LinearEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "bar$idx"
+            )
+            val h = if (active) (baseHeights[idx] + 18f * factor).dp else (baseHeights[idx] * 0.6f).dp
+            Box(
+                modifier = Modifier
+                    .width(5.dp)
+                    .height(h)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(color)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThinkCountdownRing(
+    remainingSec: Int,
+    totalSec: Int,
+    accentColor: Color,
+    trackColor: Color,
+    textColor: Color
+) {
+    val fraction = (remainingSec.toFloat() / totalSec.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+    Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.size(48.dp)) {
+            val strokeW = 4.5.dp.toPx()
+            val arcSize = Size(size.width - strokeW, size.height - strokeW)
+            val topLeft = Offset(strokeW / 2f, strokeW / 2f)
+            val style = Stroke(width = strokeW, cap = StrokeCap.Round)
+            drawArc(color = trackColor, startAngle = 0f, sweepAngle = 360f, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+            drawArc(color = accentColor, startAngle = -90f, sweepAngle = 360f * fraction, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+        }
+        Text("${remainingSec}s", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = textColor)
     }
 }

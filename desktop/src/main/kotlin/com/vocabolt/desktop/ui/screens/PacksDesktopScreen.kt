@@ -757,7 +757,7 @@ fun PacksDesktopScreen(appState: DesktopAppState) {
                     )
                 } else {
                     Text(
-                        "Öğretmenin gösterdiği QR parçalarını istediğin sırayla ekle.",
+                        s.packsQrImportHint,
                         style = MaterialTheme.typography.bodySmall,
                         color = c.dim
                     )
@@ -1126,6 +1126,14 @@ private fun DesktopPackDetail(
                         scope.launch { appState.packRepository.setPackExamDate(summary.pack.id, 0L) }
                     })
                 }
+                LinearProgressIndicator(
+                    progress = {
+                        if (summary.totalCount > 0) (summary.studiedCount.toFloat() / summary.totalCount.toFloat()).coerceIn(0f, 1f) else 0f
+                    },
+                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(999.dp)),
+                    color = c.accent,
+                    trackColor = c.line
+                )
                 Text(
                     "${summary.studiedCount}/${summary.totalCount} çalışıldı · ${summary.learnedCount} öğrenildi",
                     style = MaterialTheme.typography.bodySmall,
@@ -1169,17 +1177,28 @@ private fun DesktopPackDetail(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
         ) {
-            listOf(10 to "10", 20 to "20", 0 to "Tümü").forEach { (value, label) ->
+            listOf(10 to "10", 20 to "20", 30 to "30", 0 to s.packsAllRound).forEach { (value, label) ->
                 VbChoicePill(text = label, selected = roundSize == value, onClick = { onRoundSizeChange(value) })
             }
             Spacer(Modifier.weight(1f))
             if (hasDueOrNew) {
-                VbButton("Çalışmaya başla", primary = true, onClick = {
+                VbButton(s.packsStudyDaily, primary = true, onClick = {
                     appState.startPackSession(summary.pack.id, summary.pack.name, roundSize, practiceMode = false)
                 })
             } else if (words.isNotEmpty()) {
                 VbButton("Yine de çalış", primary = false, onClick = {
                     appState.startPackSession(summary.pack.id, summary.pack.name, roundSize, practiceMode = true)
+                })
+            }
+            if (words.isNotEmpty()) {
+                VbButton(s.packsStudyAll, primary = false, onClick = {
+                    appState.startPackSession(summary.pack.id, summary.pack.name, roundSize = 0, practiceMode = !hasDueOrNew)
+                })
+            }
+            if (words.size in 1..ClassQr.MAX_WORDS) {
+                VbButton(s.packsQrShare, primary = false, onClick = {
+                    packQrIndex = 0
+                    packQrDialogOpen = true
                 })
             }
             if (words.size >= com.snapword.app.domain.study.PackExamEngine.MIN_WORDS) {

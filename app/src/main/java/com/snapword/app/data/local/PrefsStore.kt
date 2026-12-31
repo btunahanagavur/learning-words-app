@@ -115,7 +115,7 @@ class PrefsStore(
             lastBackupAt = sp.getLong(KEY_LAST_BACKUP_AT, 0L),
             backupError = sp.getString(KEY_BACKUP_ERROR, "").orEmpty(),
             mlKitOfflineTranslate = sp.getBoolean(KEY_MLKIT_OFFLINE_TRANSLATE, false),
-            packRoundSize = sp.getInt(KEY_PACK_ROUND_SIZE, 10).let { if (it == 0 || it == 10 || it == 20) it else 10 },
+            packRoundSize = sp.getInt(KEY_PACK_ROUND_SIZE, 10).let { if (it == 0 || it == 10 || it == 20 || it == 30) it else 10 },
             appLanguage = com.snapword.app.domain.AppLanguage.fromCode(sp.getString(KEY_APP_LANGUAGE, null)),
             recallGateEnabled = sp.getBoolean(KEY_RECALL_GATE_ENABLED, true),
             recallGateIntroSeen = sp.getBoolean(KEY_RECALL_GATE_INTRO_SEEN, false),
@@ -281,7 +281,7 @@ class PrefsStore(
     }
 
     fun setPackRoundSize(size: Int) {
-        val valid = if (size == 0 || size == 10 || size == 20) size else 10
+        val valid = if (size == 0 || size == 10 || size == 20 || size == 30) size else 10
         sp.edit().putInt(KEY_PACK_ROUND_SIZE, valid).apply()
         _settings.update { it.copy(packRoundSize = valid) }
     }

@@ -1,8 +1,19 @@
 package com.vocabolt.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -323,99 +334,116 @@ fun LookupSheet(
                                 }
                             }
                             val gateHidden = ev.recallGate && !state.recallRevealed
-                            if (gateHidden) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(c.raised)
-                                        .border(1.dp, c.accent.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = if (ev.recallDaysAgo > 0) {
-                                            s.recallPromptDays.replace("{days}", ev.recallDaysAgo.toString())
-                                        } else {
-                                            s.recallPromptToday
-                                        },
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = c.text
-                                    )
-                                    VbPrimaryButton(
-                                        text = s.recallRevealTap,
-                                        onClick = {
-                                            if (!settings.recallGateIntroSeen) {
-                                                host.markRecallGateIntroSeen()
+                            AnimatedContent(
+                                targetState = gateHidden,
+                                transitionSpec = {
+                                    (fadeIn(animationSpec = tween(220)) + scaleIn(
+                                        initialScale = 0.96f,
+                                        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
+                                    )) togetherWith fadeOut(animationSpec = tween(120))
+                                },
+                                label = "iosRecallReveal"
+                            ) { hidden ->
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    if (hidden) {
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = c.accent.copy(alpha = 0.08f),
+                                            border = BorderStroke(1.5.dp, c.accent.copy(alpha = 0.55f)),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.padding(14.dp),
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Icon(VbIcons.Bolt, contentDescription = null, tint = c.accent, modifier = Modifier.size(26.dp))
+                                                Text(
+                                                    text = if (ev.recallDaysAgo > 0) {
+                                                        s.recallPromptDays.replace("{days}", ev.recallDaysAgo.toString())
+                                                    } else {
+                                                        s.recallPromptToday
+                                                    },
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = c.text
+                                                )
+                                                VbPrimaryButton(
+                                                    text = s.recallRevealTap,
+                                                    onClick = {
+                                                        if (!settings.recallGateIntroSeen) {
+                                                            host.markRecallGateIntroSeen()
+                                                        }
+                                                        host.lookupRevealRecall()
+                                                    },
+                                                    modifier = Modifier.fillMaxWidth()
+                                                )
+                                                if (!settings.recallGateIntroSeen) {
+                                                    VbTextButton(
+                                                        text = s.recallDisableLink,
+                                                        onClick = {
+                                                            host.markRecallGateIntroSeen()
+                                                            host.lookupDisableRecallGate()
+                                                        }
+                                                    )
+                                                }
                                             }
-                                            host.lookupRevealRecall()
-                                        },
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                    if (!settings.recallGateIntroSeen) {
-                                        VbTextButton(
-                                            text = s.recallDisableLink,
-                                            onClick = {
-                                                host.markRecallGateIntroSeen()
-                                                host.lookupDisableRecallGate()
-                                            }
-                                        )
-                                    }
-                                }
-                            } else {
-                                Text(text = e.turkish, style = MaterialTheme.typography.titleLarge, color = c.accentText)
-                                if (ev.recallGate) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        VbSecondaryButton(
-                                            text = s.recallForgot,
-                                            onClick = { host.lookupAnswerRecall(false) },
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        VbPrimaryButton(
-                                            text = s.recallKnew,
-                                            onClick = { host.lookupAnswerRecall(true) },
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-                                }
-                                ev.trLink?.let { link ->
-                                    val msg = if (link.isTrap) {
-                                        val head = s.trLinkTrapPrefix
-                                            .replace("{lookalike}", link.lookalike)
-                                            .replace("{meaning}", link.realMeaning.ifBlank { e.turkish })
-                                        if (link.useInstead.isNotBlank()) {
-                                            "$head " + s.trLinkTrapUse
-                                                .replace("{lookalike}", link.lookalike)
-                                                .replace("{instead}", link.useInstead)
-                                        } else head
+                                        }
                                     } else {
-                                        s.trLinkSame.replace("{word}", link.lookalike)
-                                    }
-                                    VbBanner(text = msg, dotColor = if (link.isTrap) c.bad else c.accent)
-                                }
-                                if (e.exampleEn.isNotBlank()) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(c.raised)
-                                            .padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Text(text = e.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
-                                        if (e.exampleTr.isNotBlank()) {
-                                            Text(text = e.exampleTr, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                        Text(text = e.turkish, style = MaterialTheme.typography.titleLarge, color = c.accentText)
+                                        if (ev.recallGate) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                VbSecondaryButton(
+                                                    text = s.recallForgot,
+                                                    onClick = { host.lookupAnswerRecall(false) },
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                VbPrimaryButton(
+                                                    text = s.recallKnew,
+                                                    onClick = { host.lookupAnswerRecall(true) },
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                        }
+                                        ev.trLink?.let { link ->
+                                            val msg = if (link.isTrap) {
+                                                val head = s.trLinkTrapPrefix
+                                                    .replace("{lookalike}", link.lookalike)
+                                                    .replace("{meaning}", link.realMeaning.ifBlank { e.turkish })
+                                                if (link.useInstead.isNotBlank()) {
+                                                    "$head " + s.trLinkTrapUse
+                                                        .replace("{lookalike}", link.lookalike)
+                                                        .replace("{instead}", link.useInstead)
+                                                } else head
+                                            } else {
+                                                s.trLinkSame.replace("{word}", link.lookalike)
+                                            }
+                                            VbBanner(text = msg, dotColor = if (link.isTrap) c.bad else c.accent)
+                                        }
+                                        if (e.exampleEn.isNotBlank()) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .background(c.raised)
+                                                    .padding(12.dp),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Text(text = e.exampleEn, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                                                if (e.exampleTr.isNotBlank()) {
+                                                    Text(text = e.exampleTr, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                                }
+                                            }
+                                        }
+                                        if (e.synonyms.isNotBlank()) {
+                                            Text("Eş anlam: ${e.synonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                        }
+                                        if (e.antonyms.isNotBlank()) {
+                                            Text("Zıt anlam: ${e.antonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
                                         }
                                     }
-                                }
-                                if (e.synonyms.isNotBlank()) {
-                                    Text("Eş anlam: ${e.synonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
-                                }
-                                if (e.antonyms.isNotBlank()) {
-                                    Text("Zıt anlam: ${e.antonyms}", style = MaterialTheme.typography.bodySmall, color = c.dim)
                                 }
                             }
                             if (!ev.enrichmentNote.isNullOrBlank()) {
@@ -425,6 +453,20 @@ fun LookupSheet(
                                 )
                             }
                             HorizontalDivider(color = c.line)
+                            val savedActive = state.lastUpsert != null && !state.undone
+                            var iosPulse by remember(e.word, savedActive) { mutableStateOf(false) }
+                            LaunchedEffect(e.word, savedActive) {
+                                if (savedActive) {
+                                    iosPulse = true
+                                    kotlinx.coroutines.delay(240)
+                                    iosPulse = false
+                                }
+                            }
+                            val iosScale by animateFloatAsState(
+                                targetValue = if (iosPulse) 1.14f else 1f,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                                label = "iosSavePulse"
+                            )
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -433,8 +475,10 @@ fun LookupSheet(
                                 if (needsManualSave) {
                                     VbPrimaryButton(text = s.actionSave, onClick = { host.lookupSaveManual() })
                                 }
-                                if (state.lastUpsert != null && !state.undone) {
-                                    VbSecondaryButton(text = s.actionUndo, onClick = { host.lookupUndo() })
+                                if (savedActive) {
+                                    Box(modifier = Modifier.graphicsLayer { scaleX = iosScale; scaleY = iosScale }) {
+                                        VbSecondaryButton(text = s.actionUndo, onClick = { host.lookupUndo() })
+                                    }
                                 }
                                 IconButton(onClick = { host.lookupRefresh() }) {
                                     Icon(VbIcons.Refresh, contentDescription = s.actionRefresh, tint = c.dim)

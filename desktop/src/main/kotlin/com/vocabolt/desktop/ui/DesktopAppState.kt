@@ -111,6 +111,23 @@ class DesktopAppState(
     )
     val enrichScheduler = DesktopEnrichScheduler(scope, repository, prefs)
     val backupService = DesktopBackupService(repository, prefs, paths.safetyBackupDir, packRepository = packRepository)
+    val browserBridge = com.vocabolt.desktop.service.DesktopBrowserBridge(
+        offlineLookup = { query -> dictionary.lookup(query)?.toWordEntry() },
+        turkishCandidate = { query -> dictionary.turkishCandidates(query).firstOrNull() },
+        onSaveWord = { entry ->
+            val res = repository.upsertWord(
+                entry = entry,
+                overwriteContent = false,
+                incrementLookup = true
+            )
+            com.vocabolt.desktop.service.BrowserSaveResult(
+                saved = res.id > 0L,
+                word = entry.word,
+                turkish = entry.turkish,
+                alreadyExisted = res.wasExisting
+            )
+        }
+    )
     val driveAuth = DesktopDriveAuth(secretStore, prefs)
     val aiProxyAuth = com.vocabolt.desktop.service.DesktopAiProxyAuth(secretStore)
     val aiProxyConfigCache = com.snapword.app.data.remote.AiProxyConfigCache()
@@ -305,6 +322,27 @@ class DesktopAppState(
             }
         }
         hotkeyManager.start()
+        if (prefs.settings.value.browserBridgeEnabled) {
+            runCatching { browserBridge.start() }
+                .onFailure { err -> showToast("Tarayıcı köprüsü başlatılamadı: ${err.message ?: "port kullanımda"}") }
+        }
+    }
+
+    fun setBrowserBridgeEnabled(enabled: Boolean) {
+        if (enabled) {
+            val started = runCatching { browserBridge.start() }
+            if (started.isSuccess) {
+                prefs.setBrowserBridgeEnabled(true)
+                showToast("Tarayıcı eklentisi köprüsü açıldı (127.0.0.1:${browserBridge.boundPort()}).")
+            } else {
+                prefs.setBrowserBridgeEnabled(false)
+                showToast("Tarayıcı köprüsü açılamadı: ${started.exceptionOrNull()?.message ?: "port kullanımda"}")
+            }
+        } else {
+            browserBridge.stop()
+            prefs.setBrowserBridgeEnabled(false)
+            showToast("Tarayıcı eklentisi köprüsü kapatıldı.")
+        }
     }
 
     private fun startDailyReminderLoop() {
@@ -320,7 +358,7 @@ class DesktopAppState(
                             if (due.isNotEmpty()) {
                                 prefs.setLastReminderDate(todayStr)
                                 SwingUtilities.invokeLater {
-                                    trayNotificationPending = "VocaBolt" to "Bugün tekrar bekleyen ${due.size} kelimen var."
+                                    trayNotificationPending = "Boltfolio" to "Bugün tekrar bekleyen ${due.size} kelimen var."
                                 }
                             }
                         }
@@ -348,7 +386,7 @@ class DesktopAppState(
         mainWindowVisible = false
         if (!prefs.settings.value.trayNoticeShown) {
             prefs.setTrayNoticeShown(true)
-            trayNotificationPending = "VocaBolt arka planda çalışıyor" to
+            trayNotificationPending = "Boltfolio arka planda çalışıyor" to
                 "${prefs.settings.value.hotkeySpec} kısayolu hazır. Tam çıkış için sağ alttaki tepsi simgesini kullan."
         }
     }
@@ -718,6 +756,7 @@ class DesktopAppState(
         hotkeyManager.stop()
         enrichScheduler.stop()
         backupService.stop()
+        browserBridge.stop()
         syncService.stop()
         speaker.shutdown()
         dictionary.close()

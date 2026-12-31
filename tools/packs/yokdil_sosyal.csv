@@ -1,193 +1,727 @@
-﻿word,turkish
-will,vasiyetname
-fine,para cezası
-case law,içtihat hukuku
-court,mahkeme
-evidence,delil
-crime,suç
-judge,"hâkim, yargıç"
-lawyer,avukat
-innocent,masum
-guilty,suçlu
-witness,tanık
-opportunity cost,fırsat maliyeti
-trial,"yargılama, dava"
-hearing,duruşma
-bear market,düşüş piyasası
-market share,pazar payı
-criminal law,ceza hukuku
-contract,sözleşme
-free trade,serbest ticaret
-divorce,boşanma
-loss,zarar
-human rights,insan hakları
-competition,rekabet
-fixed cost,sabit maliyet
-jury,jüri
-attorney,avukat
-power of attorney,vekâletname
-central bank,merkez bankası
-interest rate,faiz oranı
-sue,dava açmak
-exchange rate,döviz kuru
-sentence,"ceza, hüküm"
-search warrant,arama emri
-warrant,"müzekkere, emir"
-bull market,yükseliş piyasası
-debt,borç
-stock exchange,borsa
-custody,"velayet, gözaltı"
-capital,sermaye
-loan,"kredi, borç"
-supply,arz
-supply chain,tedarik zinciri
-demand,talep
-civil law,medeni hukuk
-property tax,emlak vergisi
-tax,vergi
-bond market,tahvil piyasası
-bail,kefalet
-defendant,"davalı, sanık"
-cash flow,nakit akışı
-judgment,"hüküm, karar"
-homicide,adam öldürme
-testify,tanıklık etmek
-objection,itiraz
-salary,maaş
-profit,kâr
-warehouse,"depo, ambar"
-appeal,"temyiz, üst mahkemeye başvuru"
-testimony,tanık ifadesi
-fraud,dolandırıcılık
-burden of proof,ispat yükü
-labor market,iş gücü piyasası
-budget,bütçe
-prosecutor,savcı
-employee,çalışan
-balance sheet,bilanço
-investment,yatırım
-guardian,vasi
-immunity,dokunulmazlık
-economy,ekonomi
-supreme court,yüksek mahkeme
-oath,yemin
-deposit,"depozito, kapora"
-penalty,ceza
-bar association,baro
-parole,şartlı tahliye
-verdict,"jüri kararı, hüküm"
-income,gelir
-prosecution,"savcılık, kovuşturma"
-heir,mirasçı
-auction,açık artırma
-gross domestic product,gayrisafi yurt içi hasıla
-savings,"tasarruf, birikim"
-breach of contract,sözleşme ihlali
-annual report,yıllık rapor
-settlement,uzlaşma
-interrogation,sorgu
-plea,"savunma, beyan"
-accountant,muhasebeci
-conviction,mahkûmiyet
-mortgage,"ipotek, konut kredisi"
-enforcement,"icra, uygulama"
-constitution,anayasa
-accomplice,suç ortağı
-lease,kira sözleşmesi
-violation,ihlal
-venture capital,girişim sermayesi
-probation,denetimli serbestlik
-partnership,ortaklık
-treaty,antlaşma
-lawsuit,dava
-asset,varlık
-intellectual property,fikri mülkiyet
-felony,ağır suç
-jurisdiction,yargı yetkisi
-wage,ücret
-compensation,tazminat
-currency,para birimi
-employer,işveren
-accounting,muhasebe
-amendment,değişiklik
-damages,tazminat
-liability,sorumluluk
-unemployment,işsizlik
-revenue,"gelir, hasılat"
-negotiation,müzakere
-imprisonment,hapis cezası
-offender,"suçlu, fail"
-patent,patent
-subpoena,"celp, mahkeme çağrısı"
-bankruptcy,iflas
-clause,"madde, hüküm"
-profit margin,kâr marjı
-indictment,iddianame
-merger,birleşme
-supplier,tedarikçi
-retail,perakende
-monopoly,tekel
-investor,yatırımcı
-forgery,sahtecilik
-binding,bağlayıcı
-plaintiff,davacı
-export,ihracat
-precedent,emsal karar
-statute,kanun
-statute of limitations,zaman aşımı
-notary,noter
-inflation,enflasyon
-legislation,"mevzuat, yasama"
-entrepreneur,girişimci
-perjury,yalan yere yemin
-negligence,ihmal
-audit,denetim
-recession,durgunluk
-bribery,rüşvet
-commodity,"emtia, mal"
-dismissal,"davanın reddi, işten çıkarma"
-copyright,telif hakkı
-confiscate,el koymak
-extradition,suçlu iadesi
-wholesale,toptan
-affidavit,yeminli yazılı beyan
-invoice,fatura
-larceny,hırsızlık
-budget deficit,bütçe açığı
-trade deficit,dış ticaret açığı
-injunction,ihtiyati tedbir
-purchasing power,satın alma gücü
-misdemeanor,hafif suç
-ordinance,yönetmelik
-turnover,ciro
-allegation,iddia
-litigation,dava süreci
-embezzlement,zimmet
-fiscal policy,maliye politikası
-annulment,"iptal, fesih"
-provision,hüküm
-adjourn,duruşmayı ertelemek
-abolish,yürürlükten kaldırmak
-shareholder,hissedar
-acquittal,beraat
-mediation,arabuluculuk
-defamation,"hakaret, iftira"
-rebuttal,"karşı delil, çürütme"
-expenditure,harcama
-acquit,beraat ettirmek
-arbitration,tahkim
-cross-examination,çapraz sorgu
-infringement,ihlal
-insolvency,ödeme aczi
-ratify,onaylamak
-repeal,yürürlükten kaldırmak
-tort,haksız fiil
-creditor,alacaklı
-debtor,borçlu
-deflation,deflasyon
-depreciation,"amortisman, değer kaybı"
-dividend,"temettü, kâr payı"
-macroeconomics,makroekonomi
-microeconomics,mikroekonomi
-subsidy,"sübvansiyon, destek"
-tariff,gümrük vergisi
+word,turkish,example,exampleMeaning
+will,vasiyetname,,
+fine,para cezası,,
+case law,içtihat hukuku,,
+court,mahkeme,,
+evidence,delil,,
+crime,suç,,
+judge,"hâkim, yargıç",,
+lawyer,avukat,,
+innocent,masum,,
+guilty,suçlu,,
+witness,tanık,,
+opportunity cost,fırsat maliyeti,,
+trial,"yargılama, dava",,
+hearing,duruşma,,
+bear market,düşüş piyasası,,
+market share,pazar payı,,
+criminal law,ceza hukuku,,
+contract,sözleşme,,
+free trade,serbest ticaret,,
+divorce,boşanma,,
+loss,zarar,,
+human rights,insan hakları,,
+competition,rekabet,,
+fixed cost,sabit maliyet,,
+jury,jüri,,
+attorney,avukat,,
+power of attorney,vekâletname,,
+central bank,merkez bankası,,
+interest rate,faiz oranı,,
+sue,dava açmak,,
+exchange rate,döviz kuru,,
+sentence,"ceza, hüküm",,
+search warrant,arama emri,,
+warrant,"müzekkere, emir",,
+bull market,yükseliş piyasası,,
+debt,borç,,
+stock exchange,borsa,,
+custody,"velayet, gözaltı",,
+capital,sermaye,,
+loan,"kredi, borç",,
+supply,arz,,
+supply chain,tedarik zinciri,,
+demand,talep,,
+civil law,medeni hukuk,,
+property tax,emlak vergisi,,
+tax,vergi,,
+bond market,tahvil piyasası,,
+bail,kefalet,,
+defendant,"davalı, sanık",,
+cash flow,nakit akışı,,
+judgment,"hüküm, karar",,
+homicide,adam öldürme,,
+testify,tanıklık etmek,,
+objection,itiraz,,
+salary,maaş,,
+profit,kâr,,
+warehouse,"depo, ambar",,
+appeal,"temyiz, üst mahkemeye başvuru",,
+testimony,tanık ifadesi,,
+fraud,dolandırıcılık,,
+burden of proof,ispat yükü,,
+labor market,iş gücü piyasası,,
+budget,bütçe,,
+prosecutor,savcı,,
+employee,çalışan,,
+balance sheet,bilanço,,
+investment,yatırım,,
+guardian,vasi,,
+immunity,dokunulmazlık,,
+economy,ekonomi,,
+supreme court,yüksek mahkeme,,
+oath,yemin,,
+deposit,"depozito, kapora",,
+penalty,ceza,,
+bar association,baro,,
+parole,şartlı tahliye,,
+verdict,"jüri kararı, hüküm",,
+income,gelir,,
+prosecution,"savcılık, kovuşturma",,
+heir,mirasçı,,
+auction,açık artırma,,
+gross domestic product,gayrisafi yurt içi hasıla,,
+savings,"tasarruf, birikim",,
+breach of contract,sözleşme ihlali,,
+annual report,yıllık rapor,,
+settlement,uzlaşma,,
+interrogation,sorgu,,
+plea,"savunma, beyan",,
+accountant,muhasebeci,,
+conviction,mahkûmiyet,,
+mortgage,"ipotek, konut kredisi",,
+enforcement,"icra, uygulama",,
+constitution,anayasa,,
+accomplice,suç ortağı,,
+lease,kira sözleşmesi,,
+violation,ihlal,,
+venture capital,girişim sermayesi,,
+probation,denetimli serbestlik,,
+partnership,ortaklık,,
+treaty,antlaşma,,
+lawsuit,dava,,
+asset,varlık,,
+intellectual property,fikri mülkiyet,,
+felony,ağır suç,,
+jurisdiction,yargı yetkisi,,
+wage,ücret,,
+compensation,tazminat,,
+currency,para birimi,,
+employer,işveren,,
+accounting,muhasebe,,
+amendment,değişiklik,,
+damages,tazminat,,
+liability,sorumluluk,,
+unemployment,işsizlik,,
+revenue,"gelir, hasılat",,
+negotiation,müzakere,,
+imprisonment,hapis cezası,,
+offender,"suçlu, fail",,
+patent,patent,,
+subpoena,"celp, mahkeme çağrısı",,
+bankruptcy,iflas,,
+clause,"madde, hüküm",,
+profit margin,kâr marjı,,
+indictment,iddianame,,
+merger,birleşme,,
+supplier,tedarikçi,,
+retail,perakende,,
+monopoly,tekel,,
+investor,yatırımcı,,
+forgery,sahtecilik,,
+binding,bağlayıcı,,
+plaintiff,davacı,,
+export,ihracat,,
+precedent,emsal karar,,
+statute,kanun,,
+statute of limitations,zaman aşımı,,
+notary,noter,,
+inflation,enflasyon,,
+legislation,"mevzuat, yasama",,
+entrepreneur,girişimci,,
+perjury,yalan yere yemin,,
+negligence,ihmal,,
+audit,denetim,,
+recession,durgunluk,,
+bribery,rüşvet,,
+commodity,"emtia, mal",,
+dismissal,"davanın reddi, işten çıkarma",,
+copyright,telif hakkı,,
+confiscate,el koymak,,
+extradition,suçlu iadesi,,
+wholesale,toptan,,
+affidavit,yeminli yazılı beyan,,
+invoice,fatura,,
+larceny,hırsızlık,,
+budget deficit,bütçe açığı,,
+trade deficit,dış ticaret açığı,,
+injunction,ihtiyati tedbir,,
+purchasing power,satın alma gücü,,
+misdemeanor,hafif suç,,
+ordinance,yönetmelik,,
+turnover,ciro,,
+allegation,iddia,,
+litigation,dava süreci,,
+embezzlement,zimmet,,
+fiscal policy,maliye politikası,,
+annulment,"iptal, fesih",,
+provision,hüküm,,
+adjourn,duruşmayı ertelemek,,
+abolish,yürürlükten kaldırmak,,
+shareholder,hissedar,,
+acquittal,beraat,,
+mediation,arabuluculuk,,
+defamation,"hakaret, iftira",,
+rebuttal,"karşı delil, çürütme",,
+expenditure,harcama,,
+acquit,beraat ettirmek,,
+arbitration,tahkim,,
+cross-examination,çapraz sorgu,,
+infringement,ihlal,,
+insolvency,ödeme aczi,,
+ratify,onaylamak,,
+repeal,yürürlükten kaldırmak,,
+tort,haksız fiil,,
+creditor,alacaklı,,
+debtor,borçlu,,
+deflation,deflasyon,,
+depreciation,"amortisman, değer kaybı",,
+dividend,"temettü, kâr payı",,
+macroeconomics,makroekonomi,,
+microeconomics,mikroekonomi,,
+subsidy,"sübvansiyon, destek",,
+tariff,gümrük vergisi,,
+society,"toplum, sosyete, cemiyet","The society made him president.
+The society was founded in 1990.","Toplum onu ​​başkan yaptı.
+Dernek 1990 yılında kurulmuştu.."
+culture,"kültür, hars","We have to transmit our culture to the next generation.
+In a foreign country most of us go through culture shock.","Biz gelecek nesillere kültürümüzü aktarmak zorundayız.
+Çoğumuz yabancı bir ülkede kültür şoku yaşarız."
+history,"tarih, ötük, tarihçe","Your speech will be recorded in history.
+How come you know so much about Japanese history?","Senin konuşman tarihte kaydedileck.
+Nasıl oluyor da Japon tarihi hakkında o kadar çok şey biliyorsun?"
+philosophy,"felsefe, düşünbilim, felsefe dersi","The student majors in philosophy.
+Your philosophy of life varies from mine.","Öğrenci ana branş olarak felsefe okuyor.
+Senin yaşam felsefen benimkinden farklı."
+ethics,"ahlak, etik","Ethics means the rules of conduct.
+The paper discusses the problem in terms of ethics.","Etik, davranış kuralları anlamına gelir.
+Makale sorunu etik açısından tartışıyor."
+religion,"din, inanç, bağlanç","Making money is his religion.
+The settlers embraced the Christian religion.","Para kazanmak onun dinidir.
+Yerleşimciler Hıristiyan dinini kucakladı."
+ritual,"ayin, ritüel, merasim","Some people dislike the traditional New Year's ritual.
+The sacred ritual took place after being postponed twice.","Bazı insanlar geleneksel yeni yıl töreninden hoşlanmazlar.
+Kutsal ayin iki kez ertelendikten sonra gerçekleşti."
+heritage,"miras, gelenek, görenek","We have a rich historical heritage.
+We must all take care to preserve our national heritage.","Zengin bir tarihsel mirasımız var.
+Hepimiz ulusal mirasımızı korumak için özen göstermeliyiz."
+tradition,"gelenek, töre, tradisyon","We must have respect for tradition.
+Fashion designers are breaking with tradition.","Geleneklere saygılı olmalıyız.
+Moda tasarımcıları geleneği bozuyor."
+folklore,folklor,"In Japanese folklore, bakeneko are cats with magical powers.
+He compiled a Japanese folklore anthology for use in schools.","Japon folklöründe, bakenekolar büyülü güçleri olan kedilerdir.
+O, okullarda kullanım için bir Japon folklor antolojisi derledi."
+civilization,"ekinç, medeniyet, uygarlık","Modern civilization rests on a foundation of science and education.
+The opening of the country had a great influence on Japanese civilization.","Çağdaş uygarlık, bilim ve eğitim temeli üzerine dayanmaktadır.
+Ülkenin açılmasının Japon medeniyeti üzerinde büyük bir etkisi oldu."
+empire,imparatorluk,"The empire absorbed all the small states.
+Romans did not want their empire to decline; but it did.","İmparatorluk bütün küçük devletleri yuttu.
+Romalılar, imparatorluklarının çökmesini istemediler; ama yaptılar."
+colony,"koloni, sömürge, müstemleke","At one time Nigeria was a British colony.
+The colony declared independence and became a republic.","Nijerya bir zamanlar İngiliz sömürgesiydi.
+Koloni bağımsızlığını ilan etti ve bir cumhuriyet oldu."
+dynasty,hanedan,"The Tudor Dynasty fell in the year 1603.
+Kublai Khan established the Yuan Dynasty in 1271.","Tudor Hanedanlığı 1603 yılında düştü.
+Kubilay Han Yuan Hanedanı'nı 1271 yılında kurmuştur."
+revolution,"devrim, ihtilal, darbe","The revolution ushered in a new era.
+After the revolution, France became a republic.","Devrim yeni bir çağ getirdi.
+Devrimden sonra, Fransa bir cumhuriyet oldu."
+democracy,"el erki, demokrasi","Spain has been a democracy since 1975.
+Democracy will be victorious in the long run.","İspanya'nın 1975'ten beri bir demokrasisi var.
+Demokrasi uzun vadede muzaffer olacaktır."
+monarchy,"monarşi, padişahlık, sultanlık","Aristotle was toadying up to the Macedonian monarchy.
+The French monarchy seemed invincible; however, it was overthrown.","Aristo Makedon monarşisine dalkavukluk ediyordu.
+Fransız monarşisi yenilmez gibi görünüyordu ama devrildi."
+republic,cumhuriyet,"After the revolution, France became a republic.
+The colony declared independence and became a republic.","Devrimden sonra, Fransa bir cumhuriyet oldu.
+Koloni bağımsızlığını ilan etti ve bir cumhuriyet oldu."
+parliament,"parlamento, meclis","The law has gone through parliament.
+Do you know when the first parliament came into being?","Yasa meclisten geçti.
+İlk parlamentonun ne zaman ortaya çıktığını biliyor musun?"
+election,"seçim, saylav","Election returns were what we had expected.
+It is said that there will be an election soon.","Seçim sonuçları beklediğimizdi.
+Yakında bir seçim olacağını söyleniyor."
+vote,"oylama, oy, rey","Everyone should exercise their right to vote.
+It is very brave of you to vote against the plan.","Herkesin oy hakkını kullanması gerekir.
+Plana karşı oy kullanman büyük cesaret."
+campaign,kampanya,"The campaign succeeded and he won the election.
+Students took the lead in the campaign against pollution.","Kampanya başarılı oldu ve o seçimi kazandı.
+Çevre kirliğine karşı olan kampanyada öğrenciler başı çekiyordu."
+citizen,"yurttaş, vatandaş, sivil","I am a citizen of Sapporo.
+Every citizen ought to help them.","Ben bir Sapporo vatandaşıyım.
+Her vatandaşın onlara yardım etmesi gerekir."
+citizenship,"vatandaşlık, yurttaşlık","He will be given American citizenship.
+The traitor was deprived of his citizenship.","Ona Amerikan vatandaşlığı verilecek.
+Vatan haini, vatandaşlığından mahrum edildi."
+sovereignty,"mutlak güç, egemenlik, hâkimiyet","Sovereignty unconditionally belongs to the nation.
+China is an advocate for the Diaoyu Islands' sovereignty.","Egemenlik kayıtsız şartsız milletindir.
+Çin, Senkaku Adaları üzerinde egemenlik iddiasında bulunuyor."
+diplomacy,diplomasi,"Skillful diplomacy helps to avert war.
+English is useful in diplomacy and tourism.","Becerikçi diplomasi, savaşı önlemeye yardımcı olur.
+İngilizce diplomasi ve turizmde faydalıdır."
+alliance,"ittifak, alyans","Germany made an alliance with Italy.
+He argued for our forming the alliance with that nation.","Almanya İtalya ile ittifak yaptı.
+O, o ülke ile ittifak kurmamızı savundu."
+warfare,kital,,
+trade,"alım satım, ticaret, tecim","The country's foreign trade depends entirely on this port.
+The country is trying hard to make up for her trade deficit.","Ülkenin dış ticareti tamamen bu limana bağlıdır.
+Ülke, dış ticaret açığını telafi etmek için çok çabalıyor."
+commerce,ticaret,"English is useful in commerce.
+We must promote commerce with neighboring countries.","İngilizce ticari olarak yararlıdır.
+Komşu ülkelerle ticareti desteklemeliyiz."
+guild,esnaf,"He is a member of a potters' guild.
+Guilds were an important part of society in the Middle Ages.","O, çömlekçiler loncasının bir üyesi.
+Loncalar orta çağda toplumun önemli bir parçasıydı."
+merchant,"tüccar, tacir, perakendeci","The rich merchant adopted the boy and made him his heir.
+The Royal Shakespeare Company is presenting The Merchant of Venice next week.","Zengin tüccar çocuğu evlatlık aldı ve onu mirasçısı yaptı.
+Kraliyet Shakespeare Şirketi önümüzdeki hafta Venedik Tüccarını sunuyor."
+wealth,"servet, varlık, bolluk","Health is better than wealth.
+The goal of education is not wealth or status, but personal development.","Sağlık servetten daha iyidir.
+Eğitimin amacı servet veya statü değil ama kişisel gelişim."
+poverty,"fakirlik, yoksulluk","Rye was called the grain of poverty.
+The whole nation is waging a war against poverty.","Çavdara yoksulluk tahılı denirdi.
+Tüm millet, yoksulluğa karşı bir savaş yürütüyor."
+inequality,eşitsizlik,"No inequality should be allowed to exist between men and women.
+During the presentation the speaker talked mainly about gender inequality.","Kadınlar ve erkekler arasında hiçbir eşitsizliğin var olmasına izin verilmemesi gerekir.
+Sunumda konuşmacı daha çok cinsiyet eşitsizliğinden bahsetti."
+class,"sınıf, küme","Class doesn't begin until eight-thirty.
+Why did you absent yourself from class yesterday?","Ders 8:30'a kadar başlamaz.
+Dün niçin derste yoktun?"
+gender,"cinsiyet, cins, eşey","You should not discriminate against people based on their gender.
+Don't discriminate against people based on nationality, gender, or occupation.","İnsanlara cinsiyetlerine göre farklı muamele yapmamalısın.
+İnsanlara milliyet, cinsiyet veya meslek temelinde ayrımcılık yapmayın."
+family,"aile, ocak, kodak","I have to go to the airport to meet my family.
+You'd better go to see your family doctor at once.","Ailemi karşılamam için havaalanına gitmem gerekiyor.
+Derhal aile doktorunla görüşmeye gitmelisin."
+kinship,"akrabalık, hısımlık","The first of these were the ten engines of class ""C8"", Nos.290-299, which had a very strong kinship to the C.R. ""Carbrooks"".",
+marriage,"evlilik, nikâh, izdivaç","Did your parents approve of your marriage?
+Please accept our heartiest congratulations on the marriage of your son.","Ebeveynlerin evliliğini onayladı mı?
+Lütfen oğlunuzun evliliğinde en içten tebriklerimizi kabul edin."
+household,"ev halkı, hane","I'd like to speak to the lady of the household.
+More and more married couples share household chores.","Evin hanımıyla konuşmak istiyorum.
+Gittikçe artan sayıda evli çift ev işlerini paylaşıyor."
+urban,kentsel,"Bicycles are tools for urban sustainability.
+The urban population in most developing countries is increasing very fast.","Bisikletler kentsel sürdürülebilirlik için araçlardır.
+Çoğu gelişmekte olan ülkelerde kentsel nüfus çok hızlı artıyor."
+rural,kırsal,"We spent our holiday exploring rural France.
+Nick looks down on anyone who comes from a rural area.","Tatilimizi kırsal Fransa'yı keşfederek geçirdik.
+Nick kırsal alandan gelen birine tepeden bakıyor."
+migration,"migrasyon, göç, hicret","Africa is a continent of migration.
+In office one hundred and three (103) you should obtain a migration registration.","Afrika bir göç kıtasıdır.
+Yüz üçüncü (103) odada göç kaydınızı yapmalısınız."
+diaspora,"kopuntu, diaspora","The African diaspora caused a melding of cultures, both African cultures and Western ones, in many places.",
+refugee,"sığınmacı, mülteci, göçmen","The refugee crossed the line safely.
+Sanitary conditions in the refugee camps were terrible.","Mülteciler güvenli bir şekilde sınır çizgisini geçtiler.
+Mülteci kamplarındaki sağlık koşulları çok kötüydü."
+minority,"azınlık, azlık","We have to stand up for minority rights.
+We should think much of the opinion of the minority.","Azınlık haklarını korumalıyız.
+Azınlığın görüşünü çok düşünmeliyiz."
+majority,"çoğunluk, ekseriyet","A majority of students dislike history.
+An overwhelming majority voted to abolish the brutal punishment.","Öğrencilerin çoğunluğu tarih sevmiyor.
+Ezici bir çoğunluk acımasız cezanın kaldırılması için oy kullandı."
+diversity,çeşitlilik,"This forest is full of diversity.
+Globalization destroys the diversity of languages.","Bu orman çeşitlilik açısından zengindir.
+Küreselleşme dil çeşitliliğini yok ediyor."
+identity,"hüviyyet, kimlik, özdeşlik (matematik)","The criminal had to conceal his identity.
+The police could not establish the identity of the man.","Suçlu kimliğini gizlemek zorunda kaldı.
+Polis, adamın kimliğini tespit edemedi."
+ethnicity,etnik köken,"What is your ethnicity? Zamboangueño!
+Because of his Russian ethnicity, Igor was forced to leave Kiev.","Etkin kökenin ne? Zamboangueño!
+İgor, Rus etnik kökeni nedeniyle Kiev'i terk etmek zorunda kaldı."
+prejudice,"önyargı, ön yargı","His opinion is free from prejudice.
+I don't have a prejudice against foreign workers.","Onun görüşü önyargısızdır.
+Yabancı işçilere karşı bir önyargım yok."
+stereotype,"basmakalıp söz, kalıplaşmış yargı, stereotip","I've never heard of that stereotype!
+There is no such thing as a good stereotype.","O genellemeyi hiç duymadım!
+İyi bir klişe diye bir şey yoktur."
+discrimination,"ayrımcılık, ayrım, ayrım yapma","We must make every effort to do away with all discrimination.
+We shall continue our efforts to eradicate racial discrimination.","Tüm ayrımcılığı ortadan kaldırmak için her türlü çabayı sarf etmeliyiz.
+Irk ayrımını ortadan kaldırmaya yönelik çabalarımıza devam edeceğiz."
+equality,eşitlik,"The key word is equality.
+People in the world are always advocating for more freedom and equality.","Anahtar sözcük eşitliktir.
+Dünyada insanlar her zaman daha fazla özgürlüğü ve eşitliği savunuyor."
+justice,"adalet, hak","Don't you have a sense of justice?
+We should do justice to both sides on that issue.","Adalet duygun yok mu?
+Biz o konuda her iki tarafa adaletli davranmalıyız."
+law,"yasa, kanun, hukuk","You are supposed to obey the law.
+My sister-in-law had four children in five years.","Yasalara uymalısın.
+Baldızım beş yıl içinde dört çocuğa sahipti."
+prison,"hapis, hapishane, cezaevi","Life in prison is worse than the life of an animal.
+The murderer was convicted and sentenced to life in prison.","Hapishanedeki yaşam bir hayvanın yaşamından daha kötüdür.
+Katilin suçu kanıtlandı ve ömür boyu hapse mahkum edildi."
+punishment,"ceza, mücazat","Isn't that the most humane punishment for criminals?
+An overwhelming majority voted to abolish the brutal punishment.","Bu, suçlular için en insancıl ceza değil midir?
+Ezici bir çoğunluk acımasız cezanın kaldırılması için oy kullandı."
+freedom,"hürriyet, özgürlük, serbestlik","You wanted to tell me about freedom?
+People in the world are always advocating for more freedom and equality.","Bana özgürlüğü mü anlatmak istedin?
+Dünyada insanlar her zaman daha fazla özgürlüğü ve eşitliği savunuyor."
+liberty,"hürriyet, özgürlük","The essence of liberty is mathematics.
+Liberty consists of being able to make everything as harmless as possible.","Özgürlüğün özü matematiktir.
+Özgürlük her şeyi mümkün olduğu kadar zararsız yapabilmekten oluşur."
+censorship,"sansür, sıkı denetim","I believe in censorship. I made a fortune out of it.
+Censorship feeds the dirty mind more than the four-letter word itself.","Ben sansüre inanıyorum. Onun sayesinde bir servet yaptım.
+Sansür dört harfli kelimenin kendisinden daha çok kirli zihinleri besler."
+education,"eğitim, talim, tahsil","I think exams are ruining education.
+Education in this world disappoints me.","Sanırım sınavlar eğitimi mahvediyorlar.
+Bu dünyadaki eğitim beni hayal kırıklığına uğratıyor."
+literacy,"okuryazarlık, okuma yazma",What's Tom's computer literacy like?,Tom'un bilgisayar yetkinliği nasıl?
+academy,"akademi, yüksekokul","She won an Academy Award for her performance in the film.
+Yuri graduated with honors from the Soviet Air Force Academy in 1957.","O, filmdeki performansıyla bir Akademi Ödülü kazandı.
+Yuri 1957 yılında Sovyet Hava Kuvvetleri Akademisi'nden pekiyi derece ile mezun oldu."
+scholar,"bilgin, âlim","A great scholar is not necessarily a good teacher.
+Born in better times, he would have become a great scholar.","Büyük bir âlim mutlaka iyi bir öğretmen değildir.
+Daha iyi zamanlarda doğsaydı mükemmel bir bilim adamı olurdu."
+university,"üniversite, darülfünun","I am a student at Oxford University.
+Only 40 percent of students go on to university.","Ben Oxford Üniversitesinde öğrenciyim.
+Öğrencilerin sadece yüzde 40'ı üniversiteye devam eder."
+library,kütüphane,"You may make use of his library.
+Every student has access to the library.","Onun kütüphanesinden yararlanabilirsin.
+Her öğrencinin kütüphaneye erişimi vardır."
+archive,"arşiv, arşivlemek, belgeliklemek","I created an archive of my emails.
+Putting in place a systematic classification of our archives could be a great time saver.","E-postalarımın bir arşivini oluşturdum.
+Arşivlerimizin sistematik bir sınıflandırmasını yerleştirmek büyük bir zaman tasarrufu olabilir."
+manuscript,yazma,"The manuscript had been written out by hand.
+Can you manage to complete the manuscript by Friday?","Taslak elle yazılmıştı.
+Cumaya kadar el yazmasını tamamlayabilir misiniz?"
+literature,"literatür, edebiyat, yazın","The professor is familiar with contemporary literature.
+The lecturer spoke generally about American literature and specifically about Faulkner.","Profesör çağdaş edebiyata aşinadır.
+Konferansçı genel olarak Amerikan edebiyatı ve özellikle Faulkner hakkında konuştu."
+poetry,"şiir, şiir sanatı","Modern poetry is often most obscure.
+His poetry does not translate into Japanese.","Modern şiir genellikle anlaşılması en güç olandır.
+Onun şiiri Japoncaya çevrilmiyor."
+drama,"drama, Dırama","Bob is in the drama club.
+Peggy did not go to see the drama, and neither did I.","Bob tiyatro kulübünde.
+Peggy de ben de tiyatro dramasını izlemeye gitmedik."
+theater,tiyatro,"There's an old movie theater in town.
+You cannot take a picture in the theater without permission.","Kasabada eski bir sinema salonu var.
+Tiyatroda izinsiz resim çekemezsiniz."
+music,"müzik, musiki","You really have an ear for music.
+I wish she would stop playing that stupid music.","Senin gerçekten müzik kulağın var.
+Keşke o, o aptal müziği çalmayı durdursa."
+painting,"boyama, resim, ressamlık","I obtained the painting at an auction.
+I'm going to France to study painting.","Bir açık artırmada tablo satın aldım.
+Resim eğitimi almak için Fransa'ya gidiyorum."
+sculpture,"heykel, yontu, heykelcilik","I really can't understand modern sculpture.
+He went to art school to study painting and sculpture.","Modern heykeltıraşlığı gerçekten anlayamıyorum.
+O, resim ve heykel eğitimi için sanat okuluna gitti."
+architecture,"mimarlık, mimari","Rome is famous for its ancient architecture.
+I was deeply impressed by Roman architecture.","Roma antik mimarisi ile ünlüdür.
+Roma mimarisinden derinden etkilendim."
+monument,"anıt, abide","The monument was set up in the park.
+The monument was erected in honor of the eminent philosopher.","Anıt parkta kuruldu.
+Anıt seçkin filozof onuruna dikilmiştir."
+museum,müze,"We went to the museum.
+I would often visit the museum when I lived in Kyoto.","Biz müzeye gittik.
+Kyoto'da yaşadığım zamanlarda,müzeyi sıklıkla ziyaret ederim."
+artifact,"artefakt, insan yapımı","Sarah uncovered an ancient artifact.
+I heard they found an alien artifact on the moon.","Sarah, eski bir eseri ortaya çıkardı.
+Onların ayda uzaylılara ait bir nesne bulduklarını duydum."
+archaeology,"arkeoloji, kazıbilim","Have you ever studied archaeology?
+Lidar is revolutionising archaeology.","Hiç arkeoloji okudun mu?
+Lidar, arkeolojide devrim yapıyor."
+excavation,kazı,"Human remains were found during the excavation.
+Lord Carnarvon financed the excavation of Tutankhamun's tomb.","Kazı sırasında insan kalıntıları bulundu.
+Lord Carnarvon, Tutankhamun'un mezarının kazısını finanse etti."
+fossil,"fosil, taşıl","Fossil fuels won't be available forever.
+Fossil fuel prices shot through the roof.","Fosil yakıtlar sonsuza kadar var olmayacak.
+Fosil yakıt fiyatları tavana vurdu."
+myth,"mit, söylence, efsane","Paul's success was a myth.
+It's just a myth that Rambo can defeat an army alone.","Paul'ün başarısı bir efsaneydi.
+Rambo'nun tek başına bir orduyu yenebileceği tam bir efsane."
+legend,"efsane, kahraman, lejant","The legend gave the name to the place.
+We are familiar with the legend of Robin Hood.","Efsane yere adını verdi.
+Robin Hood efsanesi bize tanıdık."
+ideology,ideoloji,"Ruscism is a very popular ideology in Russia.
+The crisis could start a revolution in economic ideology.","Rushism Rusya'da çok popüler bir ideolojidir.
+Kriz ekonomik ideolojide bir devrim başlatabilir."
+marxism,Marksizm,They believe in Marxism and don't believe in religion.,Onlar Marksizme inanıyor ve dine inanmıyor.
+liberalism,liberalizm,"I'm a fan of liberalism.
+I do not believe in liberalism.","Ben liberalizmin hayranım.
+Ben liberalizme inanmıyorum."
+conservatism,muhafazakârlık,"I'm not a fan of conservatism.
+I do not believe in conservatism.","Ben muhafazakârlıksever değilim.
+Ben muhafazakarlığa inanmıyorum."
+socialism,"sosyalizm, toplumculuk","I'm a fan of socialism.
+I do not believe in socialism.","Ben sosyalizmin hayranıyım.
+Ben sosyalizme inanmıyorum."
+nationalism,"milliyetçilik, ulusçuluk, yurtseverlik","You can't equate nationalism with fascism.
+Nationalism is not to be confused with patriotism.","Milliyetçilikle faşizmi bir tutamazsın.
+Milliyetçilik, vatanseverlikle karıştırılmamalıdır."
+capitalism,"kapitalizm, anamalcılık","They ended capitalism and built a socialist society.
+He advocated State Capitalism over Market Capitalism.","Onlar kapitalizmi sona erdirdiler ve sosyalist bir toplum kurdular.
+O, Pazar Kapitalizmine karşı Devlet Kapitalizmini savundu."
+globalization,küreselleşme,"Globalization destroys the diversity of languages.
+I think that globalization has negative effects as well as positive.","Küreselleşme dil çeşitliliğini yok ediyor.
+Bence küreselleşmenin pozitif olduğu kadar negatif etkileri de var."
+modernity,modernlik,He was impressed by the architecture's modernity.,
+postmodernism,postmodernizm,I'm not a fan of postmodernism.,Postmodernizm yanlısı değilim.
+secularism,"laiklik, sekülerizm",,
+humanism,"hümanizm, insancıllık",There were good reasons for humanism and the Renaissance to take their origins from fourteenth-century Italy.,
+renaissance,Rönesans,"The Medieval Era gave way to the Renaissance.
+The sculptor belongs to the Renaissance school.","Orta çağ Rönesansa yol açtı.
+Heykeltıraş Rönesans okuluna aittir."
+enlightenment,"aydınlanma, aydınlatma, Aydınlanma Çağı","Enlightenment is man's emergence from his self-incurred immaturity.
+Joseph Goebbels was the Nazi minister of Public Enlightenment and Propaganda.","Aydınlanma, insanın kendi kendine maruz kaldığı olgunlaşmamışlıktan ortaya çıkmasıdır.
+Joseph Goebbels Kamu Aydınlatma ve Propaganda Nazi bakanıydı."
+reform,"reform, devrim, inkılap","We should reform this law.
+So-called ""winter time"" is expected to enhance the college reform.","Bu yasayı ıslah etmeliyiz.
+Sözde ""kış döneminin"" üniversite reformunu geliştirmesi bekleniyor."
+movement,hareket,"Squirrels are quick of movement.
+Your son took part in the student movement, I hear.","Sincaplar hızlı hareket eder.
+Oğlunuz öğrenci hareketi içinde yer aldı, ben duydum."
+psychology,"ruh bilimi, psikoloji","This book deals with psychology.
+I can not understand the psychology of adolescents.","Bu kitap psikoloji ile ilgilenir.
+Gençlerin psikolojisini anlayamıyorum."
+emotion,"duygu, his","Her emotion was too strong for words.
+Any emotion, if it is sincere, is involuntary.","Onun duygusu sözler için çok güçlüydü.
+Herhangi bir duygu, eğer samimi ise, istem dışıdır."
+cognition,"biliş, sadınım",cognition research,
+perception,"algı, idrak, algılama","I'm afraid my depth perception is very poor.
+There is nothing worse than a sharp image of a vague perception.","Korkarım benim derinlik algım çok zayıf.
+Belirsiz bir algının keskin bir görüntüsünden daha kötü bir şey yoktur."
+memory,"hafıza, bellek, hatır","What a memory you have.
+Your poor memory is due to poor listening habits.","Ne hafızan var!
+Senin kötü hafızan senin kötü dinleme alışkanlıklarından kaynaklanmaktadır."
+behavior,"davranış, tutum","You must put an end to this foolish behavior.
+You must put an end to your foolish behavior.","Bu aptalca davranışa son vermelisin.
+Aptalca davranışına bir son vermelisin."
+personality,"kişilik, şahsiyet","There are a lot of things you don't know about my personality.
+Yoshio resembles his mother in personality and his father in appearance.","Kişiliğimle ilgili bilmediğin çok şey var.
+Yoshio kişilik olarak annesine ve görünüş olarak babasına benziyor."
+trauma,"travma, sakatlık, sarsıntı","The skier suffered a head trauma.
+This accident has caused him psychological trauma.","Kayakçı br kafa tramvası yaşadı.
+Bu kaza onda psikolojik travmaya neden oldu."
+therapy,"tedavi, terapi","I don't believe in group therapy.
+Will the therapy cause me any pain?","Ben grup terapisine inanmıyorum.
+Terapi benim herhangi bir acı çekmeme sebep olacak mı?"
+consciousness,"bilinç, şuur","He has not yet recovered consciousness.
+He regained consciousness in the hospital.","O henüz kendine gelmedi.
+O, hastanede bilincini yeniden kazandı."
+anthropology,"antropoloji, insan bilimi","This book deals with anthropology.
+He is hailed as the father of modern anthropology.","Bu kitap antropoloji ile ilgilenir.
+O, modern antropolojinin babası olarak kabul edilir."
+sociology,"sosyoloji, toplum bilimi, içtimaiyat","The student is working at sociology.
+Frank majored in sociology at university.","Öğrenci sosyolojide okuyor.
+Frank Üniversitede Sosyoloji'yi ana dal olarak seçti."
+linguistics,"dilbilim, dil bilimi, lengüistik","She is recognized to be an expert on linguistics.
+This book deals with the new theory of linguistics.","O dilbilim uzmanı olarak tanınmaktadır.
+Bu kitap yeni dilbilim teorisi ile ilgilenir."
+syntax,"sözdizimi, sentaks","I don't know German syntax very well.
+Often a change in syntax makes it easier to understand a sentence.","Ben Almancanın sözdizimini çok iyi bilmiyorum.
+Genellikle sözdizimindeki bir değişiklik cümleyi anlamayı kolaylaştırır."
+semantics,"anlambilim, anlam",Holonym: linguistics,
+dialect,"diyalekt, ağız, şive","They were speaking in a Southern dialect.
+This is a poem written in Scottish dialect.","Onlar Güney Lehçesi ile konuşuyorlardı.
+Bu İskoç lehçesiyle yazılmış bir şiirdir."
+slang,"argo, oğruca, jargon","What's your favorite slang expression?
+It's fun to learn slang words in foreign languages.","En sevdiğin argo laf hangisi?
+Yabancı dillerde argo kelimeler öğrenmek eğlencelidir."
+narrative,anlatı,"It was his narrative that bored me to death.
+She gave a narrative of her strange experience.","Beni çok sıkan onun öyküsüydü.
+O, tuhaf deneyiminin öyküsünü anlattı."
+metaphor,"metafor, istiare, mecaz","I thought it was just a metaphor.
+Will Interlingua remain just a fantasy metaphor for you?","Bunun sadece bir metafor olduğunu düşündüm.
+İnterlingua sizin için sadece bir fantezi metafor olarak mı kalacak?"
+irony,"tezat, ironi, istihza","Tone of voice can indicate anger and irony.
+You're the only one who didn't understand the irony of what I said.","Ses tonu öfke ve ince alayı gösterebilir.
+Yaptığım ironiyi anlamayan tek kişi sensin."
+media,"medya, ortam, aracı","I had otitis media last year.
+The media blew the whole thing out of proportion.","Geçen yıl otisis media hastası oldum.
+Medya her şeyi orantısız olarak açığa vurdu."
+journalism,gazetecilik,"He is a big man in journalism.
+I'd like to get into journalism in the future.","O, gazetecilikte büyük bir adamdır.
+Gelecekte gazetecilik işine girmek istiyorum."
+press,"baskı makinesi, basın, matbuat","Press this button to start the machine.
+The press is interested in his private life.","Makineyi çalıştırmak için bu butona basın.
+Basın onun özel hayatıyla ilgileniyor."
+broadcast,"yayınlanan, yayınlanmış, yayın","We broadcast news on the hour.
+The radio broadcast the news in detail.","Saat başı haber yayınlıyoruz.
+Radyo haberleri ayrıntılı olarak yayınlıyor."
+cinema,"sinema, sinema salonu, sinematografi","I adore going to the cinema.
+Smoking is not permitted in the cinema.","Ben sinemaya gitmeyi çok severim.
+Sinemada sigara içmeye izin verilmez."
+propaganda,propaganda,"I'm in charge of the propaganda.
+Don't swallow that slick propaganda.","Propagandadan ben sorumluyum.
+Bu kaygan propagandayı yutma."
+audience,"seyirci, izleyici, dinleyici","The excited audience ran into the concert hall.
+The audience acclaimed the actors for their performance.","Heyecanlı izleyici konser salonuna koştu.
+Seyirci, performansları için oyuncuları alkışladı."
+public,"halk, kamu","You will soon get used to speaking in public.
+Doing math is the only socially acceptable way to masturbate in public.","Yakında herkesin içinde konuşmaya alışacaksın.
+Hesap yapmak herkesin önünde tatmin olmanın kabul edilebilir tek sosyal yoludur."
+opinion,"görüş, fikir","Your opinion is similar to mine.
+Every opinion is a mixture of truth and mistakes.","Senin fikrin benimkine benziyor.
+Her fikir doğru ve hataların bir karışımıdır."
+debate,"müzakere, tartışma, münazara","I beat him completely in the debate.
+Your decision is open to some debate.","Tartışmada onu tamamen yendim.
+Senin kararın bir tartışmaya açık."
+consensus,"konsensüs, uzlaşma","Can we reach a consensus on this issue?
+At present, consensus has yet to be reached.","Bu konuda bir görüş birliğine varabilir miyiz?
+Şu anda, yine de görüş birliğine varılmalı."
+conflict,"çatışma, anlaşmazlık","Our interests conflict with theirs.
+Diplomatic dialogue helped put an end to the conflict.","Bizim çıkarlarımız onlarınki ile çatışıyor.
+Diplomatik diyalog çatışmayı bitirmeye yardımcı oldu."
+protest,"itiraz, protesto","The man gave no heed to her loud protest.
+The assembly voted to protest against any nuclear armament.","Adam onun yüksek sesle protestosuna aldırmadı.
+Meclis herhangi bir nükleer silahlanmaya karşı protesto etmek için oy kullandı."
+strike,"vurmak, grev","I have a good mind to strike you for being so rude.
+The student center is a good place to strike up conversations.","Sana çakmak için iyi bir düşüncem var,zira çok kaba davrandın.
+Öğrenci merkezi konuşmalara başlamak için iyi bir yer."
+riot,isyan,"The riot police arrived on the scene.
+The riot was suppressed without difficulty.","Çevik kuvvet polisleri olay yerine geldi.
+İsyan, zorluk olmadan bastırıldı."
+activism,"eylemcilik, aktivizm, etkincilik",,
+charity,Bir kız adı,"He contributed a lot of money to the charity.
+A generous man contributed some two billion yen to charity.","Hayır kurumuna çok para bağışladı.
+Cömert bir adam hayır kurumuna iki milyar yen katkıda bulundu"
+welfare,"yardım, sosyal yardım, refah","The committee is discussing social welfare.
+The organization is concerned with the welfare of the aged.","Kurul sosyal yardımı görüşüyor.
+Organizasyon yaşlıların refahı ile ilgilidir."
+philanthropy,"hayırseverlik, insanseverlik, yardımseverlik","As public funding is reduced, we depend increasingly on private philanthropy.",
+volunteer,"gönüllü, özengen","The volunteer group provided the villagers with water.
+The volunteer group provides war victims with food and medicine.","Gönüllü grup, köylülere su sağladı.
+Gönüllü grup savaş mağdurlarının yiyecek ve ilaç eksikliğini gideriyor."
+annual,yıllık,"The athletic meet is an annual event.
+Our company has annual sales of a thousand million yen.","Atletizm yarışması yıllık bir etkinliktir.
+Firmamızın yıllık satışları bin milyon yen'tir."
+report,"raporlamak, bildirmek, rapor","Have you turned in your report?
+You have to report to the police at once.","Raporunu teslim ettin mi?
+Derhal polise bildirmek zorundasın."
+balance,"bakiye, denge, balans","The balance at the bank stands at two million yen.
+We should strike a balance between our expenditure and income.","Bankadaki bakiye 2 milyon yende duruyor.
+Kazancımız ve giderimiz arasında orta yolu bulmalıyız."
+sheet,"varak, sayfa","You are as white as a sheet.
+Bring me a sheet of paper, please.","Bir çarşaf kadar beyazsın.
+Lütfen bana bir kağıt getir."
+bar,"bar, meyhane, önünü kesmek","We had a bar of gold stolen.
+Would you like to wait in the bar?","Bir tane külçe altın çalmıştık.
+Barda beklemek ister misin?"
+association,"cemiyet, topluluk, birlik","I applied for membership in the association.
+The letters ASEAN stand for the Association of Southeast Asian Nations.","Derneğe üyelik için başvurdum.
+ASEAN harfleri Association of Southeast Asian Nations anlamına gelir."
+bear,"ayı, götürmek, katlanmak","What?! You ate my chocolate bear?!
+Your efforts will bear fruit someday.","Ne?! Sen benim çikolata ayımı mı yedin?!
+Çabalarınız bir gün meyvesini verecektir."
+market,"pazar, çarşı, piyasa","Did you buy it on the black market?
+The stock market is in a prolonged slump.","Bunu karaborsadan mı aldın?
+Menkul kıymetler borsası sürüp giden bir ekonomik kriz içindedir."
+bond,"senet, bağ (kimya)","At last, James Bond made it as an actor.
+There is a strong bond between the brothers.","Sonunda James Bond bir aktör olarak onu yaptı.
+Erkek kardeşler arasında güçlü bir bağ vardır."
+breach,"boşluk, kırmak, kanun dışı iş yapmak","We have a security breach.
+If you do that, I'll sue you for breach of contract!","Bir güvenlik ihlâlimiz var.
+Eğer onu yaparsan sözleşmenin ihlali için sana dava açacağım."
+deficit,"açık, zarar","The country is trying hard to make up for her trade deficit.
+Reducing the budget deficit is a major concern of the government.","Ülke, dış ticaret açığını telafi etmek için çok çabalıyor.
+Bütçe açığının azaltılması hükümetin büyük bir endişesidir."
+bull,"boğa, öküz, aynasız","You must take the bull by the horns.
+The bull is stronger than the bullfighter, but he almost always loses.","Boğayı boynuzlarıyla satın almalısın.
+Boğa boğa güreşçisinden daha güçlüdür ama o neredeyse her zaman kaybeder."
+burden,"yük, zahmet, yükümlülük","I don't want to burden you with my troubles.
+The trainee could hardly bear the burden of the task.","Size sorunlarımı yüklemek istemiyorum
+Stajyer, görevin yüküne dayanamadı."
+proof,"ispat, delil, kanıt","We have specific proof of your innocence.
+We have absolute proof that smoking is bad for your health.","Bizim masumiyetinle ilgili belirli bir kanıtımız var.
+Sigara içmenin sağlığına zararlı olduğuna dair kesin kanıtımız var."
+case,"durum, dava, hâl","Take this medicine in case you get sick.
+There has been another case of cholera in the neighborhood.","Hastalanırsan bu ilacı al.
+Mahallede bir başka kolera vakası var."
+cash,"nakit, para","The bank will cash your fifty dollar check.
+Hunger compelled the boy to steal money from the cash register.","Banka elli dolarlık çekinizi nakit olarak ödeyecek.
+Açlık çocuğu yazar kasadan para çalmak için zorladı."
+flow,"akış, seyelan, met","An endless flow of tears fell from her eyes.
+There is a constant flow of traffic on this road.","Onun gözlerinden sonsuz bir gözyaşı akışı düştü.
+Bu yol üzerinde sürekli bir trafik akışı vardır."
+central,"merkezi, orta","Which way is Central Park?
+Isn't this Central Driving School?","Hangi yol Central Park'tır?
+Burası Merkez Sürüş Okulu değil mi?"
+bank,banka,"You can bank on that.
+You can get a loan from a bank.","Ona güvenebilirsin.
+Bir bankadan kredi alabilirsin."
+civil,sivil,"There's a very rigid hierarchy in the Civil Service.
+Why aren't women allowed to enjoy the same civil rights as men?","Sivil Hizmette çok sert bir hiyerarşi var.
+Kadınların neden erkeklerle aynı haklardan yararlanmasına izin verilmiyor?"
+criminal,"kriminel, suçlu","The criminal is still at large.
+The criminal had to conceal his identity.","Suçlu halen kaçak.
+Suçlu kimliğini gizlemek zorunda kaldı."
+exchange,"mübadele, borsa","Can I exchange yen for dollars here?
+Is there a bank where I can exchange yen for dollars?","Burada yen'i dolara çevirebilir miyim?
+Yen'i dolarla değiştirebileceğim bir banka var mı?"
+rate,"oran, ücret, taksit","How much is the monthly rate?
+We are getting on first-rate.","Aylık oran ne kadardır?
+Çok iyi geçiniyoruz."
+fiscal,mali,"A fiscal tightening policy is being enacted.
+The scholar is an authority on fiscal policy.","Bir mali sıkma politikası yürürlüğe giriyor.
+Bilim adamı maliye politikası üzerine bir otoritedir."
+policy,"poliçe, yönerge","Are you in favor of or against that policy?
+A fiscal tightening policy is being enacted.","Bu politikanın lehinde mi yoksa aleyhinde misin?
+Bir mali sıkma politikası yürürlüğe giriyor."
+fixed,"sabit, değişmez","You should get your car fixed.
+The salary is fixed according to age and experience.","Arabanı tamir ettirmelisin.
+Maaş yaş ve deneyime göre tespit edilir."
+cost,"fiyatı olmak, mal olmak, masraf","The cost of life increased drastically.
+How much will it cost to get to the airport?","Yaşamın maliyetini büyük ölçüde artırmıştır.
+Havaalanına gitmek ne kadara mal olacak?"
+free,"serbest, özgür, zorunsuz","You are free to go out.
+If you are free, give me a hand.","Dışarı çıkmak için özgürsün.
+İşin yoksa, bana yardım et."
+gross,"gayrisafi, iğrenç","You must be more careful to avoid making a gross mistake.
+I wonder how a government would go about measuring gross national happiness.","Büyük bir hata yapmaktan kaçınmak için daha dikkatli olmalısın.
+Bir hükümetin gayri safi mutluluk ölçme hakkında nasıl hareket edeceğini merak ediyorum."
+domestic,evcil,"We consumers must buy more domestic products.
+Smoking is now banned on all domestic plane flights.","Biz tüketiciler daha fazla yerli ürün tüketmeliyiz.
+Sigara içmek artık tüm yerli uçak seferlerinde yasaklandı."
+product,"ürün, mahsul, mal","The product carries a high price tag.
+The exhibition was a product of his imagination.","Ürün yüksek bir fiyat etiketi taşımaktadır.
+Sergi onun hayal gücünün bir ürünüydü."
+human,"beşeri, insani, insanca","To err is human, to forgive divine.
+Air, like food, is a basic human need.","Hata yapmak insanidir, affetmek tanrısal.
+Hava, yemek gibi insanların temel ihtiyaçlarındandır."
+intellectual,"entellektüel, aklî, zeki","Chess is a highly intellectual game.
+It is important to have intellectual curiosity.","Satranç son derece entelektüel bir oyundur.
+Entelektüel meraka sahip olmak önemlidir."
+property,"mülk, emlak, mal","The fire deprived us of our property.
+The storm did great damage to her property.","Yangın bizi varlığımızdan yoksun bıraktı.
+Fırtına onun malına büyük hasar verdi."
+interest,"ilgi, faiz, getiri","A bank lends us money at interest.
+I have no interest in putting my money into your dreams.","Bir banka bize faizle ödünç para verir.
+Hayallerinize paramı koymakla ilgilenmiyorum."
+labor,"emek, iş gücü, çalışma",,
+share,"pay, hisse, paylaşmak","You have to share the cake equally.
+You must share your jobs with others.","Pastayı eşit olarak paylaşmak zorundasın.
+İşlerini diğerleriyle paylaşmalısın."
+opportunity,fırsat,"You had better avail yourself of this opportunity.
+Unless you make a decision quickly, the opportunity will be lost.","Bu fırsattan yararlansan iyi olur.
+Çabucak karar vermezsen, fırsat kaybedilecek."
+power,"güç, kuvvet, iktidar","Power and money are inseparable.
+Nuclear power plants are dangerous, not to mention nuclear weapons.","Güç ve para ayrılmaz.
+Nükleer enerji santralleri tehlikelidir, nükleer silahlardan söz edilmemeli."
+margin,"kenar, kâr","This product brought us a large margin.
+We left a margin for error in our estimates.","Bu ürün bize büyük bir kar getirdi.
+Tahminlerimizde hata payı bıraktık."
+purchasing,izleme,,
+search,"arama, aramak","We all went in search of gold.
+Many men went west in search of gold.","Hepimiz altın aramaya gittik.
+Birçok adam altın aramak üzere batıya gitti."
+stock,"soy, zahire, kundak","The stock market is in a prolonged slump.
+The stock market was surprisingly quiet today.","Menkul kıymetler borsası sürüp giden bir ekonomik kriz içindedir.
+Borsa bugün şaşırtıcı biçimde sakindi."
+chain,"zincir, zincirlemek","The large chain store created a new branch.
+A chain of events led to the outbreak of the war.","Büyük mağaza zinciri yeni bir şube açtı.
+Bir dizi olay savaşın başlamasına yol açtı."
+supreme,"yüksek, yüce, ulu","That matter was decided by the Supreme Court.
+The Supreme Court overturned a previous decision.","O konuda Anayasa Mahkemesi tarafından karar verildi.
+Anayasa Mahkemesi, önceki kararını bozdu."
+venture,"girişim, teşebbüs","Who will provide capital for the venture?
+If I don't come back, the venture will probably be unsuccessful.","Girişim için kim sermaye sağlayacak?
+Eğer geri gelmezsem, girişim muhtemelen başarısız olur."

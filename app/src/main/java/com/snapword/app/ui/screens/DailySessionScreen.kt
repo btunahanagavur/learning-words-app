@@ -357,7 +357,7 @@ private fun ColumnScope.SessionSummary(
         )
         if (empty) {
             Text(
-                "Okurken karşılaştığın kelimeleri VocaBolt ile çevir, bir sonraki oturumunda karşına çıksınlar.",
+                "Okurken karşılaştığın kelimeleri Boltfolio ile çevir, bir sonraki oturumunda karşına çıksınlar.",
                 textAlign = TextAlign.Center
             )
         } else {

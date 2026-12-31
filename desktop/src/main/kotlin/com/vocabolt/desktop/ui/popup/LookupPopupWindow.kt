@@ -1,9 +1,19 @@
 package com.vocabolt.desktop.ui.popup
 
 import com.vocabolt.desktop.ui.components.VbIcons
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,7 +114,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
         onCloseRequest = { appState.dismissPopup() },
         visible = appState.popupVisible,
         state = windowState,
-        title = "VocaBolt Hızlı Çeviri",
+        title = "Boltfolio Hızlı Çeviri",
         undecorated = true,
         transparent = false,
         alwaysOnTop = true,
@@ -576,77 +586,108 @@ private fun PopupContent(
                                 }
                             }
 
-                            if (!showMeaning) {
-                                val promptText = if (ev.recallDaysAgo > 0) {
-                                    s.recallPromptDays.replace("{days}", ev.recallDaysAgo.toString())
-                                } else {
-                                    s.recallPromptToday
-                                }
-                                Text(promptText, style = MaterialTheme.typography.bodyMedium, color = c.dim)
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    VbButton(s.recallRevealDesktop, primary = true, onClick = onRevealRecall)
-                                    if (!recallGateIntroSeen) {
-                                        VbTextButton(s.recallDisableLink, onClick = onDisableRecallGate)
-                                    }
-                                }
-                            } else {
-                                Text(
-                                    entry.turkish,
-                                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
-                                    color = c.text
-                                )
-                                ev.trLink?.let { link ->
-                                    if (link.isSame) {
+                            AnimatedContent(
+                                targetState = showMeaning,
+                                transitionSpec = {
+                                    (fadeIn(animationSpec = tween(220)) + scaleIn(
+                                        initialScale = 0.96f,
+                                        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
+                                    )) togetherWith fadeOut(animationSpec = tween(120))
+                                },
+                                label = "desktopRecallReveal"
+                            ) { revealed ->
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    if (!revealed) {
+                                        val promptText = if (ev.recallDaysAgo > 0) {
+                                            s.recallPromptDays.replace("{days}", ev.recallDaysAgo.toString())
+                                        } else {
+                                            s.recallPromptToday
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                                            color = c.accent.copy(alpha = 0.08f),
+                                            border = BorderStroke(1.5.dp, c.accent.copy(alpha = 0.5f)),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.padding(14.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    Icon(VbIcons.Bolt, contentDescription = null, tint = c.accent, modifier = Modifier.size(20.dp))
+                                                    Text(promptText, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                                                }
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                                ) {
+                                                    VbButton(s.recallRevealDesktop, primary = true, onClick = onRevealRecall)
+                                                    if (!recallGateIntroSeen) {
+                                                        VbTextButton(s.recallDisableLink, onClick = onDisableRecallGate)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    } else {
                                         Text(
-                                            s.trLinkSame.replace("{word}", TrLink.capitalizeTr(link.lookalike)),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = c.dim
+                                            entry.turkish,
+                                            style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
+                                            color = c.text
                                         )
-                                    } else if (link.isTrap) {
-                                        val prefix = s.trLinkTrapPrefix
-                                            .replace("{lookalike}", link.lookalike)
-                                            .replace("{meaning}", link.realMeaning)
-                                        val suffix = if (link.useInstead.isNotBlank()) {
-                                            " " + s.trLinkTrapUse
-                                                .replace("{lookalike}", link.lookalike)
-                                                .replace("{instead}", link.useInstead)
-                                        } else ""
-                                        Text(prefix + suffix, style = MaterialTheme.typography.bodySmall, color = c.accentText)
-                                    }
-                                }
+                                        ev.trLink?.let { link ->
+                                            if (link.isSame) {
+                                                Text(
+                                                    s.trLinkSame.replace("{word}", TrLink.capitalizeTr(link.lookalike)),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = c.dim
+                                                )
+                                            } else if (link.isTrap) {
+                                                val prefix = s.trLinkTrapPrefix
+                                                    .replace("{lookalike}", link.lookalike)
+                                                    .replace("{meaning}", link.realMeaning)
+                                                val suffix = if (link.useInstead.isNotBlank()) {
+                                                    " " + s.trLinkTrapUse
+                                                        .replace("{lookalike}", link.lookalike)
+                                                        .replace("{instead}", link.useInstead)
+                                                } else ""
+                                                Text(prefix + suffix, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                                            }
+                                        }
 
-                                if (ev.recallGate) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        modifier = Modifier.padding(top = 4.dp)
-                                    ) {
-                                        VbButton(s.recallKnew, primary = true, onClick = { onAnswerRecall(true) })
-                                        VbButton(s.recallForgot, primary = false, onClick = { onAnswerRecall(false) })
-                                    }
-                                }
+                                        if (ev.recallGate) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                                modifier = Modifier.padding(top = 4.dp)
+                                            ) {
+                                                VbButton(s.recallKnew, primary = true, onClick = { onAnswerRecall(true) })
+                                                VbButton(s.recallForgot, primary = false, onClick = { onAnswerRecall(false) })
+                                            }
+                                        }
 
-                                if (ev.isEnriching) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.8.dp, color = c.accent)
-                                        Text("Detaylar tamamlanıyor…", style = MaterialTheme.typography.bodySmall, color = c.dim)
-                                    }
-                                }
-                                ev.enrichmentNote?.let { note ->
-                                    Text(note, style = MaterialTheme.typography.bodySmall, color = if (ev.isConfigWarning) c.bad else c.accentText)
-                                }
+                                        if (ev.isEnriching) {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.8.dp, color = c.accent)
+                                                Text("Detaylar tamamlanıyor…", style = MaterialTheme.typography.bodySmall, color = c.dim)
+                                            }
+                                        }
+                                        ev.enrichmentNote?.let { note ->
+                                            Text(note, style = MaterialTheme.typography.bodySmall, color = if (ev.isConfigWarning) c.bad else c.accentText)
+                                        }
 
-                                val examples = WordFormat.examples(entry)
-                                if (examples.isNotEmpty()) {
-                                    HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
-                                    examples.take(2).forEach { ex ->
-                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(ex.en, style = MaterialTheme.typography.bodyMedium, color = c.text)
-                                            if (ex.tr.isNotBlank()) {
-                                                Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = c.dim)
+                                        val examples = WordFormat.examples(entry)
+                                        if (examples.isNotEmpty()) {
+                                            HorizontalDivider(color = c.line.copy(alpha = 0.65f), thickness = 1.dp)
+                                            examples.take(2).forEach { ex ->
+                                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                    Text(ex.en, style = MaterialTheme.typography.bodyMedium, color = c.text)
+                                                    if (ex.tr.isNotBlank()) {
+                                                        Text(ex.tr, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = c.dim)
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -670,14 +711,36 @@ private fun PopupContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val savedInSession = (autoSave && !ready.skippedAutoSave && uiState.lastUpsert != null && !uiState.undone) || uiState.savedManually
+                    var pulseTrigger by remember(ready.entry.word, savedInSession) { mutableStateOf(false) }
+                    LaunchedEffect(ready.entry.word, savedInSession) {
+                        if (savedInSession) {
+                            pulseTrigger = true
+                            kotlinx.coroutines.delay(240)
+                            pulseTrigger = false
+                        }
+                    }
+                    val badgeScale by animateFloatAsState(
+                        targetValue = if (pulseTrigger) 1.18f else 1f,
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                        label = "desktopSavePulse"
+                    )
                     when {
                         savedInSession -> {
-                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(c.ok))
-                            Text(
-                                if (uiState.lastUpsert?.wasExisting == true) "Defterde" else "Sıraya eklendi",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = c.dim
-                            )
+                            Row(
+                                modifier = Modifier.graphicsLayer {
+                                    scaleX = badgeScale
+                                    scaleY = badgeScale
+                                },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(if (pulseTrigger) c.accent else c.ok))
+                                Text(
+                                    if (uiState.lastUpsert?.wasExisting == true) "Defterde" else "Sıraya eklendi",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (pulseTrigger) c.accentText else c.dim
+                                )
+                            }
                             VbTextButton("Geri al", onClick = onUndo)
                         }
                         ready.source == LookupSource.SAVED && !uiState.undone -> {

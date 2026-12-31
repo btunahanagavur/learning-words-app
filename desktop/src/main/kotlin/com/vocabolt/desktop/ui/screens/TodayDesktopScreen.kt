@@ -2,6 +2,7 @@ package com.vocabolt.desktop.ui.screens
 
 import com.vocabolt.desktop.ui.components.VbIcons
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,7 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -251,11 +256,48 @@ private fun DesktopHomePane(
                     }
                 }
 
-                // Sağ: Son 7 gün çubuk grafiği
-                MiniWeekChart(
-                    stats = stats,
-                    modifier = Modifier.width(280.dp)
-                )
+                // Sağ: Ustalık halkası + Son 7 gün çubuk grafiği
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    if (statusCounts.total > 0) {
+                        val totalF = statusCounts.total.toFloat().coerceAtLeast(1f)
+                        val learnedSweep = (statusCounts.learned / totalF) * 360f
+                        val learningSweep = (statusCounts.learning / totalF) * 360f
+                        val queuedSweep = (statusCounts.queued / totalF) * 360f
+                        val pct = ((statusCounts.learned * 100) / statusCounts.total).coerceIn(0, 100)
+                        Box(modifier = Modifier.size(92.dp), contentAlignment = Alignment.Center) {
+                            Canvas(modifier = Modifier.size(92.dp)) {
+                                val strokeW = 9.dp.toPx()
+                                val arcSize = Size(size.width - strokeW, size.height - strokeW)
+                                val topLeft = Offset(strokeW / 2f, strokeW / 2f)
+                                val style = Stroke(width = strokeW, cap = StrokeCap.Butt)
+                                drawArc(color = c.line.copy(alpha = 0.45f), startAngle = 0f, sweepAngle = 360f, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                                var start = -90f
+                                if (learnedSweep > 0f) {
+                                    drawArc(color = c.ok, startAngle = start, sweepAngle = learnedSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                                    start += learnedSweep
+                                }
+                                if (learningSweep > 0f) {
+                                    drawArc(color = c.accent, startAngle = start, sweepAngle = learningSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                                    start += learningSweep
+                                }
+                                if (queuedSweep > 0f) {
+                                    drawArc(color = c.dim.copy(alpha = 0.55f), startAngle = start, sweepAngle = queuedSweep, useCenter = false, topLeft = topLeft, size = arcSize, style = style)
+                                }
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("%$pct", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.text)
+                                Text("hakim", style = MaterialTheme.typography.labelSmall, color = c.dim)
+                            }
+                        }
+                    }
+                    MiniWeekChart(
+                        stats = stats,
+                        modifier = Modifier.width(260.dp)
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))

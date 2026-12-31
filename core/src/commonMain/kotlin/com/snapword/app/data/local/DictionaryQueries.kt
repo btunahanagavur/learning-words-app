@@ -295,4 +295,55 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
             }
         }.getOrDefault(emptyList())
     }
+
+    /** Sunucusuz Kelime Düellosu için zorluğa göre rastgele temiz İngilizce–Türkçe çiftleri seçer. */
+    fun randomDuelWords(
+        difficulty: com.snapword.app.domain.duel.DuelDifficulty = com.snapword.app.domain.duel.DuelDifficulty.MIXED,
+        limit: Int = 40
+    ): List<Pair<String, String>> {
+        val safeLimit = limit.coerceIn(4, 120)
+        val sql = when (difficulty) {
+            com.snapword.app.domain.duel.DuelDifficulty.EASY ->
+                """
+                SELECT word, turkish FROM entries
+                WHERE LENGTH(word_lower) BETWEEN 3 AND 6
+                  AND word_lower NOT LIKE '% %' AND word_lower NOT LIKE '%-%' AND word_lower NOT LIKE '%''%'
+                  AND turkish != '' AND LENGTH(turkish) <= 48
+                ORDER BY RANDOM() LIMIT ?
+                """.trimIndent()
+            com.snapword.app.domain.duel.DuelDifficulty.MEDIUM ->
+                """
+                SELECT word, turkish FROM entries
+                WHERE LENGTH(word_lower) BETWEEN 6 AND 9
+                  AND word_lower NOT LIKE '% %' AND word_lower NOT LIKE '%-%' AND word_lower NOT LIKE '%''%'
+                  AND turkish != '' AND LENGTH(turkish) <= 56
+                ORDER BY RANDOM() LIMIT ?
+                """.trimIndent()
+            com.snapword.app.domain.duel.DuelDifficulty.HARD ->
+                """
+                SELECT e.word, e.turkish FROM entries e
+                LEFT JOIN word_fields wf ON wf.word_lower = e.word_lower
+                WHERE (LENGTH(e.word_lower) >= 9 OR wf.field IS NOT NULL)
+                  AND e.word_lower NOT LIKE '% %' AND e.word_lower NOT LIKE '%-%' AND e.word_lower NOT LIKE '%''%'
+                  AND e.turkish != '' AND LENGTH(e.turkish) <= 64
+                ORDER BY RANDOM() LIMIT ?
+                """.trimIndent()
+            com.snapword.app.domain.duel.DuelDifficulty.MIXED ->
+                """
+                SELECT word, turkish FROM entries
+                WHERE LENGTH(word_lower) BETWEEN 3 AND 16
+                  AND word_lower NOT LIKE '% %' AND word_lower NOT LIKE '%-%' AND word_lower NOT LIKE '%''%'
+                  AND turkish != '' AND LENGTH(turkish) <= 60
+                ORDER BY RANDOM() LIMIT ?
+                """.trimIndent()
+        }
+        return runCatching {
+            executor.query(sql, arrayOf((safeLimit * 2).toString())) { row ->
+                row.getString(0).trim() to row.getString(1).trim()
+            }
+                .filter { (w, m) -> w.all { c -> c in 'a'..'z' || c in 'A'..'Z' } && m.isNotEmpty() }
+                .distinctBy { it.first.lowercase() }
+                .take(safeLimit)
+        }.getOrDefault(emptyList())
+    }
 }

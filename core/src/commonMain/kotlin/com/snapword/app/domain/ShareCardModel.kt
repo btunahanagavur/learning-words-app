@@ -11,7 +11,7 @@ data class ShareCardContent(
     val headline: String,
     val metric: String,
     val subtitle: String,
-    val footer: String = "VocaBolt",
+    val footer: String = "Boltfolio",
     val badgeTitle: String = "",
     val badgeLevel: Int = 0,
     val optionalWords: List<String> = emptyList()

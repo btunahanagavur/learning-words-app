@@ -1,0 +1,2290 @@
+{
+  "type": "pack",
+  "version": 1,
+  "name": "YÖKDİL Sosyal",
+  "srcLang": "en",
+  "dstLang": "tr",
+  "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+  "words": [
+    {
+      "word": "will",
+      "meaning": "vasiyetname",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fine",
+      "meaning": "para cezası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "case law",
+      "meaning": "içtihat hukuku",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "court",
+      "meaning": "mahkeme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "evidence",
+      "meaning": "delil",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "crime",
+      "meaning": "suç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "judge",
+      "meaning": "hâkim, yargıç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lawyer",
+      "meaning": "avukat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "innocent",
+      "meaning": "masum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "guilty",
+      "meaning": "suçlu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "witness",
+      "meaning": "tanık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "opportunity cost",
+      "meaning": "fırsat maliyeti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trial",
+      "meaning": "yargılama, dava",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hearing",
+      "meaning": "duruşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bear market",
+      "meaning": "düşüş piyasası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "market share",
+      "meaning": "pazar payı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "criminal law",
+      "meaning": "ceza hukuku",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "contract",
+      "meaning": "sözleşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "free trade",
+      "meaning": "serbest ticaret",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "divorce",
+      "meaning": "boşanma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "loss",
+      "meaning": "zarar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "human rights",
+      "meaning": "insan hakları",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "competition",
+      "meaning": "rekabet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fixed cost",
+      "meaning": "sabit maliyet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "jury",
+      "meaning": "jüri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "attorney",
+      "meaning": "avukat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "power of attorney",
+      "meaning": "vekâletname",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "central bank",
+      "meaning": "merkez bankası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "interest rate",
+      "meaning": "faiz oranı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sue",
+      "meaning": "dava açmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exchange rate",
+      "meaning": "döviz kuru",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sentence",
+      "meaning": "ceza, hüküm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "search warrant",
+      "meaning": "arama emri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "warrant",
+      "meaning": "müzekkere, emir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bull market",
+      "meaning": "yükseliş piyasası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "debt",
+      "meaning": "borç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stock exchange",
+      "meaning": "borsa",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "custody",
+      "meaning": "velayet, gözaltı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "capital",
+      "meaning": "sermaye",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "loan",
+      "meaning": "kredi, borç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "supply",
+      "meaning": "arz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "supply chain",
+      "meaning": "tedarik zinciri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "demand",
+      "meaning": "talep",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "civil law",
+      "meaning": "medeni hukuk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "property tax",
+      "meaning": "emlak vergisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tax",
+      "meaning": "vergi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bond market",
+      "meaning": "tahvil piyasası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bail",
+      "meaning": "kefalet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "defendant",
+      "meaning": "davalı, sanık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cash flow",
+      "meaning": "nakit akışı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "judgment",
+      "meaning": "hüküm, karar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "homicide",
+      "meaning": "adam öldürme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "testify",
+      "meaning": "tanıklık etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "objection",
+      "meaning": "itiraz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "salary",
+      "meaning": "maaş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "profit",
+      "meaning": "kâr",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "warehouse",
+      "meaning": "depo, ambar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "appeal",
+      "meaning": "temyiz, üst mahkemeye başvuru",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "testimony",
+      "meaning": "tanık ifadesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fraud",
+      "meaning": "dolandırıcılık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "burden of proof",
+      "meaning": "ispat yükü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "labor market",
+      "meaning": "iş gücü piyasası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "budget",
+      "meaning": "bütçe",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prosecutor",
+      "meaning": "savcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "employee",
+      "meaning": "çalışan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "balance sheet",
+      "meaning": "bilanço",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "investment",
+      "meaning": "yatırım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "guardian",
+      "meaning": "vasi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "immunity",
+      "meaning": "dokunulmazlık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "economy",
+      "meaning": "ekonomi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "supreme court",
+      "meaning": "yüksek mahkeme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oath",
+      "meaning": "yemin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deposit",
+      "meaning": "depozito, kapora",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "penalty",
+      "meaning": "ceza",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bar association",
+      "meaning": "baro",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "parole",
+      "meaning": "şartlı tahliye",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "verdict",
+      "meaning": "jüri kararı, hüküm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "income",
+      "meaning": "gelir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prosecution",
+      "meaning": "savcılık, kovuşturma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heir",
+      "meaning": "mirasçı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "auction",
+      "meaning": "açık artırma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gross domestic product",
+      "meaning": "gayrisafi yurt içi hasıla",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "savings",
+      "meaning": "tasarruf, birikim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "breach of contract",
+      "meaning": "sözleşme ihlali",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "annual report",
+      "meaning": "yıllık rapor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "settlement",
+      "meaning": "uzlaşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "interrogation",
+      "meaning": "sorgu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plea",
+      "meaning": "savunma, beyan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accountant",
+      "meaning": "muhasebeci",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conviction",
+      "meaning": "mahkûmiyet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mortgage",
+      "meaning": "ipotek, konut kredisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "enforcement",
+      "meaning": "icra, uygulama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "constitution",
+      "meaning": "anayasa",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accomplice",
+      "meaning": "suç ortağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lease",
+      "meaning": "kira sözleşmesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "violation",
+      "meaning": "ihlal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "venture capital",
+      "meaning": "girişim sermayesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "probation",
+      "meaning": "denetimli serbestlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "partnership",
+      "meaning": "ortaklık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "treaty",
+      "meaning": "antlaşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lawsuit",
+      "meaning": "dava",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "asset",
+      "meaning": "varlık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intellectual property",
+      "meaning": "fikri mülkiyet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "felony",
+      "meaning": "ağır suç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "jurisdiction",
+      "meaning": "yargı yetkisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wage",
+      "meaning": "ücret",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "compensation",
+      "meaning": "tazminat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "currency",
+      "meaning": "para birimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "employer",
+      "meaning": "işveren",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accounting",
+      "meaning": "muhasebe",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amendment",
+      "meaning": "değişiklik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "damages",
+      "meaning": "tazminat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "liability",
+      "meaning": "sorumluluk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "unemployment",
+      "meaning": "işsizlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "revenue",
+      "meaning": "gelir, hasılat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "negotiation",
+      "meaning": "müzakere",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "imprisonment",
+      "meaning": "hapis cezası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "offender",
+      "meaning": "suçlu, fail",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "patent",
+      "meaning": "patent",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "subpoena",
+      "meaning": "celp, mahkeme çağrısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bankruptcy",
+      "meaning": "iflas",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "clause",
+      "meaning": "madde, hüküm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "profit margin",
+      "meaning": "kâr marjı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "indictment",
+      "meaning": "iddianame",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "merger",
+      "meaning": "birleşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "supplier",
+      "meaning": "tedarikçi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "retail",
+      "meaning": "perakende",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "monopoly",
+      "meaning": "tekel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "investor",
+      "meaning": "yatırımcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "forgery",
+      "meaning": "sahtecilik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "binding",
+      "meaning": "bağlayıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plaintiff",
+      "meaning": "davacı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "export",
+      "meaning": "ihracat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "precedent",
+      "meaning": "emsal karar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "statute",
+      "meaning": "kanun",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "statute of limitations",
+      "meaning": "zaman aşımı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "notary",
+      "meaning": "noter",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inflation",
+      "meaning": "enflasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "legislation",
+      "meaning": "mevzuat, yasama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "entrepreneur",
+      "meaning": "girişimci",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "perjury",
+      "meaning": "yalan yere yemin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "negligence",
+      "meaning": "ihmal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "audit",
+      "meaning": "denetim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "recession",
+      "meaning": "durgunluk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bribery",
+      "meaning": "rüşvet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "commodity",
+      "meaning": "emtia, mal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dismissal",
+      "meaning": "davanın reddi, işten çıkarma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "copyright",
+      "meaning": "telif hakkı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "confiscate",
+      "meaning": "el koymak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "extradition",
+      "meaning": "suçlu iadesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wholesale",
+      "meaning": "toptan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "affidavit",
+      "meaning": "yeminli yazılı beyan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "invoice",
+      "meaning": "fatura",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "larceny",
+      "meaning": "hırsızlık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "budget deficit",
+      "meaning": "bütçe açığı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trade deficit",
+      "meaning": "dış ticaret açığı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "injunction",
+      "meaning": "ihtiyati tedbir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "purchasing power",
+      "meaning": "satın alma gücü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "misdemeanor",
+      "meaning": "hafif suç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ordinance",
+      "meaning": "yönetmelik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "turnover",
+      "meaning": "ciro",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "allegation",
+      "meaning": "iddia",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "litigation",
+      "meaning": "dava süreci",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "embezzlement",
+      "meaning": "zimmet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fiscal policy",
+      "meaning": "maliye politikası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "annulment",
+      "meaning": "iptal, fesih",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "provision",
+      "meaning": "hüküm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adjourn",
+      "meaning": "duruşmayı ertelemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "abolish",
+      "meaning": "yürürlükten kaldırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "shareholder",
+      "meaning": "hissedar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acquittal",
+      "meaning": "beraat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mediation",
+      "meaning": "arabuluculuk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "defamation",
+      "meaning": "hakaret, iftira",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rebuttal",
+      "meaning": "karşı delil, çürütme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "expenditure",
+      "meaning": "harcama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acquit",
+      "meaning": "beraat ettirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "arbitration",
+      "meaning": "tahkim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cross-examination",
+      "meaning": "çapraz sorgu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "infringement",
+      "meaning": "ihlal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "insolvency",
+      "meaning": "ödeme aczi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ratify",
+      "meaning": "onaylamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "repeal",
+      "meaning": "yürürlükten kaldırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tort",
+      "meaning": "haksız fiil",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "creditor",
+      "meaning": "alacaklı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "debtor",
+      "meaning": "borçlu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deflation",
+      "meaning": "deflasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "depreciation",
+      "meaning": "amortisman, değer kaybı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dividend",
+      "meaning": "temettü, kâr payı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "macroeconomics",
+      "meaning": "makroekonomi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "microeconomics",
+      "meaning": "mikroekonomi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "subsidy",
+      "meaning": "sübvansiyon, destek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tariff",
+      "meaning": "gümrük vergisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "society",
+      "meaning": "toplum, sosyete, cemiyet",
+      "example": "The society made him president.\nThe society was founded in 1990.",
+      "exampleMeaning": "Toplum onu ​​başkan yaptı.\nDernek 1990 yılında kurulmuştu.."
+    },
+    {
+      "word": "culture",
+      "meaning": "kültür, hars",
+      "example": "We have to transmit our culture to the next generation.\nIn a foreign country most of us go through culture shock.",
+      "exampleMeaning": "Biz gelecek nesillere kültürümüzü aktarmak zorundayız.\nÇoğumuz yabancı bir ülkede kültür şoku yaşarız."
+    },
+    {
+      "word": "history",
+      "meaning": "tarih, ötük, tarihçe",
+      "example": "Your speech will be recorded in history.\nHow come you know so much about Japanese history?",
+      "exampleMeaning": "Senin konuşman tarihte kaydedileck.\nNasıl oluyor da Japon tarihi hakkında o kadar çok şey biliyorsun?"
+    },
+    {
+      "word": "philosophy",
+      "meaning": "felsefe, düşünbilim, felsefe dersi",
+      "example": "The student majors in philosophy.\nYour philosophy of life varies from mine.",
+      "exampleMeaning": "Öğrenci ana branş olarak felsefe okuyor.\nSenin yaşam felsefen benimkinden farklı."
+    },
+    {
+      "word": "ethics",
+      "meaning": "ahlak, etik",
+      "example": "Ethics means the rules of conduct.\nThe paper discusses the problem in terms of ethics.",
+      "exampleMeaning": "Etik, davranış kuralları anlamına gelir.\nMakale sorunu etik açısından tartışıyor."
+    },
+    {
+      "word": "religion",
+      "meaning": "din, inanç, bağlanç",
+      "example": "Making money is his religion.\nThe settlers embraced the Christian religion.",
+      "exampleMeaning": "Para kazanmak onun dinidir.\nYerleşimciler Hıristiyan dinini kucakladı."
+    },
+    {
+      "word": "ritual",
+      "meaning": "ayin, ritüel, merasim",
+      "example": "Some people dislike the traditional New Year's ritual.\nThe sacred ritual took place after being postponed twice.",
+      "exampleMeaning": "Bazı insanlar geleneksel yeni yıl töreninden hoşlanmazlar.\nKutsal ayin iki kez ertelendikten sonra gerçekleşti."
+    },
+    {
+      "word": "heritage",
+      "meaning": "miras, gelenek, görenek",
+      "example": "We have a rich historical heritage.\nWe must all take care to preserve our national heritage.",
+      "exampleMeaning": "Zengin bir tarihsel mirasımız var.\nHepimiz ulusal mirasımızı korumak için özen göstermeliyiz."
+    },
+    {
+      "word": "tradition",
+      "meaning": "gelenek, töre, tradisyon",
+      "example": "We must have respect for tradition.\nFashion designers are breaking with tradition.",
+      "exampleMeaning": "Geleneklere saygılı olmalıyız.\nModa tasarımcıları geleneği bozuyor."
+    },
+    {
+      "word": "folklore",
+      "meaning": "folklor",
+      "example": "In Japanese folklore, bakeneko are cats with magical powers.\nHe compiled a Japanese folklore anthology for use in schools.",
+      "exampleMeaning": "Japon folklöründe, bakenekolar büyülü güçleri olan kedilerdir.\nO, okullarda kullanım için bir Japon folklor antolojisi derledi."
+    },
+    {
+      "word": "civilization",
+      "meaning": "ekinç, medeniyet, uygarlık",
+      "example": "Modern civilization rests on a foundation of science and education.\nThe opening of the country had a great influence on Japanese civilization.",
+      "exampleMeaning": "Çağdaş uygarlık, bilim ve eğitim temeli üzerine dayanmaktadır.\nÜlkenin açılmasının Japon medeniyeti üzerinde büyük bir etkisi oldu."
+    },
+    {
+      "word": "empire",
+      "meaning": "imparatorluk",
+      "example": "The empire absorbed all the small states.\nRomans did not want their empire to decline; but it did.",
+      "exampleMeaning": "İmparatorluk bütün küçük devletleri yuttu.\nRomalılar, imparatorluklarının çökmesini istemediler; ama yaptılar."
+    },
+    {
+      "word": "colony",
+      "meaning": "koloni, sömürge, müstemleke",
+      "example": "At one time Nigeria was a British colony.\nThe colony declared independence and became a republic.",
+      "exampleMeaning": "Nijerya bir zamanlar İngiliz sömürgesiydi.\nKoloni bağımsızlığını ilan etti ve bir cumhuriyet oldu."
+    },
+    {
+      "word": "dynasty",
+      "meaning": "hanedan",
+      "example": "The Tudor Dynasty fell in the year 1603.\nKublai Khan established the Yuan Dynasty in 1271.",
+      "exampleMeaning": "Tudor Hanedanlığı 1603 yılında düştü.\nKubilay Han Yuan Hanedanı'nı 1271 yılında kurmuştur."
+    },
+    {
+      "word": "revolution",
+      "meaning": "devrim, ihtilal, darbe",
+      "example": "The revolution ushered in a new era.\nAfter the revolution, France became a republic.",
+      "exampleMeaning": "Devrim yeni bir çağ getirdi.\nDevrimden sonra, Fransa bir cumhuriyet oldu."
+    },
+    {
+      "word": "democracy",
+      "meaning": "el erki, demokrasi",
+      "example": "Spain has been a democracy since 1975.\nDemocracy will be victorious in the long run.",
+      "exampleMeaning": "İspanya'nın 1975'ten beri bir demokrasisi var.\nDemokrasi uzun vadede muzaffer olacaktır."
+    },
+    {
+      "word": "monarchy",
+      "meaning": "monarşi, padişahlık, sultanlık",
+      "example": "Aristotle was toadying up to the Macedonian monarchy.\nThe French monarchy seemed invincible; however, it was overthrown.",
+      "exampleMeaning": "Aristo Makedon monarşisine dalkavukluk ediyordu.\nFransız monarşisi yenilmez gibi görünüyordu ama devrildi."
+    },
+    {
+      "word": "republic",
+      "meaning": "cumhuriyet",
+      "example": "After the revolution, France became a republic.\nThe colony declared independence and became a republic.",
+      "exampleMeaning": "Devrimden sonra, Fransa bir cumhuriyet oldu.\nKoloni bağımsızlığını ilan etti ve bir cumhuriyet oldu."
+    },
+    {
+      "word": "parliament",
+      "meaning": "parlamento, meclis",
+      "example": "The law has gone through parliament.\nDo you know when the first parliament came into being?",
+      "exampleMeaning": "Yasa meclisten geçti.\nİlk parlamentonun ne zaman ortaya çıktığını biliyor musun?"
+    },
+    {
+      "word": "election",
+      "meaning": "seçim, saylav",
+      "example": "Election returns were what we had expected.\nIt is said that there will be an election soon.",
+      "exampleMeaning": "Seçim sonuçları beklediğimizdi.\nYakında bir seçim olacağını söyleniyor."
+    },
+    {
+      "word": "vote",
+      "meaning": "oylama, oy, rey",
+      "example": "Everyone should exercise their right to vote.\nIt is very brave of you to vote against the plan.",
+      "exampleMeaning": "Herkesin oy hakkını kullanması gerekir.\nPlana karşı oy kullanman büyük cesaret."
+    },
+    {
+      "word": "campaign",
+      "meaning": "kampanya",
+      "example": "The campaign succeeded and he won the election.\nStudents took the lead in the campaign against pollution.",
+      "exampleMeaning": "Kampanya başarılı oldu ve o seçimi kazandı.\nÇevre kirliğine karşı olan kampanyada öğrenciler başı çekiyordu."
+    },
+    {
+      "word": "citizen",
+      "meaning": "yurttaş, vatandaş, sivil",
+      "example": "I am a citizen of Sapporo.\nEvery citizen ought to help them.",
+      "exampleMeaning": "Ben bir Sapporo vatandaşıyım.\nHer vatandaşın onlara yardım etmesi gerekir."
+    },
+    {
+      "word": "citizenship",
+      "meaning": "vatandaşlık, yurttaşlık",
+      "example": "He will be given American citizenship.\nThe traitor was deprived of his citizenship.",
+      "exampleMeaning": "Ona Amerikan vatandaşlığı verilecek.\nVatan haini, vatandaşlığından mahrum edildi."
+    },
+    {
+      "word": "sovereignty",
+      "meaning": "mutlak güç, egemenlik, hâkimiyet",
+      "example": "Sovereignty unconditionally belongs to the nation.\nChina is an advocate for the Diaoyu Islands' sovereignty.",
+      "exampleMeaning": "Egemenlik kayıtsız şartsız milletindir.\nÇin, Senkaku Adaları üzerinde egemenlik iddiasında bulunuyor."
+    },
+    {
+      "word": "diplomacy",
+      "meaning": "diplomasi",
+      "example": "Skillful diplomacy helps to avert war.\nEnglish is useful in diplomacy and tourism.",
+      "exampleMeaning": "Becerikçi diplomasi, savaşı önlemeye yardımcı olur.\nİngilizce diplomasi ve turizmde faydalıdır."
+    },
+    {
+      "word": "alliance",
+      "meaning": "ittifak, alyans",
+      "example": "Germany made an alliance with Italy.\nHe argued for our forming the alliance with that nation.",
+      "exampleMeaning": "Almanya İtalya ile ittifak yaptı.\nO, o ülke ile ittifak kurmamızı savundu."
+    },
+    {
+      "word": "warfare",
+      "meaning": "kital",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trade",
+      "meaning": "alım satım, ticaret, tecim",
+      "example": "The country's foreign trade depends entirely on this port.\nThe country is trying hard to make up for her trade deficit.",
+      "exampleMeaning": "Ülkenin dış ticareti tamamen bu limana bağlıdır.\nÜlke, dış ticaret açığını telafi etmek için çok çabalıyor."
+    },
+    {
+      "word": "commerce",
+      "meaning": "ticaret",
+      "example": "English is useful in commerce.\nWe must promote commerce with neighboring countries.",
+      "exampleMeaning": "İngilizce ticari olarak yararlıdır.\nKomşu ülkelerle ticareti desteklemeliyiz."
+    },
+    {
+      "word": "guild",
+      "meaning": "esnaf",
+      "example": "He is a member of a potters' guild.\nGuilds were an important part of society in the Middle Ages.",
+      "exampleMeaning": "O, çömlekçiler loncasının bir üyesi.\nLoncalar orta çağda toplumun önemli bir parçasıydı."
+    },
+    {
+      "word": "merchant",
+      "meaning": "tüccar, tacir, perakendeci",
+      "example": "The rich merchant adopted the boy and made him his heir.\nThe Royal Shakespeare Company is presenting The Merchant of Venice next week.",
+      "exampleMeaning": "Zengin tüccar çocuğu evlatlık aldı ve onu mirasçısı yaptı.\nKraliyet Shakespeare Şirketi önümüzdeki hafta Venedik Tüccarını sunuyor."
+    },
+    {
+      "word": "wealth",
+      "meaning": "servet, varlık, bolluk",
+      "example": "Health is better than wealth.\nThe goal of education is not wealth or status, but personal development.",
+      "exampleMeaning": "Sağlık servetten daha iyidir.\nEğitimin amacı servet veya statü değil ama kişisel gelişim."
+    },
+    {
+      "word": "poverty",
+      "meaning": "fakirlik, yoksulluk",
+      "example": "Rye was called the grain of poverty.\nThe whole nation is waging a war against poverty.",
+      "exampleMeaning": "Çavdara yoksulluk tahılı denirdi.\nTüm millet, yoksulluğa karşı bir savaş yürütüyor."
+    },
+    {
+      "word": "inequality",
+      "meaning": "eşitsizlik",
+      "example": "No inequality should be allowed to exist between men and women.\nDuring the presentation the speaker talked mainly about gender inequality.",
+      "exampleMeaning": "Kadınlar ve erkekler arasında hiçbir eşitsizliğin var olmasına izin verilmemesi gerekir.\nSunumda konuşmacı daha çok cinsiyet eşitsizliğinden bahsetti."
+    },
+    {
+      "word": "class",
+      "meaning": "sınıf, küme",
+      "example": "Class doesn't begin until eight-thirty.\nWhy did you absent yourself from class yesterday?",
+      "exampleMeaning": "Ders 8:30'a kadar başlamaz.\nDün niçin derste yoktun?"
+    },
+    {
+      "word": "gender",
+      "meaning": "cinsiyet, cins, eşey",
+      "example": "You should not discriminate against people based on their gender.\nDon't discriminate against people based on nationality, gender, or occupation.",
+      "exampleMeaning": "İnsanlara cinsiyetlerine göre farklı muamele yapmamalısın.\nİnsanlara milliyet, cinsiyet veya meslek temelinde ayrımcılık yapmayın."
+    },
+    {
+      "word": "family",
+      "meaning": "aile, ocak, kodak",
+      "example": "I have to go to the airport to meet my family.\nYou'd better go to see your family doctor at once.",
+      "exampleMeaning": "Ailemi karşılamam için havaalanına gitmem gerekiyor.\nDerhal aile doktorunla görüşmeye gitmelisin."
+    },
+    {
+      "word": "kinship",
+      "meaning": "akrabalık, hısımlık",
+      "example": "The first of these were the ten engines of class \"C8\", Nos.290-299, which had a very strong kinship to the C.R. \"Carbrooks\".",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "marriage",
+      "meaning": "evlilik, nikâh, izdivaç",
+      "example": "Did your parents approve of your marriage?\nPlease accept our heartiest congratulations on the marriage of your son.",
+      "exampleMeaning": "Ebeveynlerin evliliğini onayladı mı?\nLütfen oğlunuzun evliliğinde en içten tebriklerimizi kabul edin."
+    },
+    {
+      "word": "household",
+      "meaning": "ev halkı, hane",
+      "example": "I'd like to speak to the lady of the household.\nMore and more married couples share household chores.",
+      "exampleMeaning": "Evin hanımıyla konuşmak istiyorum.\nGittikçe artan sayıda evli çift ev işlerini paylaşıyor."
+    },
+    {
+      "word": "urban",
+      "meaning": "kentsel",
+      "example": "Bicycles are tools for urban sustainability.\nThe urban population in most developing countries is increasing very fast.",
+      "exampleMeaning": "Bisikletler kentsel sürdürülebilirlik için araçlardır.\nÇoğu gelişmekte olan ülkelerde kentsel nüfus çok hızlı artıyor."
+    },
+    {
+      "word": "rural",
+      "meaning": "kırsal",
+      "example": "We spent our holiday exploring rural France.\nNick looks down on anyone who comes from a rural area.",
+      "exampleMeaning": "Tatilimizi kırsal Fransa'yı keşfederek geçirdik.\nNick kırsal alandan gelen birine tepeden bakıyor."
+    },
+    {
+      "word": "migration",
+      "meaning": "migrasyon, göç, hicret",
+      "example": "Africa is a continent of migration.\nIn office one hundred and three (103) you should obtain a migration registration.",
+      "exampleMeaning": "Afrika bir göç kıtasıdır.\nYüz üçüncü (103) odada göç kaydınızı yapmalısınız."
+    },
+    {
+      "word": "diaspora",
+      "meaning": "kopuntu, diaspora",
+      "example": "The African diaspora caused a melding of cultures, both African cultures and Western ones, in many places.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "refugee",
+      "meaning": "sığınmacı, mülteci, göçmen",
+      "example": "The refugee crossed the line safely.\nSanitary conditions in the refugee camps were terrible.",
+      "exampleMeaning": "Mülteciler güvenli bir şekilde sınır çizgisini geçtiler.\nMülteci kamplarındaki sağlık koşulları çok kötüydü."
+    },
+    {
+      "word": "minority",
+      "meaning": "azınlık, azlık",
+      "example": "We have to stand up for minority rights.\nWe should think much of the opinion of the minority.",
+      "exampleMeaning": "Azınlık haklarını korumalıyız.\nAzınlığın görüşünü çok düşünmeliyiz."
+    },
+    {
+      "word": "majority",
+      "meaning": "çoğunluk, ekseriyet",
+      "example": "A majority of students dislike history.\nAn overwhelming majority voted to abolish the brutal punishment.",
+      "exampleMeaning": "Öğrencilerin çoğunluğu tarih sevmiyor.\nEzici bir çoğunluk acımasız cezanın kaldırılması için oy kullandı."
+    },
+    {
+      "word": "diversity",
+      "meaning": "çeşitlilik",
+      "example": "This forest is full of diversity.\nGlobalization destroys the diversity of languages.",
+      "exampleMeaning": "Bu orman çeşitlilik açısından zengindir.\nKüreselleşme dil çeşitliliğini yok ediyor."
+    },
+    {
+      "word": "identity",
+      "meaning": "hüviyyet, kimlik, özdeşlik (matematik)",
+      "example": "The criminal had to conceal his identity.\nThe police could not establish the identity of the man.",
+      "exampleMeaning": "Suçlu kimliğini gizlemek zorunda kaldı.\nPolis, adamın kimliğini tespit edemedi."
+    },
+    {
+      "word": "ethnicity",
+      "meaning": "etnik köken",
+      "example": "What is your ethnicity? Zamboangueño!\nBecause of his Russian ethnicity, Igor was forced to leave Kiev.",
+      "exampleMeaning": "Etkin kökenin ne? Zamboangueño!\nİgor, Rus etnik kökeni nedeniyle Kiev'i terk etmek zorunda kaldı."
+    },
+    {
+      "word": "prejudice",
+      "meaning": "önyargı, ön yargı",
+      "example": "His opinion is free from prejudice.\nI don't have a prejudice against foreign workers.",
+      "exampleMeaning": "Onun görüşü önyargısızdır.\nYabancı işçilere karşı bir önyargım yok."
+    },
+    {
+      "word": "stereotype",
+      "meaning": "basmakalıp söz, kalıplaşmış yargı, stereotip",
+      "example": "I've never heard of that stereotype!\nThere is no such thing as a good stereotype.",
+      "exampleMeaning": "O genellemeyi hiç duymadım!\nİyi bir klişe diye bir şey yoktur."
+    },
+    {
+      "word": "discrimination",
+      "meaning": "ayrımcılık, ayrım, ayrım yapma",
+      "example": "We must make every effort to do away with all discrimination.\nWe shall continue our efforts to eradicate racial discrimination.",
+      "exampleMeaning": "Tüm ayrımcılığı ortadan kaldırmak için her türlü çabayı sarf etmeliyiz.\nIrk ayrımını ortadan kaldırmaya yönelik çabalarımıza devam edeceğiz."
+    },
+    {
+      "word": "equality",
+      "meaning": "eşitlik",
+      "example": "The key word is equality.\nPeople in the world are always advocating for more freedom and equality.",
+      "exampleMeaning": "Anahtar sözcük eşitliktir.\nDünyada insanlar her zaman daha fazla özgürlüğü ve eşitliği savunuyor."
+    },
+    {
+      "word": "justice",
+      "meaning": "adalet, hak",
+      "example": "Don't you have a sense of justice?\nWe should do justice to both sides on that issue.",
+      "exampleMeaning": "Adalet duygun yok mu?\nBiz o konuda her iki tarafa adaletli davranmalıyız."
+    },
+    {
+      "word": "law",
+      "meaning": "yasa, kanun, hukuk",
+      "example": "You are supposed to obey the law.\nMy sister-in-law had four children in five years.",
+      "exampleMeaning": "Yasalara uymalısın.\nBaldızım beş yıl içinde dört çocuğa sahipti."
+    },
+    {
+      "word": "prison",
+      "meaning": "hapis, hapishane, cezaevi",
+      "example": "Life in prison is worse than the life of an animal.\nThe murderer was convicted and sentenced to life in prison.",
+      "exampleMeaning": "Hapishanedeki yaşam bir hayvanın yaşamından daha kötüdür.\nKatilin suçu kanıtlandı ve ömür boyu hapse mahkum edildi."
+    },
+    {
+      "word": "punishment",
+      "meaning": "ceza, mücazat",
+      "example": "Isn't that the most humane punishment for criminals?\nAn overwhelming majority voted to abolish the brutal punishment.",
+      "exampleMeaning": "Bu, suçlular için en insancıl ceza değil midir?\nEzici bir çoğunluk acımasız cezanın kaldırılması için oy kullandı."
+    },
+    {
+      "word": "freedom",
+      "meaning": "hürriyet, özgürlük, serbestlik",
+      "example": "You wanted to tell me about freedom?\nPeople in the world are always advocating for more freedom and equality.",
+      "exampleMeaning": "Bana özgürlüğü mü anlatmak istedin?\nDünyada insanlar her zaman daha fazla özgürlüğü ve eşitliği savunuyor."
+    },
+    {
+      "word": "liberty",
+      "meaning": "hürriyet, özgürlük",
+      "example": "The essence of liberty is mathematics.\nLiberty consists of being able to make everything as harmless as possible.",
+      "exampleMeaning": "Özgürlüğün özü matematiktir.\nÖzgürlük her şeyi mümkün olduğu kadar zararsız yapabilmekten oluşur."
+    },
+    {
+      "word": "censorship",
+      "meaning": "sansür, sıkı denetim",
+      "example": "I believe in censorship. I made a fortune out of it.\nCensorship feeds the dirty mind more than the four-letter word itself.",
+      "exampleMeaning": "Ben sansüre inanıyorum. Onun sayesinde bir servet yaptım.\nSansür dört harfli kelimenin kendisinden daha çok kirli zihinleri besler."
+    },
+    {
+      "word": "education",
+      "meaning": "eğitim, talim, tahsil",
+      "example": "I think exams are ruining education.\nEducation in this world disappoints me.",
+      "exampleMeaning": "Sanırım sınavlar eğitimi mahvediyorlar.\nBu dünyadaki eğitim beni hayal kırıklığına uğratıyor."
+    },
+    {
+      "word": "literacy",
+      "meaning": "okuryazarlık, okuma yazma",
+      "example": "What's Tom's computer literacy like?",
+      "exampleMeaning": "Tom'un bilgisayar yetkinliği nasıl?"
+    },
+    {
+      "word": "academy",
+      "meaning": "akademi, yüksekokul",
+      "example": "She won an Academy Award for her performance in the film.\nYuri graduated with honors from the Soviet Air Force Academy in 1957.",
+      "exampleMeaning": "O, filmdeki performansıyla bir Akademi Ödülü kazandı.\nYuri 1957 yılında Sovyet Hava Kuvvetleri Akademisi'nden pekiyi derece ile mezun oldu."
+    },
+    {
+      "word": "scholar",
+      "meaning": "bilgin, âlim",
+      "example": "A great scholar is not necessarily a good teacher.\nBorn in better times, he would have become a great scholar.",
+      "exampleMeaning": "Büyük bir âlim mutlaka iyi bir öğretmen değildir.\nDaha iyi zamanlarda doğsaydı mükemmel bir bilim adamı olurdu."
+    },
+    {
+      "word": "university",
+      "meaning": "üniversite, darülfünun",
+      "example": "I am a student at Oxford University.\nOnly 40 percent of students go on to university.",
+      "exampleMeaning": "Ben Oxford Üniversitesinde öğrenciyim.\nÖğrencilerin sadece yüzde 40'ı üniversiteye devam eder."
+    },
+    {
+      "word": "library",
+      "meaning": "kütüphane",
+      "example": "You may make use of his library.\nEvery student has access to the library.",
+      "exampleMeaning": "Onun kütüphanesinden yararlanabilirsin.\nHer öğrencinin kütüphaneye erişimi vardır."
+    },
+    {
+      "word": "archive",
+      "meaning": "arşiv, arşivlemek, belgeliklemek",
+      "example": "I created an archive of my emails.\nPutting in place a systematic classification of our archives could be a great time saver.",
+      "exampleMeaning": "E-postalarımın bir arşivini oluşturdum.\nArşivlerimizin sistematik bir sınıflandırmasını yerleştirmek büyük bir zaman tasarrufu olabilir."
+    },
+    {
+      "word": "manuscript",
+      "meaning": "yazma",
+      "example": "The manuscript had been written out by hand.\nCan you manage to complete the manuscript by Friday?",
+      "exampleMeaning": "Taslak elle yazılmıştı.\nCumaya kadar el yazmasını tamamlayabilir misiniz?"
+    },
+    {
+      "word": "literature",
+      "meaning": "literatür, edebiyat, yazın",
+      "example": "The professor is familiar with contemporary literature.\nThe lecturer spoke generally about American literature and specifically about Faulkner.",
+      "exampleMeaning": "Profesör çağdaş edebiyata aşinadır.\nKonferansçı genel olarak Amerikan edebiyatı ve özellikle Faulkner hakkında konuştu."
+    },
+    {
+      "word": "poetry",
+      "meaning": "şiir, şiir sanatı",
+      "example": "Modern poetry is often most obscure.\nHis poetry does not translate into Japanese.",
+      "exampleMeaning": "Modern şiir genellikle anlaşılması en güç olandır.\nOnun şiiri Japoncaya çevrilmiyor."
+    },
+    {
+      "word": "drama",
+      "meaning": "drama, Dırama",
+      "example": "Bob is in the drama club.\nPeggy did not go to see the drama, and neither did I.",
+      "exampleMeaning": "Bob tiyatro kulübünde.\nPeggy de ben de tiyatro dramasını izlemeye gitmedik."
+    },
+    {
+      "word": "theater",
+      "meaning": "tiyatro",
+      "example": "There's an old movie theater in town.\nYou cannot take a picture in the theater without permission.",
+      "exampleMeaning": "Kasabada eski bir sinema salonu var.\nTiyatroda izinsiz resim çekemezsiniz."
+    },
+    {
+      "word": "music",
+      "meaning": "müzik, musiki",
+      "example": "You really have an ear for music.\nI wish she would stop playing that stupid music.",
+      "exampleMeaning": "Senin gerçekten müzik kulağın var.\nKeşke o, o aptal müziği çalmayı durdursa."
+    },
+    {
+      "word": "painting",
+      "meaning": "boyama, resim, ressamlık",
+      "example": "I obtained the painting at an auction.\nI'm going to France to study painting.",
+      "exampleMeaning": "Bir açık artırmada tablo satın aldım.\nResim eğitimi almak için Fransa'ya gidiyorum."
+    },
+    {
+      "word": "sculpture",
+      "meaning": "heykel, yontu, heykelcilik",
+      "example": "I really can't understand modern sculpture.\nHe went to art school to study painting and sculpture.",
+      "exampleMeaning": "Modern heykeltıraşlığı gerçekten anlayamıyorum.\nO, resim ve heykel eğitimi için sanat okuluna gitti."
+    },
+    {
+      "word": "architecture",
+      "meaning": "mimarlık, mimari",
+      "example": "Rome is famous for its ancient architecture.\nI was deeply impressed by Roman architecture.",
+      "exampleMeaning": "Roma antik mimarisi ile ünlüdür.\nRoma mimarisinden derinden etkilendim."
+    },
+    {
+      "word": "monument",
+      "meaning": "anıt, abide",
+      "example": "The monument was set up in the park.\nThe monument was erected in honor of the eminent philosopher.",
+      "exampleMeaning": "Anıt parkta kuruldu.\nAnıt seçkin filozof onuruna dikilmiştir."
+    },
+    {
+      "word": "museum",
+      "meaning": "müze",
+      "example": "We went to the museum.\nI would often visit the museum when I lived in Kyoto.",
+      "exampleMeaning": "Biz müzeye gittik.\nKyoto'da yaşadığım zamanlarda,müzeyi sıklıkla ziyaret ederim."
+    },
+    {
+      "word": "artifact",
+      "meaning": "artefakt, insan yapımı",
+      "example": "Sarah uncovered an ancient artifact.\nI heard they found an alien artifact on the moon.",
+      "exampleMeaning": "Sarah, eski bir eseri ortaya çıkardı.\nOnların ayda uzaylılara ait bir nesne bulduklarını duydum."
+    },
+    {
+      "word": "archaeology",
+      "meaning": "arkeoloji, kazıbilim",
+      "example": "Have you ever studied archaeology?\nLidar is revolutionising archaeology.",
+      "exampleMeaning": "Hiç arkeoloji okudun mu?\nLidar, arkeolojide devrim yapıyor."
+    },
+    {
+      "word": "excavation",
+      "meaning": "kazı",
+      "example": "Human remains were found during the excavation.\nLord Carnarvon financed the excavation of Tutankhamun's tomb.",
+      "exampleMeaning": "Kazı sırasında insan kalıntıları bulundu.\nLord Carnarvon, Tutankhamun'un mezarının kazısını finanse etti."
+    },
+    {
+      "word": "fossil",
+      "meaning": "fosil, taşıl",
+      "example": "Fossil fuels won't be available forever.\nFossil fuel prices shot through the roof.",
+      "exampleMeaning": "Fosil yakıtlar sonsuza kadar var olmayacak.\nFosil yakıt fiyatları tavana vurdu."
+    },
+    {
+      "word": "myth",
+      "meaning": "mit, söylence, efsane",
+      "example": "Paul's success was a myth.\nIt's just a myth that Rambo can defeat an army alone.",
+      "exampleMeaning": "Paul'ün başarısı bir efsaneydi.\nRambo'nun tek başına bir orduyu yenebileceği tam bir efsane."
+    },
+    {
+      "word": "legend",
+      "meaning": "efsane, kahraman, lejant",
+      "example": "The legend gave the name to the place.\nWe are familiar with the legend of Robin Hood.",
+      "exampleMeaning": "Efsane yere adını verdi.\nRobin Hood efsanesi bize tanıdık."
+    },
+    {
+      "word": "ideology",
+      "meaning": "ideoloji",
+      "example": "Ruscism is a very popular ideology in Russia.\nThe crisis could start a revolution in economic ideology.",
+      "exampleMeaning": "Rushism Rusya'da çok popüler bir ideolojidir.\nKriz ekonomik ideolojide bir devrim başlatabilir."
+    },
+    {
+      "word": "marxism",
+      "meaning": "Marksizm",
+      "example": "They believe in Marxism and don't believe in religion.",
+      "exampleMeaning": "Onlar Marksizme inanıyor ve dine inanmıyor."
+    },
+    {
+      "word": "liberalism",
+      "meaning": "liberalizm",
+      "example": "I'm a fan of liberalism.\nI do not believe in liberalism.",
+      "exampleMeaning": "Ben liberalizmin hayranım.\nBen liberalizme inanmıyorum."
+    },
+    {
+      "word": "conservatism",
+      "meaning": "muhafazakârlık",
+      "example": "I'm not a fan of conservatism.\nI do not believe in conservatism.",
+      "exampleMeaning": "Ben muhafazakârlıksever değilim.\nBen muhafazakarlığa inanmıyorum."
+    },
+    {
+      "word": "socialism",
+      "meaning": "sosyalizm, toplumculuk",
+      "example": "I'm a fan of socialism.\nI do not believe in socialism.",
+      "exampleMeaning": "Ben sosyalizmin hayranıyım.\nBen sosyalizme inanmıyorum."
+    },
+    {
+      "word": "nationalism",
+      "meaning": "milliyetçilik, ulusçuluk, yurtseverlik",
+      "example": "You can't equate nationalism with fascism.\nNationalism is not to be confused with patriotism.",
+      "exampleMeaning": "Milliyetçilikle faşizmi bir tutamazsın.\nMilliyetçilik, vatanseverlikle karıştırılmamalıdır."
+    },
+    {
+      "word": "capitalism",
+      "meaning": "kapitalizm, anamalcılık",
+      "example": "They ended capitalism and built a socialist society.\nHe advocated State Capitalism over Market Capitalism.",
+      "exampleMeaning": "Onlar kapitalizmi sona erdirdiler ve sosyalist bir toplum kurdular.\nO, Pazar Kapitalizmine karşı Devlet Kapitalizmini savundu."
+    },
+    {
+      "word": "globalization",
+      "meaning": "küreselleşme",
+      "example": "Globalization destroys the diversity of languages.\nI think that globalization has negative effects as well as positive.",
+      "exampleMeaning": "Küreselleşme dil çeşitliliğini yok ediyor.\nBence küreselleşmenin pozitif olduğu kadar negatif etkileri de var."
+    },
+    {
+      "word": "modernity",
+      "meaning": "modernlik",
+      "example": "He was impressed by the architecture's modernity.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "postmodernism",
+      "meaning": "postmodernizm",
+      "example": "I'm not a fan of postmodernism.",
+      "exampleMeaning": "Postmodernizm yanlısı değilim."
+    },
+    {
+      "word": "secularism",
+      "meaning": "laiklik, sekülerizm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "humanism",
+      "meaning": "hümanizm, insancıllık",
+      "example": "There were good reasons for humanism and the Renaissance to take their origins from fourteenth-century Italy.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "renaissance",
+      "meaning": "Rönesans",
+      "example": "The Medieval Era gave way to the Renaissance.\nThe sculptor belongs to the Renaissance school.",
+      "exampleMeaning": "Orta çağ Rönesansa yol açtı.\nHeykeltıraş Rönesans okuluna aittir."
+    },
+    {
+      "word": "enlightenment",
+      "meaning": "aydınlanma, aydınlatma, Aydınlanma Çağı",
+      "example": "Enlightenment is man's emergence from his self-incurred immaturity.\nJoseph Goebbels was the Nazi minister of Public Enlightenment and Propaganda.",
+      "exampleMeaning": "Aydınlanma, insanın kendi kendine maruz kaldığı olgunlaşmamışlıktan ortaya çıkmasıdır.\nJoseph Goebbels Kamu Aydınlatma ve Propaganda Nazi bakanıydı."
+    },
+    {
+      "word": "reform",
+      "meaning": "reform, devrim, inkılap",
+      "example": "We should reform this law.\nSo-called \"winter time\" is expected to enhance the college reform.",
+      "exampleMeaning": "Bu yasayı ıslah etmeliyiz.\nSözde \"kış döneminin\" üniversite reformunu geliştirmesi bekleniyor."
+    },
+    {
+      "word": "movement",
+      "meaning": "hareket",
+      "example": "Squirrels are quick of movement.\nYour son took part in the student movement, I hear.",
+      "exampleMeaning": "Sincaplar hızlı hareket eder.\nOğlunuz öğrenci hareketi içinde yer aldı, ben duydum."
+    },
+    {
+      "word": "psychology",
+      "meaning": "ruh bilimi, psikoloji",
+      "example": "This book deals with psychology.\nI can not understand the psychology of adolescents.",
+      "exampleMeaning": "Bu kitap psikoloji ile ilgilenir.\nGençlerin psikolojisini anlayamıyorum."
+    },
+    {
+      "word": "emotion",
+      "meaning": "duygu, his",
+      "example": "Her emotion was too strong for words.\nAny emotion, if it is sincere, is involuntary.",
+      "exampleMeaning": "Onun duygusu sözler için çok güçlüydü.\nHerhangi bir duygu, eğer samimi ise, istem dışıdır."
+    },
+    {
+      "word": "cognition",
+      "meaning": "biliş, sadınım",
+      "example": "cognition research",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "perception",
+      "meaning": "algı, idrak, algılama",
+      "example": "I'm afraid my depth perception is very poor.\nThere is nothing worse than a sharp image of a vague perception.",
+      "exampleMeaning": "Korkarım benim derinlik algım çok zayıf.\nBelirsiz bir algının keskin bir görüntüsünden daha kötü bir şey yoktur."
+    },
+    {
+      "word": "memory",
+      "meaning": "hafıza, bellek, hatır",
+      "example": "What a memory you have.\nYour poor memory is due to poor listening habits.",
+      "exampleMeaning": "Ne hafızan var!\nSenin kötü hafızan senin kötü dinleme alışkanlıklarından kaynaklanmaktadır."
+    },
+    {
+      "word": "behavior",
+      "meaning": "davranış, tutum",
+      "example": "You must put an end to this foolish behavior.\nYou must put an end to your foolish behavior.",
+      "exampleMeaning": "Bu aptalca davranışa son vermelisin.\nAptalca davranışına bir son vermelisin."
+    },
+    {
+      "word": "personality",
+      "meaning": "kişilik, şahsiyet",
+      "example": "There are a lot of things you don't know about my personality.\nYoshio resembles his mother in personality and his father in appearance.",
+      "exampleMeaning": "Kişiliğimle ilgili bilmediğin çok şey var.\nYoshio kişilik olarak annesine ve görünüş olarak babasına benziyor."
+    },
+    {
+      "word": "trauma",
+      "meaning": "travma, sakatlık, sarsıntı",
+      "example": "The skier suffered a head trauma.\nThis accident has caused him psychological trauma.",
+      "exampleMeaning": "Kayakçı br kafa tramvası yaşadı.\nBu kaza onda psikolojik travmaya neden oldu."
+    },
+    {
+      "word": "therapy",
+      "meaning": "tedavi, terapi",
+      "example": "I don't believe in group therapy.\nWill the therapy cause me any pain?",
+      "exampleMeaning": "Ben grup terapisine inanmıyorum.\nTerapi benim herhangi bir acı çekmeme sebep olacak mı?"
+    },
+    {
+      "word": "consciousness",
+      "meaning": "bilinç, şuur",
+      "example": "He has not yet recovered consciousness.\nHe regained consciousness in the hospital.",
+      "exampleMeaning": "O henüz kendine gelmedi.\nO, hastanede bilincini yeniden kazandı."
+    },
+    {
+      "word": "anthropology",
+      "meaning": "antropoloji, insan bilimi",
+      "example": "This book deals with anthropology.\nHe is hailed as the father of modern anthropology.",
+      "exampleMeaning": "Bu kitap antropoloji ile ilgilenir.\nO, modern antropolojinin babası olarak kabul edilir."
+    },
+    {
+      "word": "sociology",
+      "meaning": "sosyoloji, toplum bilimi, içtimaiyat",
+      "example": "The student is working at sociology.\nFrank majored in sociology at university.",
+      "exampleMeaning": "Öğrenci sosyolojide okuyor.\nFrank Üniversitede Sosyoloji'yi ana dal olarak seçti."
+    },
+    {
+      "word": "linguistics",
+      "meaning": "dilbilim, dil bilimi, lengüistik",
+      "example": "She is recognized to be an expert on linguistics.\nThis book deals with the new theory of linguistics.",
+      "exampleMeaning": "O dilbilim uzmanı olarak tanınmaktadır.\nBu kitap yeni dilbilim teorisi ile ilgilenir."
+    },
+    {
+      "word": "syntax",
+      "meaning": "sözdizimi, sentaks",
+      "example": "I don't know German syntax very well.\nOften a change in syntax makes it easier to understand a sentence.",
+      "exampleMeaning": "Ben Almancanın sözdizimini çok iyi bilmiyorum.\nGenellikle sözdizimindeki bir değişiklik cümleyi anlamayı kolaylaştırır."
+    },
+    {
+      "word": "semantics",
+      "meaning": "anlambilim, anlam",
+      "example": "Holonym: linguistics",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dialect",
+      "meaning": "diyalekt, ağız, şive",
+      "example": "They were speaking in a Southern dialect.\nThis is a poem written in Scottish dialect.",
+      "exampleMeaning": "Onlar Güney Lehçesi ile konuşuyorlardı.\nBu İskoç lehçesiyle yazılmış bir şiirdir."
+    },
+    {
+      "word": "slang",
+      "meaning": "argo, oğruca, jargon",
+      "example": "What's your favorite slang expression?\nIt's fun to learn slang words in foreign languages.",
+      "exampleMeaning": "En sevdiğin argo laf hangisi?\nYabancı dillerde argo kelimeler öğrenmek eğlencelidir."
+    },
+    {
+      "word": "narrative",
+      "meaning": "anlatı",
+      "example": "It was his narrative that bored me to death.\nShe gave a narrative of her strange experience.",
+      "exampleMeaning": "Beni çok sıkan onun öyküsüydü.\nO, tuhaf deneyiminin öyküsünü anlattı."
+    },
+    {
+      "word": "metaphor",
+      "meaning": "metafor, istiare, mecaz",
+      "example": "I thought it was just a metaphor.\nWill Interlingua remain just a fantasy metaphor for you?",
+      "exampleMeaning": "Bunun sadece bir metafor olduğunu düşündüm.\nİnterlingua sizin için sadece bir fantezi metafor olarak mı kalacak?"
+    },
+    {
+      "word": "irony",
+      "meaning": "tezat, ironi, istihza",
+      "example": "Tone of voice can indicate anger and irony.\nYou're the only one who didn't understand the irony of what I said.",
+      "exampleMeaning": "Ses tonu öfke ve ince alayı gösterebilir.\nYaptığım ironiyi anlamayan tek kişi sensin."
+    },
+    {
+      "word": "media",
+      "meaning": "medya, ortam, aracı",
+      "example": "I had otitis media last year.\nThe media blew the whole thing out of proportion.",
+      "exampleMeaning": "Geçen yıl otisis media hastası oldum.\nMedya her şeyi orantısız olarak açığa vurdu."
+    },
+    {
+      "word": "journalism",
+      "meaning": "gazetecilik",
+      "example": "He is a big man in journalism.\nI'd like to get into journalism in the future.",
+      "exampleMeaning": "O, gazetecilikte büyük bir adamdır.\nGelecekte gazetecilik işine girmek istiyorum."
+    },
+    {
+      "word": "press",
+      "meaning": "baskı makinesi, basın, matbuat",
+      "example": "Press this button to start the machine.\nThe press is interested in his private life.",
+      "exampleMeaning": "Makineyi çalıştırmak için bu butona basın.\nBasın onun özel hayatıyla ilgileniyor."
+    },
+    {
+      "word": "broadcast",
+      "meaning": "yayınlanan, yayınlanmış, yayın",
+      "example": "We broadcast news on the hour.\nThe radio broadcast the news in detail.",
+      "exampleMeaning": "Saat başı haber yayınlıyoruz.\nRadyo haberleri ayrıntılı olarak yayınlıyor."
+    },
+    {
+      "word": "cinema",
+      "meaning": "sinema, sinema salonu, sinematografi",
+      "example": "I adore going to the cinema.\nSmoking is not permitted in the cinema.",
+      "exampleMeaning": "Ben sinemaya gitmeyi çok severim.\nSinemada sigara içmeye izin verilmez."
+    },
+    {
+      "word": "propaganda",
+      "meaning": "propaganda",
+      "example": "I'm in charge of the propaganda.\nDon't swallow that slick propaganda.",
+      "exampleMeaning": "Propagandadan ben sorumluyum.\nBu kaygan propagandayı yutma."
+    },
+    {
+      "word": "audience",
+      "meaning": "seyirci, izleyici, dinleyici",
+      "example": "The excited audience ran into the concert hall.\nThe audience acclaimed the actors for their performance.",
+      "exampleMeaning": "Heyecanlı izleyici konser salonuna koştu.\nSeyirci, performansları için oyuncuları alkışladı."
+    },
+    {
+      "word": "public",
+      "meaning": "halk, kamu",
+      "example": "You will soon get used to speaking in public.\nDoing math is the only socially acceptable way to masturbate in public.",
+      "exampleMeaning": "Yakında herkesin içinde konuşmaya alışacaksın.\nHesap yapmak herkesin önünde tatmin olmanın kabul edilebilir tek sosyal yoludur."
+    },
+    {
+      "word": "opinion",
+      "meaning": "görüş, fikir",
+      "example": "Your opinion is similar to mine.\nEvery opinion is a mixture of truth and mistakes.",
+      "exampleMeaning": "Senin fikrin benimkine benziyor.\nHer fikir doğru ve hataların bir karışımıdır."
+    },
+    {
+      "word": "debate",
+      "meaning": "müzakere, tartışma, münazara",
+      "example": "I beat him completely in the debate.\nYour decision is open to some debate.",
+      "exampleMeaning": "Tartışmada onu tamamen yendim.\nSenin kararın bir tartışmaya açık."
+    },
+    {
+      "word": "consensus",
+      "meaning": "konsensüs, uzlaşma",
+      "example": "Can we reach a consensus on this issue?\nAt present, consensus has yet to be reached.",
+      "exampleMeaning": "Bu konuda bir görüş birliğine varabilir miyiz?\nŞu anda, yine de görüş birliğine varılmalı."
+    },
+    {
+      "word": "conflict",
+      "meaning": "çatışma, anlaşmazlık",
+      "example": "Our interests conflict with theirs.\nDiplomatic dialogue helped put an end to the conflict.",
+      "exampleMeaning": "Bizim çıkarlarımız onlarınki ile çatışıyor.\nDiplomatik diyalog çatışmayı bitirmeye yardımcı oldu."
+    },
+    {
+      "word": "protest",
+      "meaning": "itiraz, protesto",
+      "example": "The man gave no heed to her loud protest.\nThe assembly voted to protest against any nuclear armament.",
+      "exampleMeaning": "Adam onun yüksek sesle protestosuna aldırmadı.\nMeclis herhangi bir nükleer silahlanmaya karşı protesto etmek için oy kullandı."
+    },
+    {
+      "word": "strike",
+      "meaning": "vurmak, grev",
+      "example": "I have a good mind to strike you for being so rude.\nThe student center is a good place to strike up conversations.",
+      "exampleMeaning": "Sana çakmak için iyi bir düşüncem var,zira çok kaba davrandın.\nÖğrenci merkezi konuşmalara başlamak için iyi bir yer."
+    },
+    {
+      "word": "riot",
+      "meaning": "isyan",
+      "example": "The riot police arrived on the scene.\nThe riot was suppressed without difficulty.",
+      "exampleMeaning": "Çevik kuvvet polisleri olay yerine geldi.\nİsyan, zorluk olmadan bastırıldı."
+    },
+    {
+      "word": "activism",
+      "meaning": "eylemcilik, aktivizm, etkincilik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "charity",
+      "meaning": "Bir kız adı",
+      "example": "He contributed a lot of money to the charity.\nA generous man contributed some two billion yen to charity.",
+      "exampleMeaning": "Hayır kurumuna çok para bağışladı.\nCömert bir adam hayır kurumuna iki milyar yen katkıda bulundu"
+    },
+    {
+      "word": "welfare",
+      "meaning": "yardım, sosyal yardım, refah",
+      "example": "The committee is discussing social welfare.\nThe organization is concerned with the welfare of the aged.",
+      "exampleMeaning": "Kurul sosyal yardımı görüşüyor.\nOrganizasyon yaşlıların refahı ile ilgilidir."
+    },
+    {
+      "word": "philanthropy",
+      "meaning": "hayırseverlik, insanseverlik, yardımseverlik",
+      "example": "As public funding is reduced, we depend increasingly on private philanthropy.",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "volunteer",
+      "meaning": "gönüllü, özengen",
+      "example": "The volunteer group provided the villagers with water.\nThe volunteer group provides war victims with food and medicine.",
+      "exampleMeaning": "Gönüllü grup, köylülere su sağladı.\nGönüllü grup savaş mağdurlarının yiyecek ve ilaç eksikliğini gideriyor."
+    },
+    {
+      "word": "annual",
+      "meaning": "yıllık",
+      "example": "The athletic meet is an annual event.\nOur company has annual sales of a thousand million yen.",
+      "exampleMeaning": "Atletizm yarışması yıllık bir etkinliktir.\nFirmamızın yıllık satışları bin milyon yen'tir."
+    },
+    {
+      "word": "report",
+      "meaning": "raporlamak, bildirmek, rapor",
+      "example": "Have you turned in your report?\nYou have to report to the police at once.",
+      "exampleMeaning": "Raporunu teslim ettin mi?\nDerhal polise bildirmek zorundasın."
+    },
+    {
+      "word": "balance",
+      "meaning": "bakiye, denge, balans",
+      "example": "The balance at the bank stands at two million yen.\nWe should strike a balance between our expenditure and income.",
+      "exampleMeaning": "Bankadaki bakiye 2 milyon yende duruyor.\nKazancımız ve giderimiz arasında orta yolu bulmalıyız."
+    },
+    {
+      "word": "sheet",
+      "meaning": "varak, sayfa",
+      "example": "You are as white as a sheet.\nBring me a sheet of paper, please.",
+      "exampleMeaning": "Bir çarşaf kadar beyazsın.\nLütfen bana bir kağıt getir."
+    },
+    {
+      "word": "bar",
+      "meaning": "bar, meyhane, önünü kesmek",
+      "example": "We had a bar of gold stolen.\nWould you like to wait in the bar?",
+      "exampleMeaning": "Bir tane külçe altın çalmıştık.\nBarda beklemek ister misin?"
+    },
+    {
+      "word": "association",
+      "meaning": "cemiyet, topluluk, birlik",
+      "example": "I applied for membership in the association.\nThe letters ASEAN stand for the Association of Southeast Asian Nations.",
+      "exampleMeaning": "Derneğe üyelik için başvurdum.\nASEAN harfleri Association of Southeast Asian Nations anlamına gelir."
+    },
+    {
+      "word": "bear",
+      "meaning": "ayı, götürmek, katlanmak",
+      "example": "What?! You ate my chocolate bear?!\nYour efforts will bear fruit someday.",
+      "exampleMeaning": "Ne?! Sen benim çikolata ayımı mı yedin?!\nÇabalarınız bir gün meyvesini verecektir."
+    },
+    {
+      "word": "market",
+      "meaning": "pazar, çarşı, piyasa",
+      "example": "Did you buy it on the black market?\nThe stock market is in a prolonged slump.",
+      "exampleMeaning": "Bunu karaborsadan mı aldın?\nMenkul kıymetler borsası sürüp giden bir ekonomik kriz içindedir."
+    },
+    {
+      "word": "bond",
+      "meaning": "senet, bağ (kimya)",
+      "example": "At last, James Bond made it as an actor.\nThere is a strong bond between the brothers.",
+      "exampleMeaning": "Sonunda James Bond bir aktör olarak onu yaptı.\nErkek kardeşler arasında güçlü bir bağ vardır."
+    },
+    {
+      "word": "breach",
+      "meaning": "boşluk, kırmak, kanun dışı iş yapmak",
+      "example": "We have a security breach.\nIf you do that, I'll sue you for breach of contract!",
+      "exampleMeaning": "Bir güvenlik ihlâlimiz var.\nEğer onu yaparsan sözleşmenin ihlali için sana dava açacağım."
+    },
+    {
+      "word": "deficit",
+      "meaning": "açık, zarar",
+      "example": "The country is trying hard to make up for her trade deficit.\nReducing the budget deficit is a major concern of the government.",
+      "exampleMeaning": "Ülke, dış ticaret açığını telafi etmek için çok çabalıyor.\nBütçe açığının azaltılması hükümetin büyük bir endişesidir."
+    },
+    {
+      "word": "bull",
+      "meaning": "boğa, öküz, aynasız",
+      "example": "You must take the bull by the horns.\nThe bull is stronger than the bullfighter, but he almost always loses.",
+      "exampleMeaning": "Boğayı boynuzlarıyla satın almalısın.\nBoğa boğa güreşçisinden daha güçlüdür ama o neredeyse her zaman kaybeder."
+    },
+    {
+      "word": "burden",
+      "meaning": "yük, zahmet, yükümlülük",
+      "example": "I don't want to burden you with my troubles.\nThe trainee could hardly bear the burden of the task.",
+      "exampleMeaning": "Size sorunlarımı yüklemek istemiyorum\nStajyer, görevin yüküne dayanamadı."
+    },
+    {
+      "word": "proof",
+      "meaning": "ispat, delil, kanıt",
+      "example": "We have specific proof of your innocence.\nWe have absolute proof that smoking is bad for your health.",
+      "exampleMeaning": "Bizim masumiyetinle ilgili belirli bir kanıtımız var.\nSigara içmenin sağlığına zararlı olduğuna dair kesin kanıtımız var."
+    },
+    {
+      "word": "case",
+      "meaning": "durum, dava, hâl",
+      "example": "Take this medicine in case you get sick.\nThere has been another case of cholera in the neighborhood.",
+      "exampleMeaning": "Hastalanırsan bu ilacı al.\nMahallede bir başka kolera vakası var."
+    },
+    {
+      "word": "cash",
+      "meaning": "nakit, para",
+      "example": "The bank will cash your fifty dollar check.\nHunger compelled the boy to steal money from the cash register.",
+      "exampleMeaning": "Banka elli dolarlık çekinizi nakit olarak ödeyecek.\nAçlık çocuğu yazar kasadan para çalmak için zorladı."
+    },
+    {
+      "word": "flow",
+      "meaning": "akış, seyelan, met",
+      "example": "An endless flow of tears fell from her eyes.\nThere is a constant flow of traffic on this road.",
+      "exampleMeaning": "Onun gözlerinden sonsuz bir gözyaşı akışı düştü.\nBu yol üzerinde sürekli bir trafik akışı vardır."
+    },
+    {
+      "word": "central",
+      "meaning": "merkezi, orta",
+      "example": "Which way is Central Park?\nIsn't this Central Driving School?",
+      "exampleMeaning": "Hangi yol Central Park'tır?\nBurası Merkez Sürüş Okulu değil mi?"
+    },
+    {
+      "word": "bank",
+      "meaning": "banka",
+      "example": "You can bank on that.\nYou can get a loan from a bank.",
+      "exampleMeaning": "Ona güvenebilirsin.\nBir bankadan kredi alabilirsin."
+    },
+    {
+      "word": "civil",
+      "meaning": "sivil",
+      "example": "There's a very rigid hierarchy in the Civil Service.\nWhy aren't women allowed to enjoy the same civil rights as men?",
+      "exampleMeaning": "Sivil Hizmette çok sert bir hiyerarşi var.\nKadınların neden erkeklerle aynı haklardan yararlanmasına izin verilmiyor?"
+    },
+    {
+      "word": "criminal",
+      "meaning": "kriminel, suçlu",
+      "example": "The criminal is still at large.\nThe criminal had to conceal his identity.",
+      "exampleMeaning": "Suçlu halen kaçak.\nSuçlu kimliğini gizlemek zorunda kaldı."
+    },
+    {
+      "word": "exchange",
+      "meaning": "mübadele, borsa",
+      "example": "Can I exchange yen for dollars here?\nIs there a bank where I can exchange yen for dollars?",
+      "exampleMeaning": "Burada yen'i dolara çevirebilir miyim?\nYen'i dolarla değiştirebileceğim bir banka var mı?"
+    },
+    {
+      "word": "rate",
+      "meaning": "oran, ücret, taksit",
+      "example": "How much is the monthly rate?\nWe are getting on first-rate.",
+      "exampleMeaning": "Aylık oran ne kadardır?\nÇok iyi geçiniyoruz."
+    },
+    {
+      "word": "fiscal",
+      "meaning": "mali",
+      "example": "A fiscal tightening policy is being enacted.\nThe scholar is an authority on fiscal policy.",
+      "exampleMeaning": "Bir mali sıkma politikası yürürlüğe giriyor.\nBilim adamı maliye politikası üzerine bir otoritedir."
+    },
+    {
+      "word": "policy",
+      "meaning": "poliçe, yönerge",
+      "example": "Are you in favor of or against that policy?\nA fiscal tightening policy is being enacted.",
+      "exampleMeaning": "Bu politikanın lehinde mi yoksa aleyhinde misin?\nBir mali sıkma politikası yürürlüğe giriyor."
+    },
+    {
+      "word": "fixed",
+      "meaning": "sabit, değişmez",
+      "example": "You should get your car fixed.\nThe salary is fixed according to age and experience.",
+      "exampleMeaning": "Arabanı tamir ettirmelisin.\nMaaş yaş ve deneyime göre tespit edilir."
+    },
+    {
+      "word": "cost",
+      "meaning": "fiyatı olmak, mal olmak, masraf",
+      "example": "The cost of life increased drastically.\nHow much will it cost to get to the airport?",
+      "exampleMeaning": "Yaşamın maliyetini büyük ölçüde artırmıştır.\nHavaalanına gitmek ne kadara mal olacak?"
+    },
+    {
+      "word": "free",
+      "meaning": "serbest, özgür, zorunsuz",
+      "example": "You are free to go out.\nIf you are free, give me a hand.",
+      "exampleMeaning": "Dışarı çıkmak için özgürsün.\nİşin yoksa, bana yardım et."
+    },
+    {
+      "word": "gross",
+      "meaning": "gayrisafi, iğrenç",
+      "example": "You must be more careful to avoid making a gross mistake.\nI wonder how a government would go about measuring gross national happiness.",
+      "exampleMeaning": "Büyük bir hata yapmaktan kaçınmak için daha dikkatli olmalısın.\nBir hükümetin gayri safi mutluluk ölçme hakkında nasıl hareket edeceğini merak ediyorum."
+    },
+    {
+      "word": "domestic",
+      "meaning": "evcil",
+      "example": "We consumers must buy more domestic products.\nSmoking is now banned on all domestic plane flights.",
+      "exampleMeaning": "Biz tüketiciler daha fazla yerli ürün tüketmeliyiz.\nSigara içmek artık tüm yerli uçak seferlerinde yasaklandı."
+    },
+    {
+      "word": "product",
+      "meaning": "ürün, mahsul, mal",
+      "example": "The product carries a high price tag.\nThe exhibition was a product of his imagination.",
+      "exampleMeaning": "Ürün yüksek bir fiyat etiketi taşımaktadır.\nSergi onun hayal gücünün bir ürünüydü."
+    },
+    {
+      "word": "human",
+      "meaning": "beşeri, insani, insanca",
+      "example": "To err is human, to forgive divine.\nAir, like food, is a basic human need.",
+      "exampleMeaning": "Hata yapmak insanidir, affetmek tanrısal.\nHava, yemek gibi insanların temel ihtiyaçlarındandır."
+    },
+    {
+      "word": "intellectual",
+      "meaning": "entellektüel, aklî, zeki",
+      "example": "Chess is a highly intellectual game.\nIt is important to have intellectual curiosity.",
+      "exampleMeaning": "Satranç son derece entelektüel bir oyundur.\nEntelektüel meraka sahip olmak önemlidir."
+    },
+    {
+      "word": "property",
+      "meaning": "mülk, emlak, mal",
+      "example": "The fire deprived us of our property.\nThe storm did great damage to her property.",
+      "exampleMeaning": "Yangın bizi varlığımızdan yoksun bıraktı.\nFırtına onun malına büyük hasar verdi."
+    },
+    {
+      "word": "interest",
+      "meaning": "ilgi, faiz, getiri",
+      "example": "A bank lends us money at interest.\nI have no interest in putting my money into your dreams.",
+      "exampleMeaning": "Bir banka bize faizle ödünç para verir.\nHayallerinize paramı koymakla ilgilenmiyorum."
+    },
+    {
+      "word": "labor",
+      "meaning": "emek, iş gücü, çalışma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "share",
+      "meaning": "pay, hisse, paylaşmak",
+      "example": "You have to share the cake equally.\nYou must share your jobs with others.",
+      "exampleMeaning": "Pastayı eşit olarak paylaşmak zorundasın.\nİşlerini diğerleriyle paylaşmalısın."
+    },
+    {
+      "word": "opportunity",
+      "meaning": "fırsat",
+      "example": "You had better avail yourself of this opportunity.\nUnless you make a decision quickly, the opportunity will be lost.",
+      "exampleMeaning": "Bu fırsattan yararlansan iyi olur.\nÇabucak karar vermezsen, fırsat kaybedilecek."
+    },
+    {
+      "word": "power",
+      "meaning": "güç, kuvvet, iktidar",
+      "example": "Power and money are inseparable.\nNuclear power plants are dangerous, not to mention nuclear weapons.",
+      "exampleMeaning": "Güç ve para ayrılmaz.\nNükleer enerji santralleri tehlikelidir, nükleer silahlardan söz edilmemeli."
+    },
+    {
+      "word": "margin",
+      "meaning": "kenar, kâr",
+      "example": "This product brought us a large margin.\nWe left a margin for error in our estimates.",
+      "exampleMeaning": "Bu ürün bize büyük bir kar getirdi.\nTahminlerimizde hata payı bıraktık."
+    },
+    {
+      "word": "purchasing",
+      "meaning": "izleme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "search",
+      "meaning": "arama, aramak",
+      "example": "We all went in search of gold.\nMany men went west in search of gold.",
+      "exampleMeaning": "Hepimiz altın aramaya gittik.\nBirçok adam altın aramak üzere batıya gitti."
+    },
+    {
+      "word": "stock",
+      "meaning": "soy, zahire, kundak",
+      "example": "The stock market is in a prolonged slump.\nThe stock market was surprisingly quiet today.",
+      "exampleMeaning": "Menkul kıymetler borsası sürüp giden bir ekonomik kriz içindedir.\nBorsa bugün şaşırtıcı biçimde sakindi."
+    },
+    {
+      "word": "chain",
+      "meaning": "zincir, zincirlemek",
+      "example": "The large chain store created a new branch.\nA chain of events led to the outbreak of the war.",
+      "exampleMeaning": "Büyük mağaza zinciri yeni bir şube açtı.\nBir dizi olay savaşın başlamasına yol açtı."
+    },
+    {
+      "word": "supreme",
+      "meaning": "yüksek, yüce, ulu",
+      "example": "That matter was decided by the Supreme Court.\nThe Supreme Court overturned a previous decision.",
+      "exampleMeaning": "O konuda Anayasa Mahkemesi tarafından karar verildi.\nAnayasa Mahkemesi, önceki kararını bozdu."
+    },
+    {
+      "word": "venture",
+      "meaning": "girişim, teşebbüs",
+      "example": "Who will provide capital for the venture?\nIf I don't come back, the venture will probably be unsuccessful.",
+      "exampleMeaning": "Girişim için kim sermaye sağlayacak?\nEğer geri gelmezsem, girişim muhtemelen başarısız olur."
+    }
+  ]
+}

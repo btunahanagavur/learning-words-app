@@ -231,4 +231,35 @@ class Stage10FeaturesTest {
         assertEquals(33, report.scorePct)
         assertEquals(4, report.wrongWords.size)
     }
+
+    @Test
+    fun randomDuelWordsFiltersByDifficulty() {
+        var capturedSql = ""
+        val fakeExec = object : com.snapword.app.data.local.DictionarySqlExecutor {
+            override fun <T> query(
+                sql: String,
+                args: Array<String>,
+                mapper: (com.snapword.app.data.local.DictionaryRow) -> T
+            ): List<T> {
+                capturedSql = sql
+                val rows = listOf(
+                    "lucid" to "açık, berrak",
+                    "two words" to "iki kelime",
+                    "resilient" to "dayanıklı"
+                )
+                return rows.map { (w, m) ->
+                    mapper(object : com.snapword.app.data.local.DictionaryRow {
+                        override fun getString(index: Int): String = if (index == 0) w else m
+                    })
+                }
+            }
+        }
+        val dq = com.snapword.app.data.local.DictionaryQueries(fakeExec)
+        val easy = dq.randomDuelWords(com.snapword.app.domain.duel.DuelDifficulty.EASY, limit = 10)
+        assertTrue(capturedSql.contains("BETWEEN 3 AND 6"))
+        assertEquals(listOf("lucid" to "açık, berrak", "resilient" to "dayanıklı"), easy)
+        val hard = dq.randomDuelWords(com.snapword.app.domain.duel.DuelDifficulty.HARD, limit = 10)
+        assertTrue(capturedSql.contains("word_fields"))
+        assertEquals(2, hard.size)
+    }
 }

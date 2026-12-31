@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Boltfolio</title>
+  <style>
+    body {
+      margin: 0;
+      width: 260px;
+      background: #141414;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 14px;
+      box-sizing: border-box;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .bolt {
+      color: #ffc531;
+    }
+    .status {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #27272a;
+      color: #a1a1aa;
+    }
+    .status.online {
+      background: #1f3b28;
+      color: #86efac;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 8px 0;
+      border-top: 1px solid #27272a;
+    }
+    button.primary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #ffc531;
+      color: #141414;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    button.primary:disabled {
+      background: #27272a;
+      color: #71717a;
+      cursor: default;
+    }
+    button.link {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px;
+      border: none;
+      background: transparent;
+      color: #a1a1aa;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    button.link:hover {
+      color: #f4f4f5;
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #71717a;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div class="brand"><span class="bolt">⚡</span> Boltfolio</div>
+    <span id="status-badge" class="status">Kontrol…</span>
+  </div>
+  <div class="row">
+    <label for="toggle-enabled">Seçim simgesi göster</label>
+    <input id="toggle-enabled" type="checkbox" checked />
+  </div>
+  <div class="row">
+    <span>Yerel bekleyen kelime</span>
+    <strong id="pending-count">0</strong>
+  </div>
+  <button id="export-btn" class="primary" disabled>.vocabolt olarak indir</button>
+  <button id="clear-btn" class="link" hidden>Yerel listeyi temizle</button>
+  <div class="hint">
+    Anında çevrimdışı sözlük için Boltfolio PC → Ayarlar → "Tarayıcı eklentisi köprüsü"nü aç.
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

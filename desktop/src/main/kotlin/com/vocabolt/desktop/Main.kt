@@ -113,7 +113,7 @@ private fun showStartupErrorWindow(error: Throwable, paths: DesktopPaths) {
             VocaBoltTheme(themeMode = ThemeMode.SYSTEM) {
                 Window(
                     onCloseRequest = ::exitApplication,
-                    title = "VocaBolt — Açılış Hatası",
+                    title = "Boltfolio — Açılış Hatası",
                     state = rememberWindowState(size = DpSize(560.dp, 380.dp))
                 ) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -121,7 +121,7 @@ private fun showStartupErrorWindow(error: Throwable, paths: DesktopPaths) {
                             modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text("VocaBolt veritabanını açamadı", style = MaterialTheme.typography.headlineSmall)
+                            Text("Boltfolio veritabanını açamadı", style = MaterialTheme.typography.headlineSmall)
                             Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                             Text(
                                 "Veri klasörü: ${paths.rootDir.absolutePath}",
@@ -152,7 +152,7 @@ private fun showStartupErrorWindow(error: Throwable, paths: DesktopPaths) {
 
     if (!shownCompose) {
         val body = buildString {
-            appendLine("VocaBolt veritabanını açamadı:")
+            appendLine("Boltfolio veritabanını açamadı:")
             appendLine(message)
             appendLine()
             appendLine("Veri klasörü: ${paths.rootDir.absolutePath}")
@@ -163,7 +163,7 @@ private fun showStartupErrorWindow(error: Throwable, paths: DesktopPaths) {
             }
         }
         runCatching {
-            JOptionPane.showMessageDialog(null, body, "VocaBolt — Açılış Hatası", JOptionPane.ERROR_MESSAGE)
+            JOptionPane.showMessageDialog(null, body, "Boltfolio — Açılış Hatası", JOptionPane.ERROR_MESSAGE)
         }
     }
 }

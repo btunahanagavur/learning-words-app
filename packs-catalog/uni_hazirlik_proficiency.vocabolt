@@ -1,0 +1,2290 @@
+{
+  "type": "pack",
+  "version": 1,
+  "name": "Üniversite Hazırlık / Proficiency",
+  "srcLang": "en",
+  "dstLang": "tr",
+  "disclaimer": "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir.",
+  "words": [
+    {
+      "word": "ability",
+      "meaning": "yetenek, belirli bir alandaki yetenek, beceri",
+      "example": "You will be paid according to your ability.\nHe went to France to brush up on his speaking ability.",
+      "exampleMeaning": "Yeteneğine göre ödeme yapılacak.\nKonuşma yeteneğini tazelemek için Fransa'ya gitti."
+    },
+    {
+      "word": "abroad",
+      "meaning": "dışarı, yurtdışı",
+      "example": "Do you plan to go abroad?\nWould you like to go abroad?",
+      "exampleMeaning": "Yurtdışına gitmeyi planlıyor musunuz?\nYurt dışına gitmek ister misin?"
+    },
+    {
+      "word": "absolute",
+      "meaning": "mutlak, mükemmel",
+      "example": "I have absolute trust in you.\nWe have absolute proof that smoking is bad for your health.",
+      "exampleMeaning": "Benim sana tam güvenim var.\nSigara içmenin sağlığına zararlı olduğuna dair kesin kanıtımız var."
+    },
+    {
+      "word": "academic",
+      "meaning": "akademisyen, bilim işçisi",
+      "example": "As usual, his thoughts were extremely academic.\nMore often than not, students prefer club activities to academic classes.",
+      "exampleMeaning": "Her zamanki gibi, düşünceleri son derece akademik idi.\nöğrenciler Sık sık kulüp etkinliklerini akademik derslere tercih edebilirler."
+    },
+    {
+      "word": "accept",
+      "meaning": "kabul etmek, onaylamak, anlamak",
+      "example": "I knew he would accept.\nI accept, but only under one condition.",
+      "exampleMeaning": "Kabul edeceğini biliyordum.\nKabul ediyorum, ama sadece tek bir şartla."
+    },
+    {
+      "word": "access",
+      "meaning": "erişim, edinebilirlik, giriş",
+      "example": "Every student has access to the library.\nLet's stay somewhere with easy airport access.",
+      "exampleMeaning": "Her öğrencinin kütüphaneye erişimi vardır.\nHavaalanına kolay erişimi olan bir yerde kalalım."
+    },
+    {
+      "word": "accident",
+      "meaning": "kaza, trafik kazası",
+      "example": "Did you actually see the accident?\nDid you break the window on purpose or by accident?",
+      "exampleMeaning": "Gerçekten kazayı gördün mü?\nPencereyi kasıtlı olarak mı kırdın yoksa kazara mı?"
+    },
+    {
+      "word": "accommodate",
+      "meaning": "uyum sağlamak, düzenlemek, tanzim etmek",
+      "example": "We can accommodate him for the night.\nThe house could accommodate two families.",
+      "exampleMeaning": "Gece için ona yer verebiliriz.\nEv iki aileyi barındırabiliyordu."
+    },
+    {
+      "word": "accompany",
+      "meaning": "eşlik etmek, refakat etmek, aynı anda olagelmek",
+      "example": "May we accompany you on your walk?\nMay I accompany you to the airport?",
+      "exampleMeaning": "Yürüyüşünüzde size eşlik edebilir miyiz?\nSize havaalanına kadar eşlik edebilir miyim?"
+    },
+    {
+      "word": "accomplish",
+      "meaning": "becermek, başarmak, üstesinden gelmek",
+      "example": "You must persevere before you can accomplish anything great.\nFred told his wife about the goals that he wanted to accomplish.",
+      "exampleMeaning": "Harika bir şey başarmadan önce direnmelisiniz.\nFred başarmak istediği amaçlardan karısına bahsetti."
+    },
+    {
+      "word": "account",
+      "meaning": "rapor, hesap",
+      "example": "You must take his age into account.\nI do not have an account in these forums.",
+      "exampleMeaning": "Onun yaşını dikkate almalısın.\nBu forumlarda bir hesabım yok."
+    },
+    {
+      "word": "accurate",
+      "meaning": "kesin, dakik, hassas",
+      "example": "The watch keeps accurate time.\nThe sentence is not grammatically accurate.",
+      "exampleMeaning": "Saat doğru gidiyor.\nCümle dil bilgisi yönünden doğru değildir."
+    },
+    {
+      "word": "accuse",
+      "meaning": "suçlamak",
+      "example": "Why do you accuse my son?\nYou can't accuse him of stealing unless you have proof.",
+      "exampleMeaning": "Oğlumu neden suçluyorsun?\nKanıtın olmadıkça onu çalmakla suçlayamazsın."
+    },
+    {
+      "word": "achieve",
+      "meaning": "başarmak, kazanmak, başarılı bir şekilde tamamlamak",
+      "example": "We must achieve our aim at any price.\nYou cannot achieve the impossible without attempting the absurd.",
+      "exampleMeaning": "Ne pahasına olursa olsun amacımıza ulaşmalıyız.\nSen saçmayı denemeden imkansıza ulaşamazsın."
+    },
+    {
+      "word": "acknowledge",
+      "meaning": "kabul etmek, tanımak, bildirmek",
+      "example": "I must acknowledge the evidence.\nYou should acknowledge your failure.",
+      "exampleMeaning": "Kanıtı kabul etmeliyim.\nBaşarısızlığını kabul etmelisin."
+    },
+    {
+      "word": "acquire",
+      "meaning": "edinmek, elde etmek, kazanmak",
+      "example": "I managed to acquire two tickets for the concert.\nThey sent their son to Europe to acquire culture.",
+      "exampleMeaning": "Konser için iki bilet edindim.\nKültür edinmeleri için oğullarını Avrupa'ya gönderdiler."
+    },
+    {
+      "word": "across",
+      "meaning": "öbür tarafına, karşısında, Bir taraftan öbürüne doğru",
+      "example": "Can you swim across the river?\nI ran across an old friend near the bank.",
+      "exampleMeaning": "Nehri yüzerek geçebilir misin?\nBankanın yanında eski bir arkadaşa rastladım."
+    },
+    {
+      "word": "act",
+      "meaning": "yasa, perde",
+      "example": "You should act more calmly.\nYou must act in accordance with the rules.",
+      "exampleMeaning": "Daha sakin hareket etmelisin.\nKurallara uygun davranmalısın."
+    },
+    {
+      "word": "active",
+      "meaning": "faal, aktif, etkin",
+      "example": "The stock market is very active.\nOur city sits on an active fault.",
+      "exampleMeaning": "Borsa çok hareketlidir.\nŞehrimiz aktif bir fay hattı üzerindedir."
+    },
+    {
+      "word": "actual",
+      "meaning": "gerçek, hakiki, güncel",
+      "example": "That is an actual fact.\nThis is an actual happening.",
+      "exampleMeaning": "Bu gerçek bir olaydır.\nBu gerçek bir olaydır."
+    },
+    {
+      "word": "adapt",
+      "meaning": "uydurmak, adapte etmek, uymak",
+      "example": "You must adapt to a variety of conditions.\nWe must adapt our plan to these new circumstances.",
+      "exampleMeaning": "Çeşitli koşullara uyum sağlamalısınız.\nBiz bu yeni koşullara planımızı adapte etmeliyiz."
+    },
+    {
+      "word": "add",
+      "meaning": "eklemek, ilave etmek, karıştırmak",
+      "example": "Please add up the bill.\nThe fire is going out; will you add some wood?",
+      "exampleMeaning": "Lütfen fatura ekleyiniz.\nAteş sönüyor; biraz odun ilave eder misin?"
+    },
+    {
+      "word": "adequate",
+      "meaning": "yeterli, uygun, eşitlemek",
+      "example": "This meal is adequate for two.\nThe pay is not adequate for a family of six.",
+      "exampleMeaning": "Bu yemek iki kişi için yeterlidir.\nMaaş altı kişilik bir aile için yeterli değildir."
+    },
+    {
+      "word": "adjust",
+      "meaning": "ayar etmek, ayarlamak",
+      "example": "Please adjust the television picture.\nWill you please adjust the clock? It's slow.",
+      "exampleMeaning": "Lütfen televizyon görüntüsünü ayarla.\nLütfen saati ayarlar mısınız. Geri kalmış."
+    },
+    {
+      "word": "admire",
+      "meaning": "hayran olmak, bayılmak",
+      "example": "I admire you for your courage.\nWe admire her for her bravery.",
+      "exampleMeaning": "Cesaretin için sana hayranım.\nBiz onun cesareti için ona hayranız."
+    },
+    {
+      "word": "admit",
+      "meaning": "içeri almak, kabul etmek, girmesine müsaade etmek",
+      "example": "I must admit that I snore.\nYou must admit that you are in the wrong.",
+      "exampleMeaning": "Horladığımı kabul etmek zorundayım.\nHatalı olduğunu itiraf etmelisin."
+    },
+    {
+      "word": "adopt",
+      "meaning": "evlat edinmek, yakadan geçirmek, benimsemek",
+      "example": "We have decided to adopt your idea.\nIf you can't have children, you could always adopt.",
+      "exampleMeaning": "Fikrini benimsemeye karar verdik.\nÇocuk sahibi olamazsan, her zaman evlat edinebilirsin."
+    },
+    {
+      "word": "advance",
+      "meaning": "ilerlemek, terfi etmek, ilerletmek",
+      "example": "Send your baggage in advance.\nYou should pay your rent in advance.",
+      "exampleMeaning": "Bavullarınızı önceden yollayın.\nKiranı peşin olarak ödemelisin."
+    },
+    {
+      "word": "advantage",
+      "meaning": "avantaj, çıkar, yarar",
+      "example": "You should take advantage of this chance.\nYou must not take advantage of her innocence.",
+      "exampleMeaning": "Bu fırsatı değerlendirmelisin.\nOnun masumiyetinden yararlanmamalısın."
+    },
+    {
+      "word": "adventure",
+      "meaning": "macera, avantür, seruven",
+      "example": "Dangers give relish to an adventure.\nI went to the South Pacific for a summer of romantic adventure.",
+      "exampleMeaning": "Tehlikeler bir maceraya zevk verir.\nGüney Amerika'ya romantik bir yaz tatili geçirmek için gittim."
+    },
+    {
+      "word": "advertise",
+      "meaning": "duyurmak, reklâm yapmak, tanıtım yapmak",
+      "example": "Many companies advertise their products on TV.\nThe company will advertise its new product on television.",
+      "exampleMeaning": "Birçok şirket ürünlerini TV'de tanıtır.\nŞirket, yeni ürününü televizyondan tanıtacak."
+    },
+    {
+      "word": "advice",
+      "meaning": "tavsiye öneri öğüt, öğüt, nasihat",
+      "example": "You should have acted on her advice.\nYou must pay attention to his advice.",
+      "exampleMeaning": "Onun tavsiyesi üzerine hareket etmeliydin.\nOnun tavsiyesine kulak vermelisin."
+    },
+    {
+      "word": "advise",
+      "meaning": "tavsiye etmek, öğüt vermek, bildirmek",
+      "example": "I advise you to stop smoking.\nI advise you to be careful in making notes for the lecture.",
+      "exampleMeaning": "Sigarayı bırakmanı tavsiye ediyorum.\nDersi not alırken dikkatli olmanızı tavsiye ederim."
+    },
+    {
+      "word": "affair",
+      "meaning": "iş, olay, vaka",
+      "example": "It was a one-sided love affair.\nI have nothing to do with the affair.",
+      "exampleMeaning": "O tek-taraflı bir aşk ilişkisiydi.\nBu konu ile bir ilgim yok."
+    },
+    {
+      "word": "affect",
+      "meaning": "etkilemek, tesir etmek, etki etmek",
+      "example": "Will the strike affect the price of coal?\nDoes the amount of rain affect the growth of crops?",
+      "exampleMeaning": "Grev kömür fiyatını etkiler mi?\nYağmur miktarı ekinlerin büyümesini etkiler mi?"
+    },
+    {
+      "word": "afford",
+      "meaning": "mali gücü yetmek, sağlamak",
+      "example": "I can't afford $40 for one book!\nFor one thing, I couldn't afford to do that.",
+      "exampleMeaning": "Ben bir kitap için 40 doları göze alamam!\nBir şey için onu yapmayı öze alamadım."
+    },
+    {
+      "word": "afraid",
+      "meaning": "korkak, korkmuş",
+      "example": "I was almost afraid to talk to you.\nI'm afraid your plan will not work.",
+      "exampleMeaning": "Neredeyse seninle konuşmaya korkuyordum.\nKorkarım planın işe yaramayacak."
+    },
+    {
+      "word": "agency",
+      "meaning": "acentelik, ajans, acente",
+      "example": "I work for a travel agency.\nWhere's the nearest travel agency?",
+      "exampleMeaning": "Ben bir seyahat acentesi için çalışıyorum.\nEn yakın seyahat acentesi nerededir?"
+    },
+    {
+      "word": "agenda",
+      "meaning": "ajanda, andaç",
+      "example": "Let's proceed with the items on the agenda.\nI apologize for the delay in sending the agenda.",
+      "exampleMeaning": "Gündemdeki maddelere geçelim.\nToplantı gündemini göndermedeki gecikme için özür dilerim."
+    },
+    {
+      "word": "agree",
+      "meaning": "katılmak, kabul etmek, onaylamak",
+      "example": "I don't agree with him.\nI cannot agree to your proposal.",
+      "exampleMeaning": "Onunla aynı fikirde değilim.\nBen önerini kabul edemem."
+    },
+    {
+      "word": "agreement",
+      "meaning": "uzlaşma, sözleşme, mukavele",
+      "example": "We came to an agreement in the end.\nWe are in agreement on this subject.",
+      "exampleMeaning": "Sonunda anlaşmaya vardık.\nBu konuda anlaşma içindeyiz."
+    },
+    {
+      "word": "ahead",
+      "meaning": "ileri, ilerde",
+      "example": "Your ideas are ahead of the times.\nGo straight ahead until you reach the church.",
+      "exampleMeaning": "Senin düşüncelerin zamanın ilerisinde.\nKiliseye varana kadar dümdüz git."
+    },
+    {
+      "word": "aim",
+      "meaning": "hedef, nişan, maksat",
+      "example": "That aim is impossible to attain.\nWe must achieve our aim at any price.",
+      "exampleMeaning": "Bu amaca ulaşmak mümkün değildir.\nNe pahasına olursa olsun amacımıza ulaşmalıyız."
+    },
+    {
+      "word": "allow",
+      "meaning": "izin vermek, mümkün kılmak, kabul etmek",
+      "example": "I can't allow you to do that.\nYou must allow for his youth.",
+      "exampleMeaning": "Onu yapmana izin veremem.\nOnun gençliği nedeniyle izin vermelisin."
+    },
+    {
+      "word": "almost",
+      "meaning": "neredeyse, bayağı, hemen hemen",
+      "example": "Your remark amounts almost to insult.\nSeriously though, episode 21 made me almost cry while laughing.",
+      "exampleMeaning": "Yorumunuz neredeyse hakarete eşittir.\nAma cidden, ben gülerken bölüm 21 neredeyse beni ağlatıyordu."
+    },
+    {
+      "word": "alone",
+      "meaning": "yalnız, tek",
+      "example": "It's because you don't want to be alone.\nIf you don't want to stay alone, I can keep you company.",
+      "exampleMeaning": "Yalnız olmak istememenin nedeni bu.\nYalnız kalmak istemiyorsanız size eşlik edebilirim."
+    },
+    {
+      "word": "along",
+      "meaning": "boyunca, birlikte, ileri",
+      "example": "How is your work coming along?\nI will go along with your plan.",
+      "exampleMeaning": "İşin nasıl gidiyor?\nPlanını destekleyeceğim."
+    },
+    {
+      "word": "already",
+      "meaning": "zaten, çoktan, artık",
+      "example": "Have you read this book already?\nYou may have read this book already.",
+      "exampleMeaning": "Bu kitabı daha önce okudunuz mu?\nBu kitabı önceden okumuş olabilirsin."
+    },
+    {
+      "word": "alter",
+      "meaning": "değiştirmek",
+      "example": "She had to alter her dress by herself.\nI think he needs to alter his lifestyle.",
+      "exampleMeaning": "Elbisesini tek başına değiştirmek zorunda kaldı.\nYaşam tarzını değiştirmesi gerektiğini düşünüyorum."
+    },
+    {
+      "word": "alternative",
+      "meaning": "başka, farklı, seçenek",
+      "example": "Is there no alternative to what you propose?\nWe have the alternative of going or staying.",
+      "exampleMeaning": "Teklif ettiğine alternatif yok mudur?\nGitme ya da kalma alternatifimiz var."
+    },
+    {
+      "word": "although",
+      "meaning": "-e rağmen, -se de, gerçi",
+      "example": "Although her house is nearby, I seldom see her.\nAlthough teachers give a lot of advice, students don't always take it.",
+      "exampleMeaning": "Onun evi yakın olmasına rağmen, onu nadiren görüyorum.\nÖğretmenler bir sürü tavsiye vermelerine rağmen, öğrenciler her zaman onu almazlar."
+    },
+    {
+      "word": "always",
+      "meaning": "her zaman, daima, hep",
+      "example": "I always liked mysterious characters more.\nI've always wondered what it'd be like to have siblings.",
+      "exampleMeaning": "Her zaman gizemli karakterleri daha çok sevdim.\nBen her zaman kardeşlere sahip olmanın nasıl bir şey olduğunu hep merak ettim."
+    },
+    {
+      "word": "amaze",
+      "meaning": "şaşırtmak, hayrette bırakmak, hayrete düşürmek",
+      "example": "You never cease to amaze me.\nHis aristocratic manners amaze me.",
+      "exampleMeaning": "Asla beni şaşırtmaya son vermezsin.\nOnun aristokrat tavırları beni şaşırtıyor."
+    },
+    {
+      "word": "ambition",
+      "meaning": "hırs, tutku, ihtiras",
+      "example": "That politician is full of ambition.\nThe foundation of a college was her great ambition.",
+      "exampleMeaning": "Bu politikacı hırs dolu.\nBir üniversite vakfı onun büyük hırsıydı."
+    },
+    {
+      "word": "amount",
+      "meaning": "miktar, tutar, meblağ",
+      "example": "Our total debts amount to ten thousand dollars.\nYou'll be paid according to the amount of work you do.",
+      "exampleMeaning": "Bizim toplam borcumuz on bin dolar tutuyor.\nSana yaptığın işin miktarına göre ödeme yapılacak."
+    },
+    {
+      "word": "analyze",
+      "meaning": "analiz etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ancient",
+      "meaning": "antik, antika, kadim",
+      "example": "You can see the ancient ruins in the distance.\nWe must try to preserve the remains of ancient civilizations.",
+      "exampleMeaning": "Uzaktaki antik kalıntıları görebilirsiniz.\nAntik uygarlıkların kalıntılarını korumaya çalışmalıyız."
+    },
+    {
+      "word": "anger",
+      "meaning": "öfke, kızgınlık, hiddet",
+      "example": "You have no cause for anger.\nWe were filled with anger against the murderer.",
+      "exampleMeaning": "Kızmak için nedenin yok.\nKatile karşı öfkeyle doldurulduk."
+    },
+    {
+      "word": "angle",
+      "meaning": "açı, bakış açısı",
+      "example": "The angle would be too narrow.\nLet's approach this problem from a different angle.",
+      "exampleMeaning": "Açı çok dar olurdu.\nBu soruna farklı bir açıdan yaklaşalım."
+    },
+    {
+      "word": "announce",
+      "meaning": "beyan etmek",
+      "example": "The mayor will shortly announce his decision to resign.\nIn the first place, I would like to announce several new regulations.",
+      "exampleMeaning": "Belediye başkanı yakında istifa kararını açıklayacak.\nİlk olarak birkaç yeni düzenlemeyi duyurmak istiyorum."
+    },
+    {
+      "word": "annoy",
+      "meaning": "can(-ını) sıkmak, sinir etmek, gıcık etmek",
+      "example": "Try not to annoy him.\nHe made mistakes on purpose to annoy me.",
+      "exampleMeaning": "Onu kızdırmamaya çalış.\nCanımı sıkmak için hataları kasıtlı olarak yaptı."
+    },
+    {
+      "word": "annual",
+      "meaning": "yıllık",
+      "example": "The athletic meet is an annual event.\nOur company has annual sales of a thousand million yen.",
+      "exampleMeaning": "Atletizm yarışması yıllık bir etkinliktir.\nFirmamızın yıllık satışları bin milyon yen'tir."
+    },
+    {
+      "word": "answer",
+      "meaning": "yanıt, cevap, cevap vermek",
+      "example": "The answer leads us to a vicious circle.\nDo you really need to ask the question to know the answer?",
+      "exampleMeaning": "Cevap bizi kısır bir döngüye götürür.\nCevabı öğrenmek için gerçekten soru sorman gerekiyor mu?"
+    },
+    {
+      "word": "anxious",
+      "meaning": "endişeli, kaygılı, huzursuz",
+      "example": "I'm anxious to see you.\nI have been anxious about your health.",
+      "exampleMeaning": "Seni görmek için can atıyorum.\nSağlığınla ilgili kaygılandım."
+    },
+    {
+      "word": "apart",
+      "meaning": "ayrı, dışında, bir yana",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "apologize",
+      "meaning": "özür dilemek",
+      "example": "I think that you ought to apologize to her.\nYou must apologize to her, and that at once.",
+      "exampleMeaning": "Ben ondan özür dilemen gerektiğini düşünüyorum.\nOndan özür dilemelisin. ve derhal."
+    },
+    {
+      "word": "apparent",
+      "meaning": "açık, görünen, görünüşe göre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "appeal",
+      "meaning": "istinaf, temyiz etmek, temyiz",
+      "example": "Television has a great appeal for him.\nThe production has visual appeal for the audience.",
+      "exampleMeaning": "Televizyonun onun için büyük bir cazibesi vardır.\nYapımın seyirciler için görsel bir çekiciliği var."
+    },
+    {
+      "word": "appear",
+      "meaning": "belirmek, ortaya çıkmak, görünür olmak",
+      "example": "I waited for an hour, but he didn't appear.\nSpeak of the devil and he is sure to appear.",
+      "exampleMeaning": "Bir saat bekledim fakat o görünmedi.\nİti an, çomağı hazırla."
+    },
+    {
+      "word": "apply",
+      "meaning": "başvurmak, geçerli olmak",
+      "example": "You should apply for that post.\nThis rule doesn't apply to emergencies.",
+      "exampleMeaning": "O makam için adaylığını koymalısın.\nBu kural acil durumlarda geçerli değildir."
+    },
+    {
+      "word": "appoint",
+      "meaning": "atamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "appreciate",
+      "meaning": "müteşekkir olmak, teşekkür borçlu olmak, değerini bilmek",
+      "example": "A musician can appreciate small differences in sounds.\nYou cannot appreciate the poem until you have read it many times.",
+      "exampleMeaning": "Bir müzisyen seslerdeki küçük farkları anlayabilir.\nBirçok kez okuyuncaya kadar şiiri kavrayamazsın."
+    },
+    {
+      "word": "approach",
+      "meaning": "yaklaşmak, yaklaşım",
+      "example": "We should approach this problem from different angles.\nI will show you a new approach to foreign language learning.",
+      "exampleMeaning": "Bu soruna farklı açılardan yaklaşmalıyız.\nSana, yabancı dil öğrenmede yeni bir yaklaşım göstereceğim."
+    },
+    {
+      "word": "appropriate",
+      "meaning": "muvfâfık, uygun, yerinde",
+      "example": "This showy dress isn't appropriate for me.\nThese clothes are not appropriate for a cold winter day.",
+      "exampleMeaning": "Bu gösterişli elbise benim için uygun değil.\nBu giysiler soğuk bir kış günü için uygun değildir."
+    },
+    {
+      "word": "approve",
+      "meaning": "onaylamak",
+      "example": "I approve of your plan.\nI entirely approve of what you say.",
+      "exampleMeaning": "Ben planınızı onaylıyorum.\nSöylediklerinizi tamamen onaylıyorum."
+    },
+    {
+      "word": "argue",
+      "meaning": "münakaşa etmek, tartışmak, kavga etmek",
+      "example": "I tried to argue my father into buying a new car.\nSome people argue that technology has negative effects.",
+      "exampleMeaning": "Babamı yeni bir araba alması için ikna etmeye çalıştım.\nBazı insanlara göre teknolojinin olumsuz etkileri var."
+    },
+    {
+      "word": "arise",
+      "meaning": "ortaya çıkmak, kalkmak",
+      "example": "How did this misunderstanding ever arise?\nTrade friction might arise between the two nations at any moment.",
+      "exampleMeaning": "Bu yanlış anlama nasıl ortaya çıktı?\nİki ülke arasında her an bir ticari sürtünme ortaya çıkabilir."
+    },
+    {
+      "word": "arrange",
+      "meaning": "düzenlemek, sıralamak, planlamak",
+      "example": "Let's try to arrange something.\nI'll arrange for someone to pick you up at your home.",
+      "exampleMeaning": "Bir şey düzenlemeye çalışalım.\nSeni evinden alması için birini ayarladım."
+    },
+    {
+      "word": "arrest",
+      "meaning": "tutuklama, tevkif etmek, tutuklamak",
+      "example": "They attacked soldiers who were sent to arrest them.\nYou're under arrest for endangering the welfare of a minor.",
+      "exampleMeaning": "Onlar onları tutuklamak için gönderilen askerlere saldırdılar.\nReşit olmayan birinin refahını tehlikeye düşürdüğünüz için tutuklusunuz."
+    },
+    {
+      "word": "arrival",
+      "meaning": "varış, geliş, ulaşma",
+      "example": "All you have to do is wait for his arrival.\nOur arrival at Narita was delayed by an hour.",
+      "exampleMeaning": "Yapmanız gereken tek şey onun gelişini beklemek.\nNarita'ya varışımız bir saat ertelendi."
+    },
+    {
+      "word": "arrive",
+      "meaning": "varmak, ulaşmak, gelmek",
+      "example": "You had better not start until they arrive.\nThe train from Geneva will arrive at the station.",
+      "exampleMeaning": "Onlar gelinceye kadar başlamasan iyi olur.\nCenevre'den gelen tren istasyona gelecek."
+    },
+    {
+      "word": "article",
+      "meaning": "makale, betke, harfitarif",
+      "example": "That article is out of stock.\nHave you read the article about Asia in Time?",
+      "exampleMeaning": "O eşya kalmadı.\nTime'da Asya hakkındaki makaleyi okudunmu?"
+    },
+    {
+      "word": "artist",
+      "meaning": "sanatçı, dörütçü, dörütmen",
+      "example": "Picasso is a famous artist.\nI am not an artist. I never had the knack for it.",
+      "exampleMeaning": "Picasso ünlü bir sanatçıdır.\nBen bir sanatçı değilim. O işi iyi beceremem."
+    },
+    {
+      "word": "ashamed",
+      "meaning": "utanmış, mahcup",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aside",
+      "meaning": "öte",
+      "example": "She has a little money put aside.\nBill put aside a hundred dollars for his trip.",
+      "exampleMeaning": "Bir kenara konulmuş biraz parası var.\nBill, gezisi için bir kenara yüz dolar koydu."
+    },
+    {
+      "word": "aspect",
+      "meaning": "kip, Antarctic Sea-ice Processes, Ecosystems and Climate",
+      "example": "Imagination affects every aspect of our lives.\nWe must consider the question from every aspect.",
+      "exampleMeaning": "Hayal hayatlarımızın her yönünü etkilemektedir.\nBiz sorunu her yönden düşünmeliyiz."
+    },
+    {
+      "word": "assert",
+      "meaning": "iddia etmek, öne sürmek",
+      "example": "He knows how to assert himself.\nYou'd better try to assert yourself more.",
+      "exampleMeaning": "O kendini nasıl savunacağını biliyor.\nKendini daha fazla savunmaya çalışsan iyi olur."
+    },
+    {
+      "word": "assess",
+      "meaning": "değerlendirmek",
+      "example": "How do you assess your students?\nYou must assess the situation and act accordingly.",
+      "exampleMeaning": "Öğrencilerini nasıl değerlendirirsin?\nDurumu tartmalı ve ona göre hareket etmelisin."
+    },
+    {
+      "word": "assign",
+      "meaning": "tahsis etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "assist",
+      "meaning": "asist, asiste etmek, yardım etmek",
+      "example": "I would like you to assist me with my gardening.\nThe airplane used a rocket motor to assist with takeoff.",
+      "exampleMeaning": "Benim bahçe işlerinde bana yardım etmeni istiyorum.\nUçak, kalkışa yardımcı olmak için bir roket motoru kullandı."
+    },
+    {
+      "word": "associate",
+      "meaning": "iştirakçi, ortak, partner",
+      "example": "We often associate black with death.\nYou had better not associate with those men.",
+      "exampleMeaning": "Genelde ölümü siyahla bağdaştırırız.\nBu adamlarla görüşmesen iyi olur."
+    },
+    {
+      "word": "assume",
+      "meaning": "varsaymak, farz etmek",
+      "example": "We assume that he is honest.\nI assume that this idea will work well.",
+      "exampleMeaning": "Biz onun dürüst olduğunu varsayıyoruz.\nBu fikrin işe yarayacağını farz ediyorum."
+    },
+    {
+      "word": "assure",
+      "meaning": "temin etmek, güvence altına almak",
+      "example": "I assure you that I won't be late.\nI can assure you that honesty pays in the long run.",
+      "exampleMeaning": "Geç kalmayacağıma dair sizi temin ederim.\nDürüstlüğün uzun vadede ödeme yaptığına seni temin edebilirim."
+    },
+    {
+      "word": "attach",
+      "meaning": "eklemek, ulamak, ilave etmek",
+      "example": "Attach this label to your package.\nIt is important that you attach your photo to the application form.",
+      "exampleMeaning": "Bu etiketi paketinize bağlayın.\nBaşvuru formuna fotoğrafınızı yapıştırmanız önemlidir."
+    },
+    {
+      "word": "attack",
+      "meaning": "saldırı, hücum, hamle",
+      "example": "I had an angina attack.\nWolves won't usually attack people.",
+      "exampleMeaning": "Ben bir anjin krizi geçirdim.\nKurtlar genellikle insanlara saldırmazlar."
+    },
+    {
+      "word": "attempt",
+      "meaning": "denemek, girişmek, yeltenmek",
+      "example": "The attempt ended in failure.\nDon't attempt two projects at a time.",
+      "exampleMeaning": "Girişim başarısızlıkla sona erdi.\nTek seferde iki projeye girişme."
+    },
+    {
+      "word": "attend",
+      "meaning": "katılmak",
+      "example": "You should attend to your own business.\nYou are not entitled to attend the meeting.",
+      "exampleMeaning": "Sen kendi işine bakmalısın.\nToplantıya katılmak için yetkili değilsiniz."
+    },
+    {
+      "word": "attitude",
+      "meaning": "davranış, tutum, davranım",
+      "example": "I can't stand that nasty attitude of his any longer.\nEverybody took a hostile attitude toward illegal aliens.",
+      "exampleMeaning": "Onun terbiyesiz davranışlarına dayanamıyorum artık.\nHerkes yasadışı yabancılar karşı düşmanca bir tavır aldı."
+    },
+    {
+      "word": "attract",
+      "meaning": "çekmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "audience",
+      "meaning": "seyirci, izleyici, dinleyici",
+      "example": "The excited audience ran into the concert hall.\nThe audience acclaimed the actors for their performance.",
+      "exampleMeaning": "Heyecanlı izleyici konser salonuna koştu.\nSeyirci, performansları için oyuncuları alkışladı."
+    },
+    {
+      "word": "author",
+      "meaning": "yazar, müellif",
+      "example": "Richard Roberts is the author of numerous books.\nThe author doesn't display much talent in his book.",
+      "exampleMeaning": "Richard Roberts çok sayıda kitabın yazarıdır.\nYazar kendi kitabında çok yetenek göstermez."
+    },
+    {
+      "word": "authority",
+      "meaning": "otorite, yetki, salahiyetliler",
+      "example": "The students revolted against authority.\nThat professor is an authority on Shakespeare.",
+      "exampleMeaning": "Öğrenciler otoriteye karşı ayaklandılar.\nO profesör Shakespeare konusunda bir otorite."
+    },
+    {
+      "word": "available",
+      "meaning": "var, mevcut, kullanıma hazır",
+      "example": "The only room available is a double.\nThere is no sense in standing when there are seats available.",
+      "exampleMeaning": "Mevcut tek oda iki kişiliktir.\nKoltuklar müsaitken ayakta durmanın anlamı yok."
+    },
+    {
+      "word": "average",
+      "meaning": "averaj, ortalama, vasati",
+      "example": "Your work is below average.\nYour marks were well below average this term.",
+      "exampleMeaning": "işiniz ortalamanın altında.\nBu dönem notların ortalamanın oldukça altında."
+    },
+    {
+      "word": "avoid",
+      "meaning": "kaçınmak, savuşturmak",
+      "example": "Avoid crossing this street when it is raining.\nI avoid crossing the street here if I am in a hurry.",
+      "exampleMeaning": "Yağmur yağarken bu caddeyi geçmekten kaçının.\nEğer acelem varsa burada caddeyi geçmekten kaçınırım."
+    },
+    {
+      "word": "await",
+      "meaning": "beklemek",
+      "example": "I eagerly await your decision.\nI eagerly await hearing your opinion on this subject.",
+      "exampleMeaning": "Kararınızı hevesle bekliyorum.\nBen heyecanla bu konuyla ilgili görüşünü işitmeyi bekliyorum."
+    },
+    {
+      "word": "awake",
+      "meaning": "uyanık, uyandırmak",
+      "example": "Last night my house was robbed while I was still awake.\nThe noise of the heavy traffic kept me awake all night.",
+      "exampleMeaning": "Dün gece ben hâlâ uyanıkken evim soyuldu.\nAğır trafik gürültüsü beni bütün gece uyanık tuttu."
+    },
+    {
+      "word": "aware",
+      "meaning": "uyanık, ayık, haberdar",
+      "example": "Are you aware of how much she loves you?\nAre you aware that Okinawa is closer to China than to Honshu?",
+      "exampleMeaning": "Onun seni ne kadar çok sevdiğinin farkında mısın?\nOkinawa'nın Çin'e Honshu'dan daha yakın olduğunun farkında mısın?"
+    },
+    {
+      "word": "awful",
+      "meaning": "berbat, oldukça büyük, korkunç",
+      "example": "I'm afraid there's been some awful news.\nIt's an awful shame your wife couldn't come.",
+      "exampleMeaning": "Korkarım ki korkunç bir haber var.\nKarının gelememesi berbat bir utanç."
+    },
+    {
+      "word": "background",
+      "meaning": "arka plan, arka",
+      "example": "There is a castle in the background of the picture.\nLet's get a picture of us with the sea in the background.",
+      "exampleMeaning": "Resmin arka planında bir kale var.\nArka planda deniz manzaralı bir resmimizi çektirelim."
+    },
+    {
+      "word": "balance",
+      "meaning": "bakiye, denge, balans",
+      "example": "The balance at the bank stands at two million yen.\nWe should strike a balance between our expenditure and income.",
+      "exampleMeaning": "Bankadaki bakiye 2 milyon yende duruyor.\nKazancımız ve giderimiz arasında orta yolu bulmalıyız."
+    },
+    {
+      "word": "barrier",
+      "meaning": "engel",
+      "example": "Show your ticket at the barrier.\nHigh tariffs have become a barrier to international trade.",
+      "exampleMeaning": "Bariyerde biletini göster.\nYüksek tarifeler uluslararası ticaret için bir engel haline gelmiştir."
+    },
+    {
+      "word": "basic",
+      "meaning": "bazik, temel, asal",
+      "example": "I think your basic theory is wrong.\nAir, like food, is a basic human need.",
+      "exampleMeaning": "Sanırım temel teorin yanlış.\nHava, yemek gibi insanların temel ihtiyaçlarındandır."
+    },
+    {
+      "word": "basis",
+      "meaning": "temel, dayanak, asıl",
+      "example": "Greetings are the basis of good manners.\nWe should judge matters on a broader basis.",
+      "exampleMeaning": "Selamlar, görgü kurallarının temelidir.\nMeseleleri daha geniş bir temelde yargılamalıyız."
+    },
+    {
+      "word": "battle",
+      "meaning": "harp, savaş, muharebe",
+      "example": "We fought a hard battle.\nWe were lucky to win the battle.",
+      "exampleMeaning": "Sıkı bir savaş yaptık.\nŞanslıydık, savaşı kazandık."
+    },
+    {
+      "word": "bear",
+      "meaning": "ayı, götürmek, katlanmak",
+      "example": "What?! You ate my chocolate bear?!\nYour efforts will bear fruit someday.",
+      "exampleMeaning": "Ne?! Sen benim çikolata ayımı mı yedin?!\nÇabalarınız bir gün meyvesini verecektir."
+    },
+    {
+      "word": "beat",
+      "meaning": "vurmak, atmak, yenmek",
+      "example": "Don't beat around the bush.\nI beat him completely in the debate.",
+      "exampleMeaning": "Lafı ağzında geveleme.\nTartışmada onu tamamen yendim."
+    },
+    {
+      "word": "beauty",
+      "meaning": "güzellik, hüsün",
+      "example": "Beauty without goodness is worth nothing.\nThe charm of Kyoto consists of the beauty of its old temples.",
+      "exampleMeaning": "İyiliği olmayan güzelliğin değeri hiçbir şeydir.\nKyoto'nun çekiciliği eski tapınaklarının güzelliğinden oluşur."
+    },
+    {
+      "word": "become",
+      "meaning": "olmak, yakışmak",
+      "example": "What has become of your sister?\nIf you eat too much, you'll become fat.",
+      "exampleMeaning": "Kız kardeşine ne oldu.\nÇok fazla yersen şişmanlarsın."
+    },
+    {
+      "word": "behavior",
+      "meaning": "davranış, tutum",
+      "example": "You must put an end to this foolish behavior.\nYou must put an end to your foolish behavior.",
+      "exampleMeaning": "Bu aptalca davranışa son vermelisin.\nAptalca davranışına bir son vermelisin."
+    },
+    {
+      "word": "behind",
+      "meaning": "arkasında",
+      "example": "I'll stand behind you if you are going to do it.\nThe burglar tied my hands behind my back with a rope.",
+      "exampleMeaning": "Eğer onu yapacaksan, arkanda olacağım.\nHırsız ellerimi bir iple arkamdan bağladı."
+    },
+    {
+      "word": "belief",
+      "meaning": "inanç, akide, iman",
+      "example": "I have a firm belief in his innocence.\nThe old belief is still widely current.",
+      "exampleMeaning": "Onun masum olduğuna dair sıkı bir inancım var.\nEski inanç hala yaygın olarak geçerlidir."
+    },
+    {
+      "word": "believe",
+      "meaning": "inanmak, güvenmek",
+      "example": "Everyone would like to believe that dreams can come true.\nWhat do you believe is true even though you cannot prove it?",
+      "exampleMeaning": "Herkes hayallerin gerçekleşebileceğine inanmak istiyor.\nKanıtlayamasan bile neyin doğru olduğuna inanırsın?"
+    },
+    {
+      "word": "belong",
+      "meaning": "ait olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "below",
+      "meaning": "altında, aşağıda, cehennemde",
+      "example": "Your work is below average.\nYour marks were well below average this term.",
+      "exampleMeaning": "işiniz ortalamanın altında.\nBu dönem notların ortalamanın oldukça altında."
+    },
+    {
+      "word": "beneath",
+      "meaning": "altında",
+      "example": "It is always dark beneath the oil lamp.\nThe money was hidden beneath the floorboards.",
+      "exampleMeaning": "Gaz lambasının altı her zaman karanlıktır.\nPara döşeme tahtalarının altında gizlenmişti."
+    },
+    {
+      "word": "benefit",
+      "meaning": "fayda, yarar, avantaj",
+      "example": "You will benefit from a trip abroad.\nThe student hall is for benefit of the students.",
+      "exampleMeaning": "Yurt dışında bir gezi size yarar sağlayacaktır.\nÖğrenci salonu öğrencileri yararınadır."
+    },
+    {
+      "word": "beside",
+      "meaning": "yanına, yanında",
+      "example": "The queen stood beside the king.\nBeside you, I'm only a beginner at this game.",
+      "exampleMeaning": "Kraliçe kralın yanında durdu.\nSenin yanında, Ben bu oyunda sadece bir acemiyim."
+    },
+    {
+      "word": "besides",
+      "meaning": "dışında, bununla birlikte anlamında bir ilgeç, ayrıca",
+      "example": "Your remarks are besides the point.\nBesides the rain, we experienced heavy winds.",
+      "exampleMeaning": "Düşünceleriniz konudan uzak.\nYağmurun yanında şiddetli rüzgarları yaşadık."
+    },
+    {
+      "word": "beyond",
+      "meaning": "öte",
+      "example": "There is a cottage beyond the bridge.\nHave you ever seen Mt. Fuji? It is beautiful beyond description.",
+      "exampleMeaning": "Köprünün ötesinde bir kır evi var.\nSen hiç Fuji Dağı'nı gördün mü? O, kelimelerle ifade edilemeyecek kadar güzel."
+    },
+    {
+      "word": "blame",
+      "meaning": "suç, suçlamak, suç atmak",
+      "example": "You have no one but yourself to blame.\nI am not to blame any more than you are.",
+      "exampleMeaning": "Kendinden başka suçlayacak kimsen yok.\nSenden daha fazla suçlanmayacağım."
+    },
+    {
+      "word": "blind",
+      "meaning": "kör, görme engelli, görmez",
+      "example": "They say love is blind.\nWithout his glasses, he is as blind as a bat.",
+      "exampleMeaning": "Aşkın kör olduğunu söylüyorlar.\nO, gözlükleri olmadan bir yarasa kadar kördür."
+    },
+    {
+      "word": "block",
+      "meaning": "ada, kadastro adası, engellemek",
+      "example": "Have you met the new family on the block?\nThe statue was carved from a block of cherry wood.",
+      "exampleMeaning": "Bloktaki yeni aileyle tanıştınız mı?\nHeykel bir blok kiraz ağacından oyuldu."
+    },
+    {
+      "word": "blow",
+      "meaning": "üflemek, esmek",
+      "example": "Make a wish and blow out the candles.\nTeachers should occasionally let their students blow off some steam.",
+      "exampleMeaning": "Bir dilek tut ve mumları üfle.\nÖğretmenler bazen öğrencilerinin stres atmasına izin vermeliler."
+    },
+    {
+      "word": "board",
+      "meaning": "tahta, heyet, kurul",
+      "example": "Mike is the only man on the board.\nHave the tourists all gone on board?",
+      "exampleMeaning": "Mike yönetim kurulunda tek erkek.\nBütün turistler gemiye bindiler mi?"
+    },
+    {
+      "word": "boast",
+      "meaning": "böbürlenme, iftihar etme, övünme",
+      "example": "I have nothing to boast about.\nDon't boast too much about that.",
+      "exampleMeaning": "Hakkında gururlanacağım hiçbir şeyim yok.\nO konuda çok fazla övünme."
+    },
+    {
+      "word": "border",
+      "meaning": "hudut, sınır, serhat",
+      "example": "California and Nevada border on each other.\nBoth Canada and Mexico border on the United States.",
+      "exampleMeaning": "Kaliforniya ve Nevada birbirine sınır komşusudur.\nHem Kanada hem de Meksika Amerika Birleşik Devletleriyle sınır komşusudur."
+    },
+    {
+      "word": "borrow",
+      "meaning": "ödünç almak, iktibas etmek, nakletmek",
+      "example": "May I borrow your dictionary?\nI don't want to lend or borrow.",
+      "exampleMeaning": "Sözlüğünü ödünç alabilir miyim?\nÖdünç vermek ya da ödünç almak istemiyorum."
+    },
+    {
+      "word": "bother",
+      "meaning": "uğraşmak, zahmet etmek, rahatsız etmek",
+      "example": "Don't bother to call on him.\nI will play Sudoku then instead of continuing to bother you.",
+      "exampleMeaning": "Onu aramak için zahmet etmeyin.\nÖyleyse seni rahatsız etmek yerine sudoku oynayacağım."
+    },
+    {
+      "word": "boundary",
+      "meaning": "sınır",
+      "example": "The Rhine is the boundary between France and Germany.\nIt is very difficult to draw the boundary between love and friendship.",
+      "exampleMeaning": "Ren, Fransa ve Almanya arasındaki sınırdır.\nAşk ve arkadaşlık arasındaki sınırı çizmek çok zordur."
+    },
+    {
+      "word": "branch",
+      "meaning": "dal, budak, şube",
+      "example": "I cut a branch from the tree.\nThe lamp was suspended from the branch of a tree.",
+      "exampleMeaning": "Ben ağaçtan bir dal kestim.\nLamba bir ağacın dalından askıya alındı ​​."
+    },
+    {
+      "word": "brave",
+      "meaning": "cesur, mert, korkusuz",
+      "example": "The brave captain saved his ship.\nThe brave knight steps forward and kisses the lady on the hand.",
+      "exampleMeaning": "Cesur kaptan gemisini kurtardı.\nCesur şövalye ileri adım atıp bayanın elini öper."
+    },
+    {
+      "word": "breath",
+      "meaning": "nefes, soluk",
+      "example": "After running up the hill, I was completely out of breath.\nThe excited woman tried to explain the accident all in one breath.",
+      "exampleMeaning": "Tepeye kadar koştuktan sonra, ben tamamen nefes nefese kaldım.\nHeyecanlı kadın kazayı bir nefeste açıklamaya çalıştı."
+    },
+    {
+      "word": "breathe",
+      "meaning": "nefes alıp vermek, solumak",
+      "example": "Merely to breathe does not mean to live.\nWhen you breathe out in cold weather, you can see your breath.",
+      "exampleMeaning": "Sadece nefes yaşam anlamına gelmez.\nSoğuk havada dışarıya nefes verdiğinde nefesini görebilirsin."
+    },
+    {
+      "word": "bridge",
+      "meaning": "köprü, köprü üstü, kaptan köşkü",
+      "example": "How long is the Golden Gate Bridge?\nSeen from the sky, the bridge appears more beautiful.",
+      "exampleMeaning": "Golden Gate Bridge ne kadar uzunluktadır?\nGökyüzünden bakıldığında, köprü daha güzel görünür."
+    },
+    {
+      "word": "brief",
+      "meaning": "veciz, kısa, az ve öz",
+      "example": "After a brief peace, war broke out again.\nIn brief, you should have accepted the responsibility.",
+      "exampleMeaning": "Kısa bir barıştan sonra, savaş tekrar patlak verdi.\nKısacası, sorumluluğu kabul etmeliydin."
+    },
+    {
+      "word": "bright",
+      "meaning": "aydınlık, parlak",
+      "example": "You have a bright future.\nIt was a bright and clear Sunday morning.",
+      "exampleMeaning": "Parlak bir geleceğin var.\nPazar sabahı hava parlak ve açıktı."
+    },
+    {
+      "word": "brilliant",
+      "meaning": "pırlanta",
+      "example": "Look at that brilliant star.\nEveryone recognized him as a brilliant pianist.",
+      "exampleMeaning": "Şu parlayan yıldıza bak.\nHerkes onu görkemli bir piyanist olarak tanıdı."
+    },
+    {
+      "word": "broad",
+      "meaning": "geniş, hoşgörülü",
+      "example": "The city has many broad streets.\nThe word has acquired a broad meaning.",
+      "exampleMeaning": "Şehrin çok sayıda geniş caddeleri var.\nKelime geniş bir anlam kazanmıştır."
+    },
+    {
+      "word": "broadcast",
+      "meaning": "yayınlanan, yayınlanmış, yayın",
+      "example": "We broadcast news on the hour.\nThe radio broadcast the news in detail.",
+      "exampleMeaning": "Saat başı haber yayınlıyoruz.\nRadyo haberleri ayrıntılı olarak yayınlıyor."
+    },
+    {
+      "word": "budget",
+      "meaning": "bütçe",
+      "example": "Our family budget is in the red.\nThe House cut the budget for foreign aid.",
+      "exampleMeaning": "Bizim aile bütçesi borçludur.\nMeclis dış yardım bütçesini kesti."
+    },
+    {
+      "word": "build",
+      "meaning": "yapmak, inşa etmek, kurmak",
+      "example": "You must build up your courage.\nWe opposed his plan to build a new road.",
+      "exampleMeaning": "Cesaretini toplamalısın.\nBiz onun yeni bir yol yapma planına karşı çıktık."
+    },
+    {
+      "word": "burden",
+      "meaning": "yük, zahmet, yükümlülük",
+      "example": "I don't want to burden you with my troubles.\nThe trainee could hardly bear the burden of the task.",
+      "exampleMeaning": "Size sorunlarımı yüklemek istemiyorum\nStajyer, görevin yüküne dayanamadı."
+    },
+    {
+      "word": "burst",
+      "meaning": "patlatmak, patlamak",
+      "example": "The pupils burst out laughing.\nBy September the burst in spending seemed to be tapering off.",
+      "exampleMeaning": "Öğrenciler kahkahalara boğuldular.\nEylül ayına kadar harcamadaki patlama azalmış gibi görünüyordu."
+    },
+    {
+      "word": "business",
+      "meaning": "şirket, işletme, müessese",
+      "example": "You should go about your business.\nYou should attend to your own business.",
+      "exampleMeaning": "İşinizi yapmalısınız.\nSen kendi işine bakmalısın."
+    },
+    {
+      "word": "busy",
+      "meaning": "meşgul, meşgul olmak",
+      "example": "You are always as busy as a bee.\nLife is what happens to you while you're busy making other plans.",
+      "exampleMeaning": "Her zaman bir arı kadar meşgulsün.\nHayat siz diğer planları yapmakla meşgulken size olanlardır."
+    },
+    {
+      "word": "calculate",
+      "meaning": "hesaplamak",
+      "example": "A computer can calculate very rapidly.\nI cannot calculate the final cost until I talk with our contractors.",
+      "exampleMeaning": "Bir bilgisayar çok seri şekilde hesaplayabilir.\nBen müteahhitlerle konuşuncaya kadar nihai maliyeti hesaplayamam."
+    },
+    {
+      "word": "calm",
+      "meaning": "sakin, durgun, dingin",
+      "example": "He remains calm in the face of danger.\nThe weather will soon begin to calm down.",
+      "exampleMeaning": "O, tehlike karşısında sakin kalır.\nHava birazdan sakinleşmeye başlayacak."
+    },
+    {
+      "word": "campaign",
+      "meaning": "kampanya",
+      "example": "The campaign succeeded and he won the election.\nStudents took the lead in the campaign against pollution.",
+      "exampleMeaning": "Kampanya başarılı oldu ve o seçimi kazandı.\nÇevre kirliğine karşı olan kampanyada öğrenciler başı çekiyordu."
+    },
+    {
+      "word": "cancel",
+      "meaning": "iptal etmek, çarpı atmak, dengelemek",
+      "example": "Because of the rain they had to cancel the game.\nA sudden illness forced her to cancel her appointment.",
+      "exampleMeaning": "Yağmur nedeniyle onlar maçı iptal etmek zorunda kaldı.\nAni bir hastalık onu randevusunu iptal etmeye zorladı."
+    },
+    {
+      "word": "candidate",
+      "meaning": "aday, namzet",
+      "example": "We voted for the candidate.\nJim Waller is a strong candidate for the post of sales manager.",
+      "exampleMeaning": "Biz aday için oy kullandık.\nJim Waller satış yöneticisi görevi için güçlü bir adaydır."
+    },
+    {
+      "word": "capable",
+      "meaning": "kapasiteli, kapasitede",
+      "example": "Nancy is a capable nurse.\nI never thought he was capable of doing something so cruel.",
+      "exampleMeaning": "Nancy yetenekli bir hemşiredir.\nOnun o kadar acımasız bir şey yapma yeteneğine sahip olduğunu hiç düşünmemiştim."
+    },
+    {
+      "word": "capacity",
+      "meaning": "kapasite, kabiliyet, yetenek",
+      "example": "The hall was filled to capacity.\nOur factories are working at full capacity.",
+      "exampleMeaning": "Salon tam kapasite doluydu.\nFabrikalarımız tam kapasite çalışıyor."
+    },
+    {
+      "word": "capital",
+      "meaning": "anapara, anamal, sermaye",
+      "example": "You must employ your capital well.\nKyoto was the former capital of Japan.",
+      "exampleMeaning": "Sermayeni iyi şekilde kullanmalısın.\nKyoto, Japonya'nın eski başkentiydi."
+    },
+    {
+      "word": "capture",
+      "meaning": "yemek, ele geçirmek",
+      "example": "To be honest, we came to capture you.\nThey would capture as many people as possible.",
+      "exampleMeaning": "Dürüst olmak gerekirse, biz seni yakalamak için geldik.\nOnlar mümkün olduğu kadar çok sayıda insan yakalardı."
+    },
+    {
+      "word": "career",
+      "meaning": "kariyer",
+      "example": "John puts his career before his family.\nI'll bet Madonna doesn't return to her career for awhile.",
+      "exampleMeaning": "John mesleğini ailesinden daha önde tutar.\nMadonna'nın kariyerine bir süre için geri dönmeyeceğine bahse girerim."
+    },
+    {
+      "word": "careful",
+      "meaning": "dikkatli",
+      "example": "You had better be careful not to overeat.\nYou must be careful not to make him angry.",
+      "exampleMeaning": "Fazla yemek yememek için dikkatli olsan iyi olur.\nOnu kızdırmamak için dikkatli olmalısın."
+    },
+    {
+      "word": "careless",
+      "meaning": "ihmalci, ihmalkâr, umursamaz",
+      "example": "It was careless of you to lose the key.\nIt was careless of you to leave your bag.",
+      "exampleMeaning": "Anahtarı kaybetmek senin dikkatsizliğindi.\nÇantanı bırakman dikkatsizlikti."
+    },
+    {
+      "word": "carry",
+      "meaning": "taşımak, elde",
+      "example": "You should carry out his offer.\nYour undaunted spirit will carry you through.",
+      "exampleMeaning": "Onun teklifini gerçekleştirmelisin.\nSizin cesur ruhunuz sizi içinden taşıyacak."
+    },
+    {
+      "word": "case",
+      "meaning": "durum, dava, hâl",
+      "example": "Take this medicine in case you get sick.\nThere has been another case of cholera in the neighborhood.",
+      "exampleMeaning": "Hastalanırsan bu ilacı al.\nMahallede bir başka kolera vakası var."
+    },
+    {
+      "word": "category",
+      "meaning": "kategori, küme (ulam)",
+      "example": "These games are listed under the adult category.\nThe category of a hurricane depends on its wind speed.",
+      "exampleMeaning": "Bu oyunlar yetişkin kategorisi altında listelenmiş.\nBir kasırganın kategorisi rüzgar hızına bağlıdır."
+    },
+    {
+      "word": "cause",
+      "meaning": "sebep, neden, uğratmak",
+      "example": "You have no cause for anger.\nYou are always the cause of my worries.",
+      "exampleMeaning": "Kızmak için nedenin yok.\nHer zaman benim endişelerimin nedeni sensin."
+    },
+    {
+      "word": "caution",
+      "meaning": "dikkat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "celebrate",
+      "meaning": "kutlamak, tesit etmek",
+      "example": "It was a party to celebrate her birthday.\nOn February 14 Americans celebrate St. Valentine's Day.",
+      "exampleMeaning": "O, onun doğum gününü kutlamak için bir partiydi.\n14 Şubat günü Amerikalılar St. Valentine gününü kutlar."
+    },
+    {
+      "word": "central",
+      "meaning": "merkezi, orta",
+      "example": "Which way is Central Park?\nIsn't this Central Driving School?",
+      "exampleMeaning": "Hangi yol Central Park'tır?\nBurası Merkez Sürüş Okulu değil mi?"
+    },
+    {
+      "word": "century",
+      "meaning": "yüzyıl, asır",
+      "example": "The old church on the hill dates back to the twelfth century.\nScientific knowledge has greatly advanced since the 16th century.",
+      "exampleMeaning": "Tepenin üstündeki eski kilise on ikinci yüzyıla kadar uzanmaktadır.\nBilimsel bilgi 16.yüzyıldan beri büyük ölçüde ilerledi."
+    },
+    {
+      "word": "certain",
+      "meaning": "kesin, emin, malum",
+      "example": "It is certain that the price of gold will go up.\nThere is certain to be some opposition to your suggestion.",
+      "exampleMeaning": "Altın fiyatının yükseleceği kesin.\nSenin önerine kesinlikle bir muhalefet olacak."
+    },
+    {
+      "word": "chain",
+      "meaning": "zincir, zincirlemek",
+      "example": "The large chain store created a new branch.\nA chain of events led to the outbreak of the war.",
+      "exampleMeaning": "Büyük mağaza zinciri yeni bir şube açtı.\nBir dizi olay savaşın başlamasına yol açtı."
+    },
+    {
+      "word": "challenge",
+      "meaning": "meydan okuma, meydan okumak",
+      "example": "This problem is a real challenge.\nDon't challenge someone who has nothing to lose.",
+      "exampleMeaning": "Bu mesele gerçek bir sorundur.\nKaybedecek bir şeyi olmayan birine meydan okuma."
+    },
+    {
+      "word": "chance",
+      "meaning": "şans, talih, fırsat",
+      "example": "Everyone deserves a second chance.\nAny chance you know where I put my keys?",
+      "exampleMeaning": "Herkes ikinci bir şansı hak eder.\nAnahtarlarımı nereye koyduğumu bilmen için şans var mı?"
+    },
+    {
+      "word": "change",
+      "meaning": "üstünü değiştirmek, değişmek, değiştirmek",
+      "example": "What made you change your mind?\nIt would be fun to see how things change over the years.",
+      "exampleMeaning": "Senin fikrini ne değiştirdi?\nYıllar içinde her şeyin değiştiğini görmek eğlenceli olur."
+    },
+    {
+      "word": "chapter",
+      "meaning": "bölüm",
+      "example": "Give me chapter and verse.\nRead chapter 4 for Friday.",
+      "exampleMeaning": "Bana tüm ayrıntıları ver.\nCuma günü için bölüm dördü okuyun."
+    },
+    {
+      "word": "character",
+      "meaning": "orijinal kimse, karakter, kişilik",
+      "example": "Education helps to mold character.\nWhich of your parents do you take after in character?",
+      "exampleMeaning": "Eğitim karakteri biçimlendirmeye yardım eder.\nKarakter olarak hangi ebeveynine benziyorsun?"
+    },
+    {
+      "word": "charge",
+      "meaning": "ücret, barut hakkı",
+      "example": "Charge this bill to me.\nHow much was the additional charge?",
+      "exampleMeaning": "Bu faturayı benim hesabıma yazın.\nEk ücret ne kadardı?"
+    },
+    {
+      "word": "charity",
+      "meaning": "Bir kız adı",
+      "example": "He contributed a lot of money to the charity.\nA generous man contributed some two billion yen to charity.",
+      "exampleMeaning": "Hayır kurumuna çok para bağışladı.\nCömert bir adam hayır kurumuna iki milyar yen katkıda bulundu"
+    },
+    {
+      "word": "cheap",
+      "meaning": "ucuz, adi, kıytırık",
+      "example": "Buy cheap and waste your money.\nCheap imports will glut the market.",
+      "exampleMeaning": "Ucuz satın alın ve paranızı boşa harcamayın.\nUcuz ithalat piyasayı dolduracaktır."
+    },
+    {
+      "word": "cheat",
+      "meaning": "aldatmak, dolandırmak, kopya çekmek",
+      "example": "It is wrong to cheat at cards.\nNever did I dream that George would cheat me.",
+      "exampleMeaning": "Kartlarda hile yapmak yanlıştır.\nGeorge'un beni aldatacağını hayal bile etmedim."
+    },
+    {
+      "word": "check",
+      "meaning": "kontrol, şah, hesap",
+      "example": "I just wanted to check my email.\nCheck that your username and password are written correctly.",
+      "exampleMeaning": "Sadece e postamı kontrol etmek istedim.\nKullanıcı adı ve şifrenizin doğru yazıldığını kontrol edin."
+    },
+    {
+      "word": "cheerful",
+      "meaning": "neşeli, şen",
+      "example": "My boss is very cheerful today.\nCome what may, we must remain cheerful.",
+      "exampleMeaning": "Benim patronum bugün çok neşeli.\nNe olursa olsun, neşeli kalmalıyız."
+    },
+    {
+      "word": "chemical",
+      "meaning": "kimyasal, kimyevî",
+      "example": "It is cheaper than chemical fertilizers.\nOur company is planning to build a new chemical plant in Russia.",
+      "exampleMeaning": "O kimyasal gübrelerden daha ucuzdur.\nŞirketimiz Rusya'da yeni bir kimya tesisi kurmayı planlıyor."
+    },
+    {
+      "word": "choice",
+      "meaning": "seçim, seçme",
+      "example": "You made a wise choice.\nYou have no choice in this matter.",
+      "exampleMeaning": "Mantıklı bir seçim yaptın.\nBu konuda başka seçeneğin yok."
+    },
+    {
+      "word": "choose",
+      "meaning": "seçmek, almak için, seçimini yapmak",
+      "example": "I don't care whichever you choose.\nChoose the color you like the best.",
+      "exampleMeaning": "Hangisini seçtiğin umurumda değil.\nEn çok beğendiğin rengi seç."
+    },
+    {
+      "word": "circle",
+      "meaning": "daire, çember",
+      "example": "The answer leads us to a vicious circle.\nIt no longer seems to be a perfect circle.",
+      "exampleMeaning": "Cevap bizi kısır bir döngüye götürür.\nO, artık mükemmel bir daire gibi görünmüyor."
+    },
+    {
+      "word": "circumstance",
+      "meaning": "durum, hâl",
+      "example": "But there was one curious circumstance.\nWhat would you do in this circumstance?",
+      "exampleMeaning": "Fakat tuhaf bir durum vardı.\nBu durumda siz ne yapardınız?"
+    },
+    {
+      "word": "citizen",
+      "meaning": "yurttaş, vatandaş, sivil",
+      "example": "I am a citizen of Sapporo.\nEvery citizen ought to help them.",
+      "exampleMeaning": "Ben bir Sapporo vatandaşıyım.\nHer vatandaşın onlara yardım etmesi gerekir."
+    },
+    {
+      "word": "claim",
+      "meaning": "iddia, iddia etmek, öne sürmek",
+      "example": "Where do I claim my bags?\nMay I see your claim tags?",
+      "exampleMeaning": "Bagajımı nerede alabilirim?\nBagaj kartını görebilir miyim?"
+    },
+    {
+      "word": "clarify",
+      "meaning": "temizlenmek, arınmak, temizlemek",
+      "example": "We will clarify what is true and what is false.\nTrading partners are leaning on Japan to clarify its trade policy.",
+      "exampleMeaning": "Neyin doğru ve neyin yanlış olduğunu açığa kavuşturacağız.\nTicaret ortakları, ticaret politikasını açıklığa kavuşturmak için Japonya'ya dayanıyor."
+    },
+    {
+      "word": "classic",
+      "meaning": "klasik, değerini yitirmeyen, değerini kanıtlamış",
+      "example": "He had a classic education.\nMilton is one of the classic writers.",
+      "exampleMeaning": "O, klasik bir eğitim aldı.\nMilton klasik yazarlardan biridir."
+    },
+    {
+      "word": "clean",
+      "meaning": "temiz, arı, arın",
+      "example": "You must keep your room clean.\nYou had better make a clean breast of everything.",
+      "exampleMeaning": "Odanı temiz tutmalısın.\nHer şeyi itiraf etsen iyi olur."
+    },
+    {
+      "word": "clear",
+      "meaning": "ince",
+      "example": "You must clear the table.\nIt's clear that you're wrong.",
+      "exampleMeaning": "Tabloyu temizlemelisin.\nSenin hatalı olduğun bellidir."
+    },
+    {
+      "word": "clever",
+      "meaning": "becerikli, cingöz, uyanık",
+      "example": "If you call him a clever man, he may be happy.\nGenerally speaking, the young people of today are clever.",
+      "exampleMeaning": "Ona akıllı bir adam derseniz, o mutlu olabilir.\nGenel olarak konuşursak, bugünkü gençler akıllıdırlar."
+    },
+    {
+      "word": "client",
+      "meaning": "müşteri, tüketici, istemci",
+      "example": "The client talked with the lawyer.\nThe lawyer recommended that his client take legal action.",
+      "exampleMeaning": "Müşteri avukatla konuştu.\nAvukat müvekkilinin yasal yollara başvurmasını tavsiye etti."
+    },
+    {
+      "word": "climate",
+      "meaning": "iklim, abuhava",
+      "example": "The climate affected the growth of trees and plants.\nDo you think our climate has an influence on our character?",
+      "exampleMeaning": "İklim, bitkilerin ve ağaçların büyümesini etkiledi.\nSence iklimimizin karakterlerimiz üzerinde bir etkisi var mı?"
+    },
+    {
+      "word": "climb",
+      "meaning": "tırmanmak, çıkmak, tırmanış",
+      "example": "A bear can climb a tree.\nIt is difficult for you to climb to the mountaintop.",
+      "exampleMeaning": "Ayılar ağaca tırmanabilir.\nDoruğa tırmanman zordur."
+    },
+    {
+      "word": "close",
+      "meaning": "kapatmak, örtmek, kitlemek",
+      "example": "Close the door when you leave.\nHow many close friends do you have?",
+      "exampleMeaning": "Çıkarken kapıyı kapat.\nKaç tane yakın arkadaşın var?"
+    },
+    {
+      "word": "cloth",
+      "meaning": "kumaş, bez",
+      "example": "We are cut from the same cloth.\nI need a lot of cloth to make a long dress.",
+      "exampleMeaning": "Biz aynı kumaştan kesilmişiz.\nUzun bir elbise yapmak için bir sürü kumaşa ihtiyacım var."
+    },
+    {
+      "word": "cloud",
+      "meaning": "bulut, grup, küme",
+      "example": "There wasn't a cloud in the sky.\nThere isn't a single cloud in the sky.",
+      "exampleMeaning": "Gökyüzünde bir bulut yoktu.\nGökyüzünde tek bir bulut yok."
+    },
+    {
+      "word": "coach",
+      "meaning": "koç, antrenör, şehirlerarası otobüs",
+      "example": "A good coach trains this team.\nThis team is trained by a good coach.",
+      "exampleMeaning": "İyi bir antrenör bu takımı eğitir.\nBu takım iyi bir koç tarafından eğitilir."
+    },
+    {
+      "word": "coast",
+      "meaning": "sahil, deniz kenarı, deniz kıyısı",
+      "example": "Driving along the coast is wonderful.\nThe plane rose sharply before leveling off as it left the coast.",
+      "exampleMeaning": "Sahil boyunca araba sürmek harika.\nUçak sahilden ayrılırken düz uçuşa geçmeden önce hızla yükseldi."
+    },
+    {
+      "word": "code",
+      "meaning": "kod, kural, düstur",
+      "example": "Frank left a message by means of a secret code.\nCan you tell me what the zip code is for New York?",
+      "exampleMeaning": "Frank gizli bir şifre vasıtasıyla bir mesaj bıraktı.\nNew York'un posta kodunun ne olduğunu bana söyleyebilir misiniz?"
+    },
+    {
+      "word": "collapse",
+      "meaning": "çökmek",
+      "example": "The tower is going to collapse.\nThe news was all about the collapse of the Soviet Union.",
+      "exampleMeaning": "Kule çökecek.\nHaber tamamen Rusya'nın çöküşü hakkında idi."
+    },
+    {
+      "word": "colleague",
+      "meaning": "çalışma arkadaşı, meslektaş, koldaş",
+      "example": "Go and speak to my colleague.\nHis colleague was transferred to an overseas branch.",
+      "exampleMeaning": "Git ve iş arkadaşımla konuş.\nMeslektaşı yurtdışındaki birime tayin edildi."
+    },
+    {
+      "word": "collect",
+      "meaning": "katılmak, toplamak",
+      "example": "We examined the following magazines to collect the data.\nThey conducted the following experiment to collect the data.",
+      "exampleMeaning": "Bilgi toplamak için aşağıdaki dergileri inceledik.\nBilgi toplamak için aşağıdaki deneyi yaptı."
+    },
+    {
+      "word": "college",
+      "meaning": "kolej, yüksekokul",
+      "example": "Which college are you aiming for?\nI think your father hoped you would go to college.",
+      "exampleMeaning": "Siz hangi üniversiteyi hedefliyorsunuz?\nSanırım baban üniversiteye gideceğini umuyordu."
+    },
+    {
+      "word": "combine",
+      "meaning": "birleştirmek, birleşmek, kombine",
+      "example": "It is hard to combine business with pleasure.\nYou had better combine your work with your family life.",
+      "exampleMeaning": "İşi zevkle birleştirmek zordur.\nİşini aile hayatınla birleştirsen iyi olur."
+    },
+    {
+      "word": "comfort",
+      "meaning": "konfor, ferahlatmak, teselli etmek",
+      "example": "My uncle now lives in comfort.\nHis high salary enabled him to live in comfort.",
+      "exampleMeaning": "Amcam şimdi rahat yaşıyor.\nOnun yüksek maaşı onun konfor içinde yaşamasını sağladı."
+    },
+    {
+      "word": "command",
+      "meaning": "emir, komut, buyruk",
+      "example": "We are under his command.\nMy secretary has a good command of English.",
+      "exampleMeaning": "Biz onun emrindeyiz.\nBenim sekreterim iyi derecede İngilizce bilmektedir."
+    },
+    {
+      "word": "comment",
+      "meaning": "açıklama, yorum, tefsir",
+      "example": "All you have to do is to make a comment.\nMy comment sparked off an argument in the group.",
+      "exampleMeaning": "Tek yapmanız gereken bir yorum yapmaktır.\nBenim yorumum grupta bir tartışmayı ateşledi."
+    },
+    {
+      "word": "commerce",
+      "meaning": "ticaret",
+      "example": "English is useful in commerce.\nWe must promote commerce with neighboring countries.",
+      "exampleMeaning": "İngilizce ticari olarak yararlıdır.\nKomşu ülkelerle ticareti desteklemeliyiz."
+    },
+    {
+      "word": "commit",
+      "meaning": "irtikab etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "common",
+      "meaning": "ortak, yaygın",
+      "example": "Love of money is common to all men.\nYou and I are good friends, but we have little in common.",
+      "exampleMeaning": "Para sevgisi bütün erkekler için yaygındır.\nSen ve ben iyi arkadaşlarız fakat çok az ortak yönümüz var."
+    },
+    {
+      "word": "communicate",
+      "meaning": "haberleşmek, iletişim kurmak, bulaştırmak",
+      "example": "We communicate by means of language.\nWe need to communicate with each other.",
+      "exampleMeaning": "Biz dil vasıtasıyla iletişim kurarız.\nBirbirimizle haberleşmeliyiz."
+    },
+    {
+      "word": "community",
+      "meaning": "komünite, topluluk, cemiyet",
+      "example": "That will benefit the community.\nWe must think about the community.",
+      "exampleMeaning": "O, topluluğa fayda sağlayacaktır.\nToplumu düşünmek zorundayız."
+    },
+    {
+      "word": "company",
+      "meaning": "işletme, şirket, eşlik",
+      "example": "You had better not keep company with him.\nIf you don't want to stay alone, I can keep you company.",
+      "exampleMeaning": "Onunla flört etmesen iyi olur.\nYalnız kalmak istemiyorsanız size eşlik edebilirim."
+    },
+    {
+      "word": "compare",
+      "meaning": "karşılaştırmak, kıyaslamak",
+      "example": "Compare your answers with the teacher's.\nCompare your composition with the example.",
+      "exampleMeaning": "Cevaplarını öğretmeninki ile karşılaştır.\nKompozisyonunuzu örnekle karşılaştırın."
+    },
+    {
+      "word": "compete",
+      "meaning": "boy ölçüşmek, yarışmak",
+      "example": "We used to compete furiously in college.\nFamily members should not compete against each other.",
+      "exampleMeaning": "Üniversitedeyken öfkeyle rekabet ederdik.\nAile üyeleri birbirlerine karşı rekabet etmemelidir."
+    },
+    {
+      "word": "complain",
+      "meaning": "söylenmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "complete",
+      "meaning": "tamamlamak, tamam, eksiksiz",
+      "example": "When will you complete the preparations?\nIt's a complete mess, and it's getting on my nerves.",
+      "exampleMeaning": "Hazırlıkları ne zaman bitireceksin?\nBu tam bir karmaşa ve benim sinirime dokunuyor."
+    },
+    {
+      "word": "complex",
+      "meaning": "karmaşık, çapraşık",
+      "example": "The explanation may be much more complex.\nTheir communication may be much more complex than we thought.",
+      "exampleMeaning": "Açıklama çok daha karmaşık olabilir.\nOnların iletişimi düşündüğümüzden çok daha karmaşık olabilir."
+    },
+    {
+      "word": "component",
+      "meaning": "parça, bileşen",
+      "example": "Instructional videos are a key component of many online courses.\nThe components obtained by distillation of coal tar are as shown below.",
+      "exampleMeaning": "Öğretim videolar birçok çevrim içi derslerin önemli bir bileşenidir.\nKömür katranının damıtılmasıyla elde edilen bileşenler aşağıda gösterildiği gibidir."
+    },
+    {
+      "word": "compose",
+      "meaning": "bestelemek",
+      "example": "It's easy for him to compose a good poem.\nNaka is one of the 18 administrative districts that compose Yokohama prefecture.",
+      "exampleMeaning": "Onun iyi bir şiir yazması kolay.\nYokohama ilini oluşturan 18 yönetim bölgesinden biri de Naka'dır."
+    },
+    {
+      "word": "concentrate",
+      "meaning": "konsantre olmak, konsantre",
+      "example": "Turn off the television. I can't concentrate.\nThey're making too much noise. I can't concentrate.",
+      "exampleMeaning": "Televizyonu kapa. Konsantre olamıyorum.\nOnlar çok fazla gürültü yapıyor. Konsantre olamıyorum."
+    },
+    {
+      "word": "concept",
+      "meaning": "kavram, mefhum, düşünce",
+      "example": "Existence is a meaningless concept.\nI really like the concept of this website.",
+      "exampleMeaning": "Varoluş anlamsız bir kavramdır.\nBu web sitesinin konseptini gerçekten seviyorum."
+    },
+    {
+      "word": "concern",
+      "meaning": "cesaretsizlik, önyargı, şaşkınlık",
+      "example": "The question doesn't concern me.\nThose consequences are no concern of mine.",
+      "exampleMeaning": "Sorun beni ilgilendirmez.\nO sonuçlar beni endişelendirmiyor."
+    },
+    {
+      "word": "conclude",
+      "meaning": "sonuca varmak, sonlandırmak, bitirmek",
+      "example": "What do you conclude from that?\nWe have to conclude that the policy is a failure.",
+      "exampleMeaning": "Ondan ne sonuç çıkarıyorsunuz?\nPolitikanın bir başarısızlık olduğuna karar vermeliyiz."
+    },
+    {
+      "word": "condition",
+      "meaning": "durum, hâl, şart",
+      "example": "Your mother is in critical condition.\nI accept, but only under one condition.",
+      "exampleMeaning": "Annen kritik durumda.\nKabul ediyorum, ama sadece tek bir şartla."
+    },
+    {
+      "word": "conduct",
+      "meaning": "yürütmek, yapmak, davranmak",
+      "example": "Your conduct is perfectly legal.\nYou should be ashamed of your conduct.",
+      "exampleMeaning": "Davranışınız tamamen yasaldır.\nDavranışından utanmalısın."
+    },
+    {
+      "word": "confirm",
+      "meaning": "doğrulamak, onaylamak, tasdik etmek",
+      "example": "Please confirm the cancellation by e-mail.\nI'd like to confirm my reservation for the 30th.",
+      "exampleMeaning": "Lütfen iptali e-posta ile onaylayın.\n30'u için rezervasyonumu onaylamak istiyorum."
+    },
+    {
+      "word": "conflict",
+      "meaning": "çatışma, anlaşmazlık",
+      "example": "Our interests conflict with theirs.\nDiplomatic dialogue helped put an end to the conflict.",
+      "exampleMeaning": "Bizim çıkarlarımız onlarınki ile çatışıyor.\nDiplomatik diyalog çatışmayı bitirmeye yardımcı oldu."
+    },
+    {
+      "word": "confuse",
+      "meaning": "karıştırmak, afallatma, şaşırtmak",
+      "example": "Never confuse art with life.\nWe shouldn't confuse solitude with isolation. They are two separate things.",
+      "exampleMeaning": "Sanat ile hayatı karıştırmayın.\nYalnızlık ile izole edilmeyi birbirine karıştırmamak gerek. Bunlar iki farklı şey."
+    },
+    {
+      "word": "connect",
+      "meaning": "bağlamak",
+      "example": "I can't connect to the Internet.\nThey are planning to connect the cities with a railroad.",
+      "exampleMeaning": "Ben internete bağlanamıyorum.\nOnlar bir demiryolu ile şehirleri birbirine bağlamayı planlıyorlar."
+    },
+    {
+      "word": "conscious",
+      "meaning": "ayık, uyanık, farkında",
+      "example": "I was conscious that something was missing.\nThe warrior is conscious of both his strength and his weakness.",
+      "exampleMeaning": "Bir şeyin eksik olduğunun bilincindeydim.\nSavaşçı hem gücünün hem de zayıflığının bilincindedir."
+    },
+    {
+      "word": "consequence",
+      "meaning": "sonuç, netice",
+      "example": "It is of little consequence to me.\nThe consequence was that she lost her job.",
+      "exampleMeaning": "Bu benim için küçük bir sonuçtur.\nSonuç olarak işini kaybetti."
+    },
+    {
+      "word": "consider",
+      "meaning": "addetmek, dikkate almak, itibar etmek",
+      "example": "Let's consider the worst that could happen.\nYou must consider what kind of work you want to do.",
+      "exampleMeaning": "Olabilecek en kötü şeyi düşünelim.\nNe tür bir iş yapmak istediğinizi düşünmelisiniz."
+    },
+    {
+      "word": "consist",
+      "meaning": "oluşmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "constant",
+      "meaning": "kalıcı, sabit",
+      "example": "I'm fed up with your constant complaining.\nWe have kept in constant touch for twenty years.",
+      "exampleMeaning": "Ben sürekli şikâyet etmenden bıktım.\nBiz yirmi yıldır sürekli görüşüyoruz."
+    },
+    {
+      "word": "construct",
+      "meaning": "kurgu",
+      "example": "After reading his books I feel I can construct a house.\nIn order to learn from mistakes, we construct a \"no blame\" system.",
+      "exampleMeaning": "Onun kitaplarını okuduktan sonra bir ev inşa edebileceğimi hissediyorum.\nHatalardan öğrenmek için bir \"suçlama yok\" sistemini kurmalıyız."
+    },
+    {
+      "word": "consult",
+      "meaning": "danışmak, başvurmak, müracaat etmek",
+      "example": "You'd better consult the doctor.\nYou'd better consult your doctor.",
+      "exampleMeaning": "Doktora danışsan iyi olur.\nDoktoruna danışsan iyi olur."
+    },
+    {
+      "word": "consume",
+      "meaning": "kullanmak, harcamak, yemek",
+      "example": "The Swiss consume a large amount of beer.\nTropical rainforests produce oxygen and consume carbon dioxide.",
+      "exampleMeaning": "İsviçre çok miktarda bira tüketiyor.\nTropik yağmur ormanları oksijen üretir karbondioksit tüketir."
+    },
+    {
+      "word": "contact",
+      "meaning": "bağıntı, kişi (yazışma yazılımlarında), kontak",
+      "example": "As soon as we find out anything, we will contact him.\nIf you would like to have further information, please contact me.",
+      "exampleMeaning": "Biz bir şey bulur bulmaz onunla irtibat kuracağız.\nDaha fazla bilgiye sahip olmak isterseniz, lütfen benimle temas kurun."
+    },
+    {
+      "word": "contain",
+      "meaning": "kapsamak",
+      "example": "This room is too small to contain 50 men.\nIn the English language many words contain letters which are not pronounced.",
+      "exampleMeaning": "Bu odada elli kişiyi almak için çok küçük.\nİngilizce dilinde birçok kelime telaffuz edilmeyen harfleri içerir."
+    },
+    {
+      "word": "contemporary",
+      "meaning": "çağdaş, çağcıl, zamandaş",
+      "example": "Scott was a contemporary of Byron.\nThe professor is familiar with contemporary literature.",
+      "exampleMeaning": "Scott, çağdaş bir Byron'du.\nProfesör çağdaş edebiyata aşinadır."
+    },
+    {
+      "word": "content",
+      "meaning": "hoşnut, içerik, muhteva",
+      "example": "Robert is content with his present position.\nThe popularity of a web site depends on its content.",
+      "exampleMeaning": "Robert şimdiki görevinden memnun.\nBir web sitenin gördüğü ilgi onun içeriğine bağlıdır."
+    },
+    {
+      "word": "contest",
+      "meaning": "yarışma, yarış, müsabaka",
+      "example": "We will have a music contest soon.\nAre you going to take part in the English speech contest?",
+      "exampleMeaning": "Yakında bir müzik yarışmamız olacak.\nİngilizce konuşma yarışmasına katılacak mısın?"
+    },
+    {
+      "word": "context",
+      "meaning": "bağlam, kontekst",
+      "example": "It depends on the context.\nThe meaning of words can change according to their context.",
+      "exampleMeaning": "Bu, bağlama bağlıdır.\nKelimelerin anlamı içeriğe göre değişir."
+    },
+    {
+      "word": "continue",
+      "meaning": "devam etmek, sürmek, sürdürmek",
+      "example": "Once you begin, you must continue.\nYou continue making the same mistakes time after time.",
+      "exampleMeaning": "Bir kez başladın mı, devam etmelisin.\nTekrar tekrar aynı hataları yapıyorsun."
+    },
+    {
+      "word": "contract",
+      "meaning": "sözleşme, kontrat",
+      "example": "We made a contract with the firm.\nHe was compelled to sign the contract.",
+      "exampleMeaning": "Firmayla sözleşme yaptık.\nO, sözleşmeyi imzalamak zorunda bırakıldı."
+    },
+    {
+      "word": "contrast",
+      "meaning": "kontrast, renk zıtlığı, aykırılık",
+      "example": "The contrast between the two ideas is very marked.\nThe picture is colorful in contrast with this one.",
+      "exampleMeaning": "İki fikir arasındaki zıtlık çok belirgin.\nResim bunun aksine renkli."
+    },
+    {
+      "word": "contribute",
+      "meaning": "katkıda bulunmak",
+      "example": "Music and art can greatly contribute to the enjoyment of life.\nMaintaining a high salt diet may contribute to high blood pressure.",
+      "exampleMeaning": "Müzik ve sanat, yaşam zevkine çok büyük ölçüde katkıda bulunabilirler.\nYüksek bir tuz diyetinin sürdürülmesi yüksek tansiyona katkıda bulunabilir."
+    },
+    {
+      "word": "control",
+      "meaning": "kontrol etmek, kumanda etmek, kontrol",
+      "example": "We must control our passions.\nI'm very impressed with your quality control.",
+      "exampleMeaning": "Tutkularımızı kontrol etmeliyiz.\nSenin kalite kontrolünden çok etkilendim."
+    },
+    {
+      "word": "convenient",
+      "meaning": "elverişli, kullanışlı, münasip",
+      "example": "Come and see me when it is convenient for you.\nYou can come and see me whenever it's convenient for you.",
+      "exampleMeaning": "Senin için uygun olduğunda gel ve beni gör.\nSenin için ne zaman uygun olursa gelebilir ve beni görebilirsin."
+    },
+    {
+      "word": "conversation",
+      "meaning": "sohbet, konuşma, muhabbet",
+      "example": "Wit gives zest to conversation.\nThe professor teaches English conversation.",
+      "exampleMeaning": "İnce espri konuşmaya lezzet verir.\nProfesör İngilizce konuşmayı öğretir."
+    },
+    {
+      "word": "convert",
+      "meaning": "dönüştürmek, değiştirmek, çevirmek",
+      "example": "You must convert dollars into the local currency.\nMy parents tried to convert me to their way of thinking.",
+      "exampleMeaning": "Doları yerel para birimine dönüştürmelisiniz.\nAilem beni onların düşünme biçimine dönüştürmeye çalıştı."
+    },
+    {
+      "word": "convince",
+      "meaning": "ikna etmek, inandırmak",
+      "example": "It is hard to convince John.\nI could not convince him of his mistake.",
+      "exampleMeaning": "John'u ikna etmek zordur.\nHatasıyla ilgili onu ikna edemedim."
+    },
+    {
+      "word": "cook",
+      "meaning": "aşçı, pişirmek, yapmak",
+      "example": "Do you know how to cook meat?\nI don't like to cook when it's hot outside.",
+      "exampleMeaning": "Eti nasıl pişireceğinizi biliyor musunuz?\nDışarısı sıcak olduğunda yemek pişirmeyi sevmiyorum."
+    },
+    {
+      "word": "cooperate",
+      "meaning": "işbirliği yapmak, iş birliği yapmak",
+      "example": "We had to cooperate with each other.\nI'm willing to do the job if you cooperate.",
+      "exampleMeaning": "Birbirimizle işbirliği yapmak zorunda kaldık.\nEğer işbirliği yaparsan, işi yapmaya hazırım."
+    },
+    {
+      "word": "copy",
+      "meaning": "kopya, nüsha, suret",
+      "example": "Please send me another copy.\nIf it is free, please send me a copy.",
+      "exampleMeaning": "Lütfen bana bir kopya daha gönder.\nÜcretsiz ise, bana bir kopya gönderin."
+    },
+    {
+      "word": "core",
+      "meaning": "öz, ana, nüve",
+      "example": "He is rotten to the core.\nThis is the core of the problem.",
+      "exampleMeaning": "O, tamamen bozulmuş.\nBu, sorunun özüdür."
+    },
+    {
+      "word": "corner",
+      "meaning": "köşe, bucak, kavşak",
+      "example": "I'd like a corner room.\nCould we have a table in the corner?",
+      "exampleMeaning": "Köşe oda istiyorum.\nKöşedeki bir masaya geçebilir miyiz?"
+    },
+    {
+      "word": "correct",
+      "meaning": "doğru, düzeltmek",
+      "example": "Your answer isn't correct. Try again.\nIf you see a mistake, then please correct it.",
+      "exampleMeaning": "Cevabın doğru değil, tekrar dene.\nBir hata görürseniz lütfen düzeltin."
+    },
+    {
+      "word": "cost",
+      "meaning": "fiyatı olmak, mal olmak, masraf",
+      "example": "The cost of life increased drastically.\nHow much will it cost to get to the airport?",
+      "exampleMeaning": "Yaşamın maliyetini büyük ölçüde artırmıştır.\nHavaalanına gitmek ne kadara mal olacak?"
+    },
+    {
+      "word": "cottage",
+      "meaning": "sayfiye",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "council",
+      "meaning": "konsey, meclis",
+      "example": "The revolutionary council met to plan strategy.\nThe council began at 9:00 and should be finished by 10:45.",
+      "exampleMeaning": "Devrim konseyi strateji planlamak için toplandı.\nKonsey 9.00'da başladı ve 10.45'e kadar bitirilmeli."
+    },
+    {
+      "word": "count",
+      "meaning": "saymak, sayılmak, kont",
+      "example": "You could count to ten when you were two.\nYou could count to ten when you were two years old.",
+      "exampleMeaning": "Sen iki yaşındayken ona kadar sayamazdın.\nSen iki yaşındayken ona kadar sayabiliyordun."
+    },
+    {
+      "word": "counter",
+      "meaning": "sayaç, tezgâh, banko",
+      "example": "Is there an information counter?\nWhere is the counter to pay my bill?",
+      "exampleMeaning": "Bir bilgi sayacı var mı?\nFaturamı ödeyeceğim gişe nerede?"
+    },
+    {
+      "word": "country",
+      "meaning": "eyalet, ülke, memleket",
+      "example": "Do you eat rice in your country?\nItaly is a very beautiful country.",
+      "exampleMeaning": "Ülkende pirinç yer misiniz?\nİtalya çok güzel bir ülke."
+    },
+    {
+      "word": "couple",
+      "meaning": "çift, azıcık",
+      "example": "The burglar locked the couple in the basement.\nCould you lend me your bicycle for a couple of days?",
+      "exampleMeaning": "Soyguncu çifti bodrumda kilitledi.\nBisikletini birkaç günlüğüne bana ödünç verebilir misin?"
+    },
+    {
+      "word": "courage",
+      "meaning": "cesaret, yüreklilik",
+      "example": "I admire you for your courage.\nYou must build up your courage.",
+      "exampleMeaning": "Cesaretin için sana hayranım.\nCesaretini toplamalısın."
+    },
+    {
+      "word": "course",
+      "meaning": "mecra, ders, yemek",
+      "example": "Of course you can take it if you want.\nOur calculations show that the rocket is off its course.",
+      "exampleMeaning": "Eğer istiyorsan elbette onu alabilirsin.\nHesaplamalarımız roketin rotasından saptığını gösteriyor."
+    },
+    {
+      "word": "court",
+      "meaning": "avlu, kort, mahkeme",
+      "example": "Some were playing tennis on the court.\nWe went to court when they refused to pay for the damage.",
+      "exampleMeaning": "Birileri tenis kortunda tenis oynuyordu.\nZararı ödemeyi reddettikleri için mahkemeye gittik."
+    },
+    {
+      "word": "cover",
+      "meaning": "kapak, örtü, giriş ücreti",
+      "example": "Cover up the injured man with this blanket.\nCover your mouth when you cough, sneeze, or yawn.",
+      "exampleMeaning": "Bu battaniye ile yaralı adamı örtün.\nÖksürürken, hapşırırken veya esnerken ağzınızı kapatın."
+    },
+    {
+      "word": "crash",
+      "meaning": "sabahlamak, kaza, otobüs veya uçak kazası",
+      "example": "He who wears armor falls with a big crash!\nThe stock market crash forced many retirees back into the job market.",
+      "exampleMeaning": "Zırh giyen büyük bir çarpışmayla düşer!\nBorsa krizi birçok emekliyi yeniden iş piyasasına zorladı."
+    },
+    {
+      "word": "create",
+      "meaning": "yaratmak, oluşturmak, meydana getirmek",
+      "example": "Human beings are created to create things.\nOur cities create serious pollution problems.",
+      "exampleMeaning": "İnsanoğlu bir şeyler yaratmak için yaratılır.\nŞehirlerimiz ciddi kirlenme sorunları yaratıyor."
+    },
+    {
+      "word": "creature",
+      "meaning": "yaratık, mahluk",
+      "example": "A mouse is a timid creature.\nI'm just a creature of habit, I guess.",
+      "exampleMeaning": "Bir fare çekingen bir yaratıktır.\nBen sadece bir alışkanlık yaratıcısıyım, sanırım."
+    },
+    {
+      "word": "credit",
+      "meaning": "kredi",
+      "example": "Can I pay by credit card?\nDon't buy things on credit.",
+      "exampleMeaning": "Kredi kartı ile ödeyebilir miyim?\nEşyaları kredili almayın."
+    },
+    {
+      "word": "crime",
+      "meaning": "suç, cinayet",
+      "example": "So what if I am gay? Is it a crime?\nHe committed one crime after another.",
+      "exampleMeaning": "Ben bir eşcinselsem ne olmuş? Bu bir suç mu?\nO, peş peşe suç işledi."
+    },
+    {
+      "word": "crisis",
+      "meaning": "kriz, buhran, bunalım",
+      "example": "You must know you're faced with a crisis.\nThere will be an energy crisis in the near future.",
+      "exampleMeaning": "Bir krizle yüzleştiğini bilmelisin.\nYakın gelecekte bir enerji krizi olacak."
+    },
+    {
+      "word": "critical",
+      "meaning": "kritik",
+      "example": "Your mother is in critical condition.\nYou are too critical of others' shortcomings.",
+      "exampleMeaning": "Annen kritik durumda.\nBaşkalarının eksikliklerine karşı çok hassasınız."
+    },
+    {
+      "word": "crop",
+      "meaning": "kursak, kırpmak",
+      "example": "The rice crop is already in.\nUnusually low temperatures account for the poor rice crop this year.",
+      "exampleMeaning": "Pirinç ürünü zaten hasat edildi.\nOlağandışı düşük ısılar bu yıl düşük kaliteli pirinç hasatından sorumlu tutulmaktadır."
+    },
+    {
+      "word": "cross",
+      "meaning": "çarpı, haç, çarmıh",
+      "example": "Cross out all the wrong answers.\nDon't cross a bridge till you come to it.",
+      "exampleMeaning": "Tüm yanlış cevapların üstünü çiz.\nDereyi görmeden paçaları sıvama."
+    },
+    {
+      "word": "crowd",
+      "meaning": "kalabalık, izdiham, avam",
+      "example": "His home run excited the crowd.\nThe excited crowd poured out of the stadium.",
+      "exampleMeaning": "Onun tur vuruşu kalabalığı heyecanlandırdı.\nHeyecanlı kalabalık stadyumu boşalttı."
+    },
+    {
+      "word": "crucial",
+      "meaning": "çok önemli, can alıcı, kritik",
+      "example": "Sunday's match will be crucial.\nIt's crucial for my girlfriend to be a hugger.",
+      "exampleMeaning": "Pazar günkü maç çok önemli olacak.\nKız arkadaşımın kucaklamayı seven biri olması çok önemli."
+    },
+    {
+      "word": "cruel",
+      "meaning": "zalim, acımasız, vahşi",
+      "example": "It is cruel of you to find fault with her.\nI never thought he was capable of doing something so cruel.",
+      "exampleMeaning": "Onda kusur bulduğun için zalimsin.\nOnun o kadar acımasız bir şey yapma yeteneğine sahip olduğunu hiç düşünmemiştim."
+    },
+    {
+      "word": "culture",
+      "meaning": "kültür, hars",
+      "example": "We have to transmit our culture to the next generation.\nIn a foreign country most of us go through culture shock.",
+      "exampleMeaning": "Biz gelecek nesillere kültürümüzü aktarmak zorundayız.\nÇoğumuz yabancı bir ülkede kültür şoku yaşarız."
+    },
+    {
+      "word": "curious",
+      "meaning": "meraklı",
+      "example": "Meg is curious to know everything about Japan.\nNever again would she be curious about the city.",
+      "exampleMeaning": "Meg Japonya hakkında her şeyi bilmeye meraklı.\nO asla şehir hakkında tekrar meraklı olmazdı."
+    },
+    {
+      "word": "current",
+      "meaning": "akım, akıntı, cereyan",
+      "example": "We rowed up the river against the current.\nThe figurative meaning is no longer in current use.",
+      "exampleMeaning": "Nehirde akıntıya karşı kürek çektik.\nMecazi anlam artık kullanımda değildir."
+    },
+    {
+      "word": "curtain",
+      "meaning": "perde, perdelemek",
+      "example": "I'll open the curtain for you to look out.\nWe found out a secret door behind the curtain.",
+      "exampleMeaning": "Dışarı bakmanız için perdeyi açacağım.\nPerdenin arkasında gizli bir kapı bulduk."
+    },
+    {
+      "word": "curve",
+      "meaning": "kıvrım, eğri, bükmek",
+      "example": "The boy knows how to throw a curve.\nAt times I confuse curve with carve.",
+      "exampleMeaning": "Çocuk ters köşe yapmayı biliyor.\nBazen \"curve\"'ü \"carve\" ile karıştırıyorum."
+    },
+    {
+      "word": "custom",
+      "meaning": "adet, görenek",
+      "example": "We have to do away with such a bad custom.\nCustom, then, is the great guide of human life.",
+      "exampleMeaning": "Böylesine kötü bir geleneği ortadan kaldırmalıyız.\nGelenek, öyleyse, insan yaşamının büyük bir rehberidir."
+    },
+    {
+      "word": "customer",
+      "meaning": "alıcı, müşteri",
+      "example": "The customer did not come.\nGosh, what a dirty customer!",
+      "exampleMeaning": "Müşteri gelmedi.\nTanrım, ne kirli bir müşteri!"
+    },
+    {
+      "word": "times",
+      "meaning": "kere, Belli bir zamanın hâlleri, Bir şahsın biyografisi veya edindiği tecrübeler",
+      "example": "Your ideas are ahead of the times.\nHow many times a month do you write home?",
+      "exampleMeaning": "Senin düşüncelerin zamanın ilerisinde.\nEve ayda kaç defa mektup yazıyorsun?"
+    },
+    {
+      "word": "minutes",
+      "meaning": "tutanak",
+      "example": "I can walk to school in 10 minutes.\nWill you listen to me for a few minutes?",
+      "exampleMeaning": "On dakikada okula yürüyebilirim.\nBeni birkaç dakikalığına dinleyecek misiniz?"
+    },
+    {
+      "word": "different",
+      "meaning": "ayrı, farklı, değişik",
+      "example": "Your ideas are different from mine.\nWhat you say is quite different from what I heard from him.",
+      "exampleMeaning": "Senin fikirlerin benimkinden farklı.\nSöylediğin şey ondan duyduğum şeyden oldukça farklı."
+    },
+    {
+      "word": "means",
+      "meaning": "araç, yol, kaynak",
+      "example": "You should by all means read the book.\nEducation means something more than going to school.",
+      "exampleMeaning": "Bu kitabı mutlaka okumalısın.\nEğitim okula gitmekten daha fazla bir şey demektir."
+    },
+    {
+      "word": "point",
+      "meaning": "nokta, puan, punto",
+      "example": "You are off the point.\nYour remarks are besides the point.",
+      "exampleMeaning": "Konunun dışına çıktın.\nDüşünceleriniz konudan uzak."
+    },
+    {
+      "word": "inside",
+      "meaning": "iç, içinde, -e doğru",
+      "example": "You are wearing your socks inside out.\nI put my gloves on inside out by mistake.",
+      "exampleMeaning": "Çoraplarını ters giyiyorsun.\nEldivenlerimi yanlışlıkla ters giydim."
+    },
+    {
+      "word": "somebody",
+      "meaning": "kimse, (belgisiz adıl): biri",
+      "example": "I really need to hit somebody.\nIt's a pity when somebody dies.",
+      "exampleMeaning": "Ben gerçekten birine vurmalıyım.\nBirisi öldüğünde çok yazık."
+    },
+    {
+      "word": "making",
+      "meaning": "etme, yapma",
+      "example": "Stop it! You're making her feel uncomfortable!\nLife is what happens to you while you're busy making other plans.",
+      "exampleMeaning": "Kes şunu! Onu rahatsız ediyorsun.\nHayat siz diğer planları yapmakla meşgulken size olanlardır."
+    },
+    {
+      "word": "sleep",
+      "meaning": "uyumak, uyku, çapak",
+      "example": "I have to go to sleep.\nWe can't sleep because of the noise.",
+      "exampleMeaning": "Yatmaya gitmek zorundayım.\nGürültüden dolayı uyuyamıyoruz."
+    },
+    {
+      "word": "quite",
+      "meaning": "tam, oldukça",
+      "example": "Well, the night is quite long, isn't it?\nIt's quite difficult to master French in 2 or 3 years.",
+      "exampleMeaning": "Güzel, gece çok uzun, değil mi?\n2 ya da 3 yılda Fransızcada uzmanlaşmak oldukça zordur."
+    },
+    {
+      "word": "anyway",
+      "meaning": "neyse, her neyse, yine de",
+      "example": "Anyway, I don't like it.\nWe objected, but she went out anyway.",
+      "exampleMeaning": "Nasıl olsa, ondan hoşlanmıyorum.\nBiz itiraz ettik ama o yine de dışarı gitti."
+    },
+    {
+      "word": "party",
+      "meaning": "zümre, taraf, parti",
+      "example": "You ought to have come to our party.\nYou don't have to go to the party unless you want to.",
+      "exampleMeaning": "Partimize gelmeliydin.\nİstemiyorsan partiye gitmek zorunda değilsin."
+    },
+    {
+      "word": "against",
+      "meaning": "karşı",
+      "example": "Are you for or against his idea?\nAre you for or against abortions?",
+      "exampleMeaning": "Onun fikrinin lehinde mi yoksa aleyhinde misin?\nKürtajı destekliyor musun yoksa karşı mı çıkıyorsun?"
+    },
+    {
+      "word": "important",
+      "meaning": "önemli, mühim",
+      "example": "You never have time for important things!\nIt is important for you to keep this secret.",
+      "exampleMeaning": "Önemli şeyler için asla zamanın yoktur!\nBu sırrı saklaman önemli."
+    },
+    {
+      "word": "shall",
+      "meaning": "-ecek, -meli (öneri/gelecek kipi)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "story",
+      "meaning": "hikâye, öykü, story",
+      "example": "This is such a sad story.\nHe told me the story of his life.",
+      "exampleMeaning": "Bu öylesine hüzünlü bir hikaye.\nO bana hayatının hikayesini anlattı."
+    },
+    {
+      "word": "number",
+      "meaning": "sayı, rakam, adet",
+      "example": "I forget your phone number.\nI forget your telephone number.",
+      "exampleMeaning": "Ben telefon numaranızı unutuyorum.\nTelefon numaranı unuttum."
+    },
+    {
+      "word": "daughter",
+      "meaning": "kız, kız evlat",
+      "example": "Your daughter is not a child anymore.\nTo my joy, my daughter passed the examination.",
+      "exampleMeaning": "Kızın artık bir çocuk değil.\nÇok sevindim, kızım sınavı geçti."
+    },
+    {
+      "word": "least",
+      "meaning": "en yavaş, en küçük, asgari",
+      "example": "Chestnuts have to be boiled for at least fifteen minutes.\nYou should have locked, or at least closed, all the doors.",
+      "exampleMeaning": "Kestaneler en azından on beş dakika kaynamalı.\nBütün kapıları kilitlemeli, en azından kapatmalısın."
+    },
+    {
+      "word": "waiting",
+      "meaning": "bekleme, bekleyiş, ihtiyatlı",
+      "example": "We men are used to waiting for the women.\nThey are waiting for you in front of the door.",
+      "exampleMeaning": "Biz, erkekler kadınları beklemeye alışığız.\nKapının önünde senin için bekliyorlar."
+    },
+    {
+      "word": "moment",
+      "meaning": "moment, an, dakika",
+      "example": "I don't for a moment doubt your honesty.\nFor a moment there, I thought he had gone mad.",
+      "exampleMeaning": "Dürüstlüğünden bir an şüphe etmem.\nBir an için onun delirmiş olduğunu düşündüm."
+    },
+    {
+      "word": "fight",
+      "meaning": "savaşmak, dövüşmek, savaş",
+      "example": "We will fight to the last.\nThe argument ended in a fight.",
+      "exampleMeaning": "Biz sonuna kadar mücadele edeceğiz.\nTartışma kavga ile sona erdi."
+    },
+    {
+      "word": "husband",
+      "meaning": "koca, eş, korumak",
+      "example": "He'll make a good husband.\nI have yet to find a perfect husband.",
+      "exampleMeaning": "O iyi bir koca olacak.\nHenüz mükemmel bir kocayla karşılaşmadım."
+    },
+    {
+      "word": "married",
+      "meaning": "evli",
+      "example": "I am married and have two children.\nTo my surprise, he got married to a very beautiful actress.",
+      "exampleMeaning": "Evliyim ve iki çocuğum var.\nBenim için sürpriz oldu, o çok güzel bir aktrisle evlendi."
+    },
+    {
+      "word": "nobody",
+      "meaning": "hiç kimse",
+      "example": "I met nobody on my way home.\nWhat if you gave a speech and nobody came?",
+      "exampleMeaning": "Evime giderken kimseye rastlamadım.\nBir konuşma yapsan ve hiç kimse gelmese ne olur?"
+    },
+    {
+      "word": "stand",
+      "meaning": "ayakta durmak, durmak, dayanmak",
+      "example": "Are you just going to stand there all day?\nYou are old enough to stand on your own feet.",
+      "exampleMeaning": "Bütün gün sadece orada mı duracaksın?\nKendi ayakların üzerinde duracak kadar yetişkinsin."
+    },
+    {
+      "word": "though",
+      "meaning": "rağmen, olsa da, buna rağmen",
+      "example": "You can probably guess what happens though.\nEven though he apologized, I'm still furious.",
+      "exampleMeaning": "Yine de büyük olasılıkla ne olacağını tahmin edebilirsin.\nÖzür dilemesine rağmen, hâlâ öfkeliyim."
+    },
+    {
+      "word": "sister",
+      "meaning": "abla, kız kardeş, bacı",
+      "example": "How pretty your sister is!\nYou don't get up as early as your sister.",
+      "exampleMeaning": "Kız kardeşin ne kadar güzel!\nSen kız kardeşin kadar erken kalkmazsın."
+    },
+    {
+      "word": "supposed",
+      "meaning": "farz edilen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "between",
+      "meaning": "arasında, arada",
+      "example": "It's over between us. Give me back my ring!\nYou should distinguish between right and wrong.",
+      "exampleMeaning": "Aramızda her şey bitti. Yüzüğümü geri ver.\nDoğru ve yanlışı ayırt etmelisin."
+    },
+    {
+      "word": "child",
+      "meaning": "çocuk, evlat",
+      "example": "You are not a child any more.\nYou are no longer a mere child.",
+      "exampleMeaning": "Sen artık bir çocuk değilsin.\nArtık sadece bir çocuk değilsin."
+    },
+    {
+      "word": "speak",
+      "meaning": "konuşmak, yazışma, iletişim kurmak",
+      "example": "I don't speak French well enough!\nMy mom doesn't speak English very well.",
+      "exampleMeaning": "Fransızcayı yeterince iyi konuşamıyorum!\nAnnem İngilizceyi pek iyi konuşmaz."
+    },
+    {
+      "word": "women",
+      "meaning": "bayanlar, kadınlar",
+      "example": "What would the world be without women?\nWe men are used to waiting for the women.",
+      "exampleMeaning": "Dünya kadınsız ne olurdu?\nBiz, erkekler kadınları beklemeye alışığız."
+    },
+    {
+      "word": "truth",
+      "meaning": "gerçek, hakikat",
+      "example": "Nothing is beautiful but the truth.\nEvery opinion is a mixture of truth and mistakes.",
+      "exampleMeaning": "Gerçekten başka hiçbir şey güzel değildir.\nHer fikir doğru ve hataların bir karışımıdır."
+    },
+    {
+      "word": "blood",
+      "meaning": "kan, kan bağı, kanatmak",
+      "example": "Talent for music runs in their blood.\nParents who beat their children really make my blood boil.",
+      "exampleMeaning": "Müzik için yetenek onların kanında akar.\nÇocuklarını döven ebeveynler gerçekten beni çok kızdırıyor."
+    },
+    {
+      "word": "anymore",
+      "meaning": "artık, bundan böyle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "playing",
+      "meaning": "oynama",
+      "example": "We killed time by playing cards.\nI wish she would stop playing that stupid music.",
+      "exampleMeaning": "Kart oynayarak zaman öldürdük.\nKeşke o, o aptal müziği çalmayı durdursa."
+    },
+    {
+      "word": "reason",
+      "meaning": "neden, sebep, açıklama",
+      "example": "Do you know the reason?\nFor some reason I feel more alive at night.",
+      "exampleMeaning": "Sebebi biliyor musunuz?\nBazı sebeplerden dolayı geceleri daha canlı hissediyorum."
+    },
+    {
+      "word": "trouble",
+      "meaning": "efor, gayret, bela",
+      "example": "That was well worth the trouble.\nYou'll get into trouble if your girlfriend finds out the truth.",
+      "exampleMeaning": "Çekilen zahmete sonuna kadar değmişti.\nKız arkadaşın gerçeği öğrenirse belaya girecek."
+    },
+    {
+      "word": "break",
+      "meaning": "kırılmak, kırmak, bozmak",
+      "example": "Can you break away from your parents?\nI slept a little during lunch break because I was so tired.",
+      "exampleMeaning": "Ailenden ayrılabilir misin?\nÇok yorgun olduğum için öğle yemeği molası sırasında biraz uyudum."
+    },
+    {
+      "word": "trust",
+      "meaning": "güven, güvenç, itimat",
+      "example": "All you can do is trust one another.\nI don't necessarily trust translations.",
+      "exampleMeaning": "Tüm yapabileceğiniz birbirinize güvenmektir.\nİster istemez çevirilere güvenmiyorum."
+    },
+    {
+      "word": "office",
+      "meaning": "büro, iş yeri, ofis",
+      "example": "Why did you not go to the office?\nHave you ever visited the office where your father works?",
+      "exampleMeaning": "Neden ofise gitmedin?\nSen hiç babanın çalıştığı ofisi ziyaret ettin mi?"
+    },
+    {
+      "word": "question",
+      "meaning": "soru, sival, sorgulamak",
+      "example": "I need to ask you a silly question.\nDo you really need to ask the question to know the answer?",
+      "exampleMeaning": "Sana saçma bir soru sormalıyım.\nCevabı öğrenmek için gerçekten soru sorman gerekiyor mu?"
+    },
+    {
+      "word": "yours",
+      "meaning": "senin, seninki, sizin",
+      "example": "Compared with yours, my car is small.\nAll the compositions were good except yours.",
+      "exampleMeaning": "Seninki ile karşılaştırıldığında benim arabam küçük.\nSeninki hariç tüm kompozisyonlar iyiydi."
+    },
+    {
+      "word": "welcome",
+      "meaning": "hoş geldiniz, hoş geldin, karşılama",
+      "example": "You are welcome to the use of my yacht.\nYou are welcome to do anything you like.",
+      "exampleMeaning": "Yatımı kullanabilirsin.\nİstediğinizi yapabilirsiniz."
+    },
+    {
+      "word": "either",
+      "meaning": "ya ... ya, ya ... ya da",
+      "example": "I can't explain it either.\nYou may take either the big box or the small one.",
+      "exampleMeaning": "Onu ben de açıklayamam.\nYa büyük ya da küçük kutuyu alabilirsin."
+    },
+    {
+      "word": "power",
+      "meaning": "güç, kuvvet, iktidar",
+      "example": "Power and money are inseparable.\nNuclear power plants are dangerous, not to mention nuclear weapons.",
+      "exampleMeaning": "Güç ve para ayrılmaz.\nNükleer enerji santralleri tehlikelidir, nükleer silahlardan söz edilmemeli."
+    },
+    {
+      "word": "honey",
+      "meaning": "bal, balım, tatlım",
+      "example": "Bees provide honey for us.\nSugar replaced honey as a sweetener.",
+      "exampleMeaning": "Arılar bizim için bal sağlar.\nŞeker tatlandırıcı olarak balın yerini aldı."
+    },
+    {
+      "word": "front",
+      "meaning": "ön, cephe",
+      "example": "They are waiting for you in front of the door.\nAll of a sudden, three dogs appeared in front of us.",
+      "exampleMeaning": "Kapının önünde senin için bekliyorlar.\nBirdenbire önümüzde üç köpek çıktı."
+    },
+    {
+      "word": "stupid",
+      "meaning": "aptal, salak, bön",
+      "example": "Anything that is too stupid to be spoken is sung.\nMy parents keep arguing about stupid things. It's so annoying!",
+      "exampleMeaning": "Konuşulmayacak kadar aptalca olan bir şey şarkı şeklinde söylenir.\nAilem aptal şeyler hakkında tartışmayı sürdürüyor. Bu çok can sıkıcı!"
+    },
+    {
+      "word": "hurry",
+      "meaning": "acele, acele etmek, aşıkmak",
+      "example": "You didn't need to hurry.\nLet's not be in too much of a hurry.",
+      "exampleMeaning": "Acele etmene gerek yoktu.\nÇok fazla acele etmeyelim."
+    },
+    {
+      "word": "sometimes",
+      "meaning": "bazen, ara sıra",
+      "example": "Sometimes he can be a strange guy.\nSometimes I can't help showing emotions.",
+      "exampleMeaning": "Bazen acayip bir adam olabiliyor.\nBazen duyguları göstermemek elimde değil."
+    },
+    {
+      "word": "outside",
+      "meaning": "harici, dışsal",
+      "example": "Outside advice may be necessary.\nI waited outside on the chance of seeing you.",
+      "exampleMeaning": "Dış tavsiye gerekli olabilir.\nSeni görmek ümidiyle dışarıda bekledim."
+    },
+    {
+      "word": "light",
+      "meaning": "ışık, yakmak, aydınlatmak",
+      "example": "Could you turn on the light, please?\nIt's just five in the morning, but nevertheless it is light out.",
+      "exampleMeaning": "Lütfen ışığı açar mısınız?\nHenüz sabahın beşiydi ama yine de aydınlıktı."
+    },
+    {
+      "word": "order",
+      "meaning": "düzen, tertip, emir",
+      "example": "You must work hard in order not to fail.\nIn order to do that, you have to take risks.",
+      "exampleMeaning": "Başarısız olmamak için çok çalışmalısın.\nOnu yapmak için, risk almak zorundasın."
+    },
+    {
+      "word": "captain",
+      "meaning": "kaptan, yüzbaşı",
+      "example": "Mike is captain of our team.\nWe elected Jeffrey captain of our team.",
+      "exampleMeaning": "Mike takımımızın kaptanıdır.\nBiz Jeffrey'yi takımımızın kaptanı seçtik."
+    },
+    {
+      "word": "funny",
+      "meaning": "komik, gülünç, tuhaf",
+      "example": "Do you find it funny that I feel this way?\nI hit my funny bone on the edge of the table.",
+      "exampleMeaning": "Benim bu şekilde hissetmemi komik buluyor musunuz?\nDirseğimi masanın köşesine çarptım."
+    },
+    {
+      "word": "black",
+      "meaning": "katran, kara, siyah",
+      "example": "She was wearing a black hat.\nDid you buy it on the black market?",
+      "exampleMeaning": "O, siyah bir şapka giyiyordu.\nBunu karaborsadan mı aldın?"
+    },
+    {
+      "word": "alive",
+      "meaning": "sağ, diri, canlı",
+      "example": "For some reason I feel more alive at night.\nElephants are the largest land animals alive today.",
+      "exampleMeaning": "Bazı sebeplerden dolayı geceleri daha canlı hissediyorum.\nFiller bugün yaşayan en büyük kara hayvanlarıdır."
+    },
+    {
+      "word": "feeling",
+      "meaning": "duygusal, duyarlı, hassas",
+      "example": "Are you feeling under the weather?\nI have a feeling you'll be a very good lawyer.",
+      "exampleMeaning": "Kendini kötü mü hissediyorsun?\nSenin çok iyi bir avukat olacağına dair içimde bir his var."
+    },
+    {
+      "word": "living",
+      "meaning": "yaşam, oturma, yaşama",
+      "example": "How long have you been living in Kobe, then?\nI think my living with you has influenced your way of living.",
+      "exampleMeaning": "Ne kadar zamandır Kobe'de yaşıyorsun, o halde?\nSizinle yaşamamın yaşam tarzınızı etkilediğini düşünüyorum."
+    },
+    {
+      "word": "dinner",
+      "meaning": "akşam yemeği",
+      "example": "Put on your shoes. Let's go out for dinner.\nYou can't be hungry. You've just had dinner.",
+      "exampleMeaning": "Ayakkabılarınızı giyin. Akşam yemeği için dışarı çıkalım.\nAç olamazsın. Akşam yemeğini henüz yedin."
+    },
+    {
+      "word": "running",
+      "meaning": "koşma, koşu",
+      "example": "I'm running out of ideas.\nYou're just running away from life's problems.",
+      "exampleMeaning": "Fikirlerim tükeniyor.\nSadece hayat sorunlarından kaçıyorsun."
+    },
+    {
+      "word": "alright",
+      "meaning": "peki, tamam",
+      "example": "Alright, guys, let's do this!\nEverything is gonna be alright.",
+      "exampleMeaning": "Pekala çocuklar, bunu yapalım!\nHer şey iyi olacak."
+    },
+    {
+      "word": "promise",
+      "meaning": "söz, vaat, söz vermek",
+      "example": "I rest on your promise.\nYou must stick to your promise.",
+      "exampleMeaning": "Sözüne güveniyorum.\nSözüne sadık kalmalısın."
+    },
+    {
+      "word": "taken",
+      "meaning": "affetmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "white",
+      "meaning": "ak, beyaz, göz akı",
+      "example": "You are as white as a sheet.\nOh, my white pants! And they were new.",
+      "exampleMeaning": "Bir çarşaf kadar beyazsın.\nOh, beyaz pantolonum! Ve onlar yeniydi."
+    },
+    {
+      "word": "anybody",
+      "meaning": "herhangi biri, kimse",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "small",
+      "meaning": "küçük, ufak",
+      "example": "My shoes are too small. I need new ones.\nSpenser's mother often scrutinizes him for every small mistake he makes.",
+      "exampleMeaning": "Benim ayakkabılarım çok küçük. Yenilerine ihtiyacım var.\nSpenser'in annesi onun yaptığı her küçük hatayı sık sık irdeler."
+    },
+    {
+      "word": "perfect",
+      "meaning": "mükemmel, kusursuzlaştırmak",
+      "example": "You've done a perfect job.\nYour answer is anything but perfect.",
+      "exampleMeaning": "Mükemmel bir iş yaptın.\nYanıtınız mükemmel olmaktan uzak."
+    },
+    {
+      "word": "special",
+      "meaning": "özel, has",
+      "example": "Are you doing anything special?\nIn case the shipment is delayed, we have special delay insurance.",
+      "exampleMeaning": "Özel bir şey yapıyor musun?\nNakliyatın gecikme ihtimaline karşı özel gecikme sigortamız var."
+    },
+    {
+      "word": "himself",
+      "meaning": "kendisi, kendileri (önemli birinden bahsederken kullanılır",
+      "example": "Hasn't he looked at himself in a mirror?\nHe shivered a little in spite of himself.",
+      "exampleMeaning": "O, aynada kendine bakmadı mı?\nO, elinde olmadan biraz ürperdi."
+    },
+    {
+      "word": "perhaps",
+      "meaning": "belki",
+      "example": "Perhaps she doesn't remember my birthday.\nNow that you know the truth, perhaps you'll feel better.",
+      "exampleMeaning": "Belki benim doğum günümü hatırlamıyor.\nMademki gerçeği biliyorsun, belki daha iyi hissedeceksin."
+    },
+    {
+      "word": "serious",
+      "meaning": "ciddi, vezmin, salmaklı",
+      "example": "Let's have a serious talk about your future.\nHow to deal with environmental pollution is a serious matter.",
+      "exampleMeaning": "Senin geleceğin hakkında ciddi bir konuşma yapalım.\nÇevre kirliliği ile nasıl uğraşacağın ciddi bir konudur."
+    },
+    {
+      "word": "scared",
+      "meaning": "korkmuş, ürkmüş",
+      "example": "Merry is scared of dogs.\nHe was scared when the monkey jumped at him.",
+      "exampleMeaning": "Merry köpeklerden korkuyor.\nMaymun ona atladığında korkmuştu."
+    },
+    {
+      "word": "uncle",
+      "meaning": "amca, dayı, enişte",
+      "example": "Is your uncle still abroad?\nWhere does your uncle live?",
+      "exampleMeaning": "Amcan hâlâ yurt dışında mı?\nAmcan nerede yaşıyor?"
+    },
+    {
+      "word": "earth",
+      "meaning": "toprak, yer, topraklamak",
+      "example": "The surface of the earth rose due to the volcanic activity.\nThe only way on Earth to multiply happiness is to divide it.",
+      "exampleMeaning": "Dünya yüzeyi volkanik aktivite nedeniyle yükseldi.\nDünya üzerinde mutluluğu çoğaltmanın tek yolu onu bölmektir."
+    },
+    {
+      "word": "possible",
+      "meaning": "olası, mümkün",
+      "example": "She's asking how that's possible.\nLiberty consists of being able to make everything as harmless as possible.",
+      "exampleMeaning": "O, onun nasıl mümkün olduğunu soruyor.\nÖzgürlük her şeyi mümkün olduğu kadar zararsız yapabilmekten oluşur."
+    },
+    {
+      "word": "shoot",
+      "meaning": "ateş etmek, vurmak, çekmek",
+      "example": "They shoot them off over the lake.\nIt is difficult to shoot a bird flying in the air.",
+      "exampleMeaning": "Onlar onları göl üzerinde vurdu.\nHavada uçan bir kuşu vurmak zordur."
+    },
+    {
+      "word": "touch",
+      "meaning": "dokunmak, ellemek, değmek",
+      "example": "A bear will not touch a dead body.\nYou can get in touch with him at his home tonight.",
+      "exampleMeaning": "Ayı bir cesede dokunmaz.\nBu gece onun evinde onunla temasa geçebilirsin."
+    }
+  ]
+}

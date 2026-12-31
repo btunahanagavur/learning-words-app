@@ -7,12 +7,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -365,7 +375,7 @@ private fun PopupSheetContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "VocaBolt Hızlı Çeviri",
+                                    text = "Boltfolio Hızlı Çeviri",
                                     style = MaterialTheme.typography.titleLarge,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -794,166 +804,202 @@ private fun PopupWordDetails(
         }
     }
 
-    if (!showMeaning) {
-        val promptText = if (recallDaysAgo > 0) {
-            s.recallPromptDays.replace("{days}", recallDaysAgo.toString())
-        } else {
-            s.recallPromptToday
-        }
-        Text(
-            text = promptText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        TactileButton(onClick = onRevealRecall, modifier = Modifier.fillMaxWidth()) {
-            Text(s.recallRevealTap)
-        }
-        if (!recallGateIntroSeen) {
-            TextButton(onClick = onDisableRecallGate) {
-                Text(s.recallDisableLink, style = MaterialTheme.typography.labelMedium)
-            }
-        }
-        return
-    }
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        PillBadge(
-            text = s.badge(source),
-            backgroundColor = if (source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
-            contentColor = if (source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
-        )
-        if (isEnriching) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
-                Text(
-                    text = if (enrichingWithAi) "AI ile zenginleştiriliyor..." else "Örnekler zenginleştiriliyor...",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else if (!enrichmentNote.isNullOrBlank()) {
-            Text(
-                text = enrichmentNote,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (isConfigWarning) colors.dangerRed else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (isConfigWarning) {
-                TextButton(onClick = onOpenSettings) {
-                    Text("Ayarlar", style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        }
-    }
-
-    Text(
-        text = entry.turkish,
-        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-        color = MaterialTheme.colorScheme.primary
-    )
-
-    trLink?.let { link ->
-        if (link.isSame) {
-            Text(
-                text = s.trLinkSame.replace("{word}", TrLink.capitalizeTr(link.lookalike)),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.dim
-            )
-        } else if (link.isTrap) {
-            val prefix = s.trLinkTrapPrefix
-                .replace("{lookalike}", link.lookalike)
-                .replace("{meaning}", link.realMeaning)
-            val suffix = if (link.useInstead.isNotBlank()) {
-                " " + s.trLinkTrapUse
-                    .replace("{lookalike}", link.lookalike)
-                    .replace("{instead}", link.useInstead)
-            } else ""
-            Text(
-                text = prefix + suffix,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.streakOrange
-            )
-        }
-    }
-
-    if (recallGate) {
-        Row(
+    AnimatedContent(
+        targetState = showMeaning,
+        transitionSpec = {
+            (fadeIn(animationSpec = tween(220)) + scaleIn(
+                initialScale = 0.96f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
+            )) togetherWith fadeOut(animationSpec = tween(120))
+        },
+        label = "recallGateReveal"
+    ) { revealed ->
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            TactileButton(onClick = { onAnswerRecall(true) }, modifier = Modifier.weight(1f)) {
-                Text(s.recallKnew)
-            }
-            TactileSecondaryButton(onClick = { onAnswerRecall(false) }, modifier = Modifier.weight(1f)) {
-                Text(s.recallForgot)
-            }
-        }
-    }
-
-    if (entry.contextSentence.isNotBlank()) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = colors.softAccentBg.copy(alpha = 0.45f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Bağlam: \"${entry.contextSentence}\"",
-                style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-            )
-        }
-    }
-
-    if (examples.isNotEmpty()) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            examples.forEach { ex ->
+            if (!revealed) {
+                val promptText = if (recallDaysAgo > 0) {
+                    s.recallPromptDays.replace("{days}", recallDaysAgo.toString())
+                } else {
+                    s.recallPromptToday
+                }
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    color = colors.softAccentBg.copy(alpha = 0.35f),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.Top
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = ex.en,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
-                            )
-                            if (ex.tr.isNotBlank()) {
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = ex.tr,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                        Icon(
+                            imageVector = VbIcons.Bolt,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(30.dp)
+                        )
+                        Text(
+                            text = promptText,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        TactileButton(onClick = onRevealRecall, modifier = Modifier.fillMaxWidth()) {
+                            Icon(VbIcons.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(s.recallRevealTap)
                         }
-                        IconButton(onClick = { onSpeak(ex.en) }, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                VbIcons.VolumeUp,
-                                contentDescription = "Örneği seslendir",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
+                        if (!recallGateIntroSeen) {
+                            TextButton(onClick = onDisableRecallGate) {
+                                Text(s.recallDisableLink, style = MaterialTheme.typography.labelMedium)
+                            }
                         }
                     }
                 }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PillBadge(
+                        text = s.badge(source),
+                        backgroundColor = if (source == LookupSource.AI) colors.violetSoftBg else colors.softAccentBg,
+                        contentColor = if (source == LookupSource.AI) colors.violetAccent else MaterialTheme.colorScheme.primary
+                    )
+                    if (isEnriching) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp)
+                            Text(
+                                text = if (enrichingWithAi) "AI ile zenginleştiriliyor..." else "Örnekler zenginleştiriliyor...",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else if (!enrichmentNote.isNullOrBlank()) {
+                        Text(
+                            text = enrichmentNote,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isConfigWarning) colors.dangerRed else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (isConfigWarning) {
+                            TextButton(onClick = onOpenSettings) {
+                                Text("Ayarlar", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+
+                Text(
+                    text = entry.turkish,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                trLink?.let { link ->
+                    if (link.isSame) {
+                        Text(
+                            text = s.trLinkSame.replace("{word}", TrLink.capitalizeTr(link.lookalike)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.dim
+                        )
+                    } else if (link.isTrap) {
+                        val prefix = s.trLinkTrapPrefix
+                            .replace("{lookalike}", link.lookalike)
+                            .replace("{meaning}", link.realMeaning)
+                        val suffix = if (link.useInstead.isNotBlank()) {
+                            " " + s.trLinkTrapUse
+                                .replace("{lookalike}", link.lookalike)
+                                .replace("{instead}", link.useInstead)
+                        } else ""
+                        Text(
+                            text = prefix + suffix,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.streakOrange
+                        )
+                    }
+                }
+
+                if (recallGate) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        TactileButton(onClick = { onAnswerRecall(true) }, modifier = Modifier.weight(1f)) {
+                            Text(s.recallKnew)
+                        }
+                        TactileSecondaryButton(onClick = { onAnswerRecall(false) }, modifier = Modifier.weight(1f)) {
+                            Text(s.recallForgot)
+                        }
+                    }
+                }
+
+                if (entry.contextSentence.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.softAccentBg.copy(alpha = 0.45f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Bağlam: \"${entry.contextSentence}\"",
+                            style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+
+                if (examples.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        examples.forEach { ex ->
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = ex.en,
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic)
+                                        )
+                                        if (ex.tr.isNotBlank()) {
+                                            Spacer(Modifier.height(4.dp))
+                                            Text(
+                                                text = ex.tr,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    IconButton(onClick = { onSpeak(ex.en) }, modifier = Modifier.size(32.dp)) {
+                                        Icon(
+                                            VbIcons.VolumeUp,
+                                            contentDescription = "Örneği seslendir",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val extra = WordFormat.extra(entry)
+                if (extra.isNotBlank()) {
+                    Text(
+                        text = extra,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
-    }
-
-    val extra = WordFormat.extra(entry)
-    if (extra.isNotBlank()) {
-        Text(
-            text = extra,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
@@ -999,20 +1045,36 @@ private fun PopupStickyFooter(
             }
         } else if (effectivelySaved) {
             if (!undone) {
+                var pulseTrigger by remember(effectivelySaved, undone) { mutableStateOf(false) }
+                LaunchedEffect(effectivelySaved, undone) {
+                    pulseTrigger = true
+                    kotlinx.coroutines.delay(240)
+                    pulseTrigger = false
+                }
+                val badgeScale by animateFloatAsState(
+                    targetValue = if (pulseTrigger) 1.18f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                    label = "androidSavePulse"
+                )
+                val badgeTint = if (pulseTrigger) MaterialTheme.colorScheme.primary else colors.successGreen
                 Row(
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = badgeScale
+                        scaleY = badgeScale
+                    },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
                         VbIcons.CheckCircle,
                         contentDescription = null,
-                        tint = colors.successGreen,
+                        tint = badgeTint,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = "Sıraya eklendi",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.successGreen
+                        color = badgeTint
                     )
                 }
             }

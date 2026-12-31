@@ -1164,6 +1164,13 @@ class IosAppController : VocaIosHost {
             dictionary.lookupTrLink(word)?.takeIf { it.isTrap }?.lookalike?.takeIf { it.isNotBlank() }
         }
 
+    override suspend fun randomDuelWords(
+        difficulty: com.snapword.app.domain.duel.DuelDifficulty,
+        limit: Int
+    ): List<Pair<String, String>> = kotlinx.coroutines.withContext(ioDispatcher) {
+        dictionary.randomDuelWords(difficulty, limit)
+    }
+
     override suspend fun getPackWordsOnce(packId: Long): List<PackWord> =
         kotlinx.coroutines.withContext(ioDispatcher) {
             packRepository.getPackWordsOnce(packId)

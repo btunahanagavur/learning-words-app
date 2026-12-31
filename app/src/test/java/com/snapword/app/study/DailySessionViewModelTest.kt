@@ -134,7 +134,7 @@ class DailySessionViewModelTest {
         ui { vm.acceptAnyway() }
         vm.advance()
         assertEquals("GOOD", dao.reviews.single().grade)
-        assertEquals(75, dao.words[1]!!.srsInterval)
+        assertEquals(65, dao.words[1]!!.srsInterval)
     }
 
     @Test fun hintLowersGradeAndDoubleTapSavesOnce() = runBlocking {

@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-31",
+  "examDates": [],
+  "packs": [
+    {
+      "id": "yds_ortak_cekirdek",
+      "name": "YDS Ortak Çekirdek",
+      "description": "YDS için sık kullanılan kelime ve deyim listesi (çıkmış soru değildir).",
+      "wordCount": 422,
+      "version": 1,
+      "sha256": "1e12614d76bfd8b472c7bb51a9468533a5d00b182438e9f4f919c847a0d48ae6",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/yds_ortak_cekirdek.vocabolt",
+      "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+      "examKey": "yds"
+    },
+    {
+      "id": "yokdil_saglik",
+      "name": "YÖKDİL Sağlık",
+      "description": "Sağlık bilimleri odaklı terim ve kelime listesi (çıkmış soru değildir).",
+      "wordCount": 562,
+      "version": 1,
+      "sha256": "a02041878745b18662a1f92ed981badccacab00a99aa73402c6eeaeb8271828e",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/yokdil_saglik.vocabolt",
+      "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+      "examKey": "yokdil_saglik"
+    },
+    {
+      "id": "yokdil_fen",
+      "name": "YÖKDİL Fen",
+      "description": "Fen bilimleri odaklı terim ve kelime listesi (çıkmış soru değildir).",
+      "wordCount": 731,
+      "version": 1,
+      "sha256": "e3d8525bc640a871a99348466b60d4c6045d0362d26e621a24ff5fe553598ee1",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/yokdil_fen.vocabolt",
+      "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+      "examKey": "yokdil_fen"
+    },
+    {
+      "id": "yokdil_sosyal",
+      "name": "YÖKDİL Sosyal",
+      "description": "Sosyal bilimler, tarih, hukuk ve ekonomi kelimeleri (çıkmış soru değildir).",
+      "wordCount": 380,
+      "version": 2,
+      "sha256": "63fa82e1ba95d0c850e111c380cc9bf0e6f8ab9343fb26c127893fec0d4239f6",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/yokdil_sosyal.vocabolt",
+      "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+      "examKey": "yokdil_sosyal"
+    },
+    {
+      "id": "lgs_8_ingilizce",
+      "name": "LGS 8. Sınıf İngilizce",
+      "description": "8. sınıf 10 ünite temalarını kapsayan temel LGS çalışma listesi.",
+      "wordCount": 280,
+      "version": 1,
+      "sha256": "e1853db213386b75f43928864b0895023ce1e23ae0db89201d91c554b3b47f09",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/lgs_8_ingilizce.vocabolt",
+      "disclaimer": "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir.",
+      "examKey": "lgs"
+    },
+    {
+      "id": "ydt_yks_dil",
+      "name": "YDT / YKS-Dil Çekirdek",
+      "description": "YKS-Dil (YDT) hazırlık için yüksek frekanslı akademik ve okuma kelimeleri.",
+      "wordCount": 577,
+      "version": 1,
+      "sha256": "237d3752bc921792c512dc0bf7a8e41479b8b554302c3588a3912b0bcce10782",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/ydt_yks_dil.vocabolt",
+      "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+      "examKey": "ydt"
+    },
+    {
+      "id": "uni_hazirlik_proficiency",
+      "name": "Üniversite Hazırlık / Proficiency",
+      "description": "B1–B2 seviye üniversite İngilizce hazırlık ve muafiyet sınavı listesi.",
+      "wordCount": 380,
+      "version": 1,
+      "sha256": "c4c32d1c5dd39d196c3ef074e21cf28a350b848abf7c252ec473d886ab8d0b47",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/uni_hazirlik_proficiency.vocabolt",
+      "disclaimer": "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir.",
+      "examKey": "proficiency"
+    },
+    {
+      "id": "toefl_ibt_academic",
+      "name": "TOEFL iBT Akademik",
+      "description": "Üniversite okuma/dinleme bölümlerinde öne çıkan akademik kelimeler.",
+      "wordCount": 438,
+      "version": 1,
+      "sha256": "e3aef7e45ea3740782460c1c8294b1f3fc589b4e7743e5abde954e0d99d50154",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/toefl_ibt_academic.vocabolt",
+      "disclaimer": "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir.",
+      "examKey": "toefl"
+    },
+    {
+      "id": "ielts_academic",
+      "name": "IELTS Akademik (Band 6.5–8)",
+      "description": "Writing/Reading grafik, çevre, eğitim ve ekonomi odaklı yüksek skor kelimeleri.",
+      "wordCount": 360,
+      "version": 1,
+      "sha256": "fa6761da6db63c091ac751501673d5af20b57b2ebe3bb2f4fc2eb726b3ca93ad",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/ielts_academic.vocabolt",
+      "disclaimer": "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir.",
+      "examKey": "ielts"
+    },
+    {
+      "id": "akademik_lisansustu",
+      "name": "Lisansüstü & Akademik Okuma",
+      "description": "YDS, YÖKDİL ve ALES/lisansüstü okuma metinleri için ortak akademik çekirdek.",
+      "wordCount": 391,
+      "version": 1,
+      "sha256": "977ff68e725f2536757716c78859e9451590c6e4951a52e5b6c29fa3b0d5abec",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/akademik_lisansustu.vocabolt",
+      "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+      "examKey": "akademik"
+    },
+    {
+      "id": "gunluk_ingilizce_a2_b1",
+      "name": "Günlük İngilizce (A2–B1)",
+      "description": "Günlük konuşma, seyahat ve sosyal yaşam için en sık kullanılan kelimeler.",
+      "wordCount": 588,
+      "version": 1,
+      "sha256": "625a8468fb9695e268135a8070eaabec25fd8bd45fd96d50d1606e4d3a71303d",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/gunluk_ingilizce_a2_b1.vocabolt",
+      "disclaimer": "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir.",
+      "examKey": "gunluk"
+    },
+    {
+      "id": "is_teknoloji_ingilizcesi",
+      "name": "İş, Finans & Teknoloji",
+      "description": "Yazılım, girişim, finans ve kurumsal toplantılarda sık geçen terimler.",
+      "wordCount": 345,
+      "version": 1,
+      "sha256": "c8aac5b9c7a7f189c85bdaa72e3ff98b53125325f2aa0277a384c7b3e3db2343",
+      "url": "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog/is_teknoloji_ingilizcesi.vocabolt",
+      "disclaimer": "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir.",
+      "examKey": "is_teknoloji"
+    }
+  ]
+}

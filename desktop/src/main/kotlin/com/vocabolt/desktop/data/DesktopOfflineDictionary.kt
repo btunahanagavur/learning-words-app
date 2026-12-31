@@ -96,6 +96,14 @@ class DesktopOfflineDictionary(
         q.examplesForWord(rawWord, limit)
     }
 
+    suspend fun randomDuelWords(
+        difficulty: com.snapword.app.domain.duel.DuelDifficulty = com.snapword.app.domain.duel.DuelDifficulty.MIXED,
+        limit: Int = 40
+    ): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        val q = ensureQueries() ?: return@withContext emptyList()
+        q.randomDuelWords(difficulty, limit)
+    }
+
     private suspend fun ensureQueries(): DictionaryQueries? {
         val existingConn = connection
         val existingQueries = queries

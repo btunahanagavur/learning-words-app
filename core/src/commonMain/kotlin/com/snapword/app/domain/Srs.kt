@@ -5,15 +5,13 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Basitleştirilmiş SM-2 aralıklı tekrar algoritması.
+ * FSRS-4.5 tabanlı aralıklı tekrar arayüzü (mevcut `srsInterval`, `srsEase`, `srsReps` sütunlarını korur).
  * Aralık (gün) [LEARNED_THRESHOLD_DAYS] değerine ulaşınca kelime "öğrenildi" sayılır.
  */
 object Srs {
-    const val DEFAULT_EASE = 2.5
-    private const val MIN_EASE = 1.3
+    const val DEFAULT_EASE = Fsrs.DEFAULT_EASE
     const val LEARNED_THRESHOLD_DAYS = 21
     const val DAY_MS = 24L * 60 * 60 * 1000
-    private const val AGAIN_DELAY_MS = 10L * 60 * 1000
 
     enum class Grade(val label: String) {
         AGAIN("Bilemedim"),
@@ -30,49 +28,8 @@ object Srs {
         val learned: Boolean
     )
 
-    fun schedule(entry: WordEntry, grade: Grade, now: Long = nowMillis()): Result {
-        var ease = entry.srsEase
-        var reps = entry.srsReps
-        val interval: Int
-
-        when (grade) {
-            Grade.AGAIN -> {
-                ease = max(MIN_EASE, ease - 0.2)
-                reps = 0
-                interval = 0
-            }
-            Grade.HARD -> {
-                ease = max(MIN_EASE, ease - 0.15)
-                interval = max(1, (entry.srsInterval * 1.2).roundToInt())
-                reps += 1
-            }
-            Grade.GOOD -> {
-                interval = when (reps) {
-                    0 -> 1
-                    1 -> max(3, entry.srsInterval + 1)
-                    else -> max(entry.srsInterval + 1, (entry.srsInterval * ease).roundToInt())
-                }
-                reps += 1
-            }
-            Grade.EASY -> {
-                interval = when (reps) {
-                    0 -> 4
-                    else -> max(entry.srsInterval + 2, (entry.srsInterval * ease * 1.3).roundToInt())
-                }
-                ease += 0.15
-                reps += 1
-            }
-        }
-
-        val dueAt = if (interval == 0) now + AGAIN_DELAY_MS else now + interval * DAY_MS
-        return Result(
-            interval = interval,
-            ease = ease,
-            reps = reps,
-            dueAt = dueAt,
-            learned = interval >= LEARNED_THRESHOLD_DAYS
-        )
-    }
+    fun schedule(entry: WordEntry, grade: Grade, now: Long = nowMillis()): Result =
+        Fsrs.schedule(entry, grade, now)
 
     fun preview(entry: WordEntry, grade: Grade, now: Long = nowMillis()): String {
         val r = schedule(entry, grade, now)

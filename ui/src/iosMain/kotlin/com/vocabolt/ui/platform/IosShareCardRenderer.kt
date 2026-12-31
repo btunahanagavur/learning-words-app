@@ -148,7 +148,7 @@ object IosShareCardRenderer {
             }
 
             drawText(
-                text = "VocaBolt · Offline-first vocabulary",
+                text = "Boltfolio · Offline-first vocabulary",
                 rect = CGRectMake(100.0, HEIGHT - 150.0, WIDTH - 200.0, 50.0),
                 font = UIFont.systemFontOfSize(28.0),
                 color = colorOf(0x75, 0x75, 0x70),

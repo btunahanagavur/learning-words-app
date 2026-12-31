@@ -104,7 +104,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
         Tray(
             state = trayState,
             icon = trayIcon,
-            tooltip = "VocaBolt",
+            tooltip = "Boltfolio",
             onAction = { appState.showMainWindow() },
             menu = {
                 Item(strings.trayOpen, onClick = { appState.showMainWindow() })
@@ -128,7 +128,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
         onCloseRequest = { appState.hideMainWindowToTray() },
         visible = appState.mainWindowVisible,
         state = windowState,
-        title = "VocaBolt",
+        title = "Boltfolio",
         icon = mainIcon,
         undecorated = true,
         resizable = true,
@@ -234,7 +234,7 @@ fun ApplicationScope.VocaBoltMainWindowAndTray(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                "VocaBolt",
+                                "Boltfolio",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = (-0.2).sp

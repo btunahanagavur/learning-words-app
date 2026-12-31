@@ -697,7 +697,7 @@ fun SettingsScreen(
             SectionHeader(icon = VbIcons.Bolt, title = "WhatsApp & Instagram İpucu")
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"VocaBolt Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
+                text = "Metin seçilemeyen uygulamalarda mesajı kopyala, bildirim panelini indir ve \"Boltfolio Çevir\" karesine dokun. Tüm mesaj kelimeleri dokunulabilir chip olarak açılır; sinir bozucu arka plan bildirimi gelmez.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -712,13 +712,13 @@ fun SettingsScreen(
                         }
                         sbm.requestAddTileService(
                             ComponentName(context, com.snapword.app.ui.popup.SnapWordTileService::class.java),
-                            "VocaBolt Çevir",
+                            "Boltfolio Çevir",
                             AndroidIcon.createWithResource(context, com.snapword.app.R.drawable.ic_stat_snapword),
                             context.mainExecutor
                         ) { result ->
                             val msg = when (result) {
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "\"VocaBolt Çevir\" bildirim paneline eklendi!"
-                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "\"VocaBolt Çevir\" zaten panelde ekli."
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "\"Boltfolio Çevir\" bildirim paneline eklendi!"
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "\"Boltfolio Çevir\" zaten panelde ekli."
                                 else -> "Bildirim panelini düzenle menüsünden elle ekleyebilirsin."
                             }
                             onShowMessage(msg)

@@ -13,7 +13,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 OSYM_DISCLAIMER = "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır."
-DEFAULT_BASE_URL = "https://github.com/btunahanagavur/vocabolt-packs/releases/latest/download"
+EDU_DISCLAIMER = "Açık sözlük verilerinden derlenmiş çalışma listesidir; resmi sınav sorusu değildir."
+DEFAULT_BASE_URL = "https://raw.githubusercontent.com/btunahanagavur/learning-words-app/main/packs-catalog"
 
 PACK_DEFS = [
     {
@@ -21,8 +22,9 @@ PACK_DEFS = [
         "csv": "yds_ortak_cekirdek.csv",
         "file": "yds_ortak_cekirdek.vocabolt",
         "name": "YDS Ortak Çekirdek",
-        "description": "YDS için başlangıç kelime ve deyim listesi (çıkmış soru değildir).",
+        "description": "YDS için sık kullanılan kelime ve deyim listesi (çıkmış soru değildir).",
         "examKey": "yds",
+        "disclaimer": OSYM_DISCLAIMER,
         "version": 1,
     },
     {
@@ -30,8 +32,9 @@ PACK_DEFS = [
         "csv": "yokdil_saglik.csv",
         "file": "yokdil_saglik.vocabolt",
         "name": "YÖKDİL Sağlık",
-        "description": "Sağlık bilimleri odaklı başlangıç terim listesi (çıkmış soru değildir).",
+        "description": "Sağlık bilimleri odaklı terim ve kelime listesi (çıkmış soru değildir).",
         "examKey": "yokdil_saglik",
+        "disclaimer": OSYM_DISCLAIMER,
         "version": 1,
     },
     {
@@ -39,8 +42,9 @@ PACK_DEFS = [
         "csv": "yokdil_fen.csv",
         "file": "yokdil_fen.vocabolt",
         "name": "YÖKDİL Fen",
-        "description": "Fen bilimleri odaklı başlangıç terim listesi (çıkmış soru değildir).",
+        "description": "Fen bilimleri odaklı terim ve kelime listesi (çıkmış soru değildir).",
         "examKey": "yokdil_fen",
+        "disclaimer": OSYM_DISCLAIMER,
         "version": 1,
     },
     {
@@ -48,8 +52,89 @@ PACK_DEFS = [
         "csv": "yokdil_sosyal.csv",
         "file": "yokdil_sosyal.vocabolt",
         "name": "YÖKDİL Sosyal",
-        "description": "Sosyal bilimler için kısa başlangıç kelime listesi (çıkmış soru değildir).",
+        "description": "Sosyal bilimler, tarih, hukuk ve ekonomi kelimeleri (çıkmış soru değildir).",
         "examKey": "yokdil_sosyal",
+        "disclaimer": OSYM_DISCLAIMER,
+        "version": 2,
+    },
+    {
+        "id": "lgs_8_ingilizce",
+        "csv": "lgs_8_ingilizce.csv",
+        "file": "lgs_8_ingilizce.vocabolt",
+        "name": "LGS 8. Sınıf İngilizce",
+        "description": "8. sınıf 10 ünite temalarını kapsayan temel LGS çalışma listesi.",
+        "examKey": "lgs",
+        "disclaimer": EDU_DISCLAIMER,
+        "version": 1,
+    },
+    {
+        "id": "ydt_yks_dil",
+        "csv": "ydt_yks_dil.csv",
+        "file": "ydt_yks_dil.vocabolt",
+        "name": "YDT / YKS-Dil Çekirdek",
+        "description": "YKS-Dil (YDT) hazırlık için yüksek frekanslı akademik ve okuma kelimeleri.",
+        "examKey": "ydt",
+        "disclaimer": OSYM_DISCLAIMER,
+        "version": 1,
+    },
+    {
+        "id": "uni_hazirlik_proficiency",
+        "csv": "uni_hazirlik_proficiency.csv",
+        "file": "uni_hazirlik_proficiency.vocabolt",
+        "name": "Üniversite Hazırlık / Proficiency",
+        "description": "B1–B2 seviye üniversite İngilizce hazırlık ve muafiyet sınavı listesi.",
+        "examKey": "proficiency",
+        "disclaimer": EDU_DISCLAIMER,
+        "version": 1,
+    },
+    {
+        "id": "toefl_ibt_academic",
+        "csv": "toefl_ibt_academic.csv",
+        "file": "toefl_ibt_academic.vocabolt",
+        "name": "TOEFL iBT Akademik",
+        "description": "Üniversite okuma/dinleme bölümlerinde öne çıkan akademik kelimeler.",
+        "examKey": "toefl",
+        "disclaimer": EDU_DISCLAIMER,
+        "version": 1,
+    },
+    {
+        "id": "ielts_academic",
+        "csv": "ielts_academic.csv",
+        "file": "ielts_academic.vocabolt",
+        "name": "IELTS Akademik (Band 6.5–8)",
+        "description": "Writing/Reading grafik, çevre, eğitim ve ekonomi odaklı yüksek skor kelimeleri.",
+        "examKey": "ielts",
+        "disclaimer": EDU_DISCLAIMER,
+        "version": 1,
+    },
+    {
+        "id": "akademik_lisansustu",
+        "csv": "akademik_lisansustu.csv",
+        "file": "akademik_lisansustu.vocabolt",
+        "name": "Lisansüstü & Akademik Okuma",
+        "description": "YDS, YÖKDİL ve ALES/lisansüstü okuma metinleri için ortak akademik çekirdek.",
+        "examKey": "akademik",
+        "disclaimer": OSYM_DISCLAIMER,
+        "version": 1,
+    },
+    {
+        "id": "gunluk_ingilizce_a2_b1",
+        "csv": "gunluk_ingilizce_a2_b1.csv",
+        "file": "gunluk_ingilizce_a2_b1.vocabolt",
+        "name": "Günlük İngilizce (A2–B1)",
+        "description": "Günlük konuşma, seyahat ve sosyal yaşam için en sık kullanılan kelimeler.",
+        "examKey": "gunluk",
+        "disclaimer": EDU_DISCLAIMER,
+        "version": 1,
+    },
+    {
+        "id": "is_teknoloji_ingilizcesi",
+        "csv": "is_teknoloji_ingilizcesi.csv",
+        "file": "is_teknoloji_ingilizcesi.vocabolt",
+        "name": "İş, Finans & Teknoloji",
+        "description": "Yazılım, girişim, finans ve kurumsal toplantılarda sık geçen terimler.",
+        "examKey": "is_teknoloji",
+        "disclaimer": EDU_DISCLAIMER,
         "version": 1,
     },
 ]
@@ -133,13 +218,14 @@ def main() -> int:
     catalog_packs: list[dict[str, object]] = []
     for pdef in PACK_DEFS:
         words = load_csv_words(packs_dir / pdef["csv"])
+        disc = pdef.get("disclaimer", OSYM_DISCLAIMER)
         payload = {
             "type": "pack",
             "version": 1,
             "name": pdef["name"],
             "srcLang": "en",
             "dstLang": "tr",
-            "disclaimer": OSYM_DISCLAIMER,
+            "disclaimer": disc,
             "words": words,
         }
         pack_bytes = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -155,7 +241,7 @@ def main() -> int:
                 "version": pdef["version"],
                 "sha256": digest,
                 "url": f"{base_url}/{pdef['file']}",
-                "disclaimer": OSYM_DISCLAIMER,
+                "disclaimer": disc,
                 "examKey": pdef["examKey"],
             }
         )

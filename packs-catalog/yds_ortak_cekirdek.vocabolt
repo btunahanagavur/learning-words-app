@@ -1,0 +1,2542 @@
+{
+  "type": "pack",
+  "version": 1,
+  "name": "YDS Ortak Çekirdek",
+  "srcLang": "en",
+  "dstLang": "tr",
+  "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+  "words": [
+    {
+      "word": "take over",
+      "meaning": "devralmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "look into",
+      "meaning": "araştırmak, incelemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "put off",
+      "meaning": "ertelemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "found",
+      "meaning": "kurmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "yet",
+      "meaning": "yine de, henüz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bring about",
+      "meaning": "neden olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "turn down",
+      "meaning": "reddetmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "turn out",
+      "meaning": "ortaya çıkmak, sonuçlanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "take part in",
+      "meaning": "katılmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deal with",
+      "meaning": "ilgilenmek, üstesinden gelmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "means",
+      "meaning": "araç, yol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "point out",
+      "meaning": "belirtmek, işaret etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cut down on",
+      "meaning": "azaltmak (tüketimi)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "evidence",
+      "meaning": "kanıt",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "unless",
+      "meaning": "-medikçe",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "come across",
+      "meaning": "rastlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lead to",
+      "meaning": "yol açmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "major",
+      "meaning": "başlıca, büyük",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "put forward",
+      "meaning": "ileri sürmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "besides",
+      "meaning": "ayrıca, -in yanı sıra",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carry out",
+      "meaning": "yürütmek, gerçekleştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "get rid of",
+      "meaning": "kurtulmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "otherwise",
+      "meaning": "aksi takdirde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "admit",
+      "meaning": "itiraf etmek, kabul etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "common",
+      "meaning": "yaygın, ortak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "although",
+      "meaning": "-e rağmen, -se de",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "due to",
+      "meaning": "-den dolayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hardly",
+      "meaning": "neredeyse hiç, güçlükle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "account for",
+      "meaning": "açıklamak, oluşturmak (oran)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "on account of",
+      "meaning": "-den dolayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "take into account",
+      "meaning": "dikkate almak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "challenge",
+      "meaning": "zorluk, meydan okumak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "suggest",
+      "meaning": "öne sürmek, önermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "issue",
+      "meaning": "sorun, konu, yayımlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "access",
+      "meaning": "erişim, erişmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "barely",
+      "meaning": "zar zor, ancak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "eventually",
+      "meaning": "sonunda",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "assume",
+      "meaning": "varsaymak, üstlenmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "give rise to",
+      "meaning": "yol açmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "grant",
+      "meaning": "vermek, bağışlamak, burs",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "in terms of",
+      "meaning": "açısından",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "available",
+      "meaning": "mevcut, ulaşılabilir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "result in",
+      "meaning": "sonuçlanmak, yol açmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "former",
+      "meaning": "önceki, ilki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fail to",
+      "meaning": "-ememek, başaramamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "claim",
+      "meaning": "iddia etmek, iddia",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "convince",
+      "meaning": "ikna etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "shift",
+      "meaning": "değişim, kaydırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "despite",
+      "meaning": "-e rağmen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "seek",
+      "meaning": "aramak, çabalamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "previously",
+      "meaning": "daha önce",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lack",
+      "meaning": "eksiklik, yoksun olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "entirely",
+      "meaning": "tamamen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intend",
+      "meaning": "niyet etmek, amaçlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "attempt",
+      "meaning": "girişim, denemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "advance",
+      "meaning": "ilerleme, ilerletmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "particularly",
+      "meaning": "özellikle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "in favour of",
+      "meaning": "-den yana",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "throughout",
+      "meaning": "boyunca, her yerinde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "influence",
+      "meaning": "etki, etkilemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "confirm",
+      "meaning": "doğrulamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trigger",
+      "meaning": "tetiklemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "identify",
+      "meaning": "saptamak, tanımlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "replace",
+      "meaning": "yerine geçmek, değiştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "on behalf of",
+      "meaning": "adına",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "benefit from",
+      "meaning": "-den yararlanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prevent",
+      "meaning": "önlemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "foster",
+      "meaning": "teşvik etmek, geliştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "merely",
+      "meaning": "sadece",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reveal",
+      "meaning": "ortaya çıkarmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "impact",
+      "meaning": "etki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "resist",
+      "meaning": "direnmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "investigate",
+      "meaning": "araştırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "instance",
+      "meaning": "örnek, durum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tend to",
+      "meaning": "eğiliminde olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "propose",
+      "meaning": "önermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "maintain",
+      "meaning": "sürdürmek, korumak, savunmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "appeal to",
+      "meaning": "hitap etmek, ilgisini çekmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "appropriate",
+      "meaning": "uygun",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "remarkable",
+      "meaning": "dikkat çekici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "currently",
+      "meaning": "şu anda",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "burden",
+      "meaning": "yük",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "abandon",
+      "meaning": "terk etmek, vazgeçmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "measure",
+      "meaning": "önlem, ölçmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "recover",
+      "meaning": "iyileşmek, geri kazanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "affect",
+      "meaning": "etkilemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "provided that",
+      "meaning": "-mesi koşuluyla",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vast",
+      "meaning": "çok geniş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "require",
+      "meaning": "gerektirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "achieve",
+      "meaning": "başarmak, elde etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "permanent",
+      "meaning": "kalıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "interfere with",
+      "meaning": "karışmak, engel olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conduct",
+      "meaning": "yürütmek, yapmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conflict",
+      "meaning": "çatışma, çelişmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "severe",
+      "meaning": "şiddetli, ağır",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vulnerable to",
+      "meaning": "-e karşı savunmasız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vital",
+      "meaning": "yaşamsal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "threaten",
+      "meaning": "tehdit etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "broad",
+      "meaning": "geniş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "determine",
+      "meaning": "belirlemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rely on",
+      "meaning": "güvenmek, bağlı olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "commitment",
+      "meaning": "bağlılık, taahhüt",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "embrace",
+      "meaning": "benimsemek, kucaklamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "debate",
+      "meaning": "tartışma, tartışmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "significant",
+      "meaning": "önemli, anlamlı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alternative",
+      "meaning": "seçenek, alternatif",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "observe",
+      "meaning": "gözlemlemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "in addition to",
+      "meaning": "-e ek olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "genuine",
+      "meaning": "gerçek, içten",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "overcome",
+      "meaning": "üstesinden gelmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prior to",
+      "meaning": "-den önce",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "behaviour",
+      "meaning": "davranış",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "consent",
+      "meaning": "onay, rıza göstermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accurate",
+      "meaning": "doğru, kesin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ensure",
+      "meaning": "sağlamak, garanti etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "collapse",
+      "meaning": "çökmek, çöküş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "in spite of",
+      "meaning": "-e rağmen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "expose to",
+      "meaning": "maruz bırakmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "encounter",
+      "meaning": "karşılaşmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accompany",
+      "meaning": "eşlik etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rarely",
+      "meaning": "nadiren",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "establish",
+      "meaning": "kurmak, saptamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ultimately",
+      "meaning": "sonunda, nihayetinde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "essential",
+      "meaning": "temel, gerekli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "precise",
+      "meaning": "kesin, tam",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "via",
+      "meaning": "yoluyla, aracılığıyla",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "withdraw",
+      "meaning": "çekilmek, geri çekmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "approximately",
+      "meaning": "yaklaşık olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "engage in",
+      "meaning": "ile uğraşmak, katılmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mutual",
+      "meaning": "karşılıklı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "factor",
+      "meaning": "etken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "eliminate",
+      "meaning": "ortadan kaldırmak, elemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "involve",
+      "meaning": "içermek, gerektirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reliable",
+      "meaning": "güvenilir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sophisticated",
+      "meaning": "gelişmiş, karmaşık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "indicate",
+      "meaning": "belirtmek, göstermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pursue",
+      "meaning": "peşinden gitmek, sürdürmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "occur",
+      "meaning": "meydana gelmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "crucial",
+      "meaning": "çok önemli, hayati",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "annual",
+      "meaning": "yıllık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fragile",
+      "meaning": "kırılgan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pose",
+      "meaning": "oluşturmak (tehdit, sorun)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "with regard to",
+      "meaning": "ile ilgili olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "initial",
+      "meaning": "ilk, başlangıçtaki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cease",
+      "meaning": "sona ermek, durdurmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "regardless of",
+      "meaning": "-e bakılmaksızın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deliberately",
+      "meaning": "kasten, bilerek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "objective",
+      "meaning": "amaç, nesnel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "restore",
+      "meaning": "onarmak, eski hâline getirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endure",
+      "meaning": "katlanmak, sürmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "possess",
+      "meaning": "sahip olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cope with",
+      "meaning": "başa çıkmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "origin",
+      "meaning": "köken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hence",
+      "meaning": "bu nedenle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inevitable",
+      "meaning": "kaçınılmaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "purchase",
+      "meaning": "satın almak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "presume",
+      "meaning": "varsaymak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "preserve",
+      "meaning": "korumak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "participate in",
+      "meaning": "katılmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "whereas",
+      "meaning": "oysa, -iken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adjust",
+      "meaning": "ayarlamak, alışmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "refer to",
+      "meaning": "-e değinmek, başvurmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "resolve",
+      "meaning": "çözmek, karar vermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "extend",
+      "meaning": "uzatmak, genişletmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accomplish",
+      "meaning": "başarmak, tamamlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adopt",
+      "meaning": "benimsemek, evlat edinmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nevertheless",
+      "meaning": "yine de",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "barrier",
+      "meaning": "engel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "notion",
+      "meaning": "kavram, fikir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "outcome",
+      "meaning": "sonuç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "extent",
+      "meaning": "ölçü, kapsam",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exhibit",
+      "meaning": "sergilemek, göstermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "define",
+      "meaning": "tanımlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "predict",
+      "meaning": "tahmin etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acknowledge",
+      "meaning": "kabul etmek, onaylamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rapid",
+      "meaning": "hızlı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "justify",
+      "meaning": "haklı göstermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "detect",
+      "meaning": "saptamak, fark etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "asset",
+      "meaning": "değerli varlık, kazanç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "expand",
+      "meaning": "genişlemek, genişletmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thorough",
+      "meaning": "ayrıntılı, tam",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sufficient",
+      "meaning": "yeterli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "demonstrate",
+      "meaning": "göstermek, kanıtlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "virtually",
+      "meaning": "neredeyse, sanal olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phenomenon",
+      "meaning": "olgu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "probe",
+      "meaning": "araştırmak, sonda",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "profound",
+      "meaning": "derin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alter",
+      "meaning": "değiştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gradually",
+      "meaning": "yavaş yavaş, giderek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "substitute",
+      "meaning": "yerine koymak, vekil",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transform",
+      "meaning": "dönüştürmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vanish",
+      "meaning": "yok olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "obtain",
+      "meaning": "elde etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "roughly",
+      "meaning": "yaklaşık olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "boost",
+      "meaning": "artırmak, güçlendirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "overall",
+      "meaning": "genel, genel olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "estimate",
+      "meaning": "tahmin etmek, tahmin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "relatively",
+      "meaning": "görece",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "numerous",
+      "meaning": "çok sayıda",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "verify",
+      "meaning": "doğrulamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "apparent",
+      "meaning": "açık, görünen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "promote",
+      "meaning": "teşvik etmek, desteklemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "valid",
+      "meaning": "geçerli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "considerable",
+      "meaning": "önemli, hatırı sayılır",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "insight",
+      "meaning": "kavrayış, içgörü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "decline",
+      "meaning": "azalmak, düşüş, reddetmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "likewise",
+      "meaning": "aynı şekilde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "devastating",
+      "meaning": "yıkıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adapt",
+      "meaning": "uyum sağlamak, uyarlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "catastrophe",
+      "meaning": "felaket",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "moreover",
+      "meaning": "üstelik, dahası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "contribute to",
+      "meaning": "katkıda bulunmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "obstacle",
+      "meaning": "engel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "arise",
+      "meaning": "ortaya çıkmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "postpone",
+      "meaning": "ertelemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "extensive",
+      "meaning": "kapsamlı, geniş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stem from",
+      "meaning": "-den kaynaklanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "increasingly",
+      "meaning": "giderek artan biçimde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "frequently",
+      "meaning": "sık sık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "invade",
+      "meaning": "istila etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "assemble",
+      "meaning": "toplamak, bir araya getirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "combine",
+      "meaning": "birleştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "advocate",
+      "meaning": "savunmak, savunucu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "consequence",
+      "meaning": "sonuç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "substantial",
+      "meaning": "önemli, büyük miktarda",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "emerge",
+      "meaning": "ortaya çıkmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exploit",
+      "meaning": "sömürmek, yararlanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "commence",
+      "meaning": "başlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "remedy",
+      "meaning": "çare",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dispose of",
+      "meaning": "elden çıkarmak, atmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "convey",
+      "meaning": "iletmek, aktarmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inclined to",
+      "meaning": "-e eğilimli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "distinct",
+      "meaning": "ayrı, belirgin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "furthermore",
+      "meaning": "ayrıca, dahası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prosperity",
+      "meaning": "refah",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "generate",
+      "meaning": "üretmek, oluşturmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "extinct",
+      "meaning": "soyu tükenmiş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exaggerate",
+      "meaning": "abartmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acquire",
+      "meaning": "edinmek, kazanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sustain",
+      "meaning": "sürdürmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "impose",
+      "meaning": "dayatmak, koymak (vergi, ceza)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "manifest",
+      "meaning": "açıkça göstermek, belli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "controversial",
+      "meaning": "tartışmalı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "initiate",
+      "meaning": "başlatmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prominent",
+      "meaning": "önde gelen, belirgin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conceal",
+      "meaning": "gizlemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "isolate",
+      "meaning": "ayırmak, yalıtmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "penetrate",
+      "meaning": "içine işlemek, girmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intervene",
+      "meaning": "müdahale etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "consume",
+      "meaning": "tüketmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "in contrast to",
+      "meaning": "-in aksine",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "distribute",
+      "meaning": "dağıtmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "surge",
+      "meaning": "ani artış",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conclude",
+      "meaning": "sonuca varmak, sonlandırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "compensate for",
+      "meaning": "telafi etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "absorb",
+      "meaning": "emmek, içine almak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "competent",
+      "meaning": "yetkin, yeterli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "unprecedented",
+      "meaning": "benzeri görülmemiş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "simultaneously",
+      "meaning": "eş zamanlı olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "withstand",
+      "meaning": "dayanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "contemporary",
+      "meaning": "çağdaş, aynı dönemde yaşayan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "interpret",
+      "meaning": "yorumlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ancestor",
+      "meaning": "ata, soy",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "evolve",
+      "meaning": "evrimleşmek, gelişmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reluctant",
+      "meaning": "isteksiz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "retain",
+      "meaning": "elinde tutmak, korumak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hypothesis",
+      "meaning": "varsayım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "allegedly",
+      "meaning": "iddiaya göre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "neglect",
+      "meaning": "ihmal etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "solely",
+      "meaning": "yalnızca",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dominate",
+      "meaning": "egemen olmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transmit",
+      "meaning": "iletmek, bulaştırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "largely",
+      "meaning": "büyük ölçüde",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prevail",
+      "meaning": "yaygın olmak, üstün gelmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "suppress",
+      "meaning": "bastırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "resemble",
+      "meaning": "benzemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "assess",
+      "meaning": "değerlendirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thrive",
+      "meaning": "gelişmek, iyi büyümek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accordingly",
+      "meaning": "buna göre, bu nedenle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "scarce",
+      "meaning": "kıt, az bulunur",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anticipate",
+      "meaning": "beklemek, önceden tahmin etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "devote",
+      "meaning": "adamak, ayırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adequate",
+      "meaning": "yeterli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "highlight",
+      "meaning": "vurgulamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "overlook",
+      "meaning": "gözden kaçırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "render",
+      "meaning": "hâle getirmek, sunmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "disclose",
+      "meaning": "açıklamak, ifşa etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "enhance",
+      "meaning": "artırmak, geliştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accommodate",
+      "meaning": "barındırmak, uyum sağlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "distinguish",
+      "meaning": "ayırt etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "perceive",
+      "meaning": "algılamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oblige",
+      "meaning": "zorunda bırakmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conceive",
+      "meaning": "tasarlamak, kavramak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "enable",
+      "meaning": "olanak sağlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plausible",
+      "meaning": "akla yatkın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "disrupt",
+      "meaning": "aksatmak, bozmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rigid",
+      "meaning": "katı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "undermine",
+      "meaning": "zayıflatmak, baltalamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "imply",
+      "meaning": "ima etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prone to",
+      "meaning": "-e yatkın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "latter",
+      "meaning": "ikincisi, sonraki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fulfil",
+      "meaning": "yerine getirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "disperse",
+      "meaning": "dağılmak, dağıtmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "implement",
+      "meaning": "uygulamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "evident",
+      "meaning": "açık, belli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "in accordance with",
+      "meaning": "-e uygun olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "undergo",
+      "meaning": "geçirmek, uğramak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "beneficial",
+      "meaning": "yararlı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "evaluate",
+      "meaning": "değerlendirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accelerate",
+      "meaning": "hızlandırmak, hızlanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "indigenous",
+      "meaning": "yerli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ample",
+      "meaning": "bol, yeterli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endanger",
+      "meaning": "tehlikeye atmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reconcile",
+      "meaning": "uzlaştırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diverse",
+      "meaning": "çeşitli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "namely",
+      "meaning": "yani, şöyle ki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thereby",
+      "meaning": "böylece",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "insufficient",
+      "meaning": "yetersiz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stimulate",
+      "meaning": "uyarmak, canlandırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inadequate",
+      "meaning": "yetersiz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "widespread",
+      "meaning": "yaygın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "contradict",
+      "meaning": "çelişmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "comprehensive",
+      "meaning": "kapsamlı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "induce",
+      "meaning": "neden olmak, ikna etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "concede",
+      "meaning": "kabul etmek (istemeden)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hazardous",
+      "meaning": "tehlikeli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "undertake",
+      "meaning": "üstlenmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "attain",
+      "meaning": "ulaşmak, elde etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "explicit",
+      "meaning": "açık, net",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exclude",
+      "meaning": "hariç tutmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "owing to",
+      "meaning": "-den dolayı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "persist",
+      "meaning": "sürmek, ısrar etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "compel",
+      "meaning": "zorlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adjacent",
+      "meaning": "bitişik, komşu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "indispensable",
+      "meaning": "vazgeçilmez",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "likelihood",
+      "meaning": "olasılık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "abundant",
+      "meaning": "bol, çok",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cultivate",
+      "meaning": "yetiştirmek, geliştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "modify",
+      "meaning": "değiştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exceed",
+      "meaning": "aşmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vary",
+      "meaning": "değişmek, çeşitlilik göstermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "subsequent",
+      "meaning": "sonraki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prompt",
+      "meaning": "harekete geçirmek, hızlı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "susceptible to",
+      "meaning": "-e duyarlı, yatkın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "discard",
+      "meaning": "atmak, elden çıkarmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reinforce",
+      "meaning": "güçlendirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "readily",
+      "meaning": "kolayca, seve seve",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "confine",
+      "meaning": "sınırlamak, hapsetmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "eradicate",
+      "meaning": "kökünü kazımak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sustainable",
+      "meaning": "sürdürülebilir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "supplement",
+      "meaning": "takviye, eklemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "consequently",
+      "meaning": "sonuç olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "emphasize",
+      "meaning": "vurgulamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prolong",
+      "meaning": "uzatmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "abrupt",
+      "meaning": "ani, beklenmedik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "facilitate",
+      "meaning": "kolaylaştırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "analyse",
+      "meaning": "çözümlemek, incelemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ambiguous",
+      "meaning": "belirsiz, iki anlamlı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deficiency",
+      "meaning": "eksiklik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inherent",
+      "meaning": "doğasında olan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "attribute to",
+      "meaning": "-e bağlamak, atfetmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hinder",
+      "meaning": "engellemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "albeit",
+      "meaning": "her ne kadar, -e rağmen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "surpass",
+      "meaning": "aşmak, geçmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adverse",
+      "meaning": "olumsuz, ters",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diminish",
+      "meaning": "azalmak, azaltmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "complement",
+      "meaning": "tamamlamak, tamamlayıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inhabit",
+      "meaning": "yaşamak (bir yerde)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "conform to",
+      "meaning": "uymak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "constitute",
+      "meaning": "oluşturmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "illustrate",
+      "meaning": "örneklemek, açıklamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "integrate",
+      "meaning": "bütünleştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "abolish",
+      "meaning": "kaldırmak (yasa, uygulama)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "utilize",
+      "meaning": "kullanmak, yararlanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "accumulate",
+      "meaning": "birikmek, biriktirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adhere to",
+      "meaning": "bağlı kalmak, uymak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "feasible",
+      "meaning": "uygulanabilir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alleviate",
+      "meaning": "hafifletmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endeavour",
+      "meaning": "çaba, çabalamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cite",
+      "meaning": "alıntılamak, örnek göstermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "contaminate",
+      "meaning": "kirletmek, bulaştırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "notable",
+      "meaning": "dikkate değer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "consist of",
+      "meaning": "-den oluşmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "coincide with",
+      "meaning": "aynı zamana denk gelmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "whereby",
+      "meaning": "ki onun aracılığıyla",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "restrict",
+      "meaning": "kısıtlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deduce",
+      "meaning": "sonuç çıkarmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "discrepancy",
+      "meaning": "tutarsızlık, fark",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "durable",
+      "meaning": "dayanıklı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prohibit",
+      "meaning": "yasaklamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deteriorate",
+      "meaning": "kötüleşmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "entail",
+      "meaning": "gerektirmek, içermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "derive from",
+      "meaning": "-den türemek, elde etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "compile",
+      "meaning": "derlemek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "infer",
+      "meaning": "sonuç çıkarmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tentative",
+      "meaning": "kesin olmayan, geçici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aggravate",
+      "meaning": "kötüleştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "allocate",
+      "meaning": "tahsis etmek, ayırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "as a result of",
+      "meaning": "-in sonucu olarak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "as long as",
+      "meaning": "-diği sürece",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "come up with",
+      "meaning": "bulmak, ortaya atmak (fikir)",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "comprise",
+      "meaning": "içermek, -den oluşmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "constrain",
+      "meaning": "kısıtlamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deplete",
+      "meaning": "tüketmek, azaltmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "detrimental",
+      "meaning": "zararlı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "do away with",
+      "meaning": "ortadan kaldırmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "drawback",
+      "meaning": "sakınca, dezavantaj",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "envisage",
+      "meaning": "öngörmek, hayal etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exacerbate",
+      "meaning": "daha da kötüleştirmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fluctuate",
+      "meaning": "dalgalanmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "give up",
+      "meaning": "vazgeçmek, bırakmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "impair",
+      "meaning": "zayıflatmak, zarar vermek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inhibit",
+      "meaning": "engellemek, baskılamak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "make up for",
+      "meaning": "telafi etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "negligible",
+      "meaning": "önemsiz, göz ardı edilebilir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "notwithstanding",
+      "meaning": "-e rağmen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "outweigh",
+      "meaning": "daha ağır basmak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "precede",
+      "meaning": "önce gelmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "predominantly",
+      "meaning": "çoğunlukla",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prevalent",
+      "meaning": "yaygın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "so as to",
+      "meaning": "-mek için",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wide-ranging",
+      "meaning": "geniş kapsamlı",
+      "example": "",
+      "exampleMeaning": ""
+    }
+  ]
+}

@@ -1,0 +1,3382 @@
+{
+  "type": "pack",
+  "version": 1,
+  "name": "YÖKDİL Sağlık",
+  "srcLang": "en",
+  "dstLang": "tr",
+  "disclaimer": "Bu paket ÖSYM tarafından hazırlanmamış veya onaylanmamıştır.",
+  "words": [
+    {
+      "word": "heart attack",
+      "meaning": "kalp krizi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "blood test",
+      "meaning": "kan testi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "blood cell",
+      "meaning": "kan hücresi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cell",
+      "meaning": "hücre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "daughter cell",
+      "meaning": "yavru hücre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "red blood cell",
+      "meaning": "alyuvar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "white blood cell",
+      "meaning": "akyuvar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cell wall",
+      "meaning": "hücre duvarı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "patient",
+      "meaning": "hasta",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nervous system",
+      "meaning": "sinir sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "blood pressure",
+      "meaning": "kan basıncı, tansiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "medical history",
+      "meaning": "tıbbi özgeçmiş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "emergency room",
+      "meaning": "acil servis",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nurse",
+      "meaning": "hemşire",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "surgery",
+      "meaning": "ameliyat, cerrahi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "community",
+      "meaning": "komünite, topluluk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stomach",
+      "meaning": "mide",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cell theory",
+      "meaning": "hücre teorisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "base pair",
+      "meaning": "baz çifti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "wound",
+      "meaning": "yara",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "disease",
+      "meaning": "hastalık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "side effect",
+      "meaning": "yan etki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "central nervous system",
+      "meaning": "merkezi sinir sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bleeding",
+      "meaning": "kanama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "treatment",
+      "meaning": "tedavi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cast",
+      "meaning": "alçı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "egg cell",
+      "meaning": "yumurta hücresi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ambulance",
+      "meaning": "ambulans",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "kingdom",
+      "meaning": "âlem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "food chain",
+      "meaning": "besin zinciri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heart failure",
+      "meaning": "kalp yetmezliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "species",
+      "meaning": "tür",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fever",
+      "meaning": "ateş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "joint",
+      "meaning": "eklem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "physical therapy",
+      "meaning": "fizik tedavi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "therapy",
+      "meaning": "terapi, tedavi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cell division",
+      "meaning": "hücre bölünmesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nerve",
+      "meaning": "sinir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nerve cell",
+      "meaning": "sinir hücresi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "host",
+      "meaning": "konak, konakçı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pulse",
+      "meaning": "nabız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "producer",
+      "meaning": "üretici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gene",
+      "meaning": "gen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gene flow",
+      "meaning": "gen akışı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gene pool",
+      "meaning": "gen havuzu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "population",
+      "meaning": "popülasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "liver",
+      "meaning": "karaciğer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "surgeon",
+      "meaning": "cerrah",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "active site",
+      "meaning": "aktif bölge",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "active transport",
+      "meaning": "aktif taşıma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "first aid",
+      "meaning": "ilk yardım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "smooth muscle",
+      "meaning": "düz kas",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stroke",
+      "meaning": "inme, felç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gene expression",
+      "meaning": "gen ifadesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "injury",
+      "meaning": "yaralanma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "medication",
+      "meaning": "ilaç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "food web",
+      "meaning": "besin ağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "crossing over",
+      "meaning": "parça değişimi, krossing over",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "immunity",
+      "meaning": "bağışıklık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "root hair",
+      "meaning": "emici tüy",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sore throat",
+      "meaning": "boğaz ağrısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "muscle tissue",
+      "meaning": "kas dokusu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tissue",
+      "meaning": "doku",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "blood vessel",
+      "meaning": "kan damarı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "coma",
+      "meaning": "koma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "operating room",
+      "meaning": "ameliyathane",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "scar",
+      "meaning": "yara izi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nuclear envelope",
+      "meaning": "çekirdek zarı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "infection",
+      "meaning": "enfeksiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "recovery",
+      "meaning": "iyileşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cell cycle",
+      "meaning": "hücre döngüsü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prey",
+      "meaning": "av",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "organ",
+      "meaning": "organ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "genetic code",
+      "meaning": "genetik kod",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "genetic engineering",
+      "meaning": "genetik mühendisliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "kidney",
+      "meaning": "böbrek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dentist",
+      "meaning": "diş hekimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "psychiatrist",
+      "meaning": "psikiyatrist",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cough",
+      "meaning": "öksürük",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pregnancy",
+      "meaning": "gebelik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sperm",
+      "meaning": "sperm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carbon cycle",
+      "meaning": "karbon döngüsü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "evolution",
+      "meaning": "evrim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "translation",
+      "meaning": "çeviri, translasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rash",
+      "meaning": "döküntü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prescription",
+      "meaning": "reçete",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "iris",
+      "meaning": "iris",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tumor",
+      "meaning": "tümör",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transplant",
+      "meaning": "organ nakli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "syndrome",
+      "meaning": "sendrom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "urine",
+      "meaning": "idrar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "terminal illness",
+      "meaning": "ölümcül hastalık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "natural selection",
+      "meaning": "doğal seçilim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inheritance",
+      "meaning": "kalıtım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "genetic drift",
+      "meaning": "genetik sürüklenme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "injection",
+      "meaning": "iğne, enjeksiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carrier",
+      "meaning": "taşıyıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fatty acid",
+      "meaning": "yağ asidi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "immune system",
+      "meaning": "bağışıklık sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "protein",
+      "meaning": "protein",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "womb",
+      "meaning": "rahim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bone fracture",
+      "meaning": "kemik kırığı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "antidote",
+      "meaning": "panzehir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "biology",
+      "meaning": "biyoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "discharge",
+      "meaning": "taburcu etmek, akıntı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diagnosis",
+      "meaning": "teşhis, tanı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stitch",
+      "meaning": "dikiş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "artery",
+      "meaning": "atardamar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "predator",
+      "meaning": "avcı, yırtıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "admission",
+      "meaning": "yatış",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "valve",
+      "meaning": "kapakçık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "seizure",
+      "meaning": "nöbet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "concussion",
+      "meaning": "beyin sarsıntısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pupil",
+      "meaning": "göz bebeği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cardiac arrest",
+      "meaning": "kalp durması",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cardiac muscle",
+      "meaning": "kalp kası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "brain stem",
+      "meaning": "beyin sapı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stem cell",
+      "meaning": "kök hücre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vaccine",
+      "meaning": "aşı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "contagious",
+      "meaning": "bulaşıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "clone",
+      "meaning": "klon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "swelling",
+      "meaning": "şişlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "asthma",
+      "meaning": "astım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pneumonia",
+      "meaning": "zatürre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "spinal cord",
+      "meaning": "omurilik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "quarantine",
+      "meaning": "karantina",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "clinical trial",
+      "meaning": "klinik araştırma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diabetes",
+      "meaning": "diyabet, şeker hastalığı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vein",
+      "meaning": "toplardamar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "overdose",
+      "meaning": "aşırı doz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vomiting",
+      "meaning": "kusma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "semen",
+      "meaning": "meni",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "epidemic",
+      "meaning": "salgın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bandage",
+      "meaning": "sargı bezi, bandaj",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anatomy",
+      "meaning": "anatomi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fossil",
+      "meaning": "fosil",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "abdomen",
+      "meaning": "karın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chronic",
+      "meaning": "kronik, süreğen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bruise",
+      "meaning": "çürük, morluk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "acute",
+      "meaning": "akut, ani gelişen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bladder",
+      "meaning": "mesane, idrar kesesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plaster",
+      "meaning": "yara bandı, alçı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "extinction",
+      "meaning": "soy tükenmesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vitamin",
+      "meaning": "vitamin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "parasite",
+      "meaning": "parazit, asalak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bone marrow",
+      "meaning": "kemik iliği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intensive care unit",
+      "meaning": "yoğun bakım ünitesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dominant",
+      "meaning": "baskın, dominant",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hypothesis",
+      "meaning": "hipotez",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ultrasound",
+      "meaning": "ultrason",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "saliva",
+      "meaning": "tükürük",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "syringe",
+      "meaning": "şırınga",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "consumer",
+      "meaning": "tüketici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "primary consumer",
+      "meaning": "birincil tüketici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diarrhea",
+      "meaning": "ishal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "habitat",
+      "meaning": "habitat, yaşam alanı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "organism",
+      "meaning": "organizma, canlı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "allergy",
+      "meaning": "alerji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fungus",
+      "meaning": "mantar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "greenhouse effect",
+      "meaning": "sera etkisi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "microscope",
+      "meaning": "mikroskop",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nitrogen cycle",
+      "meaning": "azot döngüsü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sterile",
+      "meaning": "steril",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nausea",
+      "meaning": "mide bulantısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "spleen",
+      "meaning": "dalak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "insulin",
+      "meaning": "insülin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "paralysis",
+      "meaning": "felç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "uterus",
+      "meaning": "rahim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "blood clot",
+      "meaning": "kan pıhtısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "appendix",
+      "meaning": "apandis",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "respiratory system",
+      "meaning": "solunum sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gill",
+      "meaning": "solungaç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pollen",
+      "meaning": "polen, çiçek tozu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mutation",
+      "meaning": "mutasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "paramedic",
+      "meaning": "paramedik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "biopsy",
+      "meaning": "biyopsi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "passive transport",
+      "meaning": "pasif taşıma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "rehabilitation",
+      "meaning": "rehabilitasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "incision",
+      "meaning": "kesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "growth hormone",
+      "meaning": "büyüme hormonu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hormone",
+      "meaning": "hormon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fetus",
+      "meaning": "fetüs",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reflex",
+      "meaning": "refleks",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "symptom",
+      "meaning": "belirti, semptom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hallucination",
+      "meaning": "halüsinasyon, sanrı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ulcer",
+      "meaning": "ülser",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "arthritis",
+      "meaning": "eklem iltihabı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "insomnia",
+      "meaning": "uykusuzluk",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "testosterone",
+      "meaning": "testosteron",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "genetics",
+      "meaning": "genetik, kalıtım bilimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anesthesia",
+      "meaning": "anestezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "leukemia",
+      "meaning": "lösemi, kan kanseri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dosage",
+      "meaning": "doz, dozaj",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "smallpox",
+      "meaning": "çiçek hastalığı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "migraine",
+      "meaning": "migren",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pharmacist",
+      "meaning": "eczacı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "algae",
+      "meaning": "algler, su yosunları",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "toxin",
+      "meaning": "toksin, zehir",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thermometer",
+      "meaning": "termometre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "blood transfusion",
+      "meaning": "kan nakli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reptile",
+      "meaning": "sürüngen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hereditary",
+      "meaning": "kalıtsal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "checkup",
+      "meaning": "sağlık kontrolü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trait",
+      "meaning": "özellik, karakter",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chemotherapy",
+      "meaning": "kemoterapi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mammal",
+      "meaning": "memeli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "measles",
+      "meaning": "kızamık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "benign",
+      "meaning": "iyi huylu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pulmonary artery",
+      "meaning": "akciğer atardamarı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reproduction",
+      "meaning": "üreme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sexual reproduction",
+      "meaning": "eşeyli üreme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "digestive system",
+      "meaning": "sindirim sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tuberculosis",
+      "meaning": "verem, tüberküloz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adaptation",
+      "meaning": "adaptasyon, uyum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "relapse",
+      "meaning": "nüks",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aorta",
+      "meaning": "aort",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "malignant",
+      "meaning": "kötü huylu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hernia",
+      "meaning": "fıtık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "yeast",
+      "meaning": "maya",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hepatitis",
+      "meaning": "hepatit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prognosis",
+      "meaning": "prognoz, hastalığın gidişi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "embryo",
+      "meaning": "embriyo",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "metabolism",
+      "meaning": "metabolizma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "selective breeding",
+      "meaning": "yapay seçilim, seçici yetiştirme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ecosystem",
+      "meaning": "ekosistem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "genome",
+      "meaning": "genom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pediatrician",
+      "meaning": "çocuk doktoru",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gland",
+      "meaning": "salgı bezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dizziness",
+      "meaning": "baş dönmesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "radiology",
+      "meaning": "radyoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diaphragm",
+      "meaning": "diyafram",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "epilepsy",
+      "meaning": "epilepsi, sara",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intestine",
+      "meaning": "bağırsak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "large intestine",
+      "meaning": "kalın bağırsak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "small intestine",
+      "meaning": "ince bağırsak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "inflammation",
+      "meaning": "iltihap, yangı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "niche",
+      "meaning": "niş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "glucose",
+      "meaning": "glikoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "reproductive system",
+      "meaning": "üreme sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vascular bundle",
+      "meaning": "iletim demeti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vascular tissue",
+      "meaning": "iletim dokusu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "obesity",
+      "meaning": "obezite",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cell membrane",
+      "meaning": "hücre zarı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "membrane",
+      "meaning": "zar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plasma membrane",
+      "meaning": "hücre zarı, plazma zarı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diagnose",
+      "meaning": "teşhis etmek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "digestion",
+      "meaning": "sindirim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "physiology",
+      "meaning": "fizyoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "enzyme",
+      "meaning": "enzim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bile",
+      "meaning": "safra",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sprain",
+      "meaning": "burkulma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heartburn",
+      "meaning": "mide yanması",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pancreas",
+      "meaning": "pankreas",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dehydration",
+      "meaning": "su kaybı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cellular respiration",
+      "meaning": "hücresel solunum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "respiration",
+      "meaning": "solunum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "starch",
+      "meaning": "nişasta",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "placenta",
+      "meaning": "plasenta",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "neurologist",
+      "meaning": "nörolog",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "antibiotic",
+      "meaning": "antibiyotik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "budding",
+      "meaning": "tomurcuklanma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nitrogen fixation",
+      "meaning": "azot bağlama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mucus",
+      "meaning": "mukus",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "metamorphosis",
+      "meaning": "başkalaşım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cardiologist",
+      "meaning": "kardiyolog",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thyroid gland",
+      "meaning": "tiroit bezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "petal",
+      "meaning": "taç yaprak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stimulus",
+      "meaning": "uyarı, uyaran",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "primate",
+      "meaning": "primat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anemia",
+      "meaning": "kansızlık, anemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stethoscope",
+      "meaning": "stetoskop",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cartilage",
+      "meaning": "kıkırdak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "double helix",
+      "meaning": "çift sarmal",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amputation",
+      "meaning": "ampütasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stigma",
+      "meaning": "tepecik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "edema",
+      "meaning": "ödem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "yolk",
+      "meaning": "yumurta sarısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trachea",
+      "meaning": "soluk borusu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "peripheral nervous system",
+      "meaning": "çevresel sinir sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "botany",
+      "meaning": "botanik, bitki bilimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "retina",
+      "meaning": "retina, ağ tabaka",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chromosome",
+      "meaning": "kromozom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sex chromosome",
+      "meaning": "eşey kromozomu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "arrhythmia",
+      "meaning": "ritim bozukluğu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amino acid",
+      "meaning": "amino asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "influenza",
+      "meaning": "grip",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "general practitioner",
+      "meaning": "pratisyen hekim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "painkiller",
+      "meaning": "ağrı kesici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pathogen",
+      "meaning": "patojen, hastalık etkeni",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "larynx",
+      "meaning": "gırtlak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pigment",
+      "meaning": "pigment",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ecology",
+      "meaning": "ekoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "tendon",
+      "meaning": "kiriş, tendon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "abscess",
+      "meaning": "apse",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "esophagus",
+      "meaning": "yemek borusu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vaccination",
+      "meaning": "aşılama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oncology",
+      "meaning": "onkoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "larva",
+      "meaning": "larva",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lymph",
+      "meaning": "lenf",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lymph node",
+      "meaning": "lenf düğümü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ventricle",
+      "meaning": "karıncık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cervix",
+      "meaning": "rahim ağzı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "malnutrition",
+      "meaning": "yetersiz beslenme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lesion",
+      "meaning": "lezyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "skeletal muscle",
+      "meaning": "iskelet kası",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "skeletal system",
+      "meaning": "iskelet sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gallbladder",
+      "meaning": "safra kesesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anesthesiologist",
+      "meaning": "anestezi uzmanı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cardiology",
+      "meaning": "kardiyoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cataract",
+      "meaning": "katarakt",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "contraindication",
+      "meaning": "kullanılmaması gereken durum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dermatology",
+      "meaning": "dermatoloji, cildiye",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "epidemiology",
+      "meaning": "epidemiyoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "geriatrics",
+      "meaning": "geriatri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hypertension",
+      "meaning": "yüksek tansiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hypotension",
+      "meaning": "düşük tansiyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "immunization",
+      "meaning": "bağışıklama, aşılama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "intravenous",
+      "meaning": "damar içi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "jaundice",
+      "meaning": "sarılık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "metastasis",
+      "meaning": "metastaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "neurology",
+      "meaning": "nöroloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "outpatient",
+      "meaning": "ayakta tedavi gören hasta",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pandemic",
+      "meaning": "pandemi, küresel salgın",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pediatrics",
+      "meaning": "pediatri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pharmacology",
+      "meaning": "farmakoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prosthesis",
+      "meaning": "protez",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "X-ray",
+      "meaning": "röntgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "abiotic",
+      "meaning": "cansız, abiyotik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "absorption",
+      "meaning": "emilim, soğurma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adenine",
+      "meaning": "adenin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adipose tissue",
+      "meaning": "yağ dokusu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "adrenal gland",
+      "meaning": "böbreküstü bezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aerobic",
+      "meaning": "oksijenli, aerobik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "aerobic respiration",
+      "meaning": "oksijenli solunum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "allele",
+      "meaning": "alel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "alveolus",
+      "meaning": "alveol, hava keseciği",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amniotic fluid",
+      "meaning": "amniyon sıvısı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amoeba",
+      "meaning": "amip",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amphibian",
+      "meaning": "iki yaşamlı, amfibi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "amylase",
+      "meaning": "amilaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anaerobic",
+      "meaning": "oksijensiz, anaerobik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anaerobic respiration",
+      "meaning": "oksijensiz solunum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "angiosperm",
+      "meaning": "kapalı tohumlu bitki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "annelid",
+      "meaning": "halkalı solucan",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anther",
+      "meaning": "başçık, anter",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "antibody",
+      "meaning": "antikor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "anticodon",
+      "meaning": "antikodon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "antigen",
+      "meaning": "antijen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "archaea",
+      "meaning": "arkeler",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "arthropod",
+      "meaning": "eklembacaklı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "asexual reproduction",
+      "meaning": "eşeysiz üreme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "atrium",
+      "meaning": "kulakçık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "autosome",
+      "meaning": "otozom, vücut kromozomu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "autotroph",
+      "meaning": "ototrof, üretici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "axon",
+      "meaning": "akson",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bacterium",
+      "meaning": "bakteri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bacteriophage",
+      "meaning": "bakteriyofaj",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "binary fission",
+      "meaning": "ikiye bölünme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "biodiversity",
+      "meaning": "biyoçeşitlilik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "biomass",
+      "meaning": "biyokütle",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "biome",
+      "meaning": "biyom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "biosphere",
+      "meaning": "biyosfer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "biotechnology",
+      "meaning": "biyoteknoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "biotic",
+      "meaning": "canlı, biyotik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "bronchus",
+      "meaning": "bronş",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "capillary",
+      "meaning": "kılcal damar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carbohydrate",
+      "meaning": "karbonhidrat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "carnivore",
+      "meaning": "etçil, etobur",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cellulose",
+      "meaning": "selüloz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "centriole",
+      "meaning": "sentriyol",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "centromere",
+      "meaning": "sentromer",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cerebellum",
+      "meaning": "beyincik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cerebrum",
+      "meaning": "beyin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chitin",
+      "meaning": "kitin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chlorophyll",
+      "meaning": "klorofil",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chloroplast",
+      "meaning": "kloroplast",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chordate",
+      "meaning": "kordalı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chromatid",
+      "meaning": "kromatit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "chromatin",
+      "meaning": "kromatin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cilium",
+      "meaning": "sil, kirpik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "circulatory system",
+      "meaning": "dolaşım sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "codominance",
+      "meaning": "eş baskınlık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "codon",
+      "meaning": "kodon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "coenzyme",
+      "meaning": "koenzim",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "commensalism",
+      "meaning": "kommensalizm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "connective tissue",
+      "meaning": "bağ dokusu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cornea",
+      "meaning": "kornea",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cuticle",
+      "meaning": "kütikula",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cytokinesis",
+      "meaning": "sitoplazma bölünmesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cytoplasm",
+      "meaning": "sitoplazma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cytosine",
+      "meaning": "sitozin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "cytoskeleton",
+      "meaning": "hücre iskeleti",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "decomposer",
+      "meaning": "ayrıştırıcı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deforestation",
+      "meaning": "ormansızlaşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "denaturation",
+      "meaning": "denatürasyon, yapının bozulması",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dendrite",
+      "meaning": "dendrit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "deoxyribose",
+      "meaning": "deoksiriboz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "dermis",
+      "meaning": "alt deri, dermis",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diffusion",
+      "meaning": "difüzyon, yayılma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "diploid",
+      "meaning": "diploit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "disaccharide",
+      "meaning": "disakkarit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ectoderm",
+      "meaning": "ektoderm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "embryology",
+      "meaning": "embriyoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endocrine gland",
+      "meaning": "iç salgı bezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endocrine system",
+      "meaning": "endokrin sistem",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endocytosis",
+      "meaning": "endositoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endoderm",
+      "meaning": "endoderm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endoplasmic reticulum",
+      "meaning": "endoplazmik retikulum",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endoskeleton",
+      "meaning": "iç iskelet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "endosperm",
+      "meaning": "besi doku, endosperm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "epidermis",
+      "meaning": "üst deri, epidermis",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "epithelial tissue",
+      "meaning": "epitel doku",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "erythrocyte",
+      "meaning": "alyuvar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "eukaryote",
+      "meaning": "ökaryot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "eukaryotic",
+      "meaning": "ökaryotik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "excretion",
+      "meaning": "boşaltım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "excretory system",
+      "meaning": "boşaltım sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exocytosis",
+      "meaning": "ekzositoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "exoskeleton",
+      "meaning": "dış iskelet",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "facilitated diffusion",
+      "meaning": "kolaylaştırılmış difüzyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fermentation",
+      "meaning": "fermantasyon, mayalanma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "fertilization",
+      "meaning": "döllenme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "filament",
+      "meaning": "filament, ipçik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "flagellum",
+      "meaning": "kamçı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gamete",
+      "meaning": "gamet, eşey hücresi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "genotype",
+      "meaning": "genotip",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "genus",
+      "meaning": "cins",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "germination",
+      "meaning": "çimlenme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "glucagon",
+      "meaning": "glukagon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "glycogen",
+      "meaning": "glikojen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "glycolysis",
+      "meaning": "glikoliz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "Golgi apparatus",
+      "meaning": "Golgi aygıtı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "guanine",
+      "meaning": "guanin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "gymnosperm",
+      "meaning": "açık tohumlu bitki",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "haploid",
+      "meaning": "haploit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hemoglobin",
+      "meaning": "hemoglobin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "herbivore",
+      "meaning": "otçul, otobur",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heredity",
+      "meaning": "kalıtım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heterotroph",
+      "meaning": "heterotrof, tüketici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "heterozygous",
+      "meaning": "heterozigot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "homeostasis",
+      "meaning": "homeostazi, iç denge",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "homozygous",
+      "meaning": "homozigot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "hypothalamus",
+      "meaning": "hipotalamus",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "integumentary system",
+      "meaning": "örtü sistemi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "interphase",
+      "meaning": "interfaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "invertebrate",
+      "meaning": "omurgasız",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "karyotype",
+      "meaning": "karyotip",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "keratin",
+      "meaning": "keratin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "Krebs cycle",
+      "meaning": "Krebs döngüsü",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lactic acid",
+      "meaning": "laktik asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "leukocyte",
+      "meaning": "akyuvar",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lichen",
+      "meaning": "liken",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ligament",
+      "meaning": "bağ, ligament",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lipase",
+      "meaning": "lipaz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lipid",
+      "meaning": "lipit, yağ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lymphocyte",
+      "meaning": "lenfosit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "lysosome",
+      "meaning": "lizozom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "macromolecule",
+      "meaning": "makromolekül",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "macrophage",
+      "meaning": "makrofaj",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "medulla",
+      "meaning": "medulla, öz bölge",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "meiosis",
+      "meaning": "mayoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "melanin",
+      "meaning": "melanin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "meristem",
+      "meaning": "meristem, bölünür doku",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mesoderm",
+      "meaning": "mezoderm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "messenger RNA",
+      "meaning": "mesajcı RNA",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "microbe",
+      "meaning": "mikrop",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "microbiology",
+      "meaning": "mikrobiyoloji",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "microorganism",
+      "meaning": "mikroorganizma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mitochondrion",
+      "meaning": "mitokondri",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mitosis",
+      "meaning": "mitoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mollusk",
+      "meaning": "yumuşakça",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "monosaccharide",
+      "meaning": "monosakkarit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "motor neuron",
+      "meaning": "motor nöron",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "mutualism",
+      "meaning": "mutualizm",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "myelin sheath",
+      "meaning": "miyelin kılıf",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nephron",
+      "meaning": "nefron",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "neuron",
+      "meaning": "nöron, sinir hücresi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "neurotransmitter",
+      "meaning": "nörotransmitter, sinir iletici",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nucleic acid",
+      "meaning": "nükleik asit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nucleolus",
+      "meaning": "çekirdekçik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nucleotide",
+      "meaning": "nükleotit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "nutrient",
+      "meaning": "besin maddesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "omnivore",
+      "meaning": "hepçil",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "organelle",
+      "meaning": "organel",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "osmosis",
+      "meaning": "ozmoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ovary",
+      "meaning": "yumurtalık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "oviduct",
+      "meaning": "yumurta kanalı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ovulation",
+      "meaning": "yumurtlama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ovule",
+      "meaning": "tohum taslağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ovum",
+      "meaning": "yumurta hücresi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "parasitism",
+      "meaning": "parazitlik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pepsin",
+      "meaning": "pepsin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "peptide bond",
+      "meaning": "peptit bağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phagocytosis",
+      "meaning": "fagositoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pharynx",
+      "meaning": "yutak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phenotype",
+      "meaning": "fenotip",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phloem",
+      "meaning": "floem, soymuk boruları",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phospholipid",
+      "meaning": "fosfolipit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "photosynthesis",
+      "meaning": "fotosentez",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "phylum",
+      "meaning": "şube",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pinocytosis",
+      "meaning": "pinositoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pistil",
+      "meaning": "dişi organ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pituitary gland",
+      "meaning": "hipofiz bezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plasmid",
+      "meaning": "plazmit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "plasmolysis",
+      "meaning": "plazmoliz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "platelet",
+      "meaning": "trombosit, kan pulcuğu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pollination",
+      "meaning": "tozlaşma",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polypeptide",
+      "meaning": "polipeptit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "polysaccharide",
+      "meaning": "polisakkarit",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "predation",
+      "meaning": "avlanma, avcılık",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prokaryote",
+      "meaning": "prokaryot",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "prokaryotic",
+      "meaning": "prokaryotik",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "protein synthesis",
+      "meaning": "protein sentezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "protist",
+      "meaning": "protist",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "protozoan",
+      "meaning": "protozoa, tek hücreli hayvansı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "pseudopod",
+      "meaning": "yalancı ayak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "Punnett square",
+      "meaning": "Punnett karesi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "receptor",
+      "meaning": "reseptör, almaç",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "recessive",
+      "meaning": "çekinik, resesif",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "recombinant DNA",
+      "meaning": "rekombinant DNA",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "replication",
+      "meaning": "eşlenme, replikasyon",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ribose",
+      "meaning": "riboz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ribosome",
+      "meaning": "ribozom",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ribosomal RNA",
+      "meaning": "ribozomal RNA",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "salivary gland",
+      "meaning": "tükürük bezi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "secretion",
+      "meaning": "salgı, salgılama",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "seedling",
+      "meaning": "fide",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "semipermeable",
+      "meaning": "yarı geçirgen",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sensory neuron",
+      "meaning": "duyu nöronu",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sepal",
+      "meaning": "çanak yaprak",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "somatic cell",
+      "meaning": "vücut hücresi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "speciation",
+      "meaning": "türleşme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "spore",
+      "meaning": "spor",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stamen",
+      "meaning": "erkek organ",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "stoma",
+      "meaning": "stoma, gözenek",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "substrate",
+      "meaning": "substrat",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "sucrose",
+      "meaning": "sükroz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "symbiosis",
+      "meaning": "ortak yaşam, simbiyoz",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "synapse",
+      "meaning": "sinaps",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "taxonomy",
+      "meaning": "taksonomi, sınıflandırma bilimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "testis",
+      "meaning": "testis",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thorax",
+      "meaning": "göğüs",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "thymine",
+      "meaning": "timin",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transcription",
+      "meaning": "transkripsiyon, yazılım",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transfer RNA",
+      "meaning": "taşıyıcı RNA",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "transpiration",
+      "meaning": "terleme",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "trophic level",
+      "meaning": "beslenme basamağı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "turgor pressure",
+      "meaning": "turgor basıncı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "unicellular",
+      "meaning": "tek hücreli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "multicellular",
+      "meaning": "çok hücreli",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "uracil",
+      "meaning": "urasil",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "urea",
+      "meaning": "üre",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "ureter",
+      "meaning": "idrar kanalı, üreter",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "urethra",
+      "meaning": "idrar yolu, üretra",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vacuole",
+      "meaning": "koful",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vertebra",
+      "meaning": "omur",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vertebrate",
+      "meaning": "omurgalı",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "vesicle",
+      "meaning": "kesecik, vezikül",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "villus",
+      "meaning": "villus",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "xylem",
+      "meaning": "ksilem, odun boruları",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "zoology",
+      "meaning": "zooloji, hayvan bilimi",
+      "example": "",
+      "exampleMeaning": ""
+    },
+    {
+      "word": "zygote",
+      "meaning": "zigot",
+      "example": "",
+      "exampleMeaning": ""
+    }
+  ]
+}

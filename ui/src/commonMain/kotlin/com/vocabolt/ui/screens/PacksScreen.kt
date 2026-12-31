@@ -396,7 +396,7 @@ private fun PackDetailPane(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf(10 to "10", 20 to "20", 0 to s.packsAllRound).forEach { (size, label) ->
+            listOf(10 to "10", 20 to "20", 30 to "30", 0 to s.packsAllRound).forEach { (size, label) ->
                 VbChoicePill(
                     text = label,
                     selected = settings.packRoundSize == size,
@@ -405,13 +405,14 @@ private fun PackDetailPane(
             }
         }
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val hasWork = summary.dueCount + summary.unseenCount > 0
             VbPrimaryButton(
-                text = if (hasWork) s.actionStartStudy else s.actionPracticeAnyway,
+                text = if (hasWork) s.packsStudyDaily else s.actionPracticeAnyway,
                 enabled = summary.totalCount > 0,
                 onClick = {
                     host.startPackSession(
@@ -420,18 +421,17 @@ private fun PackDetailPane(
                         roundSize = settings.packRoundSize,
                         practiceMode = !hasWork
                     )
-                },
-                modifier = Modifier.weight(1f)
+                }
             )
-            if (hasWork && summary.totalCount > 0) {
+            if (summary.totalCount > 0) {
                 VbSecondaryButton(
-                    text = s.actionPracticeAnyway,
+                    text = s.packsStudyAll,
                     onClick = {
                         host.startPackSession(
                             packId = summary.pack.id,
                             packName = summary.pack.name,
-                            roundSize = settings.packRoundSize,
-                            practiceMode = true
+                            roundSize = 0,
+                            practiceMode = !hasWork
                         )
                     }
                 )
@@ -487,6 +487,15 @@ private fun PackDetailPane(
                     style = MaterialTheme.typography.labelMedium,
                     color = if (examPlan != null) c.accentText else c.dim
                 )
+                if (examPlan != null) {
+                    val prog = if (summary.totalCount > 0) (summary.studiedCount.toFloat() / summary.totalCount.toFloat()).coerceIn(0f, 1f) else 0f
+                    LinearProgressIndicator(
+                        progress = { prog },
+                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(999.dp)),
+                        color = c.accent,
+                        trackColor = c.line
+                    )
+                }
                 if (examLoad != null) {
                     Text(
                         text = s.examLoadPreview
@@ -603,11 +612,24 @@ private fun PackDetailPane(
             VbBanner(text = s.classStaleNotice, dotColor = c.accent)
         }
 
-        if (settings.teacherMode || classId.isNotBlank()) {
+        val canShareQr = words.size in 1..ClassQr.MAX_WORDS
+        if (canShareQr || settings.teacherMode || classId.isNotBlank()) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (canShareQr) {
+                    VbSecondaryButton(
+                        text = s.packsQrShare,
+                        onClick = {
+                            val orderedPairs = words
+                                .sortedWith(compareBy<PackWord> { it.position }.thenBy { it.id })
+                                .map { it.word to it.meaning }
+                            qrDialogTitle = summary.pack.name
+                            qrPayloads = ClassQr.encodePack(summary.pack.name, orderedPairs)
+                        }
+                    )
+                }
                 if (settings.teacherMode) {
                     VbSecondaryButton(
                         text = s.classShowPackQr,
@@ -1263,6 +1285,7 @@ private fun QrPasteDialog(
         title = { Text(title, color = c.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(s.packsQrImportHint, style = MaterialTheme.typography.bodySmall, color = c.dim)
                 OutlinedTextField(
                     value = raw,
                     onValueChange = { raw = it },
