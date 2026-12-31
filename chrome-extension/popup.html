@@ -122,6 +122,10 @@
     <input id="toggle-site" type="checkbox" checked />
   </div>
   <div class="row">
+    <label for="toggle-online-fallback">Sözlükte yoksa çevrimiçi ara</label>
+    <input id="toggle-online-fallback" type="checkbox" checked />
+  </div>
+  <div class="row">
     <span>Yerel bekleyen kelime</span>
     <strong id="pending-count">0</strong>
   </div>
@@ -129,7 +133,7 @@
   <button id="copy-btn" class="secondary" disabled>Listeyi kopyala</button>
   <button id="clear-btn" class="link" hidden>Yerel listeyi temizle</button>
   <div class="hint">
-    Dahili 56.623 kelimelik sözlük internetsiz çalışır. İstersen Boltfolio PC → Ayarlar → "Tarayıcı eklentisi köprüsü" ile doğrudan deftere kaydedebilirsin.
+    Dahili 56.623 kelimelik sözlük internetsiz çalışır; bulunamayan kelimeler açıksa çevrimiçi aranır. Boltfolio PC → Ayarlar → "Tarayıcı eklentisi köprüsü" ile doğrudan deftere kaydedebilirsin.
   </div>
   <script src="popup.js"></script>
 </body>

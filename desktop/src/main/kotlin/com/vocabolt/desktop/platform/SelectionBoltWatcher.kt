@@ -11,31 +11,57 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 
 /** Farenin yazı seçme hareketini tanır: sürükleme veya çift tık. Windows'tan bağımsızdır, test edilir. */
-class SelectionGesture(private val minDragPx: Int = 12, private val doubleClickMs: Long = 450L) {
+class SelectionGesture(
+    private val minDragPx: Int = 8,
+    private val doubleClickMs: Long = 500L,
+    private val doubleClickSlopPx: Int = 12
+) {
     private var down = false
     private var downX = 0
     private var downY = 0
     private var overText = false
+    private var overLink = false
     private var lastClickAt = NO_CLICK
     private var lastX = 0
     private var lastY = 0
 
-    /** Seçim bittiyse true. `textCursor`: imleç o anda yazı imleci (I) mi. */
-    fun update(pressed: Boolean, x: Int, y: Int, textCursor: Boolean, now: Long): Boolean {
+    /** Seçim bittiyse true. `textCursor`: I-beam mi; `linkCursor`: el (bağlantı) imleci mi. */
+    fun update(
+        pressed: Boolean,
+        x: Int,
+        y: Int,
+        textCursor: Boolean,
+        now: Long,
+        linkCursor: Boolean = false
+    ): Boolean {
         if (pressed && !down) {
-            down = true; downX = x; downY = y; overText = textCursor
+            down = true
+            downX = x
+            downY = y
+            overText = textCursor
+            overLink = linkCursor
             return false
         }
-        if (pressed || !down) return false
+        if (pressed && down) {
+            if (textCursor) overText = true
+            if (linkCursor) overLink = true
+            return false
+        }
+        if (!down) return false
         down = false
-        if (!overText) return false
+        if (textCursor) overText = true
+        if (linkCursor) overLink = true
+        if (!overText && !overLink) return false
         if (abs(x - downX) >= minDragPx || abs(y - downY) >= minDragPx) {
             lastClickAt = NO_CLICK
             return true
         }
-        val double = now - lastClickAt <= doubleClickMs && abs(x - lastX) < 6 && abs(y - lastY) < 6
+        val double = now - lastClickAt <= doubleClickMs &&
+            abs(x - lastX) < doubleClickSlopPx &&
+            abs(y - lastY) < doubleClickSlopPx
         lastClickAt = if (double) NO_CLICK else now
-        lastX = x; lastY = y
+        lastX = x
+        lastY = y
         return double
     }
 
@@ -64,6 +90,7 @@ class SelectionBoltWatcher(
     private fun loop() {
         val api = Api.INSTANCE
         val textCursor = api.LoadCursorW(null, Pointer(IDC_IBEAM))
+        val handCursor = api.LoadCursorW(null, Pointer(IDC_HAND))
         val gesture = SelectionGesture()
         val info = CursorInfo()
         var wasPressed = false
@@ -76,7 +103,11 @@ class SelectionBoltWatcher(
             val y = info.ptScreenPos.y
             if (pressed && !wasPressed) onPressed(x, y)
             wasPressed = pressed
-            if (gesture.update(pressed, x, y, info.hCursor == textCursor, System.currentTimeMillis())) onSelected(x, y)
+            val isText = info.hCursor == textCursor
+            val isLink = info.hCursor == handCursor
+            if (gesture.update(pressed, x, y, isText, System.currentTimeMillis(), linkCursor = isLink)) {
+                onSelected(x, y)
+            }
         }
     }
 
@@ -99,8 +130,9 @@ class SelectionBoltWatcher(
     }
 
     private companion object {
-        const val POLL_MS = 30L
+        const val POLL_MS = 15L
         const val VK_LBUTTON = 0x01
         const val IDC_IBEAM = 32513L
+        const val IDC_HAND = 32649L
     }
 }

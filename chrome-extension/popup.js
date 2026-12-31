@@ -3,6 +3,7 @@ const toggleEnabled = document.getElementById("toggle-enabled");
 const siteRow = document.getElementById("site-row");
 const siteNameEl = document.getElementById("site-name");
 const toggleSite = document.getElementById("toggle-site");
+const toggleOnlineFallback = document.getElementById("toggle-online-fallback");
 const pendingCount = document.getElementById("pending-count");
 const exportBtn = document.getElementById("export-btn");
 const copyBtn = document.getElementById("copy-btn");
@@ -42,8 +43,9 @@ function refreshHealth() {
 }
 
 function refreshState() {
-  chrome.storage.local.get({ boltfolio_enabled: true, blocked_hosts: [], pendingWords: [] }, (data) => {
+  chrome.storage.local.get({ boltfolio_enabled: true, boltfolio_online_fallback: true, blocked_hosts: [], pendingWords: [] }, (data) => {
     toggleEnabled.checked = data.boltfolio_enabled !== false;
+    toggleOnlineFallback.checked = data.boltfolio_online_fallback !== false;
     const blocked = Array.isArray(data.blocked_hosts) ? data.blocked_hosts : [];
     if (currentHost) {
       siteRow.hidden = false;
@@ -62,6 +64,10 @@ function refreshState() {
 
 toggleEnabled.addEventListener("change", () => {
   chrome.storage.local.set({ boltfolio_enabled: toggleEnabled.checked });
+});
+
+toggleOnlineFallback.addEventListener("change", () => {
+  chrome.storage.local.set({ boltfolio_online_fallback: toggleOnlineFallback.checked });
 });
 
 toggleSite.addEventListener("change", () => {

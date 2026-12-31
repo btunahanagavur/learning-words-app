@@ -202,12 +202,12 @@ fun LibraryScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Defter",
+                            text = s.tabLibrary,
                             style = MaterialTheme.typography.headlineMedium,
                             color = c.text,
                             modifier = Modifier.weight(1f)
                         )
-                        VbTextButton("+ Ekle", onClick = onOpenAdd, accent = true)
+                        VbTextButton(s.actionAddShort, onClick = onOpenAdd, accent = true)
                     }
                 }
 
@@ -219,7 +219,7 @@ fun LibraryScreen(
                     VbSearchField(
                         value = query,
                         onValueChange = onQueryChange,
-                        placeholder = "Kelime, anlam veya etiket ara",
+                        placeholder = s.libSearchHint,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(
@@ -621,7 +621,7 @@ fun LibraryScreen(
                         })
                     }
                     Spacer(Modifier.weight(1f))
-                    Text(Srs.dueLabel(entry), style = MaterialTheme.typography.bodySmall, color = c.dim)
+                    Text(Srs.dueLabel(entry, s), style = MaterialTheme.typography.bodySmall, color = c.dim)
                 }
             }
         }

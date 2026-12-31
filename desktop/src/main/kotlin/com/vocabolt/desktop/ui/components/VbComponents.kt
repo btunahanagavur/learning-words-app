@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -14,6 +15,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -205,7 +208,9 @@ fun VbTabs(
     val c = VocaTheme.colors
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             verticalAlignment = Alignment.Bottom
         ) {
@@ -215,6 +220,7 @@ fun VbTabs(
                 val hovered by interaction.collectIsHoveredAsState()
                 Column(
                     modifier = Modifier
+                        .width(IntrinsicSize.Max)
                         .hoverable(interaction)
                         .clickable(interactionSource = interaction, indication = null) { onSelect(idx) },
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -249,7 +255,7 @@ fun VbTabs(
                     }
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth(if (selected) 1f else 0f)
+                            .fillMaxWidth()
                             .height(2.dp)
                             .background(if (selected) c.accent else Color.Transparent)
                     )

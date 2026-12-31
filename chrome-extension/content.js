@@ -41,14 +41,17 @@
   function cleanSelectionText(raw) {
     if (!raw) return "";
     const text = raw
-      .trim()
+      .normalize("NFKC")
+      .replace(/\[\d+\]/g, "")
+      .replace(/[’‘]/g, "'")
       .replace(/\s+/g, " ")
-      .replace(/^[.,!?;:"'()[\]{}“”‘’«»–—…]+|[.,!?;:"'()[\]{}“”‘’«»–—…]+$/g, "")
+      .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
       .trim();
-    if (text.length < 2 || text.length > 60) return "";
+    if (text.length < 2 || text.length > 120) return "";
     const words = text.split(" ");
-    if (words.length > 5) return "";
-    if (!/^[A-Za-zÇĞİÖŞÜçğıöşü' -]+$/.test(text)) return "";
+    if (words.length > 8) return "";
+    if (!/\p{L}/u.test(text)) return "";
+    if (/https?:\/\//i.test(text)) return "";
     return text;
   }
 
@@ -104,7 +107,7 @@
     img.draggable = false;
     btn.appendChild(img);
     const preferredTop = rect.top < 46 ? rect.bottom + 6 : rect.top - 38;
-    const pos = clampPosition(rect.left + rect.width / 2 - 15, preferredTop, 30, 30);
+    const pos = clampPosition(rect.right - 22, preferredTop, 30, 30);
     btn.style.left = `${pos.left}px`;
     btn.style.top = `${pos.top}px`;
 
@@ -257,7 +260,7 @@
       if (!popupEl || popupEl !== box) return;
       if (res && res.ok && res.data && res.data.found) {
         const d = res.data;
-        const meta = [d.phonetic, d.partOfSpeech, d.level].filter(Boolean).join(" · ");
+        const meta = [d.phonetic, d.partOfSpeech, d.level, d.onlineFallback ? "Çevrimiçi" : ""].filter(Boolean).join(" · ");
         renderPopupContent(box, {
           word: d.word || word,
           meta,
@@ -276,9 +279,12 @@
           canSave: false
         });
       } else if (res && res.ok && res.data && !res.data.found) {
+        const notFoundNote = res.data.onlineDisabled
+          ? "Çevrimdışı sözlükte bulunamadı. Çevrimiçi aramayı eklenti penceresinden açabilirsin."
+          : "Çevrimdışı sözlükte ve çevrimiçi kaynaklarda bulunamadı (internet bağlantını kontrol et). İstersen yine de kaydedebilirsin.";
         renderPopupContent(box, {
           word,
-          note: "Çevrimdışı sözlükte bulunamadı. İstersen yine de kaydedebilirsin.",
+          note: notFoundNote,
           context,
           canSave: true
         });
@@ -322,6 +328,10 @@
 
   document.addEventListener("mouseup", (e) => {
     if (!e.isTrusted || e.button !== 0) return;
+    handleSelectionEvent(e);
+  }, true);
+  document.addEventListener("dblclick", (e) => {
+    if (!e.isTrusted) return;
     handleSelectionEvent(e);
   }, true);
   document.addEventListener("keyup", (e) => {

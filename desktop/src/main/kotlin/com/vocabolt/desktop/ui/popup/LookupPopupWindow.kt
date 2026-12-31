@@ -13,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -90,6 +92,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
     val settings by appState.prefs.settings.collectAsState()
     val uiState by appState.lookupController.state.collectAsState()
     var searchFocused by remember { mutableStateOf(false) }
+    var searchHasDraftEdit by remember(uiState.requestSeq) { mutableStateOf(false) }
     val windowState = rememberWindowState(
         size = appState.popupSize,
         position = WindowPosition(appState.popupOrigin.first.dp, appState.popupOrigin.second.dp)
@@ -130,7 +133,7 @@ fun LookupPopupWindow(appState: DesktopAppState) {
                     }
                     Key.Spacebar -> {
                         val ready = uiState.event as? LookupEvent.Ready
-                        if (!searchFocused && ready?.recallGate == true && !uiState.recallRevealed) {
+                        if (ready?.recallGate == true && !uiState.recallRevealed && (!searchFocused || !searchHasDraftEdit)) {
                             appState.lookupController.revealRecall()
                             true
                         } else false
@@ -199,9 +202,15 @@ fun LookupPopupWindow(appState: DesktopAppState) {
             uiState = uiState,
             autoSave = settings.autoSave,
             hasApiKey = settings.hasApiKey,
+            onlineEnrichmentEnabled = settings.effectiveOnlineEnrichment,
             recallGateIntroSeen = settings.recallGateIntroSeen,
             popupToast = appState.popupToast,
             onSearchFocusChanged = { searchFocused = it },
+            onDraftEditChanged = { searchHasDraftEdit = it },
+            onEnableOnlineAndRetry = {
+                appState.prefs.setOnlineEnrichment(true)
+                appState.lookupController.retryCurrent()
+            },
             onSubmit = { appState.submitPopupManualQuery(it) },
             onSelectWord = { appState.lookupController.selectWordFromMessage(it) },
             onSelectCandidate = { appState.lookupController.selectCandidate(it) },
@@ -243,9 +252,12 @@ private fun PopupContent(
     uiState: LookupUiState,
     autoSave: Boolean,
     hasApiKey: Boolean,
+    onlineEnrichmentEnabled: Boolean,
     recallGateIntroSeen: Boolean,
     popupToast: String?,
     onSearchFocusChanged: (Boolean) -> Unit,
+    onDraftEditChanged: (Boolean) -> Unit,
+    onEnableOnlineAndRetry: () -> Unit,
     onSubmit: (String) -> Unit,
     onSelectWord: (String) -> Unit,
     onSelectCandidate: (String) -> Unit,
@@ -272,6 +284,7 @@ private fun PopupContent(
     var writingCustomMeaning by remember(uiState.requestSeq, uiState.event) { mutableStateOf(false) }
     var customMeaningInput by remember(uiState.requestSeq, uiState.event) { mutableStateOf("") }
     val searchFocus = remember { FocusRequester() }
+    val popupRootFocus = remember { FocusRequester() }
 
     LaunchedEffect(uiState.requestSeq, uiState.event == null && uiState.pickableWords.isEmpty()) {
         if (uiState.event == null && uiState.pickableWords.isEmpty() && !uiState.sentenceMode) {
@@ -279,10 +292,18 @@ private fun PopupContent(
         }
     }
 
+    LaunchedEffect(uiState.requestSeq, uiState.event is LookupEvent.Ready) {
+        if (uiState.event is LookupEvent.Ready) {
+            runCatching { popupRootFocus.requestFocus() }
+        }
+    }
+
     Surface(
         modifier = Modifier
             .fillMaxSize()
             .background(c.panel)
+            .focusRequester(popupRootFocus)
+            .focusable()
             .boltReveal(openedAt),
         color = c.panel,
         border = BorderStroke(1.dp, c.line)
@@ -298,15 +319,18 @@ private fun PopupContent(
             ) {
                 VbSearchField(
                     value = queryText,
-                    onValueChange = { queryText = it },
-                    placeholder = "Kelime ara…",
+                    onValueChange = {
+                        queryText = it
+                        onDraftEditChanged(it != uiState.activeQuery)
+                    },
+                    placeholder = s.popupSearchHint,
                     focusRequester = searchFocus,
                     backgroundColor = c.bg,
                     onSubmit = { onSubmit(queryText) },
                     modifier = Modifier.weight(1f).onFocusChanged { onSearchFocusChanged(it.hasFocus) }
                 )
                 IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
-                    Icon(VbIcons.Close, contentDescription = "Kapat", tint = c.dim, modifier = Modifier.size(16.dp))
+                    Icon(VbIcons.Close, contentDescription = s.actionClose, tint = c.dim, modifier = Modifier.size(16.dp))
                 }
             }
 
@@ -549,9 +573,16 @@ private fun PopupContent(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
+                                    if (!onlineEnrichmentEnabled && ev.isNotFound) {
+                                        VbButton(
+                                            text = s.popupEnableOnlineBtn,
+                                            primary = true,
+                                            onClick = onEnableOnlineAndRetry
+                                        )
+                                    }
                                     VbButton(
                                         text = s.popupWriteMeaning,
-                                        primary = true,
+                                        primary = onlineEnrichmentEnabled || !ev.isNotFound,
                                         onClick = { writingCustomMeaning = true }
                                     )
                                     VbButton(s.actionRetry, primary = false, onClick = onRetry)

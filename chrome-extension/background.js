@@ -2,6 +2,7 @@ import { find } from "./lookup.js";
 
 const BRIDGE_BASE = "http://127.0.0.1:47831";
 const TIMEOUT_MS = 450;
+const ONLINE_TIMEOUT_MS = 4000;
 
 let dictPromise = null;
 function dictionary() {
@@ -30,14 +31,115 @@ function isSensitiveText(text) {
   return false;
 }
 
-async function fetchWithTimeout(url, options = {}) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = TIMEOUT_MS) {
   const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...options, signal: controller.signal });
   } finally {
     clearTimeout(id);
   }
+}
+
+async function fetchMyMemory(query, langpair) {
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(query)}&langpair=${encodeURIComponent(langpair)}`;
+    const res = await fetchWithTimeout(url, {}, ONLINE_TIMEOUT_MS);
+    if (!res.ok) return "";
+    const json = await res.json();
+    const raw = (json?.responseData?.translatedText || "").trim();
+    if (!raw || /MYMEMORY WARNING|INVALID TARGET|NO QUERY SPECIFIED/i.test(raw)) return "";
+    return raw;
+  } catch (_e) {
+    return "";
+  }
+}
+
+async function fetchFreeDict(word) {
+  try {
+    if (!/^[A-Za-z-]+$/.test(word)) return null;
+    const url = `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`;
+    const res = await fetchWithTimeout(url, {}, ONLINE_TIMEOUT_MS);
+    if (!res.ok) return null;
+    const arr = await res.json();
+    if (!Array.isArray(arr) || arr.length === 0) return null;
+    const item = arr[0];
+    const phonetic = item.phonetic || (Array.isArray(item.phonetics) ? (item.phonetics.find((p) => p?.text)?.text || "") : "");
+    let partOfSpeech = "";
+    let exampleEn = "";
+    if (Array.isArray(item.meanings)) {
+      for (const m of item.meanings) {
+        if (!partOfSpeech && m?.partOfSpeech) partOfSpeech = m.partOfSpeech;
+        if (!exampleEn && Array.isArray(m?.definitions)) {
+          const defWithEx = m.definitions.find((d) => d?.example);
+          if (defWithEx) exampleEn = defWithEx.example;
+        }
+      }
+    }
+    return { word: item.word || word, phonetic, partOfSpeech, exampleEn };
+  } catch (_e) {
+    return null;
+  }
+}
+
+async function lookupOnlineFallback(rawWord) {
+  const clean = rawWord.trim();
+  if (!clean || isSensitiveText(clean)) return { found: false };
+  const hasTurkishChars = /[çğıöşüÇĞİÖŞÜ]/.test(clean);
+  if (hasTurkishChars) {
+    const en = await fetchMyMemory(clean, "tr|en");
+    if (en && en.toLowerCase() !== clean.toLowerCase()) {
+      const primaryEn = en.split(",")[0].trim();
+      const dict = await fetchFreeDict(primaryEn);
+      return {
+        found: true,
+        onlineFallback: true,
+        word: dict?.word || primaryEn,
+        phonetic: dict?.phonetic || "",
+        partOfSpeech: dict?.partOfSpeech || "",
+        turkish: clean,
+        exampleEn: dict?.exampleEn || "",
+        exampleTr: ""
+      };
+    }
+    return { found: false, onlineAttempted: true };
+  }
+
+  const [dict, trRaw] = await Promise.all([
+    fetchFreeDict(clean),
+    fetchMyMemory(clean, "en|tr")
+  ]);
+  const usableTr = trRaw && trRaw.toLowerCase() !== clean.toLowerCase() ? trRaw : "";
+  if (usableTr) {
+    return {
+      found: true,
+      onlineFallback: true,
+      word: dict?.word || clean,
+      phonetic: dict?.phonetic || "",
+      partOfSpeech: dict?.partOfSpeech || "",
+      turkish: usableTr,
+      exampleEn: dict?.exampleEn || "",
+      exampleTr: ""
+    };
+  }
+  if (!dict) {
+    const reverseEn = await fetchMyMemory(clean, "tr|en");
+    if (reverseEn && reverseEn.toLowerCase() !== clean.toLowerCase()) {
+      const primaryEn = reverseEn.split(",")[0].trim();
+      const revDict = await fetchFreeDict(primaryEn);
+      return {
+        found: true,
+        onlineFallback: true,
+        word: revDict?.word || primaryEn,
+        phonetic: revDict?.phonetic || "",
+        partOfSpeech: revDict?.partOfSpeech || "",
+        turkish: clean,
+        exampleEn: revDict?.exampleEn || "",
+        exampleTr: ""
+      };
+    }
+  }
+  return { found: false, onlineAttempted: true };
 }
 
 let writeQueue = Promise.resolve();
@@ -124,7 +226,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             }
           });
         }
-        return sendResponse({ ok: true, bridgeOnline, offlineDict: true, data: { found: false } });
+        const prefs = await chrome.storage.local.get({ boltfolio_online_fallback: true });
+        if (prefs.boltfolio_online_fallback !== false) {
+          const online = await lookupOnlineFallback(word.slice(0, 120));
+          if (online.found) {
+            return sendResponse({ ok: true, bridgeOnline, offlineDict: false, data: online });
+          }
+          return sendResponse({ ok: true, bridgeOnline, offlineDict: true, data: { found: false, onlineAttempted: true } });
+        }
+        return sendResponse({ ok: true, bridgeOnline, offlineDict: true, data: { found: false, onlineDisabled: true } });
       }
 
       if (msg.type === "save") {

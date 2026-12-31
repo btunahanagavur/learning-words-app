@@ -239,7 +239,7 @@ fun AddEditWordSheet(
             if (showDetailMode && editingWord != null) {
                 WordPreviewCard(
                     entry = editingWord,
-                    sourceLabel = Srs.dueLabel(editingWord),
+                    sourceLabel = Srs.dueLabel(editingWord, SnapTheme.strings),
                     isAiSource = false,
                     isEnriching = false,
                     enrichingWithAi = false,

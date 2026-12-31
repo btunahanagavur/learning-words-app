@@ -4031,6 +4031,46 @@
       "tr": "Google OAuth ayarları kaydedildi.",
       "en": "Google OAuth settings saved.",
       "de": "Google-OAuth-Einstellungen gespeichert."
+    },
+    "lib_search_hint": {
+      "tr": "Kelime, anlam veya etiket ara",
+      "en": "Search word, meaning, or tag",
+      "de": "Wort, Bedeutung oder Tag suchen"
+    },
+    "lib_search_hint_desktop": {
+      "tr": "Kelime, anlam veya not ara (Ctrl+F)",
+      "en": "Search word, meaning, or note (Ctrl+F)",
+      "de": "Wort, Bedeutung oder Notiz suchen (Strg+F)"
+    },
+    "lib_add_tag": {
+      "tr": "Etiket ekle",
+      "en": "Add tag",
+      "de": "Tag hinzufügen"
+    },
+    "popup_search_hint": {
+      "tr": "Kelime ara…",
+      "en": "Search word…",
+      "de": "Wort suchen…"
+    },
+    "popup_enable_online_btn": {
+      "tr": "Çevrimiçi aramayı aç ve ara",
+      "en": "Enable online lookup & search",
+      "de": "Online-Suche aktivieren & suchen"
+    },
+    "due_today": {
+      "tr": "Bugün",
+      "en": "Today",
+      "de": "Heute"
+    },
+    "due_tomorrow": {
+      "tr": "Yarın",
+      "en": "Tomorrow",
+      "de": "Morgen"
+    },
+    "due_in_days": {
+      "tr": "{days} gün sonra",
+      "en": "In {days} days",
+      "de": "In {days} Tagen"
     }
   },
   "plurals": {

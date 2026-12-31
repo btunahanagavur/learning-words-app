@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -211,7 +212,9 @@ fun VbTabs(
             items.forEachIndexed { idx, item ->
                 val selected = idx == selectedIndex
                 Column(
-                    modifier = Modifier.clickable { onSelect(idx) },
+                    modifier = Modifier
+                        .width(IntrinsicSize.Max)
+                        .clickable { onSelect(idx) },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Row(
@@ -240,7 +243,7 @@ fun VbTabs(
                     }
                     Box(
                         modifier = Modifier
-                            .width(if (selected) 36.dp else 0.dp)
+                            .fillMaxWidth()
                             .height(2.dp)
                             .background(if (selected) c.accent else Color.Transparent)
                     )

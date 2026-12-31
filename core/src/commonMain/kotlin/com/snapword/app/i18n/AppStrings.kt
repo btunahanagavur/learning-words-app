@@ -821,6 +821,14 @@ interface AppStrings {
     val syncOauthSaveBtn: String
     val syncOauthClearBtn: String
     val syncOauthSavedToast: String
+    val libSearchHint: String
+    val libSearchHintDesktop: String
+    val libAddTag: String
+    val popupSearchHint: String
+    val popupEnableOnlineBtn: String
+    val dueToday: String
+    val dueTomorrow: String
+    val dueInDays: String
     val wordsCount: PluralText
     val packsCount: PluralText
     val selectedCount: PluralText
@@ -1686,6 +1694,14 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val syncOauthSaveBtn: String = "OAuth bilgilerini kaydet"
     override val syncOauthClearBtn: String = "OAuth temizle"
     override val syncOauthSavedToast: String = "Google OAuth ayarları kaydedildi."
+    override val libSearchHint: String = "Kelime, anlam veya etiket ara"
+    override val libSearchHintDesktop: String = "Kelime, anlam veya not ara (Ctrl+F)"
+    override val libAddTag: String = "Etiket ekle"
+    override val popupSearchHint: String = "Kelime ara…"
+    override val popupEnableOnlineBtn: String = "Çevrimiçi aramayı aç ve ara"
+    override val dueToday: String = "Bugün"
+    override val dueTomorrow: String = "Yarın"
+    override val dueInDays: String = "{days} gün sonra"
     override val wordsCount: PluralText = PluralText(one = "{count} kelime", other = "{count} kelime")
     override val packsCount: PluralText = PluralText(one = "{count} paket", other = "{count} paket")
     override val selectedCount: PluralText = PluralText(one = "{count} seçili", other = "{count} seçili")
@@ -2486,6 +2502,14 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val syncOauthSaveBtn: String = "Save OAuth settings"
     override val syncOauthClearBtn: String = "Clear OAuth"
     override val syncOauthSavedToast: String = "Google OAuth settings saved."
+    override val libSearchHint: String = "Search word, meaning, or tag"
+    override val libSearchHintDesktop: String = "Search word, meaning, or note (Ctrl+F)"
+    override val libAddTag: String = "Add tag"
+    override val popupSearchHint: String = "Search word…"
+    override val popupEnableOnlineBtn: String = "Enable online lookup & search"
+    override val dueToday: String = "Today"
+    override val dueTomorrow: String = "Tomorrow"
+    override val dueInDays: String = "In {days} days"
     override val wordsCount: PluralText = PluralText(one = "{count} word", other = "{count} words")
     override val packsCount: PluralText = PluralText(one = "{count} pack", other = "{count} packs")
     override val selectedCount: PluralText = PluralText(one = "{count} selected", other = "{count} selected")
@@ -3286,6 +3310,14 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val syncOauthSaveBtn: String = "OAuth-Daten speichern"
     override val syncOauthClearBtn: String = "OAuth löschen"
     override val syncOauthSavedToast: String = "Google-OAuth-Einstellungen gespeichert."
+    override val libSearchHint: String = "Wort, Bedeutung oder Tag suchen"
+    override val libSearchHintDesktop: String = "Wort, Bedeutung oder Notiz suchen (Strg+F)"
+    override val libAddTag: String = "Tag hinzufügen"
+    override val popupSearchHint: String = "Wort suchen…"
+    override val popupEnableOnlineBtn: String = "Online-Suche aktivieren & suchen"
+    override val dueToday: String = "Heute"
+    override val dueTomorrow: String = "Morgen"
+    override val dueInDays: String = "In {days} Tagen"
     override val wordsCount: PluralText = PluralText(one = "{count} Wort", other = "{count} Wörter")
     override val packsCount: PluralText = PluralText(one = "{count} Paket", other = "{count} Pakete")
     override val selectedCount: PluralText = PluralText(one = "{count} ausgewählt", other = "{count} ausgewählt")

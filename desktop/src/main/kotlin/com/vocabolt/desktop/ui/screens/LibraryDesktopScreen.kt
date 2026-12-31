@@ -258,12 +258,12 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                     VbSearchField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = "Kelime, anlam veya not ara (Ctrl+F)",
+                        placeholder = s.libSearchHintDesktop,
                         focusRequester = searchFocus,
                         modifier = Modifier.weight(1f)
                     )
                     VbButton(
-                        text = "+ Ekle",
+                        text = s.actionAddShort,
                         primary = false,
                         onClick = { editorMode = EditorState.empty() }
                     )
@@ -271,7 +271,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
 
                 if (selectionBannerVisible && selectedIds.isEmpty()) {
                     VbBanner(s.libPickBannerDesktop) {
-                        VbTextButton("Kapat", onClick = { selectionBannerVisible = false })
+                        VbTextButton(s.actionClose, onClick = { selectionBannerVisible = false })
                     }
                 }
 
@@ -322,7 +322,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
 
                 appState.pendingUndo?.let { undo ->
                     VbBanner(text = undo.label, dotColor = c.accent) {
-                        VbTextButton("Geri al", onClick = { appState.performUndo() }, accent = true)
+                        VbTextButton(s.actionUndo, onClick = { appState.performUndo() }, accent = true)
                     }
                 }
 
@@ -620,7 +620,7 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         }
                         DropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("Etiket ekle") },
+                                text = { Text(s.libAddTag) },
                                 onClick = {
                                     bulkMenuOpen = false
                                     tagInput = ""
@@ -638,14 +638,14 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Tekrarda sorma") },
+                                text = { Text(s.actionDontReview) },
                                 onClick = {
                                     bulkMenuOpen = false
                                     applyPause(selectedIds)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Sil", color = c.bad) },
+                                text = { Text(s.actionDelete, color = c.bad) },
                                 onClick = {
                                     bulkMenuOpen = false
                                     deleteConfirmIds = selectedIds
@@ -869,7 +869,7 @@ private fun WordDetailPane(
                     )
                     DropdownMenuItem(text = { Text(s.actionEdit) }, onClick = { menuOpen = false; onEdit() })
                     DropdownMenuItem(text = { Text(s.actionRefreshOnline) }, onClick = { menuOpen = false; onRefreshOnline() })
-                    DropdownMenuItem(text = { Text("Sil", color = c.bad) }, onClick = { menuOpen = false; onDelete() })
+                    DropdownMenuItem(text = { Text(s.actionDelete, color = c.bad) }, onClick = { menuOpen = false; onDelete() })
                 }
             }
         }
@@ -950,7 +950,7 @@ private fun WordDetailPane(
         }
 
         Text(
-            s.libStatsLine.replace("{due}", Srs.dueLabel(entry)).replace("{ok}", entry.correctCount.toString()).replace("{wrong}", entry.wrongCount.toString()).replace("{lookups}", entry.lookupCount.toString()),
+            s.libStatsLine.replace("{due}", Srs.dueLabel(entry, s)).replace("{ok}", entry.correctCount.toString()).replace("{wrong}", entry.wrongCount.toString()).replace("{lookups}", entry.lookupCount.toString()),
             style = MaterialTheme.typography.bodySmall,
             color = c.dim
         )

@@ -58,4 +58,17 @@ object Srs {
             else -> "$days gün sonra"
         }
     }
+
+    fun dueLabel(entry: WordEntry, strings: com.snapword.app.i18n.AppStrings, now: Long = nowMillis()): String {
+        if (entry.suspended) return strings.statusPaused
+        val diff = entry.dueAt - now
+        if (diff <= 0) return strings.statusQueued
+        if (entry.learned) return strings.statusLearned
+        val days = (diff / DAY_MS).toInt()
+        return when {
+            days == 0 -> strings.dueToday
+            days == 1 -> strings.dueTomorrow
+            else -> strings.dueInDays.replace("{days}", days.toString())
+        }
+    }
 }

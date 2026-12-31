@@ -31,7 +31,7 @@ fun SelectionBoltWindow(appState: DesktopAppState) {
     LaunchedEffect(settings.selectionBoltEnabled) { appState.updateSelectionBolt(settings.selectionBoltEnabled) }
     val at = appState.selectionBoltAt ?: return
     LaunchedEffect(at) {
-        delay(4_000)
+        delay(5_000)
         if (appState.selectionBoltAt == at) appState.selectionBoltAt = null
     }
     val c = VocaTheme.colors
