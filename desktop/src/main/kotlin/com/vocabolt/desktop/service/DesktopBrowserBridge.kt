@@ -205,7 +205,12 @@ class DesktopBrowserBridge(
     }
 
     private fun handlePreflight(ex: HttpExchange): Boolean {
-        applyCorsHeaders(ex)
+        val origin = ex.requestHeaders.getFirst("Origin")?.trim().orEmpty()
+        if (origin.isNotEmpty() && !isAllowedExtensionOrigin(origin)) {
+            sendJson(ex, 403, buildJsonObject { put("error", "forbidden_origin") })
+            return true
+        }
+        applyCorsHeaders(ex, origin)
         if (ex.requestMethod.equals("OPTIONS", ignoreCase = true)) {
             ex.sendResponseHeaders(204, -1)
             ex.close()
@@ -214,9 +219,11 @@ class DesktopBrowserBridge(
         return false
     }
 
-    private fun applyCorsHeaders(ex: HttpExchange) {
-        val origin = ex.requestHeaders.getFirst("Origin")?.trim().orEmpty()
-        if (origin.startsWith("chrome-extension://") || origin.startsWith("moz-extension://")) {
+    private fun isAllowedExtensionOrigin(origin: String): Boolean =
+        origin.startsWith("chrome-extension://") || origin.startsWith("moz-extension://")
+
+    private fun applyCorsHeaders(ex: HttpExchange, origin: String) {
+        if (isAllowedExtensionOrigin(origin)) {
             ex.responseHeaders.set("Access-Control-Allow-Origin", origin)
             ex.responseHeaders.set("Vary", "Origin")
             ex.responseHeaders.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
@@ -261,7 +268,7 @@ class DesktopBrowserBridge(
 
     companion object {
         const val DEFAULT_PORT = 47831
-        const val BRIDGE_VERSION = "1.3.0"
+        const val BRIDGE_VERSION = "1.4.1"
         private const val MAX_BODY_BYTES = 8 * 1024
         private const val MAX_QUERY_LEN = 80
     }

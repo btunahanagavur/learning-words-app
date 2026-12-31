@@ -29,6 +29,11 @@ private data class OAuthTokenResponse(
     val expires_in: Long = 3600L
 )
 
+@Serializable
+private data class OAuthErrorResponse(
+    val error: String = ""
+)
+
 sealed interface DesktopAuthResult {
     data class Success(val accessToken: String) : DesktopAuthResult
     data class NotConfigured(val message: String) : DesktopAuthResult
@@ -46,10 +51,14 @@ class DesktopDriveAuth(
     private val clientIdProvider: () -> String = {
         System.getenv("VOCABOLT_DESKTOP_OAUTH_CLIENT_ID")?.trim()
             .takeUnless { it.isNullOrEmpty() }
-            ?: System.getProperty("vocabolt.desktop.oauthClientId")?.trim().orEmpty()
+            ?: System.getProperty("vocabolt.desktop.oauthClientId")?.trim()
+                .takeUnless { it.isNullOrEmpty() }
+            ?: bundledOAuth("client_id")
     },
     private val clientSecretProvider: () -> String = {
-        System.getenv("VOCABOLT_DESKTOP_OAUTH_CLIENT_SECRET")?.trim().orEmpty()
+        System.getenv("VOCABOLT_DESKTOP_OAUTH_CLIENT_SECRET")?.trim()
+            .takeUnless { it.isNullOrEmpty() }
+            ?: bundledOAuth("client_secret")
     }
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -102,11 +111,11 @@ class DesktopDriveAuth(
                 }
                 returnedState != state || code.isNullOrBlank() -> {
                     codeDeferred.complete(Result.failure(IllegalStateException("Geçersiz OAuth yanıtı.")))
-                    "<html><body style='font-family:sans-serif;padding:32px'><h2>Doğrulama başarısız</h2><p>Lütfen VocaBolt'tan tekrar dene.</p></body></html>"
+                    "<html><body style='font-family:sans-serif;padding:32px'><h2>Doğrulama başarısız</h2><p>Lütfen Boltfolio'dan tekrar dene.</p></body></html>"
                 }
                 else -> {
                     codeDeferred.complete(Result.success(code))
-                    "<html><body style='font-family:sans-serif;padding:32px'><h2>Bağlantı hazır</h2><p>VocaBolt'a dönebilir, bu sekmeyi kapatabilirsin.</p></body></html>"
+                    "<html><body style='font-family:sans-serif;padding:32px'><h2>Bağlantı hazır</h2><p>Boltfolio'ya dönebilir, bu sekmeyi kapatabilirsin.</p></body></html>"
                 }
             }
             val bytes = html.toByteArray(Charsets.UTF_8)
@@ -208,7 +217,11 @@ class DesktopDriveAuth(
         return runCatching {
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {
-                    return@runCatching DesktopAuthResult.Failed("OAuth belirteci alınamadı (HTTP ${resp.code}).")
+                    val errCode = runCatching {
+                        json.decodeFromString<OAuthErrorResponse>(resp.body?.string().orEmpty()).error.trim()
+                    }.getOrDefault("")
+                    val suffix = if (errCode.isNotEmpty()) ": $errCode" else ""
+                    return@runCatching DesktopAuthResult.Failed("OAuth belirteci alınamadı (HTTP ${resp.code}$suffix).")
                 }
                 val parsed = json.decodeFromString<OAuthTokenResponse>(resp.body?.string().orEmpty())
                 if (parsed.access_token.isBlank()) {
@@ -238,7 +251,11 @@ class DesktopDriveAuth(
         return runCatching {
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {
-                    return@runCatching DesktopAuthResult.Failed("Oturum yenilenemedi (HTTP ${resp.code}).")
+                    val errCode = runCatching {
+                        json.decodeFromString<OAuthErrorResponse>(resp.body?.string().orEmpty()).error.trim()
+                    }.getOrDefault("")
+                    val suffix = if (errCode.isNotEmpty()) ": $errCode" else ""
+                    return@runCatching DesktopAuthResult.Failed("Oturum yenilenemedi (HTTP ${resp.code}$suffix).")
                 }
                 val parsed = json.decodeFromString<OAuthTokenResponse>(resp.body?.string().orEmpty())
                 if (parsed.access_token.isBlank()) {
@@ -258,6 +275,16 @@ class DesktopDriveAuth(
         URLEncoder.encode(value, Charsets.UTF_8.name())
 
     companion object {
+        /**
+         * Derlemede eklenen masaüstü istemci bilgisi. Kurulu uygulamadaki "secret" gizli sayılmaz,
+         * girişi PKCE ve `state` korur. Gemini anahtarı asla buraya konmaz.
+         */
+        fun bundledOAuth(key: String): String = runCatching {
+            DesktopDriveAuth::class.java.getResourceAsStream("/oauth.properties")?.use { input ->
+                java.util.Properties().apply { load(input) }.getProperty(key)
+            }
+        }.getOrNull()?.trim().orEmpty()
+
         const val SCOPE_APP_DATA = "https://www.googleapis.com/auth/drive.appdata"
         private const val AUTH_TIMEOUT_MS = 3L * 60L * 1_000L
     }

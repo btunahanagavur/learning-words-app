@@ -99,6 +99,9 @@ jobs:
 
       - name: Build ProGuard Release Distributable & Single EXE Installer
         shell: pwsh
+        env:
+          VOCABOLT_DESKTOP_OAUTH_CLIENT_ID: ${{ vars.VOCABOLT_DESKTOP_OAUTH_CLIENT_ID }}
+          VOCABOLT_DESKTOP_OAUTH_CLIENT_SECRET: ${{ secrets.VOCABOLT_DESKTOP_OAUTH_CLIENT_SECRET }}
         run: .\gradlew.bat :desktop:suggestRuntimeModules :desktop:createReleaseDistributable :desktop:packageReleaseExe "-PdesktopVersion=$env:RELEASE_VERSION" --stacktrace
 
       - name: Run Packaged Runtime Smoke Test & Verify Bundled Native DLLs
@@ -179,7 +182,7 @@ jobs:
           }
           Write-Host "Secret scan clean."
 
-      - name: Stage Single EXE Installer, SHA-256 Sums, and Check Size Growth
+      - name: Stage Single EXE Installer, Chrome Extension Zip, SHA-256 Sums, and Check Size Growth
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -191,8 +194,14 @@ jobs:
           if (-not $exe) { throw "No release EXE installer found" }
           $dst = "dist\VocaBolt-PC-$ver.exe"
           Copy-Item $exe.FullName $dst
+          $extZip = "dist\Boltfolio-Chrome-Extension-$ver.zip"
+          Compress-Archive -Path "chrome-extension\*" -DestinationPath $extZip -Force
           $hash = (Get-FileHash -Path $dst -Algorithm SHA256).Hash.ToLower()
-          "$hash  VocaBolt-PC-$ver.exe" | Out-File -FilePath "dist\SHA256SUMS.txt" -Encoding ascii
+          $extHash = (Get-FileHash -Path $extZip -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$hash  VocaBolt-PC-$ver.exe"
+            "$extHash  Boltfolio-Chrome-Extension-$ver.zip"
+          ) | Out-File -FilePath "dist\SHA256SUMS.txt" -Encoding ascii
           Get-ChildItem dist
           Get-Content dist\SHA256SUMS.txt
 
@@ -226,6 +235,7 @@ jobs:
           $ver = $env:RELEASE_VERSION
           $tag = $env:RELEASE_TAG
           $exe = "dist\VocaBolt-PC-$ver.exe"
+          $extZip = "dist\Boltfolio-Chrome-Extension-$ver.zip"
           $sums = "dist\SHA256SUMS.txt"
           $notes = @"
           **Önemli:** Güncellemeden önce Ayarlar → Defterimi taşı (.vocabolt) veya JSON dışa aktar ile yedek al.
@@ -233,6 +243,7 @@ jobs:
           **VocaBolt PC v$ver (Windows 10/11, Java kurulumu gerekmez)**
 
           - Kurulum için ``VocaBolt-PC-$ver.exe`` dosyasını indirip çalıştır.
+          - Chrome / Edge / Brave eklentisi için ``Boltfolio-Chrome-Extension-$ver.zip`` dosyasını bir klasöre çıkart, ``chrome://extensions`` → **Geliştirici modu** → **Paketi açılmış öğe yükle** ile o klasörü seç (PC uygulaması → Ayarlar → **Tarayıcı eklentisi köprüsü** açıksa doğrudan deftere kaydeder).
           - Bütünlük doğrulaması için ``SHA256SUMS.txt`` dosyasını kontrol edebilirsin.
           - Kullanıcı bazlı kurulur (yönetici izni istemez).
           - Uygulama kod imzasız olduğu için Windows SmartScreen ilk açılışta uyarı gösterebilir: *"Ek bilgi"* → *"Yine de çalıştır"* diyebilirsin.
@@ -241,7 +252,7 @@ jobs:
           "@
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $exe $sums --clobber
+            gh release upload $tag $exe $extZip $sums --clobber
           } else {
-            gh release create $tag $exe $sums --target "${{ github.sha }}" --title "VocaBolt PC v$ver (Windows)" --notes $notes
+            gh release create $tag $exe $extZip $sums --target "${{ github.sha }}" --title "VocaBolt PC v$ver (Windows)" --notes $notes
           }

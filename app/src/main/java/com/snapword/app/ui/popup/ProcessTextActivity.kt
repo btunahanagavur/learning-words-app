@@ -201,6 +201,10 @@ class ProcessTextActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        val container = (application as SnapWordApp).container
+        if (container.prefs.settings.value.syncEnabled && vm.state.value.lastUpsert != null) {
+            container.syncManager.scheduleDebouncedSync()
+        }
         speaker.shutdown()
         super.onDestroy()
     }

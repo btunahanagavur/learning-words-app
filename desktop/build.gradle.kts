@@ -1,3 +1,4 @@
+import org.gradle.language.jvm.tasks.ProcessResources
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.zip.ZipEntry
@@ -70,8 +71,21 @@ sourceSets {
     }
 }
 
-tasks.named("processResources") {
+// Google masaüstü istemci kimliği yalnızca derleme ortamında tanımlıysa pakete girer.
+tasks.named<ProcessResources>("processResources") {
     dependsOn(copyBundledDictionary)
+    val clientId = System.getenv("VOCABOLT_DESKTOP_OAUTH_CLIENT_ID").orEmpty().replace("\r", "").replace("\n", "").trim()
+    val clientSecret = System.getenv("VOCABOLT_DESKTOP_OAUTH_CLIENT_SECRET").orEmpty().replace("\r", "").replace("\n", "").trim()
+    inputs.property("oauthClientId", clientId)
+    inputs.property("oauthClientSecret", clientSecret)
+    doLast {
+        val file = destinationDir.resolve("oauth.properties")
+        if (clientId.isEmpty()) {
+            file.delete()
+        } else {
+            file.writeText("client_id=$clientId\nclient_secret=$clientSecret\n")
+        }
+    }
 }
 
 tasks.matching { it.name.startsWith("prepareAppResources") }.configureEach {

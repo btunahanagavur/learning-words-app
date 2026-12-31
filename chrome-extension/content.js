@@ -40,7 +40,11 @@
 
   function cleanSelectionText(raw) {
     if (!raw) return "";
-    const text = raw.trim().replace(/\s+/g, " ");
+    const text = raw
+      .trim()
+      .replace(/\s+/g, " ")
+      .replace(/^[.,!?;:"'()[\]{}“”‘’«»–—…]+|[.,!?;:"'()[\]{}“”‘’«»–—…]+$/g, "")
+      .trim();
     if (text.length < 2 || text.length > 60) return "";
     const words = text.split(" ");
     if (words.length > 5) return "";
@@ -94,8 +98,13 @@
     btn.id = FAB_ID;
     btn.type = "button";
     btn.title = "Boltfolio ile çevir";
-    btn.textContent = "⚡";
-    const pos = clampPosition(rect.left + rect.width / 2 - 15, rect.top - 38, 30, 30);
+    const img = document.createElement("img");
+    img.src = chrome.runtime.getURL("icons/48.png");
+    img.alt = "Boltfolio";
+    img.draggable = false;
+    btn.appendChild(img);
+    const preferredTop = rect.top < 46 ? rect.bottom + 6 : rect.top - 38;
+    const pos = clampPosition(rect.left + rect.width / 2 - 15, preferredTop, 30, 30);
     btn.style.left = `${pos.left}px`;
     btn.style.top = `${pos.top}px`;
 

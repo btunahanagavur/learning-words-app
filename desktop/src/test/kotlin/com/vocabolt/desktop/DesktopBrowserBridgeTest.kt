@@ -7,12 +7,19 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.net.HttpURLConnection
-import java.net.URL
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.concurrent.TimeUnit
 
 class DesktopBrowserBridgeTest {
     private var bridge: DesktopBrowserBridge? = null
     private val savedWords = mutableListOf<WordEntry>()
+    private val httpClient = OkHttpClient.Builder()
+        .connectTimeout(2, TimeUnit.SECONDS)
+        .readTimeout(2, TimeUnit.SECONDS)
+        .build()
 
     @After
     fun tearDown() {
@@ -51,20 +58,22 @@ class DesktopBrowserBridgeTest {
         return instance.boundPort()
     }
 
-    private fun request(port: Int, method: String, path: String, body: String? = null): Pair<Int, String> {
-        val conn = URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection
-        conn.requestMethod = method
-        conn.connectTimeout = 2000
-        conn.readTimeout = 2000
-        if (body != null) {
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+    private fun request(
+        port: Int,
+        method: String,
+        path: String,
+        body: String? = null,
+        origin: String? = null
+    ): Pair<Int, String> {
+        val builder = Request.Builder().url("http://127.0.0.1:$port$path")
+        if (origin != null) {
+            builder.header("Origin", origin)
         }
-        val code = conn.responseCode
-        val stream = if (code >= 400) conn.errorStream else conn.inputStream
-        val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-        return code to text
+        val reqBody = body?.toRequestBody("application/json".toMediaType())
+        builder.method(method, reqBody)
+        return httpClient.newCall(builder.build()).execute().use { resp ->
+            resp.code to resp.body?.string().orEmpty()
+        }
     }
 
     @Test
@@ -95,5 +104,30 @@ class DesktopBrowserBridgeTest {
         assertEquals(400, sensSaveCode)
         assertTrue(sensSaveBody.contains("sensitive"))
         assertEquals(1, savedWords.size)
+    }
+
+    @Test
+    fun rejectsWebOriginsAndAllowsExtensionOrigins() {
+        val port = startTestBridge()
+
+        val (evilCode, evilBody) = request(
+            port,
+            "POST",
+            "/save",
+            """{"word":"resilient","turkish":"dayanıklı"}""",
+            origin = "https://evil.com"
+        )
+        assertEquals(403, evilCode)
+        assertTrue(evilBody.contains("forbidden_origin"))
+        assertEquals(0, savedWords.size)
+
+        val (extCode, extBody) = request(
+            port,
+            "GET",
+            "/health",
+            origin = "chrome-extension://test-id"
+        )
+        assertEquals(200, extCode)
+        assertTrue(extBody.contains("\"ok\":true"))
     }
 }
