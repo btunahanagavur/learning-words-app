@@ -83,7 +83,7 @@ object ShareCardRenderer {
 
             g.color = Color(0x75, 0x75, 0x70)
             g.font = Font("SansSerif", Font.PLAIN, 28)
-            drawCentered(g, "vocabolt.app", cx, HEIGHT - 110)
+            drawCentered(g, "Boltfolio", cx, HEIGHT - 110)
         } finally {
             g.dispose()
         }

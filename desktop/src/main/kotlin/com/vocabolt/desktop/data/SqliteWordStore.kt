@@ -131,7 +131,7 @@ class SqliteWordStore(
                 }
                 version == SCHEMA_VERSION -> Unit
                 version > SCHEMA_VERSION -> throw IllegalStateException(
-                    "Veritabanı daha yeni bir VocaBolt sürümüne ait (şema v$version, desteklenen v$SCHEMA_VERSION). Uygulamayı güncelle."
+                    "Veritabanı daha yeni bir Boltfolio sürümüne ait (şema v$version, desteklenen v$SCHEMA_VERSION). Uygulamayı güncelle."
                 )
                 else -> throw IllegalStateException("Desteklenmeyen veritabanı şema sürümü: v$version.")
             }

@@ -188,17 +188,17 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
-            packageName = "VocaBolt"
-            packageVersion = project.findProperty("desktopVersion")?.toString() ?: "1.3.0"
-            description = "VocaBolt - Instant Translation and Vocabulary Notebook"
-            vendor = "VocaBolt"
+            packageName = "Boltfolio"
+            packageVersion = project.findProperty("desktopVersion")?.toString() ?: "1.5.1"
+            description = "Boltfolio - Instant Translation and Vocabulary Notebook"
+            vendor = "Boltfolio"
             appResourcesRootDir.set(generatedAppResourcesDir)
             modules("java.sql", "java.desktop", "java.naming", "java.logging", "jdk.unsupported", "jdk.crypto.ec", "jdk.httpserver")
 
             windows {
                 perUserInstall = true
                 menu = true
-                menuGroup = "VocaBolt"
+                menuGroup = "Boltfolio"
                 shortcut = true
                 upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"
                 iconFile.set(project.file("src/main/resources/icons/vocabolt.ico"))

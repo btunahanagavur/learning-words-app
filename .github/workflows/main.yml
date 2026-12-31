@@ -183,8 +183,8 @@ jobs:
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
           echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
           mkdir -p dist
-          ARM64_DST="dist/VocaBolt-Android-${VERSION}-arm64-v8a.apk"
-          UNIV_DST="dist/VocaBolt-Android-${VERSION}-universal.apk"
+          ARM64_DST="dist/Boltfolio-Android-${VERSION}-arm64-v8a.apk"
+          UNIV_DST="dist/Boltfolio-Android-${VERSION}-universal.apk"
           cp app/build/outputs/apk/release/app-arm64-v8a-release.apk "$ARM64_DST"
           cp app/build/outputs/apk/release/app-universal-release.apk "$UNIV_DST"
           (cd dist && sha256sum "$(basename "$ARM64_DST")" "$(basename "$UNIV_DST")" > SHA256SUMS.txt)
@@ -208,7 +208,7 @@ jobs:
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: VocaBolt-Android-Release
+          name: Boltfolio-Android-Release
           path: dist/*
           if-no-files-found: error
 
@@ -216,15 +216,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ARM64_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk"
-          UNIV_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-universal.apk"
+          ARM64_DST="dist/Boltfolio-Android-${RELEASE_VERSION}-arm64-v8a.apk"
+          UNIV_DST="dist/Boltfolio-Android-${RELEASE_VERSION}-universal.apk"
           SUMS="dist/SHA256SUMS.txt"
           NOTES="Boltfolio Android v${RELEASE_VERSION} (imzalı Release, R8 küçültmeli).
 
           **Önemli:** Eski debug imzalı sürümden geçerken önce eski uygulamada **Ayarlar → Defterimi taşı (.vocabolt)** ile yedek al, dosyanı açıp kelime ve paket sayısını kontrol et; ardından eski uygulamayı kaldırıp yeni APK'yı kur ve yedeği yükle.
 
-          - Çoğu modern telefon için: \`VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk\`
-          - Eski veya farklı işlemciler için: \`VocaBolt-Android-${RELEASE_VERSION}-universal.apk\`
+          - Çoğu modern telefon için: \`Boltfolio-Android-${RELEASE_VERSION}-arm64-v8a.apk\`
+          - Eski veya farklı işlemciler için: \`Boltfolio-Android-${RELEASE_VERSION}-universal.apk\`
           - Bütünlük doğrulaması için: \`SHA256SUMS.txt\`"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$ARM64_DST" "$UNIV_DST" "$SUMS" --clobber
@@ -375,8 +375,8 @@ jobs:
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
           echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
           mkdir -p dist
-          ARM64_DST="dist/VocaBolt-Android-${VERSION}-arm64-v8a.apk"
-          UNIV_DST="dist/VocaBolt-Android-${VERSION}-universal.apk"
+          ARM64_DST="dist/Boltfolio-Android-${VERSION}-arm64-v8a.apk"
+          UNIV_DST="dist/Boltfolio-Android-${VERSION}-universal.apk"
           cp app/build/outputs/apk/dev/app-arm64-v8a-dev.apk "$ARM64_DST"
           cp app/build/outputs/apk/dev/app-universal-dev.apk "$UNIV_DST"
           (cd dist && sha256sum "$(basename "$ARM64_DST")" "$(basename "$UNIV_DST")" > SHA256SUMS.txt)
@@ -386,7 +386,7 @@ jobs:
       - name: Upload Dev APK Artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: VocaBolt-Android-Dev-APK
+          name: Boltfolio-Android-Dev-APK
           path: dist/*
           if-no-files-found: error
 
@@ -394,15 +394,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ARM64_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk"
-          UNIV_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-universal.apk"
+          ARM64_DST="dist/Boltfolio-Android-${RELEASE_VERSION}-arm64-v8a.apk"
+          UNIV_DST="dist/Boltfolio-Android-${RELEASE_VERSION}-universal.apk"
           SUMS="dist/SHA256SUMS.txt"
           NOTES="Boltfolio Android v${RELEASE_VERSION} (**Geliştirme APK'sı — R8 küçültmeli**, özel GitHub Secrets imza anahtarıyla v1+v2+v3 imzalı).
 
           **Önemli:** Eski debug imzalı sürümden ilk geçişte önce eski uygulamada **Ayarlar → Defterimi taşı (.vocabolt)** ile yedek al, ardından eski uygulamayı kaldırıp yeni APK'yı kur ve yedeği yükle.
 
-          - Modern telefonlar (önerilen, ~24 MB): \`VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk\`
-          - Eski 32-bit veya farklı işlemciler için: \`VocaBolt-Android-${RELEASE_VERSION}-universal.apk\`
+          - Modern telefonlar (önerilen, ~24 MB): \`Boltfolio-Android-${RELEASE_VERSION}-arm64-v8a.apk\`
+          - Eski 32-bit veya farklı işlemciler için: \`Boltfolio-Android-${RELEASE_VERSION}-universal.apk\`
           - Bütünlük doğrulaması için: \`SHA256SUMS.txt\`
           - Not: Mağaza yayını öncesi imzalı Release (\`android-v*\`) ayrı olarak korunmaktadır."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then

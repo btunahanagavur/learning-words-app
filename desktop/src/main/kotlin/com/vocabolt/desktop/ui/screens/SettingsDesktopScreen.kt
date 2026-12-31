@@ -377,7 +377,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
             SettingsSection(s.settingsBackupTitle) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     VbButton(s.setTransferBtn, primary = true, onClick = {
-                        chooseSaveFile("vocabolt_defter.vocabolt", "vocabolt", s.setTransferFilter)?.let { file ->
+                        chooseSaveFile("boltfolio_defter.vocabolt", "vocabolt", s.setTransferFilter)?.let { file ->
                             appState.launchAction(s.setWriteFileErr) {
                                 val count = appState.backupService.exportJsonToFile(file)
                                 appState.showToast("$count kelime ve paketlerin .vocabolt olarak kaydedildi.")
@@ -385,7 +385,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         }
                     })
                     VbButton(s.actionOpenFile, primary = false, onClick = {
-                        chooseOpenFile("vocabolt", "VocaBolt / Yedek (*.vocabolt, *.json)")?.let { file ->
+                        chooseOpenFile("vocabolt", "Boltfolio / Yedek (*.vocabolt, *.json)")?.let { file ->
                             appState.launchAction(s.packsFileReadErr) {
                                 runCatching {
                                     val bytes = file.readAtMost(com.snapword.app.domain.BackupManager.MAX_BACKUP_BYTES)
@@ -412,7 +412,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         }
                     })
                     VbButton(s.setJsonExport, primary = false, onClick = {
-                        chooseSaveFile("vocabolt_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
+                        chooseSaveFile("boltfolio_backup.json", "json", "JSON Yedek (*.json)")?.let { file ->
                             appState.launchAction(s.setWriteFileErr) {
                                 val count = appState.backupService.exportJsonToFile(file)
                                 appState.showToast(s.setJsonExportDone.replace("{count}", count.toString()))
@@ -435,7 +435,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         }
                     })
                     VbButton("Anki TSV", primary = false, onClick = {
-                        chooseSaveFile("vocabolt_anki.tsv", "tsv", "Anki TSV (*.tsv)")?.let { file ->
+                        chooseSaveFile("boltfolio_anki.tsv", "tsv", "Anki TSV (*.tsv)")?.let { file ->
                             appState.launchAction(s.setWriteFileErr) {
                                 val count = appState.backupService.exportAnkiToFile(file)
                                 appState.showToast("$count kelime Anki TSV olarak kaydedildi.")
@@ -443,7 +443,7 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                         }
                     })
                     VbButton("CSV", primary = false, onClick = {
-                        chooseSaveFile("vocabolt_export.csv", "csv", "CSV (*.csv)")?.let { file ->
+                        chooseSaveFile("boltfolio_export.csv", "csv", "CSV (*.csv)")?.let { file ->
                             appState.launchAction(s.setWriteFileErr) {
                                 val count = appState.backupService.exportCsvToFile(file)
                                 appState.showToast("$count kelime CSV olarak kaydedildi.")

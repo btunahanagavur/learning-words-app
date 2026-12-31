@@ -17,7 +17,7 @@ class DesktopCrashLog(private val file: File) {
     fun record(error: Throwable) {
         runCatching {
             file.parentFile?.mkdirs()
-            val header = "VocaBolt PC 1.0\n" +
+            val header = "Boltfolio PC\n" +
                 "${System.getProperty("os.name")} ${System.getProperty("os.version")} / " +
                 "Java ${System.getProperty("java.version")}\n${Date()}\n\n"
             val redacted = com.snapword.app.domain.SensitiveText.redactForLogs(header + error.stackTraceToString())

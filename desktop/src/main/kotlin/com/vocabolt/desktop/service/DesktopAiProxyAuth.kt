@@ -79,11 +79,11 @@ class DesktopAiProxyAuth(
                 }
                 returnedState != state || code.isNullOrBlank() -> {
                     codeDeferred.complete(Result.failure(IllegalStateException("Geçersiz OAuth yanıtı.")))
-                    "<html><body style='font-family:sans-serif;padding:32px'><h2>Doğrulama başarısız</h2><p>Lütfen VocaBolt'tan tekrar dene.</p></body></html>"
+                    "<html><body style='font-family:sans-serif;padding:32px'><h2>Doğrulama başarısız</h2><p>Lütfen Boltfolio'dan tekrar dene.</p></body></html>"
                 }
                 else -> {
                     codeDeferred.complete(Result.success(code))
-                    "<html><body style='font-family:sans-serif;padding:32px'><h2>Google kimliği hazır</h2><p>VocaBolt'a dönebilir, bu sekmeyi kapatabilirsin.</p></body></html>"
+                    "<html><body style='font-family:sans-serif;padding:32px'><h2>Google kimliği hazır</h2><p>Boltfolio'ya dönebilir, bu sekmeyi kapatabilirsin.</p></body></html>"
                 }
             }
             val bytes = html.toByteArray(Charsets.UTF_8)

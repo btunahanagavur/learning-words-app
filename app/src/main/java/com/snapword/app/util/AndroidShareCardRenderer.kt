@@ -121,7 +121,7 @@ object AndroidShareCardRenderer {
             textSize = 28f
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("vocabolt.app", cx, HEIGHT - 110f, footPaint)
+        canvas.drawText("Boltfolio", cx, HEIGHT - 110f, footPaint)
 
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         val file = File(dir, "vocabolt_share.png")

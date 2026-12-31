@@ -3718,9 +3718,9 @@
       "de": "Notizbuch exportieren (.vocabolt)"
     },
     "set_transfer_filter": {
-      "tr": "VocaBolt Dosyası (*.vocabolt)",
-      "en": "VocaBolt File (*.vocabolt)",
-      "de": "VocaBolt-Datei (*.vocabolt)"
+      "tr": "Boltfolio Dosyası (*.vocabolt)",
+      "en": "Boltfolio File (*.vocabolt)",
+      "de": "Boltfolio-Datei (*.vocabolt)"
     },
     "set_write_file_err": {
       "tr": "Dosya yazılamadı.",

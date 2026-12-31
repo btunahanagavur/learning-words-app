@@ -425,7 +425,7 @@ fun StatsDesktopScreen(appState: DesktopAppState) {
                             topField = topField
                         )
                         val chooser = JFileChooser().apply {
-                            selectedFile = File("vocabolt-basari.png")
+                            selectedFile = File("boltfolio-basari.png")
                             fileFilter = FileNameExtensionFilter("PNG Resmi (*.png)", "png")
                         }
                         if (chooser.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) {

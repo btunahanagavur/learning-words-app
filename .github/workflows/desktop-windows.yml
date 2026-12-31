@@ -107,7 +107,7 @@ jobs:
       - name: Run Packaged Runtime Smoke Test & Verify Bundled Native DLLs
         shell: pwsh
         run: |
-          $exe = Resolve-Path "desktop\build\compose\binaries\main-release\app\VocaBolt\VocaBolt.exe"
+          $exe = Resolve-Path "desktop\build\compose\binaries\main-release\app\Boltfolio\Boltfolio.exe"
           $smokeOut = Join-Path $env:RUNNER_TEMP "vocabolt-smoke.txt"
           Remove-Item $smokeOut -Force -ErrorAction SilentlyContinue
           $proc = Start-Process -FilePath $exe.Path -ArgumentList "--smoke-test", "--smoke-test-out", $smokeOut -Wait -PassThru
@@ -120,7 +120,7 @@ jobs:
           if ($proc.ExitCode -ne 0) { throw "Smoke test exited with code $($proc.ExitCode)" }
           if ($out -notmatch "SMOKE_TEST_OK") { throw "Smoke test did not print SMOKE_TEST_OK" }
 
-          $appRoot = "desktop\build\compose\binaries\main-release\app\VocaBolt\app"
+          $appRoot = "desktop\build\compose\binaries\main-release\app\Boltfolio\app"
           foreach ($dll in @("resources\native\sqlitejdbc.dll", "resources\native\jnidispatch.dll")) {
             $dllPath = Join-Path $appRoot $dll
             if (-not (Test-Path $dllPath)) {
@@ -140,7 +140,7 @@ jobs:
             @{ Name = 'Google API Key'; Regex = 'AIza[0-9A-Za-z_-]{30,}' },
             @{ Name = 'Private Key'; Regex = '-----BEGIN [A-Z ]*PRIVATE KEY' }
           )
-          $appDir = "desktop\build\compose\binaries\main-release\app\VocaBolt\app"
+          $appDir = "desktop\build\compose\binaries\main-release\app\Boltfolio\app"
           $hits = @()
           Get-ChildItem -Path $appDir -Recurse -File | ForEach-Object {
             $file = $_
@@ -192,14 +192,14 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           $exe = Get-ChildItem "desktop\build\compose\binaries\main-release\exe\*.exe" | Select-Object -First 1
           if (-not $exe) { throw "No release EXE installer found" }
-          $dst = "dist\VocaBolt-PC-$ver.exe"
+          $dst = "dist\Boltfolio-PC-$ver.exe"
           Copy-Item $exe.FullName $dst
           $extZip = "dist\Boltfolio-Chrome-Extension-$ver.zip"
           Compress-Archive -Path "chrome-extension\*" -DestinationPath $extZip -Force
           $hash = (Get-FileHash -Path $dst -Algorithm SHA256).Hash.ToLower()
           $extHash = (Get-FileHash -Path $extZip -Algorithm SHA256).Hash.ToLower()
           @(
-            "$hash  VocaBolt-PC-$ver.exe"
+            "$hash  Boltfolio-PC-$ver.exe"
             "$extHash  Boltfolio-Chrome-Extension-$ver.zip"
           ) | Out-File -FilePath "dist\SHA256SUMS.txt" -Encoding ascii
           Get-ChildItem dist
@@ -223,7 +223,7 @@ jobs:
       - name: Upload Windows Installer Artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: VocaBolt-Windows-Release
+          name: Boltfolio-Windows-Release
           path: dist/*
           if-no-files-found: error
 
@@ -234,15 +234,15 @@ jobs:
         run: |
           $ver = $env:RELEASE_VERSION
           $tag = $env:RELEASE_TAG
-          $exe = "dist\VocaBolt-PC-$ver.exe"
+          $exe = "dist\Boltfolio-PC-$ver.exe"
           $extZip = "dist\Boltfolio-Chrome-Extension-$ver.zip"
           $sums = "dist\SHA256SUMS.txt"
           $notes = @"
           **Önemli:** Güncellemeden önce Ayarlar → Defterimi taşı (.vocabolt) veya JSON dışa aktar ile yedek al.
 
-          **VocaBolt PC v$ver (Windows 10/11, Java kurulumu gerekmez)**
+          **Boltfolio PC v$ver (Windows 10/11, Java kurulumu gerekmez)**
 
-          - Kurulum için ``VocaBolt-PC-$ver.exe`` dosyasını indirip çalıştır.
+          - Kurulum için ``Boltfolio-PC-$ver.exe`` dosyasını indirip çalıştır.
           - Chrome / Edge / Brave eklentisi için ``Boltfolio-Chrome-Extension-$ver.zip`` dosyasını bir klasöre çıkart, ``chrome://extensions`` → **Geliştirici modu** → **Paketi açılmış öğe yükle** ile o klasörü seç (PC uygulaması → Ayarlar → **Tarayıcı eklentisi köprüsü** açıksa doğrudan deftere kaydeder).
           - Bütünlük doğrulaması için ``SHA256SUMS.txt`` dosyasını kontrol edebilirsin.
           - Kullanıcı bazlı kurulur (yönetici izni istemez).
@@ -254,5 +254,5 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $exe $extZip $sums --clobber
           } else {
-            gh release create $tag $exe $extZip $sums --target "${{ github.sha }}" --title "VocaBolt PC v$ver (Windows)" --notes $notes
+            gh release create $tag $exe $extZip $sums --target "${{ github.sha }}" --title "Boltfolio PC v$ver (Windows)" --notes $notes
           }
