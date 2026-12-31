@@ -219,7 +219,7 @@ jobs:
           ARM64_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk"
           UNIV_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-universal.apk"
           SUMS="dist/SHA256SUMS.txt"
-          NOTES="VocaBolt Android v${RELEASE_VERSION} (imzalı Release, R8 küçültmeli).
+          NOTES="Boltfolio Android v${RELEASE_VERSION} (imzalı Release, R8 küçültmeli).
 
           **Önemli:** Eski debug imzalı sürümden geçerken önce eski uygulamada **Ayarlar → Defterimi taşı (.vocabolt)** ile yedek al, dosyanı açıp kelime ve paket sayısını kontrol et; ardından eski uygulamayı kaldırıp yeni APK'yı kur ve yedeği yükle.
 
@@ -231,7 +231,7 @@ jobs:
           else
             gh release create "$RELEASE_TAG" "$ARM64_DST" "$UNIV_DST" "$SUMS" \
               --target "${{ github.sha }}" \
-              --title "VocaBolt Android v${RELEASE_VERSION}" \
+              --title "Boltfolio Android v${RELEASE_VERSION}" \
               --notes "$NOTES"
           fi
 
@@ -260,7 +260,23 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           fi
 
+      - name: Decode Signing Keystore
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "::error::SIGNING_KEYSTORE_BASE64 secret eksik."
+            exit 1
+          fi
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/boltfolio-release.jks"
+          chmod 600 "$RUNNER_TEMP/boltfolio-release.jks"
+
       - name: Build Development R8 APKs (arm64-v8a + universal)
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/boltfolio-release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           cat <<'EOF' > "$RUNNER_TEMP/gradle-mirror.gradle"
           def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2"
@@ -283,8 +299,19 @@ jobs:
           EOF
           ./gradlew -I "$RUNNER_TEMP/gradle-mirror.gradle" :app:assembleDev -PenableAbiSplits=true --stacktrace
 
+      - name: Delete Temporary Keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/boltfolio-release.jks"
+
       - name: Verify Dev APK Signatures and 16 KB Alignment
+        env:
+          EXPECTED_SHA256: ${{ secrets.SIGNING_CERT_SHA256 }}
         run: |
+          if [ -z "$EXPECTED_SHA256" ]; then
+            echo "::error::SIGNING_CERT_SHA256 secret eksik."
+            exit 1
+          fi
+          EXPECTED_NORM=$(printf '%s' "$EXPECTED_SHA256" | tr '[:upper:]' '[:lower:]' | tr -d ': \t\r\n')
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -n 1)
           test -n "$APKSIGNER"
@@ -294,7 +321,13 @@ jobs:
             app/build/outputs/apk/dev/app-universal-dev.apk; do
             test -f "$APK"
             echo "=== Verify $APK ==="
-            "$APKSIGNER" verify -v --print-certs "$APK"
+            CERT_OUT=$("$APKSIGNER" verify -v --print-certs "$APK")
+            printf '%s\n' "$CERT_OUT"
+            ACTUAL_NORM=$(printf '%s\n' "$CERT_OUT" | grep -m1 'SHA-256 digest:' | awk '{print $NF}' | tr '[:upper:]' '[:lower:]' | tr -d ': \t\r\n')
+            if [ -z "$ACTUAL_NORM" ] || [ "$ACTUAL_NORM" != "$EXPECTED_NORM" ]; then
+              echo "::error::İmza SHA-256 uyuşmuyor ($APK)."
+              exit 1
+            fi
             "$ZIPALIGN" -c -v -P 16 4 "$APK" | tail -n 5
           done
 
@@ -364,7 +397,9 @@ jobs:
           ARM64_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk"
           UNIV_DST="dist/VocaBolt-Android-${RELEASE_VERSION}-universal.apk"
           SUMS="dist/SHA256SUMS.txt"
-          NOTES="VocaBolt Android v${RELEASE_VERSION} (**Geliştirme APK'sı — R8 küçültmeli**, mevcut debug anahtarıyla v1+v2+v3 imzalı; önceki geliştirme sürümlerinin üzerine doğrudan kurulur).
+          NOTES="Boltfolio Android v${RELEASE_VERSION} (**Geliştirme APK'sı — R8 küçültmeli**, özel GitHub Secrets imza anahtarıyla v1+v2+v3 imzalı).
+
+          **Önemli:** Eski debug imzalı sürümden ilk geçişte önce eski uygulamada **Ayarlar → Defterimi taşı (.vocabolt)** ile yedek al, ardından eski uygulamayı kaldırıp yeni APK'yı kur ve yedeği yükle.
 
           - Modern telefonlar (önerilen, ~24 MB): \`VocaBolt-Android-${RELEASE_VERSION}-arm64-v8a.apk\`
           - Eski 32-bit veya farklı işlemciler için: \`VocaBolt-Android-${RELEASE_VERSION}-universal.apk\`
@@ -375,7 +410,7 @@ jobs:
           else
             gh release create "$RELEASE_TAG" "$ARM64_DST" "$UNIV_DST" "$SUMS" \
               --target "${{ github.sha }}" \
-              --title "VocaBolt Android v${RELEASE_VERSION} (Geliştirme APK)" \
+              --title "Boltfolio Android v${RELEASE_VERSION} (Geliştirme APK)" \
               --notes "$NOTES"
           fi
 

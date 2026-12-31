@@ -29,19 +29,6 @@ android {
     }
 
     signingConfigs {
-        val debugKeystore = file("debug.keystore")
-        if (debugKeystore.exists()) {
-            getByName("debug") {
-                storeFile = debugKeystore
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
-                enableV1Signing = true
-                enableV2Signing = true
-                enableV3Signing = true
-            }
-        }
-
         val releasePath = System.getenv("SIGNING_KEYSTORE_PATH")
         if (!releasePath.isNullOrBlank() && file(releasePath).exists()) {
             create("release") {
@@ -70,7 +57,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
-            signingConfig = signingConfigs.findByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.findByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

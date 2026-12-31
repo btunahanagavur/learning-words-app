@@ -1,7 +1,11 @@
 # Boltfolio (eski adı: VocaBolt / SnapWord) — Durum Özeti
 
 - **Sürümler:** Android **`5.3.1`** (`android-dev-v5.3.1`, yeni sürüm ikonu seçildikten sonra yayınlanacak), Windows **`1.3.0`** (`pc-v1.3.0`, `68,381,696` B), iOS **`1.3.0`** build **`4`** (yalnızca kod eşitliği; son IPA `ios-v1.2.0`: `18,435,880` B).
-- **Korunan Kurallar:** `app/debug.keystore`, `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS`, `app/schemas/`, Room DB v5, `targetSdk = 35`, Android `CAMERA` izni yok, `app/build.gradle.kts` imzasız `assembleRelease` engeli, `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"`.
+- **Korunan Kurallar:** Repoda `*.keystore`/`*.jks`/`*.p12`/`*.pem` yok (`app/debug.keystore` git geçmişinden silindi; imzalama yalnızca GitHub Secrets `SIGNING_*` ile yapılır), `ModelCatalog`, `AllowedRemoteHosts.ALLOWED_HOSTS`, `app/schemas/`, Room DB v5, `targetSdk = 35`, Android `CAMERA` izni yok, `app/build.gradle.kts` imzasız `assembleRelease` engeli, `upgradeUuid = "c7d4e9b2-6f1a-4b83-9c52-8e4f1a2d3b70"`.
+
+## Güvenlik: İmza Anahtarı Rotasyonu
+- `app/debug.keystore` çalışma dizininden ve tüm git geçmişinden (dallar ve etiketler dahil) tamamen temizlendi; `.gitignore` dosyasına `*.keystore`, `*.jks`, `*.p12`, `*.pem` kuralları eklendi.
+- Yeni **4096-bit RSA** imza anahtarı (`alias: boltfolio`) yalnızca GitHub Actions Secrets'a (`SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`, `SIGNING_CERT_SHA256`) yüklendi; hem `release` hem `dev-release` işleri bu gizli anahtarla imzalayıp SHA-256 doğrulaması yapar.
 
 ## Bu Pakette Yapılanlar (`main` — Yayın Bekliyor)
 - **Boltfolio Yeniden Markalama & Küçük Temizlikler:** Görünür uygulama adı Android/Windows/iOS/Paylaşım kartları ve `tools/i18n/strings.json` kataloğunda **Boltfolio** yapıldı; `DebugProbesKt.bin` `app/build.gradle.kts` ile çıkarıldı; `widget_compact.xml` ve `widget_word_of_day.xml` sabit yer tutucuları `@string/widget_*` ile değiştirildi; `docs/IOS_BEKLEYENLER.md` başlığı `v1.3.0 build 4` yapıldı; `InMemoryWordDao.kt` içindeki `TODO()` stub'ları temizlendi.
