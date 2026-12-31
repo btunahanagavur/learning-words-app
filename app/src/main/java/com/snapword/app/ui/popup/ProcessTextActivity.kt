@@ -146,7 +146,6 @@ class ProcessTextActivity : ComponentActivity() {
             ) {
                 PopupSheetContent(
                     uiState = uiState,
-                    autoSave = settings.autoSave,
                     hasApiKey = settings.hasApiKey,
                     recallGateIntroSeen = settings.recallGateIntroSeen,
                     onSpeak = { speaker.speak(it) },
@@ -214,14 +213,8 @@ class ProcessTextActivity : ComponentActivity() {
             if (hasWindowFocus()) consumeClipboard()
             return
         }
-        val isExternalUntrusted = intent.action == Intent.ACTION_PROCESS_TEXT || intent.action == Intent.ACTION_SEND
-        val text = when (intent.action) {
-            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-            else -> intent.getStringExtra(EXTRA_INITIAL_TEXT)
-                ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-        }.trim().take(com.snapword.app.ui.popup.LookupController.MAX_INPUT_CHARS)
-        vm.startWithText(text, allowAutoSave = !isExternalUntrusted)
+        val resolved = resolvePopupIntent(intent)
+        vm.startWithText(resolved.text, allowAutoSave = resolved.allowAutoSave)
     }
 
     private fun consumeClipboard() {
@@ -239,7 +232,6 @@ class ProcessTextActivity : ComponentActivity() {
 @Composable
 private fun PopupSheetContent(
     uiState: LookupUiState,
-    autoSave: Boolean,
     hasApiKey: Boolean,
     recallGateIntroSeen: Boolean,
     onSpeak: (String) -> Unit,
@@ -720,7 +712,8 @@ private fun PopupSheetContent(
                         val readyEvent = uiState.event as? LookupEvent.Ready
                         HorizontalDivider(color = colors.cardBorder.copy(alpha = 0.7f))
                         PopupStickyFooter(
-                            autoSave = autoSave,
+                            hasSavedUpsert = uiState.lastUpsert != null,
+                            wasExistingUpsert = uiState.lastUpsert?.wasExisting == true,
                             skippedAutoSave = readyEvent?.skippedAutoSave == true,
                             alreadyInNotebook = readyEvent?.source == LookupSource.SAVED &&
                                 uiState.lastUpsert == null &&
@@ -1007,7 +1000,8 @@ private fun PopupWordDetails(
 
 @Composable
 private fun PopupStickyFooter(
-    autoSave: Boolean,
+    hasSavedUpsert: Boolean,
+    wasExistingUpsert: Boolean,
     skippedAutoSave: Boolean,
     alreadyInNotebook: Boolean,
     savedManually: Boolean,
@@ -1017,7 +1011,7 @@ private fun PopupStickyFooter(
     onDismiss: () -> Unit
 ) {
     val colors = SnapTheme.colors
-    val effectivelySaved = (autoSave && !skippedAutoSave) || savedManually
+    val effectivelySaved = isPopupEffectivelySaved(hasSavedUpsert = hasSavedUpsert, savedManually = savedManually)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1074,7 +1068,7 @@ private fun PopupStickyFooter(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "Sıraya eklendi",
+                        text = if (wasExistingUpsert && !savedManually) SnapTheme.strings.badge(LookupSource.SAVED) else "Sıraya eklendi",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = badgeTint
                     )
@@ -1121,3 +1115,21 @@ private fun PopupStickyFooter(
         }
     }
 }
+
+internal data class ResolvedPopupIntent(
+    val text: String,
+    val allowAutoSave: Boolean
+)
+
+internal fun resolvePopupIntent(intent: Intent): ResolvedPopupIntent {
+    val text = when (intent.action) {
+        Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
+        Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        else -> intent.getStringExtra(ProcessTextActivity.EXTRA_INITIAL_TEXT)
+            ?: intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+    }.trim().take(LookupController.MAX_INPUT_CHARS)
+    return ResolvedPopupIntent(text = text, allowAutoSave = true)
+}
+
+internal fun isPopupEffectivelySaved(hasSavedUpsert: Boolean, savedManually: Boolean): Boolean =
+    hasSavedUpsert || savedManually

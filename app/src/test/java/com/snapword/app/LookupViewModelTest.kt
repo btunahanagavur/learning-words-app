@@ -461,4 +461,55 @@ class LookupViewModelTest {
         assertEquals(1, all.size)
         assertEquals("pencil", all.single().word)
     }
+
+    @Test
+    fun processTextAllowedAutoSavePersistsSingleChipAndTurkishCandidate() = runBlocking {
+        val dao = FakeWordDao()
+        val repo = WordRepository(RoomWordStore(dao))
+        val pen = DictHit(word = "pen", turkish = "kalem", pos = "isim", viaTurkish = true)
+        val pencil = DictHit(word = "pencil", turkish = "kurşun kalem, kalem", pos = "isim")
+        val pipeline = TranslationPipeline(
+            repository = repo,
+            offlineLookup = { q ->
+                when (q) {
+                    "resilient" -> DictHit(word = "resilient", turkish = "dayanıklı")
+                    "anchor" -> DictHit(word = "anchor", turkish = "çapa")
+                    "kalem" -> pen
+                    "pencil" -> pencil
+                    else -> null
+                }
+            },
+            apiKeyProvider = { "" },
+            modelProvider = { "gemini-3.5-flash-lite" },
+            turkishCandidates = { q -> if (q == "kalem") listOf(pen, pencil) else emptyList() }
+        )
+        val vm = createVm(repo, pipeline, autoSaveProvider = { true })
+
+        // 1. Single word from resolved PROCESS_TEXT
+        vm.startWithText("resilient", allowAutoSave = true)
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && ev.entry.word == "resilient" && vm.state.value.lastUpsert != null
+        }
+        assertTrue(repo.getAllWordsOnce().any { it.word == "resilient" })
+
+        // 2. Multi-word chip pick
+        vm.startWithText("This anchor holds steady under strong pressure", allowAutoSave = true)
+        vm.selectWordFromMessage("anchor")
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && ev.entry.word == "anchor" && vm.state.value.lastUpsert != null
+        }
+        assertTrue(repo.getAllWordsOnce().any { it.word == "anchor" })
+
+        // 3. Turkish candidate pick
+        vm.startWithText("kalem", allowAutoSave = true)
+        awaitUntil { vm.state.value.event is LookupEvent.Choices }
+        vm.selectCandidate("pencil")
+        awaitUntil {
+            val ev = vm.state.value.event
+            ev is LookupEvent.Ready && ev.entry.word == "pencil" && vm.state.value.lastUpsert != null
+        }
+        assertEquals(setOf("resilient", "anchor", "pencil"), repo.getAllWordsOnce().map { it.word }.toSet())
+    }
 }

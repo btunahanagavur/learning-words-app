@@ -295,17 +295,20 @@ class LookupController(
         val overwrite = refreshedUnsaved
         refreshedUnsaved = false
         scope.launch {
-            val res = repository.upsertWord(
-                entry = entry,
-                overwriteContent = overwrite,
-                incrementLookup = !overwrite
-            )
-            val savedRow = repository.getById(res.id)
-            if (savedRow != null) {
-                manualSavedMeta = Triple(savedRow.id, savedRow.updatedAt, !res.wasExisting)
-                if (savedRow.enrichState != WordEntry.ENRICH_DONE && lookupJob?.isActive != true) {
-                    onScheduleDeferredEnrich(savedRow.id)
+            val (res, savedRow) = withContext(NonCancellable) {
+                val res = repository.upsertWord(
+                    entry = entry,
+                    overwriteContent = overwrite,
+                    incrementLookup = !overwrite
+                )
+                val savedRow = repository.getById(res.id)
+                if (savedRow != null) {
+                    manualSavedMeta = Triple(savedRow.id, savedRow.updatedAt, !res.wasExisting)
+                    if (savedRow.enrichState != WordEntry.ENRICH_DONE && lookupJob?.isActive != true) {
+                        onScheduleDeferredEnrich(savedRow.id)
+                    }
                 }
+                res to savedRow
             }
             _state.update {
                 it.copy(
@@ -332,10 +335,12 @@ class LookupController(
             )
         }
         scope.launch {
-            if (upsert.previous != null) {
-                repository.restoreWord(upsert.previous)
-            } else {
-                repository.deleteWord(upsert.id)
+            withContext(NonCancellable) {
+                if (upsert.previous != null) {
+                    repository.restoreWord(upsert.previous)
+                } else {
+                    repository.deleteWord(upsert.id)
+                }
             }
         }
     }
@@ -392,12 +397,15 @@ class LookupController(
                 turkish = cleanTr,
                 enrichState = WordEntry.ENRICH_DONE
             )
-            val res = repository.upsertWord(
-                entry = entry,
-                overwriteContent = false,
-                incrementLookup = false
-            )
-            val savedRow = repository.getById(res.id) ?: entry.copy(id = res.id)
+            val (res, savedRow) = withContext(NonCancellable) {
+                val res = repository.upsertWord(
+                    entry = entry,
+                    overwriteContent = false,
+                    incrementLookup = false
+                )
+                val savedRow = repository.getById(res.id) ?: entry.copy(id = res.id)
+                res to savedRow
+            }
             _state.update {
                 it.copy(
                     activeQuery = cleanWord,
