@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Boltfolio — Hızlı İngilizce Sözlük",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Seçtiğin İngilizce kelimeyi dahili çevrimdışı sözlükten, Boltfolio PC köprüsünden veya sözlükte yoksa çevrimiçi kaynaktan çevirir ve kaydeder.",
   "minimum_chrome_version": "111",
   "permissions": [

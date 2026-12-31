@@ -147,23 +147,31 @@ class DesktopAppState(
         WindowsSelectionCapturer.defaultBridge { hotkeyManager.windowHandle() }
     )
 
-    /** Seçimin yanında gösterilen şimşeğin yeri. null ise görünmez. */
-    var selectionBoltAt by mutableStateOf<java.awt.Point?>(null)
+    data class SelectionBoltState(val x: Int, val y: Int, val seq: Long)
+
+    private val selectionBoltSeq = java.util.concurrent.atomic.AtomicLong(0L)
+
+    /** Seçimin yanında gösterilen şimşeğin yeri ve sıra numarası. null ise görünmez. */
+    var selectionBoltAt by mutableStateOf<SelectionBoltState?>(null)
 
     private val selectionWatcher = com.vocabolt.desktop.platform.SelectionBoltWatcher(
         onSelected = { _, _ ->
             // Yer AWT biriminde alınır, ekran ölçeklemesinde kaymaz. Kendi pencerelerimizde gösterilmez.
-            val (x, y) = PopupPositioner.currentOrigin(widthDp = 34, heightDp = 34)
+            val (x, y) = PopupPositioner.currentOrigin(widthDp = 36, heightDp = 36)
             scope.launch(Dispatchers.Swing) {
                 val ownWindow = java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow != null
-                if (!ownWindow && !popupVisible && prefs.settings.value.selectionBoltEnabled) selectionBoltAt = java.awt.Point(x, y)
+                if (!ownWindow && !popupVisible && prefs.settings.value.selectionBoltEnabled) {
+                    selectionBoltAt = SelectionBoltState(x, y, selectionBoltSeq.incrementAndGet())
+                }
             }
         },
         onPressed = { _, _ ->
             val p = runCatching { java.awt.MouseInfo.getPointerInfo()?.location }.getOrNull()
             scope.launch(Dispatchers.Swing) {
                 val at = selectionBoltAt
-                if (at != null && (p == null || !java.awt.Rectangle(at.x, at.y, 34, 34).contains(p))) selectionBoltAt = null
+                if (at != null && (p == null || !java.awt.Rectangle(at.x - 6, at.y - 6, 48, 48).contains(p))) {
+                    selectionBoltAt = null
+                }
             }
         }
     )

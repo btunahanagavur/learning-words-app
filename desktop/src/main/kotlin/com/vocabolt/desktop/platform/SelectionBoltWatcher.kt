@@ -91,23 +91,48 @@ class SelectionBoltWatcher(
         val api = Api.INSTANCE
         val textCursor = api.LoadCursorW(null, Pointer(IDC_IBEAM))
         val handCursor = api.LoadCursorW(null, Pointer(IDC_HAND))
+        val nonSelectableCursors = setOfNotNull(
+            api.LoadCursorW(null, Pointer(IDC_ARROW)),
+            api.LoadCursorW(null, Pointer(IDC_WAIT)),
+            api.LoadCursorW(null, Pointer(IDC_SIZENWSE)),
+            api.LoadCursorW(null, Pointer(IDC_SIZENESW)),
+            api.LoadCursorW(null, Pointer(IDC_SIZEWE)),
+            api.LoadCursorW(null, Pointer(IDC_SIZENS)),
+            api.LoadCursorW(null, Pointer(IDC_SIZEALL)),
+            api.LoadCursorW(null, Pointer(IDC_NO)),
+            api.LoadCursorW(null, Pointer(IDC_APPSTARTING))
+        )
         val gesture = SelectionGesture()
         val info = CursorInfo()
         var wasPressed = false
+        // Döngü öncesi eski 0x0001 bitini temizle.
+        api.GetAsyncKeyState(VK_LBUTTON)
         while (running.get()) {
             Thread.sleep(POLL_MS)
             info.cbSize = info.size()
             if (!api.GetCursorInfo(info)) continue
-            val pressed = (api.GetAsyncKeyState(VK_LBUTTON).toInt() and 0x8000) != 0
+            val keyState = api.GetAsyncKeyState(VK_LBUTTON).toInt()
+            val pressed = (keyState and 0x8000) != 0
+            val clickedSinceLastPoll = (keyState and 0x0001) != 0
             val x = info.ptScreenPos.x
             val y = info.ptScreenPos.y
-            if (pressed && !wasPressed) onPressed(x, y)
-            wasPressed = pressed
-            val isText = info.hCursor == textCursor
-            val isLink = info.hCursor == handCursor
-            if (gesture.update(pressed, x, y, isText, System.currentTimeMillis(), linkCursor = isLink)) {
-                onSelected(x, y)
+            val h = info.hCursor
+            val isLink = h != null && h == handCursor
+            val isText = h != null && !isLink && (h == textCursor || h !in nonSelectableCursors)
+            val now = System.currentTimeMillis()
+            if (!pressed && !wasPressed && clickedSinceLastPoll) {
+                onPressed(x, y)
+                gesture.update(true, x, y, isText, now, linkCursor = isLink)
+                if (gesture.update(false, x, y, isText, now, linkCursor = isLink)) {
+                    onSelected(x, y)
+                }
+            } else {
+                if (pressed && !wasPressed) onPressed(x, y)
+                if (gesture.update(pressed, x, y, isText, now, linkCursor = isLink)) {
+                    onSelected(x, y)
+                }
             }
+            wasPressed = pressed
         }
     }
 
@@ -132,7 +157,16 @@ class SelectionBoltWatcher(
     private companion object {
         const val POLL_MS = 15L
         const val VK_LBUTTON = 0x01
+        const val IDC_ARROW = 32512L
         const val IDC_IBEAM = 32513L
+        const val IDC_WAIT = 32514L
+        const val IDC_SIZENWSE = 32642L
+        const val IDC_SIZENESW = 32643L
+        const val IDC_SIZEWE = 32644L
+        const val IDC_SIZENS = 32645L
+        const val IDC_SIZEALL = 32646L
+        const val IDC_NO = 32648L
         const val IDC_HAND = 32649L
+        const val IDC_APPSTARTING = 32650L
     }
 }

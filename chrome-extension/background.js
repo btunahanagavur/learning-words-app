@@ -1,8 +1,9 @@
 import { find } from "./lookup.js";
 
 const BRIDGE_BASE = "http://127.0.0.1:47831";
-const TIMEOUT_MS = 450;
+const TIMEOUT_MS = 200;
 const ONLINE_TIMEOUT_MS = 4000;
+let bridgeDownUntil = 0;
 
 let dictPromise = null;
 function dictionary() {
@@ -15,6 +16,7 @@ function dictionary() {
   });
   return dictPromise;
 }
+dictionary().catch(() => {});
 
 function isSensitiveText(text) {
   if (!text) return false;
@@ -182,6 +184,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (msg.type === "health") {
         const res = await fetchWithTimeout(`${BRIDGE_BASE}/health`);
         if (!res.ok) return sendResponse({ ok: false });
+        bridgeDownUntil = 0;
         const json = await res.json();
         return sendResponse({ ok: Boolean(json.ok), app: json.app || "Boltfolio", version: json.version || "" });
       }
@@ -191,24 +194,29 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!word || isSensitiveText(word)) {
           return sendResponse({ ok: false, error: "sensitive" });
         }
+        const dictTask = dictionary();
+        dictTask.catch(() => {});
         let bridgeOnline = false;
-        try {
-          const res = await fetchWithTimeout(`${BRIDGE_BASE}/lookup`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ word })
-          });
-          if (res.ok) {
-            bridgeOnline = true;
-            const json = await res.json();
-            if (json && json.found) {
-              return sendResponse({ ok: true, bridgeOnline: true, offlineDict: false, data: json });
+        if (Date.now() >= bridgeDownUntil) {
+          try {
+            const res = await fetchWithTimeout(`${BRIDGE_BASE}/lookup`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ word })
+            });
+            if (res.ok) {
+              bridgeOnline = true;
+              bridgeDownUntil = 0;
+              const json = await res.json();
+              if (json && json.found) {
+                return sendResponse({ ok: true, bridgeOnline: true, offlineDict: false, data: json });
+              }
             }
+          } catch (_offlineErr) {
+            bridgeDownUntil = Date.now() + 30_000;
           }
-        } catch (_offlineErr) {
-          // PC koprusu kapaliysa dahili sozluge dus.
         }
-        const hit = find(await dictionary(), word.slice(0, 200));
+        const hit = find(await dictTask, word.slice(0, 200));
         if (hit) {
           return sendResponse({
             ok: true,
@@ -251,6 +259,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             body: JSON.stringify({ word, turkish, context })
           });
           if (res.ok) {
+            bridgeDownUntil = 0;
             const json = await res.json();
             return sendResponse({ ok: true, mode: "desktop", alreadyExisted: Boolean(json.alreadyExisted) });
           }
@@ -259,7 +268,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             return sendResponse({ ok: false, error: "sensitive" });
           }
         } catch (_offlineErr) {
-          // PC uygulamasi kapaliysa yerel eklenti deposuna kaydet.
+          bridgeDownUntil = Date.now() + 30_000;
         }
         const alreadyExisted = await savePendingWord({
           word,

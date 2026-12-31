@@ -323,7 +323,7 @@
       const rect = range ? range.getBoundingClientRect() : null;
       if (!rect || (rect.width === 0 && rect.height === 0)) return;
       showFab(rect, word, extractContext(sel));
-    }, 10);
+    }, 0);
   }
 
   document.addEventListener("mouseup", (e) => {
