@@ -62,7 +62,9 @@ private data class DesktopPrefsDto(
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
     val lastReminderDate: String = "",
-    val browserBridgeEnabled: Boolean = false
+    val browserBridgeEnabled: Boolean = false,
+    val onboardingSeen: Boolean = false,
+    val customOAuthClientId: String = ""
 )
 
 data class DesktopSettings(
@@ -114,7 +116,9 @@ data class DesktopSettings(
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
     val lastReminderDate: String = "",
-    val browserBridgeEnabled: Boolean = false
+    val browserBridgeEnabled: Boolean = false,
+    val onboardingSeen: Boolean = false,
+    val customOAuthClientId: String = ""
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -207,7 +211,9 @@ class DesktopPrefsStore(
             reminderEnabled = dto.reminderEnabled,
             reminderHour = dto.reminderHour.coerceIn(0, 23),
             lastReminderDate = dto.lastReminderDate,
-            browserBridgeEnabled = dto.browserBridgeEnabled
+            browserBridgeEnabled = dto.browserBridgeEnabled,
+            onboardingSeen = dto.onboardingSeen,
+            customOAuthClientId = dto.customOAuthClientId.trim()
         )
 
         if (migratedModel != rawModel && settingsFile.exists()) {
@@ -271,7 +277,9 @@ class DesktopPrefsStore(
             reminderEnabled = s.reminderEnabled,
             reminderHour = s.reminderHour.coerceIn(0, 23),
             lastReminderDate = s.lastReminderDate,
-            browserBridgeEnabled = s.browserBridgeEnabled
+            browserBridgeEnabled = s.browserBridgeEnabled,
+            onboardingSeen = s.onboardingSeen,
+            customOAuthClientId = s.customOAuthClientId.trim()
         )
         runCatching {
             settingsFile.parentFile?.mkdirs()
@@ -435,5 +443,13 @@ class DesktopPrefsStore(
 
     fun setLastReminderDate(dateIso: String) = updateAndPersist {
         it.copy(lastReminderDate = dateIso.trim())
+    }
+
+    fun setOnboardingSeen(seen: Boolean) = updateAndPersist {
+        it.copy(onboardingSeen = seen)
+    }
+
+    fun setCustomOAuthClientId(clientId: String) = updateAndPersist {
+        it.copy(customOAuthClientId = clientId.trim())
     }
 }

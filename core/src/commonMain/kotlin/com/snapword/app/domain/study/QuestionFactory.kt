@@ -11,7 +11,8 @@ class QuestionFactory(
     private val typingEnabled: Boolean = true,
     private val random: Random = Random.Default,
     private val trapLookalikeProvider: (String) -> String? = { null },
-    private val extraExamplesProvider: (String) -> List<ExamplePair> = { emptyList() }
+    private val extraExamplesProvider: (String) -> List<ExamplePair> = { emptyList() },
+    private val studyMode: StudyMode = StudyMode.MIXED
 ) {
     private val meaningKeys: Map<Long, Set<String>> = pool.associate { it.id to meaningKeys(it.turkish) }
     private val lastAskedMasked = HashMap<Long, String>()
@@ -25,6 +26,9 @@ class QuestionFactory(
             avoidSentence = lastAskedMasked[entry.id]
         )
         if (cloze != null) lastAskedMasked[entry.id] = cloze.masked
+        if (studyMode == StudyMode.CARDS) {
+            return Question(entry = entry, kind = QuestionKind.SELF, cloze = cloze)
+        }
         val wanted = pickKind(entry, cloze)
         if (wanted.isTyped) {
             return Question(
@@ -65,11 +69,26 @@ class QuestionFactory(
     private fun pickKind(entry: WordEntry, cloze: Cloze?): QuestionKind {
         val typable = typingEnabled && entry.word.length <= MAX_TYPED_LENGTH
         val recognition = if (cloze != null) QuestionKind.CLOZE_CHOICE else QuestionKind.WORD_CHOICE
-        return when {
-            entry.srsReps == 0 || entry.srsInterval <= 0 -> QuestionKind.MEANING_CHOICE
-            entry.srsInterval < TYPING_FROM_DAYS || !typable -> recognition
-            entry.srsInterval < RECALL_FROM_DAYS && cloze != null -> QuestionKind.TYPE_CLOZE
-            else -> QuestionKind.TYPE_WORD
+        return when (studyMode) {
+            StudyMode.MIXED -> when {
+                entry.srsReps == 0 || entry.srsInterval <= 0 -> QuestionKind.MEANING_CHOICE
+                entry.srsInterval < TYPING_FROM_DAYS || !typable -> recognition
+                entry.srsInterval < RECALL_FROM_DAYS && cloze != null -> QuestionKind.TYPE_CLOZE
+                else -> QuestionKind.TYPE_WORD
+            }
+            StudyMode.QUIZ -> when {
+                entry.srsReps == 0 || entry.srsInterval <= 0 -> QuestionKind.MEANING_CHOICE
+                random.nextBoolean() -> QuestionKind.WORD_CHOICE
+                else -> QuestionKind.MEANING_CHOICE
+            }
+            StudyMode.CLOZE -> when {
+                cloze != null && typable && entry.srsReps > 0 -> QuestionKind.TYPE_CLOZE
+                cloze != null -> QuestionKind.CLOZE_CHOICE
+                typable -> QuestionKind.TYPE_WORD
+                else -> QuestionKind.WORD_CHOICE
+            }
+            StudyMode.TYPING -> if (cloze != null) QuestionKind.TYPE_CLOZE else QuestionKind.TYPE_WORD
+            StudyMode.CARDS -> QuestionKind.SELF
         }
     }
 

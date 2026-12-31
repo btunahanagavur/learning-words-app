@@ -9,6 +9,7 @@ import com.snapword.app.data.repository.PackRepository
 import com.snapword.app.data.repository.WordRepository
 import com.snapword.app.domain.BadgeState
 import com.snapword.app.domain.ExamplePair
+import com.snapword.app.domain.study.StudyMode
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.random.Random
 
@@ -82,6 +83,7 @@ class DailySessionViewModel(
             initialPackName: String? = null,
             initialPackRoundSize: Int = 10,
             initialPackPracticeMode: Boolean = false,
+            initialStudyMode: StudyMode = StudyMode.MIXED,
             trLinkLookup: (suspend (String) -> TrLink?)? = null,
             extraExamplesProvider: (suspend (String) -> List<ExamplePair>)? = null,
             badgeSnapshotProvider: (suspend () -> List<BadgeState>)? = null
@@ -93,7 +95,7 @@ class DailySessionViewModel(
                         repository = repository,
                         config = {
                             val s = prefs.settings.value
-                            SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions)
+                            SessionConfig(s.sessionSize, s.dailyNewLimit, s.typingQuestions, initialStudyMode)
                         },
                         initialSelectedIds = initialSelectedIds,
                         packRepository = packRepository,

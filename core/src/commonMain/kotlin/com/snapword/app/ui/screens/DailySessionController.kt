@@ -16,6 +16,7 @@ import com.snapword.app.domain.study.QuestionFactory
 import com.snapword.app.domain.study.QuestionKind
 import com.snapword.app.domain.study.SessionItem
 import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.StudyMode
 import com.snapword.app.domain.study.StudySource
 import com.snapword.app.domain.study.Verdict
 import com.snapword.app.platform.nowMillis
@@ -34,7 +35,8 @@ import kotlin.random.Random
 data class SessionConfig(
     val size: Int = 12,
     val dailyNewLimit: Int = 0,
-    val typingEnabled: Boolean = true
+    val typingEnabled: Boolean = true,
+    val studyMode: StudyMode = StudyMode.MIXED
 )
 
 data class DailySessionUiState(
@@ -81,11 +83,17 @@ class DailySessionController(
     private var activeSource: StudySource = repository
     private var current: SessionItem? = null
     private var alreadyKnown = false
+    private var overrideStudyMode: StudyMode? = null
     private var badgesBefore: List<BadgeState> = emptyList()
     private var job: Job? = null
 
     init {
         if (autoStart) start()
+    }
+
+    fun startWithMode(mode: StudyMode) {
+        overrideStudyMode = mode
+        start()
     }
 
     fun start() = begin(source = repository, customSelection = false, packName = null, practiceMode = false) { words, cfg ->
@@ -96,6 +104,7 @@ class DailySessionController(
 
     fun startSelected(ids: Set<Long>) {
         if (ids.isEmpty()) return
+        overrideStudyMode = null
         begin(source = repository, customSelection = true, packName = null, practiceMode = false) { _, _ ->
             repository.requeueWords(ids)
             val refreshed = repository.getAllWordsOnce()
@@ -116,6 +125,7 @@ class DailySessionController(
         roundSize: Int,
         practiceMode: Boolean = false
     ) {
+        overrideStudyMode = null
         val packSource = PackStudySource(
             packRepository = packRepository,
             packId = packId,
@@ -225,7 +235,8 @@ class DailySessionController(
                     typingEnabled = cfg.typingEnabled,
                     random = random,
                     trapLookalikeProvider = { word -> traps[SearchFold.normalizeKey(word)] },
-                    extraExamplesProvider = { word -> extraExMap[SearchFold.normalizeKey(word)].orEmpty() }
+                    extraExamplesProvider = { word -> extraExMap[SearchFold.normalizeKey(word)].orEmpty() },
+                    studyMode = overrideStudyMode ?: cfg.studyMode
                 )
                 queue.clear()
                 queue.addAll(items)

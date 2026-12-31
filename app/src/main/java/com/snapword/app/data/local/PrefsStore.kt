@@ -50,7 +50,8 @@ data class AppSettings(
     val aiProxyEnabled: Boolean = false,
     val aiProxyNoticeSeen: Boolean = false,
     val aiProxyUrl: String = "",
-    val hasAiProxySignIn: Boolean = false
+    val hasAiProxySignIn: Boolean = false,
+    val onboardingSeen: Boolean = false
 ) {
     val effectiveOnlineEnrichment: Boolean get() = onlineConsentAsked && onlineEnrichment
 }
@@ -132,7 +133,8 @@ class PrefsStore(
             aiProxyEnabled = sp.getBoolean(KEY_AI_PROXY_ENABLED, false),
             aiProxyNoticeSeen = sp.getBoolean(KEY_AI_PROXY_NOTICE_SEEN, false),
             aiProxyUrl = sp.getString(KEY_AI_PROXY_URL, "").orEmpty(),
-            hasAiProxySignIn = secretStore.getAiProxyIdToken().isNotBlank()
+            hasAiProxySignIn = secretStore.getAiProxyIdToken().isNotBlank(),
+            onboardingSeen = sp.getBoolean(KEY_ONBOARDING_SEEN, false)
         )
     }
 
@@ -409,6 +411,11 @@ class PrefsStore(
         _settings.update { it.copy(hasAiProxySignIn = secretStore.getAiProxyIdToken().isNotBlank()) }
     }
 
+    fun setOnboardingSeen(seen: Boolean) {
+        sp.edit().putBoolean(KEY_ONBOARDING_SEEN, seen).apply()
+        _settings.update { it.copy(onboardingSeen = seen) }
+    }
+
     companion object {
         const val PREF_NAME = "snapword_prefs"
         private const val KEY_MODEL = "gemini_model"
@@ -449,6 +456,7 @@ class PrefsStore(
         private const val KEY_AI_PROXY_ENABLED = "ai_proxy_enabled"
         private const val KEY_AI_PROXY_NOTICE_SEEN = "ai_proxy_notice_seen"
         private const val KEY_AI_PROXY_URL = "ai_proxy_url"
+        private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
 
         const val DEFAULT_MODEL = com.snapword.app.data.remote.ModelCatalog.DEFAULT_MODEL
         val SUGGESTED_MODELS = com.snapword.app.data.remote.ModelCatalog.SUGGESTED_MODELS

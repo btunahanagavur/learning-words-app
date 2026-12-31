@@ -53,12 +53,14 @@ class DesktopDriveAuth(
             .takeUnless { it.isNullOrEmpty() }
             ?: System.getProperty("vocabolt.desktop.oauthClientId")?.trim()
                 .takeUnless { it.isNullOrEmpty() }
-            ?: bundledOAuth("client_id")
+            ?: bundledOAuth("client_id").takeUnless { it.isBlank() }
+            ?: prefs.settings.value.customOAuthClientId.trim()
     },
     private val clientSecretProvider: () -> String = {
         System.getenv("VOCABOLT_DESKTOP_OAUTH_CLIENT_SECRET")?.trim()
             .takeUnless { it.isNullOrEmpty() }
-            ?: bundledOAuth("client_secret")
+            ?: bundledOAuth("client_secret").takeUnless { it.isBlank() }
+            ?: secretStore.getCustomOAuthClientSecret()
     }
 ) {
     private val json = Json { ignoreUnknownKeys = true }

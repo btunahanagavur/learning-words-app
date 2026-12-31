@@ -181,8 +181,9 @@ private fun ColumnScope.QuestionBody(
         }
 
         when {
-            question.kind.isChoice -> question.options.forEach { option ->
+            question.kind.isChoice -> question.options.forEachIndexed { idx, option ->
                 ChoiceRow(
+                    letter = listOf("A", "B", "C", "D").getOrElse(idx) { "" },
                     text = option,
                     answered = answered,
                     isCorrect = option == question.correctOption,
@@ -223,6 +224,7 @@ private fun ColumnScope.QuestionBody(
 
 @Composable
 private fun ChoiceRow(
+    letter: String,
     text: String,
     answered: Boolean,
     isCorrect: Boolean,
@@ -235,6 +237,11 @@ private fun ChoiceRow(
         answered && isPicked -> colors.dangerSoftBg to " ✗"
         else -> MaterialTheme.colorScheme.surfaceVariant to ""
     }
+    val letterColor = when {
+        answered && isCorrect -> colors.successGreen
+        answered && isPicked -> colors.dangerRed
+        else -> colors.accentText
+    }
     Surface(
         onClick = onClick,
         enabled = !answered,
@@ -242,11 +249,26 @@ private fun ChoiceRow(
         color = bg,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            text = text + mark,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (letter.isNotEmpty()) {
+                Text(
+                    text = letter,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = letterColor,
+                    modifier = Modifier.width(20.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
+            Text(
+                text = text + mark,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.weight(1f)
+            )
+        }
     }
 }
 

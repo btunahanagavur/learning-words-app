@@ -3816,6 +3816,221 @@
       "tr": "Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez.",
       "en": "Log stays on your PC only and is never sent anywhere.",
       "de": "Protokoll bleibt lokal und wird nie gesendet."
+    },
+    "duel_create_qr_btn": {
+      "tr": "Düello oluştur ve QR göster",
+      "en": "Create duel & show QR",
+      "de": "Duell erstellen & QR zeigen"
+    },
+    "duel_play_first_btn": {
+      "tr": "Önce ben çözeyim",
+      "en": "I'll play first",
+      "de": "Ich spiele zuerst"
+    },
+    "duel_invite_title": {
+      "tr": "Arkadaşına bu QR'ı okut",
+      "en": "Let your friend scan this QR",
+      "de": "Lass deinen Freund diesen QR scannen"
+    },
+    "duel_invite_desc": {
+      "tr": "Karşı taraf Boltfolio → Düello → Katıl ekranından bu QR'ı okutarak aynı soruları çözebilir.",
+      "en": "Your opponent can scan this QR from Boltfolio → Duel → Join to play the same questions.",
+      "de": "Dein Gegner kann diesen QR unter Boltfolio → Duell → Beitreten scannen."
+    },
+    "duel_play_now_btn": {
+      "tr": "Şimdi çöz",
+      "en": "Play now",
+      "de": "Jetzt spielen"
+    },
+    "duel_qr_encode_error": {
+      "tr": "QR oluşturulamadı. Kodu kopyalayıp paylaşabilirsin.",
+      "en": "Could not generate QR. You can copy and share the code.",
+      "de": "QR konnte nicht erstellt werden. Du kannst den Code kopieren und teilen."
+    },
+    "study_mode_title": {
+      "tr": "Bugünkü tekrarı nasıl yapmak istersin?",
+      "en": "How would you like to review today?",
+      "de": "Wie möchtest du heute wiederholen?"
+    },
+    "study_mode_mixed": {
+      "tr": "Karışık (Önerilen)",
+      "en": "Mixed (Recommended)",
+      "de": "Gemischt (Empfohlen)"
+    },
+    "study_mode_mixed_sub": {
+      "tr": "Kelime olgunluğuna göre şıklı, boşluklu ve yazmalı",
+      "en": "Adaptive choices, cloze, and typing based on maturity",
+      "de": "Auswahl, Lückentext und Schreiben je nach Fortschritt"
+    },
+    "study_mode_quiz": {
+      "tr": "A/B/C/D Test",
+      "en": "A/B/C/D Quiz",
+      "de": "A/B/C/D-Quiz"
+    },
+    "study_mode_quiz_sub": {
+      "tr": "Sadece 4 şıklı çoktan seçmeli sorular",
+      "en": "Only 4-option multiple-choice questions",
+      "de": "Nur Multiple-Choice-Fragen mit 4 Optionen"
+    },
+    "study_mode_cloze": {
+      "tr": "Boşluk Doldurma",
+      "en": "Fill in the Blank",
+      "de": "Lückentext"
+    },
+    "study_mode_cloze_sub": {
+      "tr": "Örnek cümle içinde eksik kelimeyi bul",
+      "en": "Find the missing word inside example sentences",
+      "de": "Finde das fehlende Wort im Beispielsatz"
+    },
+    "study_mode_typing": {
+      "tr": "Yazarak Hatırlama",
+      "en": "Typing Recall",
+      "de": "Schreibübung"
+    },
+    "study_mode_typing_sub": {
+      "tr": "Türkçeden İngilizce kelimeyi kendin yaz",
+      "en": "Type the English word yourself from the meaning",
+      "de": "Tippe das englische Wort selbst ein"
+    },
+    "study_mode_cards": {
+      "tr": "Klasik Kartlar",
+      "en": "Flashcards",
+      "de": "Karteikarten"
+    },
+    "study_mode_cards_sub": {
+      "tr": "Çevir, hatırla ve bildim/bilmedim seç",
+      "en": "Flip, recall, and mark knew/forgot",
+      "de": "Umdrehen, erinnern und selbst bewerten"
+    },
+    "home_tile_story_tag": {
+      "tr": "AI okuma",
+      "en": "AI reading",
+      "de": "KI-Lesen"
+    },
+    "home_tile_audio_tag": {
+      "tr": "5 dk kulaklık",
+      "en": "5 min audio",
+      "de": "5 Min. Audio"
+    },
+    "home_tile_duel_tag": {
+      "tr": "QR düello",
+      "en": "QR duel",
+      "de": "QR-Duell"
+    },
+    "home_tile_add_tag": {
+      "tr": "Elle ekle",
+      "en": "Manual add",
+      "de": "Manuell"
+    },
+    "home_guide_btn": {
+      "tr": "Rehber",
+      "en": "Guide",
+      "de": "Anleitung"
+    },
+    "home_free_cards": {
+      "tr": "Serbest Kart",
+      "en": "Free Cards",
+      "de": "Freie Karten"
+    },
+    "home_free_quiz": {
+      "tr": "Serbest Test",
+      "en": "Free Quiz",
+      "de": "Freies Quiz"
+    },
+    "guide_title": {
+      "tr": "Boltfolio'ya Hoş Geldin",
+      "en": "Welcome to Boltfolio",
+      "de": "Willkommen bei Boltfolio"
+    },
+    "guide_skip": {
+      "tr": "Atla",
+      "en": "Skip",
+      "de": "Überspringen"
+    },
+    "guide_next": {
+      "tr": "Sonraki",
+      "en": "Next",
+      "de": "Weiter"
+    },
+    "guide_done": {
+      "tr": "Başla",
+      "en": "Get started",
+      "de": "Los geht's"
+    },
+    "guide_step1_title": {
+      "tr": "Her yerden anında çevir ve kaydet",
+      "en": "Translate & save from anywhere",
+      "de": "Überall sofort übersetzen & speichern"
+    },
+    "guide_step1_android": {
+      "tr": "Herhangi bir uygulamada kelimeyi seçip 'Boltfolio'ya dokun: çevrimdışı sözlük anında açılır ve kelime sıraya eklenir.",
+      "en": "Select a word in any app and tap 'Boltfolio': the offline dictionary opens instantly and queues the word.",
+      "de": "Markiere ein Wort in einer App und tippe auf 'Boltfolio': Das Offline-Wörterbuch öffnet sich sofort."
+    },
+    "guide_step1_desktop": {
+      "tr": "Windows'ta bir kelime seçip Ctrl+Shift+Space'e bas; Chrome'da ise eklenti logosuna tıkla. Çeviri ve kayıt anında yapılır.",
+      "en": "Select text in Windows and press Ctrl+Shift+Space, or click the Boltfolio icon in Chrome for instant lookup & save.",
+      "de": "Markiere Text in Windows und drücke Strg+Umschalt+Leertaste oder nutze das Chrome-Icon für Sofortübersetzung."
+    },
+    "guide_step2_title": {
+      "tr": "Pano, sesli mod ve AI hikâye",
+      "en": "Clipboard, audio & AI stories",
+      "de": "Zwischenablage, Audio & KI-Geschichten"
+    },
+    "guide_step2_body": {
+      "tr": "Ana ekrandaki pano çubuğuyla kopyaladığın kelime veya cümleleri tek dokunuşla çevir; 5 dk kulaklık ve AI hikâye kartlarıyla pekiştir.",
+      "en": "Use the home clipboard banner to translate copied words with one tap; reinforce them with 5-min audio and AI stories.",
+      "de": "Nutze das Zwischenablage-Banner zum Übersetzen mit einem Tipp und festige Wörter mit Audio und KI-Geschichten."
+    },
+    "guide_step3_title": {
+      "tr": "Tekrar modu seçimi & QR düello",
+      "en": "Study modes & QR duel",
+      "de": "Lernmodi & QR-Duell"
+    },
+    "guide_step3_body": {
+      "tr": "Çalışmaya başlarken Karışık, A/B/C/D Test, Boşluk Doldurma, Yazma veya Kart modunu seç. Arkadaşlarınla QR oluşturup yarış!",
+      "en": "Pick Mixed, A/B/C/D Quiz, Fill-in-the-Blank, Typing, or Flashcards before studying. Generate a QR code to challenge friends!",
+      "de": "Wähle Gemischt, Quiz, Lückentext, Schreiben oder Karteikarten. Erstelle einen QR-Code für Duelle mit Freunden!"
+    },
+    "guide_step4_title": {
+      "tr": "Paketler & Google eşitleme",
+      "en": "Packs & Google sync",
+      "de": "Pakete & Google-Sync"
+    },
+    "guide_step4_body": {
+      "tr": "Paketler sekmesinden hazır sınav paketleri indir veya QR/dosya paylaş. Telefon ve PC arasında eşitleme için Ayarlar → Google ile bağlan.",
+      "en": "Download ready exam packs or share via QR/file in Packs. Connect Google in Settings to sync across phone and PC.",
+      "de": "Lade Prüfungspakete herunter oder teile sie per QR/Datei. Verbinde Google in den Einstellungen für den Sync."
+    },
+    "sync_oauth_setup_hint": {
+      "tr": "Google Drive eşitlemesi için bu derlemede yerleşik istemci kimliği yok. Google Cloud Console'daki Desktop OAuth Client ID ve Secret bilgilerini aşağıya girersen bu bilgisayarda şifreli (DPAPI) saklanır ve giriş hemen açılır.",
+      "en": "This build has no bundled Desktop OAuth client ID. Enter your Google Cloud Desktop OAuth Client ID and Secret below to store them encrypted (DPAPI) and enable sign-in immediately.",
+      "de": "Dieser Build enthält keine eingebettete Desktop-OAuth-Client-ID. Trage deine Google-Cloud-Daten unten ein (DPAPI-verschlüsselt), um die Anmeldung sofort zu aktivieren."
+    },
+    "sync_oauth_client_id": {
+      "tr": "Desktop OAuth Client ID",
+      "en": "Desktop OAuth Client ID",
+      "de": "Desktop-OAuth-Client-ID"
+    },
+    "sync_oauth_client_secret": {
+      "tr": "Desktop OAuth Client Secret (opsiyonel)",
+      "en": "Desktop OAuth Client Secret (optional)",
+      "de": "Desktop-OAuth-Client-Secret (optional)"
+    },
+    "sync_oauth_save_btn": {
+      "tr": "OAuth bilgilerini kaydet",
+      "en": "Save OAuth settings",
+      "de": "OAuth-Daten speichern"
+    },
+    "sync_oauth_clear_btn": {
+      "tr": "OAuth temizle",
+      "en": "Clear OAuth",
+      "de": "OAuth löschen"
+    },
+    "sync_oauth_saved_toast": {
+      "tr": "Google OAuth ayarları kaydedildi.",
+      "en": "Google OAuth settings saved.",
+      "de": "Google-OAuth-Einstellungen gespeichert."
     }
   },
   "plurals": {

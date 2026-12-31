@@ -69,7 +69,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class AndroidDuelMode { SETUP, PLAY, SUMMARY }
+private enum class AndroidDuelMode { SETUP, INVITE, PLAY, SUMMARY }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -129,6 +129,40 @@ fun WordDuelScreen(
         comparison = null
         opponentCode = ""
         mode = AndroidDuelMode.PLAY
+    }
+
+    fun createDuel(onReady: (DuelChallenge) -> Unit) {
+        scope.launch {
+            val pid = selectedPackId
+            val (title, pairs) = when (pid) {
+                null -> s.duelNotebookTitle to repository.getAllWordsOnce().map { it.word to it.turkish }
+                -1L -> "${s.duelDictPrefix} · ${difficulty.label}" to offlineDictionary.randomDuelWords(difficulty, limit = 40)
+                else -> {
+                    val name = packs.firstOrNull { it.pack.id == pid }?.pack?.name ?: s.duelPackTitle
+                    name to packRepository.getPackWordsOnce(pid).map { it.word to it.meaning }
+                }
+            }
+            val traps = withContext(Dispatchers.IO) {
+                buildMap<String, String> {
+                    for ((w, _) in pairs) {
+                        val link = offlineDictionary.lookupTrLink(w)
+                        if (link != null && link.isTrap && link.lookalike.isNotBlank()) put(w, link.lookalike)
+                    }
+                }
+            }
+            val duel = WordDuel.createFromWords(
+                entries = pairs,
+                title = title,
+                creatorName = playerName,
+                questionCount = WordDuel.DEFAULT_QUESTIONS,
+                trapProvider = { traps[it] }
+            )
+            if (duel == null) {
+                onShowMessage(s.duelMinWords)
+            } else {
+                onReady(duel)
+            }
+        }
     }
 
     fun copyText(text: String, msg: String) {
@@ -207,44 +241,25 @@ fun WordDuelScreen(
                             }
                         }
                         Spacer(Modifier.height(14.dp))
-                        VbButton(
-                            text = s.duelStartBtn,
-                            primary = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = {
-                                scope.launch {
-                                    val pid = selectedPackId
-                                    val (title, pairs) = when (pid) {
-                                        null -> s.duelNotebookTitle to repository.getAllWordsOnce().map { it.word to it.turkish }
-                                        -1L -> "${s.duelDictPrefix} · ${difficulty.label}" to offlineDictionary.randomDuelWords(difficulty, limit = 40)
-                                        else -> {
-                                            val name = packs.firstOrNull { it.pack.id == pid }?.pack?.name ?: s.duelPackTitle
-                                            name to packRepository.getPackWordsOnce(pid).map { it.word to it.meaning }
-                                        }
-                                    }
-                                    val traps = withContext(Dispatchers.IO) {
-                                        buildMap<String, String> {
-                                            for ((w, _) in pairs) {
-                                                val link = offlineDictionary.lookupTrLink(w)
-                                                if (link != null && link.isTrap && link.lookalike.isNotBlank()) put(w, link.lookalike)
-                                            }
-                                        }
-                                    }
-                                    val duel = WordDuel.createFromWords(
-                                        entries = pairs,
-                                        title = title,
-                                        creatorName = playerName,
-                                        questionCount = WordDuel.DEFAULT_QUESTIONS,
-                                        trapProvider = { traps[it] }
-                                    )
-                                    if (duel == null) {
-                                        onShowMessage(s.duelMinWords)
-                                    } else {
-                                        startPlaying(duel)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            VbButton(
+                                text = s.duelCreateQrBtn,
+                                primary = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    createDuel { duel ->
+                                        activeChallenge = duel
+                                        mode = AndroidDuelMode.INVITE
                                     }
                                 }
-                            }
-                        )
+                            )
+                            VbButton(
+                                text = s.duelPlayFirstBtn,
+                                primary = false,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { createDuel { duel -> startPlaying(duel) } }
+                            )
+                        }
                     }
                 } else {
                     SnapCard(contentPadding = PaddingValues(18.dp)) {
@@ -267,6 +282,35 @@ fun WordDuelScreen(
                                 val parsed = WordDuel.decodeChallenge(joinCode)
                                 if (parsed == null) onShowMessage(s.duelInvalidCode) else startPlaying(parsed)
                             })
+                        }
+                    }
+                }
+            }
+
+            AndroidDuelMode.INVITE -> {
+                val ch = activeChallenge
+                if (ch != null) {
+                    val invitePayload = remember(ch) { WordDuel.encodeChallenge(ch) }
+                    val matrix = remember(invitePayload) { runCatching { QrEncoder.encode(invitePayload) }.getOrNull() }
+                    SnapCard(contentPadding = PaddingValues(20.dp)) {
+                        Text(s.duelInviteTitle, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.text)
+                        Spacer(Modifier.height(4.dp))
+                        Text(s.duelInviteDesc, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                        Spacer(Modifier.height(6.dp))
+                        Text("${ch.title} · ${ch.questions.size}", style = MaterialTheme.typography.labelLarge, color = c.accentText)
+                        Spacer(Modifier.height(12.dp))
+                        if (matrix != null) {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                QrCodeBox(matrix = matrix, modifier = Modifier.fillMaxWidth(0.84f))
+                            }
+                        } else {
+                            Text(s.duelQrEncodeError, style = MaterialTheme.typography.bodyMedium, color = c.bad)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            VbButton(s.duelPlayNowBtn, primary = true, onClick = { startPlaying(ch) })
+                            VbButton(s.duelCopyCode, primary = false, onClick = { copyText(invitePayload, s.duelCodeCopied) })
+                            VbTextButton(s.duelNewBtn, onClick = { mode = AndroidDuelMode.SETUP })
                         }
                     }
                 }
@@ -470,6 +514,9 @@ fun WordDuelScreen(
                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 QrCodeBox(matrix = matrix, modifier = Modifier.fillMaxWidth(0.82f))
                             }
+                        } else {
+                            Spacer(Modifier.height(8.dp))
+                            Text(s.duelQrEncodeError, style = MaterialTheme.typography.bodyMedium, color = c.bad)
                         }
                         Spacer(Modifier.height(10.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

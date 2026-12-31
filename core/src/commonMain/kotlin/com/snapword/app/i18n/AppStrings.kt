@@ -778,6 +778,49 @@ interface AppStrings {
     val setDataDir: String
     val setCrashLogTitle: String
     val setCrashLogDesc: String
+    val duelCreateQrBtn: String
+    val duelPlayFirstBtn: String
+    val duelInviteTitle: String
+    val duelInviteDesc: String
+    val duelPlayNowBtn: String
+    val duelQrEncodeError: String
+    val studyModeTitle: String
+    val studyModeMixed: String
+    val studyModeMixedSub: String
+    val studyModeQuiz: String
+    val studyModeQuizSub: String
+    val studyModeCloze: String
+    val studyModeClozeSub: String
+    val studyModeTyping: String
+    val studyModeTypingSub: String
+    val studyModeCards: String
+    val studyModeCardsSub: String
+    val homeTileStoryTag: String
+    val homeTileAudioTag: String
+    val homeTileDuelTag: String
+    val homeTileAddTag: String
+    val homeGuideBtn: String
+    val homeFreeCards: String
+    val homeFreeQuiz: String
+    val guideTitle: String
+    val guideSkip: String
+    val guideNext: String
+    val guideDone: String
+    val guideStep1Title: String
+    val guideStep1Android: String
+    val guideStep1Desktop: String
+    val guideStep2Title: String
+    val guideStep2Body: String
+    val guideStep3Title: String
+    val guideStep3Body: String
+    val guideStep4Title: String
+    val guideStep4Body: String
+    val syncOauthSetupHint: String
+    val syncOauthClientId: String
+    val syncOauthClientSecret: String
+    val syncOauthSaveBtn: String
+    val syncOauthClearBtn: String
+    val syncOauthSavedToast: String
     val wordsCount: PluralText
     val packsCount: PluralText
     val selectedCount: PluralText
@@ -1600,6 +1643,49 @@ val TurkishStrings: AppStrings = object : AppStrings {
     override val setDataDir: String = "Veri klasörü: {path}"
     override val setCrashLogTitle: String = "Son çökme kaydı"
     override val setCrashLogDesc: String = "Kayıt yalnızca bilgisayarında durur, hiçbir yere gönderilmez."
+    override val duelCreateQrBtn: String = "Düello oluştur ve QR göster"
+    override val duelPlayFirstBtn: String = "Önce ben çözeyim"
+    override val duelInviteTitle: String = "Arkadaşına bu QR'ı okut"
+    override val duelInviteDesc: String = "Karşı taraf Boltfolio → Düello → Katıl ekranından bu QR'ı okutarak aynı soruları çözebilir."
+    override val duelPlayNowBtn: String = "Şimdi çöz"
+    override val duelQrEncodeError: String = "QR oluşturulamadı. Kodu kopyalayıp paylaşabilirsin."
+    override val studyModeTitle: String = "Bugünkü tekrarı nasıl yapmak istersin?"
+    override val studyModeMixed: String = "Karışık (Önerilen)"
+    override val studyModeMixedSub: String = "Kelime olgunluğuna göre şıklı, boşluklu ve yazmalı"
+    override val studyModeQuiz: String = "A/B/C/D Test"
+    override val studyModeQuizSub: String = "Sadece 4 şıklı çoktan seçmeli sorular"
+    override val studyModeCloze: String = "Boşluk Doldurma"
+    override val studyModeClozeSub: String = "Örnek cümle içinde eksik kelimeyi bul"
+    override val studyModeTyping: String = "Yazarak Hatırlama"
+    override val studyModeTypingSub: String = "Türkçeden İngilizce kelimeyi kendin yaz"
+    override val studyModeCards: String = "Klasik Kartlar"
+    override val studyModeCardsSub: String = "Çevir, hatırla ve bildim/bilmedim seç"
+    override val homeTileStoryTag: String = "AI okuma"
+    override val homeTileAudioTag: String = "5 dk kulaklık"
+    override val homeTileDuelTag: String = "QR düello"
+    override val homeTileAddTag: String = "Elle ekle"
+    override val homeGuideBtn: String = "Rehber"
+    override val homeFreeCards: String = "Serbest Kart"
+    override val homeFreeQuiz: String = "Serbest Test"
+    override val guideTitle: String = "Boltfolio'ya Hoş Geldin"
+    override val guideSkip: String = "Atla"
+    override val guideNext: String = "Sonraki"
+    override val guideDone: String = "Başla"
+    override val guideStep1Title: String = "Her yerden anında çevir ve kaydet"
+    override val guideStep1Android: String = "Herhangi bir uygulamada kelimeyi seçip 'Boltfolio'ya dokun: çevrimdışı sözlük anında açılır ve kelime sıraya eklenir."
+    override val guideStep1Desktop: String = "Windows'ta bir kelime seçip Ctrl+Shift+Space'e bas; Chrome'da ise eklenti logosuna tıkla. Çeviri ve kayıt anında yapılır."
+    override val guideStep2Title: String = "Pano, sesli mod ve AI hikâye"
+    override val guideStep2Body: String = "Ana ekrandaki pano çubuğuyla kopyaladığın kelime veya cümleleri tek dokunuşla çevir; 5 dk kulaklık ve AI hikâye kartlarıyla pekiştir."
+    override val guideStep3Title: String = "Tekrar modu seçimi & QR düello"
+    override val guideStep3Body: String = "Çalışmaya başlarken Karışık, A/B/C/D Test, Boşluk Doldurma, Yazma veya Kart modunu seç. Arkadaşlarınla QR oluşturup yarış!"
+    override val guideStep4Title: String = "Paketler & Google eşitleme"
+    override val guideStep4Body: String = "Paketler sekmesinden hazır sınav paketleri indir veya QR/dosya paylaş. Telefon ve PC arasında eşitleme için Ayarlar → Google ile bağlan."
+    override val syncOauthSetupHint: String = "Google Drive eşitlemesi için bu derlemede yerleşik istemci kimliği yok. Google Cloud Console'daki Desktop OAuth Client ID ve Secret bilgilerini aşağıya girersen bu bilgisayarda şifreli (DPAPI) saklanır ve giriş hemen açılır."
+    override val syncOauthClientId: String = "Desktop OAuth Client ID"
+    override val syncOauthClientSecret: String = "Desktop OAuth Client Secret (opsiyonel)"
+    override val syncOauthSaveBtn: String = "OAuth bilgilerini kaydet"
+    override val syncOauthClearBtn: String = "OAuth temizle"
+    override val syncOauthSavedToast: String = "Google OAuth ayarları kaydedildi."
     override val wordsCount: PluralText = PluralText(one = "{count} kelime", other = "{count} kelime")
     override val packsCount: PluralText = PluralText(one = "{count} paket", other = "{count} paket")
     override val selectedCount: PluralText = PluralText(one = "{count} seçili", other = "{count} seçili")
@@ -2357,6 +2443,49 @@ val EnglishStrings: AppStrings = object : AppStrings {
     override val setDataDir: String = "Data folder: {path}"
     override val setCrashLogTitle: String = "Last crash log"
     override val setCrashLogDesc: String = "Log stays on your PC only and is never sent anywhere."
+    override val duelCreateQrBtn: String = "Create duel & show QR"
+    override val duelPlayFirstBtn: String = "I'll play first"
+    override val duelInviteTitle: String = "Let your friend scan this QR"
+    override val duelInviteDesc: String = "Your opponent can scan this QR from Boltfolio → Duel → Join to play the same questions."
+    override val duelPlayNowBtn: String = "Play now"
+    override val duelQrEncodeError: String = "Could not generate QR. You can copy and share the code."
+    override val studyModeTitle: String = "How would you like to review today?"
+    override val studyModeMixed: String = "Mixed (Recommended)"
+    override val studyModeMixedSub: String = "Adaptive choices, cloze, and typing based on maturity"
+    override val studyModeQuiz: String = "A/B/C/D Quiz"
+    override val studyModeQuizSub: String = "Only 4-option multiple-choice questions"
+    override val studyModeCloze: String = "Fill in the Blank"
+    override val studyModeClozeSub: String = "Find the missing word inside example sentences"
+    override val studyModeTyping: String = "Typing Recall"
+    override val studyModeTypingSub: String = "Type the English word yourself from the meaning"
+    override val studyModeCards: String = "Flashcards"
+    override val studyModeCardsSub: String = "Flip, recall, and mark knew/forgot"
+    override val homeTileStoryTag: String = "AI reading"
+    override val homeTileAudioTag: String = "5 min audio"
+    override val homeTileDuelTag: String = "QR duel"
+    override val homeTileAddTag: String = "Manual add"
+    override val homeGuideBtn: String = "Guide"
+    override val homeFreeCards: String = "Free Cards"
+    override val homeFreeQuiz: String = "Free Quiz"
+    override val guideTitle: String = "Welcome to Boltfolio"
+    override val guideSkip: String = "Skip"
+    override val guideNext: String = "Next"
+    override val guideDone: String = "Get started"
+    override val guideStep1Title: String = "Translate & save from anywhere"
+    override val guideStep1Android: String = "Select a word in any app and tap 'Boltfolio': the offline dictionary opens instantly and queues the word."
+    override val guideStep1Desktop: String = "Select text in Windows and press Ctrl+Shift+Space, or click the Boltfolio icon in Chrome for instant lookup & save."
+    override val guideStep2Title: String = "Clipboard, audio & AI stories"
+    override val guideStep2Body: String = "Use the home clipboard banner to translate copied words with one tap; reinforce them with 5-min audio and AI stories."
+    override val guideStep3Title: String = "Study modes & QR duel"
+    override val guideStep3Body: String = "Pick Mixed, A/B/C/D Quiz, Fill-in-the-Blank, Typing, or Flashcards before studying. Generate a QR code to challenge friends!"
+    override val guideStep4Title: String = "Packs & Google sync"
+    override val guideStep4Body: String = "Download ready exam packs or share via QR/file in Packs. Connect Google in Settings to sync across phone and PC."
+    override val syncOauthSetupHint: String = "This build has no bundled Desktop OAuth client ID. Enter your Google Cloud Desktop OAuth Client ID and Secret below to store them encrypted (DPAPI) and enable sign-in immediately."
+    override val syncOauthClientId: String = "Desktop OAuth Client ID"
+    override val syncOauthClientSecret: String = "Desktop OAuth Client Secret (optional)"
+    override val syncOauthSaveBtn: String = "Save OAuth settings"
+    override val syncOauthClearBtn: String = "Clear OAuth"
+    override val syncOauthSavedToast: String = "Google OAuth settings saved."
     override val wordsCount: PluralText = PluralText(one = "{count} word", other = "{count} words")
     override val packsCount: PluralText = PluralText(one = "{count} pack", other = "{count} packs")
     override val selectedCount: PluralText = PluralText(one = "{count} selected", other = "{count} selected")
@@ -3114,6 +3243,49 @@ val GermanStrings: AppStrings = object : AppStrings {
     override val setDataDir: String = "Datenordner: {path}"
     override val setCrashLogTitle: String = "Letztes Absturzprotokoll"
     override val setCrashLogDesc: String = "Protokoll bleibt lokal und wird nie gesendet."
+    override val duelCreateQrBtn: String = "Duell erstellen & QR zeigen"
+    override val duelPlayFirstBtn: String = "Ich spiele zuerst"
+    override val duelInviteTitle: String = "Lass deinen Freund diesen QR scannen"
+    override val duelInviteDesc: String = "Dein Gegner kann diesen QR unter Boltfolio → Duell → Beitreten scannen."
+    override val duelPlayNowBtn: String = "Jetzt spielen"
+    override val duelQrEncodeError: String = "QR konnte nicht erstellt werden. Du kannst den Code kopieren und teilen."
+    override val studyModeTitle: String = "Wie möchtest du heute wiederholen?"
+    override val studyModeMixed: String = "Gemischt (Empfohlen)"
+    override val studyModeMixedSub: String = "Auswahl, Lückentext und Schreiben je nach Fortschritt"
+    override val studyModeQuiz: String = "A/B/C/D-Quiz"
+    override val studyModeQuizSub: String = "Nur Multiple-Choice-Fragen mit 4 Optionen"
+    override val studyModeCloze: String = "Lückentext"
+    override val studyModeClozeSub: String = "Finde das fehlende Wort im Beispielsatz"
+    override val studyModeTyping: String = "Schreibübung"
+    override val studyModeTypingSub: String = "Tippe das englische Wort selbst ein"
+    override val studyModeCards: String = "Karteikarten"
+    override val studyModeCardsSub: String = "Umdrehen, erinnern und selbst bewerten"
+    override val homeTileStoryTag: String = "KI-Lesen"
+    override val homeTileAudioTag: String = "5 Min. Audio"
+    override val homeTileDuelTag: String = "QR-Duell"
+    override val homeTileAddTag: String = "Manuell"
+    override val homeGuideBtn: String = "Anleitung"
+    override val homeFreeCards: String = "Freie Karten"
+    override val homeFreeQuiz: String = "Freies Quiz"
+    override val guideTitle: String = "Willkommen bei Boltfolio"
+    override val guideSkip: String = "Überspringen"
+    override val guideNext: String = "Weiter"
+    override val guideDone: String = "Los geht's"
+    override val guideStep1Title: String = "Überall sofort übersetzen & speichern"
+    override val guideStep1Android: String = "Markiere ein Wort in einer App und tippe auf 'Boltfolio': Das Offline-Wörterbuch öffnet sich sofort."
+    override val guideStep1Desktop: String = "Markiere Text in Windows und drücke Strg+Umschalt+Leertaste oder nutze das Chrome-Icon für Sofortübersetzung."
+    override val guideStep2Title: String = "Zwischenablage, Audio & KI-Geschichten"
+    override val guideStep2Body: String = "Nutze das Zwischenablage-Banner zum Übersetzen mit einem Tipp und festige Wörter mit Audio und KI-Geschichten."
+    override val guideStep3Title: String = "Lernmodi & QR-Duell"
+    override val guideStep3Body: String = "Wähle Gemischt, Quiz, Lückentext, Schreiben oder Karteikarten. Erstelle einen QR-Code für Duelle mit Freunden!"
+    override val guideStep4Title: String = "Pakete & Google-Sync"
+    override val guideStep4Body: String = "Lade Prüfungspakete herunter oder teile sie per QR/Datei. Verbinde Google in den Einstellungen für den Sync."
+    override val syncOauthSetupHint: String = "Dieser Build enthält keine eingebettete Desktop-OAuth-Client-ID. Trage deine Google-Cloud-Daten unten ein (DPAPI-verschlüsselt), um die Anmeldung sofort zu aktivieren."
+    override val syncOauthClientId: String = "Desktop-OAuth-Client-ID"
+    override val syncOauthClientSecret: String = "Desktop-OAuth-Client-Secret (optional)"
+    override val syncOauthSaveBtn: String = "OAuth-Daten speichern"
+    override val syncOauthClearBtn: String = "OAuth löschen"
+    override val syncOauthSavedToast: String = "Google-OAuth-Einstellungen gespeichert."
     override val wordsCount: PluralText = PluralText(one = "{count} Wort", other = "{count} Wörter")
     override val packsCount: PluralText = PluralText(one = "{count} Paket", other = "{count} Pakete")
     override val selectedCount: PluralText = PluralText(one = "{count} ausgewählt", other = "{count} ausgewählt")

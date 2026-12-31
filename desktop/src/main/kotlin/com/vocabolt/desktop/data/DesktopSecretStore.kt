@@ -35,7 +35,8 @@ class DesktopSecretStore(
     private val secretFile: File,
     private val cipher: SecretCipher = defaultCipher(),
     private val driveRefreshFile: File = File(secretFile.parentFile ?: File("."), "drive_refresh.bin"),
-    private val aiProxyRefreshFile: File = File(secretFile.parentFile ?: File("."), "ai_proxy_refresh.bin")
+    private val aiProxyRefreshFile: File = File(secretFile.parentFile ?: File("."), "ai_proxy_refresh.bin"),
+    private val driveOAuthSecretFile: File = File(secretFile.parentFile ?: File("."), "drive_oauth_secret.bin")
 ) {
     @Volatile
     private var memoryKey: String = ""
@@ -45,6 +46,9 @@ class DesktopSecretStore(
 
     @Volatile
     private var memoryAiProxyRefresh: String = ""
+
+    @Volatile
+    private var memoryCustomOAuthSecret: String = ""
 
     @Volatile
     private var decryptError: Boolean = false
@@ -121,6 +125,22 @@ class DesktopSecretStore(
         val clean = token.trim()
         memoryAiProxyRefresh = clean
         return writeSecret(aiProxyRefreshFile, clean)
+    }
+
+    fun getCustomOAuthClientSecret(): String {
+        if (memoryCustomOAuthSecret.isNotBlank()) return memoryCustomOAuthSecret
+        if (!cipher.persistent || !driveOAuthSecretFile.exists() || driveOAuthSecretFile.length() == 0L) return ""
+        return runCatching {
+            val plain = cipher.unprotect(driveOAuthSecretFile.readBytes()).toString(Charsets.UTF_8)
+            memoryCustomOAuthSecret = plain
+            plain
+        }.getOrDefault("")
+    }
+
+    fun setCustomOAuthClientSecret(secret: String): Boolean {
+        val clean = secret.trim()
+        memoryCustomOAuthSecret = clean
+        return writeSecret(driveOAuthSecretFile, clean)
     }
 
     private fun writeSecret(target: File, clean: String): Boolean {

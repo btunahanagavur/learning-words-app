@@ -528,90 +528,140 @@ fun SettingsDesktopScreen(appState: DesktopAppState) {
                 VbTextButton(s.wipeTitle, destructive = true, onClick = { showWipeDialog = true })
             }
 
-            // Google istemci kimliği tanımlı değilse çalışmayan bölümü gösterme
-            if (appState.driveAuth.isConfigured()) SettingsSection(s.syncSectionTitle) {
+            SettingsSection(s.syncSectionTitle) {
                 Text(s.syncSectionDesc, style = MaterialTheme.typography.bodySmall, color = c.dim)
-                val lastText = if (settings.lastSyncAt > 0L) {
-                    "${s.syncLastAt} ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(settings.lastSyncAt))}"
+                val configured = appState.driveAuth.isConfigured()
+                var oauthIdInput by remember(settings.customOAuthClientId) { mutableStateOf(settings.customOAuthClientId) }
+                var oauthSecretInput by remember { mutableStateOf("") }
+
+                if (!configured) {
+                    Text(s.syncOauthSetupHint, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                    OutlinedTextField(
+                        value = oauthIdInput,
+                        onValueChange = { oauthIdInput = it },
+                        label = { Text(s.syncOauthClientId) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = oauthSecretInput,
+                        onValueChange = { oauthSecretInput = it },
+                        label = { Text(s.syncOauthClientSecret) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        VbButton(
+                            text = s.syncOauthSaveBtn,
+                            primary = true,
+                            enabled = oauthIdInput.isNotBlank(),
+                            onClick = {
+                                appState.prefs.setCustomOAuthClientId(oauthIdInput)
+                                if (oauthSecretInput.isNotBlank()) {
+                                    appState.secretStore.setCustomOAuthClientSecret(oauthSecretInput)
+                                    oauthSecretInput = ""
+                                }
+                                appState.showToast(s.syncOauthSavedToast)
+                            }
+                        )
+                    }
                 } else {
-                    "${s.syncLastAt} ${s.syncNever}"
-                }
-                val signedIn = settings.syncEnabled && appState.driveAuth.isSignedIn()
-                Text(
-                    if (signedIn) lastText else s.syncNever,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (signedIn && settings.lastSyncAt > 0L) c.ok else c.dim
-                )
-                when (syncUi.lastOutcome) {
-                    is SyncOutcome.ClockSkew -> Text(s.syncClockSkew, style = MaterialTheme.typography.bodySmall, color = c.accentText)
-                    is SyncOutcome.UpdateRequired -> Text(s.syncUpdateRequired, style = MaterialTheme.typography.bodySmall, color = c.accentText)
-                    else -> syncUi.errorHint?.let { err ->
-                        Text(err, style = MaterialTheme.typography.bodySmall, color = c.accentText)
-                    }
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!signedIn) {
-                        VbButton(
-                            text = s.syncSignIn,
-                            primary = true,
-                            onClick = {
-                                scope.launch {
-                                    when (val authRes = appState.driveAuth.signInInteractive()) {
-                                        is DesktopAuthResult.Success -> {
-                                            val syncRes = appState.syncService.syncNow(manual = true)
-                                            if (syncRes is SyncOutcome.Success) {
-                                                appState.showToast(s.syncSuccessToast)
-                                            }
-                                        }
-                                        is DesktopAuthResult.NotConfigured -> appState.showToast(authRes.message)
-                                        is DesktopAuthResult.Failed -> appState.showToast(authRes.message)
-                                    }
-                                }
-                            }
-                        )
+                    val lastText = if (settings.lastSyncAt > 0L) {
+                        "${s.syncLastAt} ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(settings.lastSyncAt))}"
                     } else {
-                        VbButton(
-                            text = if (syncUi.syncing) s.syncInProgress else s.syncNow,
-                            primary = true,
-                            enabled = !syncUi.syncing,
-                            onClick = {
-                                scope.launch {
-                                    val res = appState.syncService.syncNow(manual = true)
-                                    if (res is SyncOutcome.Success) {
-                                        appState.showToast(s.syncSuccessToast)
+                        "${s.syncLastAt} ${s.syncNever}"
+                    }
+                    val signedIn = settings.syncEnabled && appState.driveAuth.isSignedIn()
+                    Text(
+                        if (signedIn) lastText else s.syncNever,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (signedIn && settings.lastSyncAt > 0L) c.ok else c.dim
+                    )
+                    when (syncUi.lastOutcome) {
+                        is SyncOutcome.ClockSkew -> Text(s.syncClockSkew, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                        is SyncOutcome.UpdateRequired -> Text(s.syncUpdateRequired, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                        else -> syncUi.errorHint?.let { err ->
+                            Text(err, style = MaterialTheme.typography.bodySmall, color = c.accentText)
+                        }
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (!signedIn) {
+                            VbButton(
+                                text = s.syncSignIn,
+                                primary = true,
+                                onClick = {
+                                    scope.launch {
+                                        when (val authRes = appState.driveAuth.signInInteractive()) {
+                                            is DesktopAuthResult.Success -> {
+                                                val syncRes = appState.syncService.syncNow(manual = true)
+                                                if (syncRes is SyncOutcome.Success) {
+                                                    appState.showToast(s.syncSuccessToast)
+                                                }
+                                            }
+                                            is DesktopAuthResult.NotConfigured -> appState.showToast(authRes.message)
+                                            is DesktopAuthResult.Failed -> appState.showToast(authRes.message)
+                                        }
                                     }
                                 }
-                            }
-                        )
-                        VbButton(
-                            text = s.syncSignOut,
-                            onClick = {
-                                scope.launch {
-                                    appState.driveAuth.signOut()
-                                }
-                            }
-                        )
-                        VbTextButton(
-                            text = s.syncDeleteCloud,
-                            destructive = true,
-                            onClick = { confirmDeleteCloud = true }
-                        )
-                    }
-                }
-                if (signedIn) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(s.syncDevicesTitle, style = MaterialTheme.typography.labelMedium, color = c.text)
-                        if (syncUi.devices.isEmpty()) {
-                            Text(s.syncDevicesEmpty, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            )
                         } else {
-                            syncUi.devices.forEach { dev ->
-                                val tag = if (dev.isCurrentDevice) " (bu cihaz)" else ""
-                                val sizeKb = (dev.size + 1023L) / 1024L
-                                Text(
-                                    "${dev.deviceId}$tag · ${sizeKb} KB · ${dev.modifiedTime.take(16).replace('T', ' ')}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = c.dim
-                                )
+                            VbButton(
+                                text = if (syncUi.syncing) s.syncInProgress else s.syncNow,
+                                primary = true,
+                                enabled = !syncUi.syncing,
+                                onClick = {
+                                    scope.launch {
+                                        val res = appState.syncService.syncNow(manual = true)
+                                        if (res is SyncOutcome.Success) {
+                                            appState.showToast(s.syncSuccessToast)
+                                        }
+                                    }
+                                }
+                            )
+                            VbButton(
+                                text = s.syncSignOut,
+                                onClick = {
+                                    scope.launch {
+                                        appState.driveAuth.signOut()
+                                    }
+                                }
+                            )
+                            VbTextButton(
+                                text = s.syncDeleteCloud,
+                                destructive = true,
+                                onClick = { confirmDeleteCloud = true }
+                            )
+                        }
+                        if (settings.customOAuthClientId.isNotBlank()) {
+                            VbTextButton(
+                                text = s.syncOauthClearBtn,
+                                destructive = true,
+                                onClick = {
+                                    scope.launch {
+                                        if (signedIn) appState.driveAuth.signOut()
+                                        appState.prefs.setCustomOAuthClientId("")
+                                        appState.secretStore.setCustomOAuthClientSecret("")
+                                    }
+                                }
+                            )
+                        }
+                    }
+                    if (signedIn) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(s.syncDevicesTitle, style = MaterialTheme.typography.labelMedium, color = c.text)
+                            if (syncUi.devices.isEmpty()) {
+                                Text(s.syncDevicesEmpty, style = MaterialTheme.typography.bodySmall, color = c.dim)
+                            } else {
+                                syncUi.devices.forEach { dev ->
+                                    val tag = if (dev.isCurrentDevice) " (bu cihaz)" else ""
+                                    val sizeKb = (dev.size + 1023L) / 1024L
+                                    Text(
+                                        "${dev.deviceId}$tag · ${sizeKb} KB · ${dev.modifiedTime.take(16).replace('T', ' ')}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = c.dim
+                                    )
+                                }
                             }
                         }
                     }

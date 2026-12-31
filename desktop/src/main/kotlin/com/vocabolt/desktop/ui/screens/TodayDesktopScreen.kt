@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -54,8 +57,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.WordStatusCounts
@@ -63,6 +68,7 @@ import com.snapword.app.domain.study.Question
 import com.snapword.app.domain.study.QuestionFactory
 import com.snapword.app.domain.study.QuestionKind
 import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.domain.study.StudyMode
 import com.snapword.app.domain.study.Verdict
 import com.snapword.app.ui.screens.DailySessionUiState
 import com.vocabolt.desktop.ui.BulkUndoAction
@@ -85,6 +91,7 @@ import java.util.Locale
 fun TodayDesktopScreen(appState: DesktopAppState) {
     val settings by appState.prefs.settings.collectAsState()
     val s = VocaTheme.strings
+    val c = VocaTheme.colors
     val statsFlow = remember(settings.dailyGoal) { appState.repository.observeDashboardStats(settings.dailyGoal) }
     val statusCountsFlow = remember { appState.repository.observeStatusCounts() }
     val countsFlow = remember(settings.sessionSize, settings.dailyNewLimit) {
@@ -96,6 +103,145 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
     val statusCounts by statusCountsFlow.collectAsState(initial = WordStatusCounts())
     val counts by countsFlow.collectAsState(initial = SessionCounts())
     val pausedUnseen by pausedUnseenFlow.collectAsState(initial = 0)
+
+    var showModePicker by remember { mutableStateOf(false) }
+    var showGuideDialog by remember { mutableStateOf(false) }
+
+    if (showModePicker) {
+        AlertDialog(
+            onDismissRequest = { showModePicker = false },
+            containerColor = c.panel,
+            title = {
+                Text(
+                    text = s.studyModeTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = c.text
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val modes = listOf(
+                        Triple(StudyMode.MIXED, s.studyModeMixed, s.studyModeMixedSub),
+                        Triple(StudyMode.QUIZ, s.studyModeQuiz, s.studyModeQuizSub),
+                        Triple(StudyMode.CLOZE, s.studyModeCloze, s.studyModeClozeSub),
+                        Triple(StudyMode.TYPING, s.studyModeTyping, s.studyModeTypingSub),
+                        Triple(StudyMode.CARDS, s.studyModeCards, s.studyModeCardsSub)
+                    )
+                    modes.forEach { (mode, title, subtitle) ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+                                .clickable {
+                                    showModePicker = false
+                                    appState.startDailySession(mode)
+                                },
+                            shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                            color = c.raised,
+                            border = BorderStroke(
+                                width = if (mode == StudyMode.MIXED) 1.dp else 0.5.dp,
+                                color = if (mode == StudyMode.MIXED) c.accent.copy(alpha = 0.65f) else c.line
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = if (mode == StudyMode.MIXED) c.accentText else c.text
+                                )
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.dim
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                VbTextButton(text = s.actionCancel, onClick = { showModePicker = false })
+            }
+        )
+    }
+
+    if (showGuideDialog || (settings.onlineConsentAsked && !settings.onboardingSeen && !appState.sessionActive && !appState.storyActive && !appState.audioActive && !appState.duelActive)) {
+        val steps = remember(s) {
+            listOf(
+                Pair(s.guideStep1Title, s.guideStep1Desktop),
+                Pair(s.guideStep2Title, s.guideStep2Body),
+                Pair(s.guideStep3Title, s.guideStep3Body),
+                Pair(s.guideStep4Title, s.guideStep4Body)
+            )
+        }
+        var stepIdx by remember { mutableIntStateOf(0) }
+        val (title, body) = steps[stepIdx]
+        val isLast = stepIdx == steps.lastIndex
+        val dismissGuide = {
+            showGuideDialog = false
+            if (!settings.onboardingSeen) appState.prefs.setOnboardingSeen(true)
+        }
+        Dialog(onDismissRequest = dismissGuide) {
+            Surface(
+                shape = RoundedCornerShape(DesignTokens.DIALOG_RADIUS_DP.dp),
+                color = c.panel,
+                border = BorderStroke(1.dp, c.line),
+                modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Text(s.guideTitle, style = MaterialTheme.typography.labelLarge, color = c.accentText)
+                    Box(
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(CircleShape)
+                            .background(c.accent.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (stepIdx == 0) {
+                            Icon(VbIcons.Bolt, contentDescription = null, tint = c.accent, modifier = Modifier.size(26.dp))
+                        } else {
+                            Text(
+                                "${stepIdx + 1}",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                color = c.accent
+                            )
+                        }
+                    }
+                    Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = c.text, textAlign = TextAlign.Center)
+                    Text(body, style = MaterialTheme.typography.bodyMedium, color = c.dim, textAlign = TextAlign.Center)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        steps.indices.forEach { dot ->
+                            Box(
+                                modifier = Modifier
+                                    .size(if (dot == stepIdx) 10.dp else 7.dp)
+                                    .clip(CircleShape)
+                                    .background(if (dot == stepIdx) c.accent else c.line)
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        VbTextButton(s.guideSkip, onClick = dismissGuide)
+                        VbButton(
+                            text = if (isLast) s.guideDone else s.guideNext,
+                            primary = true,
+                            onClick = { if (isLast) dismissGuide() else stepIdx++ }
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     if (appState.sessionActive) {
         DesktopSessionPane(appState, autoSpeak = settings.autoSpeak, counts = counts)
@@ -126,13 +272,14 @@ fun TodayDesktopScreen(appState: DesktopAppState) {
                 }
             },
             onDismissPausedPrompt = { appState.prefs.setPausedPromptHandled(true) },
-            onStartSession = { appState.startDailySession() },
+            onStartSession = { showModePicker = true },
             onPasteLookup = { appState.openQuickLookupFromClipboard() },
             onPickWords = { appState.openLibraryForSelection() },
             onOpenStory = { appState.storyActive = true },
             onOpenAudio = { appState.audioActive = true },
             onOpenDuel = { appState.duelActive = true },
             onOpenLibrary = { appState.selectedTab = DesktopTab.LIBRARY },
+            onOpenGuide = { showGuideDialog = true },
             undoAction = appState.pendingUndo,
             onUndo = { appState.performUndo() }
         )
@@ -157,6 +304,7 @@ private fun DesktopHomePane(
     onOpenAudio: () -> Unit,
     onOpenDuel: () -> Unit,
     onOpenLibrary: () -> Unit,
+    onOpenGuide: () -> Unit,
     undoAction: BulkUndoAction?,
     onUndo: () -> Unit
 ) {
@@ -259,6 +407,7 @@ private fun DesktopHomePane(
                         if (statusCounts.total >= 4) {
                             VbTextButton(s.duelTitle, onClick = onOpenDuel)
                         }
+                        VbTextButton(s.homeGuideBtn, onClick = onOpenGuide)
                     }
                 }
 
@@ -671,12 +820,22 @@ private fun DesktopQuestionBody(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "${idx + 1}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (answered && isCorrect) c.ok else if (answered && isPicked) c.bad else c.dim,
+                                listOf("A", "B", "C", "D").getOrElse(idx) { "${idx + 1}" },
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = if (answered && isCorrect) c.ok else if (answered && isPicked) c.bad else c.accentText,
                                 modifier = Modifier.width(28.dp)
                             )
-                            Text(opt, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.text)
+                            Text(
+                                opt,
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                                color = c.text,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                "${idx + 1}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.dim.copy(alpha = 0.65f)
+                            )
                         }
                     }
                 }

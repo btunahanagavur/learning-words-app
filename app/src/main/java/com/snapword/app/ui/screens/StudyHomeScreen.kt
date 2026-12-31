@@ -1,7 +1,9 @@
 package com.snapword.app.ui.screens
 
 import com.snapword.app.ui.components.VbIcons
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,26 +17,38 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.snapword.app.data.local.AppSettings
+import com.snapword.app.design.DesignTokens
 import com.snapword.app.domain.DashboardStats
 import com.snapword.app.domain.WordStatusCounts
 import com.snapword.app.domain.study.SessionCounts
+import com.snapword.app.domain.study.StudyMode
 import com.snapword.app.ui.components.VbBanner
 import com.snapword.app.ui.components.VbButton
 import com.snapword.app.ui.components.VbTextButton
@@ -50,7 +64,7 @@ fun StudyHomeScreen(
     hasClipboardReady: Boolean = false,
     onUseClipboard: () -> Unit = {},
     onDismissClipboard: () -> Unit = {},
-    onStartSession: () -> Unit,
+    onStartSession: (StudyMode) -> Unit,
     onPickWords: () -> Unit,
     onRequeuePausedUnseen: () -> Unit,
     onDismissPausedPrompt: () -> Unit,
@@ -62,10 +76,73 @@ fun StudyHomeScreen(
     onOpenAdd: (initialTab: Int) -> Unit,
     onOpenLibrary: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenGuide: () -> Unit = {},
     onDismissBanner: () -> Unit
 ) {
     val c = SnapTheme.colors
     val s = SnapTheme.strings
+    var showModePicker by remember { mutableStateOf(false) }
+
+    if (showModePicker) {
+        AlertDialog(
+            onDismissRequest = { showModePicker = false },
+            containerColor = c.panel,
+            title = {
+                Text(
+                    text = s.studyModeTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = c.text
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val modes = listOf(
+                        Triple(StudyMode.MIXED, s.studyModeMixed, s.studyModeMixedSub),
+                        Triple(StudyMode.QUIZ, s.studyModeQuiz, s.studyModeQuizSub),
+                        Triple(StudyMode.CLOZE, s.studyModeCloze, s.studyModeClozeSub),
+                        Triple(StudyMode.TYPING, s.studyModeTyping, s.studyModeTypingSub),
+                        Triple(StudyMode.CARDS, s.studyModeCards, s.studyModeCardsSub)
+                    )
+                    modes.forEach { (mode, title, subtitle) ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp))
+                                .clickable {
+                                    showModePicker = false
+                                    onStartSession(mode)
+                                },
+                            shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp),
+                            color = c.raised,
+                            border = BorderStroke(
+                                width = if (mode == StudyMode.MIXED) 1.dp else 0.5.dp,
+                                color = if (mode == StudyMode.MIXED) c.accent.copy(alpha = 0.65f) else c.line
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = if (mode == StudyMode.MIXED) c.accentText else c.text
+                                )
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.dim
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                VbTextButton(text = s.actionCancel, onClick = { showModePicker = false })
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -73,7 +150,7 @@ fun StudyHomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
             .padding(top = 18.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         // Minimal brand header
         Row(
@@ -93,6 +170,7 @@ fun StudyHomeScreen(
                 color = c.text,
                 modifier = Modifier.weight(1f)
             )
+            VbTextButton(s.homeGuideBtn, onClick = onOpenGuide)
             VbTextButton(s.actionAddShort, onClick = { onOpenAdd(0) }, accent = true)
         }
 
@@ -114,7 +192,7 @@ fun StudyHomeScreen(
             }
         }
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
 
         // Hero queued count + compact Mastery Ring
         Row(
@@ -185,7 +263,7 @@ fun StudyHomeScreen(
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (sessionCounts.totalQueued > 0) {
-                VbButton(s.actionStartStudy, onClick = onStartSession, modifier = Modifier.fillMaxWidth())
+                VbButton(s.actionStartStudy, onClick = { showModePicker = true }, modifier = Modifier.fillMaxWidth())
                 VbTextButton(s.homePickWords, onClick = onPickWords, modifier = Modifier.align(Alignment.CenterHorizontally))
             } else if (statusCounts.total > 0) {
                 VbButton(s.homePickWords, onClick = onPickWords, modifier = Modifier.fillMaxWidth())
@@ -203,21 +281,53 @@ fun StudyHomeScreen(
         }
         HorizontalDivider(color = c.line, thickness = 1.dp)
 
-        // Simple hairline-separated rows for secondary practice modes
-        Column(modifier = Modifier.fillMaxWidth()) {
-            HomeLinkRow(s.homeCardsTitle, if (statusCounts.queued > 0) s.homeCardsQueued.replace("{count}", statusCounts.queued.toString()) else s.homeCardsFree, onOpenFlashcards)
-            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow(s.homeQuizTitle, s.homeQuizSub, onOpenQuiz)
-            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow(s.homeStoryTitle, s.homeStorySub, onOpenStory)
-            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow(s.audioTitle, s.audioSubtitle, onOpenAudio)
-            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow(s.duelTitle, s.homeDuelSub, onOpenDuel)
-            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow(s.homeManualAdd, s.homeManualAddSub, { onOpenAdd(1) })
-            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
-            HomeLinkRow(s.tabLibrary, s.homeSavedWords.replace("{count}", statusCounts.total.toString()), onOpenLibrary)
+        // 2x2 feature tile grid replacing stacked text rows
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeFeatureTile(
+                    icon = VbIcons.Book,
+                    title = s.homeStoryTitle,
+                    tag = s.homeTileStoryTag,
+                    onClick = onOpenStory,
+                    modifier = Modifier.weight(1f)
+                )
+                HomeFeatureTile(
+                    icon = VbIcons.VolumeUp,
+                    title = s.audioTitle,
+                    tag = s.homeTileAudioTag,
+                    onClick = onOpenAudio,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeFeatureTile(
+                    icon = VbIcons.Bolt,
+                    title = s.duelTitle,
+                    tag = s.homeTileDuelTag,
+                    onClick = onOpenDuel,
+                    modifier = Modifier.weight(1f)
+                )
+                HomeFeatureTile(
+                    icon = VbIcons.Add,
+                    title = s.homeManualAdd,
+                    tag = s.homeTileAddTag,
+                    onClick = { onOpenAdd(1) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            // Compact free-practice pills
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeFreePill(
+                    label = s.homeFreeCards,
+                    onClick = onOpenFlashcards,
+                    modifier = Modifier.weight(1f)
+                )
+                HomeFreePill(
+                    label = s.homeFreeQuiz,
+                    onClick = onOpenQuiz,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
 
         if (!settings.hasApiKey && !settings.freeBannerDismissed) {
@@ -241,21 +351,92 @@ private fun HomeMetric(value: String, label: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun HomeLinkRow(title: String, subtitle: String, onClick: () -> Unit) {
+private fun HomeFeatureTile(
+    icon: ImageVector,
+    title: String,
+    tag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val c = SnapTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically
+    val shape = RoundedCornerShape(DesignTokens.PANEL_RADIUS_DP.dp)
+    Surface(
+        modifier = modifier
+            .clip(shape)
+            .clickable(onClick = onClick),
+        shape = shape,
+        color = c.panel,
+        border = BorderStroke(1.dp, c.line)
     ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
-            color = c.text,
-            modifier = Modifier.weight(1f)
-        )
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.dim)
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(c.accent.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = c.accent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Text(
+                    text = tag,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.dim,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp),
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeFreePill(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = SnapTheme.colors
+    val shape = RoundedCornerShape(DesignTokens.CONTROL_RADIUS_DP.dp)
+    Surface(
+        modifier = modifier
+            .clip(shape)
+            .clickable(onClick = onClick),
+        shape = shape,
+        color = c.raised,
+        border = BorderStroke(1.dp, c.line.copy(alpha = 0.8f))
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

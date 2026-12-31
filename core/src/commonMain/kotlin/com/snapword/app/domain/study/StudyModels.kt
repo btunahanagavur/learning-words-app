@@ -15,6 +15,14 @@ enum class QuestionKind {
     val isChoice: Boolean get() = this == MEANING_CHOICE || this == WORD_CHOICE || this == CLOZE_CHOICE
 }
 
+enum class StudyMode {
+    MIXED,
+    QUIZ,
+    CLOZE,
+    TYPING,
+    CARDS
+}
+
 data class Cloze(
     val masked: String,
     /** Cümlede geçen biçim, ör. "running". */

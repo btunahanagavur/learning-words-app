@@ -294,4 +294,24 @@ class Stage10FeaturesTest {
         assertEquals(4, picked.size)
         assertTrue(lastSql.contains("FROM duel_words WHERE level = ?"))
     }
+
+    @Test
+    fun wordDuelEncodesIntoValidQrAndDecodesBack() {
+        val duel = WordDuel.createFromWords(
+            entries = samplePairs,
+            title = "Türkçe Düello",
+            creatorName = "Öğretmen",
+            questionCount = 10,
+            random = Random(7)
+        )
+        assertNotNull(duel)
+        assertEquals(10, duel.questions.size)
+        val payload = WordDuel.encodeChallenge(duel)
+        val matrix = com.snapword.app.domain.classroom.QrEncoder.encode(payload)
+        assertTrue(matrix.size >= 21)
+        val decoded = WordDuel.decodeChallenge(payload)
+        assertNotNull(decoded)
+        assertEquals(duel.id, decoded.id)
+        assertEquals(10, decoded.questions.size)
+    }
 }

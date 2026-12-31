@@ -260,6 +260,8 @@ private fun SnapWordRoot(
     val editingWord by libraryVm.editingWord.collectAsStateWithLifecycle()
     var pendingSessionIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var pendingPackSession by remember { mutableStateOf<PackSessionLaunch?>(null) }
+    var pendingStudyMode by remember { mutableStateOf(com.snapword.app.domain.study.StudyMode.MIXED) }
+    var showGuideDialog by remember { mutableStateOf(false) }
     var pendingPackEntries by remember { mutableStateOf<List<com.snapword.app.domain.WordEntry>?>(null) }
     var pendingPackFile by remember { mutableStateOf<com.snapword.app.domain.VocaboltFile.PackFile?>(null) }
     var librarySelectionPrompt by remember { mutableStateOf(false) }
@@ -359,6 +361,13 @@ private fun SnapWordRoot(
                 }
             }
         )
+    } else if (showGuideDialog || !settings.onboardingSeen) {
+        com.snapword.app.ui.components.OnboardingGuideDialog(
+            onDismiss = {
+                showGuideDialog = false
+                if (!settings.onboardingSeen) prefs.setOnboardingSeen(true)
+            }
+        )
     }
 
     Scaffold(
@@ -388,11 +397,12 @@ private fun SnapWordRoot(
                         hasClipboardReady = hasClipboardReady,
                         onUseClipboard = onUseClipboard,
                         onDismissClipboard = onDismissClipboard,
-                        onStartSession = {
+                        onStartSession = { mode ->
                             undoTimerJob?.cancel()
                             snackbarHostState.currentSnackbarData?.dismiss()
                             pendingSessionIds = emptySet()
                             pendingPackSession = null
+                            pendingStudyMode = mode
                             navController.navigate(MainActivity.ROUTE_SESSION)
                         },
                         onPickWords = {
@@ -424,6 +434,7 @@ private fun SnapWordRoot(
                         },
                         onOpenLibrary = { navigateTab(MainActivity.ROUTE_LIBRARY) },
                         onOpenSettings = { navController.navigate(MainActivity.ROUTE_SETTINGS) },
+                        onOpenGuide = { showGuideDialog = true },
                         onDismissBanner = { prefs.setFreeBannerDismissed(true) }
                     )
                 }
@@ -591,6 +602,7 @@ private fun SnapWordRoot(
                                 snackbarHostState.currentSnackbarData?.dismiss()
                                 pendingSessionIds = ids
                                 pendingPackSession = null
+                                pendingStudyMode = com.snapword.app.domain.study.StudyMode.MIXED
                                 navController.navigate(MainActivity.ROUTE_SESSION)
                             }
                         },
@@ -641,6 +653,7 @@ private fun SnapWordRoot(
                             snackbarHostState.currentSnackbarData?.dismiss()
                             pendingSessionIds = emptySet()
                             pendingPackSession = PackSessionLaunch(packId, packName, roundSize, practiceMode)
+                            pendingStudyMode = com.snapword.app.domain.study.StudyMode.MIXED
                             navController.navigate(MainActivity.ROUTE_SESSION)
                         },
                         onOpenSettings = { navController.navigate(MainActivity.ROUTE_SETTINGS) },
@@ -659,6 +672,7 @@ private fun SnapWordRoot(
                                 snackbarHostState.currentSnackbarData?.dismiss()
                                 pendingSessionIds = ids
                                 pendingPackSession = null
+                                pendingStudyMode = com.snapword.app.domain.study.StudyMode.MIXED
                                 navController.navigate(MainActivity.ROUTE_SESSION)
                             }
                         },
@@ -700,6 +714,7 @@ private fun SnapWordRoot(
                 composable(MainActivity.ROUTE_SESSION) {
                     val selectedForRun = remember { pendingSessionIds }
                     val packForRun = remember { pendingPackSession }
+                    val modeForRun = remember { pendingStudyMode }
                     val vm: DailySessionViewModel = viewModel(
                         factory = DailySessionViewModel.factory(
                             repository = repo,
@@ -710,6 +725,7 @@ private fun SnapWordRoot(
                             initialPackName = packForRun?.packName,
                             initialPackRoundSize = packForRun?.roundSize ?: 10,
                             initialPackPracticeMode = packForRun?.practiceMode ?: false,
+                            initialStudyMode = modeForRun,
                             trLinkLookup = { container.offlineDictionary.lookupTrLink(it) },
                             extraExamplesProvider = { container.offlineDictionary.examplesForWord(it) },
                             badgeSnapshotProvider = {

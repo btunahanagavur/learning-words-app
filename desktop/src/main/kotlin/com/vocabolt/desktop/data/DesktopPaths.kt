@@ -8,6 +8,7 @@ class DesktopPaths(val rootDir: File = defaultRootDir()) {
     val settingsFile: File get() = File(rootDir, "settings.json")
     val secretFile: File get() = File(rootDir, "secret.bin")
     val driveRefreshFile: File get() = File(rootDir, "drive_refresh.bin")
+    val driveOAuthSecretFile: File get() = File(rootDir, "drive_oauth_secret.bin")
     val aiProxyRefreshFile: File get() = File(rootDir, "ai_proxy_refresh.bin")
     val crashLogFile: File get() = File(rootDir, "last_crash.txt")
     val safetyBackupDir: File get() = File(rootDir, "safety-backups")
@@ -34,7 +35,7 @@ class DesktopPaths(val rootDir: File = defaultRootDir()) {
      */
     fun applyPendingWipe(legacyDir: File? = defaultLegacyDir()): Boolean {
         if (!wipeMarker.exists()) return false
-        val names = listOf("vocabolt.db", "vocabolt.db-wal", "vocabolt.db-shm", "settings.json", "secret.bin", "drive_refresh.bin", "ai_proxy_refresh.bin", "last_crash.txt")
+        val names = listOf("vocabolt.db", "vocabolt.db-wal", "vocabolt.db-shm", "settings.json", "secret.bin", "drive_refresh.bin", "drive_oauth_secret.bin", "ai_proxy_refresh.bin", "last_crash.txt")
         val dirs = listOf(rootDir) + listOfNotNull(legacyDir)
         for (dir in dirs) {
             names.forEach { File(dir, it).delete() }

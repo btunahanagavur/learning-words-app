@@ -8,6 +8,7 @@ import com.snapword.app.domain.study.ClozeBuilder
 import com.snapword.app.domain.study.QuestionFactory
 import com.snapword.app.domain.study.QuestionKind
 import com.snapword.app.domain.study.SessionPlanner
+import com.snapword.app.domain.study.StudyMode
 import com.snapword.app.domain.study.Verdict
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -100,6 +101,28 @@ class StudyEngineTest {
     @Test fun typingCanBeTurnedOff() {
         val f = QuestionFactory(pool, typingEnabled = false, random = Random(1))
         assertEquals(QuestionKind.WORD_CHOICE, f.create(word(1, "resilient", "dayanıklı", 30, 5)).kind)
+    }
+
+    @Test fun studyModeRespectsAllFiveModes() {
+        val ctx = "Kids are more resilient than adults"
+        val mature = word(1, "resilient", "dayanıklı, dirençli", 10, 3, context = ctx)
+        val fresh = word(1, "resilient", "dayanıklı, dirençli", 0, 0, context = ctx)
+
+        assertEquals(QuestionKind.MEANING_CHOICE, QuestionFactory(pool, studyMode = StudyMode.MIXED, random = Random(1)).create(fresh).kind)
+        assertEquals(QuestionKind.TYPE_CLOZE, QuestionFactory(pool, studyMode = StudyMode.MIXED, random = Random(1)).create(mature).kind)
+
+        val quizKind = QuestionFactory(pool, studyMode = StudyMode.QUIZ, random = Random(2)).create(mature).kind
+        assertTrue(quizKind == QuestionKind.MEANING_CHOICE || quizKind == QuestionKind.WORD_CHOICE)
+        assertEquals(QuestionKind.MEANING_CHOICE, QuestionFactory(pool, studyMode = StudyMode.QUIZ, random = Random(2)).create(fresh).kind)
+
+        assertEquals(QuestionKind.TYPE_CLOZE, QuestionFactory(pool, studyMode = StudyMode.CLOZE, random = Random(1)).create(mature).kind)
+        assertEquals(QuestionKind.CLOZE_CHOICE, QuestionFactory(pool, studyMode = StudyMode.CLOZE, random = Random(1)).create(fresh).kind)
+
+        assertEquals(QuestionKind.TYPE_CLOZE, QuestionFactory(pool, studyMode = StudyMode.TYPING, random = Random(1)).create(mature).kind)
+        assertEquals(QuestionKind.TYPE_WORD, QuestionFactory(pool, studyMode = StudyMode.TYPING, random = Random(1)).create(word(1, "resilient", "dayanıklı", 10, 3)).kind)
+
+        assertEquals(QuestionKind.SELF, QuestionFactory(pool, studyMode = StudyMode.CARDS, random = Random(1)).create(mature).kind)
+        assertEquals(QuestionKind.SELF, QuestionFactory(pool, studyMode = StudyMode.CARDS, random = Random(1)).create(fresh).kind)
     }
 
     @Test fun choicesNeverContainASecondCorrectAnswer() {

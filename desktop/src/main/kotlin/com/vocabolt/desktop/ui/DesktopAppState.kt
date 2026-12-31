@@ -94,7 +94,8 @@ class DesktopAppState(
     val secretStore = DesktopSecretStore(
         secretFile = paths.secretFile,
         driveRefreshFile = paths.driveRefreshFile,
-        aiProxyRefreshFile = paths.aiProxyRefreshFile
+        aiProxyRefreshFile = paths.aiProxyRefreshFile,
+        driveOAuthSecretFile = paths.driveOAuthSecretFile
     )
     val prefs = DesktopPrefsStore(paths.settingsFile, secretStore)
     val store = SqliteWordStore(paths.dbFile)
@@ -677,13 +678,13 @@ class DesktopAppState(
         selectedTab = DesktopTab.LIBRARY
     }
 
-    fun startDailySession() {
+    fun startDailySession(mode: com.snapword.app.domain.study.StudyMode = com.snapword.app.domain.study.StudyMode.MIXED) {
         showPendingUndo(null)
         storyActive = false
         audioActive = false
         duelActive = false
         sessionActive = true
-        sessionController.start()
+        sessionController.startWithMode(mode)
     }
 
     fun startSelectedSession(ids: Set<Long>) {
