@@ -3,7 +3,7 @@
 - **Durum:** iOS **v1.3.0** (`com.vocabolt.ios`, build `4`, Aşama 1–10 kod eşitliği; iOS yayını geliştirme süresince duraklatıldı, son IPA: `ios-v1.2.0`).
 - **Hedef CI:** GitHub Actions `ios.yml` (`macos-15`, `mode=full`: `:core:iosSimulatorArm64Test`, `:ui:iosSimulatorArm64Test` (`IosParityTest` dahil), `:ui:unpackIosDictionary`, `:ui:linkReleaseFrameworkIosArm64`, `xcodebuild archive` `VocaBolt.ipa`, simülatör `VOCABOLT_IOS_BOOT` ve ekran görüntüsü).
 - **Korunan Kurallar:**
-  - `com.vocabolt.ios`, statik `VocaBoltUi.framework`, Room v5 `IosDatabase`, gitignored `iosApp/iosApp/Resources/snapword_dict.db`.
+  - `com.vocabolt.ios`, statik `VocaBoltUi.framework`, Room v6 `IosDatabase`, gitignored `iosApp/iosApp/Resources/snapword_dict.db`.
   - `UIPasteboard` yalnızca kullanıcı açıkça **Yapıştır** düğmesine dokunduğunda okunur.
   - Tüm dış çağrılar `onlineConsentAsked && onlineEnrichment` ve `SensitiveText` kapısından geçer.
 

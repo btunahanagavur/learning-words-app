@@ -6,7 +6,7 @@
   <style>
     body {
       margin: 0;
-      width: 260px;
+      width: 270px;
       background: #141414;
       color: #f4f4f5;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -44,23 +44,45 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 12.5px;
       padding: 8px 0;
       border-top: 1px solid #27272a;
     }
-    button.primary {
+    .row[hidden] {
+      display: none;
+    }
+    .site-name {
+      color: #a1a1aa;
+      font-size: 11px;
+      display: block;
+      max-width: 185px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    button.primary,
+    button.secondary {
       width: 100%;
-      margin-top: 10px;
+      margin-top: 8px;
       padding: 8px 10px;
       border: none;
       border-radius: 8px;
-      background: #ffc531;
-      color: #141414;
       font-weight: 700;
       font-size: 12.5px;
       cursor: pointer;
     }
-    button.primary:disabled {
+    button.primary {
+      background: #ffc531;
+      color: #141414;
+    }
+    button.secondary {
+      background: #27272a;
+      color: #f4f4f5;
+      font-weight: 600;
+    }
+    button.primary:disabled,
+    button.secondary:disabled {
       background: #27272a;
       color: #71717a;
       cursor: default;
@@ -95,14 +117,19 @@
     <label for="toggle-enabled">Seçim simgesi göster</label>
     <input id="toggle-enabled" type="checkbox" checked />
   </div>
+  <div id="site-row" class="row" hidden>
+    <label for="toggle-site">Bu sitede etkin<span id="site-name" class="site-name"></span></label>
+    <input id="toggle-site" type="checkbox" checked />
+  </div>
   <div class="row">
     <span>Yerel bekleyen kelime</span>
     <strong id="pending-count">0</strong>
   </div>
   <button id="export-btn" class="primary" disabled>.vocabolt olarak indir</button>
+  <button id="copy-btn" class="secondary" disabled>Listeyi kopyala</button>
   <button id="clear-btn" class="link" hidden>Yerel listeyi temizle</button>
   <div class="hint">
-    Anında çevrimdışı sözlük için Boltfolio PC → Ayarlar → "Tarayıcı eklentisi köprüsü"nü aç.
+    Dahili 56.623 kelimelik sözlük internetsiz çalışır. İstersen Boltfolio PC → Ayarlar → "Tarayıcı eklentisi köprüsü" ile doğrudan deftere kaydedebilirsin.
   </div>
   <script src="popup.js"></script>
 </body>

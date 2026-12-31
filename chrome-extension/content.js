@@ -1,21 +1,32 @@
 (() => {
   const FAB_ID = "boltfolio-ext-fab";
   const POPUP_ID = "boltfolio-ext-popup";
+  const HOST = location.hostname;
   let enabled = true;
+  let blockedHosts = [];
   let fabEl = null;
   let popupEl = null;
   let currentWord = "";
   let currentContext = "";
   let lastRect = null;
 
-  chrome.storage.local.get({ boltfolio_enabled: true }, (data) => {
+  function isActive() {
+    return enabled && !blockedHosts.includes(HOST);
+  }
+
+  chrome.storage.local.get({ boltfolio_enabled: true, blocked_hosts: [] }, (data) => {
     enabled = data.boltfolio_enabled !== false;
+    blockedHosts = Array.isArray(data.blocked_hosts) ? data.blocked_hosts : [];
   });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.boltfolio_enabled) {
+    if (area !== "local") return;
+    if (changes.boltfolio_enabled) {
       enabled = changes.boltfolio_enabled.newValue !== false;
-      if (!enabled) removeAll();
     }
+    if (changes.blocked_hosts) {
+      blockedHosts = Array.isArray(changes.blocked_hosts.newValue) ? changes.blocked_hosts.newValue : [];
+    }
+    if (!isActive()) removeAll();
   });
 
   function isEditableTarget(node) {
@@ -30,9 +41,9 @@
   function cleanSelectionText(raw) {
     if (!raw) return "";
     const text = raw.trim().replace(/\s+/g, " ");
-    if (text.length < 2 || text.length > 48) return "";
+    if (text.length < 2 || text.length > 60) return "";
     const words = text.split(" ");
-    if (words.length > 3) return "";
+    if (words.length > 5) return "";
     if (!/^[A-Za-zÇĞİÖŞÜçğıöşü' -]+$/.test(text)) return "";
     return text;
   }
@@ -93,6 +104,7 @@
       e.stopPropagation();
     });
     btn.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
       e.preventDefault();
       e.stopPropagation();
       removeFab();
@@ -149,8 +161,22 @@
       return;
     }
 
+    if (payload.fromForm) {
+      container.appendChild(createEl("div", "bf-from", `"${payload.fromForm}" biçiminin kökü`));
+    }
     if (payload.meaning) {
       container.appendChild(createEl("div", "bf-meaning", payload.meaning));
+    }
+    if (Array.isArray(payload.trLink) && payload.trLink.length >= 2) {
+      if (payload.trLink[0] === "trap") {
+        container.appendChild(
+          createEl("div", "bf-trap", `Dikkat: "${payload.trLink[1]}" değil — ${payload.trLink[2] || payload.meaning || ""}`)
+        );
+      } else if (payload.trLink[0] === "same") {
+        container.appendChild(
+          createEl("div", "bf-same", `Türkçedeki "${payload.trLink[1]}" ile aynı`)
+        );
+      }
     }
     if (payload.exampleEn) {
       const ex = createEl("div", "bf-example");
@@ -168,7 +194,8 @@
       const footer = createEl("div", "bf-footer");
       const saveBtn = createEl("button", "bf-save-btn", "Deftere Kaydet ⚡");
       saveBtn.type = "button";
-      saveBtn.addEventListener("click", () => {
+      saveBtn.addEventListener("click", (e) => {
+        if (!e.isTrusted) return;
         saveBtn.disabled = true;
         saveBtn.textContent = "Kaydediliyor…";
         chrome.runtime.sendMessage(
@@ -228,6 +255,8 @@
           meaning: d.turkish || "",
           exampleEn: d.exampleEn || "",
           exampleTr: d.exampleTr || "",
+          trLink: d.trLink || null,
+          fromForm: d.fromForm || "",
           context,
           canSave: true
         });
@@ -237,19 +266,18 @@
           note: "Hassas bilgi algılandı. Güvenlik için gönderilmedi.",
           canSave: false
         });
-      } else if (res && res.bridgeOnline) {
+      } else if (res && res.ok && res.data && !res.data.found) {
         renderPopupContent(box, {
           word,
-          note: "Çevrimdışı sözlükte tam eşleşme bulunamadı. İstersen deftere ekleyebilirsin.",
+          note: "Çevrimdışı sözlükte bulunamadı. İstersen yine de kaydedebilirsin.",
           context,
           canSave: true
         });
       } else {
         renderPopupContent(box, {
           word,
-          note: "Boltfolio PC köprüsü kapalı (Ayarlar → Tarayıcı eklentisi köprüsü). Kelimeyi eklentiye kaydedip .vocabolt olarak aktarabilirsin.",
-          context,
-          canSave: true
+          note: "Eklenti yenilendi. Sayfayı yeniden yükleyip tekrar dene.",
+          canSave: false
         });
       }
       const adjusted = clampPosition(baseLeft, baseTop, box.offsetWidth || 300, box.offsetHeight || 160);
@@ -259,7 +287,7 @@
   }
 
   function handleSelectionEvent(e) {
-    if (!enabled) return;
+    if (!isActive()) return;
     if (e.target && (e.target.id === FAB_ID || e.target.closest(`#${POPUP_ID}`))) return;
     setTimeout(() => {
       const sel = window.getSelection();
@@ -283,7 +311,10 @@
     }, 10);
   }
 
-  document.addEventListener("mouseup", handleSelectionEvent, true);
+  document.addEventListener("mouseup", (e) => {
+    if (!e.isTrusted || e.button !== 0) return;
+    handleSelectionEvent(e);
+  }, true);
   document.addEventListener("keyup", (e) => {
     if (e.key === "Escape") {
       removeAll();

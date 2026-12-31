@@ -89,6 +89,23 @@
   color: #ffc531;
 }
 
+#boltfolio-ext-popup .bf-from,
+#boltfolio-ext-popup .bf-same {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #a1a1aa;
+}
+
+#boltfolio-ext-popup .bf-trap {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #3a2410;
+  color: #ffd08a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 #boltfolio-ext-popup .bf-example {
   margin-top: 10px;
   padding: 8px 10px;

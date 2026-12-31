@@ -1,5 +1,19 @@
+import { find } from "./lookup.js";
+
 const BRIDGE_BASE = "http://127.0.0.1:47831";
-const TIMEOUT_MS = 1800;
+const TIMEOUT_MS = 450;
+
+let dictPromise = null;
+function dictionary() {
+  dictPromise ??= (async () => {
+    const res = await fetch(chrome.runtime.getURL("dict.json.gz"));
+    return new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  })().catch((e) => {
+    dictPromise = null;
+    throw e;
+  });
+  return dictPromise;
+}
 
 function isSensitiveText(text) {
   if (!text) return false;
@@ -26,32 +40,41 @@ async function fetchWithTimeout(url, options = {}) {
   }
 }
 
-async function getPendingWords() {
-  const data = await chrome.storage.local.get({ pendingWords: [] });
-  return Array.isArray(data.pendingWords) ? data.pendingWords : [];
+let writeQueue = Promise.resolve();
+function mutatePendingWords(fn) {
+  writeQueue = writeQueue.catch(() => {}).then(async () => {
+    const data = await chrome.storage.local.get({ pendingWords: [] });
+    const list = Array.isArray(data.pendingWords) ? data.pendingWords : [];
+    const { nextList, result } = fn(list);
+    await chrome.storage.local.set({ pendingWords: nextList });
+    return result;
+  });
+  return writeQueue;
 }
 
-async function savePendingWord(item) {
-  const list = await getPendingWords();
-  const key = item.word.trim().toLowerCase();
-  const existingIdx = list.findIndex((x) => (x.word || "").trim().toLowerCase() === key);
-  const record = {
-    word: item.word.trim(),
-    meaning: (item.turkish || "").trim(),
-    example: (item.exampleEn || "").trim(),
-    exampleMeaning: (item.exampleTr || "").trim(),
-    savedAt: Date.now()
-  };
-  if (existingIdx >= 0) {
-    list[existingIdx] = { ...list[existingIdx], ...record };
-  } else {
-    list.unshift(record);
-  }
-  await chrome.storage.local.set({ pendingWords: list.slice(0, 500) });
-  return existingIdx >= 0;
+function savePendingWord(item) {
+  return mutatePendingWords((list) => {
+    const key = item.word.trim().toLowerCase();
+    const existingIdx = list.findIndex((x) => (x.word || "").trim().toLowerCase() === key);
+    const record = {
+      word: item.word.trim(),
+      meaning: (item.turkish || "").trim(),
+      example: (item.exampleEn || "").trim(),
+      exampleMeaning: (item.exampleTr || "").trim(),
+      savedAt: Date.now()
+    };
+    const nextList = list.slice();
+    if (existingIdx >= 0) {
+      nextList[existingIdx] = { ...nextList[existingIdx], ...record };
+    } else {
+      nextList.unshift(record);
+    }
+    return { nextList: nextList.slice(0, 5000), result: existingIdx >= 0 };
+  });
 }
 
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (sender.id !== chrome.runtime.id || !msg) return false;
   (async () => {
     try {
       if (msg.type === "health") {
@@ -66,16 +89,42 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         if (!word || isSensitiveText(word)) {
           return sendResponse({ ok: false, error: "sensitive" });
         }
-        const res = await fetchWithTimeout(`${BRIDGE_BASE}/lookup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ word })
-        });
-        const json = await res.json();
-        if (!res.ok) {
-          return sendResponse({ ok: false, error: json.error || "lookup_failed" });
+        let bridgeOnline = false;
+        try {
+          const res = await fetchWithTimeout(`${BRIDGE_BASE}/lookup`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ word })
+          });
+          if (res.ok) {
+            bridgeOnline = true;
+            const json = await res.json();
+            if (json && json.found) {
+              return sendResponse({ ok: true, bridgeOnline: true, offlineDict: false, data: json });
+            }
+          }
+        } catch (_offlineErr) {
+          // PC koprusu kapaliysa dahili sozluge dus.
         }
-        return sendResponse({ ok: true, bridgeOnline: true, data: json });
+        const hit = find(await dictionary(), word.slice(0, 200));
+        if (hit) {
+          return sendResponse({
+            ok: true,
+            bridgeOnline,
+            offlineDict: true,
+            data: {
+              found: true,
+              word: hit.word,
+              phonetic: hit.ipa || "",
+              turkish: hit.turkish,
+              exampleEn: (hit.en || "").split("\n")[0] || "",
+              exampleTr: (hit.tr || "").split("\n")[0] || "",
+              trLink: hit.link || null,
+              fromForm: hit.from || ""
+            }
+          });
+        }
+        return sendResponse({ ok: true, bridgeOnline, offlineDict: true, data: { found: false } });
       }
 
       if (msg.type === "save") {
@@ -109,6 +158,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           exampleTr: msg.exampleTr || ""
         });
         return sendResponse({ ok: true, mode: "local", alreadyExisted });
+      }
+
+      if (msg.type === "clear" && !sender.tab) {
+        await mutatePendingWords(() => ({ nextList: [], result: true }));
+        return sendResponse({ ok: true });
       }
 
       return sendResponse({ ok: false, error: "unknown_message" });

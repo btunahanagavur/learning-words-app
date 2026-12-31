@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "Boltfolio — Hızlı İngilizce Sözlük",
   "version": "1.0.0",
-  "description": "Seçtiğin İngilizce kelimeyi sayfa üzerinde anında çevirir ve Boltfolio masaüstü uygulamasına kaydeder.",
+  "description": "Seçtiğin İngilizce kelimeyi dahili çevrimdışı sözlükten veya Boltfolio PC köprüsünden anında çevirir ve kaydeder.",
+  "minimum_chrome_version": "111",
   "permissions": [
     "storage",
     "activeTab"
@@ -11,7 +12,8 @@
     "http://127.0.0.1:47831/*"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "action": {
     "default_popup": "popup.html",
@@ -34,7 +36,8 @@
       "css": [
         "content.css"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "all_frames": true
     }
   ],
   "icons": {
