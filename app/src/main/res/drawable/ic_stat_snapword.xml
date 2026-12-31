@@ -4,7 +4,8 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Tik biçimli V şimşeği -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M13,2 L4,14 L11,14 L10,22 L20,10 L13,10 Z" />
+        android:pathData="M2.42,11.64 L5.99,9.14 L9.38,13.43 L17.42,2 L22.77,2 L18.31,8.79 L21.52,8.79 L9.2,22 Z" />
 </vector>

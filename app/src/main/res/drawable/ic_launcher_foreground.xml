@@ -4,48 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Top Yellow Index Tab -->
+    <!-- Telli kaydet işareti; tik biçimli V şimşeği ve tel delikleri kesik -->
     <path
         android:fillColor="#FFFFC531"
-        android:pathData="M71,32 L78,32 Q81.5,32 81.5,35.5 L81.5,42.5 Q81.5,46 78,46 L71,46 Z" />
-    <!-- Middle Green Index Tab -->
+        android:fillType="evenOdd"
+        android:pathData="M43.2,29.2 L71.2,29.2 A5.6,5.6 0 0 1 76.8,34.8 L76.8,78.8 L57.2,68.4 L37.6,78.8 L37.6,34.8 A5.6,5.6 0 0 1 43.2,29.2 Z M47.52,48.24 L52.32,44.88 L56.88,50.64 L67.68,35.28 L74.88,35.28 L68.88,44.4 L73.2,44.4 L56.64,62.16 Z M38.48,38 a3.12,3.12 0 1 0 6.24,0 a3.12,3.12 0 1 0 -6.24,0 Z M38.48,48.4 a3.12,3.12 0 1 0 6.24,0 a3.12,3.12 0 1 0 -6.24,0 Z M38.48,58.8 a3.12,3.12 0 1 0 6.24,0 a3.12,3.12 0 1 0 -6.24,0 Z" />
     <path
-        android:fillColor="#FF5CCB7F"
-        android:pathData="M71,47.5 L78,47.5 Q81.5,47.5 81.5,51 L81.5,58 Q81.5,61.5 78,61.5 L71,61.5 Z" />
-    <!-- Bottom Warm Gold Index Tab -->
-    <path
-        android:fillColor="#FFE0A800"
-        android:pathData="M71,63 L78,63 Q81.5,63 81.5,66.5 L81.5,73.5 Q81.5,77 78,77 L71,77 Z" />
-    <!-- Subtle stacked pages rim -->
-    <path
-        android:fillColor="#FFC8C8C2"
-        android:pathData="M32,28 L72,28 Q77,28 77,33 L77,77 Q77,82 72,82 L32,82 Q27,82 27,77 L27,33 Q27,28 32,28 Z" />
-    <!-- Soft inner page edge -->
-    <path
-        android:fillColor="#FFE3E3DE"
-        android:pathData="M31.5,27.5 L70.5,27.5 Q75.5,27.5 75.5,32.5 L75.5,75.5 Q75.5,80.5 70.5,80.5 L31.5,80.5 Q27,80.5 27,76 L27,32 Q27,27.5 31.5,27.5 Z" />
-    <!-- Front warm white notebook cover -->
-    <path
-        android:fillColor="#FFFAFAF8"
-        android:pathData="M30.5,27 L68.5,27 Q73.5,27 73.5,32 L73.5,74 Q73.5,79 68.5,79 L30.5,79 Q26.5,79 26.5,75 L26.5,31 Q26.5,27 30.5,27 Z" />
-    <!-- Subtle left binding spine -->
-    <path
-        android:fillColor="#FFDEDEDA"
-        android:pathData="M30.5,27 L32.5,27 L32.5,79 L30.5,79 Q26.5,79 26.5,75 L26.5,31 Q26.5,27 30.5,27 Z" />
-    <!-- Spine groove highlight -->
-    <path
-        android:fillColor="#FFEFEFEC"
-        android:pathData="M32.5,27 L34,27 L34,79 L32.5,79 Z" />
-    <!-- Faceted golden lightning bolt: #FFC531 base -->
-    <path
-        android:fillColor="#FFFFC531"
-        android:pathData="M56.5,36 L41.5,56 L51,56 L47.5,71 L63.5,50 L53.5,50 Z" />
-    <!-- Faceted golden lightning bolt: bright top facet -->
-    <path
-        android:fillColor="#FFFFE694"
-        android:pathData="M56.5,36 L41.5,56 L51,56 L52.2,52.5 L53.5,50 Z" />
-    <!-- Faceted golden lightning bolt: rich lower-right facet -->
-    <path
-        android:fillColor="#FFD99600"
-        android:pathData="M51,56 L47.5,71 L63.5,50 L52.2,52.5 Z" />
+        android:strokeColor="#FFF6F1E4"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M32.8,38 L41.6,38 M32.8,48.4 L41.6,48.4 M32.8,58.8 L41.6,58.8" />
 </vector>

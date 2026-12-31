@@ -1,135 +1,77 @@
-#!/usr/bin/env python3
-"""
-Generates VocaBolt Icon #3 (Tabbed Vocabulary Notebook + Faceted Golden Lightning Bolt)
-for Windows (.ico multi-size), main window (.png), and system tray (.png) using 4x supersampling.
-"""
+"""VocaBolt ikonlarını üretir: telli kaydet işareti + tik biçimli V şimşeği.
 
+Kullanım (depo kökünde): python3 scripts/generate_vocabolt_icons.py
+Gerekli: pip install pillow
+"""
 from __future__ import annotations
 
+import math
+import sys
 from pathlib import Path
+
 from PIL import Image, ImageDraw
 
+INK, YELLOW, CREAM = "#141414", "#FFC531", "#F6F1E4"
 
-def lerp_color(c1: tuple[int, int, int], c2: tuple[int, int, int], t: float) -> tuple[int, int, int, int]:
-    t = max(0.0, min(1.0, t))
-    return (
-        int(round(c1[0] + (c2[0] - c1[0]) * t)),
-        int(round(c1[1] + (c2[1] - c1[1]) * t)),
-        int(round(c1[2] + (c2[2] - c1[2]) * t)),
-        255,
-    )
+# Çizim birimleri; içerik kutusu x 26..83, y 24..86
+CENTER = (54.5, 55.0)
+MARK = (34, 24, 83, 86)  # sol, üst, sağ, alt
+NOTCH, RADIUS = 13, 7
+TICK = [(46.4, 47.8), (52.4, 43.6), (58.1, 50.8), (71.6, 31.6), (80.6, 31.6), (73.1, 43.0), (78.5, 43.0), (57.8, 65.2)]
+WIRES = (35, 48, 61)  # tellerin yüksekliği
+HOLE_X, WIRE_X, HOLE_R, WIRE_W = 39, 28, 3.9, 4
 
 
-def render_icon(size: int, rounded_bg: bool = True) -> Image.Image:
-    ss = 4
-    s = size * ss
-    scale = s / 108.0
+def bookmark(x1, y1, x2, y2, notch, r):
+    def arc(cx, cy, a0):
+        return [(cx + r * math.cos(math.radians(a0 + i * 9)), cy + r * math.sin(math.radians(a0 + i * 9))) for i in range(11)]
+    return arc(x1 + r, y1 + r, 180) + arc(x2 - r, y1 + r, 270) + [(x2, y2), ((x1 + x2) / 2, y2 - notch), (x1, y2)]
 
-    def p(v: float) -> float:
-        return v * scale
 
-    # Diagonal neutral charcoal gradient (#141414 -> #1D1D1D -> #292929)
-    c0 = (0x14, 0x14, 0x14)
-    c1 = (0x1D, 0x1D, 0x1D)
-    c2 = (0x29, 0x29, 0x29)
+def render(size: int, bg: str | None = INK, corner: float = 0.24, fill: float = 0.70, wires: bool = True) -> Image.Image:
+    ss = max(4, 2048 // size)
+    n = size * ss
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    if bg:
+        d.rounded_rectangle((0, 0, n - 1, n - 1), corner * n, fill=bg)
+    k = fill * n / 62
+    if wires:
+        cx, cy = CENTER
+        tick = TICK
+    else:  # küçük boy: teller yok, tik ortada ve büyük
+        cx, cy = (MARK[0] + MARK[2]) / 2, CENTER[1]
+        tick = [((x - 62.5) * 1.15 + cx, (y - 48.4) * 1.15 + 49) for x, y in TICK]
+    t = lambda x, y: ((x - cx) * k + n / 2, (y - cy) * k + n / 2)
+    d.polygon([t(*p) for p in bookmark(*MARK, NOTCH, RADIUS)], fill=YELLOW)
+    d.polygon([t(*p) for p in tick], fill=INK)
+    if wires:
+        for y in WIRES:
+            hx, hy = t(HOLE_X, y)
+            r = HOLE_R * k
+            d.ellipse((hx - r, hy - r, hx + r, hy + r), fill=INK)
+            x0, _ = t(WIRE_X, y)
+            w = WIRE_W * k / 2
+            d.rounded_rectangle((x0 - w, hy - w, hx + w, hy + w), w, fill=CREAM)
+    return im.resize((size, size), Image.LANCZOS)
 
-    bg = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    px = bg.load()
-    denom = max(1, (s - 1) * 2)
-    for y in range(s):
-        for x in range(s):
-            t = (x + y) / denom
-            if t < 0.52:
-                px[x, y] = lerp_color(c0, c1, t / 0.52)
-            else:
-                px[x, y] = lerp_color(c1, c2, (t - 0.52) / 0.48)
 
-    if rounded_bg:
-        mask = Image.new("L", (s, s), 0)
-        md = ImageDraw.Draw(mask)
-        radius = int(round(s * 0.22))
-        md.rounded_rectangle([0, 0, s - 1, s - 1], radius=radius, fill=255)
-        bg.putalpha(mask)
-
-    layer = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-
-    def m(v: float) -> float:
-        return ((v - 54.0) * 1.22 + 52.2) * scale
-
-    # Subtle drop shadow behind notebook
-    shadow = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    sd.rounded_rectangle([m(28), m(30), m(78), m(83)], radius=p(6), fill=(0, 0, 0, 95))
-    layer = Image.alpha_composite(layer, shadow)
-    draw = ImageDraw.Draw(layer)
-
-    # 3 right-edge warm neutral/green/yellow index tabs (no violet/indigo)
-    tabs = [
-        (32.0, 46.0, (0xFF, 0xC5, 0x31, 255)),  # VocaBolt yellow
-        (47.5, 61.5, (0x5C, 0xCB, 0x7F, 255)),  # Ok green
-        (63.0, 77.0, (0xE0, 0xA8, 0x00, 255)),  # Warm gold
-    ]
-    for y0, y1, color in tabs:
-        draw.rounded_rectangle([m(68.0), m(y0), m(81.5), m(y1)], radius=p(4.0), fill=color)
-
-    # Stacked page outer rim (warm neutral)
-    draw.rounded_rectangle([m(27.0), m(28.0), m(77.0), m(82.0)], radius=p(5.8), fill=(0xC8, 0xC8, 0xC2, 255))
-    # Stacked page inner edge
-    draw.rounded_rectangle([m(27.0), m(27.5), m(75.5), m(80.5)], radius=p(5.5), fill=(0xE3, 0xE3, 0xDE, 255))
-
-    # Front warm off-white notebook cover
-    draw.rounded_rectangle([m(26.5), m(27.0), m(73.5), m(79.0)], radius=p(5.5), fill=(0xFA, 0xFA, 0xF8, 255))
-
-    # Left binding spine + highlight groove
-    spine_mask = Image.new("L", (s, s), 0)
-    smd = ImageDraw.Draw(spine_mask)
-    smd.rounded_rectangle([m(26.5), m(27.0), m(73.5), m(79.0)], radius=p(5.5), fill=255)
-    spine_layer = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    spd = ImageDraw.Draw(spine_layer)
-    spd.rectangle([m(26.5), m(27.0), m(32.5), m(79.0)], fill=(0xDE, 0xDE, 0xDA, 255))
-    spd.rectangle([m(32.5), m(27.0), m(34.2), m(79.0)], fill=(0xEF, 0xEF, 0xEC, 255))
-    layer.paste(spine_layer, (0, 0), Image.composite(spine_layer.split()[3], Image.new("L", (s, s), 0), spine_mask))
-    draw = ImageDraw.Draw(layer)
-
-    # Faceted golden lightning bolt matching #FFC531 brand accent
-    center = (m(52.3), m(53.0))
-    top_tip = (m(56.5), m(35.8))
-    left_mid = (m(41.2), m(55.8))
-    inner_left = (m(50.8), m(55.8))
-    bottom_tip = (m(47.2), m(71.2))
-    right_mid = (m(63.8), m(49.8))
-    inner_right = (m(53.6), m(49.8))
-
-    draw.polygon([top_tip, left_mid, inner_left, bottom_tip, right_mid, inner_right], fill=(0xFF, 0xC5, 0x31, 255))
-    draw.polygon([top_tip, left_mid, center], fill=(0xFF, 0xE6, 0x94, 255))
-    draw.polygon([top_tip, center, inner_right], fill=(0xFF, 0xD0, 0x54, 255))
-    draw.polygon([left_mid, inner_left, bottom_tip, center], fill=(0xFF, 0xC5, 0x31, 255))
-    draw.polygon([center, inner_right, right_mid, bottom_tip], fill=(0xD9, 0x96, 0x00, 255))
-
-    out = Image.alpha_composite(bg, layer)
-    return out.resize((size, size), Image.Resampling.LANCZOS)
+def tile(size: int) -> Image.Image:
+    return render(size, corner=0.2, fill=0.80, wires=False) if size <= 32 else render(size)
 
 
 def main() -> None:
-    out_dir = Path("desktop/src/main/resources/icons")
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    master = render_icon(256, rounded_bg=True)
-    master.save(out_dir / "vocabolt.png", format="PNG")
-
-    tray = render_icon(64, rounded_bg=True)
-    tray.save(out_dir / "vocabolt_tray.png", format="PNG")
-
+    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
+    icons = root / "desktop/src/main/resources/icons"
+    icons.mkdir(parents=True, exist_ok=True)
+    render(512).save(icons / "vocabolt.png")
+    tile(32).resize((32, 32)).save(icons / "vocabolt_tray.png")
     sizes = [16, 24, 32, 48, 64, 128, 256]
-    images = [render_icon(sz, rounded_bg=True) for sz in sizes]
-    images[-1].save(
-        out_dir / "vocabolt.ico",
-        format="ICO",
-        sizes=[(sz, sz) for sz in sizes],
-        append_images=images[:-1],
-    )
-    print(f"Generated icons in {out_dir}")
+    imgs = [tile(s) for s in sizes]
+    imgs[-1].save(icons / "vocabolt.ico", format="ICO", sizes=[(s, s) for s in sizes], append_images=imgs[:-1])
+    ios = root / "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset"
+    ios.mkdir(parents=True, exist_ok=True)
+    render(1024, corner=0).convert("RGB").save(ios / "AppIcon.png")
 
 
 if __name__ == "__main__":
