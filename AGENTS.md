@@ -26,6 +26,7 @@
   - Do not bump `compileSdk`/`targetSdk` to 36 unless the user explicitly asks to prepare for Google Play.
   - Keep unsigned `assembleRelease` blocked by the signing guard in `app/build.gradle.kts`.
   - Never log or persist unredacted API keys, secrets, or sensitive user text; gate all outbound network calls behind `onlineConsentAsked && onlineEnrichment` and `SensitiveText.find`.
+  - **Git Identity:** Always commit with `user.name = "Burak Tunahan Agavur"` and `user.email = "298736547+btunahanagavur@users.noreply.github.com"`; never use `noreply@github.com`.
 - **Build & Verify (Maven Central 429 workaround):**
   - Write a temporary `/tmp/gradle-mirror.gradle` using `settingsEvaluated` (`repos.all { ... repo.url = java.net.URI.create(mirrorUrl) }`) and `projectsEvaluated` (forwarding `robolectric.dependency.repo.url` to `Test` tasks).
   - Run `python3 tools/gen_i18n.py --check` and `./gradlew -I /tmp/gradle-mirror.gradle :core:jvmTest :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :desktop:test :desktop:run --args="--smoke-test --smoke-test-out /tmp/vb-smoke.txt" --stacktrace`.
