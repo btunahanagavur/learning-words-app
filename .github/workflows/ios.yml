@@ -28,14 +28,14 @@ jobs:
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Inspect Xcode & Simulators
         run: |
@@ -207,7 +207,7 @@ jobs:
 
       - name: Upload Unsigned IPA
         if: ${{ (inputs.mode || 'full') == 'full' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VocaBolt-ipa
           path: build/VocaBolt.ipa
@@ -215,7 +215,7 @@ jobs:
 
       - name: Upload Simulator Launch Screenshot
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VocaBolt-iOS-Screenshot
           path: build/ios-launch-screenshot.png
