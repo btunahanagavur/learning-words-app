@@ -78,16 +78,24 @@ class SelectionBoltWatcher(
     private val onSelected: (x: Int, y: Int) -> Unit,
     private val onPressed: (x: Int, y: Int) -> Unit
 ) {
-    private val running = AtomicBoolean(false)
+    /** Her açılış kendi bayrağını taşır; hızlı kapat-aç iki izleyici bırakmaz. */
+    private var running: AtomicBoolean? = null
 
+    @Synchronized
     fun start() {
-        if (!DesktopPaths.isWindows() || !running.compareAndSet(false, true)) return
-        Thread({ runCatching { loop() }; running.set(false) }, "vocabolt-selection").apply { isDaemon = true; start() }
+        if (!DesktopPaths.isWindows() || running?.get() == true) return
+        val flag = AtomicBoolean(true)
+        running = flag
+        Thread({ runCatching { loop(flag) }; flag.set(false) }, "vocabolt-selection").apply { isDaemon = true; start() }
     }
 
-    fun stop() = running.set(false)
+    @Synchronized
+    fun stop() {
+        running?.set(false)
+        running = null
+    }
 
-    private fun loop() {
+    private fun loop(running: AtomicBoolean) {
         val api = Api.INSTANCE
         val textCursor = api.LoadCursorW(null, Pointer(IDC_IBEAM))
         val handCursor = api.LoadCursorW(null, Pointer(IDC_HAND))
@@ -105,10 +113,14 @@ class SelectionBoltWatcher(
         val gesture = SelectionGesture()
         val info = CursorInfo()
         var wasPressed = false
+        var lastX = 0
+        var lastY = 0
+        var movedAt = System.currentTimeMillis()
         // Döngü öncesi eski 0x0001 bitini temizle.
         api.GetAsyncKeyState(VK_LBUTTON)
         while (running.get()) {
-            Thread.sleep(POLL_MS)
+            // Fare 2 saniyedir kıpırdamadıysa seyrek bak, pil ve işlemci harcanmasın
+            Thread.sleep(if (wasPressed || System.currentTimeMillis() - movedAt < IDLE_AFTER_MS) POLL_MS else IDLE_POLL_MS)
             info.cbSize = info.size()
             if (!api.GetCursorInfo(info)) continue
             val keyState = api.GetAsyncKeyState(VK_LBUTTON).toInt()
@@ -116,6 +128,11 @@ class SelectionBoltWatcher(
             val clickedSinceLastPoll = (keyState and 0x0001) != 0
             val x = info.ptScreenPos.x
             val y = info.ptScreenPos.y
+            if (x != lastX || y != lastY) {
+                lastX = x
+                lastY = y
+                movedAt = System.currentTimeMillis()
+            }
             val h = info.hCursor
             val isLink = h != null && h == handCursor
             val isText = h != null && !isLink && (h == textCursor || h !in nonSelectableCursors)
@@ -156,6 +173,8 @@ class SelectionBoltWatcher(
 
     private companion object {
         const val POLL_MS = 15L
+        const val IDLE_POLL_MS = 60L
+        const val IDLE_AFTER_MS = 2_000L
         const val VK_LBUTTON = 0x01
         const val IDC_ARROW = 32512L
         const val IDC_IBEAM = 32513L

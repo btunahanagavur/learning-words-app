@@ -3,8 +3,16 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    ignore:
+      # Büyük sürüm geçişleri elle ve ayrı dalda yapılır
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

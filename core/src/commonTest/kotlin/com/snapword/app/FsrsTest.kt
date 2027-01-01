@@ -23,6 +23,21 @@ class FsrsTest {
     }
 
     @Test
+    fun storedIntervalConvertsBackToStability() {
+        for (days in listOf(3, 10, 45, 200)) {
+            val s = Fsrs.stabilityOf(days)
+            assertEquals(days, Fsrs.nextInterval(s))
+            assertEquals(Fsrs.DESIRED_RETENTION, Fsrs.retrievability(days.toDouble(), s), 0.0001)
+        }
+    }
+
+    @Test
+    fun intervalNeverExceedsOneYear() {
+        val old = WordEntry(word = "anchor", turkish = "çapa", srsInterval = 360, srsReps = 12, srsEase = 3.2, lastReviewedAt = now - 360 * Srs.DAY_MS)
+        for (g in listOf(Srs.Grade.HARD, Srs.Grade.GOOD, Srs.Grade.EASY)) assertEquals(Fsrs.MAX_INTERVAL_DAYS, Fsrs.schedule(old, g, now).interval)
+    }
+
+    @Test
     fun easeAndDifficultyMapRoundTripLosslessly() {
         for (e in listOf(1.3, 1.8, 2.5, 2.9, 3.2)) {
             val d = Fsrs.easeToDifficulty(e)

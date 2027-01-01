@@ -19,7 +19,7 @@ android {
             refName.startsWith("android-v") -> refName.removePrefix("android-v")
             else -> ""
         }.trim().takeIf { it.isNotEmpty() }
-    } else null
+    } else System.getenv("VOCABOLT_VERSION_NAME")?.trim()?.takeIf { it.isNotEmpty() }
 
     defaultConfig {
         applicationId = "com.vocabolt.app"

@@ -63,12 +63,14 @@ class DesktopBrowserBridgeTest {
         method: String,
         path: String,
         body: String? = null,
-        origin: String? = null
+        origin: String? = EXTENSION,
+        host: String? = null
     ): Pair<Int, String> {
         val builder = Request.Builder().url("http://127.0.0.1:$port$path")
         if (origin != null) {
             builder.header("Origin", origin)
         }
+        if (host != null) builder.header("Host", host)
         val reqBody = body?.toRequestBody("application/json".toMediaType())
         builder.method(method, reqBody)
         return httpClient.newCall(builder.build()).execute().use { resp ->
@@ -124,10 +126,26 @@ class DesktopBrowserBridgeTest {
         val (extCode, extBody) = request(
             port,
             "GET",
-            "/health",
-            origin = "chrome-extension://test-id"
+            "/health"
         )
         assertEquals(200, extCode)
         assertTrue(extBody.contains("\"ok\":true"))
+    }
+
+    @Test
+    fun rejectsOtherExtensionsMissingOriginAndForeignHost() {
+        val port = startTestBridge()
+        val body = """{"word":"resilient","turkish":"dayanıklı"}"""
+        assertEquals(403, request(port, "POST", "/save", body, origin = "chrome-extension://baskaeklenti").first)
+        assertEquals(403, request(port, "POST", "/save", body, origin = null).first)
+        assertEquals(403, request(port, "POST", "/save", body, host = "evil.com:$port").first)
+        assertEquals(403, request(port, "GET", "/health", host = "evil.com:$port").first)
+        assertEquals(0, savedWords.size)
+        // Beklenmeyen JSON türü bağlantıyı düşürmemeli
+        assertEquals(400, request(port, "POST", "/save", """{"word":{"a":1}}""").first)
+    }
+
+    private companion object {
+        val EXTENSION = DesktopBrowserBridge.ALLOWED_ORIGINS.first()
     }
 }

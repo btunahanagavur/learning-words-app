@@ -45,7 +45,7 @@ class SrsTest {
 
         w = w.copy(srsInterval = 10, srsReps = 3, srsEase = 2.5)
         r = Srs.schedule(w, Srs.Grade.GOOD, now)
-        assertEquals(24, r.interval)
+        assertEquals(26, r.interval)
         assertTrue(r.learned)
     }
 

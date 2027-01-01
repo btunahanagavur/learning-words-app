@@ -242,6 +242,7 @@ class Stage10FeaturesTest {
                 mapper: (com.snapword.app.data.local.DictionaryRow) -> T
             ): List<T> {
                 capturedSql = sql
+                if (sql.contains("duel_words")) return emptyList()
                 val rows = listOf(
                     "lucid" to "açık, berrak",
                     "two words" to "iki kelime",
@@ -259,7 +260,7 @@ class Stage10FeaturesTest {
         assertTrue(capturedSql.contains("BETWEEN 3 AND 6"))
         assertEquals(listOf("lucid" to "açık, berrak", "resilient" to "dayanıklı"), easy)
         val hard = dq.randomDuelWords(com.snapword.app.domain.duel.DuelDifficulty.HARD, limit = 10)
-        assertTrue(capturedSql.contains("word_fields"))
+        assertTrue(capturedSql.contains("BETWEEN 9 AND 16"))
         assertEquals(2, hard.size)
     }
 

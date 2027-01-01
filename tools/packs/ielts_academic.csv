@@ -2,10 +2,10 @@ word,turkish,example,exampleMeaning
 affluent,"varlıklı, varsıl, zengin","Every affluent person owns at least two cars.
 We're certainly not affluent.","Her varlıklı insan en az iki arabaya sahiptir.
 Kesinlikle varlıklı değiliz."
-aging,"yaşlanma, eskime","Physical changes are directly related to aging.
+aging,yaşlanma,"Physical changes are directly related to aging.
 Japan is trying to cope with the aging of its population.","Fiziksel değişiklikler doğrudan yaşlanmayla ilgilidir.
 Japonya nüfusunun yaşlanmasına karşı koymaya çalışıyor."
-agriculture,"tarım, ekincilik, ziraat","The country's economy depends on agriculture.
+agriculture,tarım,"The country's economy depends on agriculture.
 Biotechnology will bring about a revolution in agriculture.","Ülke ekonomisi tarıma dayalıdır.
 Biyoteknoloji tarımda bir devrime neden olacak."
 allocate,"tahsis etmek, ayırmak, paylaştırmak","Allocate a room for research purposes.
@@ -14,7 +14,7 @@ Uzmanlardan oluşan bir komite parayı nasıl tahsis edeceğini belirler."
 ambitious,"hırslı, hevesli, arzulu","Kazuo is an ambitious young man.
 They say that he was ambitious when young.","Kazuo hırslı bir genç adamdır.
 Gençken hırslı olduğunu söylüyorlar."
-amenity,"hoşluk, tatlılık, tesis",We especially enjoyed the amenity of the climate on our last holiday.,
+amenity,"olanak, tesis",We especially enjoyed the amenity of the climate on our last holiday.,
 analysis,"analiz, tahlil, çözümleme","We have to make a close analysis of the accident.
 We must make a close analysis of the causes of the accident.","Kaza hakkında yakın analiz yapmak zorundayız.
 Kazanın sebepleri hakkında yakın analiz yapmalıyız."
@@ -30,26 +30,26 @@ The urban population in most developing countries is increasing very fast.","Bis
 rural,kırsal,"We spent our holiday exploring rural France.
 Nick looks down on anyone who comes from a rural area.","Tatilimizi kırsal Fransa'yı keşfederek geçirdik.
 Nick kırsal alandan gelen birine tepeden bakıyor."
-sprawl,"kol, bacak yayarak oturmak, gelişigüzel yayılıp dağılmak","Urban sprawl is environmentally damaging.
+sprawl,"yayılmak, düzensiz yayılma","Urban sprawl is environmentally damaging.
 Urban sprawl and chaos create many planning problems.","Kentsel yayılım çevresel olarak zarar verir.
 Çarpık kentleşme ve kaos pek çok planlama sorunları yaratır."
-commute,iş yolculuğu,"Do you commute to school by bus?
+commute,işe gidip gelmek,"Do you commute to school by bus?
 I have to commute all the way from a distant suburb.","Okula her gün otobüsle mi gider gelirsin?
 Ben uzak bir banliyöden bütün yolu seyahat etmek zorundayım."
-congestion,trafik sıkışıklığı,,
+congestion,"tıkanıklık, yoğunluk",,
 infrastructure,"altyapı, enfrastrüktür","Maglev trains require expensive infrastructure.
 She wants to invest in our company's infrastructure.","Maglev trenleri pahalı bir altyapı gerektirir.
 O bizim şirketimizin altyapısına yatırım yapmak istiyor."
 pedestrian,yaya,"The bus driver didn't see the pedestrian.
 A policeman was gazing at a suspicious pedestrian.","Otobüs şoförü yayayı görmedi.
 Bir polis şüpheli bir yayaya dik dik bakıyordu."
-sustainable,surdurulebilir,"Is there really a sustainable peace?
+sustainable,sürdürülebilir,"Is there really a sustainable peace?
 He is an expert in sustainable development.","Sürdürülebilir bir barış gerçekten var mı?
 O, sürdürülebilir kalkınma konusunda bir uzmandır."
 renewable,yenilenebilir,"We must develop renewable energy sources.
 We need to invest in clean, renewable energy.","Yenilenebilir enerji kaynaklarımızı geliştirmeliyiz.
 Temiz, yenilenebilir enerjiye yatırım yapmalıyız."
-emission,"emisyon, salınım","This machine is robust and emission-free.
+emission,"salım, emisyon","This machine is robust and emission-free.
 Since 1990, methane emissions have decreased by 11%.","Bu makine sağlam ve emisyonsuzdur.
 1990'dan beri metan salımları %11 oranında azalmıştır."
 fossil,"fosil, taşıl","Fossil fuels won't be available forever.
@@ -58,92 +58,92 @@ Fosil yakıt fiyatları tavana vurdu."
 deforestation,"ormansızlaşma, ormansızlaştırma, ormanların yok edilmesi","Their habitat is threatened by deforestation.
 Reducing deforestation is one way to mitigate the impacts of climate change.","Onların yetişme ortamı ormansızlaşma tarafından tehdit ediliyor.
 Ormansızlaşmanın azaltılması, iklim değişikliğinin etkilerini azaltmak için tek yoldur."
-habitat,"habitat, Centre for Human Settlements",Their habitat is threatened by deforestation.,Onların yetişme ortamı ormansızlaşma tarafından tehdit ediliyor.
+habitat,"yaşam alanı, doğal ortam",Their habitat is threatened by deforestation.,Onların yetişme ortamı ormansızlaşma tarafından tehdit ediliyor.
 ecosystem,ekosistem,"We need to study Mars' ecosystem.
 Pollution is bringing devastating consequences for the regional ecosystem.","Mars'ın ekosistemini incelememiz gerekir.
 Kirliliğin bölgenin ekosistemine yıkıcı sonuçları oluyor."
-endangered,nesli tehlikede,"It is an endangered species.
+endangered,nesli tükenmekte olan,"It is an endangered species.
 A fund was set up to preserve endangered marine life.","Nesli tükenmekte olan bir türdür.
 Tehlikede olan deniz yaşamını korumak için bir fon kuruldu."
 biodiversity,biyoçeşitlilik,,
-conservation,bakma,,
+conservation,koruma,,
 pollution,"kirlilik, kirlenme, kirletme","How to deal with environmental pollution is a serious matter.
 Environmental pollution is causing abnormal weather conditions.","Çevre kirliliği ile nasıl uğraşacağın ciddi bir konudur.
 Çevre kirlenmesi anormal hava koşullarına neden oluyor."
 landfill,çöplük,"Every month, tonnes of rubbish end up in landfill.
 Many tons of waste go into the landfill each month.","Her ay tonlarca çöp çöplüklere geliyor.
 Her ay tonlarca atık katı atık sahasına gider."
-recycle,"geri dönüşüm, geri dönüştürmek","We've started to recycle newspapers.
+recycle,geri dönüştürmek,"We've started to recycle newspapers.
 We have started to recycle newspapers.","Gazeteleri geri dönüştürmeye başladık.
 Gazeteleri geri dönüştürmeye başladık."
 compost,kompost,"I wish more people would compost.
 Given the right conditions, compost worms can reproduce at a phenomenal rate.","Keşke daha çok kişi gübrelese.
 Doğru koşullar göz önüne alındığında, kompost solucanları olağanüstü bir hızla üretebilir."
-curriculum,"müfredat, izlence, öğrence","They have a very good curriculum at that university.
+curriculum,müfredat,"They have a very good curriculum at that university.
 That university's curriculum covers natural science and social science.","Onların o üniversitede çok iyi bir müfredatı var.
 O üniversitenin müfredatı, doğa bilimleri ve sosyal bilimleri kapsar."
 literacy,"okuryazarlık, okuma yazma",What's Tom's computer literacy like?,Tom'un bilgisayar yetkinliği nasıl?
-tuition,"öğrenim ücreti, okul ücreti, okul harcı","They announced an increase in tuition fees.
+tuition,"okul ücreti, öğretim","They announced an increase in tuition fees.
 I am working to save for my college tuition.","Öğrenim ücretlerindeki bir artışı duyurdular.
 Üniversite öğrenimime para biriktirmek için çalışıyorum."
-scholarship,"burs, öğrenimlik","The scholarship enabled him to study abroad.
+scholarship,burs,"The scholarship enabled him to study abroad.
 If I were you, I would apply for the scholarship.","Burs onun yurt dışında eğitim yapmasını sağladı.
 Yerinde olsam, burs için müracaat ederim."
-vocational,"mesleki, meslek","She goes to vocational school.
+vocational,mesleki,"She goes to vocational school.
 She went through a long and arduous vocational course.","O, meslek okuluna gidiyor.
 O uzun ve zorlu bir meslek kursundan geçti."
-discipline,"disiplin, ceza, bilim dalı","Translation is a scholarly discipline.
+discipline,"bilim dalı, disiplin","Translation is a scholarly discipline.
 Linguistics is the discipline which aims to describe language.","Çeviri bilimsel bir disiplindir.
 Dilbilim dili tanımlamayı amaçlayan bilim dalıdır."
-academic,"akademisyen, bilim işçisi","As usual, his thoughts were extremely academic.
+academic,"akademik, akademisyen","As usual, his thoughts were extremely academic.
 More often than not, students prefer club activities to academic classes.","Her zamanki gibi, düşünceleri son derece akademik idi.
 öğrenciler Sık sık kulüp etkinliklerini akademik derslere tercih edebilirler."
-mentor,"hoca, Mentor","I had a good mentor.
+mentor,akıl hocası,"I had a good mentor.
 Did you have a mentor?","İyi bir danışmanım vardı.
 Bir danışmanınız var mıydı?"
-graduate,"mezun, mezun olmak, mezun etmek","When did you graduate from Oxford?
+graduate,"mezun olmak, mezun","When did you graduate from Oxford?
 When did you graduate from high school?","Oxford'tan ne zaman mezun oldun?
 Liseden ne zaman mezun oldun?"
 obesity,obezite,"This is a book about obesity.
 Daily exercise is effective in overcoming obesity.","Bu, obezite ile ilgili bir kitaptır.
 Günlük egzersiz, obezitenin üstesinden gelmek için etkilidir."
-nutrition,"beslenme, besin, gıda","The vitamin pill contains abundant nutrition.
+nutrition,beslenme,"The vitamin pill contains abundant nutrition.
 Good nutrition is vital for an infant's growth.","Vitamin hapı bol besin içerir.
 İyi beslenme bir bebeğin büyümesi için hayati önem taşımaktadır."
-sedentary,"sedanter, durağan, tembel",The oyster is a sedentary mollusk; the barnacles are sedentary crustaceans.,
-longevity,uzun ömürlülük,The secret of longevity is to choose your parents carefully.,"Uzun ömrün sırrı, anne ve babayı dikkatli bir biçimde seçmektir."
-chronic,kronik,"I have a chronic pain here.
+sedentary,"yerleşik, hareketsiz, sedanter",The oyster is a sedentary mollusk; the barnacles are sedentary crustaceans.,
+longevity,uzun ömür,The secret of longevity is to choose your parents carefully.,"Uzun ömrün sırrı, anne ve babayı dikkatli bir biçimde seçmektir."
+chronic,"süregelen, kronik","I have a chronic pain here.
 There is a chronic oversupply of rice in Japan.","Burada kronik bir ağrım var.
 Japonya'da kronik bir pirinç fazlalığı vardır."
-therapy,"tedavi, terapi","I don't believe in group therapy.
+therapy,"terapi, tedavi","I don't believe in group therapy.
 Will the therapy cause me any pain?","Ben grup terapisine inanmıyorum.
 Terapi benim herhangi bir acı çekmeme sebep olacak mı?"
-symptom,"semptom, belgi, belirti","Do you have this symptom often?
+symptom,"belirti, semptom","Do you have this symptom often?
 Is this the first time you've had this symptom?","Sık sık bu belirtilerin olur mu?
 Bu belirti ile ilk kez mi karşılaştınız?"
-diagnosis,"tanı, teşhis, tanılama","You must leave the diagnosis to your doctor.
+diagnosis,"teşhis, tanı","You must leave the diagnosis to your doctor.
 We apply the latest methods for diagnosis and treatment.","Teşhisi doktoruna bırakmalısın.
 En yeni tanı ve tedavi yöntemlerini uyguluyoruz."
 prevention,"önleme, önlem",,
 globalization,küreselleşme,"Globalization destroys the diversity of languages.
 I think that globalization has negative effects as well as positive.","Küreselleşme dil çeşitliliğini yok ediyor.
 Bence küreselleşmenin pozitif olduğu kadar negatif etkileri de var."
-migration,"migrasyon, göç, hicret","Africa is a continent of migration.
+migration,göç,"Africa is a continent of migration.
 In office one hundred and three (103) you should obtain a migration registration.","Afrika bir göç kıtasıdır.
 Yüz üçüncü (103) odada göç kaydınızı yapmalısınız."
 diversity,çeşitlilik,"This forest is full of diversity.
 Globalization destroys the diversity of languages.","Bu orman çeşitlilik açısından zengindir.
 Küreselleşme dil çeşitliliğini yok ediyor."
-heritage,"miras, gelenek, görenek","We have a rich historical heritage.
+heritage,miras,"We have a rich historical heritage.
 We must all take care to preserve our national heritage.","Zengin bir tarihsel mirasımız var.
 Hepimiz ulusal mirasımızı korumak için özen göstermeliyiz."
-tradition,"gelenek, töre, tradisyon","We must have respect for tradition.
+tradition,gelenek,"We must have respect for tradition.
 Fashion designers are breaking with tradition.","Geleneklere saygılı olmalıyız.
 Moda tasarımcıları geleneği bozuyor."
 folklore,folklor,"In Japanese folklore, bakeneko are cats with magical powers.
 He compiled a Japanese folklore anthology for use in schools.","Japon folklöründe, bakenekolar büyülü güçleri olan kedilerdir.
 O, okullarda kullanım için bir Japon folklor antolojisi derledi."
-artifact,"artefakt, insan yapımı","Sarah uncovered an ancient artifact.
+artifact,"tarihî eser, insan yapımı nesne","Sarah uncovered an ancient artifact.
 I heard they found an alien artifact on the moon.","Sarah, eski bir eseri ortaya çıkardı.
 Onların ayda uzaylılara ait bir nesne bulduklarını duydum."
 museum,müze,"We went to the museum.
@@ -159,47 +159,47 @@ automation,otomasyon,,
 artificial,"yapay, sahte, yapmacık","These pearls are genuine, not artificial.
 These are my grandmother's artificial teeth.","Bu inciler hakikidir, yapay değil.
 O, anneannemin takma dişidir."
-innovation,"inovasyon, yenilik","What ever happened to innovation?
+innovation,yenilik,"What ever happened to innovation?
 Open source is the engine that drives technological innovation.","Yeniliğe ne oldu?
 Açık kaynak; teknolojik yeniliği sağlayan motordur."
-breakthrough,"atılımsı, delme, delip geçme","This is a real breakthrough.
+breakthrough,"büyük buluş, atılımsı, delme","This is a real breakthrough.
 He badly exaggerated his ability to achieve a breakthrough.","Bu gerçek bir atılım.
 O bir atılımı gerçekleştirmek için yeteneğini berbat bir şekilde abarttı."
 productivity,"üretkenlik, verimlilik","A flexible work schedule increases the productivity of employees.
 We need more productivity.","Esnek bir çalışma programı, çalışanların verimliliğini artırır.
 Daha fazla üretkenliğe ihtiyacımız var."
-entrepreneur,"atılımcı, girişimci, müteşebbis","William's goal is to become a successful entrepreneur.
+entrepreneur,girişimci,"William's goal is to become a successful entrepreneur.
 Otto Lilienthal was a German engineer and entrepreneur.","William'ın hedefi başarılı bir girişimci olmaktır.
 Otto Lilienthal bir Alman mühendis ve girişimciydi."
-startup,atma,,
+startup,yeni girişim,,
 investment,"yatırım, envestisman, plasman","The investment now yields him 6%.
 Education is an investment in the future.","Yatırım şimdi ona % 6 kazanç sağlıyor.
 Eğitim geleceğe yatırımdır."
-inflation,"şişme, enflasyon","The policy will only accelerate inflation.
+inflation,enflasyon,"The policy will only accelerate inflation.
 Does depreciation of the yen give rise to inflation?","Politika yalnızca enflasyonu hızlandıracak.
 Yenin değer kaybetmesi enflasyona neden olur mu?"
-recession,"resesyon, durgunluk (ekonomi)","The economy has entered a recession.
+recession,durgunluk,"The economy has entered a recession.
 This increase in unemployment is a consequence of the recession.","Ekonomi durgunluğa girdi.
 İşsizlikteki bu artış, durgunluğun bir sonucudur."
 subsidy,sübvansiyon,"Government subsidies will also be reduced.
 Many people in England would like to see the public subsidy of the monarchy abolished.","Devlet sübvansiyonları da azaltılacak.
 İngiltere'deki birçok kişi monarşinin kamusal sübvansiyonlarının kaldırıldığını görmek istiyor."
-tariff,"tarife, gümrük vergisi, tarife cetveli","We hope to lower the tariff.
+tariff,gümrük vergisi,"We hope to lower the tariff.
 Unfair tariffs are imposed on foreign products.","Biz tarifeyi düşürmeyi umuyoruz.
 Yabancı ürünlere haksız tarifeler uygulanmaktadır."
 export,"ihracat, ihraç","A strong yen is acting against Japan's export industries.
 We import raw materials and export the finished products.","Güçlü yen Japonya'nın ihracat endüstrisinin aleyhine davranmaktadır.
 Biz ham madde ithal ederiz ve bitmiş ürünler ihraç ederiz."
-import,"ithal, ithalat","We import coffee from Brazil.
+import,"ithal etmek, ithalat","We import coffee from Brazil.
 We import raw materials and export the finished products.","Biz Brezilya'dan kahve ithal ederiz.
 Biz ham madde ithal ederiz ve bitmiş ürünler ihraç ederiz."
 revenue,"gelir, kâr, varidat","A budget deficit will occur because of a revenue shortfall.
 He argues that the administration must look for alternative sources of revenue.","Kârdaki düşüş hasebiyle bütçe açığı ortaya çıkacaktır.
 O, yönetimin alternatif gelir kaynaklarını araması gerektiğini savunuyor."
-deficit,"açık, zarar","The country is trying hard to make up for her trade deficit.
+deficit,"açık, eksiklik","The country is trying hard to make up for her trade deficit.
 Reducing the budget deficit is a major concern of the government.","Ülke, dış ticaret açığını telafi etmek için çok çabalıyor.
 Bütçe açığının azaltılması hükümetin büyük bir endişesidir."
-surplus,"artık, gereğinden fazla üretilen şey, fazla","We have a surplus of food.
+surplus,"fazlalık, artık, gereğinden fazla üretilen şey","We have a surplus of food.
 That country has a trade surplus. It exports more than it imports.","Bizim yiyecek fazlalığımız var.
 O ülkenin ticaret fazlası var. O, ithalatından çok ihracat yapıyor."
 expenditure,harcama,"The expenditure totaled 200,000 yen.
@@ -208,75 +208,75 @@ Kazancımız ve giderimiz arasında orta yolu bulmalıyız."
 taxation,vergilendirme,"Taxation is a serious issue.
 Taxation is based on income.","Vergilendirme ciddi bir konudur.
 Vergilendirme gelire bağlıdır."
-welfare,"yardım, sosyal yardım, refah","The committee is discussing social welfare.
+welfare,"refah, sosyal yardım","The committee is discussing social welfare.
 The organization is concerned with the welfare of the aged.","Kurul sosyal yardımı görüşüyor.
 Organizasyon yaşlıların refahı ile ilgilidir."
-legislation,"yasama, kanun","Rightists often dislike regulatory legislation.
+legislation,"mevzuat, yasama","Rightists often dislike regulatory legislation.
 Our surveys indicate that the public would support the proposed legislation.","Sağcılar çoğunlukla düzenleyici mevzuatı sevmezler.
 Bizim anketler halkın önerilen yasayı destekleyeceğini göstermektedir."
-regulation,"regülasyon, düzenleme","This regulation will take effect from next year.
+regulation,"düzenleme, yönetmelik","This regulation will take effect from next year.
 The regulation was abolished, but then it was reenacted.","Bu yönetmelik gelecek yıldan itibaren yürürlüğe girecek.
 Düzenleme kaldırıldı ama sonra yeniden yürürlüğe kondu."
-policy,"poliçe, yönerge","Are you in favor of or against that policy?
+policy,"politika, poliçe","Are you in favor of or against that policy?
 A fiscal tightening policy is being enacted.","Bu politikanın lehinde mi yoksa aleyhinde misin?
 Bir mali sıkma politikası yürürlüğe giriyor."
-authority,"otorite, yetki, salahiyetliler","The students revolted against authority.
+authority,"yetki, otorite","The students revolted against authority.
 That professor is an authority on Shakespeare.","Öğrenciler otoriteye karşı ayaklandılar.
 O profesör Shakespeare konusunda bir otorite."
-enforcement,"uygulama, zorlama","The government will adopt enforcement measures to solve this problem.
+enforcement,"uygulama, yaptırım","The government will adopt enforcement measures to solve this problem.
 I'm in law enforcement.","Hükümet bu sorunu çözmek için uygulama önlemleri benimseyecektir.
 Emniyet görevlisiyim."
 penalty,"ceza, penaltı","The man is liable to the death penalty.
 We should do away with the death penalty.","Adam ölüm cezasına karşı duyarlı.
 Ölüm cezasını yürürlükten kaldırmalıyız."
 tribunal,mahkeme,,
-verdict,hüküm,"The jury has reached a verdict.
+verdict,"karar, hüküm","The jury has reached a verdict.
 Her hopes were dashed when she heard the verdict.","Jüri bir karara vardı.
 Kararı duyunca umutları altüst olmuştu."
 jury,jüri,"They enrolled him as a jury member.
 The jury acquitted him of the crime.","Onu bir jüri üyesi olarak kaydettiler.
 Juri onu suçtan beraat ettirdi."
-witness,"tanıklık, şahit, tanık","He came only as a witness to the light.
+witness,tanık,"He came only as a witness to the light.
 Actually, I did not witness the traffic accident.","O, ışığa sadece bir tanık gibi geldi.
 Aslında trafik kazasına şahit olmadım."
 equality,eşitlik,"The key word is equality.
 People in the world are always advocating for more freedom and equality.","Anahtar sözcük eşitliktir.
 Dünyada insanlar her zaman daha fazla özgürlüğü ve eşitliği savunuyor."
-discrimination,"ayrımcılık, ayrım, ayrım yapma","We must make every effort to do away with all discrimination.
+discrimination,ayrımcılık,"We must make every effort to do away with all discrimination.
 We shall continue our efforts to eradicate racial discrimination.","Tüm ayrımcılığı ortadan kaldırmak için her türlü çabayı sarf etmeliyiz.
 Irk ayrımını ortadan kaldırmaya yönelik çabalarımıza devam edeceğiz."
-stereotype,"basmakalıp söz, kalıplaşmış yargı, stereotip","I've never heard of that stereotype!
+stereotype,kalıp yargı,"I've never heard of that stereotype!
 There is no such thing as a good stereotype.","O genellemeyi hiç duymadım!
 İyi bir klişe diye bir şey yoktur."
 prejudice,"önyargı, ön yargı","His opinion is free from prejudice.
 I don't have a prejudice against foreign workers.","Onun görüşü önyargısızdır.
 Yabancı işçilere karşı bir önyargım yok."
-minority,"azınlık, azlık","We have to stand up for minority rights.
+minority,azınlık,"We have to stand up for minority rights.
 We should think much of the opinion of the minority.","Azınlık haklarını korumalıyız.
 Azınlığın görüşünü çok düşünmeliyiz."
-tolerance,"hoşgörü, müsamaha, tolerans","I have no tolerance of cowards.
+tolerance,"hoşgörü, tolerans","I have no tolerance of cowards.
 Tolerance becomes a crime when applied to evil.","Korkaklara hiçbir hoşgörüm yok.
 Tolerans kötülüğe uygulandığında bir suç olur."
 cohesion,"bağlılık, kohezyon, içyapışkanlık",Unit cohesion is important in the military.,
-harmony,"ahenk, armoni, uyum","We must learn to live in harmony with nature.
+harmony,"uyum, ahenk","We must learn to live in harmony with nature.
 My dog and cat live in harmony with each other.","Doğayla uyum içinde yaşamayı öğrenmeliyiz.
 Kedi ve köpeğim birbiriyle uyum içerisinde yaşıyor."
 empathy,empati,"Empathy is not the same as sympathy.
 Nothing is more important than empathy.","Empati, sempatiyle aynı şey değildir.
 Hiçbir şey empatiden daha önemli değildir."
-solidarity,"dayanışma, halk, birlik","No systematical study in economics assumes solidarity.
+solidarity,dayanışma,"No systematical study in economics assumes solidarity.
 Make solidarity and equal rights the cornerstone of public policy.","Ekonomide hiçbir sistematik çalışma dayanışmayı öngörmez
 Dayanışma ve eşit haklar kamu politikasının temel taşını oluşturur"
-media,"medya, ortam, aracı","I had otitis media last year.
+media,medya,"I had otitis media last year.
 The media blew the whole thing out of proportion.","Geçen yıl otisis media hastası oldum.
 Medya her şeyi orantısız olarak açığa vurdu."
-broadcast,"yayınlanan, yayınlanmış, yayın","We broadcast news on the hour.
+broadcast,"yayın, yayınlamak","We broadcast news on the hour.
 The radio broadcast the news in detail.","Saat başı haber yayınlıyoruz.
 Radyo haberleri ayrıntılı olarak yayınlıyor."
 journalism,gazetecilik,"He is a big man in journalism.
 I'd like to get into journalism in the future.","O, gazetecilikte büyük bir adamdır.
 Gelecekte gazetecilik işine girmek istiyorum."
-censorship,"sansür, sıkı denetim","I believe in censorship. I made a fortune out of it.
+censorship,sansür,"I believe in censorship. I made a fortune out of it.
 Censorship feeds the dirty mind more than the four-letter word itself.","Ben sansüre inanıyorum. Onun sayesinde bir servet yaptım.
 Sansür dört harfli kelimenin kendisinden daha çok kirli zihinleri besler."
 propaganda,propaganda,"I'm in charge of the propaganda.
@@ -292,46 +292,46 @@ algorithm,"algoritma, Harzemli Yolu, işlem süreci","I wrote the algorithm in P
 My algorithm has a 99% success rate.","Algoritmayı Pascal ile yazdım.
 Benim algoritmamın yüzde 99 başarı oranı var."
 bandwidth,bant genişliği,,
-platform,"platform, podyum, peron","Which is the platform for the London train?
+platform,"platform, peron","Which is the platform for the London train?
 There was only one other person on the platform.","Londra treni hangi platformdan kalkar?
 Sahanlıkta sadece bir kişi daha vardı."
-architecture,"mimarlık, mimari","Rome is famous for its ancient architecture.
+architecture,mimari,"Rome is famous for its ancient architecture.
 I was deeply impressed by Roman architecture.","Roma antik mimarisi ile ünlüdür.
 Roma mimarisinden derinden etkilendim."
 skyscraper,gökdelen,"The elevators in a skyscraper are vital systems.
 The skyscraper rose above the other buildings around.","Bir gökdelendeki asansörler hayati sistemlerdir.
 Gökdelen çevredeki diğer binaların üzerinden yükseldi."
-renovation,"yenileme, bakım, tamirat","All classes are canceled due to renovation.
+renovation,"yenileme, tadilat","All classes are canceled due to renovation.
 The teachers' room and the gym are under renovation.","Renovasyondan dolayı tüm dersler iptal edilmiştir.
 Öğretmenler odası ve spor salonu onarım altında."
-landmark,acı,,
-preservation,konservasyon,,
-housing,"ikametgâh, konut, mesken","The government is not doing its best to solve the housing problem.
+landmark,"simge yapı, dönüm noktası",,
+preservation,koruma,,
+housing,"konut, barınma","The government is not doing its best to solve the housing problem.
 The severe housing shortage is partly to blame for the inflated rents.","Hükümet konut sorununu çözmek için elinden geleni yapmıyor.
 Yükselmiş kiralar için kısmen şiddetli konut sıkıntısı suçlanacaktır."
 mortgage,"ipotek, rehin, tutu","I suffered from my mortgage loan.
 The bank holds a mortgage on his building.","Mortgage borcumdan dolayı sıkıntı çektim.
 Banka onun binasına ipotek koyuyor."
-tenant,"sahip, kiracı, sakin","A bad landlord makes his tenant a homeowner.
+tenant,kiracı,"A bad landlord makes his tenant a homeowner.
 It will be easy to find a tenant for this house.","Kötü ev sahibi kiracısını ev sahibi yaparmış.
 Bu ev için bir kiracı bulmak kolay olur."
 landlord,"ev sahibi, mülk sahibi","The landlord used to be quite well off.
 They say the landlord used to be well off.","Ev sahibi oldukça varlıklıydı.
 Dediklerine göre ev sahibinin zamanında hali vakti yerindeymiş."
-utility,"yarar, fayda, avantaj","Their furniture was chosen for utility rather than style.
+utility,"fayda, kamu hizmeti","Their furniture was chosen for utility rather than style.
 You have to pay for utilities.","Onların mobilyaları, tarz yerine yarar için seçildi.
 Kamu hizmetleri için ödeme yapmak zorundasın."
-psychology,"ruh bilimi, psikoloji","This book deals with psychology.
+psychology,psikoloji,"This book deals with psychology.
 I can not understand the psychology of adolescents.","Bu kitap psikoloji ile ilgilenir.
 Gençlerin psikolojisini anlayamıyorum."
-anxiety,"kaygı, endişe, heves","The boy got sick from anxiety.
+anxiety,"kaygı, endişe","The boy got sick from anxiety.
 The bliss was often interrupted by anxiety.","Çocuk bunaltıdan hasta oldu.
 Mutluluk sık sık kaygı ile kesildi."
-depression,"depresyon, bunalım, çukur","The economist anticipated a prolonged depression.
+depression,"depresyon, ekonomik bunalım","The economist anticipated a prolonged depression.
 The report states that there will be a depression.","Ekonomist, sürüp giden bir ekonomik kriz sezinledi.
 Rapor depresyon olacağını belirtiyor."
-resilience,"çabuk iyileşme özelliği, elastikiyet, elastiklik",,
-motivation,"güdü, motivasyon","Without motivation, nothing can be achieved.
+resilience,"dayanıklılık, toparlanma gücü",,
+motivation,"motivasyon, güdü","Without motivation, nothing can be achieved.
 Motivation is one of the factors which affect the learning process.","Motivasyon olmadan, hiçbir şeye ulaşılamaz.
 Motivasyon öğrenme sürecini etkileyen faktörlerden biridir."
 ambition,"hırs, tutku, ihtiras","That politician is full of ambition.
@@ -340,29 +340,29 @@ Bir üniversite vakfı onun büyük hırsıydı."
 perception,"algı, idrak, algılama","I'm afraid my depth perception is very poor.
 There is nothing worse than a sharp image of a vague perception.","Korkarım benim derinlik algım çok zayıf.
 Belirsiz bir algının keskin bir görüntüsünden daha kötü bir şey yoktur."
-attitude,"davranış, tutum, davranım","I can't stand that nasty attitude of his any longer.
+attitude,tutum,"I can't stand that nasty attitude of his any longer.
 Everybody took a hostile attitude toward illegal aliens.","Onun terbiyesiz davranışlarına dayanamıyorum artık.
 Herkes yasadışı yabancılar karşı düşmanca bir tavır aldı."
 behavior,"davranış, tutum","You must put an end to this foolish behavior.
 You must put an end to your foolish behavior.","Bu aptalca davranışa son vermelisin.
 Aptalca davranışına bir son vermelisin."
-habit,"alışkanlık, adet","You must get rid of that bad habit.
+habit,alışkanlık,"You must get rid of that bad habit.
 You should try to form the habit of using your dictionaries.","O kötü alışkınlıktan kurtulmalısın.
 Sözlüklerini kullanma alışkanlığı oluşturmaya gayret etmelisin."
-leisure,artan zaman,,
-recreation,"dinlence, rekreasyon","Skiing is a good form of recreation.
+leisure,boş zaman,,
+recreation,"eğlence, dinlenme","Skiing is a good form of recreation.
 Every now and then, I play tennis for recreation.","Kayak en iyi bir rekreasyon şeklidir.
 Ara sıra eğlence için tenis oynarım."
-hobby,"hobi, merak","I draw for a hobby.
+hobby,hobi,"I draw for a hobby.
 You ought not to have spent so much money on your hobby.","Hobi olarak resim yaparım.
 Hobin için o kadar çok para harcamamalısın."
-festival,"festival, şenlik, bayram","My school is getting ready for the campus music festival.
+festival,"festival, şenlik","My school is getting ready for the campus music festival.
 They helped one another to make the school festival a success.","Okulum kampüs müzik festivali için hazırlanıyor.
 Okul festivalini başarılı yapmak için birbirlerine yardımcı oldular."
 gallery,galeri,"Where's the nearest art gallery?
 The New York Times reviews her gallery all the time.","En yakın sanat galerisi nerede?
 The New York Times onun galerisini her zaman eleştirir."
-sculpture,"heykel, yontu, heykelcilik","I really can't understand modern sculpture.
+sculpture,heykel,"I really can't understand modern sculpture.
 He went to art school to study painting and sculpture.","Modern heykeltıraşlığı gerçekten anlayamıyorum.
 O, resim ve heykel eğitimi için sanat okuluna gitti."
 exhibition,sergi,"You ought to have seen the exhibition.
@@ -371,13 +371,13 @@ Komite sergi için yer seçti."
 concert,konser,"Did you tape that concert?
 I would like to go to the concert with you.","Konseri kaydettin mi?
 Seninle birlikte konsere gitmek istiyorum."
-cinema,"sinema, sinema salonu, sinematografi","I adore going to the cinema.
+cinema,sinema,"I adore going to the cinema.
 Smoking is not permitted in the cinema.","Ben sinemaya gitmeyi çok severim.
 Sinemada sigara içmeye izin verilmez."
 literature,"literatür, edebiyat, yazın","The professor is familiar with contemporary literature.
 The lecturer spoke generally about American literature and specifically about Faulkner.","Profesör çağdaş edebiyata aşinadır.
 Konferansçı genel olarak Amerikan edebiyatı ve özellikle Faulkner hakkında konuştu."
-climate,"iklim, abuhava","The climate affected the growth of trees and plants.
+climate,iklim,"The climate affected the growth of trees and plants.
 Do you think our climate has an influence on our character?","İklim, bitkilerin ve ağaçların büyümesini etkiledi.
 Sence iklimimizin karakterlerimiz üzerinde bir etkisi var mı?"
 drought,kuraklık,"Many peasants died during the drought.
@@ -400,26 +400,26 @@ Ozon tabakasının tahrip edilmesi çevreyi etkiler."
 irrigation,"sulama, gönen","The aquifer provides water for irrigation.
 Sami's body was found in the irrigation canal.","Akifer, sulama suyu sağlar.
 Sami'nin cesedi sulama kanalında bulundu."
-transport,"nakliyecilik, taşımacılık","The box was crushed during transport and the contents flew out.
+transport,"taşımak, ulaşım","The box was crushed during transport and the contents flew out.
 After all, their form of transport produces no pollution at all.","Taşıma sırasında kutu ezildi ve içindekiler dışarı uçtu.
 Sonuçta, onların ulaşım formu hiç kirlilik üretmez."
-freight,"kargo, kargo fiyatı",,
+freight,"yük, navlun",,
 aviation,havacılık,"The aviation expert analyzed the statistics in detail.
 The history of the development of aviation is fascinating.","Havacılık uzmanı, istatistikleri ayrıntılı olarak analiz etti.
 Havacılığın gelişme tarihi büyüleyicidir."
-railway,"demir yolu, şimendifer","We were contracted to build a railway.
+railway,demir yolu,"We were contracted to build a railway.
 A railway bridge is already being built over the river.","Bir demiryolu inşa etmek için sözleşme yaptık.
 Bir demir yolu köprüsü zaten nehir üzerinde inşa ediliyor."
-vessel,"tekne, gemi, kap","Please, urinate in this vessel!
+vessel,"gemi, kap, damar","Please, urinate in this vessel!
 The vessel was loaded with coal, lumber, and so on.","Lütfen bu kap içerisine işeyin.
 Gemi kömür, kereste, ve benzeri şeylerle yüklüydü."
 harbor,liman,"The island has a fine harbor.
 Many yachts are in the harbor.","Adanın güzel bir limanı var.
 Birçok yat limandadır."
-detour,"sapak, dolambaçlı yol","We need to make a slight detour.
+detour,"dolambaçlı yol, sapma","We need to make a slight detour.
 He took a detour to avoid the heavy traffic.","Dolambaçlı yoldan gitmeliyiz.
 Yoğun trafikten kaçınmak için tali yoldan gitti."
-traffic,"trafik, seyrüsefer","The bridge is open to traffic.
+traffic,trafik,"The bridge is open to traffic.
 There was an enormous traffic jam in downtown Kyoto.","Köprü trafiğe açık.
 Şehir merkezi Kyoto'da büyük bir trafik sıkışıklığı vardı."
 accident,"kaza, trafik kazası","Did you actually see the accident?
@@ -428,70 +428,70 @@ Pencereyi kasıtlı olarak mı kırdın yoksa kazara mı?"
 safety,"güvenlik, emniyet","You should be more thoughtful of your safety.
 She kept her valuables in the bank for safety.","Güvenliğiniz hakkında daha dikkatli olmalısın.
 Güvenlik için kadın, değerli şeylerini bankada sakladı."
-employment,hizmet,"I will make an application to that firm for employment.
+employment,"istihdam, iş","I will make an application to that firm for employment.
 Workers are taking a financial beating in the employment crisis.","İş için bu firmaya başvuruda bulunacağım.
 İşçiler iş krizinde mali yenilgi alıyorlar."
-salary,"aylık, maaş, ücret","The salary is fixed according to age and experience.
+salary,maaş,"The salary is fixed according to age and experience.
 The salary of a teacher is lower than that of a lawyer.","Maaş yaş ve deneyime göre tespit edilir.
 Bir öğretmenin aylığı bir avukatınkinden daha düşüktür."
-career,kariyer,"John puts his career before his family.
+career,"meslek hayatı, kariyer","John puts his career before his family.
 I'll bet Madonna doesn't return to her career for awhile.","John mesleğini ailesinden daha önde tutar.
 Madonna'nın kariyerine bir süre için geri dönmeyeceğine bahse girerim."
 promotion,"terfi, promosyon","You are the next in line for promotion.
 The company rewarded him with promotion.","Tanıtım sırasında bir sonraki kişisin.
 Şirket onu promosyon ile ödüllendirdi."
-redundancy,"artıklık, artıkbilgi",Tom's involuntary redundancy will force him to make some lifestyle changes.,"Tom'un istem dışı işten çıkarılması, onu hayatında birtakım değişiklikler yapmaya zorlayacaktır."
+redundancy,"işten çıkarma, fazlalık",Tom's involuntary redundancy will force him to make some lifestyle changes.,"Tom'un istem dışı işten çıkarılması, onu hayatında birtakım değişiklikler yapmaya zorlayacaktır."
 retirement,emeklilik,"Nevertheless, many are choosing early retirement.
 Of course, many senior citizens are happy with retirement.","Bununla birlikte, birçok kişi erken emekliliği tercih ediyor.
 Tabii, birçok emektar vatandaş emeklilikten memnundur."
-pension,"emeklilik, emekli maaşı","It's hard for him to live on his small pension.
+pension,emekli maaşı,"It's hard for him to live on his small pension.
 The company gave him a large enough pension to live on.","Küçük emeklilik maaşıyla yaşamak, onun için zordur.
 Şirket, hayatını idame ettirmesi için, ona yetecek kadar bir emekli aylığı bağladı."
 internship,staj,"I applied for a summer internship.
 I'm going to do an internship at a local company.","Bir yaz stajına başvurdum.
 Ben yerel bir şirkette staj yapacağım."
-freelance,freelance-,"I am a freelance photographer.
+freelance,serbest çalışan,"I am a freelance photographer.
 I'm a freelance journalist.","Ben serbest çalışan bir fotoğrafçıyım.
 Ben serbest çalışan bir gazeteciyim."
-remote,"uzak, uzaktan kontrol, ırak","Where's the remote control for the TV?
+remote,"uzak, ücra","Where's the remote control for the TV?
 There is a TV remote control under the couch.","TV için uzaktan kumanda nerede?
 Kanepenin altında bir TV uzaktan kumandası var."
 consumer,"tüketici, konsomatör","Try to be a more rational consumer.
 The consumer price index has been fluctuating wildly.","Daha mantıklı tüketici olmaya çalış.
 Tüketici fiyat endeksi çılgınca dalgalanıyor."
-retail,"perakende satış, perakende (ekonomi)",,
+retail,perakende,,
 demand,"talep, istek","Supply is relative to demand.
 The teacher gave way to the students' demand.","Arz talebe göredir.
 Öğretmen öğrencilerin talebine karşı koyamadı."
-supply,"arz, teklif, zahire","Supply is relative to demand.
+supply,"sağlamak, arz","Supply is relative to demand.
 Supply will soon overtake demand.","Arz talebe göredir.
 Arz yakında talebi geçecek."
-brand,"dağ, damga, marka","Which brand do you prefer?
+brand,marka,"Which brand do you prefer?
 I feel like a brand new person.","Hangi markayı tercih edersiniz?
 Kendimi yepyeni biri gibi hissediyorum."
 advertisement,"reklam, ilan, duyuru","Many people were deceived by the advertisement.
 I am impressed by your recent advertisement in the New York Times.","Birçok kişi reklam tarafından aldatıldı.
 New York Times'daki son ilanınızdan etkilendim."
-bargain,"kelepir, okazyon, pazarlık yapmak","This dress is a good bargain.
+bargain,"pazarlık, kelepir","This dress is a good bargain.
 This watch is a real bargain.","Bu elbise iyi bir kelepir.
 Bu saat gerçek bir kelepir."
-luxury,"lüks, bolluk","The hotel has an air of luxury.
+luxury,lüks,"The hotel has an air of luxury.
 Taking a taxi is a luxury for me.","Otelin lüks bir havası var.
 Taksiye binmek benim için bir lüks."
-necessity,"gereklilik, lüzum, ihtiyaç","Necessity is the mother of invention.
+necessity,"gereklilik, ihtiyaç","Necessity is the mother of invention.
 A computer is an absolute necessity now.","İcat, ihtiyaçtan doğar.
 Bir bilgisayar şimdi mutlak bir ihtiyaçtır."
-ethics,"ahlak, etik","Ethics means the rules of conduct.
+ethics,"etik, ahlak","Ethics means the rules of conduct.
 The paper discusses the problem in terms of ethics.","Etik, davranış kuralları anlamına gelir.
 Makale sorunu etik açısından tartışıyor."
-morality,"ahlak, aktöre, sağtöre","Compassion is the basis of all morality.
+morality,ahlak,"Compassion is the basis of all morality.
 Today we are going to discuss this problem in terms of morality.","Merhamet tüm ahlakın temelini oluşturmaktadır.
 Bugün bu sorunu ahlak açısından tartışacağız."
-integrity,doğruluk,,
+integrity,"dürüstlük, bütünlük",,
 transparency,şeffaflık,"Is transparency a bad thing?
 I like the transparency of Donald Trump.","Şeffaflık kötü bir şey mi?
 Donald Trump'ın şeffaflığını seviyorum."
-accountability,"sorumluluk, saymanlık, izlenebilirlik (yazılım)",There was no accountability.,Hesap verme sorumluluğu yoktu.
+accountability,"hesap verebilirlik, sorumluluk",There was no accountability.,Hesap verme sorumluluğu yoktu.
 corruption,"yolsuzluk, yozlaşma, çürüme","A man of strong will is not subject to corruption.
 What is most troublesome is the corruption of the best.","Güçlü bir adam yolsuzluğa tabi olamaz.
 En sıkıntılı olan en iyinin yozlaşmasıdır."
@@ -504,39 +504,39 @@ Plan bir dolandırıcılık başyapıtıydı."
 negligence,ihmal,"I'm displeased at your negligence.
 The accident was due to the negligence of the caretaker.","Ben senin ihmalinden hoşnut değilim.
 Kaza yönetici ihmali yüzündendi."
-responsibility,"mesuliyet, sorumluluk","My responsibility is to keep the company solvent.
+responsibility,sorumluluk,"My responsibility is to keep the company solvent.
 In brief, you should have accepted the responsibility.","Benim sorumluluğum şirket çözücüsünü korumak.
 Kısacası, sorumluluğu kabul etmeliydin."
-trend,"gidişat, akım, tandans","There's a trend these days towards small families.
+trend,"eğilim, gidişat, akım","There's a trend these days towards small families.
 This has been the trend for the past twenty years.","Bu günlerde küçük ailelere doğru bir yönelim var.
 Bu son yirmi yıldır eğilimdi."
 plateau,"yayla, plato",It's pleasant to take a walk on the plateau.,Platoda yürüyüş yapmak zevklidir.
 surge,"ani artış, belirsiz",,
-plummet,düşürmek,,
+plummet,hızla düşmek,,
 fluctuate,"dalgalanmak, değişkenlik arzetmek",,
-peak,"doruk, tepe, zirve","The excitement reached its peak.
+peak,"zirve, doruk","The excitement reached its peak.
 The peak rises above the clouds.","Heyecan doruk noktasına ulaştı.
 Zirve bulutların üstüne kadar yükseliyor."
 trough,"yalak, oluk",He put the clothes in the trough.,Elbiseleri yalağın içine koydu.
-proportion,"orantı, bağıntı, nispet","Each man's pay was in proportion to his work.
+proportion,"oran, orantı","Each man's pay was in proportion to his work.
 Each man's pay will be in proportion to his work.","Her birinin ödemesi onun eseri ile orantılıydı.
 Her insanın ödemesi çalışması ile orantılı olacaktır."
 majority,"çoğunluk, ekseriyet","A majority of students dislike history.
 An overwhelming majority voted to abolish the brutal punishment.","Öğrencilerin çoğunluğu tarih sevmiyor.
 Ezici bir çoğunluk acımasız cezanın kaldırılması için oy kullandı."
-steady,sabit,"Slow and steady wins the race.
+steady,"sabit, istikrarlı","Slow and steady wins the race.
 You've got to get a steady job.","Yavaş ve istikrarlı yarışı kazanır.
 İstikrarlı bir iş bulmak zorundasın."
-gradual,"yavaş yavaş olan, aşamalı ilerleyen, aşamalı","The changes have been gradual.
+gradual,"kademeli, aşamalı","The changes have been gradual.
 Conversion was peaceful and gradual.","Değişiklikler kademeliydi.
 Dönüşüm huzurlu, yavaş yavaş oldu."
-sharp,"keskin, sivri, diyez","I have a sharp pain in my chest.
+sharp,keskin,"I have a sharp pain in my chest.
 There was a sharp rise in prices last year.","Göğsümde keskin bir ağrı var.
 Geçen yıl fiyatlarda keskin bir artış vardı."
 dramatic,dramatik,"Medical science has made a dramatic advance.
 In music or speaking, a pause is frequently used for dramatic effect.","Tıp bilimi çarpıcı bir ilerleme gösterdi.
 Müzikte veya konuşmada, bir duraklama sık sık dramatik bir etki için kullanılmaktadır."
-moderate,ılımlı,,
+moderate,"ılımlı, orta",,
 negligible,"önemsiz, göz ardı edilebilir, ihmal edilebilir",The damage from the flood was negligible.,Selin verdiği hasar önemsizdi.
 substantial,"önemli, sağlam, güçlü","Many buildings sustained substantial damage.
 Mercury is very close to the Sun and has no substantial atmosphere.","Birçok binada önemli hasar oluştu.
@@ -544,11 +544,11 @@ Merkür, Güneş'e çok yakındır ve önemli bir atmosferi yoktur."
 significant,"önemli, anlamlı, manalı","The superpowers made significant progress in disarmament.
 Your exam today will be very significant for your future.","Süper güçler silahsızlanmada önemli gelişme yaptılar.
 Bugün ki sınavın geleceğin için çok önemli olacak."
-considerable,hatırı sayılır,"A considerable amount of time and effort have been spent already.
+considerable,"önemli, hatırı sayılır","A considerable amount of time and effort have been spent already.
 You seem to have made considerable progress since I saw you last.","Önemli miktarda zaman ve emek harcanmış durumda.
 Seni son gördüğümden beri önemli ilerleme yapmış görünüyorsun."
-illustrate,açıklamak,,
-highlight,"altını çizmek, vurgu, vurgulamak","This was the highlight of my day.
+illustrate,"örneklemek, açıklamak",,
+highlight,vurgulamak,"This was the highlight of my day.
 Take a screenshot of just the highlighted text.","Bu, günümün önemli olayıydı.
 Sadece vurgulanan metnin ekran görüntüsünü alın."
 indicate,"belirtmek, göstermek, işâret etmek","A closed fist can indicate stress.
@@ -560,20 +560,20 @@ O çok bariz olduğu için onu nasıl kanıtlayacağımı bilmiyorum."
 reveal,"ortaya çıkarmak, açığa vurmak","The police will reveal the truth of the case.
 These letters reveal her to be an honest lady.","Polis dava ile ilgili gerçeği ortaya çıkaracak.
 Bu mektuplar onun dürüst bir kadın olduğunu gösteriyor."
-imply,"gerektirmek, işaret etmek, kastetmek","What does his silence imply?
+imply,ima etmek,"What does his silence imply?
 What does ""There is a tide"" imply?","Onun sessizliği ne ifade ediyor?
 ""There is a tide"" ne anlama geliyor?"
-suggest,"önermek, teklif etmek, iddia etmek","You had better do as I suggest.
+suggest,"öne sürmek, önermek","You had better do as I suggest.
 I suggest that we go out on Friday.","Önerdiğim gibi yapsan iyi olur.
 Cuma günü dışarı çıkmamızı öneriyorum."
 emphasize,vurgulamak,"You should emphasize that fact.
 I want to emphasize this point in particular.","O gerçeği vurgulamalısın.
 Ben özellikle bu konuyu vurgulamak istiyorum."
 underscore,"alt çizgi, alt tire","By convention, Rubyists usually underscore their method names.",
-argue,"münakaşa etmek, tartışmak, kavga etmek","I tried to argue my father into buying a new car.
+argue,tartışmak,"I tried to argue my father into buying a new car.
 Some people argue that technology has negative effects.","Babamı yeni bir araba alması için ikna etmeye çalıştım.
 Bazı insanlara göre teknolojinin olumsuz etkileri var."
-refute,"aksini ispatlamak, delilleri çürütmek, yanlışlığını kanıtlamak","I won't try to refute your theses.
+refute,"çürütmek, aksini ispatlamak, delilleri çürütmek","I won't try to refute your theses.
 I don't want to refute this outworn idea.","Tezini çürütmeye çalışmayacağım.
 Bu çağ dışı fikri çürütmek istemiyorum."
 concede,"kabul etmek (istemeden), teslim etmek, itiraf etmek","The accountant would not concede the mistake.
@@ -594,18 +594,18 @@ Durumu tartmalı ve ona göre hareket etmelisin."
 prioritize,önceliklendirmek,"We need to prioritize things.
 When your resources are limited, you have to prioritize.","İşleri öncelik sırasına koymamız gerekiyor.
 Kaynaklarınız sınırlı olduğunda öncelik sıralaması yapmanız gerekir."
-implement,"tatbik etmek, uygulamak, yerine getirmek","It's a plan to implement.
+implement,uygulamak,"It's a plan to implement.
 Why don't you implement it?","Bu uygulamak için bir plan.
 Neden onu uygulamıyorsun?"
-enforce,güçlendirmek,,
-mitigate,"azaltmak, dindirmek, hafifletmek","Reducing deforestation is one way to mitigate the impacts of climate change.
+enforce,"uygulamak, yürürlüğe koymak",,
+mitigate,hafifletmek,"Reducing deforestation is one way to mitigate the impacts of climate change.
 This law mitigates the negative effects of economic recessions.","Ormansızlaşmanın azaltılması, iklim değişikliğinin etkilerini azaltmak için tek yoldur.
 Bu yasa ekonomik durgunlukların olumsuz etkilerini hafifletir."
-alleviate,"azaltmak, dindirmek, hafifletmek","When I have migraines, aspirin doesn't alleviate the pain for me.
+alleviate,hafifletmek,"When I have migraines, aspirin doesn't alleviate the pain for me.
 Sami took medication to alleviate pain.","Migrenim tutunca aspirin ağrımı hafifletmiyor.
 Sami ağrıyı hafifletmek için ilaç aldı."
-curb,bordür,,
-tackle,üstesinden gelmek,"This is my tackle box.
+curb,"kısıtlamak, dizginlemek, kaldırım kenarı",,
+tackle,"üstesinden gelmek, ele almak","This is my tackle box.
 That tackle box looks a lot like mine.","Bu benim balıkçı çantam.
 O takım çantası benimkine çok benziyor."
 foster,"teşvik etmek, geliştirmek, yetiştiren","This song was written by Foster.
@@ -615,7 +615,7 @@ cultivate,"yetiştirmek, geliştirmek, ekmek",,
 boost,"artırmak, güçlendirmek, tırmanan kişiyi ittirmek","That car doesn't boost my self-confidence.
 I think I can reach the branch if you'll give me a boost.","O araba benim özgüvenimi artırmaz.
 Beni yukarıya itersen dala ulaşabileceğimi düşünüyorum."
-spur,"mahmuz, mahmuzlamak","He says things on the spur of the moment.
+spur,"teşvik etmek, mahmuz","He says things on the spur of the moment.
 More money for education will spur economic growth.","O şeyleri hazırlıksız söylüyor.
 Eğitim için daha fazla para ekonomik büyümeyi teşvik edecek."
 stimulate,uyarmak,"Lower taxes stimulate economic growth.
@@ -634,13 +634,13 @@ Bir çalışma orman yangınlarından kaynaklanan hava kirliliğinin mevcut akci
 worsen,"kötüleşmek, bozulmak","If you don't get treatment, your condition will worsen.
 Could the situation worsen?","Tedavi olmazsan rahatsızlığın ilerler.
 Durum kötüleşebilir mi?"
-undermine,baltalamak,"Many fear that cuts in the defense budget will undermine the military's effectiveness.
+undermine,"zayıflatmak, baltalamak","Many fear that cuts in the defense budget will undermine the military's effectiveness.
 The house was undermined by the flood.","Birçokları, savunma bütçesindeki kesintilerin ordunun etkinliğini baltalayacağından korkuyorlar.
 Ev sel tarafından yıkıldı."
 jeopardize,tehlikeye atmak,"If you ignore the past, you jeopardize the future.
 I don't want to do anything to jeopardize my friendship with you.","Geçmişi görmezden gelirseniz geleceği tehlikeye atarsınız.
 Seninle dostluğumu riske atacak bir şey yapmak istemiyorum."
-threaten,"gözünü korkutmak, tehdit etmek","It will threaten the prosperity of the town.
+threaten,tehdit etmek,"It will threaten the prosperity of the town.
 There are dangers that threaten both men and women.","O, kasabanın ikbâlini tehdit edecektir.
 Hem erkekleri hem de kadınları tehdit eden tehlikeler vardır."
 endure,"katlanmak, sürmek, kaldırmak",,
@@ -650,14 +650,14 @@ Hakim itirazı kabul etti."
 thrive,"gelişmek, inkişaf etmek, büyümek","First thrive and then wive.
 Cacao trees thrive in rainforests.","Önce geliş sonra bir gelin al.
 Kakao ağaçları, yağmur ormanlarında yetişirler."
-prosper,başarmak,"Live long and prosper.
+prosper,"gelişmek, zenginleşmek","Live long and prosper.
 My business is prospering.","Uzun ve düzgün yaşa.
 Benim iş başarılı."
-flourish,fanfar,,
-decline,"çekimleme, kibarca reddetmek, geri çevirmek","All of us want prices to decline.
+flourish,"gelişmek, serpilmek, fanfar",,
+decline,"azalmak, düşüş, reddetmek","All of us want prices to decline.
 There was a rapid decline in stock prices.","Biz hepimiz fiyatların düşmesini istiyoruz.
 Hisse senedi fiyatlarında hızlı bir düşüş vardı."
-deteriorate,"bozmak, bozulmak, kötüleşmek","His health continued to deteriorate.
+deteriorate,kötüleşmek,"His health continued to deteriorate.
 The situation may deteriorate at any time.","Sağlığı bozulmaya devam etti.
 Durum herhangi bir anda kötüye gidebilir."
 stagnate,durgunlaşmak,,
@@ -667,7 +667,8 @@ Haber tamamen Rusya'nın çöküşü hakkında idi."
 recover,iyileşmek,"The patient will soon recover from his illness.
 I sincerely hope that you will soon recover from your illness.","Hasta yakında sağlığına kavuşacak.
 İçtenlikle umuyorum ki yakında hastalığından iyileşeceksin."
-stabilize,"stabilize etmek, stabilize olmak, stabilleşmek","The authorities managed to stabilize the currency.
+rebound,"toparlanmak, geri sekmek",,
+stabilize,"dengelemek, istikrara kavuşturmak","The authorities managed to stabilize the currency.
 She's unconscious, and we're stabilizing her.","Otoriteler dövizi dengede tutmayı başardı.
 O bilinçsiz ve biz onu stabilize ediyoruz."
 transform,"dönüştürmek, dönüşme","This book will transform your life.
@@ -679,36 +680,36 @@ Otobana girdiğinizde beşinci vitese geçin."
 evolve,"evrimleşmek, gelişmek, dönüştürmek","The Hebrew language continues to evolve.
 We did not evolve from monkeys. We share a common ancestor.","İbranice evrim geçirmeye devam ediyor.
 Biz maymunlardan evrim geçirmedik. Ortak bir atayı paylaşıyoruz."
-adapt,"uydurmak, adapte etmek, uymak","You must adapt to a variety of conditions.
+adapt,"uyum sağlamak, uyarlamak","You must adapt to a variety of conditions.
 We must adapt our plan to these new circumstances.","Çeşitli koşullara uyum sağlamalısınız.
 Biz bu yeni koşullara planımızı adapte etmeliyiz."
-innovate,yenileştirmek,"From his attempts upon the civil power, he proceeds to innovate God's worship.",
+innovate,yenilik yapmak,"From his attempts upon the civil power, he proceeds to innovate God's worship.",
 customize,kişiselleştirmek,The interior can be customized according to your desire.,İç kısım arzunuza göre özelleştirilebilir.
 simplify,"sadeleştirmek, sadeleşmek","Can you simplify the jargon for me?
 Simplify your life. Take advice from native speakers.","Benim için jargonu basitleştirebilir misin?
 Hayatını kolaylaştır. Anadillilerden öğüt al."
 integrate,"bütünleştirmek, birleştirmek",,
 consolidate,sağlamlaştırmak,,
-expand,"genişletmek, genişlemek",,
+expand,"genişlemek, genişletmek",,
 sometimes,"bazen, ara sıra","Sometimes he can be a strange guy.
 Sometimes I can't help showing emotions.","Bazen acayip bir adam olabiliyor.
 Bazen duyguları göstermemek elimde değil."
-become,"olmak, yakışmak","What has become of your sister?
+become,"olmak, hâline gelmek","What has become of your sister?
 If you eat too much, you'll become fat.","Kız kardeşine ne oldu.
 Çok fazla yersen şişmanlarsın."
-outside,"harici, dışsal","Outside advice may be necessary.
+outside,"dışarıda, dış","Outside advice may be necessary.
 I waited outside on the chance of seeing you.","Dış tavsiye gerekli olabilir.
 Seni görmek ümidiyle dışarıda bekledim."
-country,"eyalet, ülke, memleket","Do you eat rice in your country?
+country,"ülke, kırsal","Do you eat rice in your country?
 Italy is a very beautiful country.","Ülkende pirinç yer misiniz?
 İtalya çok güzel bir ülke."
 captain,"kaptan, yüzbaşı","Mike is captain of our team.
 We elected Jeffrey captain of our team.","Mike takımımızın kaptanıdır.
 Biz Jeffrey'yi takımımızın kaptanı seçtik."
-feeling,"duygusal, duyarlı, hassas","Are you feeling under the weather?
+feeling,"duygu, his","Are you feeling under the weather?
 I have a feeling you'll be a very good lawyer.","Kendini kötü mü hissediyorsun?
 Senin çok iyi bir avukat olacağına dair içimde bir his var."
-living,"yaşam, oturma, yaşama","How long have you been living in Kobe, then?
+living,"yaşam, yaşayan, geçim","How long have you been living in Kobe, then?
 I think my living with you has influenced your way of living.","Ne kadar zamandır Kobe'de yaşıyorsun, o halde?
 Sizinle yaşamamın yaşam tarzınızı etkilediğini düşünüyorum."
 dinner,akşam yemeği,"Put on your shoes. Let's go out for dinner.
@@ -720,17 +721,17 @@ Sadece hayat sorunlarından kaçıyorsun."
 alright,"peki, tamam","Alright, guys, let's do this!
 Everything is gonna be alright.","Pekala çocuklar, bunu yapalım!
 Her şey iyi olacak."
-promise,"söz, vaat, söz vermek","I rest on your promise.
+promise,söz vermek,"I rest on your promise.
 You must stick to your promise.","Sözüne güveniyorum.
 Sözüne sadık kalmalısın."
-anybody,"herhangi biri, kimse",,
+anybody,"herhangi biri, hiç kimse",,
 perfect,"mükemmel, kusursuzlaştırmak","You've done a perfect job.
 Your answer is anything but perfect.","Mükemmel bir iş yaptın.
 Yanıtınız mükemmel olmaktan uzak."
 special,"özel, has","Are you doing anything special?
 In case the shipment is delayed, we have special delay insurance.","Özel bir şey yapıyor musun?
 Nakliyatın gecikme ihtimaline karşı özel gecikme sigortamız var."
-himself,"kendisi, kendileri (önemli birinden bahsederken kullanılır","Hasn't he looked at himself in a mirror?
+himself,"kendisi, kendisini","Hasn't he looked at himself in a mirror?
 He shivered a little in spite of himself.","O, aynada kendine bakmadı mı?
 O, elinde olmadan biraz ürperdi."
 perhaps,belki,"Perhaps she doesn't remember my birthday.
@@ -739,7 +740,7 @@ Mademki gerçeği biliyorsun, belki daha iyi hissedeceksin."
 serious,"ciddi, vezmin, salmaklı","Let's have a serious talk about your future.
 How to deal with environmental pollution is a serious matter.","Senin geleceğin hakkında ciddi bir konuşma yapalım.
 Çevre kirliliği ile nasıl uğraşacağın ciddi bir konudur."
-company,"işletme, şirket, eşlik","You had better not keep company with him.
+company,"şirket, eşlik","You had better not keep company with him.
 If you don't want to stay alone, I can keep you company.","Onunla flört etmesen iyi olur.
 Yalnız kalmak istemiyorsanız size eşlik edebilirim."
 scared,"korkmuş, ürkmüş","Merry is scared of dogs.
@@ -748,59 +749,59 @@ Maymun ona atladığında korkmuştu."
 possible,"olası, mümkün","She's asking how that's possible.
 Liberty consists of being able to make everything as harmless as possible.","O, onun nasıl mümkün olduğunu soruyor.
 Özgürlük her şeyi mümkün olduğu kadar zararsız yapabilmekten oluşur."
-cannot,"-ama, -eme","There cannot be progress without communication.
+cannot,"-emez, -amaz","There cannot be progress without communication.
 What do you believe is true even though you cannot prove it?","İletişim olmadan ilerleme olamaz.
 Kanıtlayamasan bile neyin doğru olduğuna inanırsın?"
 control,"kontrol etmek, kumanda etmek, kontrol","We must control our passions.
 I'm very impressed with your quality control.","Tutkularımızı kontrol etmeliyiz.
 Senin kalite kontrolünden çok etkilendim."
-murder,"cinayet, adam öldürme, karga sürüsü","You are guilty of murder.
+murder,"cinayet, öldürmek","You are guilty of murder.
 To my surprise, the anthropologist was accused of murder.","Sen cinayetten suçlusun.
 Benim için sürpriz oldu, antropolog cinayetle suçlandı."
-finally,"nihayetinde, sonunda, akıbet","The classroom has finally warmed up.
+finally,"sonunda, nihayet","The classroom has finally warmed up.
 We finally decided to give him over to the police.","Sınıf sonunda ısındı.
 Sonunda onu polise teslim etmeye karar verdik."
-laughing,"gülme, güleç","I cannot help laughing at your folly.
+laughing,"gülme, gülen","I cannot help laughing at your folly.
 Seriously though, episode 21 made me almost cry while laughing.","Çılgınlığınıza gülmemek elimde değil.
 Ama cidden, ben gülerken bölüm 21 neredeyse beni ağlatıyordu."
-hospital,"hastane, emlerge, sayrılarevi","I had been to the hospital before you came.
+hospital,hastane,"I had been to the hospital before you came.
 I'm at the hospital. I got struck by lightning.","Sen gelmeden önce hastanedeydim.
 Hastanedeyim. Yıldırım çarptı."
 street,"sokak, cadde","By chance, I met her in the street.
 Is the Ginza the busiest street in Japan?","Onunla tesadüfen yolda karşılaştım.
 Ginza Japonya'da en işlek cadde midir?"
-meeting,"dernek, toplantı","Are you meeting someone here?
+meeting,toplantı,"Are you meeting someone here?
 You should have attended the meeting.","Burada biriyle buluşacak mısın?
 Toplantıya katılmalıydın."
-others,başka,,
+others,diğerleri,,
 follow,"izlemek, takip etmek","You may as well follow his advice.
 All you have to do is follow his advice.","Onun tavsiyesini takip edebilirsin.
 Yapman gereken tek şey onun tavsiyesini takip etmek."
-evening,"akşam, suare","He spent the evening reading a book.
+evening,akşam,"He spent the evening reading a book.
 I usually take a shower in the evening.","O, akşamı bir kitap okuyarak geçirdi.
 Ben genellikle akşamleyin duş alırım."
-master,"komodor, patron, efendi","You are the master of your own destiny.
+master,"ustalaşmak, usta","You are the master of your own destiny.
 It's quite difficult to master French in 2 or 3 years.","Kendi kaderinin kaptanısın.
 2 ya da 3 yılda Fransızcada uzmanlaşmak oldukça zordur."
 million,"bir milyon, milyon","One million people lost their lives in the war.
 Half a million children still face malnutrition in Niger.","Bir milyon kişi savaşta hayatını kaybetti.
 Yarım milyon çocuk Nijer'de hâlâ yetersiz beslenme ile karşı karşıyadır."
-rather,"daha ziyade, bilakis, bayağı","I'd rather be a bird than a fish.
+rather,"oldukça, tercihen","I'd rather be a bird than a fish.
 The shoes you are wearing look rather expensive.","Bir balık olmaktansa bir kuş olmayı yeğlerim.
 Giydiğin ayakkabılar oldukça pahalı görünüyorlar."
 somewhere,bir yerde,"Let's stay somewhere with easy airport access.
 I put my lighter down somewhere and now I can't find it.","Havaalanına kolay erişimi olan bir yerde kalalım.
 Ben çakmağı burada bir yere koydum ve şimdi onu bulamıyorum."
-calling,"çağırma, iş, görev","Look, someone is calling you.
+calling,"meslek, çağrı","Look, someone is calling you.
 He heard someone calling for help.","Bak, biri seni arıyor.
 Birisinin yardım çağrısında bulunduğunu duydum."
 careful,dikkatli,"You had better be careful not to overeat.
 You must be careful not to make him angry.","Fazla yemek yememek için dikkatli olsan iyi olur.
 Onu kızdırmamak için dikkatli olmalısın."
-coffee,"kahve, konur","You've drunk three cups of coffee.
+coffee,kahve,"You've drunk three cups of coffee.
 It is hard to wake up without a strong cup of coffee.","Üç fincan kahve içtin.
 Bir fincan koyu kahve olmadan uyanmak zordur."
-return,"geri dönmek, kayıtmak, geri çekilmek","You should return home before it gets dark.
+return,"geri dönmek, iade etmek","You should return home before it gets dark.
 All you have to do is to wait for me to return.","Hava kararmadan önce eve dönmen gerekir.
 Tek yapman gereken geri dönmemi beklemek."
 secret,"sır, giz, gizli","Your secret will be safe with me.
@@ -809,10 +810,10 @@ Solda gizli bir patika var."
 seeing,görme,"I will never forget seeing you.
 Do you remember seeing me before?","Seni gördüğümü asla unutmayacağım.
 Beni daha önce gördüğünü hatırlıyor musun?"
-straight,"düz, doğru, dürüst","Go straight ahead until you reach the church.
+straight,"düz, doğrudan","Go straight ahead until you reach the church.
 Stop beating around the bush and give it to me straight!","Kiliseye varana kadar dümdüz git.
 Lafı uzatma ve bana doğruyu söyle!"
-future,"gelecek, encam, istikbal","What do you want to do in the future?
+future,gelecek,"What do you want to do in the future?
 Tell me about your program for the future.","Gelecekte ne yapmak istiyorsun?
 Gelecek için programın hakkında bana anlat."
 wonderful,harika,"Driving along the coast is wonderful.
@@ -833,39 +834,36 @@ Resmini çekebilir miyim?"
 wonder,"harika, mucize, tansık","I wonder how long it's going to take.
 I can only wonder if this is the same for everyone else.","Ne kadar süreceğini merak ediyorum.
 Sadece bunun başka biri için aynı olup olmadığını merak edebilirim."
-questions,soru,"Your questions were too direct.
-The only useful answers are those that raise new questions.","Sorularınız çok doğrudandı.
-Tek yararlı cevaplar yeni soruları ortaya atandır."
 speaking,konuşma,"Whom are you speaking of?
 You will soon get used to speaking in public.","Kimden bahsediyorsun?
 Yakında herkesin içinde konuşmaya alışacaksın."
-darling,"sevdicek, sevgili, biricik","I call my sweetheart darling.
+darling,"sevgilim, canım","I call my sweetheart darling.
 My sweet darling, I miss you so much.","Ben canım sevgilimi ararım.
 Benim tatlı sevgilim, seni o kadar çok özledim ki."
-giving,verme,,
-president,"cumhurbaşkanı, reisicumhur, cumhur reisi","The society made him president.
+giving,"verme, cömert",,
+president,"başkan, cumhurbaşkanı","The society made him president.
 The president addressed his students as follows.","Toplum onu ​​başkan yaptı.
 Başkan öğrencilerine aşağıdaki gibi hitap etti."
-moving,dokunakli,,
-figure,"şekil, çözmek","I saw a figure approaching in the distance.
+moving,"dokunaklı, hareketli",,
+figure,"sayı, şekil, figür","I saw a figure approaching in the distance.
 A six-figure income is not uncommon for physicians.","Ben uzaktan yaklaşan bir suret gördüm.
 Doktorlar için 6 haneli gelirler alışılmamış bir durum değil."
 strong,"güçlü, kuvvetli, gür","Flying against a strong wind is very difficult.
 The strong wind indicates that a storm is coming.","Güçlü bir rüzgara karşı uçmak çok zordur.
 Güçlü rüzgar bir fırtınanın geleceğini gösterir."
-amazing,"şaşırtıcı, insanı şaşırtan, insanı hayrete düşüren","It is amazing that you won the prize.
+amazing,"şaşırtıcı, harika","It is amazing that you won the prize.
 It is amazing; you should have won the prize.","Ödülü kazanman şaşırtıcı.
 Şaşırtıcı; ödülü kazanmalıydın."
-needed,"gerekli, lazım, mukteza","Oxygen is needed for combustion.
+needed,gerekli,"Oxygen is needed for combustion.
 We needed a taxi to take us to the station.","Oksijen yanma için gereklidir.
 Bizi istasyona götürmesi için bir taksiye ihtiyacımız vardı."
 worried,endişeli,"We are worried about you.
 You don't know how worried I am.","Senin hakkında endişeliyiz.
 Ne kadar endişeli olduğumu bilmiyorsun."
-report,"raporlamak, bildirmek, rapor","Have you turned in your report?
+report,"rapor, bildirmek","Have you turned in your report?
 You have to report to the police at once.","Raporunu teslim ettin mi?
 Derhal polise bildirmek zorundasın."
-goodbye,"güle güle, hoşça kal, görüşürüz","I've come to say goodbye.
+goodbye,"hoşça kal, güle güle","I've come to say goodbye.
 I just dropped in to say goodbye.","Hoşça kal demek için geldim.
 Ben sadece hoşça kal demek için uğradım."
 missing,"kayıp, eksik","I was conscious that something was missing.
@@ -874,36 +872,36 @@ Kayıp çocuk için ormanı aradık."
 choice,"seçim, seçme","You made a wise choice.
 You have no choice in this matter.","Mantıklı bir seçim yaptın.
 Bu konuda başka seçeneğin yok."
-happening,happening,,
+happening,"olay, olup biten",,
 wedding,"düğün, nikâh","The church is decorated with flowers for the wedding.
 You had better set some money apart for your wedding.","Nikah için kilise çiçeklerle süslendi.
 Düğünün için biraz para biriktirsen iyi olur."
 strange,"garip, tuhaf, yadırgatıcı","Sometimes he can be a strange guy.
 It is strange that you should fail.","Bazen acayip bir adam olabiliyor.
 Başarısız olman tuhaf."
-general,"general, genel","In general, Susie is a nice student.
+general,"genel, general","In general, Susie is a nice student.
 In general, people were against the consumption tax.","Genelde, Susie hoş bir öğrencidir.
 Genellikle insanlar tüketim vergisine karşıdırlar."
-officer,"memur, memur bey, subay","A police officer told me to stop the car.
+officer,"memur, subay","A police officer told me to stop the car.
 When he saw the police officer, he ran away.","Bir polis memuru arabayı durdurmamı söyledi.
 Polisi gördüğünde, kaçtı."
-mistake,"yanlış anlamak, yanlış yapmak, hata yapmak","If you see a mistake, then please correct it.
+mistake,hata,"If you see a mistake, then please correct it.
 Spenser's mother often scrutinizes him for every small mistake he makes.","Bir hata görürseniz lütfen düzeltin.
 Spenser'in annesi onun yaptığı her küçük hatayı sık sık irdeler."
-building,"inşa, inşaat, bina","The bank holds a mortgage on his building.
+building,bina,"The bank holds a mortgage on his building.
 Bids were solicited for the building of the bridge.","Banka onun binasına ipotek koyuyor.
 Köprü inşaatı için fiyat verilmişti."
-finish,"bitiş, bitirmek, bitmek","When did you finish it?
+finish,"bitirmek, bitmek","When did you finish it?
 You can finish your essay now.","Onu ne zaman bitirdin?
 Denemeni şimdi bitirebilirsin."
 during,"süresince, sırasında","During winter I sleep with two blankets.
 I slept a little during lunch break because I was so tired.","Kış boyunca iki battaniye ile uyurum.
 Çok yorgun olduğum için öğle yemeği molası sırasında biraz uyudum."
-system,"usul, sistem, düzen","The educational system is in transition.
+system,sistem,"The educational system is in transition.
 Communism is the system practiced in the Soviet Union.","Eğitim sistemi geçiş aşamasında.
 Komünizm, Sovyet Sosyalist Cumhuriyetler Birliği'nde uygulanmış sistemdir."
-suppose,"sanmak, varsaymak, farz etmek",,
-evidence,"ispat, kanıt, delil","What evidence do you have?
+suppose,"varsaymak, sanmak",,
+evidence,kanıt,"What evidence do you have?
 Everyone believes his story since there is no evidence to the contrary.","Hangi kanıtın var?
 Aksine kanıt olmadığı için herkes onun hikayesine inanıyor."
 completely,tamamen,"The sky was completely dark.
@@ -912,25 +910,25 @@ Hayatım sensiz tamamen boş olurdu."
 totally,"bütün bütün, büsbütün, tamamen","Life without love is just totally pointless.
 Just for the record, I totally disagree with this decision.","Sevgisiz hayat tamamen anlamsızdır.
 Açıkçası, bu karara tamamen katılmıyorum."
-birthday,"doğum günü, doğum tarihi","Today is June 18th and it is Muiriel's birthday!
+birthday,doğum günü,"Today is June 18th and it is Muiriel's birthday!
 I would like to give him a present for his birthday.","Bugün Haziran'ın 18'i ve bugün Muiriel'in doğum günü!
 Ona doğum günü için bir hediye vermek istiyorum."
 forgive,"affetmek, bağışlamak","I will forgive him out of consideration for you.
 Please forgive me for not having written for a long time.","Senin hürmetine onu affedeceğim.
 Uzun bir süre yazmadığım için lütfen beni affet."
-imagine,"tasavvur etmek, imgelemek","I can imagine how you felt.
+imagine,"hayal etmek, tasavvur etmek, imgelemek","I can imagine how you felt.
 Can you imagine what our lives would be like without electricity?","Nasıl hissettiğini hayal edebiliyorum.
 Elektriksiz hayatımızın nasıl olacağını düşünebiliyor musun?"
-information,"bilgi, malumat, haber","The information you gave me is of little use.
+information,bilgi,"The information you gave me is of little use.
 What changes the world is communication, not information.","Bana verdiğin bilgi az kullanılır.
 Dünyayı değiştiren iletişimdir, bilgi değil."
-instead,yerine,"I may give up soon and just nap instead.
+instead,onun yerine,"I may give up soon and just nap instead.
 I will play Sudoku then instead of continuing to bother you.","Yakında vazgeçebilirim ve onun yerine sadece şekerleme yapabilirim.
 Öyleyse seni rahatsız etmek yerine sudoku oynayacağım."
 definitely,"kesinlikle, kesin olarak","Your idea is definitely worth thinking about.
 The horse and buggy is now definitely out of date.","Fikriniz kesinlikle düşünmeye değer.
 At arabası şimdi kesinlikle çağ dışı."
-security,"güvenlilik, güvenlik güçleri, emniyet","Please get me hotel security.
+security,güvenlik,"Please get me hotel security.
 Germany adopted a social security system in the 1880's.","Lütfen beni otel güvenliğine götürün.
 Almanya, 1880'lerde sosyal güvenlik sistemini benimsedi."
 certainly,kesinlikle,"You'll certainly pass the coming exam.
@@ -939,39 +937,39 @@ Aylardır çok çalıştın ve kesinlikle bir tatil kazandın."
 unless,"-medikçe, -mezse","Don't stay in bed, unless you can make money in bed.
 You don't have to go to the party unless you want to.","Yatakta para kazanamadığınız sürece, yatakta kalmayınız.
 İstemiyorsan partiye gitmek zorunda değilsin."
-clothes,"giyim, giysi, örtüler","We provided them with money and clothes.
+clothes,"giysi, kıyafet","We provided them with money and clothes.
 Ever since we've been wearing clothes, we haven't known one another.","Biz onlara para ve giysi sağladık.
 Giysiler giydiğimizden beri birbirimizi tanımıyoruz."
-Michael,Mikâil,"Michael caught her by the hand.
-Hello. This is Joe Carlton. May I speak to Michael?","Michael onu elinden yakaladı.
-Merhaba. Ben Joe Carlton. Michael ile konuşabilir miyim?"
 Christmas,Noel,"We decorated the Christmas tree with lights.
 School has closed for the Christmas holidays.","Noel ağacını ışıklarla dekore ettik.
 Okul Noel tatili için kapandı."
 attack,"saldırı, hücum, hamle","I had an angina attack.
 Wolves won't usually attack people.","Ben bir anjin krizi geçirdim.
 Kurtlar genellikle insanlara saldırmazlar."
-expect,"ummak, beklemek","One can't expect everything from schools.
+expect,"beklemek, ummak","One can't expect everything from schools.
 You can't expect me to always think of everything!","Biri okullardan her şeyi bekleyemez.
 Her zaman her şeyi düşünmemi bekleyemezsin."
 terrible,"korkunç, dehşet, feci","A terrible fate awaited him.
 I feel terrible about my mistake.","Onu kötü bir kader bekliyordu.
 Hatam hakkında kötü hissediyorum."
-George,Jorj,"Diane is your half-sister too, George.
-Fred and George took turns with the driving.","Diane de üvey kız kardeşin, George.
-Fred ve George arayı nöbetleşerek sürdüler."
-history,"tarih, ötük, tarihçe","Your speech will be recorded in history.
+history,tarih,"Your speech will be recorded in history.
 How come you know so much about Japanese history?","Senin konuşman tarihte kaydedileck.
 Nasıl oluyor da Japon tarihi hakkında o kadar çok şey biliyorsun?"
-station,"durak, istasyon, gar","When I left the train station, I saw a man.
+station,istasyon,"When I left the train station, I saw a man.
 How long does it take to get to the station?","Tren istasyonundan ayrıldığımda bir adam gördüm.
 İstasyona gitmek ne kadar sürer?"
-seriously,"cidden, ciddi","My pet dog was seriously ill.
+seriously,ciddi şekilde,"My pet dog was seriously ill.
 Seriously though, episode 21 made me almost cry while laughing.","Benim evcil köpeğim ağır hastaydı.
 Ama cidden, ben gülerken bölüm 21 neredeyse beni ağlatıyordu."
-forever,"sonsuza kadar, sonsuza dek, daima","Fossil fuels won't be available forever.
+forever,sonsuza dek,"Fossil fuels won't be available forever.
 It would take forever for me to explain everything.","Fosil yakıtlar sonsuza kadar var olmayacak.
 Her şeyi açıklamam sonsuza kadar sürer."
 except,"dışında, hariç, -den başka","Except that here, it's not so simple.
 All the compositions were good except yours.","Burası dışında, çok basit değil.
 Seninki hariç tüm kompozisyonlar iyiydi."
+message,"ileti, mesaj","I have a message for you from her.
+Here is our answer to your fax message dated April 1st.","Sizin için ondan bir mesajım var.
+İşte 1 Nisan tarihli faks mesajınıza verilen cevap."
+entire,"bütün, tüm","Please give my best to the entire family.
+During the vacation, I read the entire works of Milton.","Lütfen tüm aileye en iyi dileklerimi iletin.
+Tatilde Milton'un tüm eserlerini okudum."

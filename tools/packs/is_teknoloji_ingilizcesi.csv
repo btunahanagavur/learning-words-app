@@ -1,8 +1,8 @@
 word,turkish,example,exampleMeaning
-account,"rapor, hesap","You must take his age into account.
+account,"hesap, açıklama","You must take his age into account.
 I do not have an account in these forums.","Onun yaşını dikkate almalısın.
 Bu forumlarda bir hesabım yok."
-acquisition,edinim,"Matt is a powerful acquisition for our team.
+acquisition,"edinme, satın alma","Matt is a powerful acquisition for our team.
 This is the latest acquisition to my library.","Matt ekibimiz için güçlü bir kazanımdır.
 Bu benim kütüphaneme olan en son katılımdır."
 agile,"çevik, atik","I'm not as agile as I used to be.
@@ -11,8 +11,8 @@ Gençken daha çeviktim."
 algorithm,"algoritma, Harzemli Yolu, işlem süreci","I wrote the algorithm in Pascal.
 My algorithm has a 99% success rate.","Algoritmayı Pascal ile yazdım.
 Benim algoritmamın yüzde 99 başarı oranı var."
-API,"Aviation Preflight Indoctrination kavramının kısaltması, Aviation Partners Inc. kavramının kısaltması",,
-asset,"değerli varlık, kazanç, varlık","You're a valuable asset to me.
+API,uygulama programlama arayüzü (API),,
+asset,"değerli varlık, kazanç","You're a valuable asset to me.
 Many people these days are asset-rich but time-poor.","Sen benim için değerli bir varlıksın.
 Birçok kişi bugünlerde varlık açısından zengin ama zaman açısından fakir."
 audit,denetim,"This financial audit also includes an evaluation of the company's assets.
@@ -20,25 +20,25 @@ The accounts have been audited.","Bu mali denetim, aynı zamanda şirketin varl�
 Hesaplar denetlenmektedir."
 automation,otomasyon,,
 bandwidth,bant genişliği,,
-benchmark,"mihenk taşı, temel ölçü, temel ölçüt",Near-synonym: criterion,
-billing,"satımcalama, faturalama, ödeme",He gave us an explanation about the new billing system.,O bize yeni bir faturalama sistemi hakkında bir açıklama yaptı.
+benchmark,"ölçüt, karşılaştırma ölçütü",Near-synonym: criterion,
+billing,faturalama,He gave us an explanation about the new billing system.,O bize yeni bir faturalama sistemi hakkında bir açıklama yaptı.
 blockchain,blok zinciri,,
 bonus,"bonus, ekstra, ilave","Everybody is expecting a big a bonus.
 I blew my whole bonus on shopping and travel.","Herkes büyük bir ikramiye bekliyor.
 Bütün bonusumu alışveriş ve seyahat üzerine çarçur ettim."
-bottleneck,boğaz,,
-brand,"dağ, damga, marka","Which brand do you prefer?
+bottleneck,darboğaz,,
+brand,marka,"Which brand do you prefer?
 I feel like a brand new person.","Hangi markayı tercih edersiniz?
 Kendimi yepyeni biri gibi hissediyorum."
 browser,tarayıcı,,
 budget,bütçe,"Our family budget is in the red.
 The House cut the budget for foreign aid.","Bizim aile bütçesi borçludur.
 Meclis dış yardım bütçesini kesti."
-bug,"böcek, bug, dinleme cihazı","The bug is still alive.
+bug,"böcek, yazılım hatası","The bug is still alive.
 We're thoroughly prepared for the Y2K bug.","Böcek hâlâ canlı.
 Biz milenyum hatası için tamamen hazırlıklıyız."
-burnout,yakıt tükenmesi,Tom runs the risk of burnout in his current job.,"Tom, şu anki işinde ruhsal çöküntü tehlikesiyle karşı karşıya."
-business,"şirket, işletme, müessese","You should go about your business.
+burnout,tükenmişlik,Tom runs the risk of burnout in his current job.,"Tom, şu anki işinde ruhsal çöküntü tehlikesiyle karşı karşıya."
+business,"iş, işletme","You should go about your business.
 You should attend to your own business.","İşinizi yapmalısınız.
 Sen kendi işine bakmalısın."
 byte,bayt,The word “hello” fits into five bytes of ASCII code.,
@@ -49,31 +49,31 @@ Students took the lead in the campaign against pollution.","Kampanya başarılı
 candidate,"aday, namzet","We voted for the candidate.
 Jim Waller is a strong candidate for the post of sales manager.","Biz aday için oy kullandık.
 Jim Waller satış yöneticisi görevi için güçlü bir adaydır."
-capacity,"kapasite, kabiliyet, yetenek","The hall was filled to capacity.
+capacity,kapasite,"The hall was filled to capacity.
 Our factories are working at full capacity.","Salon tam kapasite doluydu.
 Fabrikalarımız tam kapasite çalışıyor."
-capital,"anapara, anamal, sermaye","You must employ your capital well.
+capital,sermaye,"You must employ your capital well.
 Kyoto was the former capital of Japan.","Sermayeni iyi şekilde kullanmalısın.
 Kyoto, Japonya'nın eski başkentiydi."
-ceo,"YKB, Chief Executive Officer kavramının kısaltması, (YKB)","The CEO is very satisfied with the result.
+ceo,"üst yönetici, icra kurulu başkanı","The CEO is very satisfied with the result.
 The board unanimously decided to appoint her as CEO.","CEO sonuçtan çok memnun.
 Yönetim Kurulu oy birliğiyle CEO olarak onu atamaya karar verdi."
-chart,"çizelge, deniz haritası (denizcilik)","The chart illustrates how the body works.
+chart,"grafik, çizelge","The chart illustrates how the body works.
 This chart illustrates the function of ozone layer.","Tablo vücudun nasıl çalıştığını göstermektedir.
 Bu tablo ozon tabakasının işlevini gösteriyor."
-checkout,kasa,"When is checkout time?
+checkout,"kasa, ödeme","When is checkout time?
 Where's the checkout counter?","Ayrılma saati ne zaman?
 Kasa nerededir?"
-cloud,"bulut, grup, küme","There wasn't a cloud in the sky.
+cloud,bulut,"There wasn't a cloud in the sky.
 There isn't a single cloud in the sky.","Gökyüzünde bir bulut yoktu.
 Gökyüzünde tek bir bulut yok."
-cluster,"salkım, demetçik","They clustered around the fire.
+cluster,"küme, salkım","They clustered around the fire.
 Clyde Tombaugh also discovered several star clusters, a comet and more than a hundred asteroids.","Ateşin etrafında toplandılar.
 Clyde Tombaugh ayrıca farklı yıldız kümeleri, bir kuyruklu yıldız ve yüzden fazla asteroid keşfetti."
-code,"kod, kural, düstur","Frank left a message by means of a secret code.
+code,"kod, şifre","Frank left a message by means of a secret code.
 Can you tell me what the zip code is for New York?","Frank gizli bir şifre vasıtasıyla bir mesaj bıraktı.
 New York'un posta kodunun ne olduğunu bana söyleyebilir misiniz?"
-collaboration,"imece, iş birliği, emektaşlık","I would like to thank you for your collaboration.
+collaboration,iş birliği,"I would like to thank you for your collaboration.
 He has studied the possibility of a collaboration.","İşbirliğin için sana teşekkür etmek istiyorum.
 O bir işbirliği olasılığını okudu."
 commerce,ticaret,"English is useful in commerce.
@@ -82,23 +82,23 @@ Komşu ülkelerle ticareti desteklemeliyiz."
 commission,komisyon,"We charge a commission of 3%.
 This register is out of commission.","%3 komisyon alıyoruz.
 Bu kasa hizmet dışı."
-commodity,"mal, emtia, eşya","Sometimes water becomes a precious commodity.
+commodity,"ticari mal, emtia","Sometimes water becomes a precious commodity.
 Salt was a rare and costly commodity in ancient times.","Bazen su kıymetli bir meta olur.
 Eski çağlarda tuz az bulunan ve maliyetli bir metaydı."
-compliance,"uyma, uyunç, uyumluluk","The article you wrote is not in compliance with our journal's standards.
+compliance,"uyum, uygunluk","The article you wrote is not in compliance with our journal's standards.
 Tom is the chief compliance officer.","Yazdığın makale, gazetemizin standartlarına uygun değil.
 Tom baş uyum görevlisi."
 component,"parça, bileşen","Instructional videos are a key component of many online courses.
 The components obtained by distillation of coal tar are as shown below.","Öğretim videolar birçok çevrim içi derslerin önemli bir bileşenidir.
 Kömür katranının damıtılmasıyla elde edilen bileşenler aşağıda gösterildiği gibidir."
-compression,"sıkıştırma, deriştirme, kompresyon",,
+compression,sıkıştırma,,
 compute,hesaplamak,"Can you compute the distance of the moon from the earth?
 Scientists can easily compute the distance between planets.","Ayın dünyadan uzaklığını hesaplayabilir misin?
 Bilimciler gezegenler arasındaki uzaklıkları kolayca hesaplayabilir."
 conference,"konferans, toplantı","The conference is to be held in Tokyo.
 Some of the company's executives are out of town for a conference.","Konferans Tokyo'da düzenlenecek.
 Şirket yöneticilerinden bazıları bir konferans için şehir dışındalar."
-configuration,"düzenleme, yapılandırma","The configuration file for your database server is located in this directory.
+configuration,"yapılandırma, düzen","The configuration file for your database server is located in this directory.
 You can adjust game configuration options when starting the game for the first time.","Veri tabanı sunucunuzun yapılandırma dosyası bu dizinde bulunur.
 Oyunu ilk kez başlattığınızda oyun yapılandırma seçeneklerini ayarlayabilirsiniz."
 consultant,"danışman, müşavir","I work as a consultant.
@@ -110,73 +110,73 @@ Tüketici fiyat endeksi çılgınca dalgalanıyor."
 contract,"sözleşme, kontrat","We made a contract with the firm.
 He was compelled to sign the contract.","Firmayla sözleşme yaptık.
 O, sözleşmeyi imzalamak zorunda bırakıldı."
-conversion,"çevirim, dönüşüm, dönüştürüm","Conversion was peaceful and gradual.
+conversion,"dönüşüm, dönüştürme","Conversion was peaceful and gradual.
 Do you know the conversion rate between dollars and euros?","Dönüşüm huzurlu, yavaş yavaş oldu.
 Dolar ve euro arasındaki dönüştürme oranını biliyor musun?"
 copyright,"telif hakkı, telif hakkını mahfuz tutmak","This story has a copyright.
 Here the copyright comes into play.","Bu hikaye bir telif hakkına sahiptir.
 Burada telif hakkı devreye giriyor."
-corporate,"kurumsal, tüzel","Corporate earnings in the first quarter improved sharply.
+corporate,kurumsal,"Corporate earnings in the first quarter improved sharply.
 Corporate bankruptcies continued at a high level last month.","Şirket kazançları ilk çeyrekte keskin şekilde gelişti.
 Şirket iflasları geçen ay yüksek bir düzeyde devam etti."
-cost,"fiyatı olmak, mal olmak, masraf","The cost of life increased drastically.
+cost,"maliyet, mal olmak","The cost of life increased drastically.
 How much will it cost to get to the airport?","Yaşamın maliyetini büyük ölçüde artırmıştır.
 Havaalanına gitmek ne kadara mal olacak?"
 coupon,kupon,"I have a discount coupon.
 Nir has a discount coupon for the museum's exhibition.","Bir indirim kuponum var.
 Nir'de müze sergisi için bir indirim kuponu var."
-crash,"sabahlamak, kaza, otobüs veya uçak kazası","He who wears armor falls with a big crash!
+crash,"çarpışma, çarpmak, çökmek","He who wears armor falls with a big crash!
 The stock market crash forced many retirees back into the job market.","Zırh giyen büyük bir çarpışmayla düşer!
 Borsa krizi birçok emekliyi yeniden iş piyasasına zorladı."
-credential,giriş verileri,,
-cryptocurrency,"kripto para, kripto döviz","Cryptocurrencies have no regulatory authority.
+credential,"yeterlik belgesi, kimlik bilgisi",,
+cryptocurrency,kripto para,"Cryptocurrencies have no regulatory authority.
 There are also people who invest thousands of lira in cryptocurrencies.","Kripto para birimlerinin düzenleyici otoritesi yoktur.
 Kripto paraya binlerce ₺ yatıran insanlar da var."
 currency,"para birimi, geçerlilik","You must convert dollars into the local currency.
 In 1971 the United Kingdom changed its currency to the decimal system.","Doları yerel para birimine dönüştürmelisiniz.
 1971'de Birleşik Krallık, parasını onluk sisteme çevirdi."
-customer,"alıcı, müşteri","The customer did not come.
+customer,müşteri,"The customer did not come.
 Gosh, what a dirty customer!","Müşteri gelmedi.
 Tanrım, ne kirli bir müşteri!"
 cybersecurity,siber güvenlik,"Tom is a cybersecurity expert.
 Tom is one of the world's leading experts on cybersecurity.","Tom bir siber güvenlik uzmanıdır.
 Tom, siber güvenlik konusunda dünyanın önde gelen kişisidir."
-dashboard,"kadran, gösterge panosu, gösterge tablosu","Many Russians have dashboard cameras.
+dashboard,gösterge paneli,"Many Russians have dashboard cameras.
 The dashboard of this car is completely electronic.","Birçok Rus'un araç kamerası vardır.
 Bu arabanın gösterge paneli tamamen elektroniktir."
-data,"veri, malumat, bilgi","We examined the following magazines to collect the data.
+data,veri,"We examined the following magazines to collect the data.
 The data to be discussed below was collected in the following way.","Bilgi toplamak için aşağıdaki dergileri inceledik.
 Aşağıda açıklanacak veri şu şekilde toplanmıştır."
 database,"veritabanı, veri tabanı","Progress is monitored daily and stored in a database.
 The university disciplined Mark Zuckerberg for hacking its database.","Gelişme günlük olarak takip edilir ve bir veritabanında saklanır.
 Üniversite, Mark Zuckerberg'ı veri tabanını hacklediği için disipline verdi."
-deadline,"mühlet, deadline, termin","You must get the job done before the deadline.
+deadline,"son teslim tarihi, mühlet, deadline","You must get the job done before the deadline.
 I am terribly busy because the report deadline is near.","Son teslim tarihinden önce işi bitirmelisin.
 Korkunç derecede meşgulüm çünkü raporun verilme tarihi yakındır."
-debug,"hata ayıklama, hatasızlaştırmak, yanlış ayıklama","It debugs all program errors, including those that are hardware initiated.",
-deficit,"açık, zarar","The country is trying hard to make up for her trade deficit.
+debug,hata ayıklamak,"It debugs all program errors, including those that are hardware initiated.",
+deficit,"açık, eksiklik","The country is trying hard to make up for her trade deficit.
 Reducing the budget deficit is a major concern of the government.","Ülke, dış ticaret açığını telafi etmek için çok çabalıyor.
 Bütçe açığının azaltılması hükümetin büyük bir endişesidir."
-delegation,"görevlendirme, delegasyon",the American delegation,
+delegation,"heyet, yetki devri",the American delegation,
 delivery,teslimat,"Send this by special delivery.
 Please send this by special delivery.","Bunu özel ulakla gönderin.
 Lütfen bunu özel ulakla gönderin."
 demand,"talep, istek","Supply is relative to demand.
 The teacher gave way to the students' demand.","Arz talebe göredir.
 Öğretmen öğrencilerin talebine karşı koyamadı."
-demo,"gösteri, tanıtım, tanıtlama",A free demo is available.,Ücretsiz bir gösteri mevcuttur.
-deployment,"dağıtım, teslimat, konuşlanma",The general ordered the deployment of two battalions.,"General, iki taburun savaş düzeni almasını emretti."
-depreciation,"devalüasyon, amortisman, değer kaybı (ekonomi)",,
-design,"dizayn, tasarım, desen","Was it by accident or by design?
+demo,"gösterim, tanıtım",A free demo is available.,Ücretsiz bir gösteri mevcuttur.
+deployment,"konuşlandırma, devreye alma",The general ordered the deployment of two battalions.,"General, iki taburun savaş düzeni almasını emretti."
+depreciation,"amortisman, değer kaybı",,
+design,"tasarım, tasarlamak","Was it by accident or by design?
 Such things often happen by accident rather than by design.","Kaza eseri mi oldu yoksa kasıtlı mıydı?
 Bu tip şeyler genelde maksatlı değil, kazara olur."
 desktop,"masaüstü, masaüstü bilgisayar","A laptop is better than a desktop.
 Desktop publishing programs are created especially for this purpose.","Bir dizüstü, bir masaüstünden daha iyidir.
 Masaüstü yayıncılık programları özellikle bu amaç için oluşturulmuştur."
-developer,"geliştirici, film banyosu ilacı, developman maddesi","You are a mechanical engineer and I am a software developer.
+developer,geliştirici,"You are a mechanical engineer and I am a software developer.
 This new project in Java doesn't concern me at all, because I'm a PHP developer.","Sen bir makine mühendisisin ve ben bir yazılım geliştiricisiyim
 Java'nın yeni projesi hiç ilgimi çekmiyor çünkü ben bir PHP geliştiricisiyim."
-device,"aygıt, alet, cihaz","This machine doesn't have a safety device.
+device,"cihaz, aygıt","This machine doesn't have a safety device.
 This device made it possible to turn sea-water into fresh water easily.","Bu makinede bir güvenlik aygıtı yok.
 Bu cihaz deniz suyunu kolaylıkla içme suyuna çevirmeyi mümkün kıldı."
 digital,dijital,"Which kind of watch do you prefer, digital or analog?
@@ -185,101 +185,101 @@ Babam bana doğum günü hediyesi olarak dijital bir saat aldı."
 discount,"indirim, iskonto","Some stores discount the price.
 Are there any discount tickets for me?","Bazı mağazalar fiyatları indirdi.
 Bana indirim bileti var mı?"
-distribution,dağılım,"Ubuntu is a popular Linux distribution.
+distribution,"dağıtım, dağılım","Ubuntu is a popular Linux distribution.
 Linux Deepin is another wonderful Linux distribution.","Ubuntu ünlü bir Linux dağıtımıdır.
 Linux Deepin başka bir mükemmel Linux dağıtımıdır."
-dividend,"kâr payı, bölünen","The bank has raised its dividend by 20%.
+dividend,"temettü, kâr payı","The bank has raised its dividend by 20%.
 Those are pretty amazing dividends.","Banka, kar payını % 20 oranında yükseltti.
 Onlar oldukça şaşırtıcı temettüler."
-domain,"alan adı, üst seviye alan adı, tanım kümesi (matematik)","It's time for you to renew your domain name.
+domain,"alan, etki alanı","It's time for you to renew your domain name.
 I can't figure out how to register a new domain name.","Alan adınızı yenilemenizin zamanı.
 Yeni bir alan adına nasıl kaydolacağımı anlayamıyorum."
 economy,"ekonomi, iktisat, denlik","A strong yen is shaking the economy.
 Part-time workers play an important role in the development of the economy.","Güçlü Yen, ekonomiyi sarsıyor.
 Part-time çalışanlar ekonominin gelişmesinde önemli bir rol oynar."
-efficiency,"verimlilik, etkinlik, verim (mühendislik)","Everyone strives for efficiency but few seem to attain it.
+efficiency,verim,"Everyone strives for efficiency but few seem to attain it.
 Office managers expect accuracy, efficiency, and dedication.","Herkes verimlilik için çaba gösteriyor fakat birkaçı ulaşıyor görünüyor.
 Müdürler çalışanlardan doğruluk,verimlilik ve adanmışlık bekler."
-email,"e-posta, elektronik posta, e-mail","I lost your email address.
+email,e-posta,"I lost your email address.
 I just wanted to check my email.","E-posta adresinizi kaybettim.
 Sadece e postamı kontrol etmek istedim."
 employee,"çalışan, personel","The outraged employee resigned at once.
 Every boss has his or her favorite employee.","Çileden çıkan işçi derhal istifa etti.
 Her patronun kedine ait favori çalışanı vardır."
-encryption,"şifrelemek, şifreleme (bilişim)",,
-endpoint,"bitim noktası, bitiş noktası",,
-enterprise,"şirket, bir proje veya sorumluluk, zorlukların üstesinden kolayca gelme","The success of the enterprise astonished everybody.
+encryption,şifreleme,,
+endpoint,uç nokta,,
+enterprise,"girişim, kuruluş","The success of the enterprise astonished everybody.
 He has always associated with large enterprises.","İşletmenin başarısı herkesi şaşkına çevirdi.
 O her zaman büyük işletmeler ile ilişki kurmuştur."
-entrepreneur,"atılımcı, girişimci, müteşebbis","William's goal is to become a successful entrepreneur.
+entrepreneur,girişimci,"William's goal is to become a successful entrepreneur.
 Otto Lilienthal was a German engineer and entrepreneur.","William'ın hedefi başarılı bir girişimci olmaktır.
 Otto Lilienthal bir Alman mühendis ve girişimciydi."
-equity,"adalet, adil olma, tarafsızlık",A Court of equity interposes only according to conscience.,
-error,"yanlış, hata, yanılgı","You had better not repeat such an error.
+equity,"eşitlik, öz sermaye",A Court of equity interposes only according to conscience.,
+error,hata,"You had better not repeat such an error.
 We left a margin for error in our estimates.","Böyle bir hatayı tekrarlamasan iyi olur.
 Tahminlerimizde hata payı bıraktık."
-escalation,"tırmanış, tırmanma",,
+escalation,"tırmanma, artış",,
 estimate,"tahmin etmek, öngörmek, değer biçmek","Try to estimate how much you spent on books.
 I estimate that the work will cost more than $10,000.","Kitaplara ne kadar harcadığını tahmin etmeye çalış.
 İşin 10.000 dolardan daha fazlaya mal olacağını tahmin ediyorum."
-ethics,"ahlak, etik","Ethics means the rules of conduct.
+ethics,"etik, ahlak","Ethics means the rules of conduct.
 The paper discusses the problem in terms of ethics.","Etik, davranış kuralları anlamına gelir.
 Makale sorunu etik açısından tartışıyor."
-evaluation,"değerlendirme, paha biçme","We want a complete evaluation.
+evaluation,değerlendirme,"We want a complete evaluation.
 This financial audit also includes an evaluation of the company's assets.","Tam bir değerlendirme istiyoruz.
 Bu mali denetim, aynı zamanda şirketin varlıklarının bir değerlendirmesini içerir."
-exchange,"mübadele, borsa","Can I exchange yen for dollars here?
+exchange,"değiş tokuş etmek, değişim","Can I exchange yen for dollars here?
 Is there a bank where I can exchange yen for dollars?","Burada yen'i dolara çevirebilir miyim?
 Yen'i dolarla değiştirebileceğim bir banka var mı?"
-executive,"icra, yönetici, yürütme","This was an executive decision.
+executive,yönetici,"This was an executive decision.
 I got acquainted with the chief executive.","Bu bir yönetim kararıydı.
 Baş yönetici ile tanıştım."
-expense,masraf,"My living expense is rising year by year.
+expense,"gider, masraf","My living expense is rising year by year.
 I paid the bill out of my expense account.","Yaşam giderlerim yıldan yıla yükseliyor.
 Ben faturayı gider hesabımdan ödedim."
 export,"ihracat, ihraç","A strong yen is acting against Japan's export industries.
 We import raw materials and export the finished products.","Güçlü yen Japonya'nın ihracat endüstrisinin aleyhine davranmaktadır.
 Biz ham madde ithal ederiz ve bitmiş ürünler ihraç ederiz."
-feature,"vasıf, hususiyet, özellik","His nose is his best feature.
+feature,özellik,"His nose is his best feature.
 Her eyes are her best feature.","Onun burnu onun en iyi özelliğidir.
 Gözleri onun en iyi organıdır."
-feedback,"geri bildirim, geri besleme","Do you have any feedback for us?
+feedback,geri bildirim,"Do you have any feedback for us?
 Please review the contents and provide any appropriate feedback.","Bizim için herhangi bir geri bildiriminiz var mı?
 Lütfen içeriği gözden geçiriniz ve herhangi uygun bir geri bildirim veriniz."
-finance,"maliye, finans, akçelemek","I plan to pursue a career in international finance.
+finance,"finans, finanse etmek","I plan to pursue a career in international finance.
 Modern finance is becoming increasingly complicated and sophisticated.","Ben uluslararası finansta bir kariyer peşinde koşmayı planlıyorum.
 Modern finans giderek karmaşık ve sofistike hale geliyor."
-firewall,"güvenlik duvarı, ateş duvarı","A firewall guarantees your security on the internet.
+firewall,güvenlik duvarı,"A firewall guarantees your security on the internet.
 I need to configure this server with an appropriate firewall system.","Güvenlik duvarı, internette güvenliğinizi garanti eder.
 Uygun bir güvenlik duvarı sistemiyle bu sunucuyu yapılandırmam gerekiyor."
-firmware,"donanım yazılımı, bellenim",You haven't even updated the firmware?,Aygıt yazılımını bile güncelleştirmedin mi?
-forecast,tahmin,"Today's weather forecast proved right.
+firmware,donanım yazılımı,You haven't even updated the firmware?,Aygıt yazılımını bile güncelleştirmedin mi?
+forecast,"tahmin (hava), tahmin","Today's weather forecast proved right.
 Unexpectedly the weather forecast came true yesterday.","Bugünün hava tahmini doğru çıktı.
 Dün hava durumu beklenmedik bir şekilde gerçekleşti."
-framework,"çatkı, çatık, iskele","The whole framework was made of iron.
+framework,"çerçeve, yapı, çatkı","The whole framework was made of iron.
 The building will be made of concrete on a steel framework.","Bütün iskelet demirden yapıldı.
 Yapı, çelik iskelet üzerine betondan yapılacaktır."
 fraud,dolandırıcılık,"She is guilty of fraud.
 The plan was a masterpiece of fraud.","O dolandırıcılıktan suçludur.
 Plan bir dolandırıcılık başyapıtıydı."
-freelance,freelance-,"I am a freelance photographer.
+freelance,serbest çalışan,"I am a freelance photographer.
 I'm a freelance journalist.","Ben serbest çalışan bir fotoğrafçıyım.
 Ben serbest çalışan bir gazeteciyim."
 funding,fonlama,,
-gateway,"giriş, kapı, ağ geçidi","A car was blocking the gateway.
+gateway,"ağ geçidi, giriş kapısı","A car was blocking the gateway.
 Education is a gateway to success.","Bir araba giriş kapısını kapatıyordu.
 Eğitim başarı için bir kapıdır."
 governance,yönetişim,,
-growth,"büyüme, üreme","More money for education will spur economic growth.
+growth,büyüme,"More money for education will spur economic growth.
 Fair competition is necessary for the healthy growth of industry.","Eğitim için daha fazla para ekonomik büyümeyi teşvik edecek.
 Adil rekabet sektörünün sağlıklı büyümesi için gereklidir."
-hardware,"donanım, hırdavat","The hardware store is near the park.
+hardware,donanım,"The hardware store is near the park.
 I am buying a ladder in the hardware store.","Hırdavatçı dükkanı parkın yanındadır.
 Hırdavatçıda bir merdiven satın alıyorum."
 hybrid,"melez, hibrit","This plant is a hybrid.
 You could at least buy a hybrid.","Bu bitki bir melez.
 En azından bir melez alabilirsin."
-import,"ithal, ithalat","We import coffee from Brazil.
+import,"ithal etmek, ithalat","We import coffee from Brazil.
 We import raw materials and export the finished products.","Biz Brezilya'dan kahve ithal ederiz.
 Biz ham madde ithal ederiz ve bitmiş ürünler ihraç ederiz."
 incentive,"teşvik, teşvik primi","She had no incentive to work after she was refused a promotion.
@@ -288,20 +288,20 @@ O, onların teşviklerinin eksikliği tarafından kızdırıldı."
 income,"gelir, hasılat, irat","Your income is about twice as large as mine.
 Your income is about twice as large as mine is.","Geliriniz yaklaşık olarak benimkinin iki katı kadar büyük.
 Gelirin, benimkinin yaklaşık iki katı kadar büyük."
-incubator,"kuvöz, etüv, inkübatör",,
+incubator,"kuvöz, kuluçka makinesi",,
 index,"dizin, endeks, indeks","Is there an index to the book?
 The stock price index soared to an all-time high.","Kitabın bir fihristi var mı?
 Hisse senedi fiyat endeksi, tüm zamanların en yükseğine yükseldi."
-indicator,"sinyal, belirteç, gösterge","Self-harm is often regarded as an indicator of insanity.
+indicator,"gösterge, belirteç","Self-harm is often regarded as an indicator of insanity.
 Phenolphthalein is an indicator used in acid-base titrations.","Kendine zarar verme genellikle cinnetin bir göstergesi olarak kabul edilir.
 Fenolftalein asit baz titrasyonlarında kullanılan bir göstergedir."
-inflation,"şişme, enflasyon","The policy will only accelerate inflation.
+inflation,enflasyon,"The policy will only accelerate inflation.
 Does depreciation of the yen give rise to inflation?","Politika yalnızca enflasyonu hızlandıracak.
 Yenin değer kaybetmesi enflasyona neden olur mu?"
 infrastructure,"altyapı, enfrastrüktür","Maglev trains require expensive infrastructure.
 She wants to invest in our company's infrastructure.","Maglev trenleri pahalı bir altyapı gerektirir.
 O bizim şirketimizin altyapısına yatırım yapmak istiyor."
-innovation,"inovasyon, yenilik","What ever happened to innovation?
+innovation,yenilik,"What ever happened to innovation?
 Open source is the engine that drives technological innovation.","Yeniliğe ne oldu?
 Açık kaynak; teknolojik yeniliği sağlayan motordur."
 input,"girdi, giri","Please input your PIN number.
@@ -313,20 +313,20 @@ Son zamanlarda birçok şeye bakışımı değiştiren kitabı okuyorum."
 inspection,"teftiş, denetim","The building did not pass a fire inspection.
 I hope this makes it through baggage inspection.","Bina, yangın incelemesinden geçmedi.
 Umarım bu, bagaj muayenesinden geçer."
-install,"indirmek, kurmak, monte etmek","Install a vending machine in our office.
+install,"kurmak, yüklemek","Install a vending machine in our office.
 The man tried to install his own antenna.","Büromuza bir otomat yerleştir.
 Adam kendi antenini kurmaya çalıştı."
-insurance,"sigortacılık, sigorta","Can I use my medical insurance?
+insurance,sigorta,"Can I use my medical insurance?
 In case the shipment is delayed, we have special delay insurance.","Sağlık sigortamı kullanabilir miyim?
 Nakliyatın gecikme ihtimaline karşı özel gecikme sigortamız var."
 integration,"bütünleşme, entegrasyon","In Russian, nouns of foreign origin generally don't succumb to integration.",Rusça'da yabancı kökenli isimler genellikle bütünleşmeye dayanamaz.
-interface,"arayüz, karışmalı","Please select a language for the Image Viewer interface.
+interface,arayüz,"Please select a language for the Image Viewer interface.
 My friend is designing a user interface for the new operating system.","Lütfen Image Viewer arayüzü için bir dil seçin.
 Arkadaşım yeni işletim sistemi için bir kullanıcı arayüzü tasarlıyor."
 internet,"İnternet, genel ağ","Our company makes use of the Internet.
 Some companies are still debating whether to get Internet access.","Şirketimiz internetten faydalanmaktadır.
 Bazı şirketler hâlâ internet erişimi olup olmadığını tartışmaktadır."
-inventory,"envanter, döküm","We have too much inventory.
+inventory,"envanter, stok","We have too much inventory.
 I've been going over the inventory.","Çok fazla stoğumuz var.
 Envanteri inceliyorum."
 investment,"yatırım, envestisman, plasman","The investment now yields him 6%.
@@ -335,97 +335,97 @@ Eğitim geleceğe yatırımdır."
 invoice,"fatura, satımca","I am sending the invoice by fax.
 I have the invoice.","Faturayı faksla gönderiyorum.
 Benim faturam var."
-iteration,"yineleme, tekrarlama, tekerrür",The architect drafted several iterations of the floorplan before deciding on his final design.,
-keyboard,"klavye, tuşluk, tuştakımı","I have chubby fingers, so I can't use a small keyboard.
+iteration,"yineleme, tekrar",The architect drafted several iterations of the floorplan before deciding on his final design.,
+keyboard,klavye,"I have chubby fingers, so I can't use a small keyboard.
 Oh? You can type without looking at the keyboard. That's cool!","Tombul parmaklarım var, bu nedenle küçük bir klavye kullanamam.
 Ah? Sen klavyeye bakmadan yazabiliyorsun. Bu harika!"
-keyword,"anahtar kelime, anahtar sözcük, anahtar söz","You can use a keyword to help you remember complicated topics.
+keyword,anahtar kelime,"You can use a keyword to help you remember complicated topics.
 Tom sorted through his email messages using keyword searches.","Karmaşık konuları hatırlamanıza yardımcı olması için bir anahtar kelime kullanabilirsiniz.
 Tom anahtar kelime araştırmaları kullanarak e-posta mesajlarını içinden seçti."
-launch,"açmak, çalıştırmak, açılmak","He is planning to launch his business.
+launch,"başlatmak, piyasaya sürmek","He is planning to launch his business.
 The general decided to launch an offensive against the enemy camp.","İşine başlamayı planlıyor.
 General düşman kampına karşı bir saldırı başlatmaya karar verdi."
-layout,"tanzim, plan","I've changed my website's layout.
+layout,"düzen, yerleşim","I've changed my website's layout.
 The instrument panel has a very ergonomic layout.","Ben web sitemin düzenini değiştirdim.
 Enstrüman paneli, çok ergonomik bir düzene sahip."
 leadership,"liderlik, önderlik","Lincoln is admired because of his leadership.
 She has consented to take the leadership of the party.","Lincoln liderliği yüzünden takdir edilmektedir.
 Partinin liderliğini almaya razı oldu."
-lease,"kiralamak, kiraya vermek, kira","Didn't you sign a lease?
+lease,"kiralamak, kira sözleşmesi","Didn't you sign a lease?
 I signed the lease today.","Bir kira sözleşmesi imzaladın mı?
 Bugün kira kontratı imzaladım."
-ledger,"ana muhasebe defteri, defterikebir",There are many questionable points in this ledger.,Bu hesap defterinde birçok şüpheli noktalar var.
+ledger,muhasebe defteri,There are many questionable points in this ledger.,Bu hesap defterinde birçok şüpheli noktalar var.
 legacy,miras,"What will be my legacy?
 Ronnie's music and legacy live in all of us!","Mirasım ne olacak?
 Ronnie'nin müzik ve mirası hepimizin içinde yaşıyor!"
-leverage,"kaldıraç kuvveti, koz, manivela","What I need is leverage.
+leverage,"etki gücü, kaldıraç","What I need is leverage.
 What we need is leverage.","İhtiyacım olan şey kaldıraçtır.
 Bir kaldıraca ihtiyacımız var."
-liability,"borç, sorumluluk (hukuk)","The company didn't admit liability.
+liability,"yükümlülük, sorumluluk","The company didn't admit liability.
 I don't want to take on another liability.","Şirket sorumluluğunu kabul etmedi.
 Başka bir sorumluluk almak istemiyorum."
 license,"ruhsat, lisans","You're still too young to get a driver's license.
 I think you'll have very little difficulty in getting a driver's license.","Ehliyet almak için halen çok küçüksün..
 Sanırım bir ehliyet almada çok az zorluk çekiyorsun."
 liquidity,likidite,Some stocks are traded so rarely that they lack liquidity.,
-loan,"borç, kredi, ödünç","You can get a loan from a bank.
+loan,"kredi, borç","You can get a loan from a bank.
 We must ask the bank for the loan.","Bir bankadan kredi alabilirsin.
 Bankadan kredi istemeliyiz."
 logistics,lojistik,"He is in charge of the logistics of the military operation.
 Logistics are sometimes complicated.","O askeri operasyonun lojistik sorumlusudur.
 Lojistik bazen karmaşıktır."
-logo,"logo, logolar","I like the Tatoeba logo.
+logo,logo,"I like the Tatoeba logo.
 We're making a logo for the firm.","Tatoeba'nın logosu hoşuma gitti.
 Biz firma için bir logo yapıyoruz."
-loss,"kayıp, zarar (ekonomi)","I'm at a loss for words.
+loss,"kayıp, zarar","I'm at a loss for words.
 The loss of money made it impossible for him to go abroad.","Diyecek söz bulamıyorum.
 Para kaybı onun yurt dışına gitmesini imkansız hale getirdi."
 maintenance,bakım,"The website was down for maintenance.
 The police are responsible for the maintenance of law and order.","Web sitesi bakım için devre dışıydı.
 Polis, kanun ve düzenin korunmasından sorumludur."
-malware,"zararlı yazılım, kötücül yazılım, kötü amaçlı yazılım (bilişim)",The files that you are downloading from this website may contain malware.,Bu siteden indirdiğiniz dosyalar zararlı yazılım barındırıyor olabilir.
-management,"idare, idarecilik, yönetim","A successful business is built on careful financial management.
+malware,kötü amaçlı yazılım,The files that you are downloading from this website may contain malware.,Bu siteden indirdiğiniz dosyalar zararlı yazılım barındırıyor olabilir.
+management,yönetim,"A successful business is built on careful financial management.
 Management of a company is different from ownership of a company.","Başarılı bir iş dikkatli finansal yönetim üzerine inşa edilmiştir.
 Bir şirketin yönetimi bir şirketin mülkiyetinden farklıdır."
-margin,"kenar, kâr","This product brought us a large margin.
+margin,"kenar boşluğu, pay, marj","This product brought us a large margin.
 We left a margin for error in our estimates.","Bu ürün bize büyük bir kar getirdi.
 Tahminlerimizde hata payı bıraktık."
 market,"pazar, çarşı, piyasa","Did you buy it on the black market?
 The stock market is in a prolonged slump.","Bunu karaborsadan mı aldın?
 Menkul kıymetler borsası sürüp giden bir ekonomik kriz içindedir."
-marketing,"pazarlama, marketing","Direct marketing is a means of allowing people to shop from home.
+marketing,pazarlama,"Direct marketing is a means of allowing people to shop from home.
 This seminar will target senior marketing leaders from Japanese firms.","Doğrudan pazarlama insanların evden alışveriş yapmasını sağlayan bir yoldur.
 Bu seminer Japon firmalarından üst düzey pazarlama liderlerini hedef alacaktır."
 marketplace,pazar yeri,"Please tell me where the marketplace is.
 When it reaches the marketplace our product will go like hot cakes.","Lütfen pazar yerinin nerede olduğunu bana söyler misiniz?
 Pazar yerine ulaştığında ürünümüz yok satacak."
-meeting,"dernek, toplantı","Are you meeting someone here?
+meeting,toplantı,"Are you meeting someone here?
 You should have attended the meeting.","Burada biriyle buluşacak mısın?
 Toplantıya katılmalıydın."
-mentor,"hoca, Mentor","I had a good mentor.
+mentor,akıl hocası,"I had a good mentor.
 Did you have a mentor?","İyi bir danışmanım vardı.
 Bir danışmanınız var mıydı?"
-merger,"kaynaştırıcı, birleşme (ekonomi)","The office has been topsy-turvy since the merger upset everything.
+merger,birleşme,"The office has been topsy-turvy since the merger upset everything.
 Company attorneys are working around the clock to complete the merger.","Birleşme her şeyi bozduğundan beri ofis altüst oldu.
 Şirket avukatları birleşmeyi tamamlamak için günün her saatinde çalışıyorlar."
 metadata,üstveri,Most websites contain metadata to tell the computer how to lay out the content on the screen.,
 metric,metrik,,
-migration,"migrasyon, göç, hicret","Africa is a continent of migration.
+migration,göç,"Africa is a continent of migration.
 In office one hundred and three (103) you should obtain a migration registration.","Afrika bir göç kıtasıdır.
 Yüz üçüncü (103) odada göç kaydınızı yapmalısınız."
-milestone,kilometre taşı,"That day was an important milestone in our project.
+milestone,dönüm noktası,"That day was an important milestone in our project.
 That's a great milestone.","O gün projemizde önemli bir dönüm noktasıydı.
 Bu önemli bir kilometre taşı."
-mobile,"taşınabilir, dekorasyon","This type of mobile phone sells well.
+mobile,"mobil, taşınabilir","This type of mobile phone sells well.
 You should turn off the mobile phone.","Bu tür cep telefonu iyi satar.
 Cep telefonunu kapatmalısın."
-model,"maket, maketler","I'll make you a model plane.
+model,"model, örnek","I'll make you a model plane.
 I'll make a model plane for you.","Sana bir model uçak yapacağım.
 Senin için bir model uçak yapacağım."
-moderation,"itidal, ılım, özdenetim","Drunk in moderation, alcohol is not harmful.
+moderation,ölçülülük,"Drunk in moderation, alcohol is not harmful.
 Good health is inseparable from exercise and moderation.","Ölçülü içilirse, alkol zararlı değildir.
 İyi sağlık egzersiz ve ılımlılıktan ayrılamaz."
-monitor,"ekran, görüntü birimi, göstereç","Many companies monitor their employees' internet activity.
+monitor,"izlemek, ekran","Many companies monitor their employees' internet activity.
 A satellite was launched into orbit to monitor melting glaciers.","Birçok şirket çalışanlarının internet etkinliğini izlemektedir.
 Bir uydu eriyen buzulları izlemek için yörüngeye fırlatıldı."
 mortgage,"ipotek, rehin, tutu","I suffered from my mortgage loan.
@@ -438,14 +438,14 @@ network,"ağ, şebeke, birbirine bağlamak","A massive flood paralyzed the local
 The massive flood paralyzed the local transportation network.","Muazzam bir sel yerel ulaşım ağı felç etti.
 Kütlesel sel, yerel ulaşım ağını felç etti."
 node,düğüm,"Swollen lymph nodes are usually found near the site of an infection, tumour, or inflammation.","Şişmiş lenf düğümleri genellikle enfeksiyon, tümör ya da iltihap barındıran bölgelerin civarında olur."
-notebook,"not defteri, defter, betlek","I'll lend you my notebook.
+notebook,defter,"I'll lend you my notebook.
 Let me put down your new phone number in my notebook.","Defterimi sana ödünç vereceğim.
 Yeni telefon numaranı bilgisayarıma kaydedeyim."
-notification,"bildirme, bilgilendirme, tebliğ etme","I received an email notification of his upcoming party.
+notification,bildirim,"I received an email notification of his upcoming party.
 I received notification that we must move out in one month.","Onun yaklaşan partisi hakkında e-posta bildirimini aldım.
 Bir ay içinde taşınmamız gerektiğine dair bildirim aldım."
-open-source,"açık kaynak, Kaynak kodunu serbest bırakmak",Linux is an open-source operating system.,
-operation,"işlem, çalışma, işleyiş","I had an operation for glaucoma last year.
+open-source,açık kaynaklı,Linux is an open-source operating system.,
+operation,"işlem, ameliyat","I had an operation for glaucoma last year.
 The surgeon persuaded me to undergo an organ transplant operation.","Geçen yıl glokom için ameliyat oldum.
 Cerrah beni bir organ nakli operasyonu geçirmem için ikna etti."
 optimization,optimizasyon,,
@@ -455,14 +455,14 @@ Bir seçenek şimdi görüşülmekte."
 outage,kesinti,"The storm caused a power outage.
 The word ""outage"" is an outrage.","Fırtına bir elektrik kesintisine neden oldu.
 ""Kesinti"" sözü bir hakarettir."
-output,"çıktı, belge, çıkı","The output of this factory has increased by 20%.
+output,"çıktı, üretim","The output of this factory has increased by 20%.
 Despite a shortage of steel, industrial output has increased by five percent.","Bu fabrikanın üretimi % 20 oranında artmıştır.
 Çelik sıkıntısına rağmen, sanayi üretimi yüzde beş arttı."
-outsource,dışarıdan tedarik etmek,Tom's job was outsourced to China.,Tom'un işi Çin'e yaptırıldı.
-overhead,"başın üstünde, genel giderlerle ilgili, genel giderler","The helicopter is hovering overhead.
+outsource,dışarıdan hizmet almak,Tom's job was outsourced to China.,Tom'un işi Çin'e yaptırıldı.
+overhead,"genel gider, tepede","The helicopter is hovering overhead.
 A couple of swallows are flying overhead.","Helikopter havada uçuyordu.
 Birkaç kırlangıç havada uçuyor."
-ownership,"sahiplik, iyelik, malik","Our ownership in the company is 60%.
+ownership,sahiplik,"Our ownership in the company is 60%.
 Management of a company is different from ownership of a company.","Şirketteki hissemiz %60'tır.
 Bir şirketin yönetimi bir şirketin mülkiyetinden farklıdır."
 package,paket,"Attach this label to your package.
@@ -475,80 +475,80 @@ Benim arkadaşım olmanı istiyorum."
 partnership,ortaklık,"I went into partnership with him.
 Our problems must be dealt with through partnership; progress must be shared.","Onunla işbirliğine gittim.
 Bizim sorunlarımız ortaklık ile ele alınmalıdır; ilerleme paylaşılmalıdır."
-password,"parola, şifre","We easily figured out the password.
+password,şifre,"We easily figured out the password.
 Check that your username and password are written correctly.","Şifreyi kolayca çözdük.
 Kullanıcı adı ve şifrenizin doğru yazıldığını kontrol edin."
 patch,"yama, yamamak","Apparently, they're trying to patch up their marriage.
 It'll take some time, but I think we can patch things up.","Görünüşe göre evliliklerini düzeltmeye çalışıyorlar.
 Biraz zaman alacak ama sanırım aradaki anlaşmazlığı giderebiliriz."
-patent,"buluş belgesi, patent","Where is the Tokyo patent office?
+patent,patent,"Where is the Tokyo patent office?
 Hans sold the patent to a company.","Tokyo patent ofisi nerede?
 Hans patenti bir şirkete sattı."
-payload,"uçuş yükü, faydalı yük (uzay)",,
+payload,faydalı yük,,
 payment,ödeme,"We will make the payment by bank transfer.
 Hanako made the final payment on her car, and felt very satisfied.","Biz ödemeyi banka transferiyle yapacağız.
 Hanako arabasıyla ilgili son ödemeyi yaptı ve çok memnun hissetti."
 penalty,"ceza, penaltı","The man is liable to the death penalty.
 We should do away with the death penalty.","Adam ölüm cezasına karşı duyarlı.
 Ölüm cezasını yürürlükten kaldırmalıyız."
-pension,"emeklilik, emekli maaşı","It's hard for him to live on his small pension.
+pension,emekli maaşı,"It's hard for him to live on his small pension.
 The company gave him a large enough pension to live on.","Küçük emeklilik maaşıyla yaşamak, onun için zordur.
 Şirket, hayatını idame ettirmesi için, ona yetecek kadar bir emekli aylığı bağladı."
-performance,"performans, dil kullanımı, edim","The audience acclaimed the actors for their performance.
+performance,"performans, gösteri","The audience acclaimed the actors for their performance.
 There were no tickets available for Friday's performance.","Seyirci, performansları için oyuncuları alkışladı.
 Cuma gösterisi için mevcut hiç bilet yoktu."
 permission,"izin, müsaade, ruhsat","Thank you for granting your permission.
 You ought to ask for your teacher's permission.","İzin verdiğiniz için teşekkür ederim.
 Öğretmeninin iznini istemelisin."
-phishing,oltalama,,
+phishing,"oltalama, kimlik avı",,
 pipeline,boru hattı,"The oil pipeline is leaking.
 Environmentalists are opposing the Keystone XL pipeline.","Petrol boru hattı sızıntı yapıyor.
 Çevreciler, Keystone XL boru hattına karşı çıkıyorlar."
-pitch,"zift, karasakız, perde","It was pitch black outside.
+pitch,"saha, sunum, ses perdesi","It was pitch black outside.
 Everybody will have to pitch in to save the environment.","Dışarısı zifiri karanlıktı.
 Çevreyi korumak için herkes katkıda bulunmak zorunda kalacak."
-platform,"platform, podyum, peron","Which is the platform for the London train?
+platform,"platform, peron","Which is the platform for the London train?
 There was only one other person on the platform.","Londra treni hangi platformdan kalkar?
 Sahanlıkta sadece bir kişi daha vardı."
-plugin,"plug-in kavramının farklı yazılışı, eklenti (bilişim)","In the future, Firefox will upgrade plugins for you.",Gelecekte Firefox sizin için eklentileri artırır.
+plugin,eklenti,"In the future, Firefox will upgrade plugins for you.",Gelecekte Firefox sizin için eklentileri artırır.
 podcast,podcast,"What's your favorite podcast?
 I like to listen to podcasts.","Favori POdcastın nedir?
 Ortam akışını dinlemeyi severim."
-policy,"poliçe, yönerge","Are you in favor of or against that policy?
+policy,"politika, poliçe","Are you in favor of or against that policy?
 A fiscal tightening policy is being enacted.","Bu politikanın lehinde mi yoksa aleyhinde misin?
 Bir mali sıkma politikası yürürlüğe giriyor."
-portfolio,"portföy, cilbent","You should diversify your portfolio.
+portfolio,portföy,"You should diversify your portfolio.
 She brought her portfolio of photographs to the interview.","Portföyünü çeşitlendirmen gerekir.
 O fotoğraf portfolyosunu röportaja getirdi."
 portal,portal,"This portal leads to another world.
 The researchers use the portal to enter into a different part of the universe.","Bu portal başka bir dünyaya açılır.
 Araştırmacılar evrenin farklı bir bölümüne girmek için kapı kullanırlar."
-position,"konum, mekân, görüş","I understand your position perfectly.
+position,"konum, pozisyon","I understand your position perfectly.
 I intend to take my position as a third party.","Senin konumunu mükemmel şekilde anlıyorum.
 Üçüncü bir taraf olarak pozisyon almaya niyetliyim."
-poverty,"fakirlik, yoksulluk","Rye was called the grain of poverty.
+poverty,yoksulluk,"Rye was called the grain of poverty.
 The whole nation is waging a war against poverty.","Çavdara yoksulluk tahılı denirdi.
 Tüm millet, yoksulluğa karşı bir savaş yürütüyor."
-pricing,"ücretlendirme, fiyatlandırma","Our pricing is very competitive.
+pricing,fiyatlandırma,"Our pricing is very competitive.
 I'd like to discuss pricing with you.","Fiyatlandırmamız çok rekabetçi.
 Seninle fiyatlandırmayı görüşmek istiyorum."
 privacy,"gizlilik, mahremiyet","You must not invade the privacy of others.
 By and large, reporters don't hesitate to intrude on one's privacy.","Diğerlerinin mahremiyetini ihlal etmemelisin.
 Genel olarak muhabirler birinin mahremiyetine izinsiz girmeye çekinmezler."
-procedure,"işlem, prosedür, yordam","What is the procedure for getting a visa?
+procedure,"prosedür, işlem","What is the procedure for getting a visa?
 You will save time if you adopt this new procedure.","Vize almak için prosedür nedir?
 Bu yeni yöntemi benimserseniz zaman kazanırsınız."
 process,"süreç, proses, işlem","The advancement of modern medicine was a long process.
 Introducing democratic ideas into that country will be a slow process.","Modern tıbbın ilerlemesi uzun bir süreçti.
 Demokratik fikirlerin o ülkeye tanıtılması yavaş bir süreç olacak."
-procurement,"satın alma, tedarik etme",He was responsible for the procurement of materials and supplies.,
-product,"ürün, mahsul, mal","The product carries a high price tag.
+procurement,"tedarik, satın alma",He was responsible for the procurement of materials and supplies.,
+product,ürün,"The product carries a high price tag.
 The exhibition was a product of his imagination.","Ürün yüksek bir fiyat etiketi taşımaktadır.
 Sergi onun hayal gücünün bir ürünüydü."
 productivity,"üretkenlik, verimlilik","A flexible work schedule increases the productivity of employees.
 We need more productivity.","Esnek bir çalışma programı, çalışanların verimliliğini artırır.
 Daha fazla üretkenliğe ihtiyacımız var."
-profit,"kazanç, fayda, kâr (ekonomi)","We shared the profit among us all.
+profit,"kâr, kazanç, fayda","We shared the profit among us all.
 At best we can only hope for a small profit.","Kazancı hepimizin arasında paylaştık.
 En iyi ihtimalle sadece küçük bir kar için umut edebiliriz."
 program,"program, izlence, yayın","It would be something I'd have to program.
@@ -569,60 +569,60 @@ Böyle haksız bir öneriyi reddetmen gerekirdi."
 prototype,"prototip, model","This is only a prototype.
 This design is too inefficient to prototype.","Bu yalnızca bir prototip.
 Bu tasarı prototip için çok yetersiz."
-proxy,"ihda, vekil, yetkili temsilci","Every peer […] may make another lord of parliament his proxy, to vote for him in his absence.",
-purchase,"alım, alış, satın almak","We will purchase a new car next week.
+proxy,vekil,"Every peer […] may make another lord of parliament his proxy, to vote for him in his absence.",
+purchase,satın almak,"We will purchase a new car next week.
 I would like to purchase your latest mail order catalogue.","Gelecek hafta yeni bir araba satın alacağız.
 Senin en son posta sipariş kataloğunu satın almak istiyorum."
-quality,"nitelik, kalite, kaliteli","I'm very impressed with your quality control.
+quality,"kalite, nitelik","I'm very impressed with your quality control.
 Air quality has deteriorated these past few years.","Senin kalite kontrolünden çok etkilendim.
 Son birkaç yıldır hava kalitesi kötüleşti."
-query,"sorgulama, sorgu, sorgulamak",Do you have any queries before I start the interview?,Röportaja başlamamdan önce herhangi bir şüpheniz var mı?
+query,"sorgu, soru",Do you have any queries before I start the interview?,Röportaja başlamamdan önce herhangi bir şüpheniz var mı?
 quota,"kontenjan, kota",Multilateral trade negotiations ran aground over import quotas.,Çok taraflı ticaret müzakereleri ithalat kotaları üzerinde şapa oturdu.
-ransomware,"fidye yazılımı, şantaj yazılımı",,
-rate,"oran, ücret, taksit","How much is the monthly rate?
+ransomware,fidye yazılımı,,
+rate,"oran, hız","How much is the monthly rate?
 We are getting on first-rate.","Aylık oran ne kadardır?
 Çok iyi geçiniyoruz."
 ratio,oran,"The merger was implemented on a 50-50 ratio.
 What's the student/teacher ratio at your school?","Birleşme %50-%50 oranla uygulandı.
 Okulundaki öğrenci / öğretmen oranı nedir?"
-recession,"resesyon, durgunluk (ekonomi)","The economy has entered a recession.
+recession,durgunluk,"The economy has entered a recession.
 This increase in unemployment is a consequence of the recession.","Ekonomi durgunluğa girdi.
 İşsizlikteki bu artış, durgunluğun bir sonucudur."
 recruitment,işe alım,,
-redundancy,"artıklık, artıkbilgi",Tom's involuntary redundancy will force him to make some lifestyle changes.,"Tom'un istem dışı işten çıkarılması, onu hayatında birtakım değişiklikler yapmaya zorlayacaktır."
-refund,"geri ödemek, geri ödenen para","Sarah demanded that she be given a refund.
+redundancy,"işten çıkarma, fazlalık",Tom's involuntary redundancy will force him to make some lifestyle changes.,"Tom'un istem dışı işten çıkarılması, onu hayatında birtakım değişiklikler yapmaya zorlayacaktır."
+refund,"para iadesi, geri ödemek, geri ödenen para","Sarah demanded that she be given a refund.
 I lost my receipt. Can I still get a refund?","Sarah paralarının geri verilmesini talep etti.
 Fişimi kaybettim. Hâlâ bir geri ödeme alabilir miyim?"
-regulation,"regülasyon, düzenleme","This regulation will take effect from next year.
+regulation,"düzenleme, yönetmelik","This regulation will take effect from next year.
 The regulation was abolished, but then it was reenacted.","Bu yönetmelik gelecek yıldan itibaren yürürlüğe girecek.
 Düzenleme kaldırıldı ama sonra yeniden yürürlüğe kondu."
-release,"serbest bırakma, tahliye etmek, bırakmak","Iran balks at release of American woman.
+release,"serbest bırakmak, yayımlamak","Iran balks at release of American woman.
 He ordered them to release the prisoners.","İran, Amerikalı kadının serbest bırakılmasını engelliyor.
 Onlara mahkumları bırakmalarını emretti."
 reliability,"güvenilirlik, güvenirlik","I can assure you of his reliability.
 In other words, reliability is impossible unless there is a natural warmth.","Onun güvenirliği konusunda sizi temin ederim.
 Diğer bir deyişle, doğal bir sıcaklık olmadığı sürece, güvenilirlik mümkün değildir."
-remote,"uzak, uzaktan kontrol, ırak","Where's the remote control for the TV?
+remote,"uzak, ücra","Where's the remote control for the TV?
 There is a TV remote control under the couch.","TV için uzaktan kumanda nerede?
 Kanepenin altında bir TV uzaktan kumandası var."
 renewal,yenileme,The urban-renewal project is now well under way.,Kentsel yenileme projesi şu anda iyi durumda.
-report,"raporlamak, bildirmek, rapor","Have you turned in your report?
+report,"rapor, bildirmek","Have you turned in your report?
 You have to report to the police at once.","Raporunu teslim ettin mi?
 Derhal polise bildirmek zorundasın."
-repository,"mabedi, depo (bilişim)",,
-reputation,"ün, şöhret, şan","That incident harmed his reputation.
+repository,"depo, arşiv",,
+reputation,"ün, itibar","That incident harmed his reputation.
 The incident left a spot on his reputation.","Kaza onun şöhretine zarar verdi.
 Kaza onun şöhretinde bir leke bıraktı."
-request,"istek, talep, rica","You should have refused his request flatly.
+request,"rica etmek, istek","You should have refused his request flatly.
 With reference to your request, I will support.","Onun ricasını açıkça reddetmeliydin.
 Ricana istinaden, destekleyeceğim."
-requirement,"gereklilik, zaruret, talep","It's a requirement for graduation.
+requirement,"gereklilik, koşul","It's a requirement for graduation.
 I am sorry, but I cannot meet your requirement.","Mezuniyet için bir şarttır.
 Üzgünüm ama isteğinizi yerine getiremem."
 research,"araştırma, tahkik, tetkik","We have not kept pace with the latest research.
 The scientist insisted on proceeding with the research.","Biz en son araştırmaya ayak uydurmadık.
 Bilimci araştırmaya devam etmekte ısrar etti."
-resolution,"azim, kararlılık, karar","The resolution to the problem was close at hand.
+resolution,"çözüm, kararlılık, çözünürlük","The resolution to the problem was close at hand.
 A watered down compromise resolution is better than none at all.","Problemin çözümü elinizin altındaydı.
 Sulandırılmış bir uzlaşma önergesi hiç yoktan daha iyidir."
 resource,kaynak,"Gas is an important natural resource.
@@ -631,79 +631,79 @@ Su hayati bir önem taşıyan doğal bir kaynaktır."
 response,"yanıt, tepki","She made no response to my question.
 There was no response to my question.","O benim soruya yanıt vermedi.
 Sorum için hiçbir yanıt yoktu."
-retail,"perakende satış, perakende (ekonomi)",,
-retention,"bir şeyi aklında tutma, bir maddeyi emme ve bünyesinde tutma, bir maddeyi vücuttan atamama","No woman's heart / So big, to hold so much; they lack retention.",
-return,"geri dönmek, kayıtmak, geri çekilmek","You should return home before it gets dark.
+retail,perakende,,
+retention,"elde tutma, alıkoyma","No woman's heart / So big, to hold so much; they lack retention.",
+return,"geri dönmek, iade etmek","You should return home before it gets dark.
 All you have to do is to wait for me to return.","Hava kararmadan önce eve dönmen gerekir.
 Tek yapman gereken geri dönmemi beklemek."
 revenue,"gelir, kâr, varidat","A budget deficit will occur because of a revenue shortfall.
 He argues that the administration must look for alternative sources of revenue.","Kârdaki düşüş hasebiyle bütçe açığı ortaya çıkacaktır.
 O, yönetimin alternatif gelir kaynaklarını araması gerektiğini savunuyor."
-review,"inceleme, teftiş, yeniden göz atma","A favorable review of your play will appear in the next issue.
+review,"gözden geçirmek, inceleme, teftiş","A favorable review of your play will appear in the next issue.
 Please forward the document to the administrative office for review.","Senin oyununla ilgili olumlu eleştiriler gelecek basımda görünecek.
 Lütfen incelemesi için belgeyi idari ofise gönderin."
 risk,"risk, riziko, riske atmak","Don't risk your health by over drinking.
 You're running a big risk in trusting him.","Aşırı içerek sağlığını riske atma.
 Ona güvenerek büyük bir riske giriyorsun."
-ROI,"Return Of Investment kavramının kısaltması, (yatırımın geri dönüşü)",,
+ROI,yatırım getirisi,,
 router,yönlendirici,"Can you reboot the router?
 Have you tried restarting your router?","Yönlendiriciyi yeniden başlatabilir misin?
 Yönlendiricini yeniden başlatmayı denedin mi?"
-salary,"aylık, maaş, ücret","The salary is fixed according to age and experience.
+salary,maaş,"The salary is fixed according to age and experience.
 The salary of a teacher is lower than that of a lawyer.","Maaş yaş ve deneyime göre tespit edilir.
 Bir öğretmenin aylığı bir avukatınkinden daha düşüktür."
-sales,açık ciro,"I talked with our sales people.
+sales,"satış, satışlar","I talked with our sales people.
 Our company has annual sales of a thousand million yen.","Bizim satış elemanlarıyla konuştum.
 Firmamızın yıllık satışları bin milyon yen'tir."
 scalability,ölçeklenebilirlik,,
 schedule,"program, tarife, bağdarlama","The opening ceremony took place on schedule.
 We should have taken the schedule into consideration.","Açılış töreni belirtilen zamanında gerçekleşti.
 Programı dikkate almalıydık."
-schema,"şema, bütüncül düzen, deyimce",The database schema defines how the tables are organized.,
+schema,şema,The database schema defines how the tables are organized.,
 scope,kapsam,"This is beyond the scope of my imagination.
 The problem is beyond the scope of my understanding.","Bu benim hayal gücümü aşar.
 Sorun, anlayışımın kapsamı dışındadır."
-script,"hat, senaryo, betik","I can't read Arabic script.
+script,"senaryo, yazı, betik","I can't read Arabic script.
 The Arabic script was replaced by the Roman alphabet.","Arapça yazı okuyamam
 Arap alfabesi, Roman alfabesiyle değiştirildi."
-search,"arama, aramak","We all went in search of gold.
+search,aramak,"We all went in search of gold.
 Many men went west in search of gold.","Hepimiz altın aramaya gittik.
 Birçok adam altın aramak üzere batıya gitti."
-security,"güvenlilik, güvenlik güçleri, emniyet","Please get me hotel security.
+security,güvenlik,"Please get me hotel security.
 Germany adopted a social security system in the 1880's.","Lütfen beni otel güvenliğine götürün.
 Almanya, 1880'lerde sosyal güvenlik sistemini benimsedi."
-segment,"bölüt, parça","Divide this line segment into twenty equal parts.
+segment,"bölüm, parça","Divide this line segment into twenty equal parts.
 Many firms are competing for the wealthier segment of the market.","Bu doğru parçasını 20 eşit parçaya bölün.
 Pazarın daha zengin sektörü için çok sayıda firma yarışıyor."
 semiconductor,yarı iletken,"Holonyms: chip, microchip, integrated circuit",
-server,"hizmetçi, sunucu, server","Is something going on with your server?
+server,"sunucu, garson","Is something going on with your server?
 I can't check my mail. The server is down.","Sunucunuzla ilgili bir şey mi oluyor?
 Postamı kontrol edemiyorum. Sunucu bozuk."
-service,"askerlik, hizmet, servis","The bus service is not good between nine and ten.
+service,"hizmet, servis","The bus service is not good between nine and ten.
 We are always aiming at improving the quality of service.","Otobüs servisi dokuz ve on arasında iyi değil.
 Biz her zaman servis kalitesini iyileştirmeyi amaçlıyoruz."
-session,"celse, seans, oturum","The committee had a long session.
+session,oturum,"The committee had a long session.
 The session will be prolonged again.","Komite uzun bir oturum yaptı.
 Oturum tekrar sürdürülecek."
-shareholder,"aksiyoner, hissedar","If I were a shareholder, I'd be upset.
+shareholder,hissedar,"If I were a shareholder, I'd be upset.
 Are you a shareholder?","Ben bir hissedar olsam üzülürdüm.
 Hissedar mısınız?"
-shipment,"parti, taşınma, sevkiyat (denizcilik)","Has the shipment arrived yet?
+shipment,"sevkiyat, gönderi","Has the shipment arrived yet?
 In case the shipment is delayed, we have special delay insurance.","Sevkiyat geldi mi?
 Nakliyatın gecikme ihtimaline karşı özel gecikme sigortamız var."
 shortcut,"kestirme, kestirme yol, kısa yol","It's a shortcut to the school.
 There is no shortcut to success.","Bu, okula bir kısa yoldur.
 Başarmak için kestirme yoktur."
-signature,"imza, signatür","May I have a signature?
+signature,imza,"May I have a signature?
 This letter bears no signature.","Ben bir imza alabilir miyim?
 Bu mektubun imzası yok."
-simulation,"simülasyon, benzeşim, benzeşim alıştırması","This is only a simulation.
+simulation,simülasyon,"This is only a simulation.
 The show is only a simulation of reality.","Bu sadece bir simülasyon.
 Gösteri gerçeğin sadece bir simülasyonudur."
 software,yazılım,"You really shouldn't use pirated software.
 Apparently my anti-virus software is not up to snuff.","Gerçekten korsan yazılım kullanmamalısın.
 Görünüşe göre benim anti-virüs yazılımım yetersiz."
-solution,"çözelti, solüsyon, eriyik","If there's no solution, then there's no problem.
+solution,"çözüm, çözelti","If there's no solution, then there's no problem.
 His explanation that a solution would take time didn't satisfy anyone.","Bir çözüm yoksa, öyleyse hiçbir sorun yok.
 Çözümün zaman alacağı konusundaki açıklaması kimseyi tatmin etmedi."
 source,"kaynak, memba, göze","Pleasure is the source of pain.
@@ -712,30 +712,30 @@ En büyük ilham kaynağınız nedir?"
 spam,"spam, yığın mesaj, spamlamak","I keep getting spam email.
 My Twitter account is suspended because of spamming.","İstenmeyen e-postaları almaya devam ediyorum.
 Twitter hesabım spamden dolayı askıya alındı."
-specification,"şartname, spesifikasyon",Specifications and price are subject to change.,Teknik özellikler ve fiyat değişebilir.
+specification,"teknik özellik, şartname",Specifications and price are subject to change.,Teknik özellikler ve fiyat değişebilir.
 spreadsheet,"elektronik tablo, hesap tablosu",,
-sprint,kısa mesafe koşusu,,
+sprint,"depar, kısa mesafe koşusu",,
 stack,"yığın, istif","I see a smoke stack over the horizon.
 There was a stack of newspapers in the corner of the room.","Ufuk üzerinde bir duman yığını görüyorum.
 Odanın köşesinde bir gazete yığını vardı."
-stakeholder,menfaat sahibi,,
-standard,"standart, ölçünlü, ölçün","JST stands for Japan Standard Time.
+stakeholder,paydaş,,
+standard,"standart, ölçüt","JST stands for Japan Standard Time.
 You have to learn standard English.","JST Japonya Standart Zamanı anlamına gelir.
 Standart İngilizce öğrenmelisin."
-startup,atma,,
-statement,"açıklama, bildirge, demeç","Did you accept his statement as true?
+startup,yeni girişim,,
+statement,"ifade, açıklama","Did you accept his statement as true?
 I would like to retract my previous statement.","Onun söylediklerini doğru mu kabul ettin?
 Önceki ifademi geri almak istiyorum."
-stock,"soy, zahire, kundak","The stock market is in a prolonged slump.
+stock,"stok, hisse senedi","The stock market is in a prolonged slump.
 The stock market was surprisingly quiet today.","Menkul kıymetler borsası sürüp giden bir ekonomik kriz içindedir.
 Borsa bugün şaşırtıcı biçimde sakindi."
 storage,"depolama, hafıza","They said storage costs were too high.
 Don't forget to take my things out of storage!","Depolama maliyetlerinin çok yüksek olduğunu söylediler.
 Eşyalarımı depodan çıkarmayı unutma."
-strategy,"strateji, sevkülceyş, izlem","Hope is not a strategy.
+strategy,strateji,"Hope is not a strategy.
 The revolutionary council met to plan strategy.","Ummak bir strateji değildir.
 Devrim konseyi strateji planlamak için toplandı."
-stream,"çay, dere, akarsu","A small stream ran down among the rocks.
+stream,"dere, akış","A small stream ran down among the rocks.
 As he crossed the bridge, he looked down at the stream.","Küçük bir dere kayaların arasından akıyor.
 O, köprüyü geçerken, derede aşağı baktı."
 subscription,abonelik,"I have a subscription to Time.
@@ -747,33 +747,33 @@ Many people in England would like to see the public subsidy of the monarchy abol
 supplier,tedarikçi,"We have a supplier in Algeria.
 I'm thinking about changing my supplier.","Cezayir'de bir tedarikçimiz var.
 Tedarikçi firmamı değiştirmeyi düşünüyorum."
-supply,"arz, teklif, zahire","Supply is relative to demand.
+supply,"sağlamak, arz","Supply is relative to demand.
 Supply will soon overtake demand.","Arz talebe göredir.
 Arz yakında talebi geçecek."
-support,"destek olmak, desteklemek, tutmak","At your age you ought to support yourself.
+support,"desteklemek, destek","At your age you ought to support yourself.
 You are now old enough to support yourself.","Senin yaşında kendini geçindirmelisin.
 Sen şimdi kendini geçindirecek kadar yaşlısın."
-surplus,"artık, gereğinden fazla üretilen şey, fazla","We have a surplus of food.
+surplus,"fazlalık, artık, gereğinden fazla üretilen şey","We have a surplus of food.
 That country has a trade surplus. It exports more than it imports.","Bizim yiyecek fazlalığımız var.
 O ülkenin ticaret fazlası var. O, ithalatından çok ihracat yapıyor."
 survey,"anket, inceleme, tetkik","This survey is too long to finish quickly.
 A recent survey shows that the number of smokers is decreasing.","Bu araştırma hızlı bir şekilde bitiremeyecek kadar çok uzun.
 Son zamanlarda yapılan bir araştırma sigara içenlerin sayısının azaldığını göstermektedir."
-sustainability,"sürdürebilirlik, sürdürülebilirlik",Bicycles are tools for urban sustainability.,Bisikletler kentsel sürdürülebilirlik için araçlardır.
+sustainability,sürdürülebilirlik,Bicycles are tools for urban sustainability.,Bisikletler kentsel sürdürülebilirlik için araçlardır.
 sync,"eşitlemek, senkronize etmek",,
-syntax,"sözdizimi, sentaks","I don't know German syntax very well.
+syntax,söz dizimi,"I don't know German syntax very well.
 Often a change in syntax makes it easier to understand a sentence.","Ben Almancanın sözdizimini çok iyi bilmiyorum.
 Genellikle sözdizimindeki bir değişiklik cümleyi anlamayı kolaylaştırır."
-system,"usul, sistem, düzen","The educational system is in transition.
+system,sistem,"The educational system is in transition.
 Communism is the system practiced in the Soviet Union.","Eğitim sistemi geçiş aşamasında.
 Komünizm, Sovyet Sosyalist Cumhuriyetler Birliği'nde uygulanmış sistemdir."
 tablet,"levha, tablet","Dissolve the tablet in a glass of water.
 The concentration of ascorbic acid in the tablet is very low.","Tableti bir bardak su içinde erit.
 Tablet içinde, askorbik asid konsantrasyonu çok düşüktür."
-talent,"yetenek, kabiliyet, marifet","We cannot help admiring his talent.
+talent,yetenek,"We cannot help admiring his talent.
 In Kabuki not only talent but also heredity counts.","Bizim onun yeteneğine hayran olmamamız elimizde değil.
 Kabuki'de sadece yetenek değil fakat aynı zamanda kalıtım da önemlidir."
-tariff,"tarife, gümrük vergisi, tarife cetveli","We hope to lower the tariff.
+tariff,gümrük vergisi,"We hope to lower the tariff.
 Unfair tariffs are imposed on foreign products.","Biz tarifeyi düşürmeyi umuyoruz.
 Yabancı ürünlere haksız tarifeler uygulanmaktadır."
 task,"görev, vazife, ödev","He is equal to the task.
@@ -782,80 +782,80 @@ Zor bir görevle meşgulüz."
 tax,"vergi, salma","Your contribution to the school is tax-deductible.
 In general, people were against the consumption tax.","Okula katkıların vergiden düşürülebilir.
 Genellikle insanlar tüketim vergisine karşıdırlar."
-team,"koşum, takım, ekip","Your team is stronger than ours.
+team,"takım, ekip","Your team is stronger than ours.
 I'm glad that your team won the game.","Senin takım bizimkinden daha güçlü.
 Takımınızın maçı kazandığına memnun oldum."
 template,"şablon, kalıp","Classically, the functional product of coding genes is a protein whose synthesis is directed by an mRNA-template.",
-tenant,"sahip, kiracı, sakin","A bad landlord makes his tenant a homeowner.
+tenant,kiracı,"A bad landlord makes his tenant a homeowner.
 It will be easy to find a tenant for this house.","Kötü ev sahibi kiracısını ev sahibi yaparmış.
 Bu ev için bir kiracı bulmak kolay olur."
 terminal,"uçbirim, terminal, son durak","Where is the bus terminal?
 Please stay seated until we reach the terminal.","Otobüs terminali nerede?
 Lütfen terminale ulaşana dek ayağa kalkma."
-testing,"test etme, test, test bilimi","I'm testing my new camera.
+testing,test etme,"I'm testing my new camera.
 The letters STEP stand for the Society for Testing English Proficiency.","Benim yeni kameramı test ediyorum.
 STEP harfleri Society for Testing English Proficiency anlamına gelir."
-thread,"iplik, iple almak","My grandma bent over to pick up a needle and thread.
+thread,"iplik, konu dizisi","My grandma bent over to pick up a needle and thread.
 My grandma stooped down and picked up a needle and thread.","Babaannem bir iğne ve iplik almak için eğildi.
 Babaannem eğildi ve bir iğne ve iplik aldı."
 threshold,eşik,"Vampires cannot cross the threshold of a house without having been invited.
 Tom has a high threshold for pain.","Vampirler davet edilmedikçe bir evin eşiğini geçemezler.
 Tom, ağrı için yüksek bir eşiğe sahiptir."
-ticket,"bilet, hizmet bileti","Do you have a return ticket to Japan?
+ticket,bilet,"Do you have a return ticket to Japan?
 I told them to send me another ticket.","Japonya'ya geri dönüş biletin var mı?
 Onlara bana bir bilet daha göndermelerini söyledim."
-timeout,"süre sınırlaması, süre aşımı",My connection was so slow that I kept receiving timeouts when trying to view Web pages.,
-token,"jeton, dizgecik, örnekçe","May I present this to you in token of my appreciation?
+timeout,"zaman aşımı, mola",My connection was so slow that I kept receiving timeouts when trying to view Web pages.,
+token,"jeton, simge","May I present this to you in token of my appreciation?
 Here is a present for you in token of our appreciation.","Minnettarlığımın bir ifadesi olarak bunu size sunabilir miyim?
 Takdirimizin bir belirtisi olarak işte senin için bir hediye."
 tool,"alet, araç, alet ile işlemek","We need a tool to open it with.
 You'll need a special tool to do it.","Onu açmak için bir alete ihtiyacımız var.
 Onu yapmak için özel bir alete ihtiyacın olacak."
-trade,"alım satım, ticaret, tecim","The country's foreign trade depends entirely on this port.
+trade,ticaret,"The country's foreign trade depends entirely on this port.
 The country is trying hard to make up for her trade deficit.","Ülkenin dış ticareti tamamen bu limana bağlıdır.
 Ülke, dış ticaret açığını telafi etmek için çok çabalıyor."
-trademark,"tescilli marka, alametifarika","I think that is his trademark.
+trademark,tescilli marka,"I think that is his trademark.
 The trademark is very well known.","Bunun onun ticari markası olduğunu düşünüyorum.
 Ticari marka çok iyi bilinir."
-traffic,"trafik, seyrüsefer","The bridge is open to traffic.
+traffic,trafik,"The bridge is open to traffic.
 There was an enormous traffic jam in downtown Kyoto.","Köprü trafiğe açık.
 Şehir merkezi Kyoto'da büyük bir trafik sıkışıklığı vardı."
 transaction,işlem,"Do you wish to make any other transaction?
 The businessman didn't dare withdraw from the transaction.","Başka bir işlem yapmak ister misiniz?
 İş adamı işlemden çekilmeye cesaret etmedi."
-transcript,ceza,,
-transfer,"transfer etmek, aktarmak, yollamak","We will make the payment by bank transfer.
+transcript,"not dökümü, yazıya dökülmüş metin",,
+transfer,"aktarmak, transfer","We will make the payment by bank transfer.
 The company rejected his request for a transfer.","Biz ödemeyi banka transferiyle yapacağız.
 Şirket onun transfer talebini reddetti."
-trend,"gidişat, akım, tandans","There's a trend these days towards small families.
+trend,"eğilim, gidişat, akım","There's a trend these days towards small families.
 This has been the trend for the past twenty years.","Bu günlerde küçük ailelere doğru bir yönelim var.
 Bu son yirmi yıldır eğilimdi."
-trial,"deney, duruşma, muhakeme","That man is going on trial next week.
+trial,"duruşma, deneme","That man is going on trial next week.
 That man is on trial for the murder of a little girl.","O adam gelecek hafta duruşmaya gidiyor.
 O adam küçük bir kızın öldürülmesinden dolayı yargılanıyor."
-turnover,"açık ciro, ciro (ekonomi)","I'd like a turnover, please.
+turnover,ciro,"I'd like a turnover, please.
 The call center has a high turnover.","Bir ciro istiyorum, lütfen.
 Çağrı merkezinin yüksek bir cirosu var."
-UI,"User Interface kavramının kısaltması, (KA), Unemployment Insurance kavramının kısaltması",,
-UX,"User Experience kavramının kısaltması, Unix kavramının kısaltması, (bir işletim sistemi)",,
-upgrade,"yükseltme, iyileştirmek, düzeltmek","We will have to upgrade our servers.
+UI,kullanıcı arayüzü,,
+UX,kullanıcı deneyimi,,
+upgrade,"yükseltmek, yükseltme","We will have to upgrade our servers.
 In the future, Firefox will upgrade plugins for you.","Biz sunucularımızı yükseltmek zorunda kalacağız.
 Gelecekte Firefox sizin için eklentileri artırır."
-upload,"yükleme, yüklemek (bilişim)",,
-usage,"kullanım, kullanılış, yapı","This car must have had tough usage.
+upload,"yüklemek, yükleme",,
+usage,kullanım,"This car must have had tough usage.
 This is a book on modern English usage.","Bu arabanın zor kullanımı olmalı.
 Bu, modern İngilizce kullanımına ilişkin bir kitap."
-user,"kullanıcı, tüketici, sömürücü","In Soviet Russia, the computer uses the user!
+user,kullanıcı,"In Soviet Russia, the computer uses the user!
 I wonder if there exists a level that's lower than ""user""?","Sovyet Rusya'da, bilgisayar kullanıcıyı kullanır!
 Tüketiciden daha düşük olan bir seviyenin var olup olmadığını merak ediyorum."
-utility,"yarar, fayda, avantaj","Their furniture was chosen for utility rather than style.
+utility,"fayda, kamu hizmeti","Their furniture was chosen for utility rather than style.
 You have to pay for utilities.","Onların mobilyaları, tarz yerine yarar için seçildi.
 Kamu hizmetleri için ödeme yapmak zorundasın."
-valuation,tahmin,,
+valuation,"değerleme, değer biçme",,
 variable,"değişken, kanıt","Variable names in C are case sensitive.
 The Spanish word for ""and"" is variable.","C'deki değişken isimler büyük küçük harfe duyarlıdır.
 ""Ve"" için olan İspanyolca kelime değişkendir."
-vendor,"satıcı, verici, bayi","I bought that from a street vendor.
+vendor,satıcı,"I bought that from a street vendor.
 There were cotton candy vendors in the shrine.","Ben onu bir sokak satıcısından satın aldım.
 Türbede pamuk şekeri satıcıları vardı."
 venture,"girişim, teşebbüs","Who will provide capital for the venture?
@@ -864,29 +864,29 @@ Eğer geri gelmezsem, girişim muhtemelen başarısız olur."
 version,"versiyon, sürüm","I prefer the updated version of his cookbook.
 I'm very impatient to see the new version of Tatoeba.","Onun yemek kitabının güncelleştirilmiş sürümünü tercih ederim.
 Tatoeba'nın yeni sürümünü görmek için çok sabırsızlanıyorum."
-video,"video, görüntü, videokaset","I watched a movie on video.
+video,video,"I watched a movie on video.
 Let's play some video games to kill time.","Videoda bir film izledim.
 Zaman öldürmek için bazı video oyunları oynayalım."
-virtual,"sanal, neredeyse","Tatoeba Project is our virtual home.
+virtual,sanal,"Tatoeba Project is our virtual home.
 Virtual memory is a memory management technique developed for multitasking kernels.","Tatoeba Projesi bizim sanal evimizdir.
 Sanal bellek çoklu görev çekirdekleri için geliştirilmiş bir bellek yönetim tekniğidir."
-virus,"virüs, bilgisayar virüsü","That looks like the work of a virus.
+virus,virüs,"That looks like the work of a virus.
 Apparently my anti-virus software is not up to snuff.","O bir virüsün işi gibi görünüyor.
 Görünüşe göre benim anti-virüs yazılımım yetersiz."
-volatility,uçucu,,
-wallet,"cüzdan, portföy","I have lost my wallet.
+volatility,"oynaklık, değişkenlik",,
+wallet,cüzdan,"I have lost my wallet.
 I had my wallet stolen on my way to the office.","Cüzdanımı kaybettim.
 Ofise giderken cüzdanımı çaldırdım."
-warehouse,"antrepo, depo, ambar","The warehouse was empty except for a piece of furniture.
+warehouse,"depo, ambar","The warehouse was empty except for a piece of furniture.
 Who was it that forgot to lock the door of the warehouse?","Depo, bir mobilya parçası dışında boştu.
 Deponun kapısını kilitlemeyi unutan kimdi?"
-warranty,"güvence, garanti","What is the warranty period?
+warranty,garanti,"What is the warranty period?
 The warranty doesn't cover normal wear and tear.","Garanti süresi nedir?
 Normal aşınma ve yıpranma garanti kapsamında değildir."
-web,"Web, ağ, örümcek ağı","Have you ever seen a spider spinning its web?
+web,"ağ, internet","Have you ever seen a spider spinning its web?
 The popularity of a web site depends on its content.","Hiç ağını ören bir örümcek gördün mü?
 Bir web sitenin gördüğü ilgi onun içeriğine bağlıdır."
-website,"Web sitesi, sanal yöre","Do you have a website?
+website,web sitesi,"Do you have a website?
 I really like the concept of this website.","Bir Web siteniz var mı?
 Bu web sitesinin konseptini gerçekten seviyorum."
 workflow,iş akışı,This is a normal workflow.,Bu normal bir iş akışıdır.

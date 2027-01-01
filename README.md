@@ -58,8 +58,3 @@ python3 tools/gen_i18n.py --check
 ./gradlew :core:jvmTest :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :desktop:test
 ./gradlew :desktop:run --args="--smoke-test"
 ```
-
-Tek dosyalık mimari inceleme paketi üretmek için:
-```bash
-python3 scripts/export_review_bundle.py --out docs/snapword_review_bundle.md
-```

@@ -9,14 +9,15 @@ import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.ByteArrayOutputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -30,6 +31,7 @@ data class BrowserSaveResult(
 /**
  * Chrome / Edge / Brave eklentisi için yalnızca `127.0.0.1` loopback arayüzünü dinleyen
  * yerel köprü sunucusu. Hiçbir dış ağ çağrısı yapmaz ve hassas metinleri reddeder.
+ * Yalnızca kimliği [ALLOWED_ORIGINS] içinde olan eklentiden gelen isteği kabul eder; web siteleri ve diğer eklentiler 403 alır.
  */
 class DesktopBrowserBridge(
     private val port: Int = DEFAULT_PORT,
@@ -50,10 +52,12 @@ class DesktopBrowserBridge(
     fun start() {
         synchronized(lock) {
             if (server != null) return
+            // Yarım bırakılan istek iş parçacığını tutmasın (sunucu ilk kurulmadan okunur)
+            if (System.getProperty("sun.net.httpserver.maxReqTime") == null) System.setProperty("sun.net.httpserver.maxReqTime", "10")
             val loopback = InetAddress.getByName("127.0.0.1")
             val created = HttpServer.create(InetSocketAddress(loopback, port), 0)
             val threadSeq = AtomicInteger(1)
-            created.executor = Executors.newCachedThreadPool { r ->
+            created.executor = Executors.newFixedThreadPool(WORKERS) { r ->
                 Thread(r, "boltfolio-bridge-${threadSeq.getAndIncrement()}").apply { isDaemon = true }
             }
             created.createContext("/health") { ex -> handleHealth(ex) }
@@ -71,6 +75,7 @@ class DesktopBrowserBridge(
             s
         } ?: return
         runCatching { current.stop(0) }
+        (current.executor as? ExecutorService)?.shutdown()
     }
 
     private fun handleHealth(ex: HttpExchange) {
@@ -206,7 +211,14 @@ class DesktopBrowserBridge(
 
     private fun handlePreflight(ex: HttpExchange): Boolean {
         val origin = ex.requestHeaders.getFirst("Origin")?.trim().orEmpty()
-        if (origin.isNotEmpty() && !isAllowedExtensionOrigin(origin)) {
+        // DNS rebinding: site kendi alan adını 127.0.0.1'e çevirse bile Host başlığı onu ele verir
+        val host = ex.requestHeaders.getFirst("Host")?.trim().orEmpty()
+        if (host != "127.0.0.1:${ex.localAddress.port}") {
+            sendJson(ex, 403, buildJsonObject { put("error", "forbidden_host") })
+            return true
+        }
+        val needsOrigin = !ex.requestMethod.equals("GET", ignoreCase = true)
+        if ((origin.isNotEmpty() || needsOrigin) && !isAllowedExtensionOrigin(origin)) {
             sendJson(ex, 403, buildJsonObject { put("error", "forbidden_origin") })
             return true
         }
@@ -220,7 +232,7 @@ class DesktopBrowserBridge(
     }
 
     private fun isAllowedExtensionOrigin(origin: String): Boolean =
-        origin.startsWith("chrome-extension://") || origin.startsWith("moz-extension://")
+        origin in ALLOWED_ORIGINS
 
     private fun applyCorsHeaders(ex: HttpExchange, origin: String) {
         if (isAllowedExtensionOrigin(origin)) {
@@ -256,7 +268,7 @@ class DesktopBrowserBridge(
     }
 
     private fun JsonObject.stringField(key: String): String =
-        this[key]?.jsonPrimitive?.contentOrNull.orEmpty()
+        (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
 
     private fun sendJson(ex: HttpExchange, status: Int, payload: JsonObject) {
         val data = payload.toString().toByteArray(Charsets.UTF_8)
@@ -268,6 +280,10 @@ class DesktopBrowserBridge(
 
     companion object {
         const val DEFAULT_PORT = 47831
+        private const val WORKERS = 4
+
+        /** chrome-extension/manifest.json içindeki `key` alanından gelen sabit kimlik. Mağazaya çıkınca mağaza kimliği de eklenir. */
+        val ALLOWED_ORIGINS: Set<String> = setOf("chrome-extension://gnfcilokgcpgjoomjifmiohbdpddjpgj")
         const val BRIDGE_VERSION = "1.4.1"
         private const val MAX_BODY_BYTES = 8 * 1024
         private const val MAX_QUERY_LEN = 80

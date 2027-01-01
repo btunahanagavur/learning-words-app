@@ -12,6 +12,10 @@ on:
         description: 'Windows EXE paketle ve yayınla'
         type: boolean
         default: false
+      surum:
+        description: 'Yayınlanacak sürüm, ör. 1.6.0 (son sürümden büyük olmalı)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -86,14 +90,15 @@ jobs:
 
       - name: Resolve Release Version
         shell: pwsh
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.surum }}
         run: |
-          if ("${{ github.ref_type }}" -eq "tag") {
-            $tag = "${{ github.ref_name }}"
-            $ver = $tag -replace '^pc-v', ''
-          } else {
-            $ver = "1.0.${{ github.run_number }}"
-            $tag = "pc-v$ver"
-          }
+          # Elle başlatmada eskiden 1.0.<no> üretiliyordu; kurulu 1.5.x sürümünden küçük kaldığı için güncelleme kurulmuyordu
+          $ver = if ($env:REF_TYPE -eq "tag") { $env:REF_NAME -replace '^pc-v', '' } else { "$env:INPUT_VERSION".Trim() }
+          if ($ver -notmatch '^\d+\.\d+\.\d+$') { throw "Geçerli bir sürüm gir, ör. 1.6.0 (gelen: '$ver')" }
+          $tag = "pc-v$ver"
           "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "RELEASE_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 

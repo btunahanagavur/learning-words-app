@@ -24,6 +24,7 @@ BAD_WORDS = {
     "at", "by", "for", "with", "as", "it", "he", "she", "we", "they", "you",
     "me", "him", "her", "us", "them", "my", "your", "his", "our", "their",
     "this", "that", "these", "those", "and", "or", "but", "if", "so", "not",
+    "george", "michael", "gonna", "don", "questions",
     "no", "yes", "up", "out", "off", "ok", "okay", "oh", "ah", "um", "uh",
 }
 
@@ -139,6 +140,22 @@ def fill_to_target(
             seen.add(wl)
             out.append(wl)
     return out
+
+
+def polish_csv(path: Path, entries: dict[str, tuple[str, str, str, str]], fixes: dict[str, str]) -> int:
+    """Elle yazılan anlamları uygular ve örneği olmayan kelimeye sözlükteki örneği ekler."""
+    rows = read_existing_csv(path)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["word", "turkish", "example", "exampleMeaning"], lineterminator="\n")
+        writer.writeheader()
+        for r in rows:
+            key = r["word"].strip().lower()
+            _, _, ex_en, ex_tr = entries.get(key, ("", "", "", ""))
+            example, meaning = (r.get("example") or "").strip(), (r.get("exampleMeaning") or "").strip()
+            if not example and ex_en and ex_tr:
+                example, meaning = ex_en, ex_tr
+            writer.writerow({"word": r["word"], "turkish": fixes.get(key, r["turkish"]), "example": example, "exampleMeaning": meaning})
+    return len(rows)
 
 
 def read_existing_csv(path: Path) -> list[dict[str, str]]:
@@ -564,6 +581,9 @@ def main() -> int:
     for fname, words in new_packs:
         n = write_pack(PACKS_DIR / fname, words, entries)
         print(f"[gen_packs] {fname}: {n} words")
+    fixes = {r["word"].strip().lower(): r["turkish"].strip() for r in read_existing_csv(ROOT / "tools/dictionary/boltfolio_duzeltmeler.csv")}
+    for path in sorted(PACKS_DIR.glob("*.csv")):
+        polish_csv(path, entries, fixes)
     return 0
 
 

@@ -67,7 +67,7 @@ class WordStatusTest {
         assertEquals(1, goodManual.interval)
         assertFalse(goodManual.learned)
 
-        // 2. Aralığı 40 gün olan çalışılmış kelime -> 7 gün -> bir GOOD sonrası 18 gün
+        // 2. Aralığı 40 gün olan çalışılmış kelime -> 7 gün -> bir GOOD sonrası 19 gün
         val interval40 = WordEntry(
             id = 2,
             word = "anchor",
@@ -83,10 +83,10 @@ class WordStatusTest {
         assertEquals(7, rq40.srsInterval)
         assertEquals(3, rq40.srsReps)
         val good40 = Srs.schedule(rq40, Srs.Grade.GOOD, now)
-        assertEquals(17, good40.interval)
+        assertEquals(19, good40.interval)
         assertFalse(good40.learned)
 
-        // 3. Aralığı 6 gün olan çalışılmış kelime -> 3 gün -> bir GOOD sonrası FSRS 8 gün
+        // 3. Aralığı 6 gün olan çalışılmış kelime -> 3 gün -> bir GOOD sonrası FSRS 9 gün
         val interval6 = WordEntry(
             id = 3,
             word = "subtle",
@@ -102,7 +102,7 @@ class WordStatusTest {
         assertEquals(3, rq6.srsInterval)
         assertEquals(1, rq6.srsReps)
         val good6 = Srs.schedule(rq6, Srs.Grade.GOOD, now)
-        assertEquals(8, good6.interval)
+        assertEquals(9, good6.interval)
         assertFalse(good6.learned)
 
         // İki kez "Sıraya al" ilerlemeyi ikinci kez azaltmaz

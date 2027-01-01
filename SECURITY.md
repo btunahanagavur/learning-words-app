@@ -1,9 +1,7 @@
-# Güvenlik Politikası — VocaBolt
+# Güvenlik Politikası — Boltfolio
 
 ## Güvenlik Bildirimi
-Bir güvenlik açığı, gizli anahtar sızıntısı veya veri koruma sorunu fark edersen lütfen herkese açık issue açmak yerine şu adrese bildir:
-
-- **E-posta:** `security@vocabolt.app` *(yayından önce aktif ve izlenen gerçek adresle doğrulanmalıdır)*
+Bir güvenlik açığı, gizli anahtar sızıntısı veya veri koruma sorunu fark edersen lütfen herkese açık issue açma. Bu depoda **Security → Report a vulnerability** ile özel olarak bildir.
 
 ## Veri veya Anahtar Sızıntısı Müdahale Planı
 1. **Durdur ve anahtarı yenile:** Yapay zekâ aracısını (`DISABLE_PROXY=true`) hemen kapat; sızan `GEMINI_KEY` veya diğer anahtarları iptal edip yenile.

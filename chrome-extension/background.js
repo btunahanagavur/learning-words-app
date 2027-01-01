@@ -1,7 +1,8 @@
 import { find } from "./lookup.js";
 
 const BRIDGE_BASE = "http://127.0.0.1:47831";
-const TIMEOUT_MS = 200;
+const TIMEOUT_MS = 250;
+const SAVE_TIMEOUT_MS = 2000;
 const ONLINE_TIMEOUT_MS = 4000;
 let bridgeDownUntil = 0;
 
@@ -177,6 +178,31 @@ function savePendingWord(item) {
   });
 }
 
+function bridgePost(path, body, timeoutMs) {
+  return fetchWithTimeout(`${BRIDGE_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }, timeoutMs);
+}
+
+// Uygulama kapalıyken eklentiye kaydedilenler, uygulama açılınca deftere aktarılır
+let flushing = null;
+function flushPending() {
+  flushing ??= (async () => {
+    const { pendingWords = [] } = await chrome.storage.local.get("pendingWords");
+    for (const item of pendingWords) {
+      const res = await bridgePost("/save", { word: item.word, turkish: item.meaning || "", context: "" }, SAVE_TIMEOUT_MS);
+      if (!res.ok) continue;
+      await mutatePendingWords((list) => ({
+        nextList: list.filter((w) => w.word !== item.word || w.savedAt !== item.savedAt),
+        result: true
+      }));
+    }
+  })().catch(() => {}).finally(() => { flushing = null; });
+  return flushing;
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || !msg) return false;
   (async () => {
@@ -186,6 +212,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!res.ok) return sendResponse({ ok: false });
         bridgeDownUntil = 0;
         const json = await res.json();
+        flushPending();
         return sendResponse({ ok: Boolean(json.ok), app: json.app || "Boltfolio", version: json.version || "" });
       }
 
@@ -194,34 +221,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!word || isSensitiveText(word)) {
           return sendResponse({ ok: false, error: "sensitive" });
         }
-        const dictTask = dictionary();
-        dictTask.catch(() => {});
-        let bridgeOnline = false;
-        if (Date.now() >= bridgeDownUntil) {
-          try {
-            const res = await fetchWithTimeout(`${BRIDGE_BASE}/lookup`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ word })
-            });
-            if (res.ok) {
-              bridgeOnline = true;
-              bridgeDownUntil = 0;
-              const json = await res.json();
-              if (json && json.found) {
-                return sendResponse({ ok: true, bridgeOnline: true, offlineDict: false, data: json });
-              }
-            }
-          } catch (_offlineErr) {
-            bridgeDownUntil = Date.now() + 30_000;
-          }
-        }
-        const hit = find(await dictTask, word.slice(0, 200));
+        // Önce dahili sözlük: en hızlısı ve hiçbir yere istek göndermez
+        const hit = find(await dictionary(), word.slice(0, 200));
         if (hit) {
           return sendResponse({
             ok: true,
-            bridgeOnline,
-            offlineDict: true,
             data: {
               found: true,
               word: hit.word,
@@ -234,15 +238,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             }
           });
         }
-        const prefs = await chrome.storage.local.get({ boltfolio_online_fallback: true });
-        if (prefs.boltfolio_online_fallback !== false) {
-          const online = await lookupOnlineFallback(word.slice(0, 120));
-          if (online.found) {
-            return sendResponse({ ok: true, bridgeOnline, offlineDict: false, data: online });
+        // Türkçe kelimeyi yalnızca bilgisayardaki uygulama çevirebilir
+        if (Date.now() >= bridgeDownUntil) {
+          try {
+            const res = await bridgePost("/lookup", { word }, TIMEOUT_MS);
+            const json = res.ok ? await res.json() : null;
+            if (json?.found) return sendResponse({ ok: true, data: json });
+          } catch (_offlineErr) {
+            bridgeDownUntil = Date.now() + 30_000;
           }
-          return sendResponse({ ok: true, bridgeOnline, offlineDict: true, data: { found: false, onlineAttempted: true } });
         }
-        return sendResponse({ ok: true, bridgeOnline, offlineDict: true, data: { found: false, onlineDisabled: true } });
+        // İnternete yalnızca kullanıcı düğmeye basınca veya ayarı kendisi açtıysa çıkılır
+        const prefs = await chrome.storage.local.get({ boltfolio_online_fallback: false });
+        if (msg.online === true || prefs.boltfolio_online_fallback === true) {
+          const online = await lookupOnlineFallback(word.slice(0, 120));
+          return sendResponse({ ok: true, data: online.found ? online : { found: false, onlineAttempted: true } });
+        }
+        return sendResponse({ ok: true, data: { found: false } });
       }
 
       if (msg.type === "save") {
@@ -253,14 +265,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           return sendResponse({ ok: false, error: "sensitive" });
         }
         try {
-          const res = await fetchWithTimeout(`${BRIDGE_BASE}/save`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ word, turkish, context })
-          });
+          const res = await bridgePost("/save", { word, turkish, context }, SAVE_TIMEOUT_MS);
           if (res.ok) {
             bridgeDownUntil = 0;
             const json = await res.json();
+            flushPending();
             return sendResponse({ ok: true, mode: "desktop", alreadyExisted: Boolean(json.alreadyExisted) });
           }
           const errJson = await res.json().catch(() => ({}));

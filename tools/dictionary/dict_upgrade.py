@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """VocaBolt sözlüğünü temizler ve genişletir. Aynı girdiden her zaman aynı sonucu üretir.
 
-  python3 dict_upgrade.py --base base_v3.db.bin --out snapword_dict.db.bin --version 2026.12.5 \
+  python3 dict_upgrade.py --base base_v3.db.bin --out snapword_dict.db.bin --version 2027.1.1 \
       --terms vocabolt_sik_kelimeler.csv --terms vocabolt_sinav_kelimeleri.csv --terms vocabolt_bilim_terimleri.csv --terms vocabolt_alan_terimleri.csv \\
-      --links vocabolt_turk_baglari.csv --freq sik_ingilizce.txt
+      --fixes boltfolio_duzeltmeler.csv --links vocabolt_turk_baglari.csv --freq sik_ingilizce.txt
 
 1. Yalnızca İngilizce açılımı olan kısaltmaları ve kaba anlamları temizler.
 2. Terimleri ekler. Var olan kelimeye anlam eklerken alanı parantez içinde yazar.
@@ -33,7 +33,7 @@ FRONT = {"conviction", "embezzlement", "injunction", "insolvency", "penalty", "s
 # Yanlış kısaltma kaydı yüzünden gölgede kalmış veya eksik çekimler
 LEMMAS = {"ate": "eat", "stars": "star", "cats": "cat", "fans": "fan", "arts": "art", "fits": "fit", "raids": "raid", "pans": "pan", "caps": "cap", "clips": "clip",
           "seas": "sea", "cabs": "cab", "mats": "mat", "cams": "cam", "rigs": "rig", "acids": "acid", "aims": "aim", "ads": "ad", "saws": "saw", "combs": "comb",
-          "egos": "ego", "tops": "top", "pals": "pal", "underwent": "undergo"}
+          "egos": "ego", "tops": "top", "pals": "pal", "underwent": "undergo", "children": "child"}
 STOP = {"of", "and", "the", "for", "in", "to", "on", "a", "an", "with", "by", "or"}
 
 
@@ -82,6 +82,7 @@ def main():
     ap = argparse.ArgumentParser()
     for a in ("base", "out", "version", "links"): ap.add_argument("--" + a, required=True)
     ap.add_argument("--terms", action="append", default=[])
+    ap.add_argument("--fixes", action="append", default=[], help="Elle yazılan temel anlamlar (word,turkish)")
     ap.add_argument("--freq", help="İsteğe bağlı: en sık kullanılan İngilizce sözcükler, satır başına bir tane")
     a = ap.parse_args()
     if os.path.abspath(a.base) == os.path.abspath(a.out): sys.exit("--out, --base'den farklı olmalı")
@@ -112,6 +113,15 @@ def main():
             db.execute("UPDATE entries SET turkish=? WHERE word_lower=?", (f"{tr}, {old}" if front else f"{old}, {tr} ({field})", key)); extended += 1
 
     db.execute("DELETE FROM lemmas WHERE lemma_lower NOT IN (SELECT word_lower FROM entries)")
+    # Elle yazılan temel anlamlar: otomatik verideki ilk üç anlamın yerine geçer, sonrakiler arkada kalır
+    for path in a.fixes:
+        for r in csv.DictReader(open(path, encoding="utf-8-sig", newline="")):
+            key, tr = r["word"].strip().lower(), r["turkish"].strip()
+            row = db.execute("SELECT turkish FROM entries WHERE word_lower=?", (key,)).fetchone()
+            if row is None: sys.exit(f"Düzeltme sözlükte yok: {key}")
+            new = senses(tr); known = {fold(re.sub(r" \(.*?\)", "", s)) for s in new}
+            rest = [s for s in senses(row[0])[3:] if fold(s) not in known]
+            db.execute("UPDATE entries SET turkish=? WHERE word_lower=?", (", ".join((new + rest)[:6]), key))
     for form, lemma in LEMMAS.items(): db.execute("INSERT OR IGNORE INTO lemmas VALUES(?,?)", (form, lemma))
     db.execute("CREATE TABLE tr_links (word_lower TEXT PRIMARY KEY, kind TEXT NOT NULL, lookalike TEXT NOT NULL, real_meaning TEXT NOT NULL, use_instead TEXT NOT NULL) WITHOUT ROWID")
     db.executemany("INSERT INTO tr_links VALUES(?,?,?,?,?)", [(r["word"].lower(), r["kind"], r["turkish_lookalike"], r["real_meaning"], r["use_instead"])

@@ -2,6 +2,8 @@ package com.snapword.app.data.local
 
 import com.snapword.app.domain.SearchFold
 import com.snapword.app.domain.WordForms
+import com.snapword.app.domain.duel.DuelDifficulty
+import com.snapword.app.domain.duel.WordDuel
 
 interface DictionaryRow {
     fun getString(index: Int): String
@@ -21,7 +23,7 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
             }.forEach { (k, v) -> map[k] = v }
         }
         return DictMeta(
-            version = map["version"] ?: "2026.12.5",
+            version = map["version"] ?: "2027.1.1",
             entryCount = map["entry_count"]?.toIntOrNull() ?: 0,
             lemmaCount = map["lemma_count"]?.toIntOrNull() ?: 0,
             trIndexCount = map["tr_index_count"]?.toIntOrNull() ?: 0,
@@ -282,12 +284,14 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
         return out
     }
 
-    /** Kelime düellosu havuzundan rastgele kelime ve elle yazılmış anlam. Zorluk: 1 kolay, 2 orta, 3 zor. */
+    /** Kelime düellosu havuzundan rastgele kelime ve elle yazılmış anlam. Zorluk: 1 kolay, 2 orta, 3 zor, 0 karışık. */
     fun duelWords(level: Int, limit: Int = 60): List<Pair<String, String>> =
         runCatching {
+            // Parametre metin olarak bağlanır; sütunla doğrudan karşılaştırılmazsa SQLite eşleştirmez
+            val filter = if (level == 0) "" else "WHERE level = ?"
             executor.query(
-                "SELECT word, meaning FROM duel_words WHERE level = ? ORDER BY RANDOM() LIMIT ${limit.coerceIn(4, 200)}",
-                arrayOf(level.coerceIn(1, 3).toString())
+                "SELECT word, meaning FROM duel_words $filter ORDER BY RANDOM() LIMIT ${limit.coerceIn(4, 200)}",
+                if (level == 0) emptyArray() else arrayOf(level.coerceIn(1, 3).toString())
             ) { row -> row.getString(0) to row.getString(1) }
         }.getOrDefault(emptyList())
 
@@ -307,73 +311,30 @@ class DictionaryQueries(private val executor: DictionarySqlExecutor) {
 
     /** Sunucusuz Kelime Düellosu için zorluğa göre rastgele temiz İngilizce–Türkçe çiftleri seçer. */
     fun randomDuelWords(
-        difficulty: com.snapword.app.domain.duel.DuelDifficulty = com.snapword.app.domain.duel.DuelDifficulty.MIXED,
+        difficulty: DuelDifficulty = DuelDifficulty.MIXED,
         limit: Int = 40
     ): List<Pair<String, String>> {
         val safeLimit = limit.coerceIn(4, 120)
         // v5 sözlükte elle seçilmiş `duel_words` havuzu varsa öncelikle onu kullan.
-        val curated = runCatching {
-            when (difficulty) {
-                com.snapword.app.domain.duel.DuelDifficulty.EASY ->
-                    executor.query(
-                        "SELECT word, meaning FROM duel_words WHERE level = ? ORDER BY RANDOM() LIMIT ?",
-                        arrayOf("1", safeLimit.toString())
-                    ) { row -> row.getString(0).trim() to row.getString(1).trim() }
-                com.snapword.app.domain.duel.DuelDifficulty.MEDIUM ->
-                    executor.query(
-                        "SELECT word, meaning FROM duel_words WHERE level = ? ORDER BY RANDOM() LIMIT ?",
-                        arrayOf("2", safeLimit.toString())
-                    ) { row -> row.getString(0).trim() to row.getString(1).trim() }
-                com.snapword.app.domain.duel.DuelDifficulty.HARD ->
-                    executor.query(
-                        "SELECT word, meaning FROM duel_words WHERE level = ? ORDER BY RANDOM() LIMIT ?",
-                        arrayOf("3", safeLimit.toString())
-                    ) { row -> row.getString(0).trim() to row.getString(1).trim() }
-                com.snapword.app.domain.duel.DuelDifficulty.MIXED ->
-                    executor.query(
-                        "SELECT word, meaning FROM duel_words ORDER BY RANDOM() LIMIT ?",
-                        arrayOf(safeLimit.toString())
-                    ) { row -> row.getString(0).trim() to row.getString(1).trim() }
-            }.filter { (w, m) -> w.isNotEmpty() && m.isNotEmpty() }.distinctBy { it.first.lowercase() }
-        }.getOrDefault(emptyList())
-        if (curated.size >= com.snapword.app.domain.duel.WordDuel.MIN_QUESTIONS) {
+        val level = when (difficulty) {
+            DuelDifficulty.EASY -> 1
+            DuelDifficulty.MEDIUM -> 2
+            DuelDifficulty.HARD -> 3
+            DuelDifficulty.MIXED -> 0
+        }
+        val curated = duelWords(level, safeLimit)
+        if (curated.size >= WordDuel.MIN_QUESTIONS) {
             return curated.take(safeLimit)
         }
-        val sql = when (difficulty) {
-            com.snapword.app.domain.duel.DuelDifficulty.EASY ->
-                """
-                SELECT word, turkish FROM entries
-                WHERE LENGTH(word_lower) BETWEEN 3 AND 6
-                  AND word_lower NOT LIKE '% %' AND word_lower NOT LIKE '%-%' AND word_lower NOT LIKE '%''%'
-                  AND turkish != '' AND LENGTH(turkish) <= 48
-                ORDER BY RANDOM() LIMIT ?
-                """.trimIndent()
-            com.snapword.app.domain.duel.DuelDifficulty.MEDIUM ->
-                """
-                SELECT word, turkish FROM entries
-                WHERE LENGTH(word_lower) BETWEEN 6 AND 9
-                  AND word_lower NOT LIKE '% %' AND word_lower NOT LIKE '%-%' AND word_lower NOT LIKE '%''%'
-                  AND turkish != '' AND LENGTH(turkish) <= 56
-                ORDER BY RANDOM() LIMIT ?
-                """.trimIndent()
-            com.snapword.app.domain.duel.DuelDifficulty.HARD ->
-                """
-                SELECT e.word, e.turkish FROM entries e
-                LEFT JOIN word_fields wf ON wf.word_lower = e.word_lower
-                WHERE (LENGTH(e.word_lower) >= 9 OR wf.field IS NOT NULL)
-                  AND e.word_lower NOT LIKE '% %' AND e.word_lower NOT LIKE '%-%' AND e.word_lower NOT LIKE '%''%'
-                  AND e.turkish != '' AND LENGTH(e.turkish) <= 64
-                ORDER BY RANDOM() LIMIT ?
-                """.trimIndent()
-            com.snapword.app.domain.duel.DuelDifficulty.MIXED ->
-                """
-                SELECT word, turkish FROM entries
-                WHERE LENGTH(word_lower) BETWEEN 3 AND 16
-                  AND word_lower NOT LIKE '% %' AND word_lower NOT LIKE '%-%' AND word_lower NOT LIKE '%''%'
-                  AND turkish != '' AND LENGTH(turkish) <= 60
-                ORDER BY RANDOM() LIMIT ?
-                """.trimIndent()
+        // Eski sözlükte tablo yoksa kelime uzunluğuna göre seç
+        val (min, max) = when (difficulty) {
+            DuelDifficulty.EASY -> 3 to 6
+            DuelDifficulty.MEDIUM -> 6 to 9
+            DuelDifficulty.HARD -> 9 to 16
+            DuelDifficulty.MIXED -> 3 to 16
         }
+        val sql = "SELECT word, turkish FROM entries WHERE LENGTH(word_lower) BETWEEN $min AND $max " +
+            "AND turkish != '' AND LENGTH(turkish) <= 60 ORDER BY RANDOM() LIMIT ?"
         return runCatching {
             executor.query(sql, arrayOf((safeLimit * 2).toString())) { row ->
                 row.getString(0).trim() to row.getString(1).trim()

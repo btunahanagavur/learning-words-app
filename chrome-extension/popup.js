@@ -43,9 +43,9 @@ function refreshHealth() {
 }
 
 function refreshState() {
-  chrome.storage.local.get({ boltfolio_enabled: true, boltfolio_online_fallback: true, blocked_hosts: [], pendingWords: [] }, (data) => {
+  chrome.storage.local.get({ boltfolio_enabled: true, boltfolio_online_fallback: false, blocked_hosts: [], pendingWords: [] }, (data) => {
     toggleEnabled.checked = data.boltfolio_enabled !== false;
-    toggleOnlineFallback.checked = data.boltfolio_online_fallback !== false;
+    toggleOnlineFallback.checked = data.boltfolio_online_fallback === true;
     const blocked = Array.isArray(data.blocked_hosts) ? data.blocked_hosts : [];
     if (currentHost) {
       siteRow.hidden = false;

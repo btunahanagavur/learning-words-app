@@ -421,7 +421,7 @@ class SnapWordDatabaseMigrationTest {
             val hit = dict.lookup(probe)
             assertTrue("Expected offline hit for '$probe'", hit != null && hit.turkish.isNotBlank())
         }
-        assertEquals("2026.12.5", dict.getMeta().version)
+        assertEquals("2027.1.1", dict.getMeta().version)
         assertEquals("cat", dict.lookup("cats")?.word)
         assertEquals("eat", dict.lookup("ate")?.word)
         assertTrue(dict.lookup("mild")!!.turkish.contains("hafif"))

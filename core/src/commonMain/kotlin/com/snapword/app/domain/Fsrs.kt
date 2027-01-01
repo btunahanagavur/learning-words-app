@@ -18,6 +18,8 @@ object Fsrs {
     const val MIN_DIFFICULTY = 1.0
     const val MAX_DIFFICULTY = 10.0
     const val DESIRED_RETENTION = 0.92
+    /** Sınava hazırlananlar için hiçbir kelime bir yıldan uzun süre kaybolmaz. */
+    const val MAX_INTERVAL_DAYS = 365
 
     private const val FACTOR = 19.0 / 81.0
     private const val DECAY = -0.5
@@ -45,6 +47,15 @@ object Fsrs {
         val r = desiredRetention.coerceIn(0.70, 0.97)
         val raw = stabilityDays / FACTOR * (r.pow(1.0 / DECAY) - 1.0)
         return max(1, raw.roundToInt())
+    }
+
+    /**
+     * Sütunda kararlılık değil aralık saklanır. [nextInterval] işleminin tersi alınmazsa
+     * her tekrarda kararlılık yaklaşık %23 eksik hesaplanır ve kelimeler gereğinden sık sorulur.
+     */
+    fun stabilityOf(intervalDays: Int, desiredRetention: Double = DESIRED_RETENTION): Double {
+        val r = desiredRetention.coerceIn(0.70, 0.97)
+        return max(0.5, intervalDays * FACTOR / (r.pow(1.0 / DECAY) - 1.0))
     }
 
     fun easeToDifficulty(ease: Double): Double {
@@ -133,11 +144,11 @@ object Fsrs {
             )
         }
 
-        val stability = max(0.5, entry.srsInterval.toDouble())
+        val stability = stabilityOf(entry.srsInterval, desiredRetention)
         val elapsedDays = if (entry.lastReviewedAt > 0L) {
             max(0.0, (now - entry.lastReviewedAt) / Srs.DAY_MS.toDouble())
         } else {
-            stability
+            entry.srsInterval.toDouble()
         }
         val r = retrievability(elapsedDays, stability)
         val nextStability = stabilityOnRecall(difficulty, stability, r, grade)
@@ -147,7 +158,7 @@ object Fsrs {
             Srs.Grade.GOOD -> max(entry.srsInterval + 1, computed)
             Srs.Grade.EASY -> max(entry.srsInterval + 2, computed)
             Srs.Grade.AGAIN -> 0
-        }
+        }.coerceAtMost(MAX_INTERVAL_DAYS)
 
         return Srs.Result(
             interval = interval,
@@ -160,9 +171,9 @@ object Fsrs {
 
     /** Unutma sonrası kalan tahmini kararlılık (test ve raporlama için). */
     fun lapseStability(entry: WordEntry, now: Long): Double {
-        val stability = max(0.5, entry.srsInterval.toDouble())
+        val stability = stabilityOf(entry.srsInterval)
         val difficulty = easeToDifficulty(entry.srsEase)
-        val elapsed = if (entry.lastReviewedAt > 0L) max(0.0, (now - entry.lastReviewedAt) / Srs.DAY_MS.toDouble()) else stability
+        val elapsed = if (entry.lastReviewedAt > 0L) max(0.0, (now - entry.lastReviewedAt) / Srs.DAY_MS.toDouble()) else entry.srsInterval.toDouble()
         return stabilityOnLapse(difficulty, stability, retrievability(elapsed, stability))
     }
 }

@@ -1,563 +1,1021 @@
-﻿word,turkish
-heart attack,kalp krizi
-blood test,kan testi
-blood cell,kan hücresi
-cell,hücre
-daughter cell,yavru hücre
-red blood cell,alyuvar
-white blood cell,akyuvar
-cell wall,hücre duvarı
-patient,hasta
-nervous system,sinir sistemi
-blood pressure,"kan basıncı, tansiyon"
-medical history,tıbbi özgeçmiş
-emergency room,acil servis
-nurse,hemşire
-surgery,"ameliyat, cerrahi"
-community,"komünite, topluluk"
-stomach,mide
-cell theory,hücre teorisi
-base pair,baz çifti
-wound,yara
-disease,hastalık
-side effect,yan etki
-central nervous system,merkezi sinir sistemi
-bleeding,kanama
-treatment,tedavi
-cast,alçı
-egg cell,yumurta hücresi
-ambulance,ambulans
-kingdom,âlem
-food chain,besin zinciri
-heart failure,kalp yetmezliği
-species,tür
-fever,ateş
-joint,eklem
-physical therapy,fizik tedavi
-therapy,"terapi, tedavi"
-cell division,hücre bölünmesi
-nerve,sinir
-nerve cell,sinir hücresi
-host,"konak, konakçı"
-pulse,nabız
-producer,üretici
-gene,gen
-gene flow,gen akışı
-gene pool,gen havuzu
-population,popülasyon
-liver,karaciğer
-surgeon,cerrah
-active site,aktif bölge
-active transport,aktif taşıma
-first aid,ilk yardım
-smooth muscle,düz kas
-stroke,"inme, felç"
-gene expression,gen ifadesi
-injury,yaralanma
-medication,ilaç
-food web,besin ağı
-crossing over,"parça değişimi, krossing over"
-immunity,bağışıklık
-root hair,emici tüy
-sore throat,boğaz ağrısı
-muscle tissue,kas dokusu
-tissue,doku
-blood vessel,kan damarı
-coma,koma
-operating room,ameliyathane
-scar,yara izi
-nuclear envelope,çekirdek zarı
-infection,enfeksiyon
-recovery,iyileşme
-cell cycle,hücre döngüsü
-prey,av
-organ,organ
-genetic code,genetik kod
-genetic engineering,genetik mühendisliği
-kidney,böbrek
-dentist,diş hekimi
-psychiatrist,psikiyatrist
-cough,öksürük
-pregnancy,gebelik
-sperm,sperm
-carbon cycle,karbon döngüsü
-evolution,evrim
-translation,"çeviri, translasyon"
-rash,döküntü
-prescription,reçete
-iris,iris
-tumor,tümör
-transplant,organ nakli
-syndrome,sendrom
-urine,idrar
-terminal illness,ölümcül hastalık
-natural selection,doğal seçilim
-inheritance,kalıtım
-genetic drift,genetik sürüklenme
-injection,"iğne, enjeksiyon"
-carrier,taşıyıcı
-fatty acid,yağ asidi
-immune system,bağışıklık sistemi
-protein,protein
-womb,rahim
-bone fracture,kemik kırığı
-antidote,panzehir
-biology,biyoloji
-discharge,"taburcu etmek, akıntı"
-diagnosis,"teşhis, tanı"
-stitch,dikiş
-artery,atardamar
-predator,"avcı, yırtıcı"
-admission,yatış
-valve,kapakçık
-seizure,nöbet
-concussion,beyin sarsıntısı
-pupil,göz bebeği
-cardiac arrest,kalp durması
-cardiac muscle,kalp kası
-brain stem,beyin sapı
-stem cell,kök hücre
-vaccine,aşı
-contagious,bulaşıcı
-clone,klon
-swelling,şişlik
-asthma,astım
-pneumonia,zatürre
-spinal cord,omurilik
-quarantine,karantina
-clinical trial,klinik araştırma
-diabetes,"diyabet, şeker hastalığı"
-vein,toplardamar
-overdose,aşırı doz
-vomiting,kusma
-semen,meni
-epidemic,salgın
-bandage,"sargı bezi, bandaj"
-anatomy,anatomi
-fossil,fosil
-abdomen,karın
-chronic,"kronik, süreğen"
-bruise,"çürük, morluk"
-acute,"akut, ani gelişen"
-bladder,"mesane, idrar kesesi"
-plaster,"yara bandı, alçı"
-extinction,soy tükenmesi
-vitamin,vitamin
-parasite,"parazit, asalak"
-bone marrow,kemik iliği
-intensive care unit,yoğun bakım ünitesi
-dominant,"baskın, dominant"
-hypothesis,hipotez
-ultrasound,ultrason
-saliva,tükürük
-syringe,şırınga
-consumer,tüketici
-primary consumer,birincil tüketici
-diarrhea,ishal
-habitat,"habitat, yaşam alanı"
-organism,"organizma, canlı"
-allergy,alerji
-fungus,mantar
-greenhouse effect,sera etkisi
-microscope,mikroskop
-nitrogen cycle,azot döngüsü
-sterile,steril
-nausea,mide bulantısı
-spleen,dalak
-insulin,insülin
-paralysis,felç
-uterus,rahim
-blood clot,kan pıhtısı
-appendix,apandis
-respiratory system,solunum sistemi
-gill,solungaç
-pollen,"polen, çiçek tozu"
-mutation,mutasyon
-paramedic,paramedik
-biopsy,biyopsi
-passive transport,pasif taşıma
-rehabilitation,rehabilitasyon
-incision,kesi
-growth hormone,büyüme hormonu
-hormone,hormon
-fetus,fetüs
-reflex,refleks
-symptom,"belirti, semptom"
-hallucination,"halüsinasyon, sanrı"
-ulcer,ülser
-arthritis,eklem iltihabı
-insomnia,uykusuzluk
-testosterone,testosteron
-genetics,"genetik, kalıtım bilimi"
-anesthesia,anestezi
-leukemia,"lösemi, kan kanseri"
-dosage,"doz, dozaj"
-smallpox,çiçek hastalığı
-migraine,migren
-pharmacist,eczacı
-algae,"algler, su yosunları"
-toxin,"toksin, zehir"
-thermometer,termometre
-blood transfusion,kan nakli
-reptile,sürüngen
-hereditary,kalıtsal
-checkup,sağlık kontrolü
-trait,"özellik, karakter"
-chemotherapy,kemoterapi
-mammal,memeli
-measles,kızamık
-benign,iyi huylu
-pulmonary artery,akciğer atardamarı
-reproduction,üreme
-sexual reproduction,eşeyli üreme
-digestive system,sindirim sistemi
-tuberculosis,"verem, tüberküloz"
-adaptation,"adaptasyon, uyum"
-relapse,nüks
-aorta,aort
-malignant,kötü huylu
-hernia,fıtık
-yeast,maya
-hepatitis,hepatit
-prognosis,"prognoz, hastalığın gidişi"
-embryo,embriyo
-metabolism,metabolizma
-selective breeding,"yapay seçilim, seçici yetiştirme"
-ecosystem,ekosistem
-genome,genom
-pediatrician,çocuk doktoru
-gland,salgı bezi
-dizziness,baş dönmesi
-radiology,radyoloji
-diaphragm,diyafram
-epilepsy,"epilepsi, sara"
-intestine,bağırsak
-large intestine,kalın bağırsak
-small intestine,ince bağırsak
-inflammation,"iltihap, yangı"
-niche,niş
-glucose,glikoz
-reproductive system,üreme sistemi
-vascular bundle,iletim demeti
-vascular tissue,iletim dokusu
-obesity,obezite
-cell membrane,hücre zarı
-membrane,zar
-plasma membrane,"hücre zarı, plazma zarı"
-diagnose,teşhis etmek
-digestion,sindirim
-physiology,fizyoloji
-enzyme,enzim
-bile,safra
-sprain,burkulma
-heartburn,mide yanması
-pancreas,pankreas
-dehydration,su kaybı
-cellular respiration,hücresel solunum
-respiration,solunum
-starch,nişasta
-placenta,plasenta
-neurologist,nörolog
-antibiotic,antibiyotik
-budding,tomurcuklanma
-nitrogen fixation,azot bağlama
-mucus,mukus
-metamorphosis,başkalaşım
-cardiologist,kardiyolog
-thyroid gland,tiroit bezi
-petal,taç yaprak
-stimulus,"uyarı, uyaran"
-primate,primat
-anemia,"kansızlık, anemi"
-stethoscope,stetoskop
-cartilage,kıkırdak
-double helix,çift sarmal
-amputation,ampütasyon
-stigma,tepecik
-edema,ödem
-yolk,yumurta sarısı
-trachea,soluk borusu
-peripheral nervous system,çevresel sinir sistemi
-botany,"botanik, bitki bilimi"
-retina,"retina, ağ tabaka"
-chromosome,kromozom
-sex chromosome,eşey kromozomu
-arrhythmia,ritim bozukluğu
-amino acid,amino asit
-influenza,grip
-general practitioner,pratisyen hekim
-painkiller,ağrı kesici
-pathogen,"patojen, hastalık etkeni"
-larynx,gırtlak
-pigment,pigment
-ecology,ekoloji
-tendon,"kiriş, tendon"
-abscess,apse
-esophagus,yemek borusu
-vaccination,aşılama
-oncology,onkoloji
-larva,larva
-lymph,lenf
-lymph node,lenf düğümü
-ventricle,karıncık
-cervix,rahim ağzı
-malnutrition,yetersiz beslenme
-lesion,lezyon
-skeletal muscle,iskelet kası
-skeletal system,iskelet sistemi
-gallbladder,safra kesesi
-anesthesiologist,anestezi uzmanı
-cardiology,kardiyoloji
-cataract,katarakt
-contraindication,kullanılmaması gereken durum
-dermatology,"dermatoloji, cildiye"
-epidemiology,epidemiyoloji
-geriatrics,geriatri
-hypertension,yüksek tansiyon
-hypotension,düşük tansiyon
-immunization,"bağışıklama, aşılama"
-intravenous,damar içi
-jaundice,sarılık
-metastasis,metastaz
-neurology,nöroloji
-outpatient,ayakta tedavi gören hasta
-pandemic,"pandemi, küresel salgın"
-pediatrics,pediatri
-pharmacology,farmakoloji
-prosthesis,protez
-X-ray,röntgen
-abiotic,"cansız, abiyotik"
-absorption,"emilim, soğurma"
-adenine,adenin
-adipose tissue,yağ dokusu
-adrenal gland,böbreküstü bezi
-aerobic,"oksijenli, aerobik"
-aerobic respiration,oksijenli solunum
-allele,alel
-alveolus,"alveol, hava keseciği"
-amniotic fluid,amniyon sıvısı
-amoeba,amip
-amphibian,"iki yaşamlı, amfibi"
-amylase,amilaz
-anaerobic,"oksijensiz, anaerobik"
-anaerobic respiration,oksijensiz solunum
-angiosperm,kapalı tohumlu bitki
-annelid,halkalı solucan
-anther,"başçık, anter"
-antibody,antikor
-anticodon,antikodon
-antigen,antijen
-archaea,arkeler
-arthropod,eklembacaklı
-asexual reproduction,eşeysiz üreme
-atrium,kulakçık
-autosome,"otozom, vücut kromozomu"
-autotroph,"ototrof, üretici"
-axon,akson
-bacterium,bakteri
-bacteriophage,bakteriyofaj
-binary fission,ikiye bölünme
-biodiversity,biyoçeşitlilik
-biomass,biyokütle
-biome,biyom
-biosphere,biyosfer
-biotechnology,biyoteknoloji
-biotic,"canlı, biyotik"
-bronchus,bronş
-capillary,kılcal damar
-carbohydrate,karbonhidrat
-carnivore,"etçil, etobur"
-cellulose,selüloz
-centriole,sentriyol
-centromere,sentromer
-cerebellum,beyincik
-cerebrum,beyin
-chitin,kitin
-chlorophyll,klorofil
-chloroplast,kloroplast
-chordate,kordalı
-chromatid,kromatit
-chromatin,kromatin
-cilium,"sil, kirpik"
-circulatory system,dolaşım sistemi
-codominance,eş baskınlık
-codon,kodon
-coenzyme,koenzim
-commensalism,kommensalizm
-connective tissue,bağ dokusu
-cornea,kornea
-cuticle,kütikula
-cytokinesis,sitoplazma bölünmesi
-cytoplasm,sitoplazma
-cytosine,sitozin
-cytoskeleton,hücre iskeleti
-decomposer,ayrıştırıcı
-deforestation,ormansızlaşma
-denaturation,"denatürasyon, yapının bozulması"
-dendrite,dendrit
-deoxyribose,deoksiriboz
-dermis,"alt deri, dermis"
-diffusion,"difüzyon, yayılma"
-diploid,diploit
-disaccharide,disakkarit
-ectoderm,ektoderm
-embryology,embriyoloji
-endocrine gland,iç salgı bezi
-endocrine system,endokrin sistem
-endocytosis,endositoz
-endoderm,endoderm
-endoplasmic reticulum,endoplazmik retikulum
-endoskeleton,iç iskelet
-endosperm,"besi doku, endosperm"
-epidermis,"üst deri, epidermis"
-epithelial tissue,epitel doku
-erythrocyte,alyuvar
-eukaryote,ökaryot
-eukaryotic,ökaryotik
-excretion,boşaltım
-excretory system,boşaltım sistemi
-exocytosis,ekzositoz
-exoskeleton,dış iskelet
-facilitated diffusion,kolaylaştırılmış difüzyon
-fermentation,"fermantasyon, mayalanma"
-fertilization,döllenme
-filament,"filament, ipçik"
-flagellum,kamçı
-gamete,"gamet, eşey hücresi"
-genotype,genotip
-genus,cins
-germination,çimlenme
-glucagon,glukagon
-glycogen,glikojen
-glycolysis,glikoliz
-Golgi apparatus,Golgi aygıtı
-guanine,guanin
-gymnosperm,açık tohumlu bitki
-haploid,haploit
-hemoglobin,hemoglobin
-herbivore,"otçul, otobur"
-heredity,kalıtım
-heterotroph,"heterotrof, tüketici"
-heterozygous,heterozigot
-homeostasis,"homeostazi, iç denge"
-homozygous,homozigot
-hypothalamus,hipotalamus
-integumentary system,örtü sistemi
-interphase,interfaz
-invertebrate,omurgasız
-karyotype,karyotip
-keratin,keratin
-Krebs cycle,Krebs döngüsü
-lactic acid,laktik asit
-leukocyte,akyuvar
-lichen,liken
-ligament,"bağ, ligament"
-lipase,lipaz
-lipid,"lipit, yağ"
-lymphocyte,lenfosit
-lysosome,lizozom
-macromolecule,makromolekül
-macrophage,makrofaj
-medulla,"medulla, öz bölge"
-meiosis,mayoz
-melanin,melanin
-meristem,"meristem, bölünür doku"
-mesoderm,mezoderm
-messenger RNA,mesajcı RNA
-microbe,mikrop
-microbiology,mikrobiyoloji
-microorganism,mikroorganizma
-mitochondrion,mitokondri
-mitosis,mitoz
-mollusk,yumuşakça
-monosaccharide,monosakkarit
-motor neuron,motor nöron
-mutualism,mutualizm
-myelin sheath,miyelin kılıf
-nephron,nefron
-neuron,"nöron, sinir hücresi"
-neurotransmitter,"nörotransmitter, sinir iletici"
-nucleic acid,nükleik asit
-nucleolus,çekirdekçik
-nucleotide,nükleotit
-nutrient,besin maddesi
-omnivore,hepçil
-organelle,organel
-osmosis,ozmoz
-ovary,yumurtalık
-oviduct,yumurta kanalı
-ovulation,yumurtlama
-ovule,tohum taslağı
-ovum,yumurta hücresi
-parasitism,parazitlik
-pepsin,pepsin
-peptide bond,peptit bağı
-phagocytosis,fagositoz
-pharynx,yutak
-phenotype,fenotip
-phloem,"floem, soymuk boruları"
-phospholipid,fosfolipit
-photosynthesis,fotosentez
-phylum,şube
-pinocytosis,pinositoz
-pistil,dişi organ
-pituitary gland,hipofiz bezi
-plasmid,plazmit
-plasmolysis,plazmoliz
-platelet,"trombosit, kan pulcuğu"
-pollination,tozlaşma
-polypeptide,polipeptit
-polysaccharide,polisakkarit
-predation,"avlanma, avcılık"
-prokaryote,prokaryot
-prokaryotic,prokaryotik
-protein synthesis,protein sentezi
-protist,protist
-protozoan,"protozoa, tek hücreli hayvansı"
-pseudopod,yalancı ayak
-Punnett square,Punnett karesi
-receptor,"reseptör, almaç"
-recessive,"çekinik, resesif"
-recombinant DNA,rekombinant DNA
-replication,"eşlenme, replikasyon"
-ribose,riboz
-ribosome,ribozom
-ribosomal RNA,ribozomal RNA
-salivary gland,tükürük bezi
-secretion,"salgı, salgılama"
-seedling,fide
-semipermeable,yarı geçirgen
-sensory neuron,duyu nöronu
-sepal,çanak yaprak
-somatic cell,vücut hücresi
-speciation,türleşme
-spore,spor
-stamen,erkek organ
-stoma,"stoma, gözenek"
-substrate,substrat
-sucrose,sükroz
-symbiosis,"ortak yaşam, simbiyoz"
-synapse,sinaps
-taxonomy,"taksonomi, sınıflandırma bilimi"
-testis,testis
-thorax,göğüs
-thymine,timin
-transcription,"transkripsiyon, yazılım"
-transfer RNA,taşıyıcı RNA
-transpiration,terleme
-trophic level,beslenme basamağı
-turgor pressure,turgor basıncı
-unicellular,tek hücreli
-multicellular,çok hücreli
-uracil,urasil
-urea,üre
-ureter,"idrar kanalı, üreter"
-urethra,"idrar yolu, üretra"
-vacuole,koful
-vertebra,omur
-vertebrate,omurgalı
-vesicle,"kesecik, vezikül"
-villus,villus
-xylem,"ksilem, odun boruları"
-zoology,"zooloji, hayvan bilimi"
-zygote,zigot
+word,turkish,example,exampleMeaning
+heart attack,kalp krizi,"Smith died of a heart attack.
+Do you know John's father died of a heart attack?","Smith bir kalp krizinden öldü.
+John'un babasının bir kalp krizinden dolayı öldüğünü biliyor musun?"
+blood test,kan testi,"I'd like you to have a blood test.
+I'm anxious to know the results of the blood test.","Kan testi yaptırmanı istiyorum.
+Kan testinin sonuçlarını öğrenmekten endişeliyim."
+blood cell,kan hücresi,,
+cell,hücre,"What is a cancer cell like?
+A nerve cell responds to a slight stimulus.","Bir kanser hücresi ne gibidir?
+Bir sinir hücresi hafif bir uyarıcıya yanıt verir."
+daughter cell,yavru hücre,,
+red blood cell,alyuvar,,
+white blood cell,akyuvar,,
+cell wall,hücre duvarı,,
+patient,"hasta, sabırlı","Be patient please. It takes time.
+My driving instructor says I should be more patient.","Sabırlı olun lütfen. Bu zaman alır.
+Sürüş öğretmenim daha sabırlı olmam gerektiğini söylüyor."
+nervous system,sinir sistemi,"The central nervous system consists of four organs.
+Central nervous system consists of brain, cerebellum, medulla oblongata and spinal cord.","Merkezî sinir sistemi dört organdan oluşur.
+Merkezî sinir sistemi beyin, beyincik, omurilik soğanı ve omurilikten oluşur."
+blood pressure,"kan basıncı, tansiyon","Aspirin has no effect on blood pressure.
+Maintaining a high salt diet may contribute to high blood pressure.","Aspirin'in kan basıncına hiç etkisi yoktur.
+Yüksek bir tuz diyetinin sürdürülmesi yüksek tansiyona katkıda bulunabilir."
+medical history,tıbbi özgeçmiş,"Can you tell me your past medical history?
+Is it okay if I ask you a few questions about your medical history?","Bana geçmiş tıbbi hikayeni anlatır mısın?
+Tıbbi geçmişinizle ilgili birkaç soru sormamda sakınca var mı?"
+emergency room,acil servis,"Report to the emergency room.
+Where should I go to be admitted into the emergency room?","Acil durum odasına görününüz.
+Acil servise kabul edilmek için nereye gitmeliyim?"
+nurse,hemşire,"The nurse is dressed in white.
+The nurse took his temperature with a thermometer.","Hemşire beyaz giyindi.
+Hemşire termometreyle ateşini ölçtü."
+surgery,"ameliyat, cerrahi","I underwent major surgery last year.
+Please go to the Surgery Department.","Geçen yıl büyük bir ameliyat geçirdim.
+Cerrahi bölümüne gidin lütfen."
+community,"komünite, topluluk","That will benefit the community.
+We must think about the community.","O, topluluğa fayda sağlayacaktır.
+Toplumu düşünmek zorundayız."
+stomach,mide,"My stomach is clenched with hunger.
+Drinking on an empty stomach is bad for your health.","Midem açlıktan yapıştı.
+Boş mideyle içki içmek sağlığa zararlıdır."
+cell theory,hücre teorisi,,
+base pair,baz çifti,,
+wound,yara,"Rub salt in the wound.
+The soldier carried on as if his wound was nothing.","Yaraya tuz basmak.
+Yarası önemsizmiş gibi asker devam etti."
+disease,hastalık,"Tension is a major cause of heart disease.
+Life is a fatal sexually transmitted disease.","Tansiyon kalp hastalığının ana kaynağıdır.
+Hayat ölümcül,cinsel,taşınan bir hastalıktır."
+side effect,yan etki,"A side effect of the eye surgery is dry eyes.
+The most common side effect is pain on the injection site.","Göz ameliyatının bir yan etkisi, kuru gözlerdir.
+En sık rastlanan yan etki, aşı bölgesinde yaşanan ağrı."
+central nervous system,merkezi sinir sistemi,,
+bleeding,kanama,"You'll have bleeding for a few hours.
+There's been an accident. A man is hurt. He's bleeding badly.","Senin birkaç saat kanaman olacak.
+Bir kaza oldu. Bir adam yaralandı. Aşırı kanaması var."
+treatment,tedavi,"What kind of treatment will I get?
+She's feeling much better thanks to that medical treatment.","Ne tür tedavi alacağım?
+O tıbbi tedavi sayesinde daha iyi hissediyor."
+cast,alçı,"The fisherman cast his line into the water.
+The fishermen cast their nets into the sea.","Balıkçı oltasını suya fırlattı.
+Balıkçılar ağlarını denize fırlattılar."
+egg cell,yumurta hücresi,,
+ambulance,ambulans,"Do you need an ambulance?
+The ambulance broke down in the middle of the busy avenue.","Bir ambulansa ihtiyacın var mı?
+Ambulans yoğun bir caddenin ortasında bozuldu."
+kingdom,âlem,"The king ruled his kingdom justly.
+Our army took the kingdom by surprise.","Kral, krallığını adil biçimde yönetti.
+Ordumuz krallığa baskın yaptı."
+food chain,besin zinciri,Algae and plankton are at the bottom of the food chain.,Yosunlar ve planktonlar besin zincirinin altındadır.
+heart failure,kalp yetmezliği,"He died quite suddenly of heart failure.
+Tom has congestive heart failure.","Kalp yetmezliğinden aniden öldü.
+Tom'un konjestif kalp yetmezliği var."
+species,tür,"There are 340 species of hummingbirds.
+The lion and the tiger are two different species of cat.","Sinekkuşlarının 340 türü vardır.
+Aslan ve kaplan kedinin iki farklı türüdür."
+fever,ateş,"I have a sore throat and a slight fever.
+You have a little fever today, don't you?","Boğazım ağrıyor ve hafif bir ateşim var.
+Senin bugün biraz ateşin var, değil mi?"
+joint,eklem,"They agreed on a joint statement.
+The joint of my left shoulder aches.","Ortak bir bildiri üzerinde anlaştılar.
+Benim sol omzumun eklemi ağrıyor."
+physical therapy,fizik tedavi,,
+therapy,"terapi, tedavi","I don't believe in group therapy.
+Will the therapy cause me any pain?","Ben grup terapisine inanmıyorum.
+Terapi benim herhangi bir acı çekmeme sebep olacak mı?"
+cell division,hücre bölünmesi,,
+nerve,sinir,"You have a lot of nerve!
+I haven't got the nerve to ask you for a loan.","Ne kadar da yüzsüzsün.
+Senden borç istemeye cesaretim yok."
+nerve cell,sinir hücresi,A nerve cell responds to a slight stimulus.,Bir sinir hücresi hafif bir uyarıcıya yanıt verir.
+host,"konak, konakçı","My host family often advises me.
+The party ended with a speech by the host.","Ağırladığım ailem bana sık sık öğüt verir.
+Parti ev sahibinin konuşması ile sona erdi."
+pulse,nabız,"You have a regular pulse.
+The doctor felt his pulse.","Düzenli bir nabzın var.
+Doktor onun nabzını ölçtü."
+producer,üretici,"China is the world's leading producer of rice.
+São Paulo is the biggest producer of eggs in the country.","Çin dünyanın önde gelen pirinç üreticisidir.
+São Paulo ülkedeki en büyük yumurta üreticisi."
+gene,gen,"Some diseases are caused by a defective gene.
+If you could choose the genes for your children, would you?","Bazı hastalıklara kusurlu bir gen tarafından sebep olunmaktadır.
+Çocukların için genleri seçebilseydin, seçer miydin?"
+gene flow,gen akışı,,
+gene pool,gen havuzu,,
+population,nüfus,"We debated on the question of world population.
+By the year 2020, the population of our city will have doubled.","Dünya nüfusu sorunu üzerinde tartıştık.
+2020 yılına kadar şehrimizin nüfusu ikiye katlanmış olacak."
+liver,karaciğer,"Is eating liver bad for you?
+I have a history of liver trouble.","Karaciğer yemek sizin için kötü mü?
+Karaciğer sorunu ile ilgili bir hikayem var."
+surgeon,cerrah,"The surgeon took out his patient's appendix.
+The surgeon persuaded me to undergo an organ transplant operation.","Cerrah hastanın apandisini çıkardı.
+Cerrah beni bir organ nakli operasyonu geçirmem için ikna etti."
+active site,aktif bölge,,
+active transport,aktif taşıma,,
+first aid,ilk yardım,"Is there anybody who knows first aid?
+This course teaches basic skills in first aid.","İlk yardım bilen biri var mı?
+Bu kurs İlkyardımda temel becerileri öğretir."
+smooth muscle,düz kas,,
+stroke,"inme, felç","I had a stroke last year.
+The lion put an end to his prey with one stroke.","Geçen yıl bir inme geçirdim.
+Aslan bir darbede avını sona erdirdi."
+gene expression,gen ifadesi,,
+injury,yaralanma,"The doctor treated her injury.
+It took Rei 20 days to get over her injury.","Doktor onu yarasını tedavi etti.
+Yarasının iyileşmesi Rei'nin 20 gününü aldı."
+medication,ilaç,"Do I need some kind of medication?
+Can you tell me which medication are you taking daily?","Bir tür ilaç tedavisine ihtiyacım var mı?
+Bana günlük olarak hangi ilacı aldığını söyler misin?"
+food web,besin ağı,,
+crossing over,"parça değişimi, krossing over",,
+immunity,"bağışıklık, dokunulmazlık",Parliamentary immunity is a controversial issue.,Parlamenter dokunulmazlık tartışmalı bir konudur.
+root hair,emici tüy,,
+sore throat,boğaz ağrısı,"I have a sore throat and a slight fever.
+I have a sore throat because of too much smoking.","Boğazım ağrıyor ve hafif bir ateşim var.
+Çok fazla sigara içtiğim için boğazım ağrıyor."
+muscle tissue,kas dokusu,,
+tissue,doku,"I think I'm gonna sneeze. Give me a tissue.
+Muscle tissue consists of innumerable cells.","Sanırım hapşıracağım... Bana bir mendil ver.
+Kas dokusu sayısız hücreden oluşur."
+blood vessel,kan damarı,"The nurse hit a blood vessel.
+A blood vessel burst inside his brain.","Hemşire damardan enjeksiyon yaptı.
+Beyninde bir kan damarı patladı."
+coma,koma,"The patient is in a deep coma.
+Unfortunately, my neighbor had a traffic accident and fell into a coma.","Hasta derin bir komada.
+Ne yazık ki, komşum bir trafik kazası geçirdi ve komaya girdi."
+operating room,ameliyathane,"Carry her to the operating room.
+Dr. Jackson is in the operating room.","Onu ameliyathaneye taşı.
+Dr. Jackson ameliyathanede."
+scar,yara izi,"Will I have a scar?
+The tragedy left a scar on my mind.","Bir yara izim olacak mı?
+Trajedi zihnimde bir yara izi bıraktı."
+nuclear envelope,çekirdek zarı,,
+infection,enfeksiyon,"You have a gum infection.
+I think I have a gum infection.","Diş eti enfeksiyonun var.
+Sanırım diş eti enfeksiyonum var."
+recovery,iyileşme,"This medicine may aid his recovery.
+Though the doctor did his best, the patient's recovery was slow.","Bu ilaç onun iyileşmesine yardımcı olabilir.
+Doktor elinden geleni yapmasına rağmen hastanın iyileşmesi yavaş gerçekleşti."
+cell cycle,hücre döngüsü,,
+prey,av,,
+organ,organ,"There is usually an organ in a church.
+The surgeon persuaded me to undergo an organ transplant operation.","Bir kilisede genellikle org bulunur.
+Cerrah beni bir organ nakli operasyonu geçirmem için ikna etti."
+genetic code,genetik kod,,
+genetic engineering,genetik mühendisliği,,
+kidney,böbrek,"I had a kidney stone.
+How much do you think I can get for my kidney?","Bir böbrek taşım vardı.
+Böbreğim için ne kadar alabileceğimi düşünüyorsun?"
+dentist,diş hekimi,"You ought to see a dentist.
+How often do you have to see the dentist?","Bir diş hekimini ziyaret etmen gerekiyor.
+Ne sıklıkla diş hekimini görmen gerekir?"
+psychiatrist,psikiyatrist,"You really need a psychiatrist.
+That psychiatrist specialized in eating disorders.","Gerçekten bir psikiyatriste ihtiyacın var.
+O psikiyatrist yeme bozuklukları konusunda uzmanlaşmış."
+cough,"öksürmek, öksürük","Do you have any cough medicine?
+You should buy some cough medicine and aspirin.","Öksürük ilacın var mı?
+Biraz öksürük ilacı ve aspirin almalısın."
+pregnancy,gebelik,"Today I am very happy with my pregnancy.
+I had an ectopic pregnancy two years ago.","Bugün hamileliğimle çok mutluyum.
+İki yıl önce ektopik gebeliğim vardı."
+sperm,sperm,"A sperm whale is the biggest toothed whale.
+The sperm whale can dive to a depth of 1,000 meters.","Bir ispermeçet balinası, en büyük dişli balinadır.
+Sperm balinası 1000 metre derinliğe dalabilir."
+carbon cycle,karbon döngüsü,,
+evolution,evrim,"Have you studied Darwin's theory of evolution?
+The evolution of dinosaurs interests me greatly.","Darwin'in evrim teorisini inceledin mi?
+Dinozorların evrimi çok ilgimi çekiyor."
+translation,"çeviri, translasyon","The translation was true to the original.
+Compare your translation with the one on the blackboard.","Çeviri orijinali ile uyumlu idi.
+Çevirini tahtada olanla karşılaştır."
+rash,döküntü,"I have a rash on my neck.
+I got a rash on my hands from dishwasher detergent.","Boynumda bir kızarıklık var.
+Ellerimde bulaşık makinesi deterjanı döküntüsü var."
+prescription,reçete,"Go to the doctor to get your prescription!
+Sorry, we can't fill this prescription here.","Reçetenizi almak için doktora gidin.
+Üzgünüm, bu reçeteyi burada dolduramam."
+iris,iris,"The iris gives the eye its color.
+Iris, what do you usually eat for breakfast?","İris göze rengini veriyor.
+İris, genellikle kahvaltı için ne yersiniz?"
+tumor,tümör,"I have a brain tumor.
+A tumor of the hypophysis can cause hypopituitarism.","Bir beyin tümörüm var.
+Hipofizin bir tümörü hipopituitarizmaya neden olabilir."
+transplant,organ nakli,,
+syndrome,sendrom,"In Brazil the prevalence of Asperger's Syndrome may reach 0.5%.
+AIDS means ""Acquired Immune Deficiency Syndrome"".","Brezilya'da Asperger Sendromu görülme sıklığı % 0.5'e ulaşabilir.
+AIDS ""Edinilmiş Bağışıklık Yetersizliği Sendromu"" anlamına gelir."
+urine,idrar,"Albumin was found in my urine before.
+Please leave a urine sample in this cup.","İdrarımda daha önce albümin bulundu.
+Lütfen bu kaba idrar örneği bırakın."
+terminal illness,ölümcül hastalık,,
+natural selection,doğal seçilim,This species has evolved resistance to the disease as a result of natural selection.,"Bu türler, doğal seleksiyonun bir sonucu olarak hastalığa karşı direnç geliştirmiştir."
+inheritance,kalıtım,"My father left me a large inheritance.
+The oldest son succeeded in doubling his inheritance.","Babam bana büyük bir miras bıraktı.
+Büyük oğlu mirasını ikiye katlamayı başardı"
+genetic drift,genetik sürüklenme,,
+injection,"iğne, enjeksiyon","I'm going to give you an injection of an analgesic.
+The court condemned the man to death by lethal injection.","Sana ağrı kesici bir enjeksiyon yapacağım.
+Mahkeme adamı öldürücü iğneyle ölüme mahkûm etti."
+carrier,taşıyıcı,"The mail carrier delivers mail from door to door.
+An aircraft carrier can only be destroyed with a tactical nuclear weapon.","Posta taşıyıcı postaları kapıdan kapıya dağıtır.
+Bir uçak gemisi ancak bir taktik nükleer silahla yok edilebilir."
+fatty acid,yağ asidi,,
+immune system,bağışıklık sistemi,"Laughter can strengthen your immune system.
+The bacteria that are transferred during a kiss help improve your immune system.","Kahkaha bağışıklık sisteminizi güçlendirebilir.
+Öpüşme sırasında bulaşan bakteriler, bağışıklık sisteminin güçlenmesine yardımcı olur."
+protein,protein,"Meat and eggs have a lot of protein.
+A liter of milk contains about thirty grams of protein.","Et ve yumurta bir sürü proteine sahiptir.
+Bir litre süt yaklaşık otuz gram protein içerir."
+womb,rahim,"A woman had a baby after receiving a womb transplant.
+Babies grow up inside the amniotic fluid in the womb.","Bir kadının rahim nakli aldıktan sonra bir bebeği oldu.
+Bebekler anne rahminde amniyotik sıvının içinde büyürler."
+bone fracture,kemik kırığı,,
+antidote,panzehir,"You are truly an antidote for my melancholy.
+Laughing is the most effective antidote to bad temper.","Sen gerçekten melankolimin panzehirisin.
+Gülmek hırçınlık için en etkili bir panzehirdir."
+biology,biyoloji,"I don't think this is a good approach to biology.
+This book is fundamental for an understanding of biology.","Bunun biyolojiye iyi bir yaklaşım olduğunu düşünmüyorum.
+Bu çalışma, biyolojinin anlaşılması için temeldir."
+discharge,"taburcu etmek, akıntı","I have a discharge from my left ear.
+Your honor, I would like to discharge counsel.","Benim sol kulağımda bir akıntı var.
+Sayın yargıç, danışmanı tahliye etmek istiyorum."
+diagnosis,"teşhis, tanı","You must leave the diagnosis to your doctor.
+We apply the latest methods for diagnosis and treatment.","Teşhisi doktoruna bırakmalısın.
+En yeni tanı ve tedavi yöntemlerini uyguluyoruz."
+stitch,dikiş,"A stitch in time saves nine.
+You'll learn in time that a stitch in time saves nine.","Bugünün işini yarına bırakma.
+Sorunu büyümeden halletmeyi zaman içerisinde öğreneceksiniz."
+artery,atardamar,"The bullet cut through an artery.
+I've got a bad heart: coronary artery disease.","Kurşun atardamarı kesti.
+Benim kötü bir kalbim var. Koroner arter hastalığı."
+predator,yırtıcı hayvan,"The most visible forms of aggression are often seen between prey and predator.
+Predators always prey on unsuspecting victims.","Saldırganlığın en görünür formları genellikle av ve avcı arasında görülür.
+Avcılar her zaman masum kurbanları avlamaktadır."
+admission,yatış,"General admission is $7 for adults.
+The admission is ten dollars a person.","Genel giriş ücreti yetişkinler için 7 dolardır.
+Giriş ücreti bir kişi için 10 dolardır."
+valve,kapakçık,"He was born with an incompletely formed heart valve.
+Try to check the flow of water by turning the valve.","O eksik olarak oluşan kalp kapağı ile doğdu.
+Vanayı çevirerek su akışını kontrol etmeye çalış."
+seizure,nöbet,"Have you ever been diagnosed with a seizure disorder?
+Strobing effects can trigger epileptic seizures.","Hiç sara tanısı almış mıydınız?
+Yanıp sönen efektler epilepsi nöbetlerini tetikleyebilir."
+concussion,beyin sarsıntısı,"My daughter had a concussion.
+The doctor told me I had a concussion.","Kızım beyin sarsıntısı geçirdi.
+Doktor bana beyin sarsıntısı geçirdiğimi söyledi."
+pupil,göz bebeği,"The shy pupil murmured his answer.
+The pupil was half asleep in class.","Utangaç öğrenci cevabını mırıldandı.
+Öğrenci sınıfta uyukluyordu."
+cardiac arrest,kalp durması,The cause of death was cardiac arrest.,Ölüm sebebi ani kalp durmasıydı.
+cardiac muscle,kalp kası,,
+brain stem,beyin sapı,,
+stem cell,kök hücre,What's a stem cell?,Kök hücre nedir?
+vaccine,aşı,"Jonas Salk developed the polio vaccine in 1952.
+Scientists haven't found a vaccine for cancer yet.","Jonas Salk 1952 yılında çocuk felci aşısını geliştirdi.
+Bilim adamları kanser için henüz bir aşı bulmadı."
+contagious,bulaşıcı,"We're talking about a contagious disease.
+Not all the infectious diseases are contagious.","Biz bulaşıcı bir hastalık bahsediyoruz.
+Tüm bulaşıcı hastalıklar bulaşıcı değildir."
+clone,klon,"Minetest is a clone of Minecraft.
+The army decided to clone hundreds of copies of the handsome, athletic man.","Minetest, Minecraft'ın bir klonudur.
+Ordu yakışıklı, atletik adamın yüzlerce kopyasını klonlamaya karar verdi."
+swelling,şişlik,,
+asthma,astım,"I had an asthma attack.
+No, I'm not suffering from asthma. I'm moaning in lust!","Bir astım krizi geçirdim.
+Hayır, ben astım hastası değilim. Ben şehvetten inliyorum!"
+pneumonia,zatürre,"My wife is suffering from pneumonia.
+My father contracted pneumonia last month.","Eşim zatürreden dolayı acı çekiyor.
+Babam geçen ay zatürreye yakalandı."
+spinal cord,omurilik,"Central nervous system consists of brain, cerebellum, medulla oblongata and spinal cord.","Merkezî sinir sistemi beyin, beyincik, omurilik soğanı ve omurilikten oluşur."
+quarantine,karantina,"How long will the quarantine last?
+Karl reviewed the quarantine protocol.","Karantina ne kadar sürecek?
+Karl karantina protokolünü gözden geçirdi."
+clinical trial,klinik araştırma,,
+diabetes,"diyabet, şeker hastalığı","Diabetes is an expensive disease to treat.
+The 14th of November is the World Diabetes Day.","Diyabet, tedavi edilmesi pahalı bir hastalıktır.
+14 Kasım Dünya Diyabet Günü'dür."
+vein,toplardamar,"The nurse found a good vein in Mennad's right hand.
+A dye was injected into a vein of the patient's arm.","Hemşire, Mennad'ın sağ elinde iyi bir damar buldu.
+Bir boya hastanın kol damarına enjekte edilebilir."
+overdose,aşırı doz,"He died of a drug overdose.
+Dalida died from an overdose of sleeping pills.","Aşırı dozda uyuşturucudan öldü.
+Dalida aşırı dozda uyku hapından öldü."
+vomiting,kusma,"I need something for vomiting.
+I barely restrained myself from vomiting.","Kusmak için bir şeye ihtiyacım var.
+Kusmamak için kendimi zar zor tuttum."
+semen,meni,"The only evidence was the traces of semen stuck to the underwear.
+The only proof was the remains of the semen which had stuck to the underwear.","Tek kanıt, iç çamaşırına yapışmış sperm iziydi.
+Tek kanıt iç çamaşıra yapışmış meni kalıntılarıydı."
+epidemic,salgın,"An epidemic has broken out.
+His prompt action prevented an epidemic.","Bir salgın hastalık patlak verdi.
+Onun zamanında müdahale salgını engelledi."
+bandage,"sargı bezi, bandaj","Mother put a bandage on Jim's cut.
+She applied a bandage to the wound.","Annem Jim'in kesiğine bir bandaj koydu.
+Yaraya bir bandaj uyguladı."
+anatomy,anatomi,"Dan didn't even take basic anatomy classes.
+Teachers dissect frogs to teach students their anatomy.","Dan temel anatomi derslerine bile girmedi.
+Öğretmenler öğrencilere anatomisini öğretmek için kurbağaları keserler."
+fossil,fosil,"Fossil fuels won't be available forever.
+Fossil fuel prices shot through the roof.","Fosil yakıtlar sonsuza kadar var olmayacak.
+Fosil yakıt fiyatları tavana vurdu."
+abdomen,karın,"Most of an insect's organs are inside its abdomen.
+Tom was shot twice in the abdomen.","Böceklerin organlarının çoğu karınlarındadır.
+Tom karnından iki kez vuruldu."
+chronic,"süregelen, kronik","I have a chronic pain here.
+There is a chronic oversupply of rice in Japan.","Burada kronik bir ağrım var.
+Japonya'da kronik bir pirinç fazlalığı vardır."
+bruise,"çürük, morluk","Where did you bruise them?
+My whole body was one big bruise after the rugby game.","Onları nerede morarttın?
+Rugby maçından sonra bütün vücudum büyük bir çürüktü."
+acute,"akut, ani gelişen","A dog has an acute sense of smell.
+There is an acute shortage of water.","Bir köpeğin keskin bir koku alma duyusu vardır.
+Aşırı bir su sıkıntısı var."
+bladder,"mesane, idrar kesesi",,
+plaster,"yara bandı, alçı","He saw a small plaster on her left knee.
+Their job is to coat the walls with plaster.","Sol diz üzerinde küçük bir alçı gördü.
+Onların işi duvarları sıva ile örtmektir."
+extinction,soy tükenmesi,"Extinction is part of evolution.
+Some wild animals are on the verge of extinction.","Soy tükenmesi, evrimin bir parçasıdır.
+Bazı vahşi hayvanlar yok olma eşiğinde."
+vitamin,vitamin,"I ate a fresh lemon for the vitamin C.
+The vitamin pill contains abundant nutrition.","C vitamini için taze limon yedim.
+Vitamin hapı bol besin içerir."
+parasite,"parazit, asalak","Which parasite is the most resistant?
+You're nothing more than a social parasite!","En dirençli parazit hangisidir?
+Sen, sosyal parazitten başka bir şey değilsin."
+bone marrow,kemik iliği,"Blood cells are produced in the bone marrow.
+Dr. Sagan suffered from a rare bone marrow disease called myelodysplasia.","Kan hücreleri kemik iliğinde üretilirler.
+Dr. Sagan miyelodisplazi adlı ender bir kemik iliği hastalığından muzdaripti."
+intensive care unit,yoğun bakım ünitesi,,
+dominant,"baskın, dominant","She has a dominant personality.
+The union has a dominant influence on the conservative party.","Onun baskın bir kişiliği var.
+Sendikanın muhafazakâr bir parti üzerinde baskın bir etkisi var."
+hypothesis,"hipotez, varsayım","This data supports the hypothesis.
+The result confirmed my hypothesis.","Bu veriler hipotezi desteklemektedir.
+Sonuç benim hipotezimi doğruladı."
+ultrasound,ultrason,"I'd like you to have an ultrasound.
+If you have problems with rats or mice, you can scare them away with ultrasound.","Ultrason çektirmeni istiyorum.
+Eğer sıçanlar ve farelerle sorunun varsa onları ultrason ile korkutup kaçırabilirsin."
+saliva,tükürük,"He used saliva as lubricant.
+I hate the taste of my saliva after eating chocolate.","O, kayganlaştırıcı olarak tükürük kullandı.
+Çikolatayı yedikten sonra tükürüğümün tadından nefret ederim."
+syringe,şırınga,"I was calm until I saw the syringe!
+I was calm until I saw the syringe.","Şırıngayı görene kadar sakindim.
+Enjektörü görünceye kadar sakindim."
+consumer,tüketici,"Try to be a more rational consumer.
+The consumer price index has been fluctuating wildly.","Daha mantıklı tüketici olmaya çalış.
+Tüketici fiyat endeksi çılgınca dalgalanıyor."
+primary consumer,birincil tüketici,,
+diarrhea,ishal,"Here's some medicine for diarrhea.
+Whenever I go abroad, I suffer from jet lag and diarrhea.","Burada ishal için biraz ilaç var.
+Her ne zaman yurtdışına gitsem saat farkı ve ishalden rahatsız olurum."
+habitat,"yaşam alanı, doğal ortam",Their habitat is threatened by deforestation.,Onların yetişme ortamı ormansızlaşma tarafından tehdit ediliyor.
+organism,"organizma, canlı","Man is a complex organism.
+I'm a genetically modified organism.","İnsan karmaşık bir organizmadır.
+Ben genetiği değiştirilmiş bir organizmayım."
+allergy,alerji,"He has a drug allergy.
+I have an allergy to milk.","Onun bir ilaç alerjisi var.
+Süte karşı alerjim var."
+fungus,mantar,"This ointment can kill fungi.
+Many antibiotics come from fungi.","Bu merhem mantarları öldürür.
+Birçok antibiyotik mantardan geliyor."
+greenhouse effect,sera etkisi,"CO₂ has a lot to do with the so-called greenhouse effect.
+Some scientists believe that the greenhouse effect is imaginary.","CO₂'nin sözde sera etkisi ile ilgisi vardır.
+Bazı bilimciler sera etkisinin gerçek dışı olduğuna inanıyorlar."
+microscope,mikroskop,"This microscope magnifies objects by 100 times.
+Do you know the difference between a microscope and a telescope?","Bu mikroskop nesneleri 100 kez büyütür.
+Mikroskop ve teleskop arasındaki farklılığı biliyor musun?"
+nitrogen cycle,azot döngüsü,,
+sterile,steril,Mars is a sterile frozen world.,Mars steril donmuş bir dünyadır.
+nausea,mide bulantısı,"Have you experienced nausea recently?
+Cancer patients often have to deal with debilitating bouts of nausea.","Bu aralar bulantınız oluyor mu?
+Kanser hastaları sıklıkla bulantı nöbetlerini azaltmakla uğraşmak zorundadır."
+spleen,dalak,We had to remove your spleen.,Dalağını almak zorunda kaldık.
+insulin,insülin,"Insulin is in the medicine chest.
+The pancreas produces enzymes as well as insulin.","İnsülin ecza dolabındadır.
+Pankreas insüline ek olarak enzim de üretir."
+paralysis,felç,"There have been several cases of infantile paralysis.
+His paralysis is progressing, and soon he won't be able to get out of bed.","Birkaç çocuk felci vakası olmuştur.
+Onun felci ilerliyor ve yakında yataktan çıkamayacak."
+uterus,rahim,"How do babies breathe when they're in the uterus?
+The cervix is the lower, narrower part of the uterus.","Bebekler rahimdeyken nasıl nefes alır?
+Serviks rahmin daha alt, daha dar parçasıdır."
+blood clot,kan pıhtısı,,
+appendix,apandis,,
+respiratory system,solunum sistemi,,
+gill,solungaç,"Fish have gills and fins.
+You look a little green around the gills.","Balıkların solungaçları ve yüzgeçleri vardır.
+Sen biraz solgun görünüyorsun."
+pollen,"polen, çiçek tozu","I am allergic to pollen.
+Probably you are allergic to pollen or dust.","Polene alerjim var.
+Muhtemelen polen veya toza alerjin var."
+mutation,mutasyon,"This disease is caused by a rare genetic mutation.
+Without the random mutation of genes there would be no evolution.","Bu hastalık nadir bir genetik mutasyon tarafından oluşur.
+Genlerin rastgele mutasyonu olmadan hiçbir evrim olmazdı."
+paramedic,paramedik,"I work nights as a paramedic.
+Do you remember the name of the paramedic that saved my life?","Ben geceleri paramedik olarak çalışıyorum.
+Hayatımı kurtaran yardımcı doktorun adını hatırlıyor musun?"
+biopsy,biyopsi,"The results of Tom's biopsy show that the tumor is benign.
+The results of Tom's biopsy show that the tumor is cancerous.","Tom'un biyopsi sonuçlarına göre, tümör iyi huyludur.
+Tom'un biyopsi sonuçlarına göre, tümör kanserlidir."
+passive transport,pasif taşıma,,
+rehabilitation,rehabilitasyon,"Making amends is the first step toward rehabilitation.
+Prisons are euphemistically called rehabilitation centers.","Telafi etmek rehabilitasyona doğru ilk adımdır.
+Hapishaneler örtmeceli şekilde rehabilitasyon merkezleri olarak adlandırılır."
+incision,kesi,,
+growth hormone,büyüme hormonu,,
+hormone,hormon,"Testosterone is the hormone of aggressivity.
+Love is nothing more than a temporary hormone imbalance.","Testosteron saldırganlığın hormonudur.
+Aşk, geçici bir hormon dengesizliğinden fazla bir şey değildir."
+fetus,fetüs,"A five-week-old fetus doesn't have a heart.
+Since when have you been able to feel the movement of the fetus?","Beş haftalık bir fetüsün kalbi yoktur.
+Fetüsün hareketini ne zamandır hissedebiliyorsunuz?"
+reflex,refleks,"Thank you very much. Thank you for activating my gag reflex.
+The boy has good reflexes.","Çok teşekkür ederim. Öğürme refleksimi harekete geçirdiğin için teşekkür ederim.
+Çocuğun iyi refleksleri var."
+symptom,"belirti, semptom","Do you have this symptom often?
+Is this the first time you've had this symptom?","Sık sık bu belirtilerin olur mu?
+Bu belirti ile ilk kez mi karşılaştınız?"
+hallucination,"halüsinasyon, sanrı","The patient suffers from hallucinations.
+At that time, I used to have terrifying hallucinations.","Hasta halüsinasyonlardan sıkıntı çekiyor.
+O zaman, ben korkunç halüsinasyonlar görürdüm."
+ulcer,ülser,"I have an ulcer in my mouth.
+A woman in your situation could easily develop an ulcer.","Ağzımda bir ülserim var.
+Sizin durumunuzdaki bir kadın kolayca bir ülser geliştirebilir."
+arthritis,eklem iltihabı,"Arthritis is a painful condition that affects the joints.
+People with rheumatoid arthritis symptoms should be careful about what they eat.","Artrit, eklemleri etkileyen ağrılı bir durumdur.
+Romatoid artrit belirtileri olan kişiler, ne yedikleri konusunda çok dikkatli olmalılar."
+insomnia,uykusuzluk,"She was relieved from insomnia.
+What's a good treatment for insomnia?","Uykusuzluktan kurtuldu.
+Uykusuzluk için iyi bir tedavi nedir?"
+testosterone,testosteron,"Testosterone is the hormone of aggressivity.
+Men have about 7 to 8 times more testosterone than women.","Testosteron saldırganlığın hormonudur.
+Erkekler kadınlara göre yaklaşık 7-8 kat daha fazla testosterona sahiptir."
+genetics,"genetik, kalıtım bilimi",Genetics will never change.,Genetik asla değişmeyecek.
+anesthesia,anestezi,"He was put under anesthesia.
+I'm afraid of general anesthesia.","Ona anestezi yapılmıştır.
+Genel anesteziden korkarım."
+leukemia,"lösemi, kan kanseri","My aunt died of leukemia.
+My uncle has been diagnosed with leukemia.","Teyzem lösemiden öldü.
+Amcama lösemi tanısı koyuldu."
+dosage,"doz, dozaj","What is the maximum dosage for an adult?
+If the medicine isn't working, maybe we should up the dosage.","Bir erişkin için maksimum dozu nedir?
+İlaç işe yaramıyorsa belki dozajı yükseltmeliyiz."
+smallpox,çiçek hastalığı,"I am immune to smallpox.
+Everybody is immune to smallpox nowadays.","Çiçek hastalığına bağışıklığım var.
+Bugünlerde herkesin çiçeğe karşı bağışıklığı var."
+migraine,migren,"Dan was suffering a migraine headache.
+The causes of migraine are still not known.","Dan bir migren baş ağrısı çekiyor.
+Migrenin nedeni hala bilinmemektedir."
+pharmacist,eczacı,"He is licensed as a pharmacist.
+You didn't tell me that you were a pharmacist.","O, bir eczacı olarak ruhsatlıdır.
+Bana eczacı olduğunuzu söylemediniz."
+algae,"algler, su yosunları","There are algae in the sea.
+Algae and plankton are at the bottom of the food chain.","Denizde yosunlar var.
+Yosunlar ve planktonlar besin zincirinin altındadır."
+toxin,"toksin, zehir",,
+thermometer,termometre,"The thermometer went down below zero.
+The nurse took his temperature with a thermometer.","Termometre sıfırın altına düştü.
+Hemşire termometreyle ateşini ölçtü."
+blood transfusion,kan nakli,"A blood transfusion is necessary.
+He was given a blood transfusion.","A kan nakli gereklidir.
+Ona kan nakli yapıldı."
+reptile,sürüngen,"Crocodiles, snakes, lizards and turtles are reptiles.
+Are frogs reptiles? I don't expect them to be mammals.","Timsahlar, yılanlar, kertenkeleler ve kaplumbağalar sürüngendirler.
+Kurbağalar sürüngen midir? Onların memeli olduğunu sanmıyorum."
+hereditary,kalıtsal,"My baby has a hereditary disease.
+My son has an hereditary disease.","Bebeğimin kalıtsal bir hastalığı var.
+Oğlumun kalıtsal bir hastalığı var."
+checkup,sağlık kontrolü,"I recommend a thorough checkup for your husband.
+Have you had a thorough medical checkup within the last year?","Kocanız için kapsamlı bir kontrol öneririm.
+Geçen yıl sağlık kontrolü yaptırdın mı?"
+trait,"özellik, karakter","Courage is a wonderful trait.
+Woman's intuition is clearly a valuable trait.","Cesaret harika bir özelliktir.
+Kadının sezgisi açıkça değerli bir özelliktir."
+chemotherapy,kemoterapi,"Many cancer patients lose their hair because of chemotherapy.
+Many cancer patients lose their hair because of the chemotherapy.","Birçok kanser hastaları kemoterapiden dolayı saçlarını kaybederler.
+Birçok kanser hastası kemoterapiden dolayı saçlarını kaybeder."
+mammal,memeli,"A dolphin is a mammal.
+A dolphin is a kind of mammal.","Yunus bir memelidir.
+Yunus bir memeli türüdür."
+measles,kızamık,"Measles can be quite dangerous.
+The twins have come down with measles.","Kızamık oldukça tehlikeli olabilir.
+İkizler kızamıktan dolayı yatağa düştü."
+benign,iyi huylu,"The tumor was benign.
+The tumour was benign.","Tümör iyi huylu idi.
+Tümör iyi huyluydu."
+pulmonary artery,akciğer atardamarı,,
+reproduction,üreme,Reproduction does not interest me.,Reprodüksiyon beni ilgilendirmiyor.
+sexual reproduction,eşeyli üreme,,
+digestive system,sindirim sistemi,,
+tuberculosis,"verem, tüberküloz","Have you ever been tested for tuberculosis?
+Have you ever been treated for tuberculosis?","Size hiç verem testi yapılmış mıydı?
+Hiç verem tedavisi görmüş müydünüz?"
+adaptation,"adaptasyon, uyum","It's only a matter of adaptation.
+This film is an adaptation of a novel.","Bu sadece bir adaptasyon meselesi.
+Bu film, bir roman uyarlamasıdır."
+relapse,nüks,,
+aorta,aort,,
+malignant,kötü huylu,"The tumor is malignant.
+Tom is a malignant narcissist.","Tümör kötü huyludur.
+Tom kötü huylu bir narsisist."
+hernia,fıtık,"He's in bed because he has a hernia.
+If I lift that piano, I'll get hernia.","Fıtığı olduğu için yatıyor.
+O piyanoyu kaldırırsam fıtık olurum."
+yeast,maya,"Bread is made from flour, water and yeast.
+Bread is made from flour, water, and often yeast.","Ekmek un, su ve maya'dan yapılır.
+Ekmek yapımında un, su ve genellikle maya kullanılır."
+hepatitis,hepatit,"Have you ever been diagnosed with hepatitis?
+Do you have hepatitis?","Hiç hepatit tanısı aldınız mı?
+Hepatitiniz var mı?"
+prognosis,"prognoz, hastalığın gidişi","The prognosis is not good.
+We will have a discussion concerning the prognosis.","Hastalığın seyri iyi değil.
+Teşhis hakkında bir tartışma yapacağız."
+embryo,embriyo,"A developing embryo connects to the placenta via the umbilical cord.
+The embryos and fetuses of all mammals look quite similar.","Gelişmekte olan bir embriyo, göbek kordonu yoluyla plasentaya bağlanır.
+Bütün memelilerin embriyo ve fetüsleri oldukça benzerdir."
+metabolism,metabolizma,"Is it true that ginger increases circulation and improves your metabolism?
+The relationship between epilepsy and glucose metabolism was established more than 85 years ago.","Zencefilin dolaşımı arttırdığı ve metabolizmanızı iyileştirdiği doğru mu?
+Epilepsi ve glukoz metabolizması arasındaki ilişki 85 yıldan daha fazla süre önce kuruldu."
+selective breeding,"yapay seçilim, seçici yetiştirme",,
+ecosystem,ekosistem,"We need to study Mars' ecosystem.
+Pollution is bringing devastating consequences for the regional ecosystem.","Mars'ın ekosistemini incelememiz gerekir.
+Kirliliğin bölgenin ekosistemine yıkıcı sonuçları oluyor."
+genome,genom,The genome of this virus is unknown.,Bu virüsün genomu bilinmiyor.
+pediatrician,çocuk doktoru,,
+gland,salgı bezi,"There's a problem with her thyroid gland.
+There's something wrong with her thyroid gland.","Onun tiroid bezinde bir sorun var.
+Onun tiroid bezinde bir sorun var."
+dizziness,baş dönmesi,"That would explain your dizziness.
+Have you recently had any unexplained dizziness or lightheadedness?","O senin baş dönmeni açıklar.
+Son zamanlarda nedensiz bir şekilde baş dönmesi ve sersemlik hissi yaşadınız mı?"
+radiology,radyoloji,Sami was studying radiology.,Sami radyoloji çalışıyordu.
+diaphragm,diyafram,The diaphragm is a muscle.,Diyafram bir kastır.
+epilepsy,"epilepsi, sara","The ketogenic diet appears to be a very effective treatment for epilepsy.
+The relationship between epilepsy and glucose metabolism was established more than 85 years ago.","Ketojenik diyet, epilepsi için çok etkili bir tedavi olarak görünmektedir.
+Epilepsi ve glukoz metabolizması arasındaki ilişki 85 yıldan daha fazla süre önce kuruldu."
+intestine,bağırsak,"The large intestine absorbs water.
+The small intestine is about seven meters long.","Kalın bağırsak suyu emer.
+İnce bağırsak yaklaşık yedi metre uzunluğundadır."
+large intestine,kalın bağırsak,The large intestine absorbs water.,Kalın bağırsak suyu emer.
+small intestine,ince bağırsak,"The small intestine consists of three parts.
+The small intestine is about seven meters long.","İnce bağırsak üç bölümden oluşmaktadır.
+İnce bağırsak yaklaşık yedi metre uzunluğundadır."
+inflammation,"iltihap, yangı","Hypophysitis is an inflammation of the hypophysis.
+Hypophysitis is an inflammation of the pituitary gland.","Hipofizit, hipofiz bezinin bir enflamasyonudur.
+Hipofizit, hipofiz bezinin bir enflamasyonudur."
+niche,niş,Tom found his niche in Boston.,Tom Boston'da havasını buldu.
+glucose,glikoz,"Your blood glucose levels are too high.
+The relationship between epilepsy and glucose metabolism was established more than 85 years ago.","Senin kan şekeri seviyelerin çok yüksek.
+Epilepsi ve glukoz metabolizması arasındaki ilişki 85 yıldan daha fazla süre önce kuruldu."
+reproductive system,üreme sistemi,,
+vascular bundle,iletim demeti,,
+vascular tissue,iletim dokusu,,
+obesity,obezite,"This is a book about obesity.
+Daily exercise is effective in overcoming obesity.","Bu, obezite ile ilgili bir kitaptır.
+Günlük egzersiz, obezitenin üstesinden gelmek için etkilidir."
+cell membrane,hücre zarı,,
+membrane,zar,The mucous membrane is very sensitive.,Mukoza zarı çok hassastır.
+plasma membrane,"hücre zarı, plazma zarı",,
+diagnose,teşhis etmek,"I was diagnosed with pneumonia.
+My uncle has been diagnosed with leukemia.","Zatürre olduğum teşhis edildi.
+Amcama lösemi tanısı koyuldu."
+digestion,sindirim,"Good digestion is essential for the health.
+A natural diet is suitable for human digestion.","İyi sindirim sağlık için gereklidir.
+Doğal bir diyet, insan sindirimi için uygundur."
+physiology,fizyoloji,Human physiology is a three-credit course.,İnsan fizyolojisi üç kredilik bir derstir.
+enzyme,enzim,"The pancreas produces enzymes as well as insulin.
+This enzyme is produced in the stomach.","Pankreas insüline ek olarak enzim de üretir.
+Bu enzim midede üretilir."
+bile,safra,"The gallbladder produces bile.
+After the botched gallbladder surgery, the patient was filled with bile, both figuratively and literally.","Safra kesesi safra üretir.
+Berbat safra kesesi ameliyatından sonra, hasta hem mecazi olarak hem de kelimenin tam anlamıyla, safra ile doluydu."
+sprain,burkulma,"You have a bad sprain.
+How did you sprain your wrist?","Kötü bir burkulmanız var.
+Bileğini nasıl burktun?"
+heartburn,mide yanması,"I thought it was heartburn.
+If the heartburn continues, take an antacid.","Onun mide ekşimesi olduğunu düşündüm.
+Mide ekşimesi devam ederse bir antiasit al."
+pancreas,pankreas,The pancreas produces enzymes as well as insulin.,Pankreas insüline ek olarak enzim de üretir.
+dehydration,su kaybı,"When it's very hot, you should drink lots of water to avoid dehydration.
+Tom was hospitalized with symptoms of dehydration.","Hava çok sıcak olduğunda dehidratasyonu önlemek için çok su içmen gerekir.
+Tom dehidratasyon belirtileri ile hastaneye kaldırıldı."
+cellular respiration,hücresel solunum,,
+respiration,solunum,,
+starch,nişasta,"How does one cook rice without starch?
+Starch degradation is linked to a circadian clock.","Biri nişasta olmadan nasıl pirinç pilavı pişirir?
+Nişasta bozulması bir Sirkadyen saate bağlıdır."
+placenta,plasenta,"The role of the placenta is to nourish the foetus.
+A developing embryo connects to the placenta via the umbilical cord.","Plasentanın rolü fetusu beslemektir.
+Gelişmekte olan bir embriyo, göbek kordonu yoluyla plasentaya bağlanır."
+neurologist,nörolog,"You need to see a neurologist.
+Tom thought he might want to become a pediatric neurologist.","Bir nörologla görüşmelisin.
+Tom bir pediatrik nörolog olmak isteyebileceğini düşündü."
+antibiotic,antibiyotik,"This bacteria is resistant to every available antibiotic.
+Fecal transplant is an effective treatment for antibiotic-associated diarrhoea.","Bu bakteri mevcut tüm antibiyotiklere karşı dirençli.
+Dışkı nakli, antibiyotik ile ilişkili ishal için etkili bir tedavi yöntemidir."
+budding,tomurcuklanma,,
+nitrogen fixation,azot bağlama,,
+mucus,mukus,,
+metamorphosis,başkalaşım,,
+cardiologist,kardiyolog,"Sami was a promising cardiologist.
+Tom's doctor referred him to a cardiologist.","Sami umut veren bir kardiyologdu.
+Tom'un doktoru onu bir kardiyoloğa gönderdi."
+thyroid gland,tiroit bezi,"There's a problem with her thyroid gland.
+There's something wrong with her thyroid gland.","Onun tiroid bezinde bir sorun var.
+Onun tiroid bezinde bir sorun var."
+petal,taç yaprak,"Rose petals are very soft.
+Petals are flying in the wind.","Gül yaprakları çok yumuşak.
+Çiçek yaprakları rüzgarda uçuyor."
+stimulus,"uyarı, uyaran","A nerve cell responds to a slight stimulus.
+The stimulus package was heavily criticised.","Bir sinir hücresi hafif bir uyarıcıya yanıt verir.
+Teşvik paketi ağır biçimde eleştirildi."
+primate,primat,"Apes are our cousins and primate relatives.
+The primates include not only the apes, but also man.","Maymunlar bizim kuzenlerimiz ve primat akrabalarımızdır.
+Primatlar sadece maymunları değil fakat aynı zamanda insanı da kapsıyor."
+anemia,"kansızlık, anemi",,
+stethoscope,stetoskop,"The doctor placed a stethoscope on the patient's chest.
+Doctors and nurses carry stethoscopes.","Doktor, hastanın göğsüne bir steteskop yerleştirdi.
+Doktorlar ve hemşireler steteskoplar taşırlar."
+cartilage,kıkırdak,"The outer part of the ear is made of cartilage.
+The meniscus is not a bone. It is a cartilage, a flexible, elastic tissue.","Kulağın dış tarafı kıkırdaktan yapılmıştır.
+Menisküs bir kemik değildir. Bu bir kıkırdak, esnek, elastik bir dokudur."
+double helix,çift sarmal,,
+amputation,ampütasyon,"Have you considered amputation?
+We also did amputations. We had to do them.","Amputasyon düşündünüz mü?
+Biz de amputasyon yaptık. Onları yapmak zorundaydık."
+stigma,tepecik,,
+edema,ödem,,
+yolk,yumurta sarısı,"She removed the yolk from the egg.
+Egg yolk is one of the major sources of vitamin A.","Yumurta sarısını yumurtadan çıkardı.
+Yumurta sarısı önemli A vitamini kaynaklarından biridir."
+trachea,soluk borusu,,
+peripheral nervous system,çevresel sinir sistemi,,
+botany,"botanik, bitki bilimi","Botany deals with the study of plants.
+Botany is the scientific study of plants.","Botanik bitkileri incelenme ile ilgilenir.
+Botanik, bitkilerin bilimsel çalışmasıdır."
+retina,"retina, ağ tabaka","Have you ever had a detached retina?
+The security system scanned Tom's retina.","Hiç retina dekolmanı geçirdiniz mi?
+Güvenlik sistemi Tom'un retinasını taradı."
+chromosome,kromozom,"Your chromosome can undoubtedly show what kind of human you are!
+Men have an X and Y chromosome; women, two Xs.","Sizin kromozomunuz şüphesiz ne tür bir insan olduğunuzu gösterebilir!
+Erkeklerin X ve Y kromozomları vardır; kadınların iki tane X."
+sex chromosome,eşey kromozomu,,
+arrhythmia,ritim bozukluğu,"She has cardiac arrhythmia.
+Tom has cardiac arrhythmia.","Onun kardiyak aritmisi var.
+Tom'da ritim bozukluğu var."
+amino acid,amino asit,"Is there a simpler amino acid than glycine?
+What's an amino acid?","Glisinden daha basit bir amino asit var mı?
+Bir amino asit nedir?"
+influenza,grip,"There were many cases of influenza.
+This medicine is no protection against influenza.","Birçok grip vakası vardı.
+Bu ilacın gribe karşı hiçbir koruması yoktur."
+general practitioner,pratisyen hekim,"He's a general practitioner.
+Tom is a general practitioner.","O bir pratisyen hekim.
+Tom aile hekimidir."
+painkiller,ağrı kesici,"Please give me a painkiller.
+Give me a painkiller, please.","Lütfen bana bir ağrı kesici verin.
+Lütfen bana bir ağrı kesici verin."
+pathogen,"patojen, hastalık etkeni",,
+larynx,gırtlak,The human voice is produced by the larynx.,İnsan sesi gırtlak tarafından üretilir.
+pigment,pigment,,
+ecology,ekoloji,"I asked him many questions about ecology.
+Ecology is the study of living things all around us.","Ekoloji hakkında ona birçok soru sordum.
+Ekoloji tüm çevremizde yaşayan şeylerle ilgili çalışmadır."
+tendon,"kiriş, tendon","Without strong tendons, large muscles are of no use.
+Tendons and ligaments are more fragile than you might think.","Güçlü tendonlar olmadan kasların büyük olması bir işe yaramaz.
+Tendonlar ve bağlar düşündüğünüzden daha kırılgandır."
+abscess,apse,,
+esophagus,yemek borusu,,
+vaccination,aşılama,"The vaccination left a funny little mark on my arm.
+My grandparents have smallpox vaccination scars on their arms.","Aşı kolumda komik küçük bir iz bıraktı.
+Büyük ebeveynlerimin kollarında çiçek aşısı izleri var."
+oncology,onkoloji,"What does ""oncology"" mean?","""Onkoloji"" ne anlama geliyor?"
+larva,larva,"The life cycle of an amphibian consists of three stages: egg, larva and adult.
+The water tank teems with mosquito larvae.","Bir amfibinin yaşam döngüsü üç aşamadan oluşur: yumurta, larva ve ergin.
+Su tankı sivrisinek larvalarıyla dolu."
+lymph,lenf,"Swollen lymph nodes are usually found near the site of an infection, tumour, or inflammation.","Şişmiş lenf düğümleri genellikle enfeksiyon, tümör ya da iltihap barındıran bölgelerin civarında olur."
+lymph node,lenf düğümü,,
+ventricle,karıncık,,
+cervix,rahim ağzı,"The cervix is the lower, narrower part of the uterus.
+Cervical cancer has nothing to do with cervical vertebrae. It's a cancer of the cervix.","Serviks rahmin daha alt, daha dar parçasıdır.
+Rahim ağzı kanserinin servikal vertebrayla bir ilgisi yoktur o bir rahim ağzı kanseridir."
+malnutrition,yetersiz beslenme,"Half a million children still face malnutrition in Niger.
+Any one of us could suffer from malnutrition without knowing it!","Yarım milyon çocuk Nijer'de hâlâ yetersiz beslenme ile karşı karşıyadır.
+Herhangi birimiz bunu bilmeden yetersiz beslenmeye maruz kalabilir!"
+lesion,lezyon,His skin lesions are caused by leprosy.,Onun deri lezyonları cüzamdan kaynaklanır.
+skeletal muscle,iskelet kası,,
+skeletal system,iskelet sistemi,,
+gallbladder,safra kesesi,"The gallbladder is found adjacent to the liver.
+The gallbladder produces bile.","Safra kesesi karaciğere bitişik bulunur.
+Safra kesesi safra üretir."
+anesthesiologist,anestezi uzmanı,"What made you want to become an anesthesiologist?
+Is the anesthesiologist there?","Sana bir anestezist olmayı ne istetti?
+Narkozcu orada mı?"
+cardiology,kardiyoloji,The patient was transferred to the cardiology ward.,"Hasta, kardiyoloji servisine nakledildi."
+cataract,katarakt,"Six months ago I had an operation for the cataract in my right eye.
+Do you have cataracts?","Altı ay önce sağ gözümdeki katarakt için bir ameliyat geçirdim.
+Kataraktınız var mı?"
+contraindication,kullanılmaması gereken durum,,
+dermatology,"dermatoloji, cildiye",,
+epidemiology,epidemiyoloji,,
+geriatrics,geriatri,,
+hypertension,yüksek tansiyon,,
+hypotension,düşük tansiyon,,
+immunization,"bağışıklama, aşılama",,
+intravenous,damar içi,,
+jaundice,sarılık,Since when is your skin jaundiced?,Ne zamandır derinde sarılık var?
+metastasis,metastaz,,
+neurology,nöroloji,,
+outpatient,ayakta tedavi gören hasta,,
+pandemic,"pandemi, küresel salgın",What have you missed the most during the pandemic?,Pandemi sürecinde en çok neyi özledin?
+pediatrics,pediatri,Tom is studying pediatrics.,Tom pediatri eğitimi alıyor.
+pharmacology,farmakoloji,Leib is studying pharmacology.,"Leib, farmakoloji okuyor."
+prosthesis,protez,"I want to say: ""Thanks for the trip to Afghanistan and for my prosthesis!""
+Tom wears a prosthesis.","Söylemek istiyorum: ""Afganistan gezisi ve protezlerim için teşekkürler!""
+Tom protez takıyor."
+X-ray,röntgen,,
+abiotic,"cansız, abiyotik",,
+absorption,"emilim, soğurma",,
+adenine,adenin,"DNA is composed of four nucleotides: adenine, thymine, cytosine and guanine.","DNA dört tane nükleotitten oluşur: adenin, timin, sitozin ve guanin:"
+adipose tissue,yağ dokusu,,
+adrenal gland,böbreküstü bezi,,
+aerobic,"oksijenli, aerobik",Mary went to an aerobic dance class.,Mary aerobik dans sınıfına gitti.
+aerobic respiration,oksijenli solunum,,
+allele,alel,,
+alveolus,"alveol, hava keseciği",,
+amniotic fluid,amniyon sıvısı,"Babies grow up inside the amniotic fluid in the womb.
+They say amniotic fluid has roughly the same composition as sea water.","Bebekler anne rahminde amniyotik sıvının içinde büyürler.
+Onlar amniyotik sıvının aşağı yukarı deniz suyu ile aynı bileşime sahip olduğunu söylüyorlar."
+amoeba,amip,"The amoeba is a unicellular organism.
+The English word ""amoeba"" and the Japanese word ""tatoeba"" don't rhyme.","Amip tek hücreli bir varlıktır.
+İngilizce kelime ""amoeba"" ve Japonca kelime ""Tatoeba"" kafiyeli değildir."
+amphibian,"iki yaşamlı, amfibi","The life cycle of an amphibian consists of three stages: egg, larva and adult.
+I learned about amphibians at school.","Bir amfibinin yaşam döngüsü üç aşamadan oluşur: yumurta, larva ve ergin.
+Okulda amfibiyenler hakkında öğrendim."
+amylase,amilaz,,
+anaerobic,"oksijensiz, anaerobik",,
+anaerobic respiration,oksijensiz solunum,,
+angiosperm,kapalı tohumlu bitki,,
+annelid,halkalı solucan,,
+anther,"başçık, anter",,
+antibody,antikor,"Each antibody targets a specific bacteria or virus.
+Antibodies fight off infections and viruses.","Her antikor belirli bir bakteri veya virüsü hedef alır.
+Antikorlar enfeksiyonları ve virüsleri defeder."
+anticodon,antikodon,,
+antigen,antijen,,
+archaea,arkeler,,
+arthropod,eklembacaklı,,
+asexual reproduction,eşeysiz üreme,,
+atrium,kulakçık,,
+autosome,"otozom, vücut kromozomu",,
+autotroph,"ototrof, üretici",,
+axon,akson,,
+bacterium,bakteri,"This bacterium is resistant to penicillin.
+Hand washing is one way to control bacteria.","Bu bakteri penisiline karşı dayanıklıdır.
+El yıkama, bakterileri kontrol etmek için bir yoldur."
+bacteriophage,bakteriyofaj,,
+binary fission,ikiye bölünme,,
+biodiversity,biyoçeşitlilik,,
+biomass,biyokütle,,
+biome,biyom,,
+biosphere,biyosfer,,
+biotechnology,biyoteknoloji,"Clearly, she knows a lot about biotechnology.
+Biotechnology will bring about a revolution in agriculture.","Şüphesiz, o, biyoteknoloji hakkında çok şey biliyor.
+Biyoteknoloji tarımda bir devrime neden olacak."
+biotic,"canlı, biyotik",,
+bronchus,bronş,,
+capillary,kılcal damar,,
+carbohydrate,karbonhidrat,"Some people say a high fat–low carbohydrate diet is healthy.
+Cellulose is a carbohydrate.","Bazı insanlar yüksek yağ ve düşük karbonhidrat diyetinin sağlıklı olduğunu söylüyorlar.
+Selüloz bir karbonhidrattır."
+carnivore,"etçil, etobur",,
+cellulose,selüloz,Cellulose is a carbohydrate.,Selüloz bir karbonhidrattır.
+centriole,sentriyol,,
+centromere,sentromer,,
+cerebellum,beyincik,"Central nervous system consists of brain, cerebellum, medulla oblongata and spinal cord.","Merkezî sinir sistemi beyin, beyincik, omurilik soğanı ve omurilikten oluşur."
+cerebrum,beyin,,
+chitin,kitin,Chitin is a polysaccharide.,Kitin bir polisakkarittir.
+chlorophyll,klorofil,,
+chloroplast,kloroplast,,
+chordate,kordalı,,
+chromatid,kromatit,,
+chromatin,kromatin,,
+cilium,"sil, kirpik",,
+circulatory system,dolaşım sistemi,The circulatory system consists of a short and a long circuit.,"Dolaşım sistemi, bir küçük ve bir büyük dolaşımdan meydana gelir."
+codominance,eş baskınlık,,
+codon,kodon,,
+coenzyme,koenzim,,
+commensalism,kommensalizm,,
+connective tissue,bağ dokusu,,
+cornea,kornea,"In LASIK, a laser is used to adjust the surface of the cornea.","LASIK, kornea yüzeyini düzeltmek için kullanılan bir lazerdir."
+cuticle,kütikula,,
+cytokinesis,sitoplazma bölünmesi,,
+cytoplasm,sitoplazma,,
+cytosine,sitozin,"DNA is composed of four nucleotides: adenine, thymine, cytosine and guanine.","DNA dört tane nükleotitten oluşur: adenin, timin, sitozin ve guanin:"
+cytoskeleton,hücre iskeleti,,
+decomposer,ayrıştırıcı,,
+deforestation,ormansızlaşma,"Their habitat is threatened by deforestation.
+Reducing deforestation is one way to mitigate the impacts of climate change.","Onların yetişme ortamı ormansızlaşma tarafından tehdit ediliyor.
+Ormansızlaşmanın azaltılması, iklim değişikliğinin etkilerini azaltmak için tek yoldur."
+denaturation,"denatürasyon, yapının bozulması",,
+dendrite,dendrit,,
+deoxyribose,deoksiriboz,,
+dermis,"alt deri, dermis",,
+diffusion,"difüzyon, yayılma",,
+diploid,diploit,,
+disaccharide,disakkarit,,
+ectoderm,ektoderm,,
+embryology,embriyoloji,,
+endocrine gland,iç salgı bezi,,
+endocrine system,endokrin sistem,,
+endocytosis,endositoz,,
+endoderm,endoderm,,
+endoplasmic reticulum,endoplazmik retikulum,,
+endoskeleton,iç iskelet,,
+endosperm,"besi doku, endosperm",,
+epidermis,"üst deri, epidermis",,
+epithelial tissue,epitel doku,,
+erythrocyte,alyuvar,"Blood consists of erythrocytes, leukocytes, platelets, and plasma.","Kan eritrositler, lökositler, trombositler ve plazmadan oluşur."
+eukaryote,ökaryot,,
+eukaryotic,ökaryotik,,
+excretion,boşaltım,,
+excretory system,boşaltım sistemi,,
+exocytosis,ekzositoz,,
+exoskeleton,dış iskelet,,
+facilitated diffusion,kolaylaştırılmış difüzyon,,
+fermentation,"fermantasyon, mayalanma","What's the difference between fermentation and putrescence?
+In about ten days the first fermentation will definitely be finished.","Mayalanma ve çürüme arasındaki fark nedir?
+Yaklaşık on günde ilk fermantasyon kesinlikle bitmiş olacak."
+fertilization,döllenme,We will study the underlying molecular occurrences of fertilization.,Gübrelemenin ardındaki kimyasal tepkime üzerine çalışacağız.
+filament,"filament, ipçik",,
+flagellum,kamçı,,
+gamete,"gamet, eşey hücresi",,
+genotype,genotip,,
+genus,cins,,
+germination,çimlenme,,
+glucagon,glukagon,,
+glycogen,glikojen,,
+glycolysis,glikoliz,,
+Golgi apparatus,Golgi aygıtı,,
+guanine,guanin,"DNA is composed of four nucleotides: adenine, thymine, cytosine and guanine.","DNA dört tane nükleotitten oluşur: adenin, timin, sitozin ve guanin:"
+gymnosperm,açık tohumlu bitki,,
+haploid,haploit,,
+hemoglobin,hemoglobin,,
+herbivore,"otçul, otobur",,
+heredity,kalıtım,,
+heterotroph,"heterotrof, tüketici",,
+heterozygous,heterozigot,,
+homeostasis,"homeostazi, iç denge",,
+homozygous,homozigot,,
+hypothalamus,hipotalamus,Where is the hypothalamus located?,Hipotalamus nerede bulunur?
+integumentary system,örtü sistemi,,
+interphase,interfaz,,
+invertebrate,omurgasız,"Most animals with tentacles are invertebrates.
+Invertebrates have no backbone or spinal column.","Dokunaçlı hayvanların çoğu omurgasızdır.
+Omurgasızların hiçbir omurgası veya bel kemiği yoktur."
+karyotype,karyotip,,
+keratin,keratin,,
+Krebs cycle,Krebs döngüsü,,
+lactic acid,laktik asit,,
+leukocyte,akyuvar,"Blood consists of erythrocytes, leukocytes, platelets, and plasma.","Kan eritrositler, lökositler, trombositler ve plazmadan oluşur."
+lichen,liken,Caribou eat almost only lichen during the winter.,Kuzey Amerika ren geyiği kışın neredeyse sadece liken yer.
+ligament,"bağ, ligament","I tore a ligament in my knee and had to have surgery.
+He tore his ligament.","Dizimde bir bağ yırttım ve ameliyat olmak zorundaydım.
+O, bağ dokusunu yırttı."
+lipase,lipaz,,
+lipid,"lipit, yağ",,
+lymphocyte,lenfosit,,
+lysosome,lizozom,,
+macromolecule,makromolekül,,
+macrophage,makrofaj,,
+medulla,"medulla, öz bölge",,
+meiosis,mayoz,,
+melanin,melanin,,
+meristem,"meristem, bölünür doku",,
+mesoderm,mezoderm,,
+messenger RNA,mesajcı RNA,,
+microbe,mikrop,"You boil water to kill all the microbes in it.
+What's the difference between microbes and bacteria?","Ondaki tüm mikropları öldürmek için suyu kaynatıyorsun.
+Mikroplar ve bakteriler arasındaki fark nedir?"
+microbiology,mikrobiyoloji,"I work at the laboratory of microbiology.
+It covers everything from the fundamentals of microbiology to the latest news.","Mikrobiyoloji laboratuvarında çalışıyorum.
+Bu, mikrobiyoloji temellerinden en son haberlere kadar her şeyi kapsar."
+microorganism,mikroorganizma,"The meat, although cooked, isn't completely free of microorganisms.",Et pişmiş olmasına rağmen tamamen mikroorganizmasız değildir.
+mitochondrion,mitokondri,,
+mitosis,mitoz,,
+mollusk,yumuşakça,,
+monosaccharide,monosakkarit,,
+motor neuron,motor nöron,,
+mutualism,mutualizm,,
+myelin sheath,miyelin kılıf,,
+nephron,nefron,,
+neuron,"nöron, sinir hücresi","How many neurons are there in this human brain?
+In the brain there are around one hundred billion neurons.","Bu insan beyninde kaç nöron var?
+Beyinde yaklaşık yüz milyar nöron vardır."
+neurotransmitter,"nörotransmitter, sinir iletici",,
+nucleic acid,nükleik asit,,
+nucleolus,çekirdekçik,,
+nucleotide,nükleotit,"DNA is composed of four nucleotides: A, T, C, and G.
+DNA is composed of four nucleotides: adenine, thymine, cytosine and guanine.","DNA dört tane nükleotitten oluşur: A, T, C ve G.
+DNA dört tane nükleotitten oluşur: adenin, timin, sitozin ve guanin:"
+nutrient,besin maddesi,"The avocado is rich in nutrients.
+Fresh vegetables contain many nutrients.","Avokado besin açısından zengindir.
+Taze sebzeler birçok besin içerir."
+omnivore,hepçil,"The hedgehog is an omnivore.
+Most bears are omnivores.","Kirpi etotoburdur.
+Çoğu ayı omnivor'dur."
+organelle,organel,,
+osmosis,ozmoz,We observed osmosis in today's science experiment.,Biz bugünkü bilim deneyinde osmozu gözledik.
+ovary,yumurtalık,The menopause is the permanent cessation of the ovaries' principal functions.,"Menopoz, yumurtalıkların başlıca fonksiyonlarının kalıcı olarak durmasıdır."
+oviduct,yumurta kanalı,,
+ovulation,yumurtlama,,
+ovule,tohum taslağı,,
+ovum,yumurta hücresi,,
+parasitism,parazitlik,,
+pepsin,pepsin,,
+peptide bond,peptit bağı,,
+phagocytosis,fagositoz,,
+pharynx,yutak,,
+phenotype,fenotip,"In biology, the students learn the difference between the genotype and the phenotype.",Biyolojide öğrenciler genotip ve fenotip arasındaki farkı öğrenirler.
+phloem,"floem, soymuk boruları",,
+phospholipid,fosfolipit,,
+photosynthesis,fotosentez,"Green plants carry out photosynthesis.
+Do all plants carry out photosynthesis?","Yeşil bitkiler fotosentez yaparlar.
+Bütün bitkiler fotosentez yapar mı?"
+phylum,şube,,
+pinocytosis,pinositoz,,
+pistil,dişi organ,"Can you help me? I'm looking for the correct translation of the word ""pistil.""","Bana yardım edebilir misin? ""Çiçek dişilik organı"" sözcüğünün doğru çevirisini arıyorum."
+pituitary gland,hipofiz bezi,"Hypophysitis is an inflammation of the pituitary gland.
+A tumor of the pituitary gland can cause hypopituitarism.","Hipofizit, hipofiz bezinin bir enflamasyonudur.
+Hipofiz bezesinin bir tümörü hipopituitarizme neden olabilir."
+plasmid,plazmit,The plasmid and the nucleoid are bacterial components that contain DNA.,Plazmid ve nükleoit DNA içeren bakteri bileşenleridir.
+plasmolysis,plazmoliz,,
+platelet,"trombosit, kan pulcuğu","Blood consists of erythrocytes, leukocytes, platelets, and plasma.","Kan eritrositler, lökositler, trombositler ve plazmadan oluşur."
+pollination,tozlaşma,,
+polypeptide,polipeptit,,
+polysaccharide,polisakkarit,Chitin is a polysaccharide.,Kitin bir polisakkarittir.
+predation,"avlanma, avcılık",,
+prokaryote,prokaryot,,
+prokaryotic,prokaryotik,,
+protein synthesis,protein sentezi,,
+protist,protist,,
+protozoan,"protozoa, tek hücreli hayvansı",,
+pseudopod,yalancı ayak,,
+Punnett square,Punnett karesi,,
+receptor,"reseptör, almaç",,
+recessive,"çekinik, resesif",,
+recombinant DNA,rekombinant DNA,,
+replication,"eşlenme, replikasyon",,
+ribose,riboz,,
+ribosome,ribozom,,
+ribosomal RNA,ribozomal RNA,,
+salivary gland,tükürük bezi,,
+secretion,"salgı, salgılama",,
+seedling,fide,"At the foot of the palm tree there grows a palm seedling.
+Seedlings are young plants.","Bir palmiye ağacının dibinde palmiye fidesi yetişir.
+Fideler genç bitkilerdir."
+semipermeable,yarı geçirgen,,
+sensory neuron,duyu nöronu,,
+sepal,çanak yaprak,,
+somatic cell,vücut hücresi,,
+speciation,türleşme,,
+spore,spor,,
+stamen,erkek organ,"What you lack is stamina.
+You need a lot of stamina to add ten thousand sentences.","Yoksun olduğun şey dayanma gücü.
+On bin tane cümle eklemek için dayanma gücüne çok ihtiyacın var."
+stoma,"stoma, gözenek",Plants breathe through their stomata.,Bitkiler stomaları yoluyla nefes alırlar.
+substrate,substrat,,
+sucrose,sükroz,,
+symbiosis,"ortak yaşam, simbiyoz",,
+synapse,sinaps,,
+taxonomy,"taksonomi, sınıflandırma bilimi",,
+testis,testis,,
+thorax,göğüs,,
+thymine,timin,"DNA is composed of four nucleotides: adenine, thymine, cytosine and guanine.","DNA dört tane nükleotitten oluşur: adenin, timin, sitozin ve guanin:"
+transcription,"transkripsiyon, yazılım",That transcription is wrong.,O kopya yanlıştır.
+transfer RNA,taşıyıcı RNA,,
+transpiration,terleme,,
+trophic level,beslenme basamağı,,
+turgor pressure,turgor basıncı,,
+unicellular,tek hücreli,"That is a unicellular organism.
+The amoeba is a unicellular organism.","Bu tek hücreli bir organizmadır.
+Amip tek hücreli bir varlıktır."
+multicellular,çok hücreli,,
+uracil,urasil,,
+urea,üre,,
+ureter,"idrar kanalı, üreter",,
+urethra,"idrar yolu, üretra",,
+vacuole,koful,,
+vertebra,omur,"All mammals have seven cervical vertebrae.
+Even the long neck of a giraffe contains only seven vertebrae.","Bütün memelilerin yedi tane boyun omuru vardır.
+Bir zürafanın uzun boynu bile sadece yedi omurga içerir."
+vertebrate,omurgalı,Like a typical vertebrate the human has two pairs of limbs.,Tipik bir omurgalı gibi insan iki çift uzuva sahiptir.
+vesicle,"kesecik, vezikül",,
+villus,villus,,
+xylem,"ksilem, odun boruları",,
+zoology,"zooloji, hayvan bilimi",Zoology and botany deal with the study of life.,"Zooloji ve botanik, hayatın incelenmesi ile ilgilenir."
+zygote,zigot,An egg is a zygote.,Bir yumurta bir zigottur.

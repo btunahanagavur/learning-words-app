@@ -75,7 +75,7 @@ class DesktopOfflineDictionaryTest {
             }
 
             // Stage 2 v4/v5 dictionary checks
-            assertEquals("2026.12.5", meta.version)
+            assertEquals("2027.1.1", meta.version)
             assertTrue("Expected >= 56000 entries, got ${meta.entryCount}", meta.entryCount >= 56_000)
             assertEquals("cat", dict.lookup("cats")?.word)
             assertFalse(dict.lookup("cats")!!.turkish.contains("Airborne", ignoreCase = true))
@@ -126,6 +126,9 @@ class DesktopOfflineDictionaryTest {
             assertTrue(dict.duelWords(1).size >= 40)
             assertTrue(dict.duelWords(2).size >= 40)
             assertTrue(dict.duelWords(3).size >= 40)
+            com.snapword.app.domain.duel.DuelDifficulty.entries.forEach { assertEquals(40, dict.randomDuelWords(it, 40).size) }
+            assertTrue(dict.lookup("commit")!!.turkish.startsWith("işlemek"))
+            assertEquals("user", dict.turkishCandidates("kullanıcı").first().word)
         } finally {
             dict.close()
         }
@@ -141,7 +144,7 @@ class DesktopOfflineDictionaryTest {
         val dict = DesktopOfflineDictionary(dir)
         try {
             dict.warmUp()
-            assertTrue(java.io.File(dir, "snapword_dict_2026_12_v5.db").exists())
+            assertTrue(java.io.File(dir, "snapword_dict_2027_01_v6.db").exists())
             assertFalse("Stale v3 dictionary file must be deleted", staleV3.exists())
             assertFalse("Stale v4 dictionary file must be deleted", staleV4.exists())
         } finally {

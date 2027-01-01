@@ -1,8 +1,8 @@
 word,turkish,example,exampleMeaning
-abandon,"bırakmak, terk etmek, koyup gitmek","We had to abandon our plan.
+abandon,"terk etmek, vazgeçmek","We had to abandon our plan.
 We made a pact that we wouldn't abandon one another.","Biz planımızdan vazgeçmek zorundaydık.
 Biz birbirimizi terk etmeyeceğimiz konusunda bir pazarlık yaptık."
-abstract,"özetçe, soyut, abstre","The theory is too abstract for me.
+abstract,"soyut, özet","The theory is too abstract for me.
 I have difficulty understanding abstract modern art, especially Mondrian.","Teori benim için çok soyuttur.
 Soyut modern sanatı anlamada güçlük çekiyorum, özellikle Mondrian."
 abundant,"bol, çok","The tree is abundant in fruit.
@@ -11,13 +11,13 @@ Bölge doğal kaynaklar açısından zengindir."
 accelerate,"hızlandırmak, hızlanmak, ivmelenmek","The car continued to accelerate.
 The policy will only accelerate inflation.","Araba hızlanmaya devam etti.
 Politika yalnızca enflasyonu hızlandıracak."
-accommodate,"uyum sağlamak, düzenlemek, tanzim etmek","We can accommodate him for the night.
+accommodate,"barındırmak, uyum sağlamak","We can accommodate him for the night.
 The house could accommodate two families.","Gece için ona yer verebiliriz.
 Ev iki aileyi barındırabiliyordu."
-accomplish,"becermek, başarmak, üstesinden gelmek","You must persevere before you can accomplish anything great.
+accomplish,"başarmak, tamamlamak","You must persevere before you can accomplish anything great.
 Fred told his wife about the goals that he wanted to accomplish.","Harika bir şey başarmadan önce direnmelisiniz.
 Fred başarmak istediği amaçlardan karısına bahsetti."
-accurate,"kesin, dakik, hassas","The watch keeps accurate time.
+accurate,"doğru, kesin","The watch keeps accurate time.
 The sentence is not grammatically accurate.","Saat doğru gidiyor.
 Cümle dil bilgisi yönünden doğru değildir."
 acknowledge,"kabul etmek, tanımak, bildirmek","I must acknowledge the evidence.
@@ -26,26 +26,26 @@ Başarısızlığını kabul etmelisin."
 acquire,"edinmek, elde etmek, kazanmak","I managed to acquire two tickets for the concert.
 They sent their son to Europe to acquire culture.","Konser için iki bilet edindim.
 Kültür edinmeleri için oğullarını Avrupa'ya gönderdiler."
-adapt,"uydurmak, adapte etmek, uymak","You must adapt to a variety of conditions.
+adapt,"uyum sağlamak, uyarlamak","You must adapt to a variety of conditions.
 We must adapt our plan to these new circumstances.","Çeşitli koşullara uyum sağlamalısınız.
 Biz bu yeni koşullara planımızı adapte etmeliyiz."
 adequate,"yeterli, uygun, eşitlemek","This meal is adequate for two.
 The pay is not adequate for a family of six.","Bu yemek iki kişi için yeterlidir.
 Maaş altı kişilik bir aile için yeterli değildir."
-adjust,"ayar etmek, ayarlamak","Please adjust the television picture.
+adjust,"ayarlamak, alışmak","Please adjust the television picture.
 Will you please adjust the clock? It's slow.","Lütfen televizyon görüntüsünü ayarla.
 Lütfen saati ayarlar mısınız. Geri kalmış."
-advocate,"avukat, savunmak, sahip çıkmak","I believe he is not an advocate.
+advocate,"savunmak, savunucu","I believe he is not an advocate.
 China is an advocate for the Diaoyu Islands' sovereignty.","Ben onun bir avukat olmadığına inanıyorum.
 Çin, Senkaku Adaları üzerinde egemenlik iddiasında bulunuyor."
 affect,"etkilemek, tesir etmek, etki etmek","Will the strike affect the price of coal?
 Does the amount of rain affect the growth of crops?","Grev kömür fiyatını etkiler mi?
 Yağmur miktarı ekinlerin büyümesini etkiler mi?"
-afford,"mali gücü yetmek, sağlamak","I can't afford $40 for one book!
+afford,"parası yetmek, mali gücü yetmek, sağlamak","I can't afford $40 for one book!
 For one thing, I couldn't afford to do that.","Ben bir kitap için 40 doları göze alamam!
 Bir şey için onu yapmayı öze alamadım."
-aggregate,"yığın, kitle, kütle",Strawberries and raspberries are both examples of an aggregate fruit.,Çilek ve ahududu her ikisi de toplu bir meyvenin örnekleridir.
-aggressive,"saldırgan, agresif","He is so aggressive that others avoid him.
+aggregate,"toplam, bir araya getirmek, yığın",Strawberries and raspberries are both examples of an aggregate fruit.,Çilek ve ahududu her ikisi de toplu bir meyvenin örnekleridir.
+aggressive,saldırgan,"He is so aggressive that others avoid him.
 He is not aggressive enough to succeed in business.","O kadar agresif ki başkaları ondan kaçınıyor.
 O, iş dünyasında başarılı olmak için yeterince agresif değil."
 allocate,"tahsis etmek, ayırmak, paylaştırmak","Allocate a room for research purposes.
@@ -57,7 +57,7 @@ Yaşam tarzını değiştirmesi gerektiğini düşünüyorum."
 ambiguous,"belirsiz, iki anlamlı, ikircil","The meaning of this sentence is ambiguous.
 Ambiguous phrases often lead to amusing interpretations.","Bu cümlenin anlamı müphemdir.
 Belirsiz ifadeler genellikle eğlenceli yorumlara yol açar."
-amend,"iyileştirmek, düzeltmek, iyileşmek","Some people want to amend the constitution.
+amend,"değiştirmek, düzeltmek","Some people want to amend the constitution.
 It's never too late to make amends.","Bazı insanlar anayasayı değiştirmek istiyorlar.
 Telafi etmek için asla çok geç değil."
 ample,"bol, çok, geniş","There's ample room in the attic.
@@ -66,31 +66,31 @@ On milyon yen proje için yeterli olacaktır."
 analyze,analiz etmek,,
 anticipate,"beklemek, önceden tahmin etmek, önce gelmek",,
 apparent,"açık, görünen, görünüşe göre",,
-appeal,"istinaf, temyiz etmek, temyiz","Television has a great appeal for him.
+appeal,"çekicilik, temyiz, başvurmak","Television has a great appeal for him.
 The production has visual appeal for the audience.","Televizyonun onun için büyük bir cazibesi vardır.
 Yapımın seyirciler için görsel bir çekiciliği var."
-appreciate,"müteşekkir olmak, teşekkür borçlu olmak, değerini bilmek","A musician can appreciate small differences in sounds.
+appreciate,"takdir etmek, minnettar olmak","A musician can appreciate small differences in sounds.
 You cannot appreciate the poem until you have read it many times.","Bir müzisyen seslerdeki küçük farkları anlayabilir.
 Birçok kez okuyuncaya kadar şiiri kavrayamazsın."
 approach,"yaklaşmak, yaklaşım","We should approach this problem from different angles.
 I will show you a new approach to foreign language learning.","Bu soruna farklı açılardan yaklaşmalıyız.
 Sana, yabancı dil öğrenmede yeni bir yaklaşım göstereceğim."
-appropriate,"muvfâfık, uygun, yerinde","This showy dress isn't appropriate for me.
+appropriate,uygun,"This showy dress isn't appropriate for me.
 These clothes are not appropriate for a cold winter day.","Bu gösterişli elbise benim için uygun değil.
 Bu giysiler soğuk bir kış günü için uygun değildir."
-approximate,"tahmin etmek, yaklaşık","This is only an approximate value.
+approximate,"yaklaşık, tahminî","This is only an approximate value.
 This will give you an approximate idea of the situation.","Bu yalnızca yaklaşık bir değerdir.
 Bu size, durum hakkında kabaca bir fikir verecektir."
 arbitrary,"keyfî, isteğe bağlı, ihtiyarî","Latin word order is free, but not arbitrary.
 Lemma 5 cannot be generalized to arbitrary artinian rings.","Latince sözcük sırası serbest ama keyfi değil.
 Lemma 5 gelişigüzel seçilmiş Artin halkaları ile genellenemez"
-argue,"münakaşa etmek, tartışmak, kavga etmek","I tried to argue my father into buying a new car.
+argue,tartışmak,"I tried to argue my father into buying a new car.
 Some people argue that technology has negative effects.","Babamı yeni bir araba alması için ikna etmeye çalıştım.
 Bazı insanlara göre teknolojinin olumsuz etkileri var."
 arise,"ortaya çıkmak, kalkmak","How did this misunderstanding ever arise?
 Trade friction might arise between the two nations at any moment.","Bu yanlış anlama nasıl ortaya çıktı?
 İki ülke arasında her an bir ticari sürtünme ortaya çıkabilir."
-aspect,"kip, Antarctic Sea-ice Processes, Ecosystems and Climate","Imagination affects every aspect of our lives.
+aspect,"yön, bakım, açı","Imagination affects every aspect of our lives.
 We must consider the question from every aspect.","Hayal hayatlarımızın her yönünü etkilemektedir.
 Biz sorunu her yönden düşünmeliyiz."
 assert,"iddia etmek, öne sürmek","He knows how to assert himself.
@@ -99,102 +99,102 @@ Kendini daha fazla savunmaya çalışsan iyi olur."
 assess,değerlendirmek,"How do you assess your students?
 You must assess the situation and act accordingly.","Öğrencilerini nasıl değerlendirirsin?
 Durumu tartmalı ve ona göre hareket etmelisin."
-assign,tahsis etmek,,
-assist,"asist, asiste etmek, yardım etmek","I would like you to assist me with my gardening.
+assign,"atamak, görevlendirmek",,
+assist,yardım etmek,"I would like you to assist me with my gardening.
 The airplane used a rocket motor to assist with takeoff.","Benim bahçe işlerinde bana yardım etmeni istiyorum.
 Uçak, kalkışa yardımcı olmak için bir roket motoru kullandı."
 assume,"varsaymak, farz etmek","We assume that he is honest.
 I assume that this idea will work well.","Biz onun dürüst olduğunu varsayıyoruz.
 Bu fikrin işe yarayacağını farz ediyorum."
-assure,"temin etmek, güvence altına almak","I assure you that I won't be late.
+assure,"temin etmek, güvence vermek","I assure you that I won't be late.
 I can assure you that honesty pays in the long run.","Geç kalmayacağıma dair sizi temin ederim.
 Dürüstlüğün uzun vadede ödeme yaptığına seni temin edebilirim."
-attach,"eklemek, ulamak, ilave etmek","Attach this label to your package.
+attach,"eklemek, iliştirmek","Attach this label to your package.
 It is important that you attach your photo to the application form.","Bu etiketi paketinize bağlayın.
 Başvuru formuna fotoğrafınızı yapıştırmanız önemlidir."
 attain,ulaşmak,,
-attempt,"denemek, girişmek, yeltenmek","The attempt ended in failure.
+attempt,"girişim, denemek","The attempt ended in failure.
 Don't attempt two projects at a time.","Girişim başarısızlıkla sona erdi.
 Tek seferde iki projeye girişme."
-attribute,"niteleyici, özellik, nitelik","Cruelty, it's the first attribute of God.
+attribute,"özellik, atfetmek","Cruelty, it's the first attribute of God.
 I attribute it to the superior quality of the wine, sir.","Acımasızlık, Tanrı'nın ilk özelliğidir.
 Bunu şarabın üstün kalitesine bağlıyorum efendim."
-authority,"otorite, yetki, salahiyetliler","The students revolted against authority.
+authority,"yetki, otorite","The students revolted against authority.
 That professor is an authority on Shakespeare.","Öğrenciler otoriteye karşı ayaklandılar.
 O profesör Shakespeare konusunda bir otorite."
-available,"var, mevcut, kullanıma hazır","The only room available is a double.
+available,"mevcut, müsait","The only room available is a double.
 There is no sense in standing when there are seats available.","Mevcut tek oda iki kişiliktir.
 Koltuklar müsaitken ayakta durmanın anlamı yok."
-aware,"uyanık, ayık, haberdar","Are you aware of how much she loves you?
+aware,"farkında, haberdar","Are you aware of how much she loves you?
 Are you aware that Okinawa is closer to China than to Honshu?","Onun seni ne kadar çok sevdiğinin farkında mısın?
 Okinawa'nın Çin'e Honshu'dan daha yakın olduğunun farkında mısın?"
 benefit,"fayda, yarar, avantaj","You will benefit from a trip abroad.
 The student hall is for benefit of the students.","Yurt dışında bir gezi size yarar sağlayacaktır.
 Öğrenci salonu öğrencileri yararınadır."
-bias,"yanlılık, ön yargı, önyargı","People tend to look at others with bias.
+bias,"ön yargı, yanlılık","People tend to look at others with bias.
 The villagers had a bias against any newcomer.","İnsanlar diğerlerine ön yargı ile bakmak eğilimindedir.
 Köylülerin her gelene karşı bir önyargısı vardı."
 boost,"artırmak, güçlendirmek, tırmanan kişiyi ittirmek","That car doesn't boost my self-confidence.
 I think I can reach the branch if you'll give me a boost.","O araba benim özgüvenimi artırmaz.
 Beni yukarıya itersen dala ulaşabileceğimi düşünüyorum."
-bound,bağımlı,"The doctor bound my wounds.
+bound,"bağlı, zorunlu, -e gitmekte olan","The doctor bound my wounds.
 We are bound to obey the law.","Doktor yaralarımı sardı.
 Yasaya uymak zorundayız."
-brief,"veciz, kısa, az ve öz","After a brief peace, war broke out again.
+brief,"kısa, özet","After a brief peace, war broke out again.
 In brief, you should have accepted the responsibility.","Kısa bir barıştan sonra, savaş tekrar patlak verdi.
 Kısacası, sorumluluğu kabul etmeliydin."
-capable,"kapasiteli, kapasitede","Nancy is a capable nurse.
+capable,"yetenekli, yapabilen","Nancy is a capable nurse.
 I never thought he was capable of doing something so cruel.","Nancy yetenekli bir hemşiredir.
 Onun o kadar acımasız bir şey yapma yeteneğine sahip olduğunu hiç düşünmemiştim."
-capacity,"kapasite, kabiliyet, yetenek","The hall was filled to capacity.
+capacity,kapasite,"The hall was filled to capacity.
 Our factories are working at full capacity.","Salon tam kapasite doluydu.
 Fabrikalarımız tam kapasite çalışıyor."
-capture,"yemek, ele geçirmek","To be honest, we came to capture you.
+capture,"yakalamak, ele geçirmek","To be honest, we came to capture you.
 They would capture as many people as possible.","Dürüst olmak gerekirse, biz seni yakalamak için geldik.
 Onlar mümkün olduğu kadar çok sayıda insan yakalardı."
-category,"kategori, küme (ulam)","These games are listed under the adult category.
+category,kategori,"These games are listed under the adult category.
 The category of a hurricane depends on its wind speed.","Bu oyunlar yetişkin kategorisi altında listelenmiş.
 Bir kasırganın kategorisi rüzgar hızına bağlıdır."
-cease,"durmak, bitmek, durdurmak","Its mechanism will cease to work.
+cease,"sona ermek, durdurmak","Its mechanism will cease to work.
 You will soon cease to think of her.","Mekanizma çalışmaya son verecek.
 Yakında onu düşünmeyi bırakacaksın."
-challenge,"meydan okuma, meydan okumak","This problem is a real challenge.
+challenge,"zorluk, meydan okumak","This problem is a real challenge.
 Don't challenge someone who has nothing to lose.","Bu mesele gerçek bir sorundur.
 Kaybedecek bir şeyi olmayan birine meydan okuma."
-channel,"kanal, mecra, yiv","Britain is separated from the Continent by the Channel.
+channel,kanal,"Britain is separated from the Continent by the Channel.
 You can hear English on Channel 1, and Japanese on Channel 7.","Britanya kanalla kıtadan ayrılmaktadır.
 Kanal 1'de İngilizce, ve Kanal 7'de Japonca dinleyebilirsin."
-characteristic,"karakteristik, özgül","Slow speech is characteristic of that man.
+characteristic,"özellik, karakteristik","Slow speech is characteristic of that man.
 It's characteristic of him to behave like that.","Yavaş konuşma o adamın özelliğidir.
 Onun o şekilde davranması karakteristiktir."
 cite,"alıntılamak, aktarmak","She would cite from the Bible.
 The article doesn't cite the source.","O, İncil'den alıntı yapardı.
 Makale kaynaktan alıntı yapmaz."
-clarify,"temizlenmek, arınmak, temizlemek","We will clarify what is true and what is false.
+clarify,açıklığa kavuşturmak,"We will clarify what is true and what is false.
 Trading partners are leaning on Japan to clarify its trade policy.","Neyin doğru ve neyin yanlış olduğunu açığa kavuşturacağız.
 Ticaret ortakları, ticaret politikasını açıklığa kavuşturmak için Japonya'ya dayanıyor."
-coherent,birbiri ile irtibatlı,,
-coincide,aynı ana denk gelmek,,
+coherent,"tutarlı, anlaşılır",,
+coincide,aynı zamana denk gelmek,,
 collapse,çökmek,"The tower is going to collapse.
 The news was all about the collapse of the Soviet Union.","Kule çökecek.
 Haber tamamen Rusya'nın çöküşü hakkında idi."
-colleague,"çalışma arkadaşı, meslektaş, koldaş","Go and speak to my colleague.
+colleague,iş arkadaşı,"Go and speak to my colleague.
 His colleague was transferred to an overseas branch.","Git ve iş arkadaşımla konuş.
 Meslektaşı yurtdışındaki birime tayin edildi."
 combine,"birleştirmek, birleşmek, kombine","It is hard to combine business with pleasure.
 You had better combine your work with your family life.","İşi zevkle birleştirmek zordur.
 İşini aile hayatınla birleştirsen iyi olur."
-comfort,"konfor, ferahlatmak, teselli etmek","My uncle now lives in comfort.
+comfort,"rahatlık, teselli etmek","My uncle now lives in comfort.
 His high salary enabled him to live in comfort.","Amcam şimdi rahat yaşıyor.
 Onun yüksek maaşı onun konfor içinde yaşamasını sağladı."
 commence,"başlamak, başlatmak, açmak","The meeting will commence.
 Direct flights between New York and Tokyo commenced recently.","Buluşma başlayacak.
 New York ve Tokyo arasında doğrudan uçuşlar son zamanlarda başlamıştır."
-commit,irtikab etmek,,
-commodity,"mal, emtia, eşya","Sometimes water becomes a precious commodity.
+commit,"işlemek (suç), taahhüt etmek",,
+commodity,"ticari mal, emtia","Sometimes water becomes a precious commodity.
 Salt was a rare and costly commodity in ancient times.","Bazen su kıymetli bir meta olur.
 Eski çağlarda tuz az bulunan ve maliyetli bir metaydı."
-communicate,"haberleşmek, iletişim kurmak, bulaştırmak","We communicate by means of language.
+communicate,iletişim kurmak,"We communicate by means of language.
 We need to communicate with each other.","Biz dil vasıtasıyla iletişim kurarız.
 Birbirimizle haberleşmeliyiz."
 community,"komünite, topluluk, cemiyet","That will benefit the community.
@@ -206,25 +206,25 @@ New York'un Fifth Avenue'su Ginza ile karşılaştırılabilir."
 compel,zorlamak,"He was compelled to sign the contract.
 Hunger compelled the boy to steal money from the cash register.","O, sözleşmeyi imzalamak zorunda bırakıldı.
 Açlık çocuğu yazar kasadan para çalmak için zorladı."
-compensate,"zararını karşılamak, hakkını vermek, telafi etmek","Money cannot compensate for life.
+compensate,"telafi etmek, tazmin etmek","Money cannot compensate for life.
 Who will compensate for the loss?","Para yaşamın bedelini ödeyemez.
 Kaybı kim telafi edecek?"
 compile,derlemek,"We should compile a list of everybody who would be willing to help.
 The data hasn't been compiled yet.","Yardım etmeye istekli olacak herkesin bir listesini derlemeliyiz.
 Veri henüz derlenmiş değil."
-complement,"tümleç, tamamlama, tamamlamak","A complete intransitive verb takes neither complement nor object.
+complement,"tamamlamak, tamamlayıcı","A complete intransitive verb takes neither complement nor object.
 In English, the usual sentence structure is Subject - Verb - Object/Complement.","Tam geçişsiz fiiller ne tümleç ne de nesne alır.
 İngilizcede normal cümle yapısı özne - yüklem - nesne /tümleçtir."
-complex,"karmaşık, çapraşık","The explanation may be much more complex.
+complex,karmaşık,"The explanation may be much more complex.
 Their communication may be much more complex than we thought.","Açıklama çok daha karmaşık olabilir.
 Onların iletişimi düşündüğümüzden çok daha karmaşık olabilir."
 component,"parça, bileşen","Instructional videos are a key component of many online courses.
 The components obtained by distillation of coal tar are as shown below.","Öğretim videolar birçok çevrim içi derslerin önemli bir bileşenidir.
 Kömür katranının damıtılmasıyla elde edilen bileşenler aşağıda gösterildiği gibidir."
-compose,bestelemek,"It's easy for him to compose a good poem.
+compose,"oluşturmak, bestelemek","It's easy for him to compose a good poem.
 Naka is one of the 18 administrative districts that compose Yokohama prefecture.","Onun iyi bir şiir yazması kolay.
 Yokohama ilini oluşturan 18 yönetim bölgesinden biri de Naka'dır."
-comprehensive,"şamil, kapsayici, kapsamlı","There is no such a thing as a comprehensive textbook.
+comprehensive,kapsamlı,"There is no such a thing as a comprehensive textbook.
 The lessons must provide a comprehensive and differentiated vocabulary.","Kapsamlı ders kitabı diye bir şey yoktur.
 Dersler kapsamlı ve farklılaştırılmış bir kelime dağarcığı sağlamalıdır.."
 comprise,"içermek, -den oluşmak, anlamak",,
@@ -237,24 +237,24 @@ O kaleci son 10 maçtır kalesini gole kapadı."
 conceive,"tasarlamak, kavramak, gebe kalmak","I can't conceive of her deceiving me.
 I can't conceive how I could have made such a mistake.","Onun beni aldatmasını düşünemiyorum.
 Böyle bir hatayı nasıl yapmış olabileceğimi anlayamıyorum."
-concentrate,"konsantre olmak, konsantre","Turn off the television. I can't concentrate.
+concentrate,"odaklanmak, yoğunlaşmak","Turn off the television. I can't concentrate.
 They're making too much noise. I can't concentrate.","Televizyonu kapa. Konsantre olamıyorum.
 Onlar çok fazla gürültü yapıyor. Konsantre olamıyorum."
-concept,"kavram, mefhum, düşünce","Existence is a meaningless concept.
+concept,kavram,"Existence is a meaningless concept.
 I really like the concept of this website.","Varoluş anlamsız bir kavramdır.
 Bu web sitesinin konseptini gerçekten seviyorum."
 conclude,"sonuca varmak, sonlandırmak, bitirmek","What do you conclude from that?
 We have to conclude that the policy is a failure.","Ondan ne sonuç çıkarıyorsunuz?
 Politikanın bir başarısızlık olduğuna karar vermeliyiz."
-concurrent,"paralel, aynı zamanda, eş zamanlı","I join with these laws the personal presence of the king's son, as a concurrent cause of this reformation.",
+concurrent,eş zamanlı,"I join with these laws the personal presence of the king's son, as a concurrent cause of this reformation.",
 conduct,"yürütmek, yapmak, davranmak","Your conduct is perfectly legal.
 You should be ashamed of your conduct.","Davranışınız tamamen yasaldır.
 Davranışından utanmalısın."
-confer,"danışmak, müzakere etmek, görüşmek","I must confer with my colleagues on the matter.
+confer,"görüşmek, vermek","I must confer with my colleagues on the matter.
 If you have some troubles, I recommend you confer with him.","Meseleyle ilgili meslektaşlarımla görüşmeliyim.
 Bazı sıkıntılarınız varsa onunla görüşmenizi öneririm."
 confine,sınırlamak,,
-confirm,"doğrulamak, onaylamak, tasdik etmek","Please confirm the cancellation by e-mail.
+confirm,onaylamak,"Please confirm the cancellation by e-mail.
 I'd like to confirm my reservation for the 30th.","Lütfen iptali e-posta ile onaylayın.
 30'u için rezervasyonumu onaylamak istiyorum."
 conflict,"çatışma, anlaşmazlık","Our interests conflict with theirs.
@@ -263,76 +263,76 @@ Diplomatik diyalog çatışmayı bitirmeye yardımcı oldu."
 conform,uymak,"You must conform to the rules.
 You should conform to the rules.","Kurallara uymak zorundasın.
 Kurallara uymalısın."
-confront,"yüzleşmek, göğüs germek, yüzleştirmek","A soldier often has to confront danger.
+confront,yüzleşmek,"A soldier often has to confront danger.
 I think it's time for me to confront that problem.","Bir asker sık sık tehlikeyle yüzleşmek zorundadır.
 Sanırım o sorunla yüzleşmemin zamanıdır."
-confuse,"karıştırmak, afallatma, şaşırtmak","Never confuse art with life.
+confuse,"kafasını karıştırmak, karıştırmak, afallatma","Never confuse art with life.
 We shouldn't confuse solitude with isolation. They are two separate things.","Sanat ile hayatı karıştırmayın.
 Yalnızlık ile izole edilmeyi birbirine karıştırmamak gerek. Bunlar iki farklı şey."
-conscious,"ayık, uyanık, farkında","I was conscious that something was missing.
+conscious,"bilinçli, farkında","I was conscious that something was missing.
 The warrior is conscious of both his strength and his weakness.","Bir şeyin eksik olduğunun bilincindeydim.
 Savaşçı hem gücünün hem de zayıflığının bilincindedir."
-consensus,"konsensüs, uzlaşma","Can we reach a consensus on this issue?
+consensus,görüş birliği,"Can we reach a consensus on this issue?
 At present, consensus has yet to be reached.","Bu konuda bir görüş birliğine varabilir miyiz?
 Şu anda, yine de görüş birliğine varılmalı."
 consequence,"sonuç, netice","It is of little consequence to me.
 The consequence was that she lost her job.","Bu benim için küçük bir sonuçtur.
 Sonuç olarak işini kaybetti."
-conservative,"tutucu, muhafazakâr, konservatör","On the whole, the Japanese are conservative.
+conservative,"muhafazakâr, tutucu","On the whole, the Japanese are conservative.
 The English are generally a conservative people.","Genellikle Japonlar muhafazakardır.
 İngilizler genel olarak tutucu insanlardır."
-considerable,hatırı sayılır,"A considerable amount of time and effort have been spent already.
+considerable,"önemli, hatırı sayılır","A considerable amount of time and effort have been spent already.
 You seem to have made considerable progress since I saw you last.","Önemli miktarda zaman ve emek harcanmış durumda.
 Seni son gördüğümden beri önemli ilerleme yapmış görünüyorsun."
 consistent,"tutarlı, istikrarlı",,
 consolidate,sağlamlaştırmak,,
-constitute,"meydana getirmek, oluşturmak, oluşmak","Six professors constitute the committee.
+constitute,oluşturmak,"Six professors constitute the committee.
 These things constitute a balanced meal.","Altı profesör komiteyi oluşturur.
 Bu şeyler dengeli bir öğün oluşturur."
 constrain,"kısıtlamak, zorlamak",I was constrained to tell a lie.,Yalan söylemek zorunda bırakıldım.
-construct,kurgu,"After reading his books I feel I can construct a house.
+construct,"inşa etmek, kurmak","After reading his books I feel I can construct a house.
 In order to learn from mistakes, we construct a ""no blame"" system.","Onun kitaplarını okuduktan sonra bir ev inşa edebileceğimi hissediyorum.
 Hatalardan öğrenmek için bir ""suçlama yok"" sistemini kurmalıyız."
-consult,"danışmak, başvurmak, müracaat etmek","You'd better consult the doctor.
+consult,danışmak,"You'd better consult the doctor.
 You'd better consult your doctor.","Doktora danışsan iyi olur.
 Doktoruna danışsan iyi olur."
-consume,"kullanmak, harcamak, yemek","The Swiss consume a large amount of beer.
+consume,tüketmek,"The Swiss consume a large amount of beer.
 Tropical rainforests produce oxygen and consume carbon dioxide.","İsviçre çok miktarda bira tüketiyor.
 Tropik yağmur ormanları oksijen üretir karbondioksit tüketir."
 contaminate,"kirletmek, bulaştırmak","The meat might be contaminated.
 These infections were caused by contaminated milk.","Et kirlenmiş olabilir.
 Bu enfeksiyonlara kirlenmiş süt sebep oldu."
-contemplate,"yoğunlaşmak, düşünmek","When I contemplate the sea, I feel calm.
+contemplate,"üzerinde düşünmek, yoğunlaşmak, düşünmek","When I contemplate the sea, I feel calm.
 Do you believe that elephants can contemplate life after death?","Denizi düşündüğümde, sakin hissediyorum.
 Fillerin ölümden sonra hayat düşünebileceklerine inanıyor musunuz?"
 contemporary,"çağdaş, çağcıl, zamandaş","Scott was a contemporary of Byron.
 The professor is familiar with contemporary literature.","Scott, çağdaş bir Byron'du.
 Profesör çağdaş edebiyata aşinadır."
-contend,"yarışmak, iddia etmek, fikir öne sürmek","Several teams are contending for the prize.
+contend,"iddia etmek, mücadele etmek","Several teams are contending for the prize.
 He contends that nuclear weapons are necessary for national defense.","Birkaç takım ödül için yarışıyor.
 O, nükleer silahların ulusal savunma için gerekli olduğunu iddia ediyor."
-context,"bağlam, kontekst","It depends on the context.
+context,bağlam,"It depends on the context.
 The meaning of words can change according to their context.","Bu, bağlama bağlıdır.
 Kelimelerin anlamı içeriğe göre değişir."
 contradict,çelişmek,"Allow me to contradict you.
 No one dares to contradict his employer for fear of being fired.","Seni yalanlamama izin ver.
 Kovulma korkusundan kimse işvereni ile çelişmeye cüret edemez."
-contrary,"karşıt, uymaz","And yet, the contrary is always true as well.
+contrary,"karşıt, zıt","And yet, the contrary is always true as well.
 I will come on Monday unless you write to the contrary.","Ne var ki aksi de her zaman doğrudur.
 Sen aksini yazmadıkça pazartesi günü geleceğim."
-contrast,"kontrast, renk zıtlığı, aykırılık","The contrast between the two ideas is very marked.
+contrast,"zıtlık, karşılaştırmak","The contrast between the two ideas is very marked.
 The picture is colorful in contrast with this one.","İki fikir arasındaki zıtlık çok belirgin.
 Resim bunun aksine renkli."
 contribute,katkıda bulunmak,"Music and art can greatly contribute to the enjoyment of life.
 Maintaining a high salt diet may contribute to high blood pressure.","Müzik ve sanat, yaşam zevkine çok büyük ölçüde katkıda bulunabilirler.
 Yüksek bir tuz diyetinin sürdürülmesi yüksek tansiyona katkıda bulunabilir."
-controversy,"ihtilaf, cidal, anlaşmazlık","We sided with him in the controversy.
+controversy,"tartışma, anlaşmazlık","We sided with him in the controversy.
 There was a controversy about the location of the new school.","Tartışmada onun yanında yer aldık.
 Yeni okulun yeri ile ilgili anlaşmazlık vardı."
 convenient,"elverişli, kullanışlı, münasip","Come and see me when it is convenient for you.
 You can come and see me whenever it's convenient for you.","Senin için uygun olduğunda gel ve beni gör.
 Senin için ne zaman uygun olursa gelebilir ve beni görebilirsin."
-conventional,"konvansiyonel, saymaca, uzlaşımsal","He made a few conventional remarks about the event.
+conventional,"geleneksel, alışılmış","He made a few conventional remarks about the event.
 Plastics have taken the place of many conventional materials.","O olayla ilgili birkaç konvansiyonel açıklama yapmıştı.
 Plastik birçok geleneksel malzemenin yerini almaktadır."
 convert,"dönüştürmek, değiştirmek, çevirmek","You must convert dollars into the local currency.
@@ -341,55 +341,55 @@ Ailem beni onların düşünme biçimine dönüştürmeye çalıştı."
 convince,"ikna etmek, inandırmak","It is hard to convince John.
 I could not convince him of his mistake.","John'u ikna etmek zordur.
 Hatasıyla ilgili onu ikna edemedim."
-cooperate,"işbirliği yapmak, iş birliği yapmak","We had to cooperate with each other.
+cooperate,iş birliği yapmak,"We had to cooperate with each other.
 I'm willing to do the job if you cooperate.","Birbirimizle işbirliği yapmak zorunda kaldık.
 Eğer işbirliği yaparsan, işi yapmaya hazırım."
-coordinate,"koordinat, yanaşık merkezli, sıralı","Schedules are difficult to coordinate.
+coordinate,"düzenlemek, eş güdümlemek","Schedules are difficult to coordinate.
 Don't worry, if that happens, we will just have to coordinate!","Programları koordine etmek zordur.
 Endişelenme, eğer bu olursa sadece birlikte çalışacağız!"
-core,"öz, ana, nüve","He is rotten to the core.
+core,"çekirdek, öz, temel","He is rotten to the core.
 This is the core of the problem.","O, tamamen bozulmuş.
 Bu, sorunun özüdür."
-corporate,"kurumsal, tüzel","Corporate earnings in the first quarter improved sharply.
+corporate,kurumsal,"Corporate earnings in the first quarter improved sharply.
 Corporate bankruptcies continued at a high level last month.","Şirket kazançları ilk çeyrekte keskin şekilde gelişti.
 Şirket iflasları geçen ay yüksek bir düzeyde devam etti."
-correspond,mektuplaşmak,,
-corrupt,"yoz, yozlaşmış, bozulmuş","We hate our wicked and corrupt leaders!
+correspond,"uyuşmak, yazışmak",,
+corrupt,"yozlaşmış, bozmak","We hate our wicked and corrupt leaders!
 The party in power is corrupt, but the opposition is little better.","Biz kötü ve yolsuz liderlerimizden nefret ediyoruz!
 İktidar partisi bozulmuş fakat muhalefet biraz daha iyi."
 crucial,"çok önemli, can alıcı, kritik","Sunday's match will be crucial.
 It's crucial for my girlfriend to be a hugger.","Pazar günkü maç çok önemli olacak.
 Kız arkadaşımın kucaklamayı seven biri olması çok önemli."
 cultivate,"yetiştirmek, geliştirmek, ekmek",,
-debate,"müzakere, tartışma, münazara","I beat him completely in the debate.
+debate,"tartışma, tartışmak","I beat him completely in the debate.
 Your decision is open to some debate.","Tartışmada onu tamamen yendim.
 Senin kararın bir tartışmaya açık."
-decade,"onlu, onyıl","I lost my son about a decade ago.
+decade,on yıl,"I lost my son about a decade ago.
 She has been married to him for a decade now.","Yaklaşık on yıl önce oğlumu kaybettim.
 O on yıldır onunla evli."
-deceive,"kandırmak, ayartmak, aldatmak","Nothing would tempt me to deceive him.
+deceive,"aldatmak, kandırmak","Nothing would tempt me to deceive him.
 I would rather be deceived than to deceive.","Hiçbir şey onu kandırmama teşvik etmedi.
 Aldatmaktansa aldatılmayı tercih ederim."
-decline,"çekimleme, kibarca reddetmek, geri çevirmek","All of us want prices to decline.
+decline,"azalmak, düşüş, reddetmek","All of us want prices to decline.
 There was a rapid decline in stock prices.","Biz hepimiz fiyatların düşmesini istiyoruz.
 Hisse senedi fiyatlarında hızlı bir düşüş vardı."
 deduce,sonuç çıkarmak,,
-defect,"eksik, kusur, hata","He has a defect in his character.
+defect,"kusur, hata","He has a defect in his character.
 What defect can you find in the present system of education?","Onun karakteri bozuk.
 Şu andaki eğitim sisteminde hangi eksikliği bulabilirsin?"
 defend,"savunmak, korumak","We must defend our freedom at all cost.
 We have to defend our country from the foreign aggression.","Ne pahasına olursa olsun özgürlüğümüzü savunmalıyız.
 Ükemizi yabancı saldırısından korumak zorundayız."
-defer,"geciktirmek, tehir etmek, bekletmek","Tom can put away more money, tax-deferred, for retirement.","Tom emeklilik için, vergisi ertelenmiş daha çok parayı bir kenara koyabilir."
+defer,"ertelemek, geciktirmek, tehir etmek","Tom can put away more money, tax-deferred, for retirement.","Tom emeklilik için, vergisi ertelenmiş daha çok parayı bir kenara koyabilir."
 deficiency,"eksiklik, arıza",,
 define,"tanımlamak, saptamak, belirtmek","Can you clearly define this word?
 How would you define ""happiness""?","Bu sözcüğü açıkça tanımlayabilir misiniz?
 ""Mutluluğu"" nasıl tanımlarsın?"
-definite,"belirtili, belgili, belirli","Give me a definite answer.
+definite,"kesin, belirli","Give me a definite answer.
 There is a definite time to return the book.","Bana kesin bir cevap verin.
 Kitabın geri dönüşü için belirli bir zaman yoktur."
-degrade,azaltmak,,
-deliberate,"kasıtlı, istemli, kasti","He is deliberate in his action.
+degrade,"alçaltmak, bozunmak",,
+deliberate,"kasıtlı, iyice düşünmek","He is deliberate in his action.
 Do you think that was deliberate?","O, eylemlerinde kasıtlıydı.
 Onun kasıtlı olduğunu düşünüyor musun?"
 delicate,"narin, hassas","It's a very delicate question.
@@ -398,52 +398,52 @@ Narin, zarif çiçekler çiçek açmış."
 demonstrate,göstermek,"I'll demonstrate how this machine works.
 I don't know how to demonstrate it, since it's too obvious!","Bu makinenin nasıl çalıştığını açıklayacağım.
 O çok bariz olduğu için onu nasıl kanıtlayacağımı bilmiyorum."
-denote,"açığa çıkarmak, belirtmek, ifade etmek",,
+denote,"belirtmek, anlamına gelmek",,
 dense,"yoğun, sık, kalın","The man was hiding in a dense forest.
 There is a dense population of young people around here.","Adam sık bir ormanda saklanıyordu.
 Bu çevrede yoğun bir genç nüfus vardır."
 deny,inkâr etmek,"Do you deny that you went there?
 It is no use your trying to deny it.","Oraya gittiğini red mi ediyorsun?
 Onu inkar etmeye çalışmanın faydası yok."
-depend,bağlı olmak,"You can depend on his help.
+depend,bağlı olmak (on),"You can depend on his help.
 You mustn't depend on others for help.","Onun yardımına bağlı olabilirsin.
 Yardım için başkalarına bağımlı olmamalısınız."
-depict,"tasvir etmek, betimlemek, anlatmak","Many fantasy novels depict worlds with two moons.
+depict,betimlemek,"Many fantasy novels depict worlds with two moons.
 Meanwhile, we depict aliens doing really weird stuff.","Birçok fantezi romanı iki uydulu dünyalar betimliyor.
 Bu arada, biz garip şeyler yapan uzaylıları tanımlıyoruz."
-deploy,konuşlandırmak,"The mountain rescue service has been deployed.
+deploy,"konuşlandırmak, devreye almak","The mountain rescue service has been deployed.
 Tom was deployed to Iraq.","Dağ kurtarma ekipleri konuşlandırıldı.
 Tom Irak'a görevlendirildi."
 deprive,"yoksun bırakmak, mahrum etmek","I'm not trying to deprive you of your rights.
 You must not deprive children of their playthings.","Seni haklarından mahrum etmeye çalışmıyorum.
 Çocukları oyuncaklarından mahrum etmemelisiniz."
-derive,"sağlamak, türetmek, elde etmek","Some English words derive from Japanese.
+derive,"türetmek, elde etmek","Some English words derive from Japanese.
 You will derive great benefits from learning English.","Bazı İngilizce sözcükler Japoncadan kaynaklanır.
 İngilizce öğrenmekten büyük yararlar sağlayacaksın."
-descend,"inmek, alçalmak, saldırmak","The plane began to descend.
+descend,"inmek, alçalmak","The plane began to descend.
 Americans descend from immigrants, and they are very patriotic.","Uçak alçalmaya başladı.
 Amerikalılar göçmenlerin soyundan gelirler ve çok vatanseverdirler."
-describe,tanımlamak,"Can you describe the object?
+describe,"betimlemek, tanımlamak","Can you describe the object?
 Words cannot describe the beauty.","Nesneyi tarif edebilir misiniz?
 Kelimeler güzelliği tanımlayamaz."
 deserve,hak etmek,"The honor is more than I deserve.
 We want to help you because you deserve it.","Onur hak ettiğimden daha fazlasıdır.
 Sen hak ettiğin için sana yardım etmek istiyoruz."
-designate,bilimsel yöntemlerle belirlemek,,
+designate,"belirlemek, atamak, bilimsel yöntemlerle belirlemek",,
 despite,"-e rağmen, rağmen, karşın","Despite adversity, the architect achieved worldwide fame.
 Despite the importance of sleep, its purpose is a mystery.","Sıkıntıya rağmen, mimar dünya çapında üne ulaştı.
 Uykunun önemine rağmen, onun amacı bir sırdır."
 detect,saptamak,"Our eyes can detect light.
 I can't detect any pattern.","Gözlerimiz ışığı algılayabilir.
 Ben bir bağlantı kuramadım."
-deteriorate,"bozmak, bozulmak, kötüleşmek","His health continued to deteriorate.
+deteriorate,kötüleşmek,"His health continued to deteriorate.
 The situation may deteriorate at any time.","Sağlığı bozulmaya devam etti.
 Durum herhangi bir anda kötüye gidebilir."
 determine,belirlemek,"We should determine what is to be done first.
 War does not determine who is right — only who is left.","Önce ne yapılacağına karar vermeliyiz.
 Savaş kimin haklı olduğuna belirlemez- sadece kimin kaldığını."
-devastate,tahrip etmek,,
-device,"aygıt, alet, cihaz","This machine doesn't have a safety device.
+devastate,"harap etmek, yıkmak",,
+device,"cihaz, aygıt","This machine doesn't have a safety device.
 This device made it possible to turn sea-water into fresh water easily.","Bu makinede bir güvenlik aygıtı yok.
 Bu cihaz deniz suyunu kolaylıkla içme suyuna çevirmeyi mümkün kıldı."
 devise,"tasarlamak, miras bırakmak","We must devise some means of escape.
@@ -452,35 +452,35 @@ Bu benim kendi oluşturduğum bir plandır."
 devote,"adamak, vakfetmek","I want to devote my life to education.
 Devote your whole attention to your duties.","Hayatımı eğitime adamak istiyorum.
 Tüm dikkatinizi görevlerinize ayırın."
-diminish,azaltmak,,
+diminish,"azalmak, azaltmak",,
 discard,atmak,,
 discern,"ayırt etmek, farkına varmak",He can't discern fact from fiction.,"O, gerçeği kurgudan fark edemez."
-discipline,"disiplin, ceza, bilim dalı","Translation is a scholarly discipline.
+discipline,"bilim dalı, disiplin","Translation is a scholarly discipline.
 Linguistics is the discipline which aims to describe language.","Çeviri bilimsel bir disiplindir.
 Dilbilim dili tanımlamayı amaçlayan bilim dalıdır."
 disclose,"açıklamak, ifşa etmek, açığa vurmak",,
-discourage,"şevkini kırmak, vazgeçirmek","She did not let failure discourage her.
+discourage,"cesaretini kırmak, vazgeçirmek","She did not let failure discourage her.
 I have tried to discourage him from going abroad.","Hatanın onun cesaretini kırmasına izin vermedi.
 Onu yurt dışına gitmekten caydırmaya çalıştım."
-discrete,"ayrık, kesintili, sınırlı","Let's try to be discrete about this.
+discrete,"ayrı, bağımsız, ayrık","Let's try to be discrete about this.
 I am very discrete.","Bunun hakkında farklı olmaya çalışalım.
 Ben çok farklıyım."
 discriminate,"ayırt etmek, ayrım yapmak","We must be able to discriminate between objects and situations.
 Subtle differences in tone discriminate the original from the copy.","Nesneler ve durumlar arasında ayrım yapabilmeliyiz.
 Tondaki ince farklar orijinali fotokopiden ayırt eder."
-dismiss,"kovmak, reddetmek, kabul etmemek","I have to dismiss Ken.
+dismiss,"kovmak, reddetmek","I have to dismiss Ken.
 We'll dismiss class early today.","Ken'i kovmak zorundayım.
 Bugün dersi erken bitireceğiz."
-disorder,"teşevvüş, iğtişaş","The room was in disorder.
+disorder,"bozukluk, düzensizlik","The room was in disorder.
 Left-wing communism is an infantile disorder.","Oda düzensizdi.
 Solcu komünizm, infantil bir bozukluktur."
-display,"dürbün, ekran","The shop windows display the latest fashion.
+display,"sergilemek, ekran","The shop windows display the latest fashion.
 The author doesn't display much talent in his book.","Mağazanın vitrinleri en son modayı sergiler.
 Yazar kendi kitabında çok yetenek göstermez."
-dispose,kurtulmak,"We can dispose of the car.
+dispose,elden çıkarmak (of),"We can dispose of the car.
 Where should we dispose of the waste?","Arabayı düzenleyebiliriz.
 Çöpü nereye atmamız gerekir?"
-dispute,"tartışma, kavga, ihtilaf","That dispute has been settled once and for all.
+dispute,"anlaşmazlık, tartışmak","That dispute has been settled once and for all.
 The countries concerned settled the dispute by peaceful means.","Anlaşmazlık tamamen ortadan kalktı.
 İlgili ülkeler anlaşmazlığı barışçıl yollarla çözdü."
 disrupt,"aksatmak, bozmak, kesmek",,
@@ -490,23 +490,23 @@ Onun nasıl ilerleyeceği konusunda hiçbir belirgin fikri yok."
 distinguish,"ayırt etmek, ayırmak, seçmek","You should distinguish between right and wrong.
 It is hard to distinguish you from your brother.","Doğru ve yanlışı ayırt etmelisin.
 Seni erkek kardeşinden ayırt etmek zor."
-distort,"eğriltmek, yamultmak","A true scientist would not distort facts.
+distort,"çarpıtmak, biçimini bozmak","A true scientist would not distort facts.
 Some newspapers distorted the news.","Gerçek bir bilimci gerçekleri çarpıtmaz.
 Bazı gazeteler haberi çarpıttılar."
-distract,dikkati dağıtmak,"Don't distract me from studying.
+distract,dikkatini dağıtmak,"Don't distract me from studying.
 Please don't distract me from my work.","Beni çalışmaktan alıkoyma.
 Lütfen işimi yaparken dikkatimi dağıtma."
 distribute,"dağıtmak, paylaştırmak","How to distribute abundance is a great problem.
 We would like to distribute this product in Japan.","Serveti nasıl dağıtacağın büyük bir sorundur.
 Biz bu ürünü Japonya'da dağıtmak isteriz."
 diverse,çeşitli,,
-divert,"eğlemek, oyalamak","He diverted himself by listening to music.
+divert,"yönünü değiştirmek, eğlemek, oyalamak","He diverted himself by listening to music.
 The flood diverted the course of the river.","O müzik dinleyerek dikkatini dağıttı.
 Sel nehrin yönünü değiştirdi."
 dominant,baskın,"She has a dominant personality.
 The union has a dominant influence on the conservative party.","Onun baskın bir kişiliği var.
 Sendikanın muhafazakâr bir parti üzerinde baskın bir etkisi var."
-donate,"bağışlamak, ihsan etmek","I went to donate blood today.
+donate,bağışlamak,"I went to donate blood today.
 If you donate an organ, you could save a life.","Bugün kan bağışlamaya gittim.
 Organ bağışlarsanız, bir hayat kurtarabilirsiniz."
 draft,"taslak, su çekimi (denizcilik)","Mayuko made a fair copy of the draft.
@@ -515,11 +515,11 @@ Bu, barış anlaşmasının kaba taslağıdır."
 dramatic,dramatik,"Medical science has made a dramatic advance.
 In music or speaking, a pause is frequently used for dramatic effect.","Tıp bilimi çarpıcı bir ilerleme gösterdi.
 Müzikte veya konuşmada, bir duraklama sık sık dramatik bir etki için kullanılmaktadır."
-drastic,köklü,"Such drastic economic growth cannot be sustained.
+drastic,"sert, köklü","Such drastic economic growth cannot be sustained.
 The invention of TV caused a drastic change in our daily life.","Böyle güçlü ekonomik büyüme sürdürülemez.
 TV'nin icadı günlük hayatımızda köklü bir değişime neden oldu."
 durable,"dayanıklı, nihayetinde",,
-dynamic,"dinamik, hareketli, devingen","Berlin is a very dynamic city.
+dynamic,dinamik,"Berlin is a very dynamic city.
 The Web is a gigantic, dynamic document.","Berlin çok hareketli bir şehir.
 Ağ devasa dinamik bir ağ."
 eager,"arzulu, istekli, hevesli","Our staff is eager to help you.
@@ -534,11 +534,11 @@ Parti için özenli hazırlıklar yaptı."
 eliminate,"ortadan kaldırmak, elemek, temizlemek","We tried to eliminate all danger beforehand.
 It is important to eliminate the social unrest.","Önceden bütün tehlikeleri etkisizleştirmeye çalıştık.
 Toplumsal huzursuzluğu yok etmek önemlidir."
-embrace,"sarılmak, kucaklamak, kucak","One cannot embrace the unembraceable.
+embrace,"benimsemek, kucaklamak","One cannot embrace the unembraceable.
 Esperanto allows us to embrace the world.","Biri kucaklanamayanı kucaklayamaz.
 Esperanto, dünyayla kucaklaşmamızı sağlıyor."
 emerge,"ortaya çıkmak, su yüzüne çıkmak",,
-emphasis,"vurgu, pekiştirme, tumturak","We should not place too much emphasis on money.
+emphasis,vurgu,"We should not place too much emphasis on money.
 We lay emphasis on the importance of being sincere.","Paraya çok fazla önem vermemeliyiz.
 Biz samimi olmanın önemini vurgularız."
 empire,imparatorluk,"The empire absorbed all the small states.
@@ -547,23 +547,23 @@ Romalılar, imparatorluklarının çökmesini istemediler; ama yaptılar."
 enable,"olanak sağlamak, etkinleştirmek, etkinlemek","This bird's large wings enable it to fly very fast.
 Languages enable us to communicate with other people.","Bu kuşun büyük kanatları onun çok hızlı uçmasını sağlar.
 Diller diğer insanlarla iletişim kurmamızı sağlar."
-encounter,"rastlamak, karşılaşmak","That was our first encounter.
+encounter,karşılaşmak,"That was our first encounter.
 When your eyes encounter a beautiful woman, knock her out.","Bu bizim ilk karşılaşmamızdı.
 Gözlerin güzel bir kadınla karşılaştığında, onu çok şaşırt."
-enforce,güçlendirmek,,
-engage,angaje etmek,"I have no time to engage in gossip.
+enforce,"uygulamak, yürürlüğe koymak",,
+engage,"meşgul etmek, katılmak","I have no time to engage in gossip.
 I have no time to engage in political activity.","Dedikoduyla meşgul olacak zamanım yok.
 Siyasal etkinlikte bulunmak için zamanım yok."
 enhance,"artırmak, geliştirmek, iyileştirmek","Can we enhance the image?
 So-called ""winter time"" is expected to enhance the college reform.","Görüntüyü büyütebilir miyiz?
 Sözde ""kış döneminin"" üniversite reformunu geliştirmesi bekleniyor."
-enormous,"kocaman, abidevi, anıtsal","The damage from the typhoon was enormous.
+enormous,"devasa, çok büyük","The damage from the typhoon was enormous.
 There was an enormous traffic jam in downtown Kyoto.","Tayfundan gelen hasar büyüktü.
 Şehir merkezi Kyoto'da büyük bir trafik sıkışıklığı vardı."
 ensure,"sağlamak, garantiye almak, emin olmak","This medicine will ensure you a good night's sleep.
 Please ensure the genitals are obscured by a mosaic effect.","Bu ilaç sana iyi bir gece uykusu sağlayacak.
 Lütfen cinsel organların mozaik etkisiyle gizlendiğinden emin olun."
-entire,"bütün, tam, yekpare","Please give my best to the entire family.
+entire,"bütün, tüm","Please give my best to the entire family.
 During the vacation, I read the entire works of Milton.","Lütfen tüm aileye en iyi dileklerimi iletin.
 Tatilde Milton'un tüm eserlerini okudum."
 environment,"çevre, doğal çevre","The destruction of the environment is appalling.
@@ -572,13 +572,14 @@ Everybody will have to pitch in to save the environment.","Çevrenin tahribi deh
 equip,donatmak,"He wants to equip his son with a good education.
 The soldiers were equipped with weapons.","O, oğlunu iyi bir eğitim ile donatmak istiyor.
 Askerler silahlarla donatılmıştı."
-equivalent,"muadil, eşdeğer, eş değer","A meter is not quite equivalent to a yard.
+equivalent,eş değer,"A meter is not quite equivalent to a yard.
 That Japanese word has no equivalent in English.","Bir metre tam bir yardaya eşit değildir.
 O Japonca kelimenin İngilizcede bir karşılığı yok."
-error,"yanlış, hata, yanılgı","You had better not repeat such an error.
+erode,aşındırmak,,
+error,hata,"You had better not repeat such an error.
 We left a margin for error in our estimates.","Böyle bir hatayı tekrarlamasan iyi olur.
 Tahminlerimizde hata payı bıraktık."
-establish,"yerleştirmek, yapmak, tespit etmek","Our ultimate goal is to establish world peace.
+establish,"kurmak, saptamak","Our ultimate goal is to establish world peace.
 The police could not establish the identity of the man.","Nihai amacımız dünya barışını kurmaktır.
 Polis, adamın kimliğini tespit edemedi."
 estimate,"tahmin etmek, öngörmek, değer biçmek","Try to estimate how much you spent on books.
@@ -587,7 +588,7 @@ I estimate that the work will cost more than $10,000.","Kitaplara ne kadar harca
 evaluate,"değerlendirmek, değer biçmek, hesaplamak","It's difficult to evaluate his ability.
 The teacher had to evaluate all the students.","Onun yeteneğini değerlendirmek zordur.
 Öğretmen tüm öğrencileri değerlendirmek zorunda kaldı."
-eventual,kati,,
+eventual,"sonunda gerçekleşen, nihai",,
 evident,"açık, belli, bariz","It's evident that you told a lie.
 He is a foreigner, as is evident from his accent.","Yalan söylediğin belli.
 Aksanından belli olduğu gibi, o bir yabancı."
@@ -601,67 +602,67 @@ exceed,aşmak,"Don't exceed the speed limit.
 We never exceed the speed limit.","Hız sınırını aşmayın.
 Hız sınırını asla aşmadık."
 exclude,hariç tutmak,,
-execute,idam etmek,"We must execute his orders.
+execute,"yürütmek, idam etmek","We must execute his orders.
 He could not execute his plan.","Onun emirlerini yerine getirmeliyiz.
 O, planını uygulayamazdı."
 exempt,muaf,"We will exempt you from attending.
 These articles are all exempt from duty.","Seni katılmaktan muaf tutacağız.
 Bu mallar gümrük vergisinden muaftır."
-exert,"uygulamak, çabalamak, uğraşmak","Don't exert yourself so much.
+exert,"uygulamak (güç, etki), uygulamak","Don't exert yourself so much.
 You should exert yourself to get better results.","Kendini fazla yorma.
 Daha iyi sonuçlar almak için kendin uygulamalısın."
-exhaust,"salmak, eritmek, tüketmek","Exhaust from factories pollutes the air.
+exhaust,"tüketmek, egzoz","Exhaust from factories pollutes the air.
 Inhaling diesel exhaust is bad for our health.","Fabrikalardan gelen gazlar havayı kirletir.
 Dizel egzozunu solumak sağlığımız için kötüdür."
-exhibit,"göstermek, sergilemek, ortaya koymak","Can I see the special exhibit with this ticket?
+exhibit,"sergilemek, göstermek","Can I see the special exhibit with this ticket?
 They are going to exhibit many famous old paintings at the gallery.","Bu biletle özel sergiyi görebilir miyim?
 Onlar birçok ünlü eski tabloyu galeride sergileyecek."
-expand,"genişletmek, genişlemek",,
-expect,"ummak, beklemek","One can't expect everything from schools.
+expand,"genişlemek, genişletmek",,
+expect,"beklemek, ummak","One can't expect everything from schools.
 You can't expect me to always think of everything!","Biri okullardan her şeyi bekleyemez.
 Her zaman her şeyi düşünmemi bekleyemezsin."
-expend,"harcamak, sarfetmek",The energy expended in a fight should be saved.,Bir kavgada harcanan enerji tasarruf edilmelidir.
+expend,harcamak,The energy expended in a fight should be saved.,Bir kavgada harcanan enerji tasarruf edilmelidir.
 explicit,"açık, net, açık seçik","Can you be more explicit?
 I gave you explicit instructions not to touch anything.","Biraz daha açık olabilir misin?
 Ben sana hiçbir şeye dokunmaman için açık talimatlar vermiştim."
 exploit,sömürmek,,
-explore,"araştırmak, keşfetmek, muayene etmek","He likes to explore underground caves.
+explore,keşfetmek,"He likes to explore underground caves.
 He hopes to explore the uninhabited island.","Yeraltı mağaralarını araştırmayı sever.
 Issız adayı keşfetmeyi umuyor."
-expose,açığa çıkarmak,"Don't expose the tapes to the sun.
+expose,"maruz bırakmak, açığa çıkarmak","Don't expose the tapes to the sun.
 We should sometimes expose our bodies to the sun.","Kasetleri güneşe maruz bırakma.
 Bazen bedenlerimizi güneş ışığına maruz bırakmalıyız."
-extend,"genişletmek, uzanmak, uzatmak","Can you extend your holiday by a few days?
+extend,"uzatmak, genişletmek","Can you extend your holiday by a few days?
 I want to extend my stay here for a few more days.","Tatilinizi birkaç gün uzatabilir misiniz?
 Buradaki kalışımı birkaç gün daha uzatmak istiyorum."
-extract,"ekstre, öz, esas","They used to extract teeth.
+extract,"çıkarmak, özüt, ekstre","They used to extract teeth.
 It's the reader that determines whether they extract pleasure from reading.","Onlar diş çekerdi.
 Okumaktan zevk alıp almayacağını belirleyen okuyucunun kendisidir."
-extraordinary,"fevkalade, olağanüstü, harikulade","Your behavior is too extraordinary.
+extraordinary,olağanüstü,"Your behavior is too extraordinary.
 The clumsy man envied her extraordinary talent.","Davranışınız çok sıradışı.
 Beceriksiz adam onun olağanüstü yeteneğini kıskandı."
 facilitate,kolaylaştırmak,I think I can facilitate that.,Bunu kolaylaştırabileceğimi düşünüyorum
-factor,"etken, faktör, amil","Health is an important factor of happiness.
+factor,"etken, faktör","Health is an important factor of happiness.
 When applying to American universities, your TOEFL score is only one factor.","Sağlık mutluluk için önemli bir faktördür.
 Amerikan üniversitelerine başvururken, TOEFL skorunuz yalnızca bir etkendir."
-fade,sönmek,,
-feature,"vasıf, hususiyet, özellik","His nose is his best feature.
+fade,"solmak, kaybolmak",,
+feature,özellik,"His nose is his best feature.
 Her eyes are her best feature.","Onun burnu onun en iyi özelliğidir.
 Gözleri onun en iyi organıdır."
-federal,"federal, birliksel","Please send this by Federal Express.
+federal,federal,"Please send this by Federal Express.
 Americans pay both federal taxes and state taxes.","Lütfen bunu Federal Express'le gönderin.
 Amerikalılar hem federal vergiler hem de devlet vergileri öderler."
 fluctuate,"dalgalanmak, değişkenlik arzetmek",,
 focus,"odak, odaklanmak","The image is out of focus.
 That's a little out of focus.","Görüntü odak dışında.
 O biraz bulanık."
-forbid,"yasaklamak, yasak etmek, menetmek","I forbid you to smoke.
+forbid,yasaklamak,"I forbid you to smoke.
 I forbid smoking in my room.","Senin sigara içmeni yasaklıyorum.
 Odamda sigara içmeyi yasaklıyorum."
-forecast,tahmin,"Today's weather forecast proved right.
+forecast,"tahmin (hava), tahmin","Today's weather forecast proved right.
 Unexpectedly the weather forecast came true yesterday.","Bugünün hava tahmini doğru çıktı.
 Dün hava durumu beklenmedik bir şekilde gerçekleşti."
-formulate,formüle etmek,"We have to formulate a plan if we are to save her!
+formulate,"oluşturmak, formüle etmek","We have to formulate a plan if we are to save her!
 I formulated it wrongly.","Onu kurtaracaksak bir plan formüle etmeliyiz!
 Onu yanlış şekilde formüle ettim."
 foster,"teşvik etmek, geliştirmek, yetiştiren","This song was written by Foster.
@@ -670,13 +671,13 @@ Bu kurallar öğrenciler arasında hoşnutsuzluğa teşvik eder."
 fragile,"kırılgan, narin, hassas","I never said I was fragile.
 These fragile items must be insured against all risks.","Ben asla kırılgan olduğumu söylemedim.
 Kırılabilir bu parçalar bütün risklere karşı sigortalanmalıdır."
-framework,"çatkı, çatık, iskele","The whole framework was made of iron.
+framework,"çerçeve, yapı, çatkı","The whole framework was made of iron.
 The building will be made of concrete on a steel framework.","Bütün iskelet demirden yapıldı.
 Yapı, çelik iskelet üzerine betondan yapılacaktır."
-frequent,"sıkça, sık, sık sık gitmek","Typhoons are frequent there in fall.
+frequent,sık,"Typhoons are frequent there in fall.
 Typhoons are frequent in this region.","Tayfunlar sonbaharda orada sıktır.
 Tayfunlara bu bölgede sık rastlanır."
-fulfill,doldurmak,,
+fulfill,"yerine getirmek, gerçekleştirmek",,
 function,"fonksiyon, işlev","The motor does not function properly.
 Some English adverbs function as adjectives.","Motor düzgün çalışmıyor.
 Bazı İngilizce zarflar sıfat olarak işlevini yerine getirir."
@@ -689,13 +690,13 @@ Nükleer enerji elektrik üretmek için kullanılır."
 generous,"cömert, eli açık, selek","Poor as he is, he is generous.
 You should not play on his generous nature.","O yoksul olduğu gibi cömerttir.
 Zengin doğasında oynamamalısın."
-genuine,"orijinal, gerçek, hakiki","These pearls are genuine, not artificial.
+genuine,"gerçek, içten","These pearls are genuine, not artificial.
 The document is neither genuine nor forged.","Bu inciler hakikidir, yapay değil.
 Belge ne gerçek ne de sahte."
 global,"global, küresel","These gases can lead to global warming.
 We should play a more active role in combating global warming.","Bu gazlar küresel ısınmaya neden olabilir.
 Küresel ısınmayla mücadelede daha aktif bir rol oynamalıyız."
-gradually,"gittikçe, gitgide, giderek","The sky has gradually clouded over.
+gradually,"yavaş yavaş, giderek","The sky has gradually clouded over.
 The balloon descended gradually as the air came out.","Gökyüzü yavaş yavaş bulutlandı.
 Hava boşalırken balon yavaşça indi."
 grant,"vermek, bağışlamak, bahşetmek","He will grant permission for you to go out.
@@ -704,33 +705,33 @@ God grant that you come home safe and sound.","O senin dışarı çıkman için 
 guarantee,"garanti, güvence, teminat","I guarantee that this information is correct.
 Some companies guarantee their workers a job for life.","Bu bilginin doğru olduğuna garanti veririm.
 Bazı şirketler işçilerine yaşam boyu bir iş garanti ediyor."
-guideline,rehber,"We have very strict guidelines here.
+guideline,"kılavuz, ilke","We have very strict guidelines here.
 What you're wearing on your feet don't meet safety guidelines.","Burada çok katı yönetmeliklerimiz var.
 Ayaklarına giydiğin şey güvenlik kurallarına uymuyor."
-harness,"koşum, koşmak, koşum takmak",Harnessing the power of the tides could be very helpful to coastal communities.,Gelgitin gücünü kullanmak kıyı topluluklarına çok yardımcı olabilir.
-hazard,"risk, riziko, tehlike","This is a hazard to your health.
+harness,"yararlanmak, koşum takımı",Harnessing the power of the tides could be very helpful to coastal communities.,Gelgitin gücünü kullanmak kıyı topluluklarına çok yardımcı olabilir.
+hazard,"tehlike, risk","This is a hazard to your health.
 The use of optical instruments with this product will increase eye hazard.","Bu sağlığınız için bir tehlikedir.
 Bu ürünle birlikte optik aletlerin kullanımı göz tehlikesini artıracaktır."
-heritage,"miras, gelenek, görenek","We have a rich historical heritage.
+heritage,miras,"We have a rich historical heritage.
 We must all take care to preserve our national heritage.","Zengin bir tarihsel mirasımız var.
 Hepimiz ulusal mirasımızı korumak için özen göstermeliyiz."
-hesitate,"çekinmek, kararsız kalmak, tereddüt etmek","Don't hesitate to tell me if you need anything.
+hesitate,"duraksamak, çekinmek, kararsız kalmak","Don't hesitate to tell me if you need anything.
 By and large, reporters don't hesitate to intrude on one's privacy.","Bir şeye ihtiyacınız olursa bana söylemeye çekinmeyin.
 Genel olarak muhabirler birinin mahremiyetine izinsiz girmeye çekinmezler."
-hierarchy,"hiyerarşi, aşama sırası","There's a very rigid hierarchy in the Civil Service.
+hierarchy,"sıradüzen, hiyerarşi, aşama sırası","There's a very rigid hierarchy in the Civil Service.
 Dominance hierarchy is a key part of animal behavior.","Sivil Hizmette çok sert bir hiyerarşi var.
 Baskınlık hiyerarşisi hayvan davranışlarında kilit bir unsurdur."
-highlight,"altını çizmek, vurgu, vurgulamak","This was the highlight of my day.
+highlight,vurgulamak,"This was the highlight of my day.
 Take a screenshot of just the highlighted text.","Bu, günümün önemli olayıydı.
 Sadece vurgulanan metnin ekran görüntüsünü alın."
 hinder,"engellemek, aksatmak","Did not you hinder me?
 With very simple steps it's possible to hinder the spread of the coronavirus.","Önüme engeller çıkarmadınız mı?
 Çok basit önlemlerle Koronavirüs'ün yayılmasını engellemek mümkün."
 hostile,düşmanca,,
-hypothesis,"hipotez, faraziye, varsayım","This data supports the hypothesis.
+hypothesis,"hipotez, varsayım","This data supports the hypothesis.
 The result confirmed my hypothesis.","Bu veriler hipotezi desteklemektedir.
 Sonuç benim hipotezimi doğruladı."
-identical,"aynı, tıpa tıp aynı, eşit","Your chair is identical to mine.
+identical,"aynı, özdeş","Your chair is identical to mine.
 Your personal computer is identical with mine.","Senin sandalyen benimki ile tamamen aynı.
 Kişisel bilgisayarın benimki ile aynı."
 identify,"saptamak, tanımlamak, belirlemek","I don't want to identify myself with that group.
@@ -739,49 +740,49 @@ Bazı insanlar başarıyı çok para kazanma olarak tanımlarlar."
 ignore,görmezden gelmek,"It is better to ignore this point.
 It's better to ignore his eccentricities.","En iyisi bu konuyu göz ardı etmek.
 Onun eksantrikliğini görmezden gelsen iyi olur."
-illustrate,açıklamak,,
-immense,"kocaman, engin","That play was an immense success.
+illustrate,"örneklemek, açıklamak",,
+immense,"muazzam, kocaman, engin","That play was an immense success.
 An immense monument was erected in honor of the eminent philosopher.","O oyun çok büyük bir başarı elde etti.
 Büyük filozofun şerefine muazzam bir anıt dikildi."
-immune,"bağışık, muaf","The athlete seemed immune to fatigue.
+immune,bağışık,"The athlete seemed immune to fatigue.
 Everybody is immune to smallpox nowadays.","Atlet yorgunluğa bağışıklı gibi görünüyordu.
 Bugünlerde herkesin çiçeğe karşı bağışıklığı var."
-impact,"çarpma, vuruş, etki","The news had an impact on him.
+impact,"etki, çarpma","The news had an impact on him.
 This movement had a great impact on the behavior of women.","Haberin onun üzerinde etkisi oldu.
 Bu hareketin, kadınların davranışları üzerine büyük bir etkisi vardı."
-impair,"azaltmak, kötüleştirmek, zarar vermek","Heavy smoking impaired his health.
+impair,"zayıflatmak, zarar vermek","Heavy smoking impaired his health.
 The snow impaired Mustafa’s ability to hear anyone’s footsteps.","Çok sigara içmek sağlığına zarar verdi.
 Kar, Mustafa'nın herhangi birinin ayak sesini duyabilmesini engelledi."
-implement,"tatbik etmek, uygulamak, yerine getirmek","It's a plan to implement.
+implement,uygulamak,"It's a plan to implement.
 Why don't you implement it?","Bu uygulamak için bir plan.
 Neden onu uygulamıyorsun?"
-implicit,"örtülü, üstü kapalı",Poets often leave behind an implicit message within their words.,
-imply,"gerektirmek, işaret etmek, kastetmek","What does his silence imply?
+implicit,üstü kapalı,Poets often leave behind an implicit message within their words.,
+imply,ima etmek,"What does his silence imply?
 What does ""There is a tide"" imply?","Onun sessizliği ne ifade ediyor?
 ""There is a tide"" ne anlama geliyor?"
 impose,"dayatmak, koymak (vergi, ceza)","You shouldn't impose your opinion on others.
 The government decided to impose a special tax on very high incomes.","Fikrini diğerlerine zorla benimsetmemelisin.
 Hükümet, çok yüksek gelirlere özel bir vergi uygulamaya karar verdi."
-impress,"etkilemek, hayran bırakmak, mühürlemek","Who are you trying to impress?
+impress,etkilemek,"Who are you trying to impress?
 He tries to impress his friends.","Kim etkilemeye çalışıyor?
 O, arkadaşlarını etkilemeye çalışır."
 incentive,"teşvik, teşvik primi","She had no incentive to work after she was refused a promotion.
 He was incensed by their lack of incentives.","Onun terfi alamadıktan sonra çalışma isteği kalmadı.
 O, onların teşviklerinin eksikliği tarafından kızdırıldı."
-incident,"hadise, kaza, olay","There was an unfortunate incident at home.
+incident,olay,"There was an unfortunate incident at home.
 It was impossible for me not to think of incident.","Evde şanssız bir kaza vardı.
 Olayı düşünmemem imkansızdı."
-incline,eğiklik,,
-include,"dâhil etmek, içermek, ihtiva etmek","Does that price include breakfast?
+incline,"eğim, eğilmek",,
+include,içermek,"Does that price include breakfast?
 The price doesn't include consumption tax.","O fiyata kahvaltı dahil mi?
 Ücrete tüketim vergisi dahil değil."
-incorporate,"içermek, ihtiva etmek, kapsamak","He incorporated the joke into his repertoire.
+incorporate,"içine katmak, içermek, ihtiva etmek","He incorporated the joke into his repertoire.
 His book incorporates all his thinking on the subject.","O, repertuvarına fıkra kattı.
 Kitabı konu üzerindeki bütün düşüncelerini barındırıyor."
 incredible,"inanılmaz, şaşırtıcı, fevkalade","That story is too incredible to be true.
 The cook was astonished at his incredible appetite.","O hikaye gerçek olmak için çok olağanüstü.
 Aşçı, onun inanılmaz iştahı karşısında hayrete düştü."
-incur,"maruz kalmak, içine girmek","You do not want to incur the wrath of God.
+incur,"uğramak, maruz kalmak","You do not want to incur the wrath of God.
 The company incurred a deficit of $400 million during the first quarter.","Sen Tanrının gazabına uğramak istemezsin.
 Şirket ilk çeyrekte 400 milyon dolar açık verdi."
 indicate,"belirtmek, göstermek, işâret etmek","A closed fist can indicate stress.
@@ -797,13 +798,13 @@ Dışişleri Bakanı, savaşın kaçınılmaz olduğunu söyledi."
 infer,"sonuç çıkarmak, anlam çıkarmak, anlamına gelmek","What do you infer from her strange behavior?
 What are you inferring?","Onun garip davranışlarından ne çıkarıyorsun?
 Sen ne sonuç çıkarıyordun?"
-infinite,"devasa, sonsuz, sınırsız","But the universe is infinite.
+infinite,sonsuz,"But the universe is infinite.
 Human beings are gifted with infinite potential.","Fakat evren sonsuzdur.
 İnsanoğluna sonsuz potansiyel bahşedilmiştir."
-influence,"nüfuz, tesir, etki","Students are open to the influence of their teachers.
+influence,"etki, etkilemek","Students are open to the influence of their teachers.
 Do you think our climate has an influence on our character?","Öğrenciler öğretmenlerinin etkilerine açıktırlar.
 Sence iklimimizin karakterlerimiz üzerinde bir etkisi var mı?"
-inform,"bilgi vermek, bildirmek, haber vermek","Please inform me of any changes in the situation.
+inform,"bilgilendirmek, bilgi vermek, bildirmek","Please inform me of any changes in the situation.
 Did you inform the post office of the change of your address?","Durumdaki herhangi bir değişikliği bana bildirin.
 Adres değişikliğin için postaneyi bilgilendirdin mi?"
 inherent,"doğasında olan, doğal, içkin","The problems are inherent in this system.
@@ -818,37 +819,37 @@ inject,enjekte etmek,"I have to use a needle to inject this under your skin.
 She injected a sleeping drug into my arm.","Bunu derinizin altına enjekte etmem için iğne kullanmam gerekiyor.
 Koluma bir uyku ilacı enjekte etti."
 injure,yaralamak,,
-innovate,yenileştirmek,"From his attempts upon the civil power, he proceeds to innovate God's worship.",
+innovate,yenilik yapmak,"From his attempts upon the civil power, he proceeds to innovate God's worship.",
 input,"girdi, giri","Please input your PIN number.
 Any input would be appreciated!","Lütfen PIN numaranı gir.
 Herhangi bir veri girişi takdir edilecektir!"
-inquire,müracaat etmek,,
+inquire,"sormak, bilgi almak",,
 insight,"kavrayış, içgörü, kavrama","Compared to his father, he lacks insight.
 Lately I read the book that changed my insight into many things.","Babasıyla karşılaştırıldığında, basiretten yoksundur.
 Son zamanlarda birçok şeye bakışımı değiştiren kitabı okuyorum."
-inspect,araştırmak,,
+inspect,"incelemek, denetlemek",,
 inspire,"esinlemek, ilham vermek","All kinds of women inspire me.
 The head of the government must inspire the faith of the people.","Her çeşit kadın bana ilham verir.
 Hükümet başkanı, halka inanç telkin etmeli."
-install,"indirmek, kurmak, monte etmek","Install a vending machine in our office.
+install,"kurmak, yüklemek","Install a vending machine in our office.
 The man tried to install his own antenna.","Büromuza bir otomat yerleştir.
 Adam kendi antenini kurmaya çalıştı."
-instance,durum,"This is an instance of modern British life.
+instance,"örnek, durum","This is an instance of modern British life.
 Japan is full of beautiful cities. Kyoto and Nara, for instance.","Bu, modern İngiliz yaşamın bir örneğidir.
 Japonya güzel şehirlerle doludur. Örneğin, Kyoto ve Nara."
-instinct,"içgüdü, insiyak, sevkitabii","Birds learn to fly by instinct.
+instinct,içgüdü,"Birds learn to fly by instinct.
 Instinct is often a poor guide.","Kuşlar içgüdüyle uçmayı öğrenirler.
 İçgüdü genellikle zayıf bir kılavuzdur."
 institute,enstitü,"He bestowed a large amount of money on the institute.
 The research institute was established in the late 1960s.","Enstitüye büyük miktarda para bağışladı.
 Araştırma enstitüsü, 1960'ların sonlarında kurulmuştur."
-instruct,öğrenmek,,
-integral,"ayrılmaz, tümlevsel, integral","Death is an integral part of life.
+instruct,"talimat vermek, öğretmek",,
+integral,"ayrılmaz, integral","Death is an integral part of life.
 The two main operations in calculus are the integral and the derivative.","Ölüm hayatın tamamlayıcı bir parçasıdır.
 İntegral ve türev, kalkülüs'te iki ana işlemdir."
 integrate,"bütünleştirmek, birleştirmek",,
-integrity,doğruluk,,
-intelligence,"zekâ, akıl, anlayış","Sometimes I doubt your intelligence.
+integrity,"dürüstlük, bütünlük",,
+intelligence,"zekâ, istihbarat","Sometimes I doubt your intelligence.
 To have doubts about oneself is the first sign of intelligence.","Bazen zekandan şüphe ediyorum.
 Kendin hakkında şüphelere sahip olmak zekanın ilk işaretidir."
 intense,yoğun,"Competition for the position is very intense.
@@ -857,24 +858,24 @@ Fırtınanın durması söyle dursun, çok daha fazla yoğunlaştı."
 interact,"etkileşmek, etkileşime girmek","Neutrinos rarely interact with matter.
 They need to interact with other kids.","Nötrinolar nadiren madde ile etkileşir.
 Onların diğer çocuklarla etkileşime girmeleri gerekir."
-interfere,"karışmak, müdahale etmek, el atmak","Bob told Jane not to interfere in his personal affairs.
+interfere,"karışmak, engel olmak","Bob told Jane not to interfere in his personal affairs.
 A tight belt will interfere with circulation of the blood.","Bob Jane'e onun kişisel işlerine karışmamasını söyledi.
 Sıkı bir kemer kan dolaşımını engeller."
 internal,"iç, içsel","That is an internal affair of this country.
 The ministry administers the internal affairs.","O, bu ülkenin iç işidir.
 Bakanlık iç işlerini yönetir."
 interpret,"yorumlamak, tercümanlık",,
-interrupt,"kesilmek, kesmek, araya girmek","Why did she interrupt me?
+interrupt,"sözünü kesmek, kesilmek, kesmek","Why did she interrupt me?
 Please don't interrupt me for a while.","O neden sözümü kesti?
 Lütfen bir müddet benim sözümü kesme."
-intervene,"araya girmek, müdahale etmek, karışmak","Years intervene between the two incidents.
+intervene,müdahale etmek,"Years intervene between the two incidents.
 They should not intervene in the internal affairs of another country.","İki olay arasında yıllar geçer.
 Onlar başka bir ülkenin iç işlerine karışmamalılar."
-intimate,mahrem,,
-intricate,"girift, çapraşık","I can see some intricate patterns in the picture.
+intimate,"samimi, yakın",,
+intricate,"karmaşık, girift","I can see some intricate patterns in the picture.
 The artist painted the most intricate of murals on the old stone wall.","Ben resimde bazı karmaşık desenler görebiliyorum.
 Ressam eski taş duvarda en karmaşık duvar resimlerini yaptı."
-intrinsic,temel,,
+intrinsic,"kendine özgü, içsel, temel",,
 invade,istila etmek,"You must not invade the privacy of others.
 The Germans planned to destroy the Royal Air Force and invade Britain.","Diğerlerinin mahremiyetini ihlal etmemelisin.
 Almanlar Kraliyet Hava Kuvvetlerini imha etmeyi ve İngiltere'yi işgal etmeyi planladılar."
@@ -885,12 +886,12 @@ invest,yatırım yapmak,"The government should invest more money in industry.
 My recommendation is that you invest in government bonds.","Hükümet sanayiye daha çok para yatırmalı.
 Benim tavsiyem devlet tahvillerine yatırım yapmandır."
 investigate,araştırmak,,
-invoke,ünlemek,,
+invoke,"başvurmak, çağırmak, ünlemek",,
 involve,"içermek, kapsamak, dahil etmek",,
 isolate,"ayırmak, yalıtmak, parça / tümce sözcük","They want to isolate Russia.
 There are isolated rain showers.","Rusya'yı izole etmek istiyorlar.
 Yalıtılmış yağmur duşları var."
-issue,"konu, mesele, ihraç","We should face up to this issue.
+issue,"sorun, konu, yayımlamak","We should face up to this issue.
 Could you please issue me a visa again?","Bu sorunla yüzleşmeliyiz.
 Lütfen bana tekrar bir vize düzenler misiniz?"
 joint,"eklem, mafsal, dal","They agreed on a joint statement.
@@ -908,36 +909,36 @@ Etikette iki tablet alınacağını söylüyor."
 lack,"eksiklik, yokluk, yoksunluk","You must make allowance for his lack of experience.
 The lack of modern post facilities caused trouble for many shippers.","Onun tecrübe eksikliğini hesaba katmalısın.
 Post modern tesislerin eksikliği birçok nakliyatçılar için sıkıntıya neden oldu."
-launch,"açmak, çalıştırmak, açılmak","He is planning to launch his business.
+launch,"başlatmak, piyasaya sürmek","He is planning to launch his business.
 The general decided to launch an offensive against the enemy camp.","İşine başlamayı planlıyor.
 General düşman kampına karşı bir saldırı başlatmaya karar verdi."
 layer,"katman, tabaka, kat","This chart illustrates the function of ozone layer.
 The destruction of the ozone layer affects the environment.","Bu tablo ozon tabakasının işlevini gösteriyor.
 Ozon tabakasının tahrip edilmesi çevreyi etkiler."
-legislation,"yasama, kanun","Rightists often dislike regulatory legislation.
+legislation,"mevzuat, yasama","Rightists often dislike regulatory legislation.
 Our surveys indicate that the public would support the proposed legislation.","Sağcılar çoğunlukla düzenleyici mevzuatı sevmezler.
 Bizim anketler halkın önerilen yasayı destekleyeceğini göstermektedir."
 legitimate,"meşru, mantıklı, yerinde","Which prince is the legitimate heir to the throne?
 We consider public libraries a legitimate citizen's right.","Hangi prens tahtın meşru varisi?
 Halk kütüphanelerini meşru bir vatandaşlık hakkı olarak görüyoruz."
-leisure,artan zaman,,
-liable,alıngan,,
-liberal,"eli açık, cömert, açık fikirli","Mr. White is a liberal politician.
+leisure,boş zaman,,
+liable,"sorumlu, yükümlü",,
+liberal,"liberal, özgürlükçü","Mr. White is a liberal politician.
 Take a liberal view of young people.","Bay White, liberal bir politikacıdır.
 Genç insanların özgürlükçü görüşünü al."
-likely,"muhtemelen, muhtemel","The basements of the houses are likely to have problems.
+likely,"muhtemel, olası","The basements of the houses are likely to have problems.
 Smokers are far more likely to develop lung cancer than non-smokers are.","Evlerin bodrumlarının sorunları olması muhtemeldir.
 Sigara içenler muhtemelen sigara içmeyenlerden çok daha fazla akciğer kanseri geliştirirler."
-limit,"kısıtlayıcı, sınırlayıcı, had","We should observe the speed limit.
+limit,"sınır, sınırlamak","We should observe the speed limit.
 There is a limit of two pieces of luggage for each passenger.","Hız limitine dikkat etmeliyiz.
 Her yolcu için iki parça bagaj limiti vardır."
-link,"bağ, link","The new tunnel will link Britain and France.
+link,"bağlantı, bağ","The new tunnel will link Britain and France.
 Is there a link between smoking and lung cancer?","Yeni tünel İngiltere ve Fransa'yı bağlayacak.
 Sigara içmekle akciğer kanseri arasında bir bağlantı var mı?"
-locate,yerleştirmek,"Locate Puerto Rico on a map.
+locate,"yerini bulmak, konumlandırmak","Locate Puerto Rico on a map.
 I became very nervous when I couldn't locate my passport.","Bir haritada Porto Riko'nun yerini bulun.
 Pasaportumu bulamadığımda çok sinirlendim."
-logic,"mantık, eseme","We were unable to follow his logic.
+logic,mantık,"We were unable to follow his logic.
 Above all, logic requires precise definitions.","Biz onun mantığına uyamadık.
 Her şeyden önce, mantık kesin tanımlar gerektirir."
 maintain,"sürdürmek, korumak","We must maintain the amicable relations between Japan and the U.S.
@@ -949,34 +950,34 @@ Tansiyon kalp hastalığının ana kaynağıdır."
 manipulate,"manipüle etmek, işlemek","Don't try to manipulate me.
 You know how to manipulate me.","Beni manipüle etmeye çalışma.
 Beni nasıl idare edeceğini biliyorsun."
-manual,kılavuz,"Manual labor is necessary in this company.
+manual,"kılavuz, elle yapılan","Manual labor is necessary in this company.
 I am seeking a person who can write a personal computer manual.","El emeği bu şirkette gereklidir.
 Bilgisayar kullanma kılavuzu yazabilen bir kişi arıyorum."
-margin,"kenar, kâr","This product brought us a large margin.
+margin,"kenar boşluğu, pay, marj","This product brought us a large margin.
 We left a margin for error in our estimates.","Bu ürün bize büyük bir kar getirdi.
 Tahminlerimizde hata payı bıraktık."
-mature,"olgun, yetişkin, ergin","It takes two years for the butterfly to mature.
+mature,olgun,"It takes two years for the butterfly to mature.
 After mature reflection, I've decided to accept their offer.","Kelebeğin olgunlaşması iki yıl sürer.
 Olgun yansımadan sonra, onların teklifini kabul etmeye karar verdim."
-measure,"ölçü, ölçek, önlem","Money is the measure of worth.
+measure,"ölçmek, önlem","Money is the measure of worth.
 Measure the length of the stick with a ruler.","Para değer ölçüsüdür.
 Bir cetvelle çubuğun uzunluğunu ölçün."
 mechanism,"mekanizma, düzenek","Its mechanism will cease to work.
 Magnetic force drives the mechanism.","Mekanizma çalışmaya son verecek.
 Manyetik güç, mekanizmayı tahrik eder."
-mediate,arabuluculuk yapmak,"Interpreters mediate between different cultures.
+mediate,"arabuluculuk etmek, arabuluculuk yapmak","Interpreters mediate between different cultures.
 He mediated between the two parties.","Çevirmenler farklı kültürler arasında aracılık ederler.
 O iki parti arasında aracılık yaptı."
-medium,"medyum, ortam, orta","The air is a medium for sound.
+medium,"orta, araç, ortam","The air is a medium for sound.
 Medium-rare and a potato, please.","Hava ses için bir gereçtir.
 Az pişmiş et ve bir patates, lütfen."
-mental,"mental, zihinsel","The emigrants have endured physical and mental pain.
+mental,zihinsel,"The emigrants have endured physical and mental pain.
 Air traffic controllers are under severe mental strain.","Göçmenler fiziksel ve ruhsal acıya dayandılar.
 Hava trafik kontrolörleri ağır zihinsel yük altındadırlar."
 merge,"birleştirmek, birleşmek, karışmak","The twilight merged into darkness.
 The Mitsubishi Bank merged with the Bank of Tokyo.","Alacakaranlık karanlıkla birleşti.
 Mitsubishi Bank, Tokyo Bank ile birleşti."
-merit,liyakat,"Naivete is his only merit.
+merit,"değer, hak etmek","Naivete is his only merit.
 At the meeting I pointed out the plan's merit.","Saflık onun tek özelliğidir.
 Toplantıda planın liyakatını belirttim."
 migrate,göç etmek,"Swallows migrate to a warm climate.
@@ -985,64 +986,64 @@ Kuğular buradan Florida'ya göç ederler."
 military,"askerî, harbî","The site is used for military purposes.
 The President says we must beef up our military forces.","Alan askeri amaç için kullanılır.
 Başkan silahlı güçlerimizi güçlendirmemiz gerektiğini söylüyor."
-minimal,"asgari, en az, en düşük","The chances that that happens are minimal.
+minimal,"çok az, en düşük","The chances that that happens are minimal.
 The danger is minimal.","Bunun gerçekleşme olasılığı çok az.
 Tehlike son derece düşük."
-minimize,"azaltmak, cüceleştirmek, küçültmek","I want to minimize the chances of another accident.
+minimize,en aza indirmek,"I want to minimize the chances of another accident.
 I want to minimize the chances of another incident.","Başka kaza olasılıklarını en aza indirgemek istiyorum.
 Başka kaza risklerini en aza indirgemek istiyorum."
-minor,"ikincil, tâlî, minör","The differences were minor, so I ignored them.
+minor,"küçük, önemsiz","The differences were minor, so I ignored them.
 A couple of flights were delayed on account of a minor accident.","Farklar küçüktü, bu yüzden onları görmezden geldim.
 Küçük bir kaza yüzünden birkaç uçuş ertelendi."
-mobile,"taşınabilir, dekorasyon","This type of mobile phone sells well.
+mobile,"mobil, taşınabilir","This type of mobile phone sells well.
 You should turn off the mobile phone.","Bu tür cep telefonu iyi satar.
 Cep telefonunu kapatmalısın."
-moderate,ılımlı,,
-modify,"modifiye etmek, değiştirmek, değişmek","Kalman has to modify this cage for his hedgehog.
+moderate,"ılımlı, orta",,
+modify,değiştirmek,"Kalman has to modify this cage for his hedgehog.
 You'll have to modify the height of the table to make it fit.","Kalman, kirpisi için bu kafesi modifiye etmek zorunda.
 Onu uygun hale getirmek için tablonun yüksekliğini değiştirmek zorunda kalacaksın."
-monitor,"ekran, görüntü birimi, göstereç","Many companies monitor their employees' internet activity.
+monitor,"izlemek, ekran","Many companies monitor their employees' internet activity.
 A satellite was launched into orbit to monitor melting glaciers.","Birçok şirket çalışanlarının internet etkinliğini izlemektedir.
 Bir uydu eriyen buzulları izlemek için yörüngeye fırlatıldı."
-motive,motif,"Nobody seemed to have a motive for the murder.
+motive,"neden, güdü","Nobody seemed to have a motive for the murder.
 Your motive was admirable, but your action was not.","Hiç kimsenin cinayet için bir nedeni var gibi görünmüyordu.
 Senin güdün takdire değer fakat eylemin değmez."
-mutual,"ortak, karşılıklı","Discussion is based upon mutual respect.
+mutual,karşılıklı,"Discussion is based upon mutual respect.
 We concluded that mutual aid was essential for attaining the goal.","Tartışma karşılıklı saygıya dayalıdır.
 Biz hedefe ulaşmak için karşılıklı yardımın gerekli olduğu sonucuna vardık."
 narrow,"dar, daralmak, darlaşmak","I had a narrow escape.
 Have you ever had a narrow escape?","Zor kurtuldum.
 Hiç ucu ucuna kurtuldun mu?"
-navigate,sürmek,,
-neglect,"boşlamak, savsaklamak, ihmal etmek","You are not to neglect your duty.
+navigate,"yön bulmak, gezinmek",,
+neglect,ihmal etmek,"You are not to neglect your duty.
 It is silly of you to neglect your studies.","Görevini ihmal etmemelisin.
 Çalışmalarını ihmal etmen senin aptallığın."
-negotiate,"müzakere etmek, görüşmek","We delegated him to negotiate with them.
+negotiate,"pazarlık etmek, görüşmek","We delegated him to negotiate with them.
 She then proceeded to negotiate with her bank.","Onlarla müzakere yapması için onu atadık.
 O sonra bankası ile görüşmeye devam etti."
-neutral,"nötr, yansız, bitaraf","Switzerland is a neutral country.
+neutral,"tarafsız, nötr","Switzerland is a neutral country.
 That country remained neutral throughout World War II.","İsviçre tarafsız bir ülkedir.
 O ülke II.Dünya Savaşı boyunca tarafsız kaldı."
 nevertheless,"yine de, bununla birlikte, ancak","Nevertheless, the topic is worth discussing.
 It's just five in the morning, but nevertheless it is light out.","Bununla birlikte konu tartışmaya değer.
 Henüz sabahın beşiydi ama yine de aydınlıktı."
-notion,"fikir, kavram, mefhum","He had no notion of leaving his hometown.
+notion,"kavram, fikir","He had no notion of leaving his hometown.
 He had a notion that she was very angry with him.","Onun memleketi terk etme düşüncesi yoktu.
 Onun ona çok kızgın olduğu hususunda bir görüşü vardı."
-nuclear,"nükleer, atomik, çekirdeksel","Nuclear weapons are a threat to all humanity.
+nuclear,nükleer,"Nuclear weapons are a threat to all humanity.
 Nuclear power plants are dangerous, not to mention nuclear weapons.","Nükleer silahlar tüm insanlık için bir tehdittir.
 Nükleer enerji santralleri tehlikelidir, nükleer silahlardan söz edilmemeli."
-numerous,"sayısız, çok sayıda, birçok","Numerous stars were visible in the sky.
+numerous,çok sayıda,"Numerous stars were visible in the sky.
 We have made numerous improvements to our house since we bought it.","Gökyüzünde çok sayıda yıldız görünüyordu.
 Aldığımızdan beri evde birçok iyileştirmeler yaptık."
-object,"cisim, nesne, şey","Tell me the object of your plan.
+object,"nesne, itiraz etmek","Tell me the object of your plan.
 I don't mean to object to your proposal.","Bana planının amacını söyle.
 Amacım önerine itiraz etmek değil."
-objective,"nesnel, objektif, nesne","It's hard for nurses to be objective about their patients.
+objective,"amaç, nesnel","It's hard for nurses to be objective about their patients.
 From an objective viewpoint, his argument was far from rational.","Hemşirelerin, hastaları hakkında objektif olmaları zordur.
 Objektif olarak bakınca, onun görüşleri rasyonalizmden epey uzak."
 oblige,"zorunda bırakmak, görevlendirmek",,
-obscure,"meçhul, karanlık",,
+obscure,"belirsiz, az bilinen, meçhul",,
 observe,"gözlemlemek, gözetlemek","We must observe the rules.
 We should observe the speed limit.","Biz kurallara uymalıyız.
 Hız limitine dikkat etmeliyiz."
@@ -1055,36 +1056,36 @@ Bu eski posta pullarını nasıl elde ettiniz?"
 obvious,"belli, açık, belirgin","I don't know how to demonstrate it, since it's too obvious!
 Most scientific breakthroughs are nothing else than the discovery of the obvious.","O çok bariz olduğu için onu nasıl kanıtlayacağımı bilmiyorum.
 Bilimsel buluşların çoğu bilinenin keşfinden başka bir şey değildir."
-occupy,"eğlemek, oyalamak","Books occupy most of his room.
+occupy,"işgal etmek, meşgul etmek","Books occupy most of his room.
 Smokers are asked to occupy the rear seats.","Kitaplar onun odasının çoğunu meşgul ediyor.
 Sigara içenlerin arka koltuklarda oturmaları rica edilir."
 occur,"meydana gelmek, olmak, aklına gelmek","Bright ideas never occur to me.
 Accidents of this kind often occur.","Parlak fikirler hiç aklıma gelmiyor.
 Bu tür kazalar sık sık olur."
-odd,"tek, acayip, garip","She must have sensed something odd.
+odd,"tuhaf, tek (sayı)","She must have sensed something odd.
 Beth is an odd girl who likes snakes.","Garip bir şey hissetmiş olmalı.
 Beth, yılanları seven garip bir kızdır."
-offense,küskünlük,"He is quick to take offense.
+offense,"suç, gücendirme","He is quick to take offense.
 The most effective defense is offense.","O çabuk alınır.
 En etkili savunma taarruzdur."
-offset,"öteleme, uzaklık",Today's victory was an offset to yesterday's defeat.,
-omit,"hariç bırakmak, ihmal etmek","You can omit the last chapter of the book.
+offset,"dengelemek, öteleme, uzaklık",Today's victory was an offset to yesterday's defeat.,
+omit,"atlamak, çıkarmak","You can omit the last chapter of the book.
 You should omit this word from the sentence.","Kitabın son bölümünü göz ardı edebilirsiniz.
 Bu kelimeyi cümleden çıkarmalısın."
 ongoing,devam eden,"History is an ever-ongoing process.
 The investigation is still ongoing.","Tarih, her daim devam eden bir süreçtir.
 Soruşturma halen devam ediyor."
-operate,işletmek,,
+operate,"çalıştırmak, ameliyat etmek",,
 opinion,"görüş, fikir","Your opinion is similar to mine.
 Every opinion is a mixture of truth and mistakes.","Senin fikrin benimkine benziyor.
 Her fikir doğru ve hataların bir karışımıdır."
-opponent,"rakip, karşıçıkan, karşıtdaş","He is a formidable opponent.
+opponent,rakip,"He is a formidable opponent.
 He defeated his opponent in the election.","O zorlu bir rakip.
 Seçimde rakibini mağlup etti."
 opportunity,fırsat,"You had better avail yourself of this opportunity.
 Unless you make a decision quickly, the opportunity will be lost.","Bu fırsattan yararlansan iyi olur.
 Çabucak karar vermezsen, fırsat kaybedilecek."
-oppose,direnmek,,
+oppose,karşı çıkmak,,
 option,"seçenek, opsiyon","I am in favor of the option.
 An option is now under consideration.","Seçenekten yanayım.
 Bir seçenek şimdi görüşülmekte."
@@ -1094,7 +1095,7 @@ Chris'in kabaca davranması sıradışı idi."
 organic,"organsal, organik","She majors in organic chemistry.
 Organic vegetables are popular because they're safe and tasty.","O asıl branş olarak organik kimya okuyor.
 Organik sebzeler güvenli ve lezzetli oldukları için popülerdir."
-orient,oriyantal,"He was interested in the mysteries of the Orient.
+orient,yönlendirmek,"He was interested in the mysteries of the Orient.
 The Orient-Express is one of the world's most famous luxury passenger trains.","O, Doğunun gizemleri ile ilgileniyordu.
 Orient-Express, dünyanın en ünlü lüks yolcu trenlerinden biridir."
 origin,"köken, başlangıç, kaynak","The origin of the fire is unknown.
@@ -1103,58 +1104,58 @@ Evrenin kökeni nedir?"
 outcome,sonuç,"This is the outcome of our research.
 You've got to answer for the outcome.","Bu, araştırmamızın sonucudur.
 Sonucun hesabını vermek zorundasın."
-outline,"kıyı çizgisi, ana çizgi, kıyısını çizmek","He gave me a brief outline of the plan.
+outline,"ana hatlar, taslak","He gave me a brief outline of the plan.
 He sketches the outline of the machine.","Bana planın kısa bir özetini verdi.
 O, makinenin ana hatlarını kısaca anlatır."
-output,"çıktı, belge, çıkı","The output of this factory has increased by 20%.
+output,"çıktı, üretim","The output of this factory has increased by 20%.
 Despite a shortage of steel, industrial output has increased by five percent.","Bu fabrikanın üretimi % 20 oranında artmıştır.
 Çelik sıkıntısına rağmen, sanayi üretimi yüzde beş arttı."
-overcome,"yenmek, atlatmak, üstesinden gelmek","You have to overcome the difficulties.
+overcome,üstesinden gelmek,"You have to overcome the difficulties.
 We shall overcome all our difficulties.","Zorlukların üstesinden gelmek zorundasın.
 Tüm zorluklarımızın üstesinden geleceğiz."
 overlook,"gözden kaçırmak, gözardı etmek, göz yummak","This is too important to overlook.
 I will overlook your lateness this time.","Bu gözden kaçırılmayacak kadar çok önemlidir.
 Ben senin gecikmeni bu kez göz ardı edeceğim."
-overseas,denizaşırı,"Many young Japanese travel overseas these days.
+overseas,"yurt dışı, denizaşırı","Many young Japanese travel overseas these days.
 Overseas food exports are one of the mainstays of agribusiness.","Birçok genç Japon bu günlerde yurt dışına seyahat ediyor.
 Yurtdışı gıda ihracatları tarım dayanaklarından biridir."
-overwhelm,başından aşmak,,
-ownership,"sahiplik, iyelik, malik","Our ownership in the company is 60%.
+overwhelm,"bunaltmak, altında bırakmak",,
+ownership,sahiplik,"Our ownership in the company is 60%.
 Management of a company is different from ownership of a company.","Şirketteki hissemiz %60'tır.
 Bir şirketin yönetimi bir şirketin mülkiyetinden farklıdır."
-pace,adım,,
+pace,"hız, tempo",,
 participate,"katılmak, iştirak etmek","I don't want to participate in the ceremony.
 Anyone can participate in the game, no matter what nationality they are.","Törene katılmak istemiyorum.
 Hangi milliyette olursa olsun herkes oyuna katılabilir."
-particular,"tikel, belirli, belli","I have nothing particular to say.
+particular,"belirli, özel","I have nothing particular to say.
 I have no particular reason to do so.","Söyleyeceğim önemli bir şey yok.
 Böyle yapmak için özel bir nedenim yok."
 passive,"pasif, edilgen","Watching TV is a passive activity.
 How can you be so passive? Why don't you retaliate?","Televizyon izlemek pasif bir faaliyettir.
 Nasıl o kadar pasif olabilirsin? Neden misilleme yapmıyorsun?"
-patent,"buluş belgesi, patent","Where is the Tokyo patent office?
+patent,patent,"Where is the Tokyo patent office?
 Hans sold the patent to a company.","Tokyo patent ofisi nerede?
 Hans patenti bir şirkete sattı."
 pause,"mola vermek, durmak, durdurmak","We should sometimes pause to think.
 In music or speaking, a pause is frequently used for dramatic effect.","Düşünmek için bazen ara vermeliyiz.
 Müzikte veya konuşmada, bir duraklama sık sık dramatik bir etki için kullanılmaktadır."
-peak,"doruk, tepe, zirve","The excitement reached its peak.
+peak,"zirve, doruk","The excitement reached its peak.
 The peak rises above the clouds.","Heyecan doruk noktasına ulaştı.
 Zirve bulutların üstüne kadar yükseliyor."
 perceive,algılamak,"I perceive myself as my own god.
 He could not perceive any difference between the twins.","Kendimi kendi tanrım olarak görüyorum.
 İkizler arasında hiçbir fark göremedi."
-perform,konser vermek,,
+perform,"yapmak, sergilemek",,
 permanent,"kalıcı, süregelen, perma","Please give me your permanent address.
 Permanent peace is nothing but an illusion.","Lütfen bana kalıcı adresinizi verin.
 Daimi barış, illüzyondan başka bir şey değildir."
-permit,"imkan yaratmak, fırsat vermek, izin","Will you permit us to leave now?
+permit,"izin vermek, izin","Will you permit us to leave now?
 You can't enter the building without a permit.","Şimdi gitmemize izin verir misin?
 Binaya izinsiz giremezsiniz?"
-persist,"sebat etmek, vazgeçmemek, sürdürmek","To err is human, but to persist in error is diabolical.
+persist,"sürmek, ısrar etmek","To err is human, but to persist in error is diabolical.
 If you persist in bothering her like that, she'll lose her temper.","Hata yapmak insana mahsustur ama hatada ısrar etmek şeytanidir.
 Onu böyle rahatsız etmeye devam edersen, o, keyfini kaybedecek."
-perspective,"perspektif, görünge","I share his political perspective.
+perspective,bakış açısı,"I share his political perspective.
 The picture looks strange because it has no perspective.","Onun siyasi bakış açısını onaylıyorum.
 Resim derinliği olmadığı için tuhaf görünüyor."
 persuade,"ikna etmek, razı etmek","It is difficult for us to persuade him.
@@ -1166,53 +1167,53 @@ Müzakere ciddi bir aşamaya girdi."
 phenomenon,"olgu, fenomen, görüngü","Lightning is an electrical phenomenon.
 The phenomenon is typical of our modern era.","Şimşek, elektriksel bir olaydır.
 Fenomen modern çağımızın tipik bir örneğidir."
-philosophy,"felsefe, düşünbilim, felsefe dersi","The student majors in philosophy.
+philosophy,felsefe,"The student majors in philosophy.
 Your philosophy of life varies from mine.","Öğrenci ana branş olarak felsefe okuyor.
 Senin yaşam felsefen benimkinden farklı."
 physical,"fiziksel, fiziki","Jim was afraid of physical labor.
 The emigrants have endured physical and mental pain.","Jim bedensel çalışmadan korkuyordu.
 Göçmenler fiziksel ve ruhsal acıya dayandılar."
 pioneer,öncü,,
-plunge,dalmak,"We will plunge into a worse crisis.
+plunge,"dalmak, ani düşüş","We will plunge into a worse crisis.
 Sue and John decided to take the plunge.","Daha kötü bir krizin içine gireceğiz.
 Sue ve John uzun uzun düşündükten sonra yapmaya karar verdiler."
-policy,"poliçe, yönerge","Are you in favor of or against that policy?
+policy,"politika, poliçe","Are you in favor of or against that policy?
 A fiscal tightening policy is being enacted.","Bu politikanın lehinde mi yoksa aleyhinde misin?
 Bir mali sıkma politikası yürürlüğe giriyor."
-portion,"pay, hisse","A small portion of ham, please, and a draught beer.
+portion,"kısım, porsiyon","A small portion of ham, please, and a draught beer.
 Land occupies the minor portion of the earth's surface.","Lütfen küçük bir porsiyon jambon ve bir fıçı birası.
 Ülke dünya yüzeyinin küçük bir bölümünü kaplar."
 pose,"oluşturmak (tehdit, sorun), poz vermek","What's your favorite yoga pose?
 When you pose a question, you expect an answer.","Gözde yoga duruşun nedir?
 Bir soru sorduğun zaman bir cevap beklersin."
-positive,"pozitif, olumlu, emin","I am positive that he is wrong.
+positive,olumlu,"I am positive that he is wrong.
 The result of the tuberculin test was positive.","Onun hatalı olduğuna eminim.
 Tüberkülin testinin sonucu pozitifti."
-possess,"malik olmak, sahip olmak","Ordinary people possess enormous power.
+possess,sahip olmak,"Ordinary people possess enormous power.
 Someday, I would like to possess a sailboat.","Sıradan insanlar muazzam bir güce sahip.
 Günün birinde, bir yelkenliye sahip olmak istiyorum."
-potential,"gizil, gizli, potansiyel","Education aims to develop potential abilities.
+potential,"potansiyel, olası","Education aims to develop potential abilities.
 The physicist was aware of the potential danger of nuclear fusion.","Eğitim potansiyel yeteneklerini geliştirmeyi amaçlamaktadır.
 Fizikçi, nükleer füzyonun potansiyel tehlikesinin farkındaydı."
-poverty,"fakirlik, yoksulluk","Rye was called the grain of poverty.
+poverty,yoksulluk,"Rye was called the grain of poverty.
 The whole nation is waging a war against poverty.","Çavdara yoksulluk tahılı denirdi.
 Tüm millet, yoksulluğa karşı bir savaş yürütüyor."
-practical,kılgısal,"It's practical to have a laptop.
+practical,"pratik, uygulamalı","It's practical to have a laptop.
 Your suggestion is of no practical use.","Bu bir dizüstü bilgisayara sahip olmak pratiktir.
 Teklifiniz işe yaramaz."
-praise,"övgü, methiye, hamt","Praise stimulates students to work hard.
+praise,"övmek, övgü","Praise stimulates students to work hard.
 Why do American parents praise their children?","Övgü öğrencileri çok çalışmaya teşvik eder.
 Neden Amerikalı anne ve babalar çocuklarını övüyorlar?"
 precede,"önce gelmek, önce gitmek","In English the verb precedes the object.
 The flash of lightning precedes the sound of thunder.","İngilizcede yüklem nesneden önce gelir.
 Şimşeğin ışığı gök gürültüsünün sesinden önce gelir."
-precise,"dakik, kesin","My watch is very precise.
+precise,"kesin, tam","My watch is very precise.
 Above all, logic requires precise definitions.","Saatim çok dakik.
 Her şeyden önce, mantık kesin tanımlar gerektirir."
-predict,"öngörmek, tahmin etmek","We cannot really predict anything.
+predict,tahmin etmek,"We cannot really predict anything.
 Who can predict what will happen in the future?","Hiçbir şeyi kesin olarak öngöremeyiz.
 Gelecekte ne olacağını kim öngörebilir?"
-predominant,"Mevcut en baskın ya da ana eleman, Kontrol etme yetkisine ya da güce sahip",,
+predominant,"baskın, ağır basan",,
 prefer,"tercih etmek, yeğlemek","I would prefer to speak to you in private.
 Fifty-two per cent of British women prefer chocolate to sex.","Seninle baş başa konuşmayı tercih ederim.
 Britanyalı kadınların yüzde elli ikisi çikolatayı sekse tercih ediyor."
@@ -1220,31 +1221,31 @@ prejudice,"önyargı, ön yargı","His opinion is free from prejudice.
 I don't have a prejudice against foreign workers.","Onun görüşü önyargısızdır.
 Yabancı işçilere karşı bir önyargım yok."
 preliminary,"geçici, ilk, ön",A preliminary hearing is scheduled for October 20th.,Bir ön duruşma 20 Ekim'de planlanıyor.
-premise,"mukaddem, öncül","I don't agree with the premise of your argument.
+premise,"öncül, dayanak","I don't agree with the premise of your argument.
 You ought to think over whether the premise is valid or not.","Tartışmanın öncülü ile aynı fikirde değilim.
 Önermenin geçerli olup olmadığı üzerinde düşünmelisin."
-preserve,"reçel, korumak, muhafaza etmek","We are to preserve nature.
+preserve,korumak,"We are to preserve nature.
 We must preserve our peaceful constitution.","Doğayı korumalıyız.
 Bizim barışçıl anayasamızı korumamız gerekir."
 presume,"varsaymak, almak",,
 prevail,"yaygın olmak, üstün gelmek, ağır basmak",,
 prevent,önlemek,,
-previous,"önceki, evvelki","I would like to retract my previous statement.
+previous,önceki,"I would like to retract my previous statement.
 The evidence corresponds to his previous statement.","Önceki ifademi geri almak istiyorum.
 Kanıt, bir önceki ifadeye karşılık gelir."
 primary,"asli, birincil","Where to go and what to see were my primary concerns.
 The primary aim of science is to find truth, new truth.","Nereye gideceğim ve ne göreceğim benim öncelikli ilgilerim.
 Bilimin temel amacı gerçeği , yeni gerçeği bulmaktır."
-prime,"birincil, asal, üssü","If I were prime minister, I'd give Clinton a good talking to.
+prime,"başlıca, en önemli","If I were prime minister, I'd give Clinton a good talking to.
 Of course it's difficult to gain access to the Prime Minister.","Eğer başbakan olsam Clinton'la iyi bir konuşma yaparım.
 Tabii ki Başbakan'a erişmek zordur."
-principal,"müdür, okul müdürü","Mr Hunt is principal of our school.
+principal,"okul müdürü, başlıca","Mr Hunt is principal of our school.
 Mike visited Mr Ogaki, who is our principal.","Bay Hunt okulumuzun müdürü.
 Mike bizim müdürümüz olan Bay Ogaki'yi ziyaret etti."
-principle,"prensip, ilke, kanun","I agree to the proposal in principle.
+principle,ilke,"I agree to the proposal in principle.
 That is the principle problem next to education.","Ben ilke olarak öneriye katılıyorum.
 O, eğitimin yanında temel sorundur."
-prior,"önceki, önsel","Prior to the meeting, they had dinner.
+prior,önceki,"Prior to the meeting, they had dinner.
 This happened prior to receiving your letter.","Toplantıdan önce akşam yemeği yediler.
 Bu, mektubunuzu almadan önce oldu."
 priority,öncelik,"This duty has priority over all others.
@@ -1253,7 +1254,7 @@ Siparişinize en büyük önceliği verdik."
 privacy,"gizlilik, mahremiyet","You must not invade the privacy of others.
 By and large, reporters don't hesitate to intrude on one's privacy.","Diğerlerinin mahremiyetini ihlal etmemelisin.
 Genel olarak muhabirler birinin mahremiyetine izinsiz girmeye çekinmezler."
-proceed,"ilerlemek, gitmek, devam etmek","Let's proceed with the items on the agenda.
+proceed,"ilerlemek, devam etmek","Let's proceed with the items on the agenda.
 I would like to know how you will proceed in this matter.","Gündemdeki maddelere geçelim.
 Bu konuda nasıl devam edeceğinizi bilmek istiyorum."
 process,"süreç, proses, işlem","The advancement of modern medicine was a long process.
@@ -1265,7 +1266,7 @@ Bu tarlalar güzel ekinler üretir."
 profession,meslek,"I'm a police officer by profession.
 Teaching English is his profession.","Benim mesleğim polis.
 İngilizce öğretmek onun mesleğidir."
-profit,"kazanç, fayda, kâr (ekonomi)","We shared the profit among us all.
+profit,"kâr, kazanç, fayda","We shared the profit among us all.
 At best we can only hope for a small profit.","Kazancı hepimizin arasında paylaştık.
 En iyi ihtimalle sadece küçük bir kar için umut edebiliriz."
 profound,derin,"She fell into a profound sleep.
@@ -1281,32 +1282,32 @@ Bu projenin bir parçası olmaktan gurur duyuyorum."
 prominent,önde gelen,"The prominent poet attempted to commit suicide in his study.
 The prominent psychologist resembles my uncle in appearance.","Tanınmış şair çalışma odasında intihar etmeye kalkıştı.
 Tanınmış psikolog görünüşte amcama benziyor."
-promote,"desteklemek, görevde veya işte yükseltmek, terfi ettirmek","We must work hard to promote world peace.
+promote,"teşvik etmek, desteklemek","We must work hard to promote world peace.
 We must promote commerce with neighboring countries.","Dünya barışını desteklemek için çok çalışmalıyız.
 Komşu ülkelerle ticareti desteklemeliyiz."
 prompt,"harekete geçirmek, hızlı, istem","Your prompt reply is urgently required.
 We look forward to receiving your prompt reply.","Acil yanıtınız acilen gereklidir.
 Sabırsızlıkla acil cevabını almayı bekliyoruz."
 prone,yatkın,,
-proportion,"orantı, bağıntı, nispet","Each man's pay was in proportion to his work.
+proportion,"oran, orantı","Each man's pay was in proportion to his work.
 Each man's pay will be in proportion to his work.","Her birinin ödemesi onun eseri ile orantılıydı.
 Her insanın ödemesi çalışması ile orantılı olacaktır."
 propose,"önermek, teklif etmek, evlenme teklif etmek","I don't want to propose to you!
 Is there no alternative to what you propose?","Sana evlenme teklif etmek istemiyorum!
 Teklif ettiğine alternatif yok mudur?"
-prospect,aramak,"The hotel has a good prospect.
+prospect,"olasılık, beklenti","The hotel has a good prospect.
 There is little prospect of my success.","Otelin güzel bir manzarası var.
 Benim çok az başarı umudum vardır."
-prosper,başarmak,"Live long and prosper.
+prosper,"gelişmek, zenginleşmek","Live long and prosper.
 My business is prospering.","Uzun ve düzgün yaşa.
 Benim iş başarılı."
 protect,"korumak, muhafaza etmek","The goggles protect your eyes from dust.
 Sunglasses protect our eyes from the sun.","Gözlükler gözünüzü tozdan korurlar.
 Güneş gözlükleri gözlerimizi güneşten korur."
-protest,"itiraz, protesto","The man gave no heed to her loud protest.
+protest,protesto etmek,"The man gave no heed to her loud protest.
 The assembly voted to protest against any nuclear armament.","Adam onun yüksek sesle protestosuna aldırmadı.
 Meclis herhangi bir nükleer silahlanmaya karşı protesto etmek için oy kullandı."
-prove,"ispat etmek, kanıtlamak, ispatlamak","What do you believe is true even though you cannot prove it?
+prove,kanıtlamak,"What do you believe is true even though you cannot prove it?
 When you're trying to prove something, it helps to know it's true.","Kanıtlayamasan bile neyin doğru olduğuna inanırsın?
 Siz bir şeyi kanıtlamaya çalışırken, bu onun doğru olduğunu bilmenize yardım eder."
 provide,"sağlamak, karşılamak","Cows provide us with milk.
@@ -1316,8 +1317,8 @@ provoke,kışkırtmak,,
 pursue,"peşinden gitmek, sürdürmek, kovalamak","Some people pursue only pleasure.
 If I were in good health, I could pursue my studies.","Bazı insanlar sadece zevklerinin peşine düşerler.
 Sağlıklı olsaydım, çalışmalarıma devam edebilirdim."
-qualify,nitelemek,,
-quote,"alıntı, iktibas, söz","Can you quote a line of Hamlet?
+qualify,"hak kazanmak, nitelikli olmak",,
+quote,"alıntı, alıntılamak","Can you quote a line of Hamlet?
 We are looking forward to receiving your quote as soon as possible.","Hamlet'ten bir dize alıntılayabilir misin?
 En kısa sürede fiyat teklifini almayı sabırsızlıkla bekliyoruz."
 radical,"radikal, köktenci, kök","His argument is more radical than yours.
@@ -1326,53 +1327,53 @@ Bazı Siyahiler daha radikal çözümler arıyor."
 random,"rastgele, gelişigüzel, rassal","Choose three books at random.
 I used to read novels at random.","Rastgele üç kitap seç.
 Rastgele roman okurdum."
-range,"sıradağ, menzil, Değer kümesi","We discussed a wide range of topics.
+range,"çeşitlilik, aralık","We discussed a wide range of topics.
 What's the name of the mountain range?","Çok çeşitli konular tartıştık.
 Dağ silsilesinin adı nedir?"
 rapid,hızlı,,
-rare,"nadir, ender, nadide","It is not rare at all to live over ninety years.
+rare,nadir,"It is not rare at all to live over ninety years.
 The importation of rare wild animals to this country is strictly prohibited.","Doksan yıldan fazla yaşamak hiç ender değildir.
 Ender vahşi hayvanların bu ülkeye ithalatı kesinlikle yasaklanmıştır."
 rational,"akılcı, rasyonel, mantıklı","Parents aren't rational because love isn't rational.
 From an objective viewpoint, his argument was far from rational.","Ebeveynler mantıklı değiller, çünkü aşk mantıklı değil.
 Objektif olarak bakınca, onun görüşleri rasyonalizmden epey uzak."
-react,"reaksiyon göstermek, reaksiyon vermek","Cause and effect react upon each other.
+react,tepki vermek,"Cause and effect react upon each other.
 If someone irritates you, it is best not to react immediately.","Sebep ve sonuç birbirlerine tepki yaparlar.
 Biri sizi sinirlendirirse en iyisi hemen tepki vermemek."
-realize,"bilincine varmak, farkına varmak, fark etmek","It took him only a few minutes to realize his mistakes.
+realize,farkına varmak,"It took him only a few minutes to realize his mistakes.
 The more we learn, the better we realize our ignorance.","Hatalarını fark etmek onun sadece birkaç dakikasını aldı.
 Ne kadar çok öğrenirsek, cehaletimizi o kadar iyi fark ederiz."
-reasonable,"makul, akılsal, akli","The price is not reasonable.
+reasonable,"makul, mantıklı","The price is not reasonable.
 Nothing could be more reasonable, on the face of it.","Fiyat makul değil.
 Dış görünüşe bakılırsa, hiçbir şey daha makul olamazdı."
-recall,"hatırlamak, geri çekme","I can't recall her name.
+recall,"hatırlamak, geri çağırmak","I can't recall her name.
 I can't recall the exact words.","Onun adını hatırlayamıyorum.
 Tam kelimeleri hatırlayamıyorum."
 receive,"almak, karşılamak","If you touch that wire, you will receive a shock.
 I stayed home last night to be able to receive your call.","O kabloya dokunursan şok geçirirsin.
 Çağrını alabilmek için dün gece evde kaldım."
-recent,"yeni, yeni olmuş","Is it a recent picture?
+recent,"yakın zamanda olan, yeni, yeni olmuş","Is it a recent picture?
 Prices have been gradually rising in recent years.","O yeni bir resim mi?
 Son yıllarda fiyatlar giderek artıyor."
 recognize,"tanımak, farkına varmak, kabul etmek","I wonder if she will recognize me after all those years.
 Not having seen him before, I'll not be able to recognize him.","Bunca yılın ardından beni hatırlayacak mı, merak ediyorum.
 Onu daha önce görmediğim için, onu tanıyamayacağım."
-recommend,"tavsiye etmek, önermek","Can you recommend a place to stay in London?
+recommend,önermek,"Can you recommend a place to stay in London?
 If you have some troubles, I recommend you confer with him.","Londra'da kalacak bir yer tavsiye edebilir misin?
 Bazı sıkıntılarınız varsa onunla görüşmenizi öneririm."
 recover,iyileşmek,"The patient will soon recover from his illness.
 I sincerely hope that you will soon recover from your illness.","Hasta yakında sağlığına kavuşacak.
 İçtenlikle umuyorum ki yakında hastalığından iyileşeceksin."
-recruit,"acemi er, dövüşken kuş","Our basketball team is recruiting tall boys.
+recruit,"işe almak, askere almak","Our basketball team is recruiting tall boys.
 That politician has come down in the world since the so-called ""Recruit scandal"" was publicized.","Basketbol takımımız uzun boylu erkekleri alıyor.
 Sözde acemi skandalı duyulduğundan beri o politikacı dünyada gözden düştü."
-reduce,"indirmek, azaltmak, eksiltmek","We must reduce energy demand.
+reduce,azaltmak,"We must reduce energy demand.
 We have to reduce the cost to a minimum.","Enerji talebini azaltmalıyız.
 Maliyeti asgariye indirmeliyiz."
-refer,zikretmek,"We refer to this city as Little Kyoto.
+refer,"değinmek, başvurmak (to)","We refer to this city as Little Kyoto.
 Refer to the Users' Guide if you have any problems.","Bu şehre Küçük Kyoto diyoruz.
 Herhangi bir sorununuz varsa Kullanıcı Kılavuzu'na bakın."
-refine,rafine,"His speech is very refined.
+refine,"inceltmek, geliştirmek, rafine","His speech is very refined.
 She is a very refined lady.","Onun konuşması çok rafine.
 O, çok klas bir bayan."
 reflect,"yansıtmak, yansımak","This decision will reflect on his future career.
@@ -1384,14 +1385,14 @@ Sözde ""kış döneminin"" üniversite reformunu geliştirmesi bekleniyor."
 refuse,reddetmek,"I refuse to consent to that plan.
 I refuse to be treated like a slave by you.","Ben o planı kabul etmeyi reddediyorum.
 Senin tarafından bir köle gibi davranılmayı reddediyorum."
-refute,"aksini ispatlamak, delilleri çürütmek, yanlışlığını kanıtlamak","I won't try to refute your theses.
+refute,"çürütmek, aksini ispatlamak, delilleri çürütmek","I won't try to refute your theses.
 I don't want to refute this outworn idea.","Tezini çürütmeye çalışmayacağım.
 Bu çağ dışı fikri çürütmek istemiyorum."
-regard,ele almak,,
+regard,"saymak, olarak görmek",,
 region,"bölge, nahiye","There were storms in that region of the country.
 The region is relatively rich in mineral resources.","Ülkenin o bölgesinde fırtınalar vardı.
 Bölge maden kaynakları açısından oldukça zengindir."
-register,"yazılmak, kaydolmak","When did they register the names of the members?
+register,kaydolmak,"When did they register the names of the members?
 Hunger compelled the boy to steal money from the cash register.","Üyelerin adlarını ne zaman kaydettiler?
 Açlık çocuğu yazar kasadan para çalmak için zorladı."
 regret,"pişman olmak, pişmanlık, üzüntü","I regret that I told you.
@@ -1400,16 +1401,16 @@ Er ya da geç, bu başıboşluğundan pişman olacaksın."
 regular,"düzenli, normal","You have a regular pulse.
 Regular attendance is important in a foreign language class.","Düzenli bir nabzın var.
 Yabancı dil dersine düzenli katılım önemlidir."
-regulate,regüle etmek,"Traffic lights are used to regulate traffic.
+regulate,"düzenlemek, denetlemek","Traffic lights are used to regulate traffic.
 Many countries try to regulate the birth rate.","Trafik ışıkları trafiği düzenlemek için kullanılır.
 Birçok ülke doğum oranını düzenlemeye çalışıyor."
 reinforce,"güçlendirmek, sağlamlaştırmak, kuvvetlendirmek",We need to reinforce the roof.,Çatıyı güçlendirmemiz gerek.
 reject,reddetmek,"I do not want to reject this claim.
 It was very sensible of him to reject the bribe.","Ben bu iddiayı reddetmek istemiyorum.
 Onun rüşveti reddetmesi çok mantıklıydı."
-relate,anlamak,,
+relate,"ilişkilendirmek, bağ kurmak",,
 relax,"rahatlamak, gevşemek, dinlenmek",,
-release,"serbest bırakma, tahliye etmek, bırakmak","Iran balks at release of American woman.
+release,"serbest bırakmak, yayımlamak","Iran balks at release of American woman.
 He ordered them to release the prisoners.","İran, Amerikalı kadının serbest bırakılmasını engelliyor.
 Onlara mahkumları bırakmalarını emretti."
 relevant,"alakalı, ilgili, ilişkili","Your question is not relevant to the subject.
@@ -1418,17 +1419,17 @@ They found out truth while examining a pile of relevant documents.","Sorun konuy
 reliable,güvenilir,"He is a good fellow, to be sure, but he isn't reliable.
 Encryption technology has advanced to the point where it's pretty reliable.","Şüphesiz o iyi bir adam ama güvenilir değil.
 Şifreleme teknolojisi onun oldukça güvenilir olduğu noktaya göre gelişti."
-relief,"kabartma, rölyef","Once outside, I gave a deep sigh of relief.
+relief,"rahatlama, yardım","Once outside, I gave a deep sigh of relief.
 You have to raise funds for the relief work.","Dışarıda bir kez derin bir rahatlama nefesi verdim.
 Sen yardım çalışmaları için fon toplamak zorundasın."
 reluctant,"isteksiz, gönülsüz, hevessiz","Some soldiers were reluctant to obey the commands.
 Too long a holiday makes one reluctant to start work again.","Bazı askerler emirlere itaat etmeye isteksizlerdi.
 Çok uzun bir tatil birini tekrar işe başlamak için isteksiz yapar."
-rely,güvenmek,,
-remain,"artakalmak, kalmak, korumak","Come what may, we must remain cheerful.
+rely,"güvenmek, bel bağlamak (on)",,
+remain,kalmak,"Come what may, we must remain cheerful.
 How many days will you remain in London?","Ne olursa olsun, neşeli kalmalıyız.
 Londra'da kaç gün kalacaksın?"
-remark,"düşünce, görüş, yorum","A casual remark can hurt someone.
+remark,"söz, yorum, belirtmek","A casual remark can hurt someone.
 Your remark amounts almost to insult.","Sıradan bir uyarı birine zarar verebilir.
 Yorumunuz neredeyse hakarete eşittir."
 remedy,"çare, tıp","This is an effective remedy for crime.
@@ -1437,7 +1438,7 @@ Biz hâlâ kanser için etkili bir tedavi keşfetmek zorundayız."
 remind,"hatırlatmak, anımsatmak","Your eyes remind me of stars.
 Please remind me of the time of the meeting.","Gözlerin bana yıldızları hatırlatıyor.
 Lütfen bana toplantı zamanını hatırlat."
-remote,"uzak, uzaktan kontrol, ırak","Where's the remote control for the TV?
+remote,"uzak, ücra","Where's the remote control for the TV?
 There is a TV remote control under the couch.","TV için uzaktan kumanda nerede?
 Kanepenin altında bir TV uzaktan kumandası var."
 remove,"kaldırmak, çıkarmak, uzaklaştırmak","Please remove the mud from your shoes.
@@ -1446,22 +1447,22 @@ Lütfen eve girmeden önce ayakkabılarınızı çıkarın."
 render,"hâle getirmek, sunmak, eylemek","I cannot render a judgment on that.
 Render good for evil.","Bu konuda bir karar veremiyorum.
 Kötülüğe karşı iyilik yap."
-renew,"yenilemek, tazelemek, tekrardan yeni yapmak","I must renew my passport.
+renew,yenilemek,"I must renew my passport.
 I need to renew my subscription.","Pasaportumu yenilemeliyim.
 Benim aboneliğimi yenilemem gerekiyor."
-repair,"onarmak, tamir etmek, tamir","The roof is really in need of repair.
+repair,"onarmak, onarım","The roof is really in need of repair.
 I made a temporary repair to the broken door.","Çatı mutlaka tamir edilmeli.
 Kırık kapıya geçici bir onarım yaptım."
 repeat,"tekrarlamak, yinelemek, tekrar etmek","Could you please repeat that?
 You had better not repeat such an error.","Lütfen onu tekrarlar mısın?
 Böyle bir hatayı tekrarlamasan iyi olur."
-replace,"değiştirmek, yerine koymak","I must replace that fluorescent lamp.
+replace,"yerine geçmek, değiştirmek","I must replace that fluorescent lamp.
 Would you please replace the broken one promptly?","Floresan lambayı değiştirmeliyim.
 Lütfen kırık olanı acilen değiştirir misin?"
-represent,"gösterimlemek, cisimlendirmek, temsil etmek","The blue lines on the map represent rivers.
+represent,temsil etmek,"The blue lines on the map represent rivers.
 Different flowers represent different meanings.","Haritada mavi çizgiler nehirleri temsil ediyor.
 Farklı çiçeklerin farklı anlamları vardır."
-reproduce,üremek,,
+reproduce,"üremek, çoğaltmak",,
 require,"gerektirmek, gereksinmek, icap etmek","The rules require us all to be present.
 Fruit trees require a large amount of space in which to grow.","Kurallar hepimizin hazır olmasını gerektiriyor.
 Meyve ağaçları büyümek için geniş bir alan alanı gerektirir."
@@ -1474,10 +1475,10 @@ Bilimci araştırmaya devam etmekte ısrar etti."
 resemble,"benzemek, okşamak","The twins do resemble each other.
 These two brothers resemble each other.","İkizler birbirlerine benziyorlar.
 Bu iki erkek kardeş birbirlerine benzerler."
-reserve,"yedek, rezerv","I'd like to reserve a table for three.
+reserve,"ayırtmak, yedek","I'd like to reserve a table for three.
 If you want to eat at Raffle's, you must reserve weeks ahead.","Üç kişilik bir masa ayırtmak istiyorum.
 Raffle's'da yemek yemek istiyorsan, haftalar önceden rezerve ettirmelisin."
-reside,"oturmak, ikamet etmek, kalmak","She resides in New York.
+reside,ikamet etmek,"She resides in New York.
 The dramatist resides now in New York.","O, New York'ta oturmaktadır.
 Oyun yazarı şimdi New York'ta oturuyor."
 resign,istifa etmek,"You should do the honorable thing and resign.
@@ -1486,13 +1487,13 @@ Bakan, kabineden istifa etmek zorunda kaldı."
 resist,direnmek,"I can't resist sweet things.
 I could hardly resist laughing.","Tatlı şeylere dayanamam.
 Gülmeye karşı koyamadım."
-resolve,"karar vermek, azmetmek, çözmek","He made a resolve to stop smoking.
+resolve,"çözmek, karar vermek","He made a resolve to stop smoking.
 The problem will resolve itself eventually.","O, sigara içmeyi bırakmak için karar verdi.
 Sorun zamanla kendiliğinden çözülecektir."
 resource,kaynak,"Gas is an important natural resource.
 Water is a natural resource of vital importance.","Gaz önemli bir doğal kaynaktır.
 Su hayati bir önem taşıyan doğal bir kaynaktır."
-respect,"saygı, hürmet, ihtiram","I respect you for what you have done.
+respect,"saygı, saygı duymak","I respect you for what you have done.
 Discussion is based upon mutual respect.","Yaptığın için sana saygı duyuyorum.
 Tartışma karşılıklı saygıya dayalıdır."
 respond,yanıtlamak,"Our bodies respond to our feelings.
@@ -1501,13 +1502,13 @@ Mektuba derhal bir cevap yazmalısın."
 restore,"onarmak, tamir etmek","Peace-keeping troops moved in to restore calm after the battle.
 We are currently working to restore normal service as soon as possible.","Barış birlikleri sakinliği geri getirmek için taşındı.
 Normal servisi en kısa sürede tadilattan geçirmek için şu anda çalışıyoruz."
-restrain,dizginlemek,"You should learn to restrain yourself.
+restrain,"engellemek, dizginlemek","You should learn to restrain yourself.
 I told Jim to restrain himself from drinking too much.","Kendini dizginlemeyi öğrenmelisin.
 Jim'e kendini çok fazla içmekten dizginlemesini söyledim."
-restrict,"sınırlamak, kısıtlamak","He feels this new law will restrict his freedom.
+restrict,kısıtlamak,"He feels this new law will restrict his freedom.
 Please restrict your orders to what is in our catalog.","Bu yeni kanunun, özgürlüğünü kısıtlayacağını hissediyor.
 Kataloğumuzda bulunanlara göre lütfen siparişlerinizi sınırlayın."
-result,"sonuçlanmak, sonuç, netice","You are responsible for the result.
+result,sonuç,"You are responsible for the result.
 I'm sure your efforts will result in success.","Sen sonuçtan sorumlusun.
 Çabalarının başarıyla sonuçlanacağından eminim."
 retain,"elinde tutmak, korumak, alıkoymak","We had to retain a lawyer.
@@ -1519,24 +1520,24 @@ Bu mektuplar onun dürüst bir kadın olduğunu gösteriyor."
 revenue,"gelir, kâr, varidat","A budget deficit will occur because of a revenue shortfall.
 He argues that the administration must look for alternative sources of revenue.","Kârdaki düşüş hasebiyle bütçe açığı ortaya çıkacaktır.
 O, yönetimin alternatif gelir kaynaklarını araması gerektiğini savunuyor."
-reverse,aksi,"He did the reverse of what I asked.
+reverse,"tersine çevirmek, ters","He did the reverse of what I asked.
 Please say the alphabet in reverse.","O, istediğimin tersini yaptı.
 Lütfen alfabeyi tersten söyle."
-review,"inceleme, teftiş, yeniden göz atma","A favorable review of your play will appear in the next issue.
+review,"gözden geçirmek, inceleme, teftiş","A favorable review of your play will appear in the next issue.
 Please forward the document to the administrative office for review.","Senin oyununla ilgili olumlu eleştiriler gelecek basımda görünecek.
 Lütfen incelemesi için belgeyi idari ofise gönderin."
-revise,değişmek,,
-revive,canlanmak,,
-revolution,"devrim, ihtilal, darbe","The revolution ushered in a new era.
+revise,"gözden geçirmek, düzeltmek",,
+revive,"canlandırmak, canlanmak",,
+revolution,devrim,"The revolution ushered in a new era.
 After the revolution, France became a republic.","Devrim yeni bir çağ getirdi.
 Devrimden sonra, Fransa bir cumhuriyet oldu."
 reward,"ödül, mükâfat, ödüllendirmek","You shall have a reward.
 Every effort deserves a reward.","Siz bir ödül alacaksınız.
 Her çaba ödülü hak ediyor."
-rigid,"bükülmez, katı, sert","The frame of the machine should be rigid.
+rigid,katı,"The frame of the machine should be rigid.
 There's a very rigid hierarchy in the Civil Service.","Makinenin iskeleti sert olmalı.
 Sivil Hizmette çok sert bir hiyerarşi var."
-rival,"rakip, eş, denk","He criticized his rival severely.
+rival,rakip,"He criticized his rival severely.
 We lost against our rival on price.","Rakibini sert bir biçimde eleştirdi.
 Fiyatta rakibimize karşı kaybettik."
 role,"rol, işlev, görev","The organization plays a principal role in wildlife conservation.

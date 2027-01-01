@@ -1,14 +1,220 @@
 (() => {
-  const FAB_ID = "boltfolio-ext-fab";
-  const POPUP_ID = "boltfolio-ext-popup";
   const HOST = location.hostname;
   let enabled = true;
   let blockedHosts = [];
+  // Kapalı gölge kökü: site ne kartın içini okuyabilir ne de görünümünü bozabilir
+  let hostEl = null;
+  let root = null;
   let fabEl = null;
   let popupEl = null;
   let currentWord = "";
   let currentContext = "";
   let lastRect = null;
+
+  const CSS = `
+:host { all: initial; }
+* { box-sizing: border-box; }
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid #ffc531; outline-offset: 2px; }
+.fab {
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #141414;
+  color: #ffc531;
+  border: 1px solid #ffc531;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  padding: 0;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.fab svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.fab:hover {
+  transform: scale(1.1);
+  background: #1f1f1f;
+}
+
+.card {
+  position: fixed;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  background: #141414;
+  color: #f4f4f5;
+  border: 1px solid #2e2e32;
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  padding: 14px 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.bf-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bf-word {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  word-break: break-word;
+}
+
+.bf-meta {
+  font-size: 11.5px;
+  color: #a1a1aa;
+  margin-top: 2px;
+}
+
+.bf-actions-top {
+  display: flex;
+  gap: 4px;
+}
+
+.bf-icon-btn {
+  background: transparent;
+  color: #a1a1aa;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.bf-icon-btn:hover {
+  background: #27272a;
+  color: #ffc531;
+}
+
+.bf-meaning {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffc531;
+}
+
+.bf-from,
+.bf-same {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #a1a1aa;
+}
+
+.bf-trap {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #3a2410;
+  color: #ffd08a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bf-example {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #1e1e22;
+  font-size: 12px;
+  color: #e4e4e7;
+}
+
+.bf-example-tr {
+  color: #a1a1aa;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.bf-note {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: #a1a1aa;
+}
+
+.bf-footer {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bf-save-btn {
+  flex: 1;
+  background: #ffc531;
+  color: #141414;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bf-save-btn:hover {
+  background: #ffd15c;
+}
+
+.bf-save-btn.bf-saved {
+  background: #1f3b28;
+  color: #86efac;
+  cursor: default;
+}
+
+.bf-brand {
+  font-size: 11px;
+  color: #71717a;
+}
+
+.bf-online-btn { margin-top: 10px; background: #27272a; color: #f4f4f5; border: 1px solid #3f3f46; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.bf-online-btn:hover { border-color: #ffc531; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }`;
+
+  function mount() {
+    if (hostEl?.isConnected) return root;
+    if (!hostEl) {
+      hostEl = document.createElement("div");
+      hostEl.style.cssText = "all:initial!important;position:fixed!important;top:0!important;left:0!important;z-index:2147483647!important";
+      root = hostEl.attachShadow({ mode: "closed" });
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(CSS);
+      root.adoptedStyleSheets = [sheet];
+    }
+    document.documentElement.appendChild(hostEl);
+    return root;
+  }
+
+  const isOwnEvent = (e) => Boolean(hostEl) && e.composedPath().includes(hostEl);
+
+  function ask(message, done) {
+    try {
+      chrome.runtime.sendMessage(message, (res) => {
+        void chrome.runtime.lastError;
+        done(res);
+      });
+    } catch (_e) {
+      done(null); // Eklenti yenilendi, sayfa eski kopyayı çalıştırıyor
+    }
+  }
 
   function isActive() {
     return enabled && !blockedHosts.includes(HOST);
@@ -98,14 +304,18 @@
     lastRect = rect;
 
     const btn = document.createElement("button");
-    btn.id = FAB_ID;
+    btn.className = "fab";
     btn.type = "button";
     btn.title = "Boltfolio ile çevir";
-    const img = document.createElement("img");
-    img.src = chrome.runtime.getURL("icons/48.png");
-    img.alt = "Boltfolio";
-    img.draggable = false;
-    btn.appendChild(img);
+    btn.setAttribute("aria-label", btn.title);
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "44 29 39 39");
+    const path = document.createElementNS(NS, "path"); // Uygulama ikonundaki V şimşeği
+    path.setAttribute("d", "M46.4 47.8 52.4 43.6 58.1 50.8 71.6 31.6 80.6 31.6 73.1 43 78.5 43 57.8 65.2z");
+    path.setAttribute("fill", "#ffc531");
+    svg.appendChild(path);
+    btn.appendChild(svg);
     const preferredTop = rect.top < 46 ? rect.bottom + 6 : rect.top - 38;
     const pos = clampPosition(rect.right - 22, preferredTop, 30, 30);
     btn.style.left = `${pos.left}px`;
@@ -123,7 +333,7 @@
       openLookupPopup(currentWord, currentContext, lastRect);
     });
 
-    document.documentElement.appendChild(btn);
+    mount().appendChild(btn);
     fabEl = btn;
   }
 
@@ -202,6 +412,15 @@
       container.appendChild(createEl("div", "bf-note", payload.note));
     }
 
+    if (payload.onOnline) {
+      const onlineBtn = createEl("button", "bf-online-btn", "İnternette ara");
+      onlineBtn.type = "button";
+      onlineBtn.addEventListener("click", (e) => {
+        if (e.isTrusted) payload.onOnline();
+      });
+      container.appendChild(onlineBtn);
+    }
+
     if (payload.canSave) {
       const footer = createEl("div", "bf-footer");
       const saveBtn = createEl("button", "bf-save-btn", "Deftere Kaydet ⚡");
@@ -210,7 +429,7 @@
         if (!e.isTrusted) return;
         saveBtn.disabled = true;
         saveBtn.textContent = "Kaydediliyor…";
-        chrome.runtime.sendMessage(
+        ask(
           {
             type: "save",
             word: payload.word,
@@ -242,7 +461,9 @@
   function openLookupPopup(word, context, rect) {
     removePopup();
     const box = document.createElement("div");
-    box.id = POPUP_ID;
+    box.className = "card";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Boltfolio");
     const baseLeft = rect ? rect.left : window.innerWidth / 2 - 150;
     const baseTop = rect ? rect.bottom + 8 : 80;
     const pos = clampPosition(baseLeft, baseTop, 300, 180);
@@ -253,17 +474,22 @@
     box.addEventListener("click", (e) => e.stopPropagation());
 
     renderPopupContent(box, { word, loading: true });
-    document.documentElement.appendChild(box);
+    mount().appendChild(box);
     popupEl = box;
 
-    chrome.runtime.sendMessage({ type: "lookup", word }, (res) => {
+    const place = () => {
+      const adjusted = clampPosition(baseLeft, baseTop, box.offsetWidth || 300, box.offsetHeight || 160);
+      box.style.left = `${adjusted.left}px`;
+      box.style.top = `${adjusted.top}px`;
+    };
+
+    const search = (online) => ask({ type: "lookup", word, online }, (res) => {
       if (!popupEl || popupEl !== box) return;
-      if (res && res.ok && res.data && res.data.found) {
+      if (res?.ok && res.data?.found) {
         const d = res.data;
-        const meta = [d.phonetic, d.partOfSpeech, d.level, d.onlineFallback ? "Çevrimiçi" : ""].filter(Boolean).join(" · ");
         renderPopupContent(box, {
           word: d.word || word,
-          meta,
+          meta: [d.phonetic, d.partOfSpeech, d.level, d.onlineFallback ? "Çevrimiçi" : ""].filter(Boolean).join(" · "),
           meaning: d.turkish || "",
           exampleEn: d.exampleEn || "",
           exampleTr: d.exampleTr || "",
@@ -272,38 +498,33 @@
           context,
           canSave: true
         });
-      } else if (res && res.error === "sensitive") {
+      } else if (res?.error === "sensitive") {
+        renderPopupContent(box, { word, note: "Hassas bilgi algılandı. Hiçbir yere gönderilmedi.", canSave: false });
+      } else if (res?.ok) {
+        const tried = Boolean(res.data?.onlineAttempted);
         renderPopupContent(box, {
           word,
-          note: "Hassas bilgi algılandı. Güvenlik için gönderilmedi.",
-          canSave: false
-        });
-      } else if (res && res.ok && res.data && !res.data.found) {
-        const notFoundNote = res.data.onlineDisabled
-          ? "Çevrimdışı sözlükte bulunamadı. Çevrimiçi aramayı eklenti penceresinden açabilirsin."
-          : "Çevrimdışı sözlükte ve çevrimiçi kaynaklarda bulunamadı (internet bağlantını kontrol et). İstersen yine de kaydedebilirsin.";
-        renderPopupContent(box, {
-          word,
-          note: notFoundNote,
+          note: tried
+            ? "Çevrimiçi kaynaklarda da bulunamadı. İnternet bağlantını kontrol et veya kelimeyi yine de kaydet."
+            : "Dahili sözlükte yok. İstersen internette ara; seçtiğin metin çeviri sitelerine gönderilir.",
+          onOnline: tried ? null : () => {
+            renderPopupContent(box, { word, loading: true });
+            search(true);
+          },
           context,
-          canSave: true
+          canSave: tried
         });
       } else {
-        renderPopupContent(box, {
-          word,
-          note: "Eklenti yenilendi. Sayfayı yeniden yükleyip tekrar dene.",
-          canSave: false
-        });
+        renderPopupContent(box, { word, note: "Eklenti yenilendi. Sayfayı yeniden yükleyip tekrar dene.", canSave: false });
       }
-      const adjusted = clampPosition(baseLeft, baseTop, box.offsetWidth || 300, box.offsetHeight || 160);
-      box.style.left = `${adjusted.left}px`;
-      box.style.top = `${adjusted.top}px`;
+      place();
     });
+    search(false);
   }
 
   function handleSelectionEvent(e) {
     if (!isActive()) return;
-    if (e.target && (e.target.id === FAB_ID || e.target.closest(`#${POPUP_ID}`))) return;
+    if (isOwnEvent(e)) return;
     setTimeout(() => {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed) {
@@ -342,7 +563,7 @@
     if (e.shiftKey) handleSelectionEvent(e);
   }, true);
   document.addEventListener("mousedown", (e) => {
-    if (e.target && (e.target.id === FAB_ID || e.target.closest(`#${POPUP_ID}`))) return;
+    if (isOwnEvent(e)) return;
     removePopup();
   }, true);
   window.addEventListener("scroll", removeFab, { passive: true });

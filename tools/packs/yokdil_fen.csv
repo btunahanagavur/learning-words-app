@@ -1,732 +1,1344 @@
-﻿word,turkish
-mean,ortalama
-matter,madde
-set,küme
-even number,çift sayı
-real number,"reel sayı, gerçek sayı"
-light year,ışık yılı
-free fall,serbest düşme
-dark matter,karanlık madde
-wear,aşınma
-lead,kurşun
-space station,uzay istasyonu
-force,kuvvet
-ground control,yer kontrol
-ground state,temel hâl
-area,alan
-gold,altın
-star,yıldız
-plane,düzlem
-planet,gezegen
-full moon,dolunay
-gas,gaz
-dark energy,karanlık enerji
-black hole,kara delik
-pressure,basınç
-ray,ışın
-excited state,uyarılmış hâl
-speed of light,ışık hızı
-natural number,doğal sayı
-universe,evren
-base,baz
-proof,ispat
-weight,ağırlık
-screw,vida
-set theory,kümeler teorisi
-spring,yay
-square,kare
-silver,gümüş
-red giant,kırmızı dev
-odd number,tek sayı
-Big Bang,Büyük Patlama
-physical change,fiziksel değişim
-prime number,asal sayı
-union,birleşim
-iron,demir
-metal,metal
-surface area,yüzey alanı
-series,seri
-cross section,kesit
-solution,çözelti
-range,"görüntü kümesi, açıklık"
-mass number,kütle numarası
-mass,kütle
-alcohol,alkol
-circle,"çember, daire"
-direct current,doğru akım
-salt,tuz
-solid,katı
-identity,özdeşlik
-potential difference,potansiyel fark
-potential energy,potansiyel enerji
-quality control,kalite kontrol
-power supply,güç kaynağı
-unknown,bilinmeyen
-nuclear reaction,nükleer tepkime
-rate of reaction,tepkime hızı
-reaction,"tepkime, reaksiyon"
-gear,"dişli, vites"
-specific heat,öz ısı
-stress,gerilme
-noble gas,soy gaz
-steel,çelik
-bond,bağ
-bond energy,bağ enerjisi
-double bond,çift bağ
-single bond,tekli bağ
-degree,derece
-crystal,kristal
-division,bölme
-product,çarpım
-moon landing,Ay'a iniş
-basic,bazik
-electric charge,elektrik yükü
-electric field,elektrik alan
-average,ortalama
-complex number,karmaşık sayı
-atmosphere,atmosfer
-limit,limit
-oxygen,oksijen
-rocket,roket
-angle,açı
-right angle,dik açı
-absolute value,mutlak değer
-drill,"matkap, delmek"
-resistance,direnç
-crane,vinç
-test tube,deney tüpü
-expression,ifade
-least common multiple,en küçük ortak kat
-freezing point,donma noktası
-function,fonksiyon
-foundation,temel
-satellite,uydu
-pump,pompa
-constant,sabit
-center of gravity,ağırlık merkezi
-gravity,yer çekimi
-solar system,Güneş sistemi
-solar wind,güneş rüzgârı
-chemical bond,kimyasal bağ
-chemical change,kimyasal değişim
-chemical property,kimyasal özellik
-chemical reaction,kimyasal tepkime
-phase change,hâl değişimi
-nut,somun
-root,kök
-square root,karekök
-radiation,"ışıma, radyasyon"
-ideal gas,ideal gaz
-combination,kombinasyon
-galaxy,"galaksi, gök ada"
-beam,kiriş
-acid,asit
-acid rain,asit yağmuru
-weak acid,zayıf asit
-strong acid,kuvvetli asit
-liquid,sıvı
-tin,kalay
-sum,toplam
-surface tension,yüzey gerilimi
-addition,toplama
-chemical formula,kimyasal formül
-civil engineering,inşaat mühendisliği
-electrical engineering,elektrik mühendisliği
-element,element
-concrete,beton
-physics,fizik
-mole,mol
-static electricity,statik elektrik
-orbit,yörünge
-column,"kolon, sütun"
-chemistry,kimya
-heat capacity,ısı kapasitesi
-volume,hacim
-triple bond,üçlü bağ
-factor,çarpan
-ball bearing,bilyalı rulman
-bearing,"rulman, yatak"
-compound,bileşik
-solar panel,güneş paneli
-sequence,dizi
-mode,"tepe değer, mod"
-circuit,devre
-series circuit,seri devre
-space shuttle,uzay mekiği
-perimeter,çevre
-launch pad,fırlatma rampası
-organic chemistry,organik kimya
-organic compound,organik bileşik
-vacuum,"boşluk, vakum"
-pure substance,saf madde
-substance,madde
-maintenance,bakım
-frequency,frekans
-concentration,"derişim, konsantrasyon"
-bolt,cıvata
-magnetic field,manyetik alan
-strain,"gerinim, birim şekil değiştirme"
-dimension,boyut
-mechanical engineering,makine mühendisliği
-generator,jeneratör
-event horizon,olay ufku
-reflection,yansıma
-astronaut,astronot
-shaft,"mil, şaft"
-fuse,sigorta
-atomic mass,atom kütlesi
-atomic number,atom numarası
-comet,kuyruklu yıldız
-cosmic radiation,kozmik ışınım
-casting,döküm
-probe,uzay sondası
-space probe,uzay sondası
-infinite,sonsuz
-boiling point,kaynama noktası
-rational number,rasyonel sayı
-lens,mercek
-interference,girişim
-quantum,kuantum
-triangle,üçgen
-dwarf planet,cüce gezegen
-red dwarf,kırmızı cüce
-white dwarf,beyaz cüce
-partial pressure,kısmi basınç
-parallel,paralel
-parallel circuit,paralel devre
-space debris,uzay çöpü
-cement,çimento
-telescope,teleskop
-nickel,nikel
-radius,yarıçap
-atomic radius,atom yarıçapı
-mercury,cıva
-thrust,itme kuvveti
-curve,eğri
-polar,polar
-suspension,"süspansiyon, asıltı"
-transition metal,geçiş metali
-altitude,yükseklik
-yield strength,akma dayanımı
-yield,verim
-feedback,geri besleme
-asteroid,asteroit
-asteroid belt,asteroit kuşağı
-melting point,erime noktası
-cosmos,evren
-hydrogen,hidrojen
-hydrogen bond,hidrojen bağı
-equation,denklem
-chemical equation,kimyasal denklem
-rover,gezgin araç
-conductor,iletken
-meteor,"göktaşı, meteor"
-meteor shower,meteor yağmuru
-atom,atom
-mixture,karışım
-percentage,yüzde
-magnet,mıknatıs
-gamma ray,gama ışını
-matrix,matris
-radioactive,radyoaktif
-relay,röle
-collision,çarpışma
-countdown,geri sayım
-cube,küp
-cube root,küpkök
-prototype,"prototip, ilk örnek"
-statistics,istatistik
-extraterrestrial,dünya dışı
-fluid mechanics,akışkanlar mekaniği
-solar flare,Güneş patlaması
-Milky Way,Samanyolu
-sensor,"sensör, algılayıcı"
-clutch,"debriyaj, kavrama"
-nuclear fusion,nükleer füzyon
-slope,eğim
-eclipse,tutulma
-solar eclipse,Güneş tutulması
-touchdown,iniş anı
-spacecraft,uzay aracı
-arc,yay
-acute angle,dar açı
-wormhole,solucan deliği
-metallic bond,metalik bağ
-grinding,taşlama
-wrench,somun anahtarı
-lunar,Ay'a ait
-lunar eclipse,Ay tutulması
-tolerance,tolerans
-boiler,kazan
-efficiency,verim
-probability,olasılık
-crater,krater
-uranium,uranyum
-cone,koni
-domain,tanım kümesi
-concentrated,derişik
-sphere,küre
-algorithm,algoritma
-momentum,momentum
-thermal expansion,genleşme
-aurora,kutup ışıkları
-irrational number,irrasyonel sayı
-celestial body,gök cismi
-lever,kaldıraç
-balanced equation,denkleştirilmiş denklem
-escape velocity,kaçış hızı
-velocity,hız
-deposition,kırağılaşma
-radioactive decay,radyoaktif bozunma
-rust,pas
-bending moment,eğilme momenti
-proportion,orantı
-fraction,kesir
-mole fraction,mol kesri
-platinum,platin
-electromagnetic,elektromanyetik
-ratio,oran
-molecular formula,molekül formülü
-molecular mass,molekül kütlesi
-intersection,kesişim
-gravitational wave,kütle çekim dalgası
-sodium,sodyum
-trajectory,"yörünge, izlenen yol"
-module,modül
-manufacturing,"imalat, üretim"
-carbon dioxide,karbondioksit
-coordinate,koordinat
-pipeline,boru hattı
-aluminum,alüminyum
-line segment,doğru parçası
-infinity,sonsuzluk
-infrared,kızılötesi
-wiring,kablo tesisatı
-functional group,fonksiyonel grup
-nitrogen,azot
-fatigue,yorulma
-vector,vektör
-dissolve,"çözünmek, çözmek"
-uncertainty,belirsizlik
-axis,eksen
-methane,metan
-cylinder,silindir
-graduated cylinder,"mezür, dereceli silindir"
-reduction,indirgenme
-friction,sürtünme
-calcium,kalsiyum
-density,yoğunluk
-buffer,tampon
-buffer solution,tampon çözelti
-geometry,geometri
-helium,helyum
-potassium,potasyum
-silicon,silisyum
-planetary,gezegensel
-observatory,gözlemevi
-structural integrity,yapısal bütünlük
-volatile,uçucu
-astronomy,"astronomi, gök bilimi"
-nebula,bulutsu
-diameter,çap
-docking,kenetlenme
-meteorite,gök taşı
-voltage,"gerilim, voltaj"
-algebra,cebir
-reducing agent,indirgen
-plutonium,plütonyum
-titanium,titanyum
-washer,"pul, rondela"
-constellation,takımyıldız
-reinforced concrete,betonarme
-propulsion,itki
-ether,eter
-ion,iyon
-law of conservation of mass,kütlenin korunumu kanunu
-vibration,titreşim
-blueprint,"teknik çizim, ozalit"
-electron,elektron
-electron shell,elektron kabuğu
-acceleration,ivme
-stellar,yıldızlara ait
-ammonia,amonyak
-dynamics,dinamik
-sulfur,kükürt
-starlight,yıldız ışığı
-relativity,görelilik
-hydraulic,hidrolik
-calculus,"kalkülüs, diferansiyel ve integral hesap"
-continuity,süreklilik
-molecule,molekül
-supernova,süpernova
-remainder,kalan
-linear equation,doğrusal denklem
-neutron star,nötron yıldızı
-neutron,nötron
-orbital period,yörünge süresi
-orbital,orbital
-alignment,hizalama
-astronomer,gök bilimci
-ozone layer,ozon tabakası
-arithmetic mean,aritmetik ortalama
-brittle,gevrek
-propane,propan
-chlorine,klor
-dependent variable,bağımlı değişken
-independent variable,bağımsız değişken
-random variable,rastgele değişken
-variable,değişken
-binary star,çift yıldız
-indicator,"belirteç, indikatör"
-symmetry,simetri
-combustion engine,içten yanmalı motor
-combustion,yanma
-excavation,kazı
-graph,grafik
-vapor,buhar
-vapor pressure,buhar basıncı
-alloy,alaşım
-projectile,"atılan cisim, mermi"
-wavelength,dalga boyu
-carbon monoxide,karbonmonoksit
-interstellar,yıldızlar arası
-ultraviolet,morötesi
-oxide,oksit
-nitrate,nitrat
-activation energy,aktivasyon enerjisi
-catalyst,katalizör
-conjecture,"varsayım, sanı"
-definite integral,belirli integral
-integral,integral
-derivative,türev
-transformer,transformatör
-intergalactic,galaksiler arası
-lithium,lityum
-resonance,rezonans
-welding,kaynak
-latent heat,gizli ısı
-magnesium,magnezyum
-pendulum,sarkaç
-torque,tork
-axle,"dingil, aks"
-iodine,iyot
-radioactivity,radyoaktiflik
-solstice,gün dönümü
-chemical equilibrium,kimyasal denge
-equilibrium,denge
-equilibrium constant,denge sabiti
-corona,güneş tacı
-electron configuration,elektron dizilimi
-induction,indüksiyon
-conveyor belt,taşıma bandı
-proton,proton
-photon,foton
-differential equation,diferansiyel denklem
-chloride,klorür
-sodium chloride,sodyum klorür
-turbine,türbin
-electron affinity,elektron ilgisi
-decomposition,ayrışma
-optics,optik
-scaffold,iskele
-saturated,doymuş
-robotics,robotik
-periodic table,periyodik tablo
-zinc,çinko
-nozzle,"meme, lüle"
-payload,faydalı yük
-finite,sonlu
-piston,piston
-stainless steel,paslanmaz çelik
-kinetic energy,kinetik enerji
-displacement,yer değiştirme
-ester,ester
-formaldehyde,formaldehit
-alternating current,alternatif akım
-lubricant,yağlayıcı
-thruster,itici
-solvent,çözücü
-equinox,"ekinoks, gece gündüz eşitliği"
-focal length,odak uzaklığı
-petri dish,petri kabı
-standard deviation,standart sapma
-reactive,"tepkimeye yatkın, reaktif"
-gasket,conta
-digit,"rakam, basamak"
-hydrogen peroxide,"hidrojen peroksit, oksijenli su"
-beaker,"beher, beherglas"
-phosphorus,fosfor
-radium,radyum
-inequality,eşitsizlik
-theorem,teorem
-circumference,çevre uzunluğu
-decimal,ondalık
-common denominator,ortak payda
-denominator,payda
-compressor,kompresör
-polymer,polimer
-ethanol,etanol
-analytical chemistry,analitik kimya
-empirical formula,"kaba formül, ampirik formül"
-acoustics,akustik
-pulley,makara
-inert,"tepkimeye girmeyen, inert"
-polarity,polarlık
-compressive strength,basınç dayanımı
-corrosion resistance,korozyon direnci
-damping,sönümleme
-deflection,"sehim, sapma"
-durability,dayanıklılık
-flange,flanş
-flywheel,volan
-girder,ana kiriş
-lathe,torna tezgâhı
-load-bearing,"taşıyıcı, yük taşıyan"
-machining,talaşlı imalat
-milling machine,freze tezgâhı
-pneumatic,"pnömatik, havalı"
-rebar,inşaat demiri
-rivet,perçin
-shear stress,kayma gerilmesi
-shock absorber,amortisör
-soldering,lehimleme
-tensile strength,çekme dayanımı
-truss,kafes sistem
-approximation,yaklaşık değer
-asymptote,asimptot
-axiom,aksiyom
-binomial,"binom, iki terimli"
-bisector,açıortay
-Cartesian plane,kartezyen düzlem
-congruent,eş
-corollary,sonuç
-cosine,kosinüs
-determinant,determinant
-diagonal,köşegen
-distributive property,dağılma özelliği
-divisible,bölünebilir
-divisor,bölen
-eigenvalue,özdeğer
-ellipse,elips
-equilateral triangle,eşkenar üçgen
-exponent,"üs, kuvvet"
-factorial,faktöriyel
-greatest common divisor,en büyük ortak bölen
-hyperbola,hiperbol
-hypotenuse,hipotenüs
-integer,tam sayı
-inverse function,ters fonksiyon
-isosceles triangle,ikizkenar üçgen
-logarithm,logaritma
-median,"ortanca, medyan"
-multiplication,çarpma
-numerator,pay
-obtuse angle,geniş açı
-parabola,parabol
-parallelogram,paralelkenar
-permutation,permütasyon
-perpendicular,dik
-polygon,çokgen
-polynomial,polinom
-Pythagorean theorem,Pisagor teoremi
-quadratic equation,ikinci dereceden denklem
-quotient,bölüm
-rectangle,dikdörtgen
-sine,sinüs
-subset,alt küme
-subtraction,çıkarma
-tangent,"teğet, tanjant"
-trapezoid,yamuk
-trigonometry,trigonometri
-variance,varyans
-vertex,köşe
-x-intercept,x eksenini kestiği nokta
-aphelion,günöte
-astrophysics,astrofizik
-cosmology,kozmoloji
-exoplanet,ötegezegen
-heliocentric,güneş merkezli
-microgravity,mikro yer çekimi
-perihelion,günberi
-propellant,itici yakıt
-pulsar,"pulsar, atarca"
-quasar,kuasar
-redshift,kırmızıya kayma
-reentry,atmosfere yeniden giriş
-spacesuit,uzay giysisi
-spacewalk,uzay yürüyüşü
-sunspot,Güneş lekesi
-weightlessness,ağırlıksızlık
-acidic,asidik
-actinide,aktinit
-aldehyde,aldehit
-alkali metal,alkali metal
-alkaline,"alkali, bazik"
-alkaline earth metal,toprak alkali metal
-alkane,alkan
-alkene,alken
-alkyne,alkin
-allotrope,allotrop
-amine,amin
-ammonium,amonyum
-amphoteric,amfoter
-anhydrous,susuz
-anion,anyon
-anode,anot
-aqueous,sulu
-aqueous solution,sulu çözelti
-aromatic,aromatik
-Avogadro's number,Avogadro sayısı
-barium,baryum
-benzene,benzen
-boron,bor
-bromine,brom
-burette,büret
-calorimeter,kalorimetre
-carbonate,karbonat
-carboxylic acid,karboksilik asit
-cathode,katot
-cation,katyon
-centrifuge,santrifüj
-chromatography,kromatografi
-coefficient,katsayı
-colloid,kolloit
-condensation,"yoğunlaşma, yoğuşma"
-conductivity,iletkenlik
-conjugate acid,konjuge asit
-conjugate base,konjuge baz
-corrosion,"korozyon, aşınma"
-covalent bond,kovalent bağ
-crystallization,kristallenme
-diatomic,iki atomlu
-dilute,"seyreltik, seyreltmek"
-dilution,seyreltme
-dipole,dipol
-dissociation,"ayrışma, iyonlarına ayrılma"
-distillation,damıtma
-ductile,tel hâline getirilebilen
-electrochemistry,elektrokimya
-electrode,elektrot
-electrolysis,elektroliz
-electrolyte,elektrolit
-electronegativity,elektronegatiflik
-emulsion,emülsiyon
-endothermic,"endotermik, ısı alan"
-enthalpy,entalpi
-entropy,entropi
-ethane,etan
-ethylene,etilen
-evaporation,buharlaşma
-excess reactant,artan madde
-exothermic,"ekzotermik, ısı veren"
-fluorine,flor
-galvanic cell,galvanik hücre
-half-life,yarı ömür
-halogen,halojen
-heterogeneous mixture,heterojen karışım
-homogeneous mixture,homojen karışım
-hydrate,hidrat
-hydrocarbon,hidrokarbon
-hydrochloric acid,"hidroklorik asit, tuz ruhu"
-hydrolysis,hidroliz
-hydrophilic,"hidrofilik, suyu seven"
-hydrophobic,"hidrofobik, suyu sevmeyen"
-hydroxide,hidroksit
-immiscible,karışmayan
-miscible,karışabilen
-inhibitor,inhibitör
-inorganic,inorganik
-inorganic chemistry,inorganik kimya
-insoluble,çözünmeyen
-insulator,yalıtkan
-intermolecular force,moleküller arası kuvvet
-ionic bond,iyonik bağ
-ionic compound,iyonik bileşik
-ionization,iyonlaşma
-ionization energy,iyonlaşma enerjisi
-isomer,izomer
-isotope,izotop
-ketone,keton
-lanthanide,lantanit
-lattice,kristal örgü
-ligand,ligant
-limiting reactant,sınırlayıcı bileşen
-litmus paper,turnusol kâğıdı
-malleable,"dövülebilir, şekil verilebilir"
-manganese,mangan
-metalloid,yarı metal
-methanol,metanol
-molar mass,mol kütlesi
-molarity,molarite
-molality,molalite
-monomer,monomer
-neutralization,nötralleşme
-nitric acid,nitrik asit
-nonmetal,ametal
-nonpolar,apolar
-octet rule,oktet kuralı
-osmotic pressure,ozmotik basınç
-oxidation,"yükseltgenme, oksitlenme"
-oxidation number,yükseltgenme basamağı
-oxidizing agent,yükseltgen
-phenol,fenol
-phosphate,fosfat
-pipette,pipet
-polyatomic ion,çok atomlu iyon
-polymerization,polimerleşme
-precipitate,"çökelti, çökelmek"
-precipitation,çökelme
-reactant,tepkimeye giren madde
-reactivity,tepkime yatkınlığı
-reagent,"ayıraç, reaktif"
-redox reaction,indirgenme-yükseltgenme tepkimesi
-reversible reaction,tersinir tepkime
-unsaturated,doymamış
-supersaturated,aşırı doymuş
-solubility,çözünürlük
-soluble,"çözünür, çözünebilen"
-solute,çözünen
-spectroscopy,spektroskopi
-stoichiometry,stokiyometri
-sublimation,süblimleşme
-sulfate,sülfat
-sulfide,sülfür
-sulfuric acid,sülfürik asit
-synthesis,sentez
-thermochemistry,termokimya
-titration,titrasyon
-tungsten,"tungsten, volfram"
-valence,değerlik
-valence electron,değerlik elektronu
-viscosity,"viskozite, akmazlık"
-ampere,amper
-amplitude,genlik
-angular momentum,açısal momentum
-angular velocity,açısal hız
-buoyancy,kaldırma kuvveti
-capacitor,kondansatör
-centrifugal force,merkezkaç kuvveti
-centripetal force,merkezcil kuvvet
-concave,"çukur, iç bükey"
-convex,"tümsek, dış bükey"
-convection,konveksiyon
-diffraction,kırınım
-diode,diyot
-elasticity,esneklik
-electromagnet,elektromıknatıs
-inductance,indüktans
-inertia,eylemsizlik
-joule,jul
-kinematics,kinematik
-longitudinal wave,boyuna dalga
-transverse wave,enine dalga
-nuclear fission,nükleer fisyon
-oscillation,salınım
-refraction,kırılma
-resistor,direnç
-scalar,skaler
-semiconductor,yarı iletken
-superconductor,süper iletken
-thermal conductivity,ısı iletkenliği
-thermodynamics,termodinamik
-transistor,transistör
+word,turkish,example,exampleMeaning
+mean,ortalama,"I don't know what you mean.
+If you look at the lyrics, they don't really mean much.","Ne demek istediğini bilmiyorum.
+Eğer şarkı sözlerine bakarsan, çok anlam taşımıyor."
+matter,madde,"You have no choice in this matter.
+I look forward to hearing your thoughts on this matter.","Bu konuda başka seçeneğin yok.
+Bu konu ile ilgili düşüncelerini duymaya can atıyorum."
+set,küme,"You've set a bad example.
+You'd better set off at once.","Sen kötü bir örnek oldun.
+Hemen yola koyulsan iyi olur."
+even number,çift sayı,"Twelve is an even number.
+Every even number is the sum of two primes.","On iki, çift bir sayıdır.
+Her çift sayı iki asal sayının toplamıdır."
+real number,"reel sayı, gerçek sayı",Is this a real number?,Bu gerçek bir sayı mı?
+light year,ışık yılı,,
+free fall,serbest düşme,,
+dark matter,karanlık madde,"Dark matter cannot be seen directly.
+We don't know what dark matter is made of.","Karanlık madde doğrudan görülemez.
+Karanlık maddenin neyden yapıldığını bilmiyorum."
+wear,aşınma,"What size shoes do you wear?
+It's cold so you should wear a coat.","Kaç numara ayakkabı giyiyorsun?
+Hava soğuk bu yüzden bir manto giymelisin."
+lead,kurşun,"Which is heavier, lead or gold?
+Students took the lead in the campaign against pollution.","Hangisi daha ağır, kurşun mu yoksa altın mı?
+Çevre kirliğine karşı olan kampanyada öğrenciler başı çekiyordu."
+space station,uzay istasyonu,"The space shuttles were designed to go to a space station.
+The international space station is an amazing feat of engineering.","Uzay mekikleri bir uzay istasyonuna gitmek için tasarlanmıştır.
+Uluslararası uzay istasyonu inanılmaz bir mühendislik başarısıdır."
+force,"kuvvet, zorlamak","Nothing can force me to give it up.
+No one can force you to do anything against your will.","Hiçbir şey ondan vazgeçmem için beni zorlayamaz.
+Hiç kimse seni iradene karşı bir şey yapman için zorlayamaz."
+ground control,yer kontrol,,
+ground state,temel hâl,,
+area,alan,"There is a shopping area nearby.
+It is risky for you to go into that area alone.","Yakında bir alışveriş alanı vardır.
+Senin tek başına oralara gitmen risklidir."
+gold,altın,"There is a gold coin.
+The gold coin was much more valuable than was supposed.","Altın bir para var.
+Altın para düşünülenden çok daha değerliydi."
+star,yıldız,"Not a star was to be seen in the sky.
+Fox missed a chance to be a movie star.","Gökyüzünde tek bir yıldız bile görülemedi.
+Fox bir film yıldızı olma fırsatını kaçırdı."
+plane,düzlem,"Have you ever traveled in a plane?
+You're in luck. The plane is on time.","Hiç uçakta seyahat ettin mi?
+Şanslısınız. Uçak zamanında geldi."
+planet,gezegen,"When I was your age, Pluto was a planet.
+Nuclear war will bring life on this planet to an end.","Ben senin yaşındayken Plüton bir gezegendi.
+Nükleer savaş bu gezegendeki yaşamı sona erdirecektir."
+full moon,dolunay,"A full moon can be seen tonight.
+It was a full moon that was seen that day.","Bu gece bir dolunay görülebilir.
+O gün görülen bir dolunaydı."
+gas,gaz,"I was almost home when the car ran out of gas.
+Don't forget to turn off the gas before you leave the house.","Arabanın benzini bittiğinde neredeyse eve varmak üzereydim.
+Evden ayrılmadan önce gazı kapatmayı unutma."
+dark energy,karanlık enerji,What is dark energy?,Karanlık enerji nedir?
+black hole,kara delik,"It is a black hole.
+There's a black hole at the center of our galaxy.","O bir kara delik.
+Galaksimizin merkezinde bir kara delik var."
+pressure,"baskı, basınç","Could you check the tire pressure?
+Maintaining a high salt diet may contribute to high blood pressure.","Lastik basıncını kontrol eder misin?
+Yüksek bir tuz diyetinin sürdürülmesi yüksek tansiyona katkıda bulunabilir."
+ray,ışın,"I'd like you to have a chest X-ray.
+According to the X-ray, everything is all right.","Ben göğüs filmi çektirmek istiyorum.
+Röntgene göre her şey iyi."
+excited state,uyarılmış hâl,,
+speed of light,ışık hızı,,
+natural number,doğal sayı,Is this a natural number?,Bu doğal bir sayı mı?
+universe,evren,"But the universe is infinite.
+Our world is only one small part of the universe.","Fakat evren sonsuzdur.
+Dünyamız evrenin sadece küçük bir parçası."
+base,baz,"Our company's base is in Tokyo.
+There is a military base near here.","Şirketimizin merkezi Tokyo'dadır.
+Buraya yakın bir askeri üs var."
+proof,ispat,"We have specific proof of your innocence.
+We have absolute proof that smoking is bad for your health.","Bizim masumiyetinle ilgili belirli bir kanıtımız var.
+Sigara içmenin sağlığına zararlı olduğuna dair kesin kanıtımız var."
+weight,ağırlık,"What's the weight of your suitcase?
+It's too bad that I don't need to lose weight.","Evrak çantanın ağırlığı nedir?
+Ne yazık, zayıflamaya ihtiyacım yok."
+screw,vida,"To loosen a screw, turn it to the left.
+You don't know how to screw in a lightbulb?","Bir vidayı gevşetmek için, sola çevirin.
+Sen bir ampulu nasıl takacağını bilmiyor musun?"
+set theory,kümeler teorisi,,
+spring,yay,"Spring will be here before long.
+I took a cooking class last spring and learned to bake bread.","Bahar çok geçmeden burada olacak.
+Ben geçen baharda bir aşçılık dersi aldım ve ekmek pişirmeyi öğrendim."
+square,"kare, meydan","There are many pigeons in the City Square.
+There is a statue of Nelson in Trafalgar Square.","Şehir meydanında çok sayıda güvercin vardır.
+Trafalgar Meydanı'nda Nelson'un bir heykeli var."
+silver,gümüş,"Can you distinguish silver from tin?
+Speech is silver, but silence is golden.","Gümüşü kalaydan ayırt edebilir misiniz?
+Konuşma gümüştür ama susma altındır."
+red giant,kırmızı dev,,
+odd number,tek sayı,,
+Big Bang,Büyük Patlama,,
+physical change,fiziksel değişim,,
+prime number,asal sayı,"Eleven is a prime number.
+The square of any prime number is a semiprime.","On bir asal sayıdır.
+Herhangi bir asal sayının karesi bir yarıasaldır."
+union,birleşim,"Communism is the system practiced in the Soviet Union.
+The news was all about the collapse of the Soviet Union.","Komünizm, Sovyet Sosyalist Cumhuriyetler Birliği'nde uygulanmış sistemdir.
+Haber tamamen Rusya'nın çöküşü hakkında idi."
+iron,demir,"Gold is heavier than iron.
+Gold is more precious than iron.","Altın demirden daha ağırdır.
+Altın demirden daha kıymetlidir."
+metal,metal,"The acid burned the metal.
+Gold is more precious than any other metal.","Asit metali yaktı.
+Altın diğer bütün metallerden daha değerlidir."
+surface area,yüzey alanı,The Island of Taiwan's surface area is thirty-six thousand square kilometers.,Tayvan adasının yüzölçümü 36.000 kilometre kare.
+series,seri,"I have had a series of misfortunes since then.
+He has just published an interesting series of articles.","O zamandan beri bir dizi talihsizlikler yaşadım.
+O sadece ilginç bir dizi makale yayınladı."
+cross section,kesit,,
+solution,"çözüm, çözelti","If there's no solution, then there's no problem.
+His explanation that a solution would take time didn't satisfy anyone.","Bir çözüm yoksa, öyleyse hiçbir sorun yok.
+Çözümün zaman alacağı konusundaki açıklaması kimseyi tatmin etmedi."
+range,"çeşitlilik, aralık","We discussed a wide range of topics.
+What's the name of the mountain range?","Çok çeşitli konular tartıştık.
+Dağ silsilesinin adı nedir?"
+mass number,kütle numarası,,
+mass,kütle,"Mass production reduced the price of many goods.
+Newspapers, television, and radio are called the mass media.","Seri imalat birçok ürünün fiyatını düşürdü.
+Gazeteler,televizyon ve radyo kitle iletişim araçları olarak adlandırılır."
+alcohol,alkol,"When can one say that a person has alcohol issues?
+I prefer cakes or candies to alcohol, but I do drink.","Bir kişinin alkol sorunlarının olduğunu ne zaman söyleyebiliriz.
+Pastaları ve şekerlemeleri alkole tercih ederim ama ben içerim."
+circle,"çember, daire","The answer leads us to a vicious circle.
+It no longer seems to be a perfect circle.","Cevap bizi kısır bir döngüye götürür.
+O, artık mükemmel bir daire gibi görünmüyor."
+direct current,doğru akım,,
+salt,tuz,"Rub salt in the wound.
+I seasoned the fish with salt and pepper.","Yaraya tuz basmak.
+Tuz ve biberle balığı çeşnilendirdim."
+solid,katı,"The milk froze and became solid.
+The bureaucrats maintain solid ties with the gigantic corporations.","Süt dondu ve katılaştı.
+Bürokratlar dev şirketler ile sağlam bağları sürdürürler."
+identity,kimlik,"The criminal had to conceal his identity.
+The police could not establish the identity of the man.","Suçlu kimliğini gizlemek zorunda kaldı.
+Polis, adamın kimliğini tespit edemedi."
+potential difference,potansiyel fark,,
+potential energy,potansiyel enerji,,
+quality control,kalite kontrol,"I'm very impressed with your quality control.
+Sami was a quality control specialist.","Senin kalite kontrolünden çok etkilendim.
+Sami bir kalite kontrol uzmanıydı."
+power supply,güç kaynağı,,
+unknown,bilinmeyen,"The known must be separated from the unknown.
+A known mistake is better than an unknown truth.","Bilinenler bilinmeyenlerden ayrılmalı.
+Bilinen bir hata bilinmeyen bir gerçekten daha iyidir."
+nuclear reaction,nükleer tepkime,,
+rate of reaction,tepkime hızı,,
+reaction,"tepkime, reaksiyon","What was her reaction to the news?
+Observe his facial reaction when we mention a price.","Onun habere tepkisi neydi?
+Biz bir fiyattan bahsettiğimizde onun yüz tepkimesini gözlemle."
+gear,"dişli, vites","Do you have rain gear with you?
+When you get on the highway, shift into fifth gear.","Yağmurluğunuz var mı?
+Otobana girdiğinizde beşinci vitese geçin."
+specific heat,öz ısı,,
+stress,"stres, baskı, vurgu","It's necessary to avoid stress.
+A closed fist can indicate stress.","Stresten kaçınmak gereklidir.
+Kapalı bir yumruk stres gösterebilir."
+noble gas,soy gaz,"Neon is a noble gas.
+Argon is a noble gas.","Neon soygazdır.
+Argon bir asal gazdır."
+steel,çelik,"Steel production of the year was the highest on record.
+The building will be made of concrete on a steel framework.","O yılın çelik üretimi kaydedilenin en yükseğiydi.
+Yapı, çelik iskelet üzerine betondan yapılacaktır."
+bond,bağ,"At last, James Bond made it as an actor.
+There is a strong bond between the brothers.","Sonunda James Bond bir aktör olarak onu yaptı.
+Erkek kardeşler arasında güçlü bir bağ vardır."
+bond energy,bağ enerjisi,,
+double bond,çift bağ,,
+single bond,tekli bağ,,
+degree,derece,"I agree with you to a degree.
+We all suffer from it to some degree.","Ben, bir dereceye kadar sizinle aynı fikirdeyim.
+Bir dereceye kadar, biz hepimiz ondan muzdaribiz."
+crystal,kristal,"It's as clear as crystal.
+A crystal chandelier was hanging over the table.","O kristal kadar net.
+Bir kristal avize masanın üzerinde asılıydı."
+division,bölme,"What division of the company do you work in?
+This work will only be done well if there's division of labor.","Şirketin hangi bölümünde çalışıyorsun?
+Bu çalışma sadece işbölümü varsa iyi yapılacaktır."
+product,ürün,"The product carries a high price tag.
+The exhibition was a product of his imagination.","Ürün yüksek bir fiyat etiketi taşımaktadır.
+Sergi onun hayal gücünün bir ürünüydü."
+moon landing,Ay'a iniş,,
+basic,bazik,"I think your basic theory is wrong.
+Air, like food, is a basic human need.","Sanırım temel teorin yanlış.
+Hava, yemek gibi insanların temel ihtiyaçlarındandır."
+electric charge,elektrik yükü,An ion is an atom or molecule with a net electric charge.,"Bir iyon, net elektrik yüklü bir atom veya moleküldür."
+electric field,elektrik alan,,
+average,ortalama,"Your work is below average.
+Your marks were well below average this term.","işiniz ortalamanın altında.
+Bu dönem notların ortalamanın oldukça altında."
+complex number,karmaşık sayı,,
+atmosphere,atmosfer,"This place has a mysterious atmosphere.
+According to scientists, the atmosphere is getting warmer year after year.","Bu yerin gizemli bir atmosferi var.
+Bilimcilere göre atmosfer yıldan yıla gittikçe daha fazla ısınıyor."
+limit,"sınır, sınırlamak","We should observe the speed limit.
+There is a limit of two pieces of luggage for each passenger.","Hız limitine dikkat etmeliyiz.
+Her yolcu için iki parça bagaj limiti vardır."
+oxygen,oksijen,"We yawn when we are short of oxygen.
+Oxygen from the air dissolves in water.","Oksijenimiz azaldığında esneriz.
+Havadan gelen oksijen suda çözülür."
+rocket,roket,"The rocket put a communications satellite into orbit.
+Our calculations show that the rocket is off its course.","Roket yörüngeye bir iletişim uydusu koydu.
+Hesaplamalarımız roketin rotasından saptığını gösteriyor."
+angle,açı,"The angle would be too narrow.
+Let's approach this problem from a different angle.","Açı çok dar olurdu.
+Bu soruna farklı bir açıdan yaklaşalım."
+right angle,dik açı,"A right angle has ninety degrees.
+We're not looking at it from the right angle.","Dik açı doksan derecedir.
+Biz doğru yerden bakmıyoruz."
+absolute value,mutlak değer,,
+drill,"matkap, delmek","We had a fire drill yesterday.
+They intended to drill for oil.","Dün bir yangın tatbikatı yaptık.
+Onlar petrol için sondaj yapmaya niyetlendiler."
+resistance,direnç,"The enemy gave in without further resistance.
+Charles always takes the line of least resistance.","Düşman daha fazla direnç göstermeden pes etti.
+Charles her zaman kolay yolu seçer."
+crane,vinç,"Will you make me a paper crane?
+Of course, a license is needed to operate a crane.","Bana bir kağıt turna kuşu yapar mısın?
+Elbette, vinç kullanmak için bir lisans gerekli."
+test tube,deney tüpü,,
+expression,ifade,"Crying is an expression of grief.
+I gathered from his expression that he was very angry.","Ağlamak bir keder ifadesidir.
+Onun çok kızgın olduğunu onun ifadesinden anladım."
+least common multiple,en küçük ortak kat,,
+freezing point,donma noktası,"What's the freezing point of water?
+This organism can survive at temperatures well below the freezing point of water.","Suyun donma noktası nedir?
+Bu organizma, suyun donma noktasının çok altındaki sıcaklıklarda hayatta kalabilir."
+function,fonksiyon,"The motor does not function properly.
+Some English adverbs function as adjectives.","Motor düzgün çalışmıyor.
+Bazı İngilizce zarflar sıfat olarak işlevini yerine getirir."
+foundation,"temel, vakıf","Students have a holiday on Foundation Day.
+A house is built on top of a solid foundation of cement.","Öğrencilerin Vakıf Günü'nde bir tatili var.
+Bir ev, çimentodan yapılmış sağlam bir temel üstüne inşa edilmiştir."
+satellite,uydu,"The satellite is now in orbit.
+The satellite is in orbit around the moon.","Uydu şimdi yörüngededir.
+Uydu, ay etrafında yörüngede."
+pump,pompa,"Could you show me how to use this pump?
+If you pump air into a tire, it expands.","Bu pompayı nasıl kullanacağımı bana gösterir misiniz?
+Bir lastiğe hava pompalarsan o şişer."
+constant,sabit,"I'm fed up with your constant complaining.
+We have kept in constant touch for twenty years.","Ben sürekli şikâyet etmenden bıktım.
+Biz yirmi yıldır sürekli görüşüyoruz."
+center of gravity,ağırlık merkezi,,
+gravity,yer çekimi,"Gravity causes objects to have weight.
+Newton established the law of gravity.","Nesnelerin ağırlığının sebebi yer çekimidir.
+Newton yerçekimi yasasını kanıtlamıştır."
+solar system,Güneş sistemi,"Neptune is the eighth planet of the solar system.
+Jupiter is the most massive planet in the solar system.","Neptün, güneş sisteminin sekizinci gezegenidir.
+Jüpiter güneş sisteminde en büyük gezegendir."
+solar wind,güneş rüzgârı,,
+chemical bond,kimyasal bağ,,
+chemical change,kimyasal değişim,,
+chemical property,kimyasal özellik,,
+chemical reaction,kimyasal tepkime,"A chemical reaction takes place in one or more steps.
+When acid touches metal, a chemical reaction happens.","Bir kimyasal reaksiyon bir veya daha fazla adımda gerçekleşir.
+Asit metale değdiğinde, bir kimyasal reaksiyon olur."
+phase change,hâl değişimi,,
+nut,somun,"Don't crack a nut with a sledgehammer.
+We need a nut that will fit that bolt.","Bir balyoz ile ceviz kırma.
+O civataya uyacak bir somuna ihtiyacımız var."
+root,kök,"Money is the root of all evil.
+Two is the fourth root of sixteen.","Para tüm kötülüklerin köküdür.
+On altının dördüncü dereceden kökü ikidir."
+square root,karekök,"What's the square root of 100?
+We learned at school that the square root of nine is three.","100'ün kare kökü kaç?
+Dokuzun kare kökünün üç olduğunu okulda öğrendik."
+radiation,"ışıma, radyasyon","We don't want any radiation around.
+An infrared ray is electromagnetic radiation.","Çevrede hiç radyasyon istemiyoruz.
+Bir kızılötesi ışın elektromanyetik radyasyondur."
+ideal gas,ideal gaz,,
+combination,kombinasyon,"Steak and red wine make a good combination.
+A combination of several mistakes led to the accident.","Biftek ve kırmızı şarap iyi bir kombinasyon yapar.
+Bir takım hataların birleşimi kazaya neden oldu."
+galaxy,"galaksi, gök ada","Our galaxy is called the Milky Way.
+There are innumerable stars in the galaxy.","Galaksimizin adı Samanyolu'dur.
+Galakside sayısız yıldızlar var."
+beam,kiriş,"This lamp sends out a powerful beam.
+A beam of sunlight came through the clouds.","Bu lambanın çok parlak bir ışığı var.
+Bulutların arasından güneş ışığı demeti geldi."
+acid,asit,"The acid burned the metal.
+Acid rain in drinking water affects human health.","Asit metali yaktı.
+İçme suyundaki asit yağmuru insan sağlığını etkiler."
+acid rain,asit yağmuru,"Acid rain in drinking water affects human health.
+The decay of the shrine is due, in part, to acid rain.","İçme suyundaki asit yağmuru insan sağlığını etkiler.
+Türbenin çürümesi kısmen asit yağmuru nedeniyledir."
+weak acid,zayıf asit,,
+strong acid,kuvvetli asit,,
+liquid,sıvı,"The hair-dressing liquid gave off a strong smell.
+This transparent liquid contains a kind of poison.","Saç yapımı sıvısı güçlü bir koku yaydı.
+Bu saydam sıvı bir tür zehir içerir."
+tin,kalay,"Can you distinguish silver from tin?
+But when the monkey came back, the tin cup was always empty.","Gümüşü kalaydan ayırt edebilir misiniz?
+Fakat maymun geri geldiğinde, teneke bardak her zaman boştu."
+sum,toplam,"Please sum up your idea.
+The whole is greater than the sum of the parts.","Lütfen fikrini toparla.
+Bütün, parçaların toplamından daha büyüktür."
+surface tension,yüzey gerilimi,,
+addition,toplama,"It was cold, and in addition, it was windy.
+We are expecting an addition to our family.","Hava soğuktu ve üstelik rüzgarlıydı.
+Ailemize bir katılım bekliyoruz."
+chemical formula,kimyasal formül,,
+civil engineering,inşaat mühendisliği,,
+electrical engineering,elektrik mühendisliği,"I am studying electrical engineering at the University of Plymouth.
+Tom has a degree in electrical engineering.","Plymouth Üniversitesinde elektrik mühendisliği okuyorum.
+Tom'un elektrik mühendisliğinde bir derecesi var."
+element,"öge, unsur, element","Hard work is the main element of success.
+Color is the most sacred element of all visible things.","Zor iş başarının ana unsurudur.
+Renk tüm görünen şeylerin en kutsal unsurudur."
+concrete,"somut, beton","Our plans are not yet concrete.
+The building will be made of concrete on a steel framework.","Planlarımız henüz somut değil.
+Yapı, çelik iskelet üzerine betondan yapılacaktır."
+physics,fizik,"As usual, the physics teacher was late for class.
+My physics teacher doesn't care if I skip classes.","Her zamanki gibi, fizik öğretmeni, sınıfa geç kalmıştı.
+Derslere gitmezsem fizik öğretmenim umursamaz."
+mole,mol,"The dead body was identified by a mole on the cheek.
+I don't think people should make a mountain of a mole hill.","Ölü bedenin kimliği, yanağındaki bir ben yoluyla tespit edildi.
+İnsanların pireyi deve yapması gerektiğini düşünmüyorum."
+static electricity,statik elektrik,,
+orbit,yörünge,"The satellite is now in orbit.
+The satellite is in orbit around the moon.","Uydu şimdi yörüngededir.
+Uydu, ay etrafında yörüngede."
+column,"kolon, sütun","Add up this column of figures.
+I found this column interesting.","Rakamları bu sütuna ekleyin.
+Ben bu sütunu ilginç buldum."
+chemistry,kimya,"I have some acquaintance with chemistry.
+Chemistry has made notable progress in recent years.","Kimyaya biraz aşinayım.
+Kimya bilimi son zamanlarda dikkate değer bir gelişim gösterdi."
+heat capacity,ısı kapasitesi,,
+volume,hacim,"How do I fix the volume?
+Turn down the volume, please.","Ben sesi nasıl düzeltebilirim?
+Ses seviyesini azaltın, lütfen."
+triple bond,üçlü bağ,,
+factor,"etken, faktör","Health is an important factor of happiness.
+When applying to American universities, your TOEFL score is only one factor.","Sağlık mutluluk için önemli bir faktördür.
+Amerikan üniversitelerine başvururken, TOEFL skorunuz yalnızca bir etkendir."
+ball bearing,bilyalı rulman,,
+bearing,"rulman, yatak, ilgi","He came bearing a large bunch of flowers.
+Moses came down from the mountain bearing divine commandments.","O, büyük bir demet çiçek taşıyarak geldi.
+Musa ilahi emirleri taşıyan dağdan indi."
+compound,bileşik,,
+solar panel,güneş paneli,"The solar panel captures solar energy.
+This lamp is powered by a solar panel.","Güneş panelleri güneş enerjisi yakalar.
+Bu lamba güneş paneliyle çalışıyor."
+sequence,"sıra, dizi","Genes consist of a specific sequence of DNA.
+Nobody could remember the sequence of events.","Genler DNA'nın belirli bir sıralanmasından oluşur.
+Hiç kimse olaylar dizisini hatırlayamadı."
+mode,"mod, biçim","This program cannot be run in DOS mode.
+He always prefers his pie served a la mode.","Bu program DOS modunda çalıştırılamaz.
+O her zaman pastasını dondurmalı tercih eder."
+circuit,devre,"The problem is that that circuit is in series.
+You must switch off the power before checking the circuit.","Sorun devrenin seri olmasıdır.
+Sen devreyi kontrol etmeden önce gücü kapatman gerekir."
+series circuit,seri devre,,
+space shuttle,uzay mekiği,"The explosion of the space shuttle is still fresh in my memory.
+The astronaut had to conduct many experiments in the space shuttle.","Uzay mekiğinin patlaması benim hafızamda hala tazedir.
+Astronot uzay mekiğinde birçok deneyler yapmak zorunda kaldı."
+perimeter,çevre,,
+launch pad,fırlatma rampası,The rocket exploded on the launch pad.,"Roket, fırlatma rampası üzerinde patladı."
+organic chemistry,organik kimya,"She majors in organic chemistry.
+Organic chemistry is pure memorization.","O asıl branş olarak organik kimya okuyor.
+Organik kimya sırf ezberdir."
+organic compound,organik bileşik,"Salicylic acid is an organic compound.
+Ammonium carbonate is an organic compound.","Salisilik asit, bir organik bileşiktir.
+Amonyum karbonat, organik bir bileşiktir."
+vacuum,"vakum, elektrik süpürgesiyle süpürmek","Mac helped me carry the vacuum cleaner.
+For that experiment they need a complete vacuum.","Mac benim süpürgeyi taşımama yardımcı oldu.
+Bu deney için onların tam bir vakuma ihtiyacı var."
+pure substance,saf madde,,
+substance,madde,"The substance must be treated with acid.
+The substance is light enough to float on the water.","Bu madde, asite maruz kalmış olmalı.
+Bu nesne su üzerinde yüzmek için yeterince hafif."
+maintenance,bakım,"The website was down for maintenance.
+The police are responsible for the maintenance of law and order.","Web sitesi bakım için devre dışıydı.
+Polis, kanun ve düzenin korunmasından sorumludur."
+frequency,frekans,"The recent frequency of earthquakes makes us nervous.
+By using four types of metal, specific frequency resonance is suppressed.","Şu sıralardaki deprem sıklığı bizi endişelendiriyor.
+Dört tip metal kullanarak belirli frekans rozansı bastırılır."
+concentration,"derişim, konsantrasyon","I immediately lost my concentration.
+Even a small sound from the TV interferes with my concentration.","Ben hemen konsantrasyonumu kaybettim.
+Televizyondan gelen en küçük bir ses bile konsantrasyonumu bozuyor."
+bolt,cıvata,"Don't forget to bolt the door.
+We need a nut that will fit that bolt.","Kapıyı sürgülemeyi unutmayın.
+O civataya uyacak bir somuna ihtiyacımız var."
+magnetic field,manyetik alan,"So there is a magnetic field around earth.
+The magnets, of course, have a magnetic field around them.","Öyleyse dünyanın etrafında bir manyetik alan var.
+Mıknatısların, tabii ki, etrafında bir manyetik alanı vardır."
+strain,"gerinim, birim şekil değiştirme","The rope broke under the strain.
+Air traffic controllers are under severe mental strain.","Halat baskı altında kırıldı.
+Hava trafik kontrolörleri ağır zihinsel yük altındadırlar."
+dimension,boyut,"Is this an entrance to another dimension?
+That adds a new dimension to our problem.","Bu, başka bir boyut için bir giriş mi?
+O, sorunumuza yeni bir boyut kattı."
+mechanical engineering,makine mühendisliği,,
+generator,jeneratör,"What happened to the generator?
+We need to connect this cable to the generator.","Jeneratöre ne oldu?
+Bu kabloyu jeneratöre bağlamamız gerekiyor."
+event horizon,olay ufku,,
+reflection,yansıma,"We could see the reflection of the mountains in the lake.
+After mature reflection, I've decided to accept their offer.","Biz dağların yansımasını gölde görebiliyorduk.
+Olgun yansımadan sonra, onların teklifini kabul etmeye karar verdim."
+astronaut,astronot,"The astronaut was seen to land on the moon.
+The astronaut had to conduct many experiments in the space shuttle.","Astronot'un Ay'a inişi izlendi.
+Astronot uzay mekiğinde birçok deneyler yapmak zorunda kaldı."
+shaft,"mil, şaft","From here, you can look down the elevator shaft.",Buradan asansör boşluğuna bakabilirsiniz.
+fuse,"sigorta, kaynaşmak","Why don't you mend that fuse?
+The short circuit blew a fuse.","Niçin o sigortayı tamir etmiyorsun?
+Kısa devre bir sigortayı patlattı."
+atomic mass,atom kütlesi,,
+atomic number,atom numarası,"The atomic number of iron is 26.
+The atomic number for hydrogen is 1.","Demirin atom numarası 26'dır.
+Hidrojenin atom numarası 1 'dir."
+comet,kuyruklu yıldız,"Halley's Comet will come back in 2061.
+Halley's Comet comes round once every eighty years.","Halley kuyruklu yıldızı 2061 yılında geri dönecektir.
+Halley'in Kuyruklu yıldızı her seksen yılda bir uğrar."
+cosmic radiation,kozmik ışınım,,
+casting,döküm,,
+probe,"araştırmak, sonda","Probe into the cause of the accident.
+I dare not probe too deeply, lest I uncover the awful truth!","Kaza nedenini iyice soruştur.
+Acı gerçekle yüzleşmemek için konuyu fazla deşmeye cesaret edemiyorum!"
+space probe,uzay sondası,"The space probe has reached Mars.
+Voyager 2, a space probe, passed within 4900 kilometers of Neptune in 1989.","Uzay sondası Mars'a ulaştı.
+Uzay aracı Voyager 2, 1989'da Neptün'ün 4900 kilometre yakınından geçti."
+infinite,sonsuz,"But the universe is infinite.
+Human beings are gifted with infinite potential.","Fakat evren sonsuzdur.
+İnsanoğluna sonsuz potansiyel bahşedilmiştir."
+boiling point,kaynama noktası,"Taro has a low boiling point.
+Under normal conditions, the boiling point of water is 100 degrees Celsius.","Taro oldukça çabuk öfkelenir.
+Normal şartlar altında, suyun kaynama sıcaklığı 100 santigrat derece."
+rational number,rasyonel sayı,,
+lens,mercek,"She used a zoom lens.
+I'm looking for my contact lens.","O bir yakınlaştırma lensi kullandı.
+Kontak lenslerimi arıyorum."
+interference,girişim,The biggest problem in Tom and Mary's marriage is Mary's mother's interference.,Tom ve Mary'nin evliliğindeki en büyük sorun Mary'nin annesinin karışmasıdır.
+quantum,kuantum,"Quantum physics is too difficult for a mere mortal to understand.
+If you think you understand quantum mechanics, you don't understand quantum mechanics.","Sıradan bir beşerin kuantum fiziğini idrak etmesi oldukça güçtür.
+Kuantum mekaniğini anladığını düşünüyorsan, kuantum mekaniğinden anlamıyorsun."
+triangle,üçgen,"In the Bermuda Triangle there is a parallel universe.
+The sum of all the angles in a triangle equals 180 degrees.","Bermuda Şeytan Üçgeninde bir paralel evren var.
+Bir üçgende tüm açıları toplamı 180 dereceye eşittir."
+dwarf planet,cüce gezegen,"Pluto is a dwarf planet.
+Pluto is a dwarf planet that lies in the Kuiper Belt.","Plüton bir cüce gezegendir.
+Plüton, Kuiper Kuşağı'nda yer alan bir cüce gezegendir."
+red dwarf,kırmızı cüce,,
+white dwarf,beyaz cüce,,
+partial pressure,kısmi basınç,,
+parallel,paralel,"The road is parallel to the river.
+The river runs parallel to the main street.","Yol nehre paraleldir.
+Nehir ana caddeye paralel akar."
+parallel circuit,paralel devre,,
+space debris,uzay çöpü,,
+cement,çimento,"The cement will set in a couple of hours.
+A house is built on top of a solid foundation of cement.","Çimento birkaç saat içinde donacak.
+Bir ev, çimentodan yapılmış sağlam bir temel üstüne inşa edilmiştir."
+telescope,teleskop,"The girl had a telescope in her hand.
+We can see distant objects with a telescope.","Kızın elinde bir teleskobu vardı.
+Bir teleskopla uzak nesneleri görebiliriz."
+nickel,nikel,"A nickel is a five-cent coin.
+Nickel is a hard, silver-white metal.","Bir nikel beş kuruş değerinde bozuk paradır.
+Nikel, sert, gümüş beyazı bir metaldır."
+radius,yarıçap,"The radius of the Earth is 6400 km.
+Find the radius of the circumscribed circle of the triangle.","Dünyanın yarıçapı 6400 kilometredir.
+Üçgenin çevrel çemberinin yarıçapını bul."
+atomic radius,atom yarıçapı,,
+mercury,cıva,"Is mercury really a metal?
+Mercury is the planet closest to the Sun.","Cıva gerçekten bir metal midir?
+Merkür güneşe en yakın gezegendir."
+thrust,itme kuvveti,"I thrust my hand into my pocket.
+Don't thrust your knife into the cheese.","Elimi cebime soktum.
+Peynirin içine bıçak saplamayın."
+curve,eğri,"The boy knows how to throw a curve.
+At times I confuse curve with carve.","Çocuk ters köşe yapmayı biliyor.
+Bazen ""curve""'ü ""carve"" ile karıştırıyorum."
+polar,polar,,
+suspension,"süspansiyon, asıltı","The student was given a three day suspension.
+Tom said he's appealing his suspension.","Öğrenciye üç günlük bir uzaklaştırma verildi.
+Tom, cezanın ertelenmesine itiraz ettiğini söyledi."
+transition metal,geçiş metali,,
+altitude,yükseklik,"We are cruising at an altitude of 39,000 feet.
+The plane climbed to an altitude of 10,000 meters.","30,000 fit yükseklikte yol alıyoruz.
+Uçak 10.000 metre yüksekliğe tırmandı."
+yield strength,akma dayanımı,,
+yield,"ürün vermek, verim","We had to yield to their request.
+Patients often die simply because they yield to their diseases.","Onların ricasına boyun eğmek zorunda kaldık.
+Hastalar çoğunlukla sadece hastalıklarına boyun eğdikleri için ölürler."
+feedback,geri bildirim,"Do you have any feedback for us?
+Please review the contents and provide any appropriate feedback.","Bizim için herhangi bir geri bildiriminiz var mı?
+Lütfen içeriği gözden geçiriniz ve herhangi uygun bir geri bildirim veriniz."
+asteroid,asteroit,"An asteroid passed close to Earth on Saturday.
+The asteroid broke up into small pieces as it entered Earth's atmosphere.","Bir asteroid cumartesi günü dünya'ya yakın geçti.
+Asteroit, dünya'nın atmosferine girerken küçük parçalara bölündü."
+asteroid belt,asteroit kuşağı,"Between the inner and outer planets is an asteroid belt.
+The asteroid belt is located in the region between the orbits of Mars and Jupiter.","İç ve dış gezegenler arasında bir asteroit kuşağı vardır.
+Asteroid kuşağı Mars ve Jüpiter yörüngeleri arasındaki bölgede yer almaktadır."
+melting point,erime noktası,What is the melting point of water?,Suyun erime noktası nedir?
+cosmos,evren,"Cosmos is the antithesis of chaos.
+You should know the Earth isn't the centre of the cosmos.","Evren kaosun antitezidir.
+Dünyanın evrenin merkezi olmadığını bilmelisin."
+hydrogen,hidrojen,"The chemical symbol H indicates hydrogen.
+This substance is mostly composed of hydrogen and oxygen.","H kimyasal sembolü hidrojeni ifade eder.
+Bu madde, daha çok hidrojen ve oksijenden oluşur."
+hydrogen bond,hidrojen bağı,,
+equation,denklem,"I don't know how to prove this math equation.
+It's stable because all the roots of this equation are negative.","Bu matematik denklemini nasıl ispatlayacağımı bilmiyorum.
+Bu denklemin tüm kökleri negatif olduğundan stabildir."
+chemical equation,kimyasal denklem,,
+rover,gezgin araç,,
+conductor,iletken,"The famous conductor lives in New York.
+He stands alone as a conductor of ballet music.","Ünlü orkestra şefi New York'ta yaşıyor.
+Bale müzik şefi olarak yalnız başına duruyor."
+meteor,"göktaşı, meteor","Look, there goes a meteor.
+It's only a matter of time before the meteor strikes.","Bak! Orada meteor gidiyor.
+Meteorun çarpması sadece bir zaman meselesi."
+meteor shower,meteor yağmuru,"The Earth is taking a meteor shower.
+Last night provided a good opportunity to see a meteor shower.","Dünya bir meteor yağmuru alıyor.
+Dün gece bir meteor yağmuru görmek için iyi bir fırsat sağladı."
+atom,atom,"A water molecule has two hydrogen atoms and one oxygen atom.
+The universe is a gigantic atom and everything is affected by it.","Bir su molekülünün iki hidrojen atomu ve bir oksijen atomu vardır.
+Evren dev bir atom ve her şey ondan etkilenir."
+mixture,karışım,"Air is a mixture of gases that we cannot see.
+Every opinion is a mixture of truth and mistakes.","Hava bizim göremediğimiz gazların karışımından oluşuyor.
+Her fikir doğru ve hataların bir karışımıdır."
+percentage,yüzde,,
+magnet,mıknatıs,"The earth is like a ball with a big magnet in it.
+The Earth is like a ball with a large magnet inside.","Dünya, içinde büyük bir mıknatısı olan bir top gibidir.
+Dünya, içindeki büyük bir mıknatısla bir top gibidir."
+gamma ray,gama ışını,There are several current theories about the possible causes of gamma-ray bursts.,Gama ışını patlamalarının olası nedenleri hakkında birkaç güncel teori vardır.
+matrix,matris,"Show that the matrix is diagonalisable.
+How many times have you seen ""Matrix""?","Matrixin köşegenleştirilebilir olduğunu göster.
+""The Matrix"" filmini kaç kez izledin?"
+radioactive,radyoaktif,"The infant has been exposed to radioactive rays.
+In fact, the inhabitants have been exposed to radioactive rays.","Bebek, radyoaktif ışınlara maruz kalmıştır.
+Aslında, yerleşik halk radyoaktif ışınlara maruz kalmaktadır."
+relay,röle,"I relayed the message to her.
+Dan relayed messages between Matt and Linda.","Mesajı ona ilettim.
+Dan Matt ve Linda arasında mesaj iletti."
+collision,çarpışma,"His story of the collision agrees with mine.
+There was a multiple collision on the highway.","Onun çarpışma hikayesi benimkine uyuyor.
+Otoyolda bir zincirleme trafik kazası vardı."
+countdown,geri sayım,"The countdown for the New Year has begun.
+The countdown has started.","Yılbaşı için geri sayım başladı.
+Geri sayım başladı."
+cube,küp,"This is an ice cube.
+How do you calculate the volume of a cube?","Bu bir buz küpü.
+Bir küpün hacmini nasıl hesaplarsınız?"
+cube root,küpkök,The cube root of twenty-seven is three.,Yirmi yedinin küp kökü üçtür.
+prototype,"prototip, ilk örnek","This is only a prototype.
+This design is too inefficient to prototype.","Bu yalnızca bir prototip.
+Bu tasarı prototip için çok yetersiz."
+statistics,istatistik,"The aviation expert analyzed the statistics in detail.
+In these statistics Egypt is classed as an African nation.","Havacılık uzmanı, istatistikleri ayrıntılı olarak analiz etti.
+Bu istatistiklerde Mısır bir Afrika ülkesi olarak sınıflandırılır."
+extraterrestrial,dünya dışı,"I've heard that they've found an extraterrestrial object on the moon.
+Does extraterrestrial life exist?","Ayda dünyadışı bir nesne bulduklarını duydum.
+Dünya dışı yaşam var mıdır?"
+fluid mechanics,akışkanlar mekaniği,The hardest university exam of my life is coming up: fluid mechanics.,Hayatımın en zor akademik sınavı geliyor. Akışkanlar mekaniği.
+solar flare,Güneş patlaması,,
+Milky Way,Samanyolu,"Our galaxy is called the Milky Way.
+I remember the night when I first saw the Milky Way.","Galaksimizin adı Samanyolu'dur.
+Samanyolu'nu ilk gördüğüm geceyi hatırlıyorum."
+sensor,"sensör, algılayıcı","There's a motion sensor in the corner.
+The lambda sensor is on the fritz again.","Köşede bir hareket sensörü var.
+Lambda sensörü yine bozuk."
+clutch,"debriyaj, kavrama","He'll clutch at any straw.
+Take your foot off the clutch.","O, umutsuzca başarmayı deneyecek.
+Ayağını debriyajdan kaldır."
+nuclear fusion,nükleer füzyon,,
+slope,eğim,"We skied down the slope.
+We climbed a sharp slope.","Yamaçtan aşağıya doğru kaydık.
+Keskin yokuşu tırmandık."
+eclipse,tutulma,"I've never seen an eclipse before.
+An eclipse of the moon is a rare phenomenon.","Daha önce bir tutulma hiç görmedim.
+Ay tutulması ender bir olaydır."
+solar eclipse,Güneş tutulması,"Did you see the solar eclipse yesterday?
+There are three types of a solar eclipse: total, partial, and annular.","Dün Güneş tutulmasını gördün mü?
+Üç tip güneş tutulması vardır: toplam, kısmi ve halka şeklinde."
+touchdown,iniş anı,,
+spacecraft,uzay aracı,"This spacecraft is powered by ion thrusters.
+Seen from a spacecraft, the earth looks blue.","Bu uzay aracı iyon iticileri tarafından desteklenmektedir.
+Bir uzay gemisinden bakıldığında dünya mavi görünür."
+arc,yay,"The rainbow forms an arc in the sky.
+Joan of Arc was burned to death in 1451.","Gökkuşağı gökyüzünde bir kavis oluşturur.
+Joan of Arc 1451'de yanarak öldü."
+acute angle,dar açı,,
+wormhole,solucan deliği,Wormholes allow spaceships to travel throughout the galaxy.,Solucan delikleri uzay gemilerinin galaksi boyunca seyahat etmesine izin verir.
+metallic bond,metalik bağ,,
+grinding,taşlama,,
+wrench,somun anahtarı,"A wrench is a commonly used tool.
+Could you give me the 12mm wrench please?","Bir İngiliz anahtarı, yaygın olarak kullanılan bir araçtır.
+Bana 12 mm ingiliz anahtarı verir misin, lütfen?"
+lunar,Ay'a ait,,
+lunar eclipse,Ay tutulması,"A lunar eclipse will be visible tonight.
+I couldn't see the lunar eclipse because of the clouds.","Bu gece bir ay tutulması görülecek.
+Bulutlardan dolayı Ay tutulmasını göremedim."
+tolerance,"hoşgörü, tolerans","I have no tolerance of cowards.
+Tolerance becomes a crime when applied to evil.","Korkaklara hiçbir hoşgörüm yok.
+Tolerans kötülüğe uygulandığında bir suç olur."
+boiler,kazan,"Claudio heard things come from the boiler room.
+You have to melt chocolate in a double-boiler so it doesn't burn.","Claudio, kazan dairesinden bir şeyler geldiğini duydu.
+Çikolatayı çift kazanda eritmeniz gerekir, böylece yanmaz."
+efficiency,verim,"Everyone strives for efficiency but few seem to attain it.
+Office managers expect accuracy, efficiency, and dedication.","Herkes verimlilik için çaba gösteriyor fakat birkaçı ulaşıyor görünüyor.
+Müdürler çalışanlardan doğruluk,verimlilik ve adanmışlık bekler."
+probability,olasılık,"In all probability, we'll arrive before them.
+In all probability, the money will not be paid.","Büyük olasılıkla, onlardan önce varacağız.
+Çok büyük bir ihtimalle para ödenmeyecek."
+crater,krater,"Curiosity has landed inside the Gale crater.
+The German town of Nördlingen was built in a meteor crater.","Curiosity Gale kraterinin içine iniş yaptı.
+Almanya'daki Nördlingen kasabası bir meteor krateri üzerine kurulmuştur."
+uranium,uranyum,"Actinium-227 is a decay product of uranium-235.
+Uranium is used in the production of nuclear power.","Aktinyum-227, uranyum-235'in bir bozunma ürünüdür.
+Uranyum nükleer enerji üretiminde kullanılır."
+cone,koni,"Can you give me the definition of a cone?
+I think I will have one more ice cream cone.","Bana bir koninin tanımını verebilir misiniz?
+Sanırım bir külah daha dondurma yiyeceğim."
+domain,"alan, etki alanı","It's time for you to renew your domain name.
+I can't figure out how to register a new domain name.","Alan adınızı yenilemenizin zamanı.
+Yeni bir alan adına nasıl kaydolacağımı anlayamıyorum."
+concentrated,derişik,,
+sphere,"küre, alan","Everyone admitted that the earth is a sphere.
+Our sphere of influence has expanded so much since then.","Herkes dünyanın bir küre olduğunu kabul etti.
+Bizim etki sahamız o zamandan beri çok genişledi."
+algorithm,algoritma,"I wrote the algorithm in Pascal.
+My algorithm has a 99% success rate.","Algoritmayı Pascal ile yazdım.
+Benim algoritmamın yüzde 99 başarı oranı var."
+momentum,"momentum, hız","This is due to conservation of angular momentum.
+As the days passed, our campaign grew in momentum.","Bu açısal momentin korumasından dolayıdır.
+Gün geçtikçe, momentumda kampanyamız büyüdü."
+thermal expansion,genleşme,,
+aurora,kutup ışıkları,"One of my dreams is to one day see the aurora borealis.
+The aurora is a phenomenon characteristic of the polar regions.","Hayallerimden biri bir gün güneş fırtınalarından sonra ortaya çıkan kuzey ışıklarını görmek.
+Aurora, kutup bölgelerindeki karakteristik bir olaydır."
+irrational number,irrasyonel sayı,Pi is an irrational number.,Pi irrasyonel bir sayıdır.
+celestial body,gök cismi,Tom doesn't know what a star is and what a celestial body is.,"Tom, bir yıldızın ne olduğunu ve bir gök cisminin ne olduğunu bilmiyor."
+lever,kaldıraç,"Press down on the lever.
+They lifted the rock by means of a lever.","Kolun üstüne bastırınız.
+Taşı bir manivela vasıtasıyla kaldırdılar."
+balanced equation,denkleştirilmiş denklem,,
+escape velocity,kaçış hızı,,
+velocity,hız,"Light travels at a velocity of 186,000 miles per second.
+The velocity of light is about 186,000 miles per second.","Işık saniyede 186.000 millik bir hızla hareket eder.
+Işık hızı saniyede yaklaşık 186.000 mildir."
+deposition,kırağılaşma,Does the landlord want a deposition?,Ev sahibi depozito istiyor mu?
+radioactive decay,radyoaktif bozunma,,
+rust,pas,"The ladder was covered with dust and rust.
+A bicycle will rust if you leave it in the rain.","Merdiven toz ve pas ile kaplıydı.
+Eğer yağmurda bırakırsan, bir bisiklet paslanır."
+bending moment,eğilme momenti,,
+proportion,"oran, orantı","Each man's pay was in proportion to his work.
+Each man's pay will be in proportion to his work.","Her birinin ödemesi onun eseri ile orantılıydı.
+Her insanın ödemesi çalışması ile orantılı olacaktır."
+fraction,kesir,"Is this a fraction?
+Computers can perform a very complicated task in a fraction of a second.","Bu bir kesir mi?
+Bilgisayarlar çok karmaşık bir görevi saniyeler içinde gerçekleştirebilir."
+mole fraction,mol kesri,,
+platinum,platin,"She has platinum blonde hair.
+He has a platinum credit card.","Onun platin sarısı saçları var.
+Onun bir platinum kredi kartı var."
+electromagnetic,elektromanyetik,An infrared ray is electromagnetic radiation.,Bir kızılötesi ışın elektromanyetik radyasyondur.
+ratio,oran,"The merger was implemented on a 50-50 ratio.
+What's the student/teacher ratio at your school?","Birleşme %50-%50 oranla uygulandı.
+Okulundaki öğrenci / öğretmen oranı nedir?"
+molecular formula,molekül formülü,,
+molecular mass,molekül kütlesi,,
+intersection,kesişim,"What's the name of this intersection?
+We ran out of gas in the middle of the intersection.","Bu kavşağın adı nedir?
+Kavşağın ortasında gazımız bitti."
+gravitational wave,kütle çekim dalgası,,
+sodium,sodyum,"Sodium is one of the most abundant elements in the Earth's crust.
+Lithium, sodium, potassium, rubidium, caesium and francium are alkali metals.","Sodyum yer kabuğundaki en bol elementlerden biridir.
+Lityum, sodyum, potasyum, rubidyum, sezyum ve fransiyum; alkali metallerdir."
+trajectory,"yörünge, izlenen yol",,
+module,modül,"With this module you can make the Enter key generate an event.
+The crew can enter the underwater vehicle using a plug-in module.","Bu modül ile Enter tuşunun bir olay oluşturmasını sağlayabilirsiniz.
+Mürettebat takıp çıkartılabilen modül kullanarak su altı aracına girebilir."
+manufacturing,"imalat, üretim","They are manufacturing TV sets in this factory.
+We are planning changes to the manufacturing process.","Onlar bu fabrikada TV setleri üretiyorlar.
+Biz üretim sürecinde değişiklikler planlıyoruz."
+carbon dioxide,karbondioksit,"Carbon dioxide sometimes harms people.
+Trees give off oxygen and absorb carbon dioxide.","Karbon dioksit bazen insanlara zarar verir.
+Ağaçlar oksijen yayar ve karbon dioksit emer."
+coordinate,"düzenlemek, eş güdümlemek","Schedules are difficult to coordinate.
+Don't worry, if that happens, we will just have to coordinate!","Programları koordine etmek zordur.
+Endişelenme, eğer bu olursa sadece birlikte çalışacağız!"
+pipeline,boru hattı,"The oil pipeline is leaking.
+Environmentalists are opposing the Keystone XL pipeline.","Petrol boru hattı sızıntı yapıyor.
+Çevreciler, Keystone XL boru hattına karşı çıkıyorlar."
+aluminum,alüminyum,"Aluminum is a malleable metal.
+This boat is made with high grade aluminum and high strength iron.","Alüminyum bir yumuşak metaldir.
+Bu tekne üstün kaliteli alüminyum ve yüksek güçlü demir ile yapılır."
+line segment,doğru parçası,,
+infinity,sonsuzluk,The two mirrors facing each other created a repeating image that went on to infinity.,"Birbirlerine bakan iki ayna, sonsuza kadar yinelenen bir görüntü yarattı."
+infrared,kızılötesi,"Our eyes can't see infrared light.
+An infrared ray is electromagnetic radiation.","Gözlerimiz kızılötesi ışığı göremiyor.
+Bir kızılötesi ışın elektromanyetik radyasyondur."
+wiring,kablo tesisatı,,
+functional group,fonksiyonel grup,,
+nitrogen,azot,"The air we breathe consists of oxygen and nitrogen.
+There are several irregularities in the nitrogen cycle.","Soluduğumuz hava, oksijen ve azottan oluşur.
+Azot döngüsünde çeşitli düzensizlikler vardır."
+fatigue,yorulma,"Fatigue is the natural result of overwork.
+With hunger and fatigue, the dog died at last.","Yorgunluk, fazla çalışmanın doğal sonucudur.
+Açlıktan ve yorgunluktan dolayı köpek sonunda öldü."
+vector,vektör,"Every vector space has a basis.
+Mosquitoes are a vector for disease.","Her vektör uzayının bir temeli vardır.
+Sivrisinekler hastalık için taşıyıcıdırlar."
+dissolve,"çözünmek, çözmek","Dissolve the tablet in a glass of water.
+Simply dissolve the pill in water and drink.","Tableti bir bardak su içinde erit.
+Hapı suda kolayca erit ve iç."
+uncertainty,belirsizlik,"Last year was a period of economic uncertainty.
+Well, what about the economic price to be paid due to uncertainty?","Geçen yıl bir ekonomik belirsizlik dönemiydi.
+Peki, belirsizliğin ekonomik faturası ne olacak?"
+axis,eksen,"The earth revolves on its axis.
+The earth revolves on its axis once every 24 hours.","Dünya, kendi ekseni etrafında döner.
+Dünya, kendi ekseni etrafında 24 saatte bir döner."
+methane,metan,"Since 1990, methane emissions have decreased by 11%.
+Cold methane gas is responsible for the blue-green color of Uranus.","1990'dan beri metan salımları %11 oranında azalmıştır.
+Sıcak metan gazı Uranüs'ün mavi-yeşil renginin nedenidir."
+cylinder,silindir,"A butane cylinder weighs 35 kg.
+The cylinder head of the car is broken.","Bir bütan silindiri 35 kg ağırlığındadır.
+Arabanın silindir kapağı kırıldı."
+graduated cylinder,"mezür, dereceli silindir",,
+reduction,indirgenme,"We would ask you to give us a price reduction of 5%.
+We hope to come to an accord with them about arms reduction.","Bize %5'lik bir fiyat indirimi vermenizi istiyoruz.
+Biz silah azaltma konusunda onlarla anlaşmak istiyoruz."
+friction,sürtünme,"I think that she will discuss trade friction.
+Trade friction might arise between the two nations at any moment.","Ben onun ticaret anlaşmazlığını görüşeceğini düşünüyorum.
+İki ülke arasında her an bir ticari sürtünme ortaya çıkabilir."
+calcium,kalsiyum,"Calcium is absent from his diet.
+Beryllium, magnesium, calcium, strontium, barium and radium are alkaline earth metals.","Onun diyetinde kalsiyum yoktur.
+Berilyum, magnezyum, kalsiyum, stronsiyum, baryum ve radyum toprak alkali metalleridir."
+density,yoğunluk,"Japan has a high population density.
+What's the country with the highest population density in the world?","Japonya yüksek bir nüfus yoğunluğuna sahip.
+Dünyanın en yüksek nüfus yoğunluğuna sahip ülkesi nedir?"
+buffer,tampon,"During the Great Game, Afghanistan was a buffer state.
+Unfortunately, we have no choices but a certain buffer zone.","Büyük Oyun sırasında, Afganistan bir tampon devletti.
+Maalesef, keskin bir tampon bölgeden başka çaremiz yok."
+buffer solution,tampon çözelti,,
+geometry,geometri,"Geometry is based on points, lines and planes.
+Geometry, about which I know nothing, seems like a very dull subject.","Geometri noktalar, çizgiler ve düzlemlere dayalıdır.
+Hakkında hiçbir şey bilmediğim Geometri çok sıkıcı bir konu gibi görünüyor."
+helium,helyum,"Helium, neon, argon, krypton, xenon and radon are noble gases.
+Jupiter is a planet principally composed of hydrogen and helium.","Helyum, neon, argon, kripton, ksenon ve radon soy gazlardır.
+Jüpiter esas olarak hidrojen ve helyumdan oluşan bir gezegendir."
+potassium,potasyum,"Berries are high in minerals such as potassium.
+Lithium, sodium, potassium, rubidium, caesium and francium are alkali metals.","Meyveler, potasyum gibi minerallerce yüksektir.
+Lityum, sodyum, potasyum, rubidyum, sezyum ve fransiyum; alkali metallerdir."
+silicon,silisyum,"Silicon Valley is not my hometown.
+Powders of aluminium, magnesium, silicon, etc. explode.","Benim memleketim Silikon Vadisi değil.
+Alüminyum, magnezyum, silisyum vb. tozları patlayıcıdır."
+planetary,gezegensel,What is a planetary year?,Gezegen yılı nedir?
+observatory,gözlemevi,"He built an observatory to study the stars.
+That observatory stands in a good location.","Yıldızları incelemek için bir gözlemevi yaptı.
+O gözlemevi iyi bir konumda bulunuyor."
+structural integrity,yapısal bütünlük,,
+volatile,"değişken, uçucu","This is a volatile gas.
+She had a very volatile relationship with her sister.","Bu uçucu bir gazdır.
+Onun, kız kardeşiyle çok oynak bir ilişkisi vardı."
+astronomy,"astronomi, gök bilimi","Astronomy is the science of the universe.
+Maya priests learned much about astronomy.","Astronomi gezegen bilimidir.
+Maya rahipleri astronomi hakkında çok şey öğrendiler."
+nebula,bulutsu,"A nebula is an interstellar cloud of dust, hydrogen, helium and other ionized gases.","Bir bulutsu; toz, hidrojen, helyum ve diğer iyonize gazlardan oluşmuş bir yıldızlararası buluttur."
+diameter,çap,"The lake has a diameter of 3 miles.
+The pond is 100 meters in diameter.","Göl 3 millik bir çapa sahiptir.
+Gölet 100 metre çapındadır."
+docking,kenetlenme,,
+meteorite,gök taşı,"A falling star is a meteorite.
+I think I've found a meteorite.","Kayan bir yıldız, bir göktaşıdır.
+Bir göktaşı bulduğumu düşünüyorum."
+voltage,"gerilim, voltaj","Signs that say ""high voltage"" are often yellow.
+What is the voltage?","""Yüksek voltaj"" diyen tüm işaretler çoğu kez sarıdır.
+Gerilim nedir?"
+algebra,cebir,"Algebra is my favorite subject.
+Algebra is a branch of mathematics.","Cebir benim en sevdiğim konudur.
+Cebir matematiğin bir dalıdır."
+reducing agent,indirgen,,
+plutonium,plütonyum,"Plutonium-239 has a half-life of 24,100 years.
+Plutonium-244 has a half-life of 80 million years.","Plütonyum-239'un yarı ömrü 24.100 yıldır.
+Plütonyum-244 80 milyon yıllık bir yarılanma ömrüne sahiptir."
+titanium,titanyum,"Titanium is a chemical element with the symbol Ti.
+This handmade Italian-made titanium bicycle is terribly light.","Titanyum, sembolü Ti olan kimyasal bir elementtir.
+Bu el yapımı İtalyan malı titanyum bisiklet son derece hafiftir."
+washer,"pul, rondela","We bought a new washer.
+Before you screw on the nut, put a washer on it.","Yeni bir çamaşır makinesi aldık.
+Somunu vidalamadan önce ona bir pul koyun."
+constellation,takımyıldız,"The galactic center is in the constellation Sagittarius.
+One constellation that most people know is the Big Dipper.","Galaktik merkezi Yay Takımyıldızında yer almaktadır.
+Çoğu insanın bildiği bir takım yıldızı Büyükayı'dır."
+reinforced concrete,betonarme,,
+propulsion,itki,,
+ether,eter,,
+ion,iyon,"This spacecraft is powered by ion thrusters.
+Lithium-ion batteries are found everywhere from smartphones and laptops to electric cars.","Bu uzay aracı iyon iticileri tarafından desteklenmektedir.
+Lityum iyon piller, akıllı telefonlar ve dizüstü bilgisayarlardan elektrikli arabalara kadar her yerde bulunur."
+law of conservation of mass,kütlenin korunumu kanunu,,
+vibration,titreşim,This magic crystal will help eliminate negative vibrations.,"Bu sihirli kristal, negatif titreşimleri yok etmeye yardım edecek."
+blueprint,"teknik çizim, ozalit","I'm just following the blueprints.
+These measurements conform to the blueprints.","Ben sadece taslakları takip ediyorum.
+Bu ölçümler planlara uygundur."
+electron,elektron,"The electron shell is full.
+Negative electrons attract positive electrons.","Elektron kabuğu doludur.
+Negatif elektronlar pozitif elektronlar çekerler."
+electron shell,elektron kabuğu,,
+acceleration,ivme,The cheetah uses a combination of stealth and explosive acceleration to catch its prey.,"Çita, avını yakalamak için gizlilik ve patlayıcı hızlandırma kombinasyonunu kullanır."
+stellar,yıldızlara ait,,
+ammonia,amonyak,"Ammonia is often found in cleaning products.
+Ammonia is a colorless liquid or gas with a very strong smell.","Amonyak çoğunlukla temizlik ürünlerinde bulunur.
+Amonyak çok güçlü bir kokusu olan renksiz bir sıvı veya gaz."
+dynamics,dinamik,Boston Dynamics created a robot that can even run.,Boston Dynamics koşabilen bir robot yarattı.
+sulfur,kükürt,"Sulfur burns with a blue flame.
+Sulfur is used to make matches.","Sülfür mavi bir alevle yanar.
+Sülfür kibrit yapmak için kullanılır."
+starlight,yıldız ışığı,,
+relativity,görelilik,"Few scientists understand the theory of relativity.
+Have you ever heard of the concept of linguistic relativity?","Görecelik teorisini az sayıda bilimci anlıyor.
+Hiç dilsel görecelik kavramını duydun mu?"
+hydraulic,hidrolik,,
+calculus,"kalkülüs, diferansiyel ve integral hesap",The two main operations in calculus are the integral and the derivative.,"İntegral ve türev, kalkülüs'te iki ana işlemdir."
+continuity,süreklilik,,
+molecule,molekül,"This molecule has a crystalline structure.
+Each molecule in our body has a unique shape.","Bu molekül, kristalli bir yapıya sahip.
+Vücudumuzdaki her molekülün benzersiz bir şekli vardır."
+supernova,süpernova,Modern telescopes have allowed us to witness countless supernovas.,Modern teleskoplar sayesinde sayısız süpernovaya şahit olduk.
+remainder,kalan,Tom spent the remainder of the night thinking about Mary.,Tom gecenin geri kalanını Mary'yi düşünerek geçirdi.
+linear equation,doğrusal denklem,,
+neutron star,nötron yıldızı,,
+neutron,nötron,"Protons have a positive charge, electrons have a negative charge, and neutrons have no charge.
+Atoms are composed of protons, neutrons, and electrons.","Protonlar pozitif, elektronlar negatif yüke sahiptir ve nötronların yükü yoktur.
+Atomlar proton, nötron ve elektronlardan oluşmaktadır."
+orbital period,yörünge süresi,,
+orbital,orbital,,
+alignment,hizalama,My side mirror is out of alignment.,Yan dikiz aynamın ayarı bozuk.
+astronomer,gök bilimci,"Bradley was an English astronomer.
+Clyde dreamed of going to college and becoming an astronomer.","Bradley bir İngiliz gökbilimcidir.
+Clyde üniversiteye gitmeyi ve bir astronom olmayı hayal etti."
+ozone layer,ozon tabakası,,
+arithmetic mean,aritmetik ortalama,,
+brittle,gevrek,,
+propane,propan,,
+chlorine,klor,"Of course chlorine can be very toxic.
+Fluorine, chlorine, bromine, iodine and astatine are halogens.","Tabii klorin çok zehirli olabilir.
+Flor, klor, brom, iyot ve astatin; halojenlerdir."
+dependent variable,bağımlı değişken,,
+independent variable,bağımsız değişken,,
+random variable,rastgele değişken,,
+variable,değişken,"Variable names in C are case sensitive.
+The Spanish word for ""and"" is variable.","C'deki değişken isimler büyük küçük harfe duyarlıdır.
+""Ve"" için olan İspanyolca kelime değişkendir."
+binary star,çift yıldız,,
+indicator,"gösterge, belirteç","Self-harm is often regarded as an indicator of insanity.
+Phenolphthalein is an indicator used in acid-base titrations.","Kendine zarar verme genellikle cinnetin bir göstergesi olarak kabul edilir.
+Fenolftalein asit baz titrasyonlarında kullanılan bir göstergedir."
+symmetry,simetri,"Cephalopods are marine animals characterised by tentacles and bilateral body symmetry.
+Symmetry is a virtue.","Kafadanbacaklılar, dokunaçlar ve bilateral vücut simetrisi ile tanımlanan deniz hayvanlarıdırlar.
+Simetri bir erdemdir."
+combustion engine,içten yanmalı motor,,
+combustion,yanma,"Oxygen is needed for combustion.
+Oxygen is necessary for combustion.","Oksijen yanma için gereklidir.
+Oksijen yanma için gereklidir."
+excavation,kazı,"Human remains were found during the excavation.
+Lord Carnarvon financed the excavation of Tutankhamun's tomb.","Kazı sırasında insan kalıntıları bulundu.
+Lord Carnarvon, Tutankhamun'un mezarının kazısını finanse etti."
+graph,grafik,"I'd like to look at that graph.
+Would you explain that graph to me?","O grafiğe bakmak istiyorum.
+O grafiği bana açıklar mıydınız?"
+vapor,buhar,"A cloud is a mass of vapor.
+A cloud is a mass of vapor in the sky.","Bulut bir buhar kitlesidir.
+Bulut gökyüzündeki bir buhar kütlesidir."
+vapor pressure,buhar basıncı,,
+alloy,alaşım,"Brass is an alloy of copper and zinc.
+Cast iron is an alloy of iron and carbon.","Pirinç, bakır ve çinkodan oluşan bir alaşımdır.
+Dökme demir, bir demir ve karbon alaşımıdır."
+projectile,"atılan cisim, mermi",,
+wavelength,dalga boyu,"What is the light's wavelength?
+I really feel like we're on the same wavelength.","Işığın dalga boyu nedir?
+Gerçekten aynı dalga boyunda olduğumuzu hissediyorum."
+carbon monoxide,karbonmonoksit,,
+interstellar,yıldızlar arası,"Voyager 1 entered interstellar space.
+Voyager 1 has finally reached interstellar space.","Voyager 1 yıldızlararası uzaya girdi.
+Voyager 1 nihayet yıldızlararası uzaya ulaştı."
+ultraviolet,morötesi,"Ultraviolet rays are harmful to us.
+Ultraviolet rays can cause skin cancer.","Ultraviyole ışınları bizim için zararlı.
+Ultraviyole ışınları cilt kanserine neden olabilir."
+oxide,oksit,Nitrous oxide stopped being used as an anaesthetic a long time ago.,Nitrous oksit'in uzun bir zaman önce anestetik olarak kullanımı durdu.
+nitrate,nitrat,"The stain on the lab coat is due to silver nitrate.
+Natural mineral water contains calcium, magnesium, sodium, potassium as well as nitrate.","Laboratuvar önlüğündeki leke gümüş nitrat yüzünden.
+Doğal maden suyu kalsiyum, magnezyum, sodyum, potasyum ve ayrıca nitrat içerir."
+activation energy,aktivasyon enerjisi,,
+catalyst,katalizör,"First, I'd like to examine the catalyst used in this experiment.
+It would be difficult to improve the device without an effective catalyst.","Önce bu deneyde kullanılan katalizörü incelemek istiyorum.
+Etkili bir katalizör olmadığı zaman cihazı geliştirmek zor olurdu."
+conjecture,"tahmin, varsayım","In any case, you are wrong in your conjecture.
+There was a great deal of conjecture as to what would happen.","Ne olursa olsun, varsayımında hatalısın.
+Ne olacağı konusunda çok fazla tahmin vardı."
+definite integral,belirli integral,,
+integral,"ayrılmaz, integral","Death is an integral part of life.
+The two main operations in calculus are the integral and the derivative.","Ölüm hayatın tamamlayıcı bir parçasıdır.
+İntegral ve türev, kalkülüs'te iki ana işlemdir."
+derivative,türev,"The two main operations in calculus are the integral and the derivative.
+Salicylates come from salicylic acid and its derivatives.","İntegral ve türev, kalkülüs'te iki ana işlemdir.
+Salisilat, salisilik asidi ve onun türevlerinden meydana gelir."
+transformer,transformatör,,
+intergalactic,galaksiler arası,,
+lithium,lityum,"Lithium, sodium, potassium, rubidium, caesium and francium are alkali metals.
+Lithium-ion batteries are found everywhere from smartphones and laptops to electric cars.","Lityum, sodyum, potasyum, rubidyum, sezyum ve fransiyum; alkali metallerdir.
+Lityum iyon piller, akıllı telefonlar ve dizüstü bilgisayarlardan elektrikli arabalara kadar her yerde bulunur."
+resonance,rezonans,"By using four types of metal, specific frequency resonance is suppressed.",Dört tip metal kullanarak belirli frekans rozansı bastırılır.
+welding,kaynak,,
+latent heat,gizli ısı,,
+magnesium,magnezyum,"Magnesium is a chemical element.
+Powders of aluminium, magnesium, silicon, etc. explode.","Magnezyum kimyasal bir elementtir.
+Alüminyum, magnezyum, silisyum vb. tozları patlayıcıdır."
+pendulum,sarkaç,,
+torque,tork,,
+axle,"dingil, aks",The axle is broken.,Dingil kırık.
+iodine,iyot,"Iodine is used to purify water.
+Fluorine, chlorine, bromine, iodine and astatine are halogens.","İyot suyun saflaştırılması için kullanılır.
+Flor, klor, brom, iyot ve astatin; halojenlerdir."
+radioactivity,radyoaktiflik,,
+solstice,gün dönümü,"We'll have to celebrate the winter solstice.
+Winter solstice is coming.","Kış gündönümünü kutlayacağız.
+Kış gündönümü geliyor."
+chemical equilibrium,kimyasal denge,,
+equilibrium,denge,,
+equilibrium constant,denge sabiti,,
+corona,güneş tacı,,
+electron configuration,elektron dizilimi,,
+induction,indüksiyon,"Induction cookers use magnets to directly heat pots and pans.
+I broke my gas-powered rice cooker so I got an induction rice cooker instead.","Indüksiyon ocakları doğrudan tencere ve tavalar ısıtmak için mıknatıslar kullanır.
+Gazlı pilav pişireceğini bozdum bu yüzden onun yerine indüksiyonlu pilav pişirici aldım."
+conveyor belt,taşıma bandı,This sushi restaurant has a conveyor belt that carries sushi.,Bu suşi restoranının suşi taşıyan bir konveyör bandı var.
+proton,proton,"Protons are made up of quarks.
+Protons have a positive charge, electrons have a negative charge, and neutrons have no charge.","Protonlar kuarklardan oluşur.
+Protonlar pozitif, elektronlar negatif yüke sahiptir ve nötronların yükü yoktur."
+photon,foton,,
+differential equation,diferansiyel denklem,This differential equation can be easily solved by Laplace transform.,Bu diferansiyel denklemler Laplace dönüşümüyle kolayca çözülebilir.
+chloride,klorür,"Sodium chloride is commonly known as salt.
+Silver chloride is not completely water-soluble.","Sodyum klorür genelde tuz olarak bilinir.
+Gümüş klorür tamamen suda çözünür değil."
+sodium chloride,sodyum klorür,Sodium chloride is commonly known as salt.,Sodyum klorür genelde tuz olarak bilinir.
+turbine,türbin,"Why do wind turbines have three blades?
+Tens of wind turbines have recently been built.","Rüzgar türbinlerinin neden üç kanadı vardır?
+Son zamanlarda onlarca rüzgar türbini inşa edildi."
+electron affinity,elektron ilgisi,,
+decomposition,ayrışma,,
+optics,optik,,
+scaffold,iskele,"This is the tallest scaffolding I've ever seen in my life.
+The honeycomb structure gives the scaffolding its sturdiness.","Bu şimdiye kadar hayatımda gördüğüm en yüksek iskele.
+Balpeteği yapısı iskeleye sağlamlığını verir."
+saturated,doymuş,"The job market is not saturated.
+The market is completely saturated.","İş piyasası doymuş değil.
+Pazar tamamen doymuş."
+robotics,robotik,"I know nothing about robotics.
+I joined the robotics club of the university.","Robotik hakkında hiçbir şey bilmiyorum.
+Üniversitenin robot kulübüne katıldım."
+periodic table,periyodik tablo,"He learnt the periodic table by heart just for fun.
+Chlorine is one of the elements in the periodic table.","O sadece eğlence için periyodik tabloyu ezberledi.
+Klor, periyodik tablodaki elementlerden biridir."
+zinc,çinko,"This metal is called zinc.
+Brass is an alloy of copper and zinc.","Bu metale çinko denir.
+Pirinç, bakır ve çinkodan oluşan bir alaşımdır."
+nozzle,"meme, lüle",,
+payload,faydalı yük,,
+finite,"sonlu, sınırlı","Love is not a finite resource.
+We cannot have infinite growth on a finite planet.","Aşk sonlu bir kaynak değildir.
+Sınırlı bir gezegende sınırsız bir büyüme olamaz."
+piston,piston,,
+stainless steel,paslanmaz çelik,"The entire bathroom was stainless steel.
+Metal spoons are generally made of stainless steel.","Tüm banyo paslanmaz çelikti.
+Metal kaşıklar, genellikle paslanmaz çelikten imal edilmiştir."
+kinetic energy,kinetik enerji,,
+displacement,yer değiştirme,,
+ester,ester,Not all esters smell good.,Bütün esterler güzel kokmaz.
+formaldehyde,formaldehit,,
+alternating current,alternatif akım,,
+lubricant,yağlayıcı,He used saliva as lubricant.,"O, kayganlaştırıcı olarak tükürük kullandı."
+thruster,itici,,
+solvent,çözücü,"Can I use this solvent to dilute my sample?
+My responsibility is to keep the company solvent.","Örneğimi sulandırmak için bu çözücüyü kullanabilir miyim?
+Benim sorumluluğum şirket çözücüsünü korumak."
+equinox,"ekinoks, gece gündüz eşitliği",,
+focal length,odak uzaklığı,,
+petri dish,petri kabı,,
+standard deviation,standart sapma,,
+reactive,"tepkimeye yatkın, reaktif",Retroactive jealousy is more toxic than reactive jealousy.,Eski ilişkilere dönük kıskançlık tepkisel kıskançlıktan daha zehirlidir.
+gasket,conta,,
+digit,"rakam, basamak","One million is a seven digit number.
+How many digits does that number have?","Bir milyon, yedi basamaklı bir sayıdır.
+O sayının kaç basamağı var."
+hydrogen peroxide,"hidrojen peroksit, oksijenli su",What's the chemical formula for hydrogen peroxide?,Hidrojen peroksit için kimyasal formül nedir?
+beaker,"beher, beherglas","Broken test tubes, cracked beakers - the work of careless students in the laboratory.","Kırık test tüpleri, kırık deney şişeleri - Laboratuvarda dikkatsiz öğrencilerin çalışması."
+phosphorus,fosfor,"White phosphorus was used against civilians.
+Hydrogen, carbon, nitrogen, phosphorus, oxygen, sulfur and selenium are nonmetals.","Beyaz fosfor sivillere karşı kullanılırdı.
+Hidrojen, karbon, azot, fosfor, oksijen, sülfür ve selenyum ametallerdir."
+radium,radyum,"Who was radium discovered by?
+It was Marie Curie who discovered radium.","Radyum kim tarafından keşfedildi?
+Radyumu keşfeden Marie Curie idi."
+inequality,eşitsizlik,"No inequality should be allowed to exist between men and women.
+During the presentation the speaker talked mainly about gender inequality.","Kadınlar ve erkekler arasında hiçbir eşitsizliğin var olmasına izin verilmemesi gerekir.
+Sunumda konuşmacı daha çok cinsiyet eşitsizliğinden bahsetti."
+theorem,teorem,"The final value theorem does not apply if the system is not stable.
+Now, we show how this lemma can be used to prove our main theorem.","Eğer sistem istikrarlı değilse, son değer teoremi uygulanmaz.
+Şimdi, bu yardımcı önermenin nasıl ana önermemizi kanıtlamak için kullanılabileceğini gösteriyoruz."
+circumference,çevre uzunluğu,How do you derive the length of the circumference? I've forgotten.,Çevrenin uzunluğunu nasıl çıkarırsınız? Ben unuttum.
+decimal,ondalık,"The number 0.75 is a decimal number.
+In 1971 the United Kingdom changed its currency to the decimal system.","0.75 sayısı ondalık bir sayıdır.
+1971'de Birleşik Krallık, parasını onluk sisteme çevirdi."
+common denominator,ortak payda,He's trying to appeal to the least common denominator.,O en küçük ortak paydaya itiraz etmeye çalışıyor.
+denominator,payda,He's trying to appeal to the least common denominator.,O en küçük ortak paydaya itiraz etmeye çalışıyor.
+compressor,kompresör,,
+polymer,polimer,,
+ethanol,etanol,Ethanol is an alcohol.,Etanol bir alkoldür.
+analytical chemistry,analitik kimya,,
+empirical formula,"kaba formül, ampirik formül",,
+acoustics,akustik,"This concert hall has wonderful acoustics.
+The new concert hall has state-of-the-art acoustics.","Bu konser salonu harika akustiğe sahiptir.
+Yeni konser salonu, en son teknoloji akustiğine sahiptir."
+pulley,makara,It transmits movement by belts and pulleys.,"Bu, kayışlar ve kasnaklar ile hareketi iletir."
+inert,"tepkimeye girmeyen, inert",,
+polarity,polarlık,,
+compressive strength,basınç dayanımı,,
+corrosion resistance,korozyon direnci,,
+damping,sönümleme,,
+deflection,"sehim, sapma",,
+durability,dayanıklılık,He checked the durability of the house before buying it.,"O, satın almadan önce evin dayanıklılığını kontrol etti."
+flange,flanş,,
+flywheel,volan,,
+girder,ana kiriş,,
+lathe,torna tezgâhı,Ali's grandpa was a lathe operator.,Ali'nin dedesi tornacıydı.
+load-bearing,"taşıyıcı, yük taşıyan",,
+machining,talaşlı imalat,,
+milling machine,freze tezgâhı,,
+pneumatic,"pnömatik, havalı",,
+rebar,inşaat demiri,,
+rivet,perçin,It's a riveting story.,O sürükleyici bir hikaye.
+shear stress,kayma gerilmesi,,
+shock absorber,amortisör,,
+soldering,lehimleme,,
+tensile strength,çekme dayanımı,,
+truss,kafes sistem,,
+approximation,yaklaşık değer,,
+asymptote,asimptot,"The exponential function has a horizontal asymptote.
+The graph of the cosecant function has vertical asymptotes.","Üstel fonksiyonun yatay asimptotu vardır.
+Kosekant fonksiyon grafiği, dikey asimptotlara sahiptir."
+axiom,aksiyom,,
+binomial,"binom, iki terimli",,
+bisector,açıortay,,
+Cartesian plane,kartezyen düzlem,,
+congruent,eş,,
+corollary,sonuç,,
+cosine,kosinüs,The functions sine and cosine take values between -1 and 1 (-1 and 1 included).,Sinüs ve kosinüs fonksiyonları -1 ve 1 arasında bir değer alır (-1 ve 1 dahil).
+determinant,determinant,,
+diagonal,köşegen,"Cut the bread into diagonal slices the width of a finger.
+This line is diagonal.","Ekmeği diyagonal dilimler halinde bir parmak genişliğinde kes.
+Bu çizgi diyagonal."
+distributive property,dağılma özelliği,,
+divisible,bölünebilir,Prime numbers are divisible only by one and themselves.,Asal sayılar sadece birle ve kendileri ile bölünebilir.
+divisor,bölen,,
+eigenvalue,özdeğer,,
+ellipse,elips,,
+equilateral triangle,eşkenar üçgen,,
+exponent,"üs, kuvvet",,
+factorial,faktöriyel,The gamma function is a generalization of the factorial function.,Gama fonksiyonu faktöriyel fonksiyonunun bir genellemesidir.
+greatest common divisor,en büyük ortak bölen,,
+hyperbola,hiperbol,,
+hypotenuse,hipotenüs,Pythagoras' theorem allows you to calculate the length of the hypotenuse of a right triangle.,Pisagor teoremi bir dik üçgenin hipotenüs uzunluğunu hesaplaman için izin verir.
+integer,tam sayı,"Is this an integer?
+An integer is natural if and only if it is greater or equal to 0.","Bu bir tamsayı mı?
+Eğer tamsayı sadece sıfırdan büyük veya eşit ise tamsayı doğaldır."
+inverse function,ters fonksiyon,,
+isosceles triangle,ikizkenar üçgen,,
+logarithm,logaritma,"The natural logarithm of e is 1.
+Although I didn't like math, I had to study logarithms.","E'nin doğal logaritması 1'dir.
+Matematik sevmememe rağmen logaritma okumak zorunda kaldım."
+median,"ortanca, medyan",,
+multiplication,çarpma,Civilization is the limitless multiplication of unnecessary necessities.,Uygarlık gereksiz ihtiyaçların sınırsız çarpmasıdır.
+numerator,pay,,
+obtuse angle,geniş açı,,
+parabola,parabol,,
+parallelogram,paralelkenar,"The opposite sides of a parallelogram are parallel.
+The rectangle and the rhombus are parallelograms.","Bir paralelkenarın zıt yönleri paraleldir.
+Dikdörtgen ve eşkenar dörtgen, paralelkenardırlar."
+permutation,permütasyon,The number of permutations is mind blowing.,Permütasyon sayısı akıllara durgunluk veriyor.
+perpendicular,dik,Dancing is a perpendicular expression of a horizontal desire.,"Dans, yatay arzunun dikey bir ifadesidir."
+polygon,çokgen,Each face of a polyhedron is a polygon.,Birçok yüzlü cismin her yüzü bir poligondur.
+polynomial,polinom,"Is this a polynomial?
+No algorithm that can solve this problem in polynomial time has been found yet.","Bu bir polinom mu?
+Polinom zamanında bu problemi çözebilecek bir algoritma henüz bulunmadı."
+Pythagorean theorem,Pisagor teoremi,,
+quadratic equation,ikinci dereceden denklem,,
+quotient,bölüm,,
+rectangle,dikdörtgen,"A square is both a rectangle and a rhombus.
+The rectangle and the rhombus are parallelograms.","Bir kare hem dikdörtgen hem de eşkenar dörtgendir.
+Dikdörtgen ve eşkenar dörtgen, paralelkenardırlar."
+sine,sinüs,,
+subset,alt küme,"In American English, stoats are a subset of weasels, while in British English, they aren't.","Amerikan İngilizcesinde kakımlar, gelinciklerin bir alt kümesidir; İngiliz İngilizcesinde ise öyle değildir."
+subtraction,çıkarma,"I like addition but not subtraction.
+The addition is correct, but there is an error in your subtraction.","Toplamayı severim ama çıkarmayı değil.
+Toplama doğru ama çıkarmanda bir hata var."
+tangent,"teğet, tanjant",Tom went off on a tangent.,Tom konuyu saptırdı.
+trapezoid,yamuk,,
+trigonometry,trigonometri,"Trigonometry studies relationships involving lengths and angles of triangles.
+Tom's favorite subject was trigonometry.","Trigonometri üçgenlerin uzunluklarını ve açılarını içeren ilişkileri çalışmaktadır.
+Tom'un en sevdiği konu trigonometri."
+variance,varyans,,
+vertex,köşe,"How many vertices does a cube have?
+How many vertices and faces does a pentagonal prism have?","Bir küpün kaç köşesi vardır?
+Bir beşgen prizmanın kaç köşesi ve yüzeyi vardır?"
+x-intercept,x eksenini kestiği nokta,,
+aphelion,günöte,,
+astrophysics,astrofizik,"Yana studies astrophysics in Yekaterinburg.
+This is one of the greatest mysteries in astrophysics.","Yana, Yekaterinburg'da astrofizik okuyor.
+Bu, astrofizikteki en büyük gizemlerinden biridir."
+cosmology,kozmoloji,"Cosmology is a branch of science which studies the evolution of our universe.
+Philosophy is the critic of cosmologies.","Kozmoloji evrenimizin evrimini inceleyen bilim dalıdır.
+Felsefe, kozmolojilerin eleştirisidir."
+exoplanet,ötegezegen,"How many exoplanets have been discovered so far?
+Exoplanets are planets that are outside the solar system.","Şimdiye kadar kaç tane dış gezegen keşfedildi?
+Ötegezegenler, güneş sistemi dışındaki gezegenlerdir."
+heliocentric,güneş merkezli,,
+microgravity,mikro yer çekimi,,
+perihelion,günberi,,
+propellant,itici yakıt,,
+pulsar,"pulsar, atarca",,
+quasar,kuasar,,
+redshift,kırmızıya kayma,,
+reentry,atmosfere yeniden giriş,,
+spacesuit,uzay giysisi,,
+spacewalk,uzay yürüyüşü,,
+sunspot,Güneş lekesi,"Sunspots are regions of the Sun where the solar magnetic field is very strong.
+Sunspots appear darker than their surroundings because they are a few thousand degrees cooler.","Güneş lekeleri güneş manyetik alanının çok güçlü olduğu Güneş bölgeleridir.
+Güneş lekeleri birkaç bin derece daha serin olduğu için çevrelerinden daha koyu görünür."
+weightlessness,ağırlıksızlık,,
+acidic,asidik,"The ocean is becoming more acidic.
+Lemons and limes are acidic fruits.","Okyanus daha fazla asidik hale gelmektedir.
+Limon ve misket limonu asitli meyvedir."
+actinide,aktinit,,
+aldehyde,aldehit,,
+alkali metal,alkali metal,,
+alkaline,"alkali, bazik","Liquids are either acid or alkaline.
+Beryllium, magnesium, calcium, strontium, barium and radium are alkaline earth metals.","Sıvılar asit ya da alkalidirler.
+Berilyum, magnezyum, kalsiyum, stronsiyum, baryum ve radyum toprak alkali metalleridir."
+alkaline earth metal,toprak alkali metal,,
+alkane,alkan,,
+alkene,alken,,
+alkyne,alkin,,
+allotrope,allotrop,,
+amine,amin,Amines are nitrogenous compounds.,Aminler azotlu bileşiklerdir.
+ammonium,amonyum,Ammonium carbonate is an organic compound.,"Amonyum karbonat, organik bir bileşiktir."
+amphoteric,amfoter,,
+anhydrous,susuz,,
+anion,anyon,,
+anode,anot,Tom doesn't understand the difference between a cathode and an anode.,Tom bir katot ve anot arasındaki farkı anlamıyor.
+aqueous,sulu,,
+aqueous solution,sulu çözelti,,
+aromatic,aromatik,"In the botanical garden, there are many aromatic and medicinal herbs.","Botanik bahçesinde, birçok aromatik ve şifalı otlar vardır."
+Avogadro's number,Avogadro sayısı,,
+barium,baryum,"Barium is a chemical element with the symbol Ba.
+Beryllium, magnesium, calcium, strontium, barium and radium are alkaline earth metals.","Baryum, sembolü Ba olan bir kimyasal elementtir.
+Berilyum, magnezyum, kalsiyum, stronsiyum, baryum ve radyum toprak alkali metalleridir."
+benzene,benzen,Benzene molecules are hexagonal in shape.,Benzen molekülleri altıgen şeklindedirler.
+boron,bor,How many moles of boron are there in this solution?,Bu çözeltide kaç mol bor var?
+bromine,brom,"Toxic fumes of bromine can damage one's lungs.
+Fluorine, chlorine, bromine, iodine and astatine are halogens.","Brom Zehirli dumanı kişinin ciğerlerine zarar verebilir.
+Flor, klor, brom, iyot ve astatin; halojenlerdir."
+burette,büret,,
+calorimeter,kalorimetre,,
+carbonate,karbonat,"Ammonium carbonate is an organic compound.
+Root beer is considered a classic American carbonated soft drink.","Amonyum karbonat, organik bir bileşiktir.
+Kök birası klasik bir Amerikan alkolsüz içecek olarak düşünülmektedir."
+carboxylic acid,karboksilik asit,,
+cathode,katot,,
+cation,katyon,Positive ions are called cations.,Pozitif iyonlara katyonlar denir.
+centrifuge,santrifüj,,
+chromatography,kromatografi,,
+coefficient,katsayı,,
+colloid,kolloit,,
+condensation,"yoğunlaşma, yoğuşma",,
+conductivity,iletkenlik,,
+conjugate acid,konjuge asit,,
+conjugate base,konjuge baz,,
+corrosion,"korozyon, aşınma",,
+covalent bond,kovalent bağ,"What is a covalent bond?
+What's a covalent bond?","Ortak değerlikli bağ nedir?
+Kovalent bağ nedir?"
+crystallization,kristallenme,,
+diatomic,iki atomlu,,
+dilute,"seyreltik, seyreltmek","Can I use this solvent to dilute my sample?
+The milk was diluted with water.","Örneğimi sulandırmak için bu çözücüyü kullanabilir miyim?
+Süt, su ile karıştırılmış."
+dilution,seyreltme,,
+dipole,dipol,,
+dissociation,"ayrışma, iyonlarına ayrılma",,
+distillation,damıtma,"We use solar-powered distillation to desalinate our water.
+The components obtained by distillation of coal tar are as shown below.","Biz suyumuzun tuzunu almak için güneş enerjili damıtma kullanırız.
+Kömür katranının damıtılmasıyla elde edilen bileşenler aşağıda gösterildiği gibidir."
+ductile,tel hâline getirilebilen,,
+electrochemistry,elektrokimya,,
+electrode,elektrot,"The positive electrode is called the cathode.
+The negative electrode is usually made of carbon.","Pozitif elektrota katot adı verilir.
+Negatif elektrot genellikle karbondan yapılır."
+electrolysis,elektroliz,,
+electrolyte,elektrolit,,
+electronegativity,elektronegatiflik,,
+emulsion,emülsiyon,,
+endothermic,"endotermik, ısı alan",,
+enthalpy,entalpi,,
+entropy,entropi,"You can't beat entropy, Tom. It's a lost cause.",Entropiyi yenemezsin Tom. Beyhude bir çaba bu.
+ethane,etan,,
+ethylene,etilen,,
+evaporation,buharlaşma,"Evaporation from oceans, lakes, and rivers creates 90% of the water in air.","Okyanuslar, göller ve nehirlerden buharlaşma, havadaki suyun% 90'ını oluşturur."
+excess reactant,artan madde,,
+exothermic,"ekzotermik, ısı veren",,
+fluorine,flor,"Fluorine, chlorine, bromine, iodine and astatine are halogens.","Flor, klor, brom, iyot ve astatin; halojenlerdir."
+galvanic cell,galvanik hücre,,
+half-life,yarı ömür,,
+halogen,halojen,"Fluorine, chlorine, bromine, iodine and astatine are halogens.","Flor, klor, brom, iyot ve astatin; halojenlerdir."
+heterogeneous mixture,heterojen karışım,,
+homogeneous mixture,homojen karışım,,
+hydrate,hidrat,"This fruit will help you stay hydrated.
+Drinking plenty of water will help you stay hydrated.","Bu meyve sulu kalmana yardım edecek.
+Çok su içmek sizin sulu kalmanıza yardımcı olacaktır."
+hydrocarbon,hidrokarbon,Hexane is a hydrocarbon.,Heksan bir hidrokarbondur.
+hydrochloric acid,"hidroklorik asit, tuz ruhu",Benzoic acid is much weaker than hydrochloric acid.,"Benzoik asit, hidroklorik asitten daha zayıftır."
+hydrolysis,hidroliz,,
+hydrophilic,"hidrofilik, suyu seven",,
+hydrophobic,"hidrofobik, suyu sevmeyen",,
+hydroxide,hidroksit,,
+immiscible,karışmayan,,
+miscible,karışabilen,,
+inhibitor,inhibitör,Antibiotics are commonly enzymatic inhibitors.,Antibiyotikler genellikle enzimatik inhibitörlerdir.
+inorganic,inorganik,,
+inorganic chemistry,inorganik kimya,,
+insoluble,çözünmeyen,This is insoluble in water.,"Bu, suda çözünmez."
+insulator,yalıtkan,,
+intermolecular force,moleküller arası kuvvet,,
+ionic bond,iyonik bağ,"What is an ionic bond?
+What's an ionic bond?","İyon bağı nedir?
+İyonik bağ nedir?"
+ionic compound,iyonik bileşik,,
+ionization,iyonlaşma,,
+ionization energy,iyonlaşma enerjisi,,
+isomer,izomer,,
+isotope,izotop,The principal natural isotope of aluminium is aluminium-27.,Alüminyum'un başlıca doğal izotopu alüminyum-27'dir.
+ketone,keton,,
+lanthanide,lantanit,,
+lattice,kristal örgü,,
+ligand,ligant,,
+limiting reactant,sınırlayıcı bileşen,,
+litmus paper,turnusol kâğıdı,,
+malleable,"kolay şekil alan, dövülebilir",Aluminum is a malleable metal.,Alüminyum bir yumuşak metaldir.
+manganese,mangan,"Butternut squash is a good source of manganese, potassium, and vitamins A, C, and E.","Balkabağı, iyi bir manganez, potasyum ve A, C ve E vitaminleri kaynağıdır."
+metalloid,yarı metal,,
+methanol,metanol,,
+molar mass,mol kütlesi,,
+molarity,molarite,,
+molality,molalite,,
+monomer,monomer,,
+neutralization,nötralleşme,,
+nitric acid,nitrik asit,She needed 10.5 liters of nitric acid for the experiment.,10.5 litre nitrik aside deney için ihtiyacı vardı.
+nonmetal,ametal,"Hydrogen, carbon, nitrogen, phosphorus, oxygen, sulfur and selenium are nonmetals.","Hidrojen, karbon, azot, fosfor, oksijen, sülfür ve selenyum ametallerdir."
+nonpolar,apolar,,
+octet rule,oktet kuralı,,
+osmotic pressure,ozmotik basınç,,
+oxidation,"yükseltgenme, oksitlenme",,
+oxidation number,yükseltgenme basamağı,,
+oxidizing agent,yükseltgen,,
+phenol,fenol,"Do you know the chemical formula of phenol?
+Can you draw the chemical structure of phenol?","Fenolün kimyasal formülünü biliyor musun?
+Fenolün kimyasal yapısını çizebilir misin?"
+phosphate,fosfat,,
+pipette,pipet,,
+polyatomic ion,çok atomlu iyon,,
+polymerization,polimerleşme,,
+precipitate,"hızlandırmak, çökelti",,
+precipitation,çökelme,"There is a high chance of precipitation.
+Tomorrow we expect variable weather with a likely chance of precipitation.","Yüksek yağış olasılığı var.
+Yarın biz yağış ihtimali olan değişken bir hava bekliyoruz."
+reactant,tepkimeye giren madde,,
+reactivity,tepkime yatkınlığı,,
+reagent,"ayıraç, reaktif",,
+redox reaction,indirgenme-yükseltgenme tepkimesi,,
+reversible reaction,tersinir tepkime,,
+unsaturated,doymamış,Unsaturated fats are essential to a healthy diet.,Doymamış yağlar sağlıklı bir diyet için gerekli.
+supersaturated,aşırı doymuş,,
+solubility,çözünürlük,,
+soluble,"çözünür, çözünebilen",,
+solute,çözünen,,
+spectroscopy,spektroskopi,,
+stoichiometry,stokiyometri,,
+sublimation,süblimleşme,,
+sulfate,sülfat,The salts of sulfuric acid are called sulfates.,"Sülfürik asitin tuzları, sülfatlar olarak adlandırılır."
+sulfide,sülfür,,
+sulfuric acid,sülfürik asit,"Sulfuric acid is stronger than acetic acid.
+The salts of sulfuric acid are called sulfates.","Sülfürik asit, asetik asitten daha güçlüdür.
+Sülfürik asitin tuzları, sülfatlar olarak adlandırılır."
+synthesis,sentez,,
+thermochemistry,termokimya,,
+titration,titrasyon,Phenolphthalein is an indicator used in acid-base titrations.,Fenolftalein asit baz titrasyonlarında kullanılan bir göstergedir.
+tungsten,"tungsten, volfram",,
+valence,değerlik,,
+valence electron,değerlik elektronu,,
+viscosity,"viskozite, akmazlık",,
+ampere,amper,,
+amplitude,genlik,,
+angular momentum,açısal momentum,This is due to conservation of angular momentum.,Bu açısal momentin korumasından dolayıdır.
+angular velocity,açısal hız,,
+buoyancy,kaldırma kuvveti,,
+capacitor,kondansatör,How does one calculate the capacitance of a capacitor?,Biri bir kondansatörün kapasitesini nasıl hesaplar?
+centrifugal force,merkezkaç kuvveti,"Centrifugal force is a fictitious force.
+This is centrifugal force, which Newton viewed as absolute motion.","Santrifüj kuvveti hayali bir kuvvettir.
+Bu, Newton'un mutlak hareket olarak gördüğü merkezkaç kuvvetidir."
+centripetal force,merkezcil kuvvet,,
+concave,"iç bükey, çukur",,
+convex,"tümsek, dış bükey","If human life is convex, we can optimize it.
+Life is not convex.","İnsan yaşamı dışbükeyse, onu optimize edebiliriz.
+Hayat konveks değildir."
+convection,konveksiyon,,
+diffraction,kırınım,,
+diode,diyot,,
+elasticity,esneklik,,
+electromagnet,elektromıknatıs,,
+inductance,indüktans,,
+inertia,eylemsizlik,"Inertia is an important governing law.
+Never underestimate the power of inertia.","Atalet önemli bir yönetim yasasıdır.
+Asla ataletin gücünü hafife alma."
+joule,jul,A joule is a unit of energy.,Joule bir enerji birimidir.
+kinematics,kinematik,,
+longitudinal wave,boyuna dalga,,
+transverse wave,enine dalga,,
+nuclear fission,nükleer fisyon,,
+oscillation,salınım,,
+refraction,kırılma,,
+resistor,direnç,,
+scalar,skaler,,
+semiconductor,yarı iletken,,
+superconductor,süper iletken,,
+thermal conductivity,ısı iletkenliği,,
+thermodynamics,termodinamik,,
+transistor,transistör,"The invention of the transistor marked a new era.
+The invention of the transistor introduced a new era.","Transistörün icadı yeni bir döneme damgasını vurdu.
+Transistör'ün icadı yeni bir çağ başlattı."

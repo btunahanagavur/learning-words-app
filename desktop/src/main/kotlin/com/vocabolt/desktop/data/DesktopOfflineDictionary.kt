@@ -200,6 +200,6 @@ class DesktopOfflineDictionary(
 
     companion object {
         private const val RESOURCE_PATH = "/dict/snapword_dict.db.bin"
-        private const val DB_FILE_NAME = "snapword_dict_2026_12_v5.db"
+        private const val DB_FILE_NAME = "snapword_dict_2027_01_v6.db"
     }
 }

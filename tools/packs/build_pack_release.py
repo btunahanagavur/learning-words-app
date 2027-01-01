@@ -25,7 +25,7 @@ PACK_DEFS = [
         "description": "YDS için sık kullanılan kelime ve deyim listesi (çıkmış soru değildir).",
         "examKey": "yds",
         "disclaimer": OSYM_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "yokdil_saglik",
@@ -35,7 +35,7 @@ PACK_DEFS = [
         "description": "Sağlık bilimleri odaklı terim ve kelime listesi (çıkmış soru değildir).",
         "examKey": "yokdil_saglik",
         "disclaimer": OSYM_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "yokdil_fen",
@@ -45,7 +45,7 @@ PACK_DEFS = [
         "description": "Fen bilimleri odaklı terim ve kelime listesi (çıkmış soru değildir).",
         "examKey": "yokdil_fen",
         "disclaimer": OSYM_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "yokdil_sosyal",
@@ -55,7 +55,7 @@ PACK_DEFS = [
         "description": "Sosyal bilimler, tarih, hukuk ve ekonomi kelimeleri (çıkmış soru değildir).",
         "examKey": "yokdil_sosyal",
         "disclaimer": OSYM_DISCLAIMER,
-        "version": 2,
+        "version": 3,
     },
     {
         "id": "lgs_8_ingilizce",
@@ -65,7 +65,7 @@ PACK_DEFS = [
         "description": "8. sınıf 10 ünite temalarını kapsayan temel LGS çalışma listesi.",
         "examKey": "lgs",
         "disclaimer": EDU_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "ydt_yks_dil",
@@ -75,7 +75,7 @@ PACK_DEFS = [
         "description": "YKS-Dil (YDT) hazırlık için yüksek frekanslı akademik ve okuma kelimeleri.",
         "examKey": "ydt",
         "disclaimer": OSYM_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "uni_hazirlik_proficiency",
@@ -85,7 +85,7 @@ PACK_DEFS = [
         "description": "B1–B2 seviye üniversite İngilizce hazırlık ve muafiyet sınavı listesi.",
         "examKey": "proficiency",
         "disclaimer": EDU_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "toefl_ibt_academic",
@@ -95,7 +95,7 @@ PACK_DEFS = [
         "description": "Üniversite okuma/dinleme bölümlerinde öne çıkan akademik kelimeler.",
         "examKey": "toefl",
         "disclaimer": EDU_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "ielts_academic",
@@ -105,7 +105,7 @@ PACK_DEFS = [
         "description": "Writing/Reading grafik, çevre, eğitim ve ekonomi odaklı yüksek skor kelimeleri.",
         "examKey": "ielts",
         "disclaimer": EDU_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "akademik_lisansustu",
@@ -115,7 +115,7 @@ PACK_DEFS = [
         "description": "YDS, YÖKDİL ve ALES/lisansüstü okuma metinleri için ortak akademik çekirdek.",
         "examKey": "akademik",
         "disclaimer": OSYM_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "gunluk_ingilizce_a2_b1",
@@ -125,7 +125,7 @@ PACK_DEFS = [
         "description": "Günlük konuşma, seyahat ve sosyal yaşam için en sık kullanılan kelimeler.",
         "examKey": "gunluk",
         "disclaimer": EDU_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
     {
         "id": "is_teknoloji_ingilizcesi",
@@ -135,7 +135,7 @@ PACK_DEFS = [
         "description": "Yazılım, girişim, finans ve kurumsal toplantılarda sık geçen terimler.",
         "examKey": "is_teknoloji",
         "disclaimer": EDU_DISCLAIMER,
-        "version": 1,
+        "version": 2,
     },
 ]
 
