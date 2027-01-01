@@ -10,6 +10,11 @@
   let currentWord = "";
   let currentContext = "";
   let lastRect = null;
+  let pointerDown = false;
+  let lastPointer = null;
+  let fabScrollX = 0;
+  let fabScrollY = 0;
+  let selTimer = null;
 
   const CSS = `
 :host { all: initial; }
@@ -31,6 +36,7 @@ button { font-family: inherit; }
   line-height: 1;
   cursor: pointer;
   user-select: none;
+  pointer-events: auto;
   padding: 0;
   transition: transform 0.12s ease, background 0.12s ease;
 }
@@ -62,6 +68,7 @@ button { font-family: inherit; }
   font-size: 13px;
   line-height: 1.45;
   box-sizing: border-box;
+  pointer-events: auto;
 }
 
 .bf-header {
@@ -207,16 +214,24 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }`;
 
   function mount() {
-    if (hostEl?.isConnected) return root;
+    const target = document.fullscreenElement || document.documentElement;
     if (!hostEl) {
       hostEl = document.createElement("div");
-      hostEl.style.cssText = "all:initial!important;position:fixed!important;top:0!important;left:0!important;z-index:2147483647!important";
+      hostEl.style.cssText = "all:initial!important;position:fixed!important;top:0!important;left:0!important;width:0!important;height:0!important;pointer-events:none!important;z-index:2147483647!important";
       root = hostEl.attachShadow({ mode: "closed" });
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(CSS);
-      root.adoptedStyleSheets = [sheet];
+      try {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(CSS);
+        root.adoptedStyleSheets = [sheet];
+      } catch (_e) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = CSS;
+        root.appendChild(styleEl);
+      }
     }
-    document.documentElement.appendChild(hostEl);
+    if (!hostEl.isConnected || hostEl.parentNode !== target) {
+      target.appendChild(hostEl);
+    }
     return root;
   }
 
@@ -355,6 +370,8 @@ button { font-family: inherit; }
     currentWord = word;
     currentContext = context;
     lastRect = rect;
+    fabScrollX = window.scrollX;
+    fabScrollY = window.scrollY;
 
     const btn = document.createElement("button");
     btn.className = "fab";
@@ -759,49 +776,160 @@ button { font-family: inherit; }
     runWordSearch(box, word, context, {}, place);
   }
 
-  function handleSelectionEvent(e) {
-    if (!isActive()) return;
-    if (isOwnEvent(e)) return;
-    setTimeout(() => {
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed) {
-        removeFab();
-        return;
+  function getActiveSelection(event) {
+    try {
+      const winSel = window.getSelection();
+      if (winSel && !winSel.isCollapsed) return winSel;
+    } catch (_e) {
+      // ignore
+    }
+    const candidates = [];
+    if (event && typeof event.composedPath === "function") {
+      for (const node of event.composedPath()) {
+        if (node && node.shadowRoot && typeof node.shadowRoot.getSelection === "function") {
+          candidates.push(node.shadowRoot);
+        } else if (node && typeof node.getSelection === "function" && node !== window && node !== document) {
+          candidates.push(node);
+        }
       }
-      if (isEditableTarget(sel.anchorNode)) {
-        removeFab();
-        return;
+    }
+    let active = document.activeElement;
+    while (active && active.shadowRoot) {
+      if (typeof active.shadowRoot.getSelection === "function") {
+        candidates.push(active.shadowRoot);
       }
-      const word = cleanSelectionText(sel.toString());
-      if (!word) {
-        removeFab();
-        return;
+      active = active.shadowRoot.activeElement;
+    }
+    for (const sr of candidates) {
+      try {
+        const s = sr.getSelection();
+        if (s && !s.isCollapsed) return s;
+      } catch (_e) {
+        // ignore
       }
-      const range = sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
-      const rect = range ? range.getBoundingClientRect() : null;
-      if (!rect || (rect.width === 0 && rect.height === 0)) return;
-      showFab(rect, word, extractContext(sel));
-    }, 0);
+    }
+    return null;
   }
 
-  document.addEventListener("mouseup", (e) => {
-    if (!e.isTrusted || e.button !== 0) return;
-    handleSelectionEvent(e);
+  function isUsableRect(r) {
+    return Boolean(r && Number.isFinite(r.left) && Number.isFinite(r.top) && (r.width > 0 || r.height > 0));
+  }
+
+  function getSelectionRect(sel, fallbackPt) {
+    const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+    if (range) {
+      try {
+        const rects = Array.from(range.getClientRects ? range.getClientRects() : []).filter(isUsableRect);
+        if (rects.length > 0) {
+          let left = rects[0].left;
+          let top = rects[0].top;
+          let right = rects[0].right;
+          let bottom = rects[0].bottom;
+          for (let i = 1; i < rects.length; i++) {
+            left = Math.min(left, rects[i].left);
+            top = Math.min(top, rects[i].top);
+            right = Math.max(right, rects[i].right);
+            bottom = Math.max(bottom, rects[i].bottom);
+          }
+          return { left, top, right, bottom, width: right - left, height: bottom - top };
+        }
+      } catch (_e) {
+        // ignore
+      }
+      try {
+        const br = range.getBoundingClientRect();
+        if (isUsableRect(br)) return br;
+      } catch (_e) {
+        // ignore
+      }
+    }
+    if (fallbackPt && Number.isFinite(fallbackPt.x) && Number.isFinite(fallbackPt.y)) {
+      const x = fallbackPt.x;
+      const y = fallbackPt.y;
+      return { left: x - 16, right: x + 16, top: y - 18, bottom: y + 4, width: 32, height: 22 };
+    }
+    return null;
+  }
+
+  function evaluateSelection(event, fromSelectionChange) {
+    if (!isActive()) return;
+    if (fromSelectionChange && (pointerDown || popupEl)) return;
+    if (event && isOwnEvent(event)) return;
+    const sel = getActiveSelection(event);
+    if (!sel || sel.isCollapsed) {
+      removeFab();
+      return;
+    }
+    if (isEditableTarget(sel.anchorNode)) {
+      removeFab();
+      return;
+    }
+    const word = cleanSelectionText(sel.toString());
+    if (!word) {
+      removeFab();
+      return;
+    }
+    if (fromSelectionChange && fabEl?.isConnected && word === currentWord) {
+      return;
+    }
+    const fallbackPt = (event && Number.isFinite(event.clientX) && Number.isFinite(event.clientY) && (event.clientX !== 0 || event.clientY !== 0))
+      ? { x: event.clientX, y: event.clientY }
+      : lastPointer;
+    const rect = getSelectionRect(sel, fallbackPt);
+    if (!rect) return;
+    showFab(rect, word, extractContext(sel));
+  }
+
+  window.addEventListener("mousedown", (e) => {
+    if (e.button === 0) pointerDown = true;
+    if (!isOwnEvent(e)) removePopup();
   }, true);
-  document.addEventListener("dblclick", (e) => {
-    if (!e.isTrusted) return;
-    handleSelectionEvent(e);
+  window.addEventListener("mouseup", (e) => {
+    if (e.button === 0) pointerDown = false;
+    if (Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+      lastPointer = { x: e.clientX, y: e.clientY };
+    }
+    if (!e.isTrusted || e.button !== 0 || isOwnEvent(e)) return;
+    setTimeout(() => evaluateSelection(e, false), 10);
   }, true);
+  window.addEventListener("pointerup", (e) => {
+    pointerDown = false;
+    if (Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+      lastPointer = { x: e.clientX, y: e.clientY };
+    }
+    if (!e.isTrusted || e.pointerType === "mouse" || isOwnEvent(e)) return;
+    setTimeout(() => evaluateSelection(e, false), 10);
+  }, true);
+  window.addEventListener("blur", () => {
+    pointerDown = false;
+  });
+  window.addEventListener("dblclick", (e) => {
+    if (!e.isTrusted || isOwnEvent(e)) return;
+    lastPointer = { x: e.clientX, y: e.clientY };
+    setTimeout(() => evaluateSelection(e, false), 10);
+  }, true);
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(selTimer);
+    if (!isActive() || popupEl) return;
+    const sel = getActiveSelection(null);
+    if (!sel || sel.isCollapsed) {
+      removeFab();
+      return;
+    }
+    if (pointerDown) return;
+    selTimer = setTimeout(() => evaluateSelection(null, true), 120);
+  });
   document.addEventListener("keyup", (e) => {
     if (e.key === "Escape") {
       removeAll();
       return;
     }
-    if (e.shiftKey) handleSelectionEvent(e);
+    if (e.shiftKey) setTimeout(() => evaluateSelection(e, false), 10);
   }, true);
-  document.addEventListener("mousedown", (e) => {
-    if (isOwnEvent(e)) return;
-    removePopup();
-  }, true);
-  window.addEventListener("scroll", removeFab, { passive: true });
+  window.addEventListener("scroll", () => {
+    if (!fabEl) return;
+    if (Math.abs(window.scrollY - fabScrollY) > 6 || Math.abs(window.scrollX - fabScrollX) > 6) {
+      removeFab();
+    }
+  }, { passive: true });
 })();
