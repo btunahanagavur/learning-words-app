@@ -1,5 +1,6 @@
 package com.vocabolt.desktop
 
+import com.vocabolt.desktop.platform.ForegroundWindowInfo
 import com.vocabolt.desktop.platform.SelectionGesture
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -48,5 +49,22 @@ class SelectionGestureTest {
         val g = SelectionGesture()
         assertFalse(g.click(100, 50, 0))
         assertTrue(g.click(108, 50, 220))
+    }
+
+    @Test fun suppressesBoltOnChromiumWebPagesOnly() {
+        assertTrue(
+            ForegroundWindowInfo.shouldSuppressSelectionBolt(
+                processName = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+                windowTitle = "Wikipedia - Google Chrome"
+            )
+        )
+        assertTrue(ForegroundWindowInfo.shouldSuppressSelectionBolt("msedge.exe", "GitHub - Microsoft Edge"))
+        assertTrue(ForegroundWindowInfo.shouldSuppressSelectionBolt("brave.exe", "News - Brave"))
+        assertFalse(ForegroundWindowInfo.shouldSuppressSelectionBolt("chrome.exe", "lecture_notes.pdf - Google Chrome"))
+        assertFalse(ForegroundWindowInfo.shouldSuppressSelectionBolt("WINWORD.EXE", "notes.docx - Word"))
+        assertFalse(ForegroundWindowInfo.shouldSuppressSelectionBolt("Code.exe", "App.kt - Visual Studio Code"))
+        assertFalse(ForegroundWindowInfo.shouldSuppressSelectionBolt("firefox.exe", "Mozilla Firefox"))
+        assertFalse(ForegroundWindowInfo.shouldSuppressSelectionBolt("Acrobat.exe", "book.pdf - Adobe Acrobat"))
+        assertFalse(ForegroundWindowInfo.shouldSuppressSelectionBolt(null, "Anything"))
     }
 }

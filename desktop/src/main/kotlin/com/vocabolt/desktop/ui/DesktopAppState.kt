@@ -156,6 +156,11 @@ class DesktopAppState(
 
     private val selectionWatcher = com.vocabolt.desktop.platform.SelectionBoltWatcher(
         onSelected = { _, _ ->
+            if (prefs.settings.value.browserBridgeEnabled &&
+                com.vocabolt.desktop.platform.ForegroundWindowInfo.isForegroundSuppressedBrowser()
+            ) {
+                return@SelectionBoltWatcher
+            }
             // Yer AWT biriminde alınır, ekran ölçeklemesinde kaymaz. Kendi pencerelerimizde gösterilmez.
             val (x, y) = PopupPositioner.currentOrigin(widthDp = 36, heightDp = 36)
             scope.launch(Dispatchers.Swing) {

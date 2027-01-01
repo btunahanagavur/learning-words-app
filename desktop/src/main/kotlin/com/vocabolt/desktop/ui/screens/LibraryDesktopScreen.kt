@@ -22,8 +22,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -59,11 +62,13 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,6 +77,7 @@ import androidx.compose.ui.unit.sp
 import com.snapword.app.data.local.TrLink
 import com.snapword.app.data.repository.LookupEvent
 import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.DragSelection
 import com.snapword.app.domain.FilterMode
 import com.snapword.app.domain.SortMode
 import com.snapword.app.domain.Srs
@@ -95,7 +101,9 @@ import com.vocabolt.desktop.ui.theme.VocaTheme
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.toList
+import kotlin.math.abs
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -159,6 +167,43 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
     val words by wordsFlow.collectAsState(initial = emptyList())
     val selectedWord = words.firstOrNull { it.id == appState.selectedLibraryWordId } ?: words.firstOrNull()
     val now = remember(words, statusCounts) { System.currentTimeMillis() }
+    val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val currentWords by rememberUpdatedState(words)
+    val currentSelectedIds by rememberUpdatedState(selectedIds)
+    val currentLastClickedId by rememberUpdatedState(lastClickedId)
+    val checkboxHitWidthPx = with(density) { 42.dp.toPx() }
+    val edgePx = with(density) { 44.dp.toPx() }
+    val maxStepPx = with(density) { 18.dp.toPx() }
+    var activeDrag by remember { mutableStateOf<CheckboxDragState?>(null) }
+
+    LaunchedEffect(activeDrag != null) {
+        if (activeDrag == null) return@LaunchedEffect
+        while (true) {
+            val drag = activeDrag ?: break
+            val delta = DragSelection.autoScrollDeltaPx(
+                pointerY = drag.pointerY,
+                viewportHeight = drag.viewportHeight,
+                edgePx = edgePx,
+                maxStepPx = maxStepPx
+            )
+            if (delta != 0f) {
+                listState.scrollBy(delta)
+                val list = currentWords
+                val hoveredIdx = listState.wordIndexAtY(drag.pointerY, list.size)
+                if (hoveredIdx != null) {
+                    selectedIds = DragSelection.applyRange(
+                        orderedIds = list.map { it.id },
+                        baseSelection = drag.baseIds,
+                        anchorIndex = drag.anchorIndex,
+                        currentIndex = hoveredIdx,
+                        targetSelected = drag.targetSelected
+                    )
+                }
+            }
+            delay(16L)
+        }
+    }
 
     LaunchedEffect(allWordIds, statusCounts.total) {
         if (allWordIds.isEmpty() && statusCounts.total > 0) return@LaunchedEffect
@@ -448,51 +493,129 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
                         )
                     }
                 } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f).fillMaxWidth()
-                    ) {
-                        itemsIndexed(words, key = { _, w -> w.id }) { idx, entry ->
-                            val isChecked = entry.id in selectedIds
-                            val isActive = selectedWord?.id == entry.id && editorMode == null
-                            LibraryWordRow(
-                                entry = entry,
-                                status = entry.status(now),
-                                checked = isChecked,
-                                active = isActive,
-                                onToggleCheck = {
-                                    selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
-                                    lastClickedId = entry.id
-                                },
-                                onRowClick = { ctrl, shift ->
-                                    when {
-                                        shift && lastClickedId != null -> {
-                                            val anchorIdx = words.indexOfFirst { it.id == lastClickedId }
-                                            if (anchorIdx >= 0) {
-                                                val start = minOf(anchorIdx, idx)
-                                                val end = maxOf(anchorIdx, idx)
-                                                val rangeIds = words.subList(start, end + 1).map { it.id }.toSet()
-                                                selectedIds = selectedIds + rangeIds
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val pressEvent = awaitPointerEvent(PointerEventPass.Initial)
+                                        if (pressEvent.type != PointerEventType.Press) continue
+                                        if (!pressEvent.buttons.isPrimaryPressed) continue
+                                        val down = pressEvent.changes.firstOrNull { it.pressed && !it.isConsumed } ?: continue
+                                        if (down.position.x > checkboxHitWidthPx) continue
+                                        val startList = currentWords
+                                        val anchorIdx = listState.wordIndexAtY(down.position.y, startList.size) ?: continue
+                                        down.consume()
+                                        if (pressEvent.keyboardModifiers.isShiftPressed && currentLastClickedId != null) {
+                                            val prevIdx = startList.indexOfFirst { it.id == currentLastClickedId }
+                                            if (prevIdx >= 0) {
+                                                val start = minOf(prevIdx, anchorIdx)
+                                                val end = maxOf(prevIdx, anchorIdx)
+                                                selectedIds = currentSelectedIds + startList.subList(start, end + 1).map { it.id }.toSet()
                                             } else {
-                                                selectedIds = selectedIds + entry.id
-                                                lastClickedId = entry.id
+                                                val anchorId = startList[anchorIdx].id
+                                                selectedIds = if (anchorId in currentSelectedIds) currentSelectedIds - anchorId else currentSelectedIds + anchorId
+                                                lastClickedId = anchorId
                                             }
+                                            continue
                                         }
-                                        ctrl -> {
-                                            selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
-                                            lastClickedId = entry.id
-                                        }
-                                        else -> {
-                                            editorMode = null
-                                            appState.selectedLibraryWordId = entry.id
-                                            lastClickedId = entry.id
+                                        val baseIds = currentSelectedIds
+                                        val anchorId = startList[anchorIdx].id
+                                        val targetSelect = anchorId !in baseIds
+                                        selectedIds = DragSelection.applyRange(
+                                            orderedIds = startList.map { it.id },
+                                            baseSelection = baseIds,
+                                            anchorIndex = anchorIdx,
+                                            currentIndex = anchorIdx,
+                                            targetSelected = targetSelect
+                                        )
+                                        lastClickedId = anchorId
+                                        activeDrag = CheckboxDragState(
+                                            baseIds = baseIds,
+                                            anchorIndex = anchorIdx,
+                                            targetSelected = targetSelect,
+                                            pointerY = down.position.y,
+                                            viewportHeight = size.height.toFloat()
+                                        )
+                                        val pointerId = down.id
+                                        try {
+                                            while (true) {
+                                                val moveEvent = awaitPointerEvent(PointerEventPass.Initial)
+                                                val change = moveEvent.changes.firstOrNull { it.id == pointerId } ?: break
+                                                change.consume()
+                                                if (!change.pressed) break
+                                                activeDrag = activeDrag?.copy(
+                                                    pointerY = change.position.y,
+                                                    viewportHeight = size.height.toFloat()
+                                                )
+                                                val curList = currentWords
+                                                val hoveredIdx = listState.wordIndexAtY(change.position.y, curList.size)
+                                                if (hoveredIdx != null) {
+                                                    selectedIds = DragSelection.applyRange(
+                                                        orderedIds = curList.map { it.id },
+                                                        baseSelection = baseIds,
+                                                        anchorIndex = anchorIdx,
+                                                        currentIndex = hoveredIdx,
+                                                        targetSelected = targetSelect
+                                                    )
+                                                }
+                                            }
+                                        } finally {
+                                            activeDrag = null
                                         }
                                     }
                                 }
-                            )
-                            HorizontalDivider(color = c.line.copy(alpha = 0.55f), thickness = 1.dp)
-                        }
-                        if (selectedIds.isNotEmpty()) {
-                            item { Spacer(Modifier.height(76.dp)) }
+                            }
+                    ) {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            itemsIndexed(words, key = { _, w -> w.id }) { idx, entry ->
+                                val isChecked = entry.id in selectedIds
+                                val isActive = selectedWord?.id == entry.id && editorMode == null
+                                LibraryWordRow(
+                                    entry = entry,
+                                    status = entry.status(now),
+                                    checked = isChecked,
+                                    active = isActive,
+                                    onToggleCheck = {
+                                        selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
+                                        lastClickedId = entry.id
+                                    },
+                                    onRowClick = { ctrl, shift ->
+                                        when {
+                                            shift && lastClickedId != null -> {
+                                                val anchorIdx = words.indexOfFirst { it.id == lastClickedId }
+                                                if (anchorIdx >= 0) {
+                                                    val start = minOf(anchorIdx, idx)
+                                                    val end = maxOf(anchorIdx, idx)
+                                                    val rangeIds = words.subList(start, end + 1).map { it.id }.toSet()
+                                                    selectedIds = selectedIds + rangeIds
+                                                } else {
+                                                    selectedIds = selectedIds + entry.id
+                                                    lastClickedId = entry.id
+                                                }
+                                            }
+                                            ctrl -> {
+                                                selectedIds = if (isChecked) selectedIds - entry.id else selectedIds + entry.id
+                                                lastClickedId = entry.id
+                                            }
+                                            else -> {
+                                                editorMode = null
+                                                appState.selectedLibraryWordId = entry.id
+                                                lastClickedId = entry.id
+                                            }
+                                        }
+                                    }
+                                )
+                                HorizontalDivider(color = c.line.copy(alpha = 0.55f), thickness = 1.dp)
+                            }
+                            if (selectedIds.isNotEmpty()) {
+                                item { Spacer(Modifier.height(76.dp)) }
+                            }
                         }
                     }
                 }
@@ -718,6 +841,25 @@ fun LibraryDesktopScreen(appState: DesktopAppState) {
             )
         }
     }
+}
+
+private data class CheckboxDragState(
+    val baseIds: Set<Long>,
+    val anchorIndex: Int,
+    val targetSelected: Boolean,
+    val pointerY: Float,
+    val viewportHeight: Float
+)
+
+private fun LazyListState.wordIndexAtY(y: Float, wordCount: Int): Int? {
+    if (wordCount <= 0) return null
+    val items = layoutInfo.visibleItemsInfo.filter { it.index in 0 until wordCount }
+    if (items.isEmpty()) return null
+    val relY = y - layoutInfo.viewportStartOffset
+    return items.firstOrNull { relY >= it.offset && relY <= it.offset + it.size }?.index
+        ?: if (relY < items.first().offset) items.first().index
+        else if (relY > items.last().offset + items.last().size) items.last().index
+        else items.minByOrNull { abs((it.offset + it.size / 2f) - relY) }?.index
 }
 
 private fun formatTrPossessiveCount(n: Int): String {

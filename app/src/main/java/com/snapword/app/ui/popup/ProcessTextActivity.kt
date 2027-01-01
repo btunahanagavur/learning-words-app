@@ -39,6 +39,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -262,8 +265,21 @@ private fun PopupSheetContent(
     var writingCustomMeaning by remember(uiState.requestSeq, uiState.event) { mutableStateOf(false) }
     var customMeaningInput by remember(uiState.requestSeq, uiState.event) { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
+    var wordsExpanded by remember(uiState.requestSeq) { mutableStateOf(true) }
+    val scrollState = rememberScrollState()
+    val chipRowState = rememberLazyListState()
 
     LaunchedEffect(Unit) { visible = true }
+    LaunchedEffect(uiState.requestSeq, uiState.activeQuery, uiState.sentenceMode) {
+        if (uiState.activeQuery.isNotBlank() || uiState.sentenceMode) {
+            wordsExpanded = false
+            scrollState.scrollTo(0)
+            val idx = uiState.pickableWords.indexOfFirst { it.equals(uiState.activeQuery, ignoreCase = true) }
+            if (idx >= 0) {
+                runCatching { chipRowState.animateScrollToItem(idx + 1) }
+            }
+        }
+    }
 
     val readyEvent = uiState.event as? LookupEvent.Ready
     val showStickyWordFooter = readyEvent != null && !readyEvent.recallGate
@@ -308,7 +324,7 @@ private fun PopupSheetContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(scrollState)
                             .padding(horizontal = 20.dp, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
@@ -323,35 +339,92 @@ private fun PopupSheetContent(
 
                         // Multi-word picker strip for copied WhatsApp / Instagram messages
                         if (uiState.pickableWords.isNotEmpty()) {
+                            val hasResultView = uiState.event != null || uiState.sentenceMode
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text(
-                                    text = "Mesajdan kelime seç",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    modifier = Modifier.weight(1f)
-                                )
+                                if (hasResultView) {
+                                    TextButton(
+                                        onClick = { wordsExpanded = !wordsExpanded },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = if (wordsExpanded) "Kelimeleri gizle (${uiState.pickableWords.size}) ▴" else "Kelimeler (${uiState.pickableWords.size}) ▾",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = colors.accentText,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                } else {
+                                    Text(
+                                        text = "Mesajdan kelime seç",
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
                                 IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
                                     Icon(VbIcons.Close, contentDescription = "Kapat")
                                 }
                             }
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                uiState.pickableWords.forEach { token ->
+                            if (wordsExpanded) {
+                                val gridModifier = if (hasResultView) {
+                                    Modifier.fillMaxWidth().heightIn(max = 180.dp).verticalScroll(rememberScrollState())
+                                } else {
+                                    Modifier.fillMaxWidth()
+                                }
+                                FlowRow(
+                                    modifier = gridModifier,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    uiState.pickableWords.forEach { token ->
+                                        VbChoicePill(
+                                            text = token,
+                                            selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
+                                            onClick = {
+                                                wordsExpanded = false
+                                                onSelectWord(token)
+                                            }
+                                        )
+                                    }
                                     VbChoicePill(
-                                        text = token,
-                                        selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
-                                        onClick = { onSelectWord(token) }
+                                        text = "Tümünü çevir",
+                                        selected = uiState.sentenceMode,
+                                        onClick = {
+                                            wordsExpanded = false
+                                            onTranslateSentence()
+                                        }
                                     )
                                 }
-                                VbChoicePill(
-                                    text = "Tümünü çevir",
-                                    selected = uiState.sentenceMode,
-                                    onClick = onTranslateSentence
-                                )
+                            } else {
+                                LazyRow(
+                                    state = chipRowState,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    item {
+                                        VbChoicePill(
+                                            text = "Tümünü çevir",
+                                            selected = uiState.sentenceMode,
+                                            onClick = {
+                                                wordsExpanded = false
+                                                onTranslateSentence()
+                                            }
+                                        )
+                                    }
+                                    items(uiState.pickableWords) { token ->
+                                        VbChoicePill(
+                                            text = token,
+                                            selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
+                                            onClick = {
+                                                wordsExpanded = false
+                                                onSelectWord(token)
+                                            }
+                                        )
+                                    }
+                                }
                             }
                         }
 

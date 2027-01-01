@@ -187,6 +187,23 @@ button { font-family: inherit; }
 
 .bf-online-btn { margin-top: 10px; background: #27272a; color: #f4f4f5; border: 1px solid #3f3f46; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .bf-online-btn:hover { border-color: #ffc531; }
+.card.bf-multi { width: 340px; max-height: min(440px, calc(100vh - 24px)); overflow-y: auto; }
+.bf-multi-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.bf-multi-actions { display: flex; align-items: center; gap: 4px; }
+.bf-toggle-words { background: transparent; border: none; color: #d4d4d8; font-size: 12px; font-weight: 600; padding: 4px 2px; cursor: pointer; text-align: left; }
+.bf-toggle-words:hover { color: #ffc531; }
+.bf-sentence-btn { background: transparent; border: none; color: #ffc531; font-size: 12px; font-weight: 600; padding: 4px 6px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.bf-sentence-btn:hover { background: #27272a; }
+.bf-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 185px; overflow-y: auto; padding-bottom: 2px; }
+.bf-chips-strip { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; }
+.bf-chips-strip::-webkit-scrollbar { height: 4px; }
+.bf-chips-strip::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 99px; }
+.bf-chip { flex: 0 0 auto; background: #1e1e22; color: #f4f4f5; border: 1px solid #333338; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.bf-chip:hover { border-color: #ffc531; }
+.bf-chip.bf-chip-active { background: #ffc531; color: #141414; border-color: #ffc531; font-weight: 700; }
+.bf-divider { height: 1px; background: #2e2e32; margin: 10px 0; }
+.bf-sentence-box { font-size: 13.5px; line-height: 1.5; color: #f4f4f5; }
+.bf-sentence-label { font-size: 11px; color: #a1a1aa; margin-bottom: 4px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }`;
 
   function mount() {
@@ -253,12 +270,48 @@ button { font-family: inherit; }
       .replace(/\s+/g, " ")
       .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
       .trim();
-    if (text.length < 2 || text.length > 120) return "";
-    const words = text.split(" ");
-    if (words.length > 8) return "";
+    if (text.length < 2 || text.length > 600) return "";
     if (!/\p{L}/u.test(text)) return "";
-    if (/https?:\/\//i.test(text)) return "";
+    if (/^(?:https?:\/\/|www\.)\S+$/i.test(text)) return "";
     return text;
+  }
+
+  function extractPickableWords(raw, maxCount = 28) {
+    if (!raw) return [];
+    const cleaned = String(raw)
+      .replace(/(?:https?:\/\/|www\.)\S+/gi, " ")
+      .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, " ");
+    const seen = new Set();
+    const out = [];
+    const matches = cleaned.match(/[\p{L}]+(?:'[A-Za-z]+)?/gu) || [];
+    for (const rawTok of matches) {
+      const tok = rawTok.replace(/^'+|'+$/g, "");
+      if (tok.length < 2) continue;
+      const key = tok.toLocaleLowerCase("tr-TR");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(tok);
+      if (out.length >= maxCount) break;
+    }
+    return out;
+  }
+
+  function sentenceForToken(raw, token, maxLen = 180) {
+    if (!raw || !token) return "";
+    const cleaned = String(raw)
+      .replace(/(?:https?:\/\/|www\.)\S+/gi, "[…]")
+      .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, "[…]")
+      .replace(/\+?\d[\d\s-]{4,}\d/g, "[…]");
+    const sentences = cleaned.split(/(?<=[.!?…])\s+|\r?\n+/).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const esc = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(^|[^\\p{L}])${esc}($|[^\\p{L}])`, "iu");
+    const matched = sentences.find((s) => re.test(s)) || "";
+    if (!matched) return "";
+    if (matched.length <= maxLen) return matched;
+    const idx = matched.toLowerCase().indexOf(token.toLowerCase());
+    const start = Math.max(0, Math.min(matched.length - maxLen, idx - Math.floor(maxLen / 2)));
+    const end = Math.min(matched.length, start + maxLen);
+    return `${start > 0 ? "…" : ""}${matched.slice(start, end).trim()}${end < matched.length ? "…" : ""}`;
   }
 
   function removeFab() {
@@ -370,11 +423,14 @@ button { font-family: inherit; }
     speakBtn.type = "button";
     speakBtn.title = "Seslendir";
     speakBtn.addEventListener("click", () => speakEnglish(payload.word));
-    const closeBtn = createEl("button", "bf-icon-btn", "✕");
-    closeBtn.type = "button";
-    closeBtn.title = "Kapat";
-    closeBtn.addEventListener("click", removePopup);
-    actionsTop.append(speakBtn, closeBtn);
+    actionsTop.appendChild(speakBtn);
+    if (!payload.hideClose) {
+      const closeBtn = createEl("button", "bf-icon-btn", "✕");
+      closeBtn.type = "button";
+      closeBtn.title = "Kapat";
+      closeBtn.addEventListener("click", removePopup);
+      actionsTop.appendChild(closeBtn);
+    }
     header.append(titleWrap, actionsTop);
     container.appendChild(header);
 
@@ -410,6 +466,15 @@ button { font-family: inherit; }
     }
     if (payload.note) {
       container.appendChild(createEl("div", "bf-note", payload.note));
+    }
+
+    if (payload.onPickWords) {
+      const pickBtn = createEl("button", "bf-online-btn", "Kelimeleri seç");
+      pickBtn.type = "button";
+      pickBtn.addEventListener("click", (e) => {
+        if (e.isTrusted) payload.onPickWords();
+      });
+      container.appendChild(pickBtn);
     }
 
     if (payload.onOnline) {
@@ -458,8 +523,218 @@ button { font-family: inherit; }
     }
   }
 
+  function runWordSearch(container, word, context, options, onRendered) {
+    let requestSeq = (container._bfReqSeq || 0) + 1;
+    container._bfReqSeq = requestSeq;
+    const hideClose = Boolean(options?.hideClose);
+    const onPickWords = options?.onPickWords || null;
+    const search = (online) => {
+      renderPopupContent(container, { word, loading: true, hideClose });
+      ask({ type: "lookup", word, online }, (res) => {
+        if (!popupEl || container._bfReqSeq !== requestSeq) return;
+        if (res?.ok && res.data?.found) {
+          const d = res.data;
+          renderPopupContent(container, {
+            word: d.word || word,
+            meta: [d.phonetic, d.partOfSpeech, d.level, d.onlineFallback ? "Çevrimiçi" : ""].filter(Boolean).join(" · "),
+            meaning: d.turkish || "",
+            exampleEn: d.exampleEn || "",
+            exampleTr: d.exampleTr || "",
+            trLink: d.trLink || null,
+            fromForm: d.fromForm || "",
+            context,
+            canSave: true,
+            hideClose,
+            onPickWords
+          });
+        } else if (res?.error === "sensitive") {
+          renderPopupContent(container, { word, note: "Hassas bilgi algılandı. Hiçbir yere gönderilmedi.", canSave: false, hideClose });
+        } else if (res?.ok) {
+          const tried = Boolean(res.data?.onlineAttempted);
+          renderPopupContent(container, {
+            word,
+            note: tried
+              ? "Çevrimiçi kaynaklarda da bulunamadı. İnternet bağlantını kontrol et veya kelimeyi yine de kaydet."
+              : "Dahili sözlükte yok. İstersen internette ara; seçtiğin metin çeviri sitelerine gönderilir.",
+            onOnline: tried ? null : () => search(true),
+            context,
+            canSave: tried,
+            hideClose
+          });
+        } else {
+          renderPopupContent(container, { word, note: "Eklenti yenilendi. Sayfayı yeniden yükleyip tekrar dene.", canSave: false, hideClose });
+        }
+        if (onRendered) onRendered();
+      });
+    };
+    search(false);
+  }
+
+  function openMultiWordPopup(rawText, tokens, rect) {
+    removePopup();
+    const box = document.createElement("div");
+    box.className = "card bf-multi";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Boltfolio");
+    const baseLeft = rect ? rect.left : window.innerWidth / 2 - 170;
+    const baseTop = rect ? rect.bottom + 8 : 80;
+    const pos = clampPosition(baseLeft, baseTop, 340, 240);
+    box.style.left = `${pos.left}px`;
+    box.style.top = `${pos.top}px`;
+
+    box.addEventListener("mousedown", (e) => e.stopPropagation());
+    box.addEventListener("click", (e) => e.stopPropagation());
+
+    const bar = createEl("div", "bf-multi-bar");
+    const toggleBtn = createEl("button", "bf-toggle-words", "");
+    toggleBtn.type = "button";
+    const actions = createEl("div", "bf-multi-actions");
+    const sentenceBtn = createEl("button", "bf-sentence-btn", "Cümleyi çevir");
+    sentenceBtn.type = "button";
+    const closeBtn = createEl("button", "bf-icon-btn", "✕");
+    closeBtn.type = "button";
+    closeBtn.title = "Kapat";
+    closeBtn.addEventListener("click", removePopup);
+    actions.append(sentenceBtn, closeBtn);
+    bar.append(toggleBtn, actions);
+
+    const chipsWrap = createEl("div", "bf-chips");
+    const divider = createEl("div", "bf-divider");
+    divider.style.display = "none";
+    const resultArea = createEl("div");
+    box.append(bar, chipsWrap, divider, resultArea);
+
+    mount().appendChild(box);
+    popupEl = box;
+
+    let wordsExpanded = true;
+    let activeWord = "";
+    let sentenceMode = false;
+    let sentenceSeq = 0;
+
+    const place = () => {
+      const adjusted = clampPosition(baseLeft, baseTop, box.offsetWidth || 340, box.offsetHeight || 220);
+      box.style.left = `${adjusted.left}px`;
+      box.style.top = `${adjusted.top}px`;
+    };
+
+    const syncBarAndChips = () => {
+      const hasResult = Boolean(activeWord || sentenceMode);
+      toggleBtn.textContent = hasResult
+        ? (wordsExpanded ? `Kelimeleri gizle (${tokens.length}) ▴` : `Kelimeler (${tokens.length}) ▾`)
+        : `Bir kelime seç (${tokens.length})`;
+      chipsWrap.className = wordsExpanded ? "bf-chips" : "bf-chips-strip";
+      divider.style.display = hasResult ? "block" : "none";
+      chipsWrap.textContent = "";
+      let activeEl = null;
+      for (const tok of tokens) {
+        const isAct = !sentenceMode && activeWord.toLowerCase() === tok.toLowerCase();
+        const chip = createEl("button", isAct ? "bf-chip bf-chip-active" : "bf-chip", tok);
+        chip.type = "button";
+        chip.addEventListener("click", (e) => {
+          if (!e.isTrusted) return;
+          activeWord = tok;
+          sentenceMode = false;
+          wordsExpanded = false;
+          sentenceSeq += 1;
+          box.scrollTop = 0;
+          syncBarAndChips();
+          runWordSearch(resultArea, tok, sentenceForToken(rawText, tok), { hideClose: true }, place);
+          place();
+        });
+        if (isAct) activeEl = chip;
+        chipsWrap.appendChild(chip);
+      }
+      if (!wordsExpanded && activeEl) {
+        activeEl.scrollIntoView({ block: "nearest", inline: "center" });
+      }
+    };
+
+    toggleBtn.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
+      if (!activeWord && !sentenceMode) return;
+      wordsExpanded = !wordsExpanded;
+      syncBarAndChips();
+      place();
+    });
+
+    sentenceBtn.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
+      wordsExpanded = false;
+      activeWord = "";
+      sentenceMode = true;
+      resultArea._bfReqSeq = (resultArea._bfReqSeq || 0) + 1;
+      const mySeq = ++sentenceSeq;
+      box.scrollTop = 0;
+      syncBarAndChips();
+      resultArea.textContent = "";
+      resultArea.appendChild(createEl("div", "bf-note", "Cümle çevriliyor…"));
+      place();
+      ask({ type: "translateSentence", text: rawText }, (res) => {
+        if (!popupEl || popupEl !== box || mySeq !== sentenceSeq || !sentenceMode) return;
+        resultArea.textContent = "";
+        if (res?.ok && res.translation) {
+          resultArea.appendChild(createEl("div", "bf-sentence-label", "Çevrimiçi cümle çevirisi (MyMemory)"));
+          resultArea.appendChild(createEl("div", "bf-sentence-box", res.translation));
+        } else if (res?.error === "sensitive") {
+          resultArea.appendChild(createEl("div", "bf-note", "Hassas bilgi algılandı. Hiçbir yere gönderilmedi."));
+        } else {
+          resultArea.appendChild(createEl("div", "bf-note", "Cümle çevrilemedi. İnternet bağlantını kontrol edip tekrar dene."));
+        }
+        place();
+      });
+    });
+
+    syncBarAndChips();
+    place();
+  }
+
   function openLookupPopup(word, context, rect) {
     removePopup();
+    const tokens = extractPickableWords(word);
+    if (tokens.length >= 3) {
+      if (tokens.length <= 4 && word.length <= 50) {
+        ask({ type: "lookup", word, online: false, offlineOnly: true }, (res) => {
+          if (res?.ok && res.data?.found) {
+            const box = document.createElement("div");
+            box.className = "card";
+            box.setAttribute("role", "dialog");
+            box.setAttribute("aria-label", "Boltfolio");
+            const baseLeft = rect ? rect.left : window.innerWidth / 2 - 150;
+            const baseTop = rect ? rect.bottom + 8 : 80;
+            const pos = clampPosition(baseLeft, baseTop, 300, 180);
+            box.style.left = `${pos.left}px`;
+            box.style.top = `${pos.top}px`;
+            box.addEventListener("mousedown", (e) => e.stopPropagation());
+            box.addEventListener("click", (e) => e.stopPropagation());
+            const d = res.data;
+            renderPopupContent(box, {
+              word: d.word || word,
+              meta: [d.phonetic, d.partOfSpeech, d.level].filter(Boolean).join(" · "),
+              meaning: d.turkish || "",
+              exampleEn: d.exampleEn || "",
+              exampleTr: d.exampleTr || "",
+              trLink: d.trLink || null,
+              fromForm: d.fromForm || "",
+              context,
+              canSave: true,
+              onPickWords: () => openMultiWordPopup(word, tokens, rect)
+            });
+            mount().appendChild(box);
+            popupEl = box;
+            const adjusted = clampPosition(baseLeft, baseTop, box.offsetWidth || 300, box.offsetHeight || 160);
+            box.style.left = `${adjusted.left}px`;
+            box.style.top = `${adjusted.top}px`;
+          } else {
+            openMultiWordPopup(word, tokens, rect);
+          }
+        });
+      } else {
+        openMultiWordPopup(word, tokens, rect);
+      }
+      return;
+    }
+
     const box = document.createElement("div");
     box.className = "card";
     box.setAttribute("role", "dialog");
@@ -473,7 +748,6 @@ button { font-family: inherit; }
     box.addEventListener("mousedown", (e) => e.stopPropagation());
     box.addEventListener("click", (e) => e.stopPropagation());
 
-    renderPopupContent(box, { word, loading: true });
     mount().appendChild(box);
     popupEl = box;
 
@@ -482,44 +756,7 @@ button { font-family: inherit; }
       box.style.left = `${adjusted.left}px`;
       box.style.top = `${adjusted.top}px`;
     };
-
-    const search = (online) => ask({ type: "lookup", word, online }, (res) => {
-      if (!popupEl || popupEl !== box) return;
-      if (res?.ok && res.data?.found) {
-        const d = res.data;
-        renderPopupContent(box, {
-          word: d.word || word,
-          meta: [d.phonetic, d.partOfSpeech, d.level, d.onlineFallback ? "Çevrimiçi" : ""].filter(Boolean).join(" · "),
-          meaning: d.turkish || "",
-          exampleEn: d.exampleEn || "",
-          exampleTr: d.exampleTr || "",
-          trLink: d.trLink || null,
-          fromForm: d.fromForm || "",
-          context,
-          canSave: true
-        });
-      } else if (res?.error === "sensitive") {
-        renderPopupContent(box, { word, note: "Hassas bilgi algılandı. Hiçbir yere gönderilmedi.", canSave: false });
-      } else if (res?.ok) {
-        const tried = Boolean(res.data?.onlineAttempted);
-        renderPopupContent(box, {
-          word,
-          note: tried
-            ? "Çevrimiçi kaynaklarda da bulunamadı. İnternet bağlantını kontrol et veya kelimeyi yine de kaydet."
-            : "Dahili sözlükte yok. İstersen internette ara; seçtiğin metin çeviri sitelerine gönderilir.",
-          onOnline: tried ? null : () => {
-            renderPopupContent(box, { word, loading: true });
-            search(true);
-          },
-          context,
-          canSave: tried
-        });
-      } else {
-        renderPopupContent(box, { word, note: "Eklenti yenilendi. Sayfayı yeniden yükleyip tekrar dene.", canSave: false });
-      }
-      place();
-    });
-    search(false);
+    runWordSearch(box, word, context, {}, place);
   }
 
   function handleSelectionEvent(e) {

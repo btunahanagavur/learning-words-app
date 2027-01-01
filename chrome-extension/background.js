@@ -238,6 +238,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             }
           });
         }
+        if (msg.offlineOnly === true) {
+          return sendResponse({ ok: true, data: { found: false } });
+        }
         // Türkçe kelimeyi yalnızca bilgisayardaki uygulama çevirebilir
         if (Date.now() >= bridgeDownUntil) {
           try {
@@ -255,6 +258,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           return sendResponse({ ok: true, data: online.found ? online : { found: false, onlineAttempted: true } });
         }
         return sendResponse({ ok: true, data: { found: false } });
+      }
+
+      if (msg.type === "translateSentence") {
+        const text = (msg.text || "").trim().slice(0, 450);
+        if (!text || isSensitiveText(text)) {
+          return sendResponse({ ok: false, error: "sensitive" });
+        }
+        const langpair = /[çğıöşüÇĞİÖŞÜ]/.test(text) ? "tr|en" : "en|tr";
+        const translation = await fetchMyMemory(text, langpair);
+        if (translation && translation.toLowerCase() !== text.toLowerCase()) {
+          return sendResponse({ ok: true, translation });
+        }
+        return sendResponse({ ok: false, error: "unavailable" });
       }
 
       if (msg.type === "save") {

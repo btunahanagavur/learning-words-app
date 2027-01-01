@@ -25,9 +25,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -283,8 +287,22 @@ private fun PopupContent(
     var queryText by remember(uiState.requestSeq) { mutableStateOf(uiState.activeQuery) }
     var writingCustomMeaning by remember(uiState.requestSeq, uiState.event) { mutableStateOf(false) }
     var customMeaningInput by remember(uiState.requestSeq, uiState.event) { mutableStateOf("") }
+    var wordsExpanded by remember(uiState.requestSeq) { mutableStateOf(true) }
+    val contentScrollState = rememberScrollState()
+    val chipRowState = rememberLazyListState()
     val searchFocus = remember { FocusRequester() }
     val popupRootFocus = remember { FocusRequester() }
+
+    LaunchedEffect(uiState.requestSeq, uiState.activeQuery, uiState.sentenceMode) {
+        if (uiState.activeQuery.isNotBlank() || uiState.sentenceMode) {
+            wordsExpanded = false
+            contentScrollState.scrollTo(0)
+            val idx = uiState.pickableWords.indexOfFirst { it.equals(uiState.activeQuery, ignoreCase = true) }
+            if (idx >= 0) {
+                runCatching { chipRowState.animateScrollToItem(idx) }
+            }
+        }
+    }
 
     LaunchedEffect(uiState.requestSeq, uiState.event == null && uiState.pickableWords.isEmpty()) {
         if (uiState.event == null && uiState.pickableWords.isEmpty() && !uiState.sentenceMode) {
@@ -341,7 +359,7 @@ private fun PopupContent(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(contentScrollState)
                     .padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -353,27 +371,69 @@ private fun PopupContent(
                 }
 
                 if (uiState.pickableWords.isNotEmpty()) {
+                    val hasResultView = uiState.event != null || uiState.sentenceMode
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Bir kelime seç", style = MaterialTheme.typography.labelMedium, color = c.dim)
-                        VbTextButton("Tümünü çevir", onClick = onTranslateSentence, accent = true)
-                    }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        uiState.pickableWords.forEach { token ->
-                            VbChoicePill(
-                                text = token,
-                                selected = uiState.activeQuery.equals(token, ignoreCase = true),
-                                onClick = {
-                                    queryText = token
-                                    onSelectWord(token)
-                                }
+                        if (hasResultView) {
+                            VbTextButton(
+                                text = if (wordsExpanded) "Kelimeleri gizle (${uiState.pickableWords.size}) ▴" else "Kelimeler (${uiState.pickableWords.size}) ▾",
+                                onClick = { wordsExpanded = !wordsExpanded }
                             )
+                        } else {
+                            Text("Bir kelime seç", style = MaterialTheme.typography.labelMedium, color = c.dim)
+                        }
+                        VbTextButton(
+                            "Tümünü çevir",
+                            onClick = {
+                                wordsExpanded = false
+                                onTranslateSentence()
+                            },
+                            accent = true
+                        )
+                    }
+                    if (wordsExpanded) {
+                        val gridModifier = if (hasResultView) {
+                            Modifier.fillMaxWidth().heightIn(max = 168.dp).verticalScroll(rememberScrollState())
+                        } else {
+                            Modifier.fillMaxWidth()
+                        }
+                        FlowRow(
+                            modifier = gridModifier,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            uiState.pickableWords.forEach { token ->
+                                VbChoicePill(
+                                    text = token,
+                                    selected = uiState.activeQuery.equals(token, ignoreCase = true),
+                                    onClick = {
+                                        queryText = token
+                                        wordsExpanded = false
+                                        onSelectWord(token)
+                                    }
+                                )
+                            }
+                        }
+                    } else {
+                        LazyRow(
+                            state = chipRowState,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(uiState.pickableWords) { token ->
+                                VbChoicePill(
+                                    text = token,
+                                    selected = !uiState.sentenceMode && uiState.activeQuery.equals(token, ignoreCase = true),
+                                    onClick = {
+                                        queryText = token
+                                        wordsExpanded = false
+                                        onSelectWord(token)
+                                    }
+                                )
+                            }
                         }
                     }
                     HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)

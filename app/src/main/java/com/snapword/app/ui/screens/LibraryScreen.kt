@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
@@ -46,11 +49,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,7 +66,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.snapword.app.data.local.TrLink
 import com.snapword.app.design.DesignTokens
+import com.snapword.app.domain.DragSelection
 import com.snapword.app.domain.FilterMode
+import kotlinx.coroutines.delay
+import kotlin.math.abs
 import com.snapword.app.domain.SortMode
 import com.snapword.app.domain.Srs
 import com.snapword.app.domain.WordEntry
@@ -157,6 +168,42 @@ fun LibraryScreen(
     val now = remember(words, statusCounts) { System.currentTimeMillis() }
     val visibleSelectedCount = remember(words, selectedIds) { words.count { it.id in selectedIds } }
     val allVisibleSelected = words.isNotEmpty() && visibleSelectedCount == words.size
+    val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val currentWords by rememberUpdatedState(words)
+    val currentSelectedIds by rememberUpdatedState(selectedIds)
+    val edgePx = with(density) { 44.dp.toPx() }
+    val maxStepPx = with(density) { 18.dp.toPx() }
+    val checkboxHitWidthPx = with(density) { 56.dp.toPx() }
+    var activeDrag by remember { mutableStateOf<AndroidCheckboxDragState?>(null) }
+
+    LaunchedEffect(activeDrag != null) {
+        if (activeDrag == null) return@LaunchedEffect
+        while (true) {
+            val drag = activeDrag ?: break
+            val delta = DragSelection.autoScrollDeltaPx(
+                pointerY = drag.pointerY,
+                viewportHeight = drag.viewportHeight,
+                edgePx = edgePx,
+                maxStepPx = maxStepPx
+            )
+            if (delta != 0f) {
+                listState.scrollBy(delta)
+                val list = currentWords
+                val hoveredIdx = listState.wordIndexAtY(drag.pointerY, list.size)
+                if (hoveredIdx != null) {
+                    selectedIds = DragSelection.applyRange(
+                        orderedIds = list.map { it.id },
+                        baseSelection = drag.baseIds,
+                        anchorIndex = drag.anchorIndex,
+                        currentIndex = hoveredIdx,
+                        targetSelected = drag.targetSelected
+                    )
+                }
+            }
+            delay(16L)
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -367,67 +414,130 @@ fun LibraryScreen(
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = if (selectedIds.isNotEmpty()) 92.dp else 28.dp)
-                ) {
-                    items(words, key = { it.id }) { item ->
-                        val isChecked = item.id in selectedIds
-                        val st = item.status(now)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(if (isChecked) c.raised.copy(alpha = 0.7f) else Color.Transparent)
-                                .combinedClickable(
-                                    onClick = {
-                                        if (selectionMode) {
-                                            selectedIds = if (isChecked) selectedIds - item.id else selectedIds + item.id
-                                        } else {
-                                            detailWord = item
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(selectionMode) {
+                            if (!selectionMode) return@pointerInput
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val pressEvent = awaitPointerEvent(PointerEventPass.Initial)
+                                    if (pressEvent.type != PointerEventType.Press) continue
+                                    val down = pressEvent.changes.firstOrNull { it.pressed && !it.isConsumed } ?: continue
+                                    if (down.position.x > checkboxHitWidthPx) continue
+                                    val startList = currentWords
+                                    val anchorIdx = listState.wordIndexAtY(down.position.y, startList.size) ?: continue
+                                    down.consume()
+                                    val baseIds = currentSelectedIds
+                                    val anchorId = startList[anchorIdx].id
+                                    val targetSelect = anchorId !in baseIds
+                                    selectedIds = DragSelection.applyRange(
+                                        orderedIds = startList.map { it.id },
+                                        baseSelection = baseIds,
+                                        anchorIndex = anchorIdx,
+                                        currentIndex = anchorIdx,
+                                        targetSelected = targetSelect
+                                    )
+                                    activeDrag = AndroidCheckboxDragState(
+                                        baseIds = baseIds,
+                                        anchorIndex = anchorIdx,
+                                        targetSelected = targetSelect,
+                                        pointerY = down.position.y,
+                                        viewportHeight = size.height.toFloat()
+                                    )
+                                    val pointerId = down.id
+                                    try {
+                                        while (true) {
+                                            val moveEvent = awaitPointerEvent(PointerEventPass.Initial)
+                                            val change = moveEvent.changes.firstOrNull { it.id == pointerId } ?: break
+                                            change.consume()
+                                            if (!change.pressed) break
+                                            activeDrag = activeDrag?.copy(
+                                                pointerY = change.position.y,
+                                                viewportHeight = size.height.toFloat()
+                                            )
+                                            val curList = currentWords
+                                            val hoveredIdx = listState.wordIndexAtY(change.position.y, curList.size)
+                                            if (hoveredIdx != null) {
+                                                selectedIds = DragSelection.applyRange(
+                                                    orderedIds = curList.map { it.id },
+                                                    baseSelection = baseIds,
+                                                    anchorIndex = anchorIdx,
+                                                    currentIndex = hoveredIdx,
+                                                    targetSelected = targetSelect
+                                                )
+                                            }
                                         }
-                                    },
-                                    onLongClick = {
-                                        selectionMode = true
-                                        selectedIds = selectedIds + item.id
+                                    } finally {
+                                        activeDrag = null
                                     }
-                                )
-                                .padding(vertical = 12.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            if (selectionMode) {
-                                Checkbox(
-                                    checked = isChecked,
-                                    onCheckedChange = {
-                                        selectedIds = if (isChecked) selectedIds - item.id else selectedIds + item.id
-                                    },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = c.accent,
-                                        checkmarkColor = c.onAccent,
-                                        uncheckedColor = c.dim
-                                    ),
-                                    modifier = Modifier.size(22.dp)
-                                )
+                                }
                             }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    item.word,
-                                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.5.sp),
-                                    color = c.text,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    item.turkish,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                                    color = c.dim,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            VbStatus(status = st)
                         }
-                        HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+                ) {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = if (selectedIds.isNotEmpty()) 92.dp else 28.dp)
+                    ) {
+                        items(words, key = { it.id }) { item ->
+                            val isChecked = item.id in selectedIds
+                            val st = item.status(now)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(if (isChecked) c.raised.copy(alpha = 0.7f) else Color.Transparent)
+                                    .combinedClickable(
+                                        onClick = {
+                                            if (selectionMode) {
+                                                selectedIds = if (isChecked) selectedIds - item.id else selectedIds + item.id
+                                            } else {
+                                                detailWord = item
+                                            }
+                                        },
+                                        onLongClick = {
+                                            selectionMode = true
+                                            selectedIds = selectedIds + item.id
+                                        }
+                                    )
+                                    .padding(vertical = 12.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                if (selectionMode) {
+                                    Checkbox(
+                                        checked = isChecked,
+                                        onCheckedChange = {
+                                            selectedIds = if (isChecked) selectedIds - item.id else selectedIds + item.id
+                                        },
+                                        colors = CheckboxDefaults.colors(
+                                            checkedColor = c.accent,
+                                            checkmarkColor = c.onAccent,
+                                            uncheckedColor = c.dim
+                                        ),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        item.word,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.5.sp),
+                                        color = c.text,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        item.turkish,
+                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                                        color = c.dim,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                VbStatus(status = st)
+                            }
+                            HorizontalDivider(color = c.line.copy(alpha = 0.6f), thickness = 1.dp)
+                        }
                     }
                 }
             }
@@ -734,6 +844,25 @@ fun LibraryScreen(
             )
         }
     }
+}
+
+private data class AndroidCheckboxDragState(
+    val baseIds: Set<Long>,
+    val anchorIndex: Int,
+    val targetSelected: Boolean,
+    val pointerY: Float,
+    val viewportHeight: Float
+)
+
+private fun LazyListState.wordIndexAtY(y: Float, wordCount: Int): Int? {
+    if (wordCount <= 0) return null
+    val items = layoutInfo.visibleItemsInfo.filter { it.index in 0 until wordCount }
+    if (items.isEmpty()) return null
+    val relY = y - layoutInfo.viewportStartOffset
+    return items.firstOrNull { relY >= it.offset && relY <= it.offset + it.size }?.index
+        ?: if (relY < items.first().offset) items.first().index
+        else if (relY > items.last().offset + items.last().size) items.last().index
+        else items.minByOrNull { abs((it.offset + it.size / 2f) - relY) }?.index
 }
 
 private fun formatTrPossessiveCount(n: Int): String {

@@ -4,6 +4,8 @@ import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.Structure
 import com.sun.jna.platform.win32.WinDef
+import com.sun.jna.platform.win32.WinNT
+import com.sun.jna.ptr.IntByReference
 import com.sun.jna.win32.StdCallLibrary
 import com.sun.jna.win32.W32APIOptions
 import com.vocabolt.desktop.data.DesktopPaths
@@ -187,5 +189,79 @@ class SelectionBoltWatcher(
         const val IDC_NO = 32648L
         const val IDC_HAND = 32649L
         const val IDC_APPSTARTING = 32650L
+    }
+}
+
+/**
+ * Köprü açıkken Chromium tabanlı tarayıcıların web sayfalarında çift şimşeği önlemek için
+ * ön plan penceresinin süreç adını ve başlığını denetler. PDF sekmeleri hariç tutulur.
+ */
+object ForegroundWindowInfo {
+    private const val PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+
+    val CHROMIUM_BROWSERS: Set<String> = setOf(
+        "chrome.exe",
+        "msedge.exe",
+        "brave.exe",
+        "vivaldi.exe",
+        "opera.exe",
+        "chromium.exe"
+    )
+
+    fun shouldSuppressSelectionBolt(processName: String?, windowTitle: String?): Boolean {
+        val proc = processName?.trim()?.lowercase()?.substringAfterLast('\\')?.substringAfterLast('/') ?: return false
+        if (proc !in CHROMIUM_BROWSERS) return false
+        val title = windowTitle?.lowercase().orEmpty()
+        if (title.contains(".pdf")) return false
+        return true
+    }
+
+    fun isForegroundSuppressedBrowser(): Boolean {
+        if (!DesktopPaths.isWindows()) return false
+        return runCatching {
+            val hwnd = User32Ext.INSTANCE.GetForegroundWindow() ?: return false
+            val titleBuf = CharArray(512)
+            val titleLen = User32Ext.INSTANCE.GetWindowTextW(hwnd, titleBuf, titleBuf.size)
+            val title = if (titleLen > 0) String(titleBuf, 0, titleLen) else ""
+
+            val pidRef = IntByReference(0)
+            User32Ext.INSTANCE.GetWindowThreadProcessId(hwnd, pidRef)
+            val pid = pidRef.value
+            if (pid == 0) return false
+
+            val handle = Kernel32Ext.INSTANCE.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) ?: return false
+            val path = try {
+                val pathBuf = CharArray(1024)
+                val sizeRef = IntByReference(pathBuf.size)
+                if (Kernel32Ext.INSTANCE.QueryFullProcessImageNameW(handle, 0, pathBuf, sizeRef) && sizeRef.value > 0) {
+                    String(pathBuf, 0, sizeRef.value)
+                } else {
+                    null
+                }
+            } finally {
+                Kernel32Ext.INSTANCE.CloseHandle(handle)
+            }
+            shouldSuppressSelectionBolt(path, title)
+        }.getOrDefault(false)
+    }
+
+    private interface User32Ext : StdCallLibrary {
+        fun GetForegroundWindow(): WinDef.HWND?
+        fun GetWindowTextW(hwnd: WinDef.HWND, text: CharArray, maxCount: Int): Int
+        fun GetWindowThreadProcessId(hwnd: WinDef.HWND, processId: IntByReference): Int
+
+        companion object {
+            val INSTANCE: User32Ext by lazy { Native.load("user32", User32Ext::class.java, W32APIOptions.DEFAULT_OPTIONS) }
+        }
+    }
+
+    private interface Kernel32Ext : StdCallLibrary {
+        fun OpenProcess(desiredAccess: Int, inheritHandle: Boolean, processId: Int): WinNT.HANDLE?
+        fun QueryFullProcessImageNameW(process: WinNT.HANDLE, flags: Int, exeName: CharArray, size: IntByReference): Boolean
+        fun CloseHandle(objectHandle: WinNT.HANDLE): Boolean
+
+        companion object {
+            val INSTANCE: Kernel32Ext by lazy { Native.load("kernel32", Kernel32Ext::class.java, W32APIOptions.DEFAULT_OPTIONS) }
+        }
     }
 }
